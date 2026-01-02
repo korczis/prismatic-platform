@@ -81,6 +81,42 @@ defmodule PrismaticTraits.Motivational.Initiative do
       risk_taking: 0.65
     ]
 
+  @doc """
+
+
+  Handles the success_achievement event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Motivational.Initiative{}
+
+
+      iex> event = %{type: :success_achievement}
+
+
+      iex> updated_state = PrismaticTraits.Motivational.Initiative.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Motivational.Initiative)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :success_achievement}) do
     # Achieving success boosts initiative by reinforcing confidence and a sense of accomplishment.
@@ -119,6 +155,54 @@ defmodule PrismaticTraits.Motivational.Initiative do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Motivational.Initiative.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Motivational.Initiative.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

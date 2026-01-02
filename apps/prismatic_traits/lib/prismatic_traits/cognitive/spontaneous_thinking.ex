@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SpontaneousThinking do
   This trait reflects a tendency toward quick, intuitive decision-making and influences creative problem-solving and adaptability in novel situations.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `quick_decision_making` - Quick decision making (0.0 to 1.0)
+  - `creative_problem_solving` - Creative problem solving (0.0 to 1.0)
+  - `adaptive_strategy` - Adaptive strategy (0.0 to 1.0)
+  - `intuitive_processing` - Intuitive processing (0.0 to 1.0)
+  - `dynamic_ideation` - Dynamic ideation (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          quick_decision_making: float(),
+          creative_problem_solving: float(),
+          adaptive_strategy: float(),
+          intuitive_processing: float(),
+          dynamic_ideation: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction boosts confidence and encourages more spontaneous ideas.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.SpontaneousThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :creative_challenge}) do
+@doc """
+Handles the creative_challenge event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SpontaneousThinking{}
+    iex> event = %{type: :creative_challenge}
+    iex> updated_state = PrismaticTraits.Cognitive.SpontaneousThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SpontaneousThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :creative_challenge}) do
+
     # Creative challenges can stimulate spontaneous thinking, enhancing both ideation and problem-solving capabilities.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.SpontaneousThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SpontaneousThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SpontaneousThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     quick_decision_making = Map.get(state, :quick_decision_making, 0.7)
     _intuitive_processing = Map.get(state, :intuitive_processing, 0.85)
     dynamic_ideation = Map.get(state, :dynamic_ideation, 0.9)

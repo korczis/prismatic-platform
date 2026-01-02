@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.CircularThinking do
   This trait reflects a tendency toward recursive idea processing and influences behaviors such as revisiting topics, over-analysis, and difficulty in decision-making.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `recursion_tendency` - Recursion tendency (0.0 to 1.0)
+  - `decision_hesitancy` - Decision hesitancy (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `introspective_depth` - Introspective depth (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          recursion_tendency: float(),
+          decision_hesitancy: float(),
+          pattern_recognition: float(),
+          introspective_depth: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, circular thinkers feel encouraged to explore connections.
@@ -84,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.CircularThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :deep_discussion}) do
+@doc """
+Handles the deep_discussion event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.CircularThinking{}
+    iex> event = %{type: :deep_discussion}
+    iex> updated_state = PrismaticTraits.Cognitive.CircularThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CircularThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :deep_discussion}) do
+
     # In a deep discussion, circular thinkers find opportunities to explore ideas fully, enhancing recursion and introspection.
     %__MODULE__{
       state
@@ -123,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.CircularThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.CircularThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.CircularThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     recursion_tendency = Map.get(state, :recursion_tendency, 0.75)
     decision_hesitancy = Map.get(state, :decision_hesitancy, 0.85)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.70)

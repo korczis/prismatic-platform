@@ -83,6 +83,65 @@ defmodule PrismaticTraits.Emotional.AnxietyProneness do
       stress_threshold: 0.65
     ]
 
+  @doc """
+  Handles events that affect anxiety proneness and adjusts the emotional state accordingly.
+
+  Processes different types of emotional events:
+  - `:stressful_situation` - Increases vigilance and worry
+  - `:supportive_interaction` - Decreases worry and emotional response
+  - `:unpredictable_event` - Increases vigilance and emotional response
+  - `:conflict_situation` - Increases avoidance tendency and worry
+
+  ## Examples
+
+      iex> initial_state = %PrismaticTraits.Emotional.AnxietyProneness{
+      ...>   vigilance: 0.8,
+      ...>   worry: 0.7,
+      ...>   avoidance_tendency: 0.6,
+      ...>   emotional_response: 0.75,
+      ...>   stress_threshold: 0.65
+      ...> }
+      iex> PrismaticTraits.Emotional.AnxietyProneness.handle_event(initial_state, %{type: :stressful_situation})
+      %PrismaticTraits.Emotional.AnxietyProneness{
+        vigilance: 0.9,
+        worry: 0.85,
+        avoidance_tendency: 0.6,
+        emotional_response: 0.75,
+        stress_threshold: 0.65
+      }
+
+      iex> anxious_state = %PrismaticTraits.Emotional.AnxietyProneness{
+      ...>   vigilance: 0.8,
+      ...>   worry: 0.7,
+      ...>   avoidance_tendency: 0.6,
+      ...>   emotional_response: 0.75,
+      ...>   stress_threshold: 0.65
+      ...> }
+      iex> result = PrismaticTraits.Emotional.AnxietyProneness.handle_event(anxious_state, %{type: :supportive_interaction})
+      iex> result.vigilance
+      0.8
+      iex> Float.round(result.worry, 2)
+      0.5
+      iex> result.emotional_response
+      0.6
+
+      iex> calm_state = %PrismaticTraits.Emotional.AnxietyProneness{
+      ...>   vigilance: 0.5,
+      ...>   worry: 0.4,
+      ...>   avoidance_tendency: 0.3,
+      ...>   emotional_response: 0.4,
+      ...>   stress_threshold: 0.5
+      ...> }
+      iex> PrismaticTraits.Emotional.AnxietyProneness.handle_event(calm_state, %{type: :unpredictable_event})
+      %PrismaticTraits.Emotional.AnxietyProneness{
+        vigilance: 0.7,
+        worry: 0.4,
+        avoidance_tendency: 0.3,
+        emotional_response: 0.5,
+        stress_threshold: 0.5
+      }
+
+  """
   @impl true
   def handle_event(state, %{type: :stressful_situation}) do
     # Stressful situations typically increase vigilance and worry, as individuals focus on potential threats.
@@ -122,6 +181,30 @@ defmodule PrismaticTraits.Emotional.AnxietyProneness do
 
   def handle_event(state, _), do: state
 
+  @doc """
+  Generates context-aware prompt instructions based on current anxiety proneness levels.
+
+  The instructions reflect the current state of vigilance and worry, providing
+  guidance for expressing anxiety-driven behavior and emotional responses.
+
+  ## Examples
+
+      iex> high_anxiety_state = %PrismaticTraits.Emotional.AnxietyProneness{
+      ...>   vigilance: 0.9,
+      ...>   worry: 0.85,
+      ...>   avoidance_tendency: 0.8,
+      ...>   emotional_response: 0.9,
+      ...>   stress_threshold: 0.4
+      ...> }
+      iex> instructions = PrismaticTraits.Emotional.AnxietyProneness.prompt_instructions(high_anxiety_state)
+      iex> is_binary(instructions)
+      true
+      iex> String.contains?(instructions, "anxiety_proneness")
+      true
+      iex> String.contains?(instructions, "vigilance")
+      true
+
+  """
   @impl true
   def prompt_instructions(state) do
     vigilance = Map.get(state, :vigilance, 0.8)

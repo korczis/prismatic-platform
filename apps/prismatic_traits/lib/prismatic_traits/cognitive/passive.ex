@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Passive do
   This trait reflects a tendency toward introspection, observation, and contemplation and influences behaviors such as thoughtful listening, non-confrontational responses, and a preference for avoiding conflict when possible.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `thoughtful_listening` - Thoughtful listening (0.0 to 1.0)
+  - `conflict_avoidance` - Conflict avoidance (0.0 to 1.0)
+  - `introspection` - Introspection (0.0 to 1.0)
+  - `reflective_thinking` - Reflective thinking (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          thoughtful_listening: float(),
+          conflict_avoidance: float(),
+          introspection: float(),
+          reflective_thinking: float(),
+          emotional_resilience: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fosters a reflective response, enhancing the passive trait's influence.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Passive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Passive{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Passive.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Passive)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions enhance reflective thinking and introspection.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Passive do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Passive.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Passive.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     thoughtful_listening = Map.get(state, :thoughtful_listening, 0.8)
     introspection = Map.get(state, :introspection, 0.9)
 

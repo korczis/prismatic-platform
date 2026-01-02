@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ClosedMindedness do
   This trait reflects a tendency toward rigidity in thought and influences behaviors such as resistance to change and difficulty in accepting new information that contradicts existing beliefs.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `belief_rigidity` - Belief rigidity (0.0 to 1.0)
+  - `information_filtering` - Information filtering (0.0 to 1.0)
+  - `resistance_to_change` - Resistance to change (0.0 to 1.0)
+  - `confirmation_bias` - Confirmation bias (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          belief_rigidity: float(),
+          information_filtering: float(),
+          resistance_to_change: float(),
+          confirmation_bias: float(),
+          communication_style: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions may temporarily open the mind to new ideas, albeit slightly.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.ClosedMindedness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :exposure_to_new_ideas}) do
+@doc """
+Handles the exposure_to_new_ideas event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ClosedMindedness{}
+    iex> event = %{type: :exposure_to_new_ideas}
+    iex> updated_state = PrismaticTraits.Cognitive.ClosedMindedness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ClosedMindedness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :exposure_to_new_ideas}) do
+
     # Exposure to new ideas challenges closed-mindedness, slightly reducing belief rigidity.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.ClosedMindedness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ClosedMindedness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ClosedMindedness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     belief_rigidity = Map.get(state, :belief_rigidity, 0.8)
     confirmation_bias = Map.get(state, :confirmation_bias, 0.85)
     _communication_style = Map.get(state, :communication_style, 0.7)

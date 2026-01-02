@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.EmotionalStability do
   This trait reflects a tendency toward resilience, composure, and calmness, influencing how individuals respond to stress, manage emotions, and maintain positive relationships.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `stress_management` - Stress management (0.0 to 1.0)
+  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
+  - `interpersonal_communication` - Interpersonal communication (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `self_awareness` - Self awareness (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          stress_management: float(),
+          emotional_regulation: float(),
+          interpersonal_communication: float(),
+          conflict_resolution: float(),
+          self_awareness: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce emotional stability, enhancing resilience and calmness.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.EmotionalStability do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.EmotionalStability{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.EmotionalStability.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalStability)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances emotional stability, improving stress management and emotional regulation.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.EmotionalStability do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.EmotionalStability.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.EmotionalStability.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     stress_management = Map.get(state, :stress_management, 0.8)
     emotional_regulation = Map.get(state, :emotional_regulation, 0.75)
 

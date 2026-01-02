@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.OrganizedPlanning do
   This trait reflects a tendency toward meticulous organization, foresight, and influences behaviors such as prioritization, task management, and efficient decision-making.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `goal_setting` - Goal setting (0.0 to 1.0)
+  - `task_management` - Task management (0.0 to 1.0)
+  - `time_allocation` - Time allocation (0.0 to 1.0)
+  - `prioritization` - Prioritization (0.0 to 1.0)
+  - `resource_optimization` - Resource optimization (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          goal_setting: float(),
+          task_management: float(),
+          time_allocation: float(),
+          prioritization: float(),
+          resource_optimization: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance organizational abilities, leading to better planning.
@@ -80,7 +99,21 @@ defmodule PrismaticTraits.Cognitive.OrganizedPlanning do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_planning_session}) do
+@doc """
+Handles the successful_planning_session event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.OrganizedPlanning{}
+    iex> event = %{type: :successful_planning_session}
+    iex> updated_state = PrismaticTraits.Cognitive.OrganizedPlanning.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OrganizedPlanning)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :successful_planning_session}) do
+
     # A successful planning session enhances the ability to set goals and manage tasks
     %__MODULE__{
       state
@@ -119,7 +152,25 @@ defmodule PrismaticTraits.Cognitive.OrganizedPlanning do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.OrganizedPlanning.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.OrganizedPlanning.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_setting = Map.get(state, :goal_setting, 0.8)
     task_management = Map.get(state, :task_management, 0.75)
 

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.CompetitiveDrive do
   This trait reflects a tendency toward ambition, assertiveness, and resilience, and influences competitive behaviors, goal-oriented actions, and rivalry responses.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `goal_setting_efficiency` - Goal setting efficiency (0.0 to 1.0)
+  - `competitive_intensity` - Competitive intensity (0.0 to 1.0)
+  - `resilience_under_pressure` - Resilience under pressure (0.0 to 1.0)
+  - `peer_challenge_responsiveness` - Peer challenge responsiveness (0.0 to 1.0)
+  - `adaptability_to_feedback` - Adaptability to feedback (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          goal_setting_efficiency: float(),
+          competitive_intensity: float(),
+          resilience_under_pressure: float(),
+          peer_challenge_responsiveness: float(),
+          adaptability_to_feedback: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce confidence and drive to excel
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.CompetitiveDrive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_achievement}) do
+@doc """
+Handles the goal_achievement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.CompetitiveDrive{}
+    iex> event = %{type: :goal_achievement}
+    iex> updated_state = PrismaticTraits.Cognitive.CompetitiveDrive.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CompetitiveDrive)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :goal_achievement}) do
+
     # Achieving a goal enhances competitive intensity and goal setting efficiency
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.CompetitiveDrive do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.CompetitiveDrive.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.CompetitiveDrive.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_setting_efficiency = Map.get(state, :goal_setting_efficiency, 0.8)
     competitive_intensity = Map.get(state, :competitive_intensity, 0.75)
     _resilience_under_pressure = Map.get(state, :resilience_under_pressure, 0.7)

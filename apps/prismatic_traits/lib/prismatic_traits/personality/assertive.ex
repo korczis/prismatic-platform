@@ -79,6 +79,42 @@ defmodule PrismaticTraits.Personality.Assertive do
       conflict_handling: 0.7
     ]
 
+  @doc """
+
+
+  Handles the public_speaking_event event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.Assertive{}
+
+
+      iex> event = %{type: :public_speaking_event}
+
+
+      iex> updated_state = PrismaticTraits.Personality.Assertive.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.Assertive)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :public_speaking_event}) do
     # During public speaking events, assertiveness increases, enhancing communication clarity and leadership influence.
@@ -108,6 +144,54 @@ defmodule PrismaticTraits.Personality.Assertive do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.Assertive.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.Assertive.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

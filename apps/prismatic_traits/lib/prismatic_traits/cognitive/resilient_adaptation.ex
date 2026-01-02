@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ResilientAdaptation do
   This trait reflects a tendency toward flexibility and persistence and influences how individuals respond to challenges, learn from experiences, and adapt their strategies in the face of adversity.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
+  - `learning_agility` - Learning agility (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `stress_management` - Stress management (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          problem_solving: float(),
+          emotional_regulation: float(),
+          learning_agility: float(),
+          strategic_planning: float(),
+          stress_management: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost resilience by reinforcing adaptive behaviors and providing supportive feedback.
@@ -87,7 +106,21 @@ defmodule PrismaticTraits.Cognitive.ResilientAdaptation do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ResilientAdaptation{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.ResilientAdaptation.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ResilientAdaptation)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions reinforce adaptive behaviors, enhancing problem-solving and emotional regulation.
     %__MODULE__{
       state
@@ -126,7 +159,25 @@ defmodule PrismaticTraits.Cognitive.ResilientAdaptation do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ResilientAdaptation.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ResilientAdaptation.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     problem_solving = Map.get(state, :problem_solving, 0.75)
     emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
     learning_agility = Map.get(state, :learning_agility, 0.8)

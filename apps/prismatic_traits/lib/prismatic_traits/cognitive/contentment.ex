@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Contentment do
   This trait reflects a tendency toward acceptance, appreciation, and influences behaviors such as maintaining calm and fostering harmonious relationships.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  - `calmness` - Calmness (0.0 to 1.0)
+  - `relationship_stability` - Relationship stability (0.0 to 1.0)
+  - `present_moment_awareness` - Present moment awareness (0.0 to 1.0)
+  - `stress_tolerance` - Stress tolerance (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          emotional_resilience: float(),
+          calmness: float(),
+          relationship_stability: float(),
+          present_moment_awareness: float(),
+          stress_tolerance: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the feeling of contentment and reinforce satisfaction.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Contentment do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Contentment{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Contentment.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Contentment)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions enhance contentment, reinforcing emotional stability and calmness.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Contentment do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Contentment.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Contentment.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     emotional_resilience = Map.get(state, :emotional_resilience, 0.8)
     calmness = Map.get(state, :calmness, 0.85)
     _relationship_stability = Map.get(state, :relationship_stability, 0.9)

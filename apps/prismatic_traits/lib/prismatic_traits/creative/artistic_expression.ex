@@ -81,6 +81,42 @@ defmodule PrismaticTraits.Creative.ArtisticExpression do
       empathetic_communication: 0.8
     ]
 
+  @doc """
+
+
+  Handles the inspiration_event event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Creative.ArtisticExpression{}
+
+
+      iex> event = %{type: :inspiration_event}
+
+
+      iex> updated_state = PrismaticTraits.Creative.ArtisticExpression.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Creative.ArtisticExpression)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :inspiration_event}) do
     # An inspiration event boosts creativity_flow and emotional_resonance due to increased motivation and excitement.
@@ -110,6 +146,54 @@ defmodule PrismaticTraits.Creative.ArtisticExpression do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Creative.ArtisticExpression.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Creative.ArtisticExpression.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

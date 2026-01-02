@@ -85,6 +85,42 @@ defmodule PrismaticTraits.Affective.Optimism do
       stress_management: 0.7
     ]
 
+  @doc """
+
+
+  Handles the positive_feedback event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Affective.Optimism{}
+
+
+      iex> event = %{type: :positive_feedback}
+
+
+      iex> updated_state = PrismaticTraits.Affective.Optimism.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Affective.Optimism)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback bolsters both the positive outlook and proactive engagement, reinforcing optimism.
@@ -123,6 +159,54 @@ defmodule PrismaticTraits.Affective.Optimism do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Affective.Optimism.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Affective.Optimism.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

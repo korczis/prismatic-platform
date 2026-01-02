@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.DetailedThinking do
   This trait reflects a tendency toward deep analysis, attention to detail, and influences behaviors such as careful decision-making and comprehensive evaluation of scenarios.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `critical_analysis` - Critical analysis (0.0 to 1.0)
+  - `detail_orientation` - Detail orientation (0.0 to 1.0)
+  - `systematic_thinking` - Systematic thinking (0.0 to 1.0)
+  - `comprehensive_evaluation` - Comprehensive evaluation (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          critical_analysis: float(),
+          detail_orientation: float(),
+          systematic_thinking: float(),
+          comprehensive_evaluation: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, the detailed thinker thrives by exploring nuances and complex ideas.
@@ -77,7 +94,21 @@ defmodule PrismaticTraits.Cognitive.DetailedThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :gain_new_information}) do
+@doc """
+Handles the gain_new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DetailedThinking{}
+    iex> event = %{type: :gain_new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.DetailedThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetailedThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :gain_new_information}) do
+
     # When detailed thinkers gain new information, their capacity for critical analysis and comprehensive evaluation increases.
     %__MODULE__{
       state
@@ -114,7 +145,25 @@ defmodule PrismaticTraits.Cognitive.DetailedThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DetailedThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DetailedThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     critical_analysis = Map.get(state, :critical_analysis, 0.7)
     detail_orientation = Map.get(state, :detail_orientation, 0.7)
     _systematic_thinking = Map.get(state, :systematic_thinking, 0.7)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AnalyticalParalysis do
   This trait reflects a tendency toward overthinking and influences the ability to make timely decisions, often resulting in hesitation and missed opportunities.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `information_processing` - Information processing (0.0 to 1.0)
+  - `communication_clarity` - Communication clarity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          problem_solving: float(),
+          risk_assessment: float(),
+          information_processing: float(),
+          communication_clarity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction can slightly alleviate the paralysis by providing reassurance.
@@ -73,7 +92,21 @@ defmodule PrismaticTraits.Cognitive.AnalyticalParalysis do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_problem}) do
+@doc """
+Handles the complex_problem event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AnalyticalParalysis{}
+    iex> event = %{type: :complex_problem}
+    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalParalysis.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalParalysis)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :complex_problem}) do
+
     # When faced with a complex problem, the trait's characteristics become more pronounced, increasing problem_solving and risk_assessment as the individual delves deeper into analysis.
     %__MODULE__{
       state
@@ -111,7 +144,25 @@ defmodule PrismaticTraits.Cognitive.AnalyticalParalysis do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AnalyticalParalysis.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AnalyticalParalysis.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.6)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
     _risk_assessment = Map.get(state, :risk_assessment, 0.8)

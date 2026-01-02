@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Pragmatic do
   This trait reflects a tendency toward realism and efficiency and influences decision-making processes and problem-solving approaches.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `practical_application` - Practical application (0.0 to 1.0)
+  - `efficiency_focus` - Efficiency focus (0.0 to 1.0)
+  - `resource_utilization` - Resource utilization (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          problem_solving: float(),
+          decision_making: float(),
+          practical_application: float(),
+          efficiency_focus: float(),
+          resource_utilization: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost pragmatic thinking by fostering a collaborative environment.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Pragmatic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Pragmatic{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Pragmatic.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Pragmatic)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances the confidence and assertiveness in pragmatic approaches.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Pragmatic do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Pragmatic.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Pragmatic.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     problem_solving = Map.get(state, :problem_solving, 0.7)
     decision_making = Map.get(state, :decision_making, 0.8)
     _practical_application = Map.get(state, :practical_application, 0.7)

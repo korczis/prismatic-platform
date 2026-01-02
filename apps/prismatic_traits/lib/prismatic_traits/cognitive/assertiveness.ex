@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Assertiveness do
   This trait reflects a tendency toward clear expression of opinions and desires and influences proactive behaviors and responses in social and professional settings.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `verbal_communication` - Verbal communication (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `boundary_setting` - Boundary setting (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `social_influence` - Social influence (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          verbal_communication: float(),
+          decision_making: float(),
+          boundary_setting: float(),
+          conflict_resolution: float(),
+          social_influence: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage assertive expression and confidence.
@@ -78,7 +97,21 @@ defmodule PrismaticTraits.Cognitive.Assertiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Assertiveness{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Assertiveness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Assertiveness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces assertive behaviors, enhancing communication and decision-making.
     %__MODULE__{
       state
@@ -117,7 +150,25 @@ defmodule PrismaticTraits.Cognitive.Assertiveness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Assertiveness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Assertiveness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     verbal_communication = Map.get(state, :verbal_communication, 0.8)
     decision_making = Map.get(state, :decision_making, 0.75)
 

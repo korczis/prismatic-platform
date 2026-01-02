@@ -3,6 +3,43 @@ defmodule PrismaticTraits.Social.CollaborativeCommunication do
   Collaborative_communication trait implementation representing the ability to effectively and harmoniously engage with others to achieve common goals.
 
   This trait reflects a tendency toward open dialogue, active listening, and consensus-building, influencing behaviors that prioritize mutual understanding and shared decision-making.
+
+  ## Examples
+
+      # Create a collaborative communication state for team projects
+      iex> state = %PrismaticTraits.Social.CollaborativeCommunication{
+      ...>   active_listening: 0.85,
+      ...>   empathy_expression: 0.8,
+      ...>   conflict_resolution: 0.75,
+      ...>   group_dynamics_management: 0.7,
+      ...>   consensus_building: 0.8
+      ...> }
+      iex> state.consensus_building
+      0.8
+
+      # Experience successful collaboration that enhances skills
+      iex> initial_state = %PrismaticTraits.Social.CollaborativeCommunication{active_listening: 0.7, consensus_building: 0.6}
+      iex> enhanced_state = PrismaticTraits.Social.CollaborativeCommunication.handle_event(initial_state, %{type: :successful_collaboration})
+      iex> enhanced_state.active_listening > initial_state.active_listening
+      true
+      iex> enhanced_state.consensus_building > initial_state.consensus_building
+      true
+
+      # Handle miscommunication that affects empathy and conflict resolution
+      iex> clear_state = %PrismaticTraits.Social.CollaborativeCommunication{empathy_expression: 0.9, conflict_resolution: 0.8}
+      iex> affected_state = PrismaticTraits.Social.CollaborativeCommunication.handle_event(clear_state, %{type: :miscommunication})
+      iex> affected_state.empathy_expression < clear_state.empathy_expression
+      true
+      iex> affected_state.conflict_resolution < clear_state.conflict_resolution
+      true
+
+      # Successfully resolve conflict improving future group management
+      iex> baseline_state = %PrismaticTraits.Social.CollaborativeCommunication{conflict_resolution: 0.6, group_dynamics_management: 0.5}
+      iex> improved_state = PrismaticTraits.Social.CollaborativeCommunication.handle_event(baseline_state, %{type: :conflict_resolution_success})
+      iex> improved_state.conflict_resolution > baseline_state.conflict_resolution
+      true
+      iex> improved_state.group_dynamics_management > baseline_state.group_dynamics_management
+      true
   """
 
   @default_context_modifiers %{
@@ -83,7 +120,22 @@ defmodule PrismaticTraits.Social.CollaborativeCommunication do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_collaboration}) do
+  def validate_state(%__MODULE__{} = state) do
+    case state do
+      %{active_listening: al, empathy_expression: ee, conflict_resolution: cr, group_dynamics_management: gdm, consensus_building: cb}
+      when is_number(al) and al >= 0.0 and al <= 1.0 and
+           is_number(ee) and ee >= 0.0 and ee <= 1.0 and
+           is_number(cr) and cr >= 0.0 and cr <= 1.0 and
+           is_number(gdm) and gdm >= 0.0 and gdm <= 1.0 and
+           is_number(cb) and cb >= 0.0 and cb <= 1.0 ->
+        :ok
+      _ ->
+        {:error, "Invalid collaborative communication state: all values must be numbers between 0.0 and 1.0"}
+    end
+  end
+
+  @impl true
+  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
     # Successful collaboration enhances the effectiveness of collaborative communication by reinforcing trust and shared goals.
     %__MODULE__{
       state
@@ -92,7 +144,7 @@ defmodule PrismaticTraits.Social.CollaborativeCommunication do
     }
   end
 
-  def handle_event(state, %{type: :miscommunication}) do
+  def handle_event(%__MODULE__{} = state, %{type: :miscommunication}) do
     # Miscommunication reduces the effectiveness of communication and may require additional effort to rebuild clarity.
     %__MODULE__{
       state
@@ -101,7 +153,7 @@ defmodule PrismaticTraits.Social.CollaborativeCommunication do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution_success}) do
     # Successfully resolving conflicts improves trust and the ability to manage group dynamics in the future.
     %__MODULE__{
       state
@@ -110,7 +162,7 @@ defmodule PrismaticTraits.Social.CollaborativeCommunication do
     }
   end
 
-  def handle_event(state, %{type: :group_dynamics_issue}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_dynamics_issue}) do
     # Issues in group dynamics can hinder collaborative efforts and require improved management strategies.
     %__MODULE__{
       state
@@ -119,10 +171,10 @@ defmodule PrismaticTraits.Social.CollaborativeCommunication do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+  def prompt_instructions(%__MODULE__{} = state) do
     active_listening = Map.get(state, :active_listening, 0.85)
     empathy_expression = Map.get(state, :empathy_expression, 0.8)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)

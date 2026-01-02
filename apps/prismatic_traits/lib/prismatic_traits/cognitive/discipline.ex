@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Discipline do
   This trait reflects a tendency toward self-control, persistence, and methodical problem-solving, influencing behaviors such as goal-setting, task completion, and response to time management challenges.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `goal_setting` - Goal setting (0.0 to 1.0)
+  - `task_completion` - Task completion (0.0 to 1.0)
+  - `attention_to_detail` - Attention to detail (0.0 to 1.0)
+  - `time_management` - Time management (0.0 to 1.0)
+  - `resilience_to_distraction` - Resilience to distraction (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          goal_setting: float(),
+          task_completion: float(),
+          attention_to_detail: float(),
+          time_management: float(),
+          resilience_to_distraction: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive support enhances focus and adherence to goals.
@@ -86,7 +105,21 @@ defmodule PrismaticTraits.Cognitive.Discipline do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_task_completion}) do
+@doc """
+Handles the successful_task_completion event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Discipline{}
+    iex> event = %{type: :successful_task_completion}
+    iex> updated_state = PrismaticTraits.Cognitive.Discipline.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Discipline)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :successful_task_completion}) do
+
     # Successfully completing a task reinforces the trait, boosting confidence in goal-setting and task completion.
     %__MODULE__{
       state
@@ -125,7 +158,25 @@ defmodule PrismaticTraits.Cognitive.Discipline do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Discipline.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Discipline.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_setting = Map.get(state, :goal_setting, 0.7)
     _task_completion = Map.get(state, :task_completion, 0.7)
     attention_to_detail = Map.get(state, :attention_to_detail, 0.7)

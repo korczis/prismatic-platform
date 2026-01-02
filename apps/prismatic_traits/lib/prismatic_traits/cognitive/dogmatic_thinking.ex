@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DogmaticThinking do
   This trait reflects a tendency toward unwavering adherence to established beliefs and influences a person's resistance to new ideas and adaptability to changing environments.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `belief_rigidity` - Belief rigidity (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `cognitive_flexibility` - Cognitive flexibility (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          belief_rigidity: float(),
+          adaptability: float(),
+          conflict_resolution: float(),
+          cognitive_flexibility: float(),
+          communication_style: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions may reinforce existing beliefs, further entrenching dogmatic views.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.DogmaticThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :challenge_beliefs}) do
+@doc """
+Handles the challenge_beliefs event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DogmaticThinking{}
+    iex> event = %{type: :challenge_beliefs}
+    iex> updated_state = PrismaticTraits.Cognitive.DogmaticThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DogmaticThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :challenge_beliefs}) do
+
     # When beliefs are challenged, individuals may either reinforce their positions or consider new perspectives.
     # Here, belief rigidity increases due to defensive mechanisms.
     %__MODULE__{
@@ -125,7 +158,25 @@ defmodule PrismaticTraits.Cognitive.DogmaticThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DogmaticThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DogmaticThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     belief_rigidity = Map.get(state, :belief_rigidity, 0.85)
     _adaptability = Map.get(state, :adaptability, 0.4)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.5)

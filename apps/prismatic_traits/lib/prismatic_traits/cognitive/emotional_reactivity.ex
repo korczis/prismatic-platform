@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.EmotionalReactivity do
   This trait reflects a tendency toward heightened emotional sensitivity and influences how individuals perceive and react to emotional stimuli.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `emotional_awareness` - Emotional awareness (0.0 to 1.0)
+  - `interpersonal_sensitivity` - Interpersonal sensitivity (0.0 to 1.0)
+  - `emotional_expression` - Emotional expression (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `emotional_intelligence` - Emotional intelligence (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          emotional_awareness: float(),
+          interpersonal_sensitivity: float(),
+          emotional_expression: float(),
+          conflict_resolution: float(),
+          emotional_intelligence: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance emotional responsiveness, increasing engagement and receptivity.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.EmotionalReactivity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.EmotionalReactivity{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.EmotionalReactivity.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalReactivity)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions amplify emotional awareness and expression, enhancing the ability to connect emotionally.
     %__MODULE__{
       state
@@ -115,7 +148,25 @@ defmodule PrismaticTraits.Cognitive.EmotionalReactivity do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.EmotionalReactivity.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.EmotionalReactivity.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     emotional_awareness = Map.get(state, :emotional_awareness, 0.7)
     interpersonal_sensitivity = Map.get(state, :interpersonal_sensitivity, 0.7)
 

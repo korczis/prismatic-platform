@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Distractibility do
   This trait reflects a tendency toward quick shifts in attention and influences the ability to maintain focus on tasks, leading to frequent changes in priorities and interests.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `attention_span` - Attention span (0.0 to 1.0)
+  - `multitasking_ability` - Multitasking ability (0.0 to 1.0)
+  - `task_completion_rate` - Task completion rate (0.0 to 1.0)
+  - `focus_duration` - Focus duration (0.0 to 1.0)
+  - `information_processing` - Information processing (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          attention_span: float(),
+          multitasking_ability: float(),
+          task_completion_rate: float(),
+          focus_duration: float(),
+          information_processing: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction, such as engaging conversation, can capture attention and enhance focus.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Distractibility do
     ]
 
   @impl true
-  def handle_event(state, %{type: :engaging_stimulus}) do
+@doc """
+Handles the engaging_stimulus event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Distractibility{}
+    iex> event = %{type: :engaging_stimulus}
+    iex> updated_state = PrismaticTraits.Cognitive.Distractibility.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Distractibility)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :engaging_stimulus}) do
+
     # Encountering an engaging stimulus increases distractibility by drawing attention away from current tasks.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Distractibility do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Distractibility.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Distractibility.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     attention_span = Map.get(state, :attention_span, 0.6)
     _multitasking_ability = Map.get(state, :multitasking_ability, 0.7)
     _task_completion_rate = Map.get(state, :task_completion_rate, 0.5)

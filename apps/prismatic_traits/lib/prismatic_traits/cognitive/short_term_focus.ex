@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ShortTermFocus do
   This trait reflects a tendency toward maintaining attention on short-term objectives and influences quick decision-making and immediate problem-solving responses.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `attention_span` - Attention span (0.0 to 1.0)
+  - `task_completion` - Task completion (0.0 to 1.0)
+  - `decision_speed` - Decision speed (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `information_processing` - Information processing (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          attention_span: float(),
+          task_completion: float(),
+          decision_speed: float(),
+          problem_solving: float(),
+          information_processing: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost focus by providing motivational support.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.ShortTermFocus do
     ]
 
   @impl true
-  def handle_event(state, %{type: :distraction}) do
+@doc """
+Handles the distraction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ShortTermFocus{}
+    iex> event = %{type: :distraction}
+    iex> updated_state = PrismaticTraits.Cognitive.ShortTermFocus.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ShortTermFocus)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :distraction}) do
+
     # Distractions can temporarily lower focus-related states, requiring recovery afterward.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.ShortTermFocus do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ShortTermFocus.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ShortTermFocus.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     attention_span = Map.get(state, :attention_span, 0.75)
     task_completion = Map.get(state, :task_completion, 0.8)
     decision_speed = Map.get(state, :decision_speed, 0.7)

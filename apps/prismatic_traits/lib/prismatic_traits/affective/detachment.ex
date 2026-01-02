@@ -83,6 +83,42 @@ defmodule PrismaticTraits.Affective.Detachment do
       communication_style: 0.65
     ]
 
+  @doc """
+
+
+  Handles the positive_interaction event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Affective.Detachment{}
+
+
+      iex> event = %{type: :positive_interaction}
+
+
+      iex> updated_state = PrismaticTraits.Affective.Detachment.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Affective.Detachment)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions can slightly decrease detachment as trust is built.
@@ -121,6 +157,54 @@ defmodule PrismaticTraits.Affective.Detachment do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Affective.Detachment.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Affective.Detachment.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

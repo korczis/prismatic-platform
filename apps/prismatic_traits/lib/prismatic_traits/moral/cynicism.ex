@@ -82,6 +82,42 @@ defmodule PrismaticTraits.Moral.Cynicism do
       irony_usage: 0.6
     ]
 
+  @doc """
+
+
+  Handles the trust_breach event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Moral.Cynicism{}
+
+
+      iex> event = %{type: :trust_breach}
+
+
+      iex> updated_state = PrismaticTraits.Moral.Cynicism.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Moral.Cynicism)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :trust_breach}) do
     # A breach of trust sharpens cynicism, increasing skepticism and the evaluative tone.
@@ -111,6 +147,54 @@ defmodule PrismaticTraits.Moral.Cynicism do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Moral.Cynicism.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Moral.Cynicism.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

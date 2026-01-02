@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Ambivalence do
   This trait reflects a tendency toward indecision and conflicting emotions, influencing how individuals process complex information and react to ambiguous situations.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making_process` - Decision making process (0.0 to 1.0)
+  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
+  - `critical_thinking` - Critical thinking (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `perspective_taking` - Perspective taking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making_process: float(),
+          emotional_regulation: float(),
+          critical_thinking: float(),
+          conflict_resolution: float(),
+          perspective_taking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Ambivalence increases when interactions are positive, due to a heightened awareness of contrasting emotions.
@@ -74,7 +93,21 @@ defmodule PrismaticTraits.Cognitive.Ambivalence do
     ]
 
   @impl true
-  def handle_event(state, %{type: :interaction_positive}) do
+@doc """
+Handles the interaction_positive event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Ambivalence{}
+    iex> event = %{type: :interaction_positive}
+    iex> updated_state = PrismaticTraits.Cognitive.Ambivalence.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Ambivalence)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :interaction_positive}) do
+
     # Positive interactions can enhance the state of ambivalence by introducing additional positive emotions that compete with existing doubts.
     %__MODULE__{
       state
@@ -104,7 +137,25 @@ defmodule PrismaticTraits.Cognitive.Ambivalence do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Ambivalence.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Ambivalence.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making_process = Map.get(state, :decision_making_process, 0.7)
     emotional_regulation = Map.get(state, :emotional_regulation, 0.65)
 

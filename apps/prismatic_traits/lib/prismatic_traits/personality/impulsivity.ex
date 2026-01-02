@@ -80,6 +80,42 @@ defmodule PrismaticTraits.Personality.Impulsivity do
       social_dynamics: 0.7
     ]
 
+  @doc """
+
+
+  Handles the sudden_opportunity event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.Impulsivity{}
+
+
+      iex> event = %{type: :sudden_opportunity}
+
+
+      iex> updated_state = PrismaticTraits.Personality.Impulsivity.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.Impulsivity)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :sudden_opportunity}) do
     # Sudden opportunities enhance impulsivity as they present immediate chances to act.
@@ -118,6 +154,54 @@ defmodule PrismaticTraits.Personality.Impulsivity do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.Impulsivity.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.Impulsivity.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

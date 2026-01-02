@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.OrganizedProcessing do
   This trait reflects a tendency toward methodical thinking, logical order, and structured analysis, influencing decision-making processes and strategic planning.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `strategic_decision_making` - Strategic decision making (0.0 to 1.0)
+  - `logical_analysis` - Logical analysis (0.0 to 1.0)
+  - `systematic_problem_solving` - Systematic problem solving (0.0 to 1.0)
+  - `coherent_communication` - Coherent communication (0.0 to 1.0)
+  - `structured_thinking` - Structured thinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          strategic_decision_making: float(),
+          logical_analysis: float(),
+          systematic_problem_solving: float(),
+          coherent_communication: float(),
+          structured_thinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction encourages focused and structured thinking, enhancing this trait's effectiveness.
@@ -87,7 +106,21 @@ defmodule PrismaticTraits.Cognitive.OrganizedProcessing do
     ]
 
   @impl true
-  def handle_event(state, %{type: :task_completion}) do
+@doc """
+Handles the task_completion event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.OrganizedProcessing{}
+    iex> event = %{type: :task_completion}
+    iex> updated_state = PrismaticTraits.Cognitive.OrganizedProcessing.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OrganizedProcessing)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :task_completion}) do
+
     # Completing a task enhances the trait's ability to organize subsequent tasks, increasing efficiency.
     %__MODULE__{
       state
@@ -126,7 +159,25 @@ defmodule PrismaticTraits.Cognitive.OrganizedProcessing do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.OrganizedProcessing.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.OrganizedProcessing.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     strategic_decision_making = Map.get(state, :strategic_decision_making, 0.8)
     logical_analysis = Map.get(state, :logical_analysis, 0.75)
     _systematic_problem_solving = Map.get(state, :systematic_problem_solving, 0.7)

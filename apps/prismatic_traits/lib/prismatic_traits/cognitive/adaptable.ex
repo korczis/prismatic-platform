@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Adaptable do
   This trait reflects a tendency toward dynamic thinking and influences behaviors such as problem-solving, decision-making, and collaborative interactions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `cognitive_flexibility` - Cognitive flexibility (0.0 to 1.0)
+  - `openness_to_change` - Openness to change (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  - `collaborative_approach` - Collaborative approach (0.0 to 1.0)
+  - `innovative_thinking` - Innovative thinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          cognitive_flexibility: float(),
+          openness_to_change: float(),
+          emotional_resilience: float(),
+          collaborative_approach: float(),
+          innovative_thinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, this trait thrives, encouraging open-mindedness and receptiveness to new ideas.
@@ -75,7 +94,21 @@ defmodule PrismaticTraits.Cognitive.Adaptable do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Adaptable{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Adaptable.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Adaptable)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances adaptability, encouraging openness and flexible thinking.
     %__MODULE__{
       state
@@ -114,7 +147,25 @@ defmodule PrismaticTraits.Cognitive.Adaptable do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Adaptable.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Adaptable.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     cognitive_flexibility = Map.get(state, :cognitive_flexibility, 0.8)
     openness_to_change = Map.get(state, :openness_to_change, 0.75)
 

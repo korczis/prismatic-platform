@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.GroupThink do
   This trait reflects a tendency toward conformity and group cohesion, influencing behaviors such as decision-making processes, risk assessment, and acceptance of group norms.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `consensus_drive` - Consensus drive (0.0 to 1.0)
+  - `dissent_aversion` - Dissent aversion (0.0 to 1.0)
+  - `innovation_resistance` - Innovation resistance (0.0 to 1.0)
+  - `conflict_avoidance` - Conflict avoidance (0.0 to 1.0)
+  - `norm_reinforcement` - Norm reinforcement (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          consensus_drive: float(),
+          dissent_aversion: float(),
+          innovation_resistance: float(),
+          conflict_avoidance: float(),
+          norm_reinforcement: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the group's consensus and strengthen conformity.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.GroupThink do
     ]
 
   @impl true
-  def handle_event(state, %{type: :group_formation}) do
+@doc """
+Handles the group_formation event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.GroupThink{}
+    iex> event = %{type: :group_formation}
+    iex> updated_state = PrismaticTraits.Cognitive.GroupThink.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.GroupThink)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :group_formation}) do
+
     # Group formation enhances the sense of belonging, increasing consensus drive and norm reinforcement.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.GroupThink do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.GroupThink.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.GroupThink.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     consensus_drive = Map.get(state, :consensus_drive, 0.8)
     dissent_aversion = Map.get(state, :dissent_aversion, 0.7)
 

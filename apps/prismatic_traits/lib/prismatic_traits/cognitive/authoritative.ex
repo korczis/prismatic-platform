@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Authoritative do
   This trait reflects a tendency toward assertiveness, confidence, and influence, and it influences decision-making, communication styles, and interpersonal dynamics.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `interpersonal_influence` - Interpersonal influence (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  - `leadership_ability` - Leadership ability (0.0 to 1.0)
+  - `self_assurance` - Self assurance (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          interpersonal_influence: float(),
+          communication_style: float(),
+          leadership_ability: float(),
+          self_assurance: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce confidence and leadership qualities
@@ -73,7 +92,21 @@ defmodule PrismaticTraits.Cognitive.Authoritative do
     ]
 
   @impl true
-  def handle_event(state, %{type: :success}) do
+@doc """
+Handles the success event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Authoritative{}
+    iex> event = %{type: :success}
+    iex> updated_state = PrismaticTraits.Cognitive.Authoritative.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Authoritative)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :success}) do
+
     # A successful outcome reinforces the trait's assertiveness and confidence
     %__MODULE__{
       state
@@ -111,7 +144,25 @@ defmodule PrismaticTraits.Cognitive.Authoritative do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Authoritative.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Authoritative.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.7)
     self_assurance = Map.get(state, :self_assurance, 0.7)
     _interpersonal_influence = Map.get(state, :interpersonal_influence, 0.7)

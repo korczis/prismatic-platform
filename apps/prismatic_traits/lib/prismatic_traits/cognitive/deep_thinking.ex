@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DeepThinking do
   This trait reflects a tendency toward analytical reflection and influences problem-solving, decision-making, and communication.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `analytical_depth` - Analytical depth (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `conceptual_understanding` - Conceptual understanding (0.0 to 1.0)
+  - `reflective_judgment` - Reflective judgment (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          analytical_depth: float(),
+          pattern_recognition: float(),
+          conceptual_understanding: float(),
+          reflective_judgment: float(),
+          strategic_planning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage deeper exploration and confidence in ideas
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.DeepThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_problem_encountered}) do
+@doc """
+Handles the complex_problem_encountered event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DeepThinking{}
+    iex> event = %{type: :complex_problem_encountered}
+    iex> updated_state = PrismaticTraits.Cognitive.DeepThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeepThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :complex_problem_encountered}) do
+
     # Encountering a complex problem stimulates deep thinking, enhancing analytical depth and pattern recognition.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.DeepThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DeepThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DeepThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     analytical_depth = Map.get(state, :analytical_depth, 0.7)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.6)
 

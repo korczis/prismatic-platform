@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.CollectiveThinking do
   This trait reflects a tendency toward group-oriented problem solving, consensus-building, and influences collaborative decision-making and idea generation.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `group_decision_making` - Group decision making (0.0 to 1.0)
+  - `consensus_building` - Consensus building (0.0 to 1.0)
+  - `idea_synthesis` - Idea synthesis (0.0 to 1.0)
+  - `perspective_sharing` - Perspective sharing (0.0 to 1.0)
+  - `collaborative_problem_solving` - Collaborative problem solving (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          group_decision_making: float(),
+          consensus_building: float(),
+          idea_synthesis: float(),
+          perspective_sharing: float(),
+          collaborative_problem_solving: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances group synergy and idea generation.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.CollectiveThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_group_interaction}) do
+@doc """
+Handles the positive_group_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.CollectiveThinking{}
+    iex> event = %{type: :positive_group_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.CollectiveThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CollectiveThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_group_interaction}) do
+
     # Positive group interactions enhance consensus-building and idea sharing.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.CollectiveThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.CollectiveThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.CollectiveThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     group_decision_making = Map.get(state, :group_decision_making, 0.75)
     consensus_building = Map.get(state, :consensus_building, 0.8)
     _idea_synthesis = Map.get(state, :idea_synthesis, 0.7)

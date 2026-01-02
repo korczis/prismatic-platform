@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.BlindTrust do
   This trait reflects a tendency toward optimism and reliance on others' honesty and influences decision-making, risk assessment, and interpersonal relationships.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `trust_level` - Trust level (0.0 to 1.0)
+  - `openness_to_influence` - Openness to influence (0.0 to 1.0)
+  - `vulnerability_to_deception` - Vulnerability to deception (0.0 to 1.0)
+  - `confidence_in_others` - Confidence in others (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          trust_level: float(),
+          openness_to_influence: float(),
+          vulnerability_to_deception: float(),
+          confidence_in_others: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Increases trust when interactions are affirming and supportive
@@ -82,7 +99,21 @@ defmodule PrismaticTraits.Cognitive.BlindTrust do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+@doc """
+Handles the positive_reinforcement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.BlindTrust{}
+    iex> event = %{type: :positive_reinforcement}
+    iex> updated_state = PrismaticTraits.Cognitive.BlindTrust.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.BlindTrust)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_reinforcement}) do
+
     # Positive reinforcement increases trust and openness, reinforcing the belief in others' good intentions.
     %__MODULE__{
       state
@@ -121,7 +152,25 @@ defmodule PrismaticTraits.Cognitive.BlindTrust do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.BlindTrust.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.BlindTrust.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     trust_level = Map.get(state, :trust_level, 0.8)
     confidence_in_others = Map.get(state, :confidence_in_others, 0.75)
 

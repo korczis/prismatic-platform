@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.UnemotionalAnalysis do
   This trait reflects a tendency toward objective evaluation and influences decision-making, problem-solving, and communication by minimizing emotional bias.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `objective_decision_making` - Objective decision making (0.0 to 1.0)
+  - `systematic_problem_solving` - Systematic problem solving (0.0 to 1.0)
+  - `evidence_based_communication` - Evidence based communication (0.0 to 1.0)
+  - `logical_thought_structure` - Logical thought structure (0.0 to 1.0)
+  - `emotional_detachment` - Emotional detachment (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          objective_decision_making: float(),
+          systematic_problem_solving: float(),
+          evidence_based_communication: float(),
+          logical_thought_structure: float(),
+          emotional_detachment: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fosters open-mindedness, enhancing analytical clarity
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.UnemotionalAnalysis do
     ]
 
   @impl true
-  def handle_event(state, %{type: :data_intensive_task}) do
+@doc """
+Handles the data_intensive_task event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.UnemotionalAnalysis{}
+    iex> event = %{type: :data_intensive_task}
+    iex> updated_state = PrismaticTraits.Cognitive.UnemotionalAnalysis.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.UnemotionalAnalysis)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :data_intensive_task}) do
+
     # Engaging in data-intensive tasks enhances logical and systematic processing capabilities
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.UnemotionalAnalysis do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.UnemotionalAnalysis.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.UnemotionalAnalysis.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     objective_decision_making = Map.get(state, :objective_decision_making, 0.75)
     logical_thought_structure = Map.get(state, :logical_thought_structure, 0.7)
 

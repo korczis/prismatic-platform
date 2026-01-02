@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Authoritarianism do
   This trait reflects a tendency toward rigid thinking, adherence to rules, and influences behaviors such as enforcing discipline and maintaining hierarchical structures.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `order_preference` - Order preference (0.0 to 1.0)
+  - `rule_adherence` - Rule adherence (0.0 to 1.0)
+  - `change_resistance` - Change resistance (0.0 to 1.0)
+  - `hierarchical_preference` - Hierarchical preference (0.0 to 1.0)
+  - `control_needs` - Control needs (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          order_preference: float(),
+          rule_adherence: float(),
+          change_resistance: float(),
+          hierarchical_preference: float(),
+          control_needs: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the need for order and control.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.Authoritarianism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Authoritarianism{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Authoritarianism.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Authoritarianism)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions reinforce the authoritarian preference for order and control.
     %__MODULE__{
       state
@@ -115,7 +148,25 @@ defmodule PrismaticTraits.Cognitive.Authoritarianism do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Authoritarianism.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Authoritarianism.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     order_preference = Map.get(state, :order_preference, 0.9)
     _rule_adherence = Map.get(state, :rule_adherence, 0.85)
     _change_resistance = Map.get(state, :change_resistance, 0.8)

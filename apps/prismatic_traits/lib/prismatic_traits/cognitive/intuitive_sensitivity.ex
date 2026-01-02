@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.IntuitiveSensitivity do
   This trait reflects a tendency toward perceiving underlying patterns and influences behaviors such as empathetic understanding, abstract thinking, and creative problem-solving.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `abstract_thinking` - Abstract thinking (0.0 to 1.0)
+  - `empathetic_response` - Empathetic response (0.0 to 1.0)
+  - `creative_problem_solving` - Creative problem solving (0.0 to 1.0)
+  - `intuitive_decision_making` - Intuitive decision making (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          pattern_recognition: float(),
+          abstract_thinking: float(),
+          empathetic_response: float(),
+          creative_problem_solving: float(),
+          intuitive_decision_making: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the intuitive capacity to perceive subtle patterns and insights.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.IntuitiveSensitivity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.IntuitiveSensitivity{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.IntuitiveSensitivity.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntuitiveSensitivity)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions enhance the ability to recognize patterns and engage in abstract thinking.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.IntuitiveSensitivity do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.IntuitiveSensitivity.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.IntuitiveSensitivity.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
     abstract_thinking = Map.get(state, :abstract_thinking, 0.75)
     empathetic_response = Map.get(state, :empathetic_response, 0.85)

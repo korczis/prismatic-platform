@@ -73,6 +73,42 @@ defmodule PrismaticTraits.Personality.Conformity do
       peer_influence: 0.9
     ]
 
+  @doc """
+
+
+  Handles the positive_feedback event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.Conformity{}
+
+
+      iex> event = %{type: :positive_feedback}
+
+
+      iex> updated_state = PrismaticTraits.Personality.Conformity.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.Conformity)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces conformity by affirming group-aligned behaviors.
@@ -111,6 +147,54 @@ defmodule PrismaticTraits.Personality.Conformity do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.Conformity.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.Conformity.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

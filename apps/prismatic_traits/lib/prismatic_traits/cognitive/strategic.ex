@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Strategic do
   This trait reflects a tendency toward long-term thinking, pattern recognition, and influences decision-making processes and problem-solving approaches.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `long_term_planning` - Long term planning (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `adaptive_problem_solving` - Adaptive problem solving (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          long_term_planning: float(),
+          risk_assessment: float(),
+          adaptive_problem_solving: float(),
+          pattern_recognition: float(),
+          decision_making: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance strategic thinking by reinforcing confidence in foresight and planning.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Strategic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_plan_execution}) do
+@doc """
+Handles the successful_plan_execution event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Strategic{}
+    iex> event = %{type: :successful_plan_execution}
+    iex> updated_state = PrismaticTraits.Cognitive.Strategic.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Strategic)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :successful_plan_execution}) do
+
     # Successfully executing a plan reinforces strategic confidence and foresight.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Strategic do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Strategic.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Strategic.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     long_term_planning = Map.get(state, :long_term_planning, 0.85)
     _risk_assessment = Map.get(state, :risk_assessment, 0.8)
     _adaptive_problem_solving = Map.get(state, :adaptive_problem_solving, 0.75)

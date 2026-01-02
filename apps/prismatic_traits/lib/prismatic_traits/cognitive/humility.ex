@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Humility do
   This trait reflects a tendency toward acknowledging personal limitations and influences behaviors such as openness to feedback, collaboration, and adaptive learning.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `open_mindedness` - Open mindedness (0.0 to 1.0)
+  - `collaborative_communication` - Collaborative communication (0.0 to 1.0)
+  - `adaptive_learning` - Adaptive learning (0.0 to 1.0)
+  - `self_reflection` - Self reflection (0.0 to 1.0)
+  - `empathy_expression` - Empathy expression (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          open_mindedness: float(),
+          collaborative_communication: float(),
+          adaptive_learning: float(),
+          self_reflection: float(),
+          empathy_expression: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the trait's openness and willingness to learn from others.
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.Humility do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Humility{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Humility.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Humility)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions enhance humility by reinforcing openness and willingness to engage.
     %__MODULE__{
       state
@@ -121,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.Humility do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Humility.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Humility.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     open_mindedness = Map.get(state, :open_mindedness, 0.75)
     collaborative_communication = Map.get(state, :collaborative_communication, 0.8)
     # Not directly used

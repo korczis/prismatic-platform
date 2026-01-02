@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.NarrowFocus do
   This trait reflects a tendency toward deep concentration and influences how individuals prioritize tasks, maintain attention, and filter distractions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `task_prioritization` - Task prioritization (0.0 to 1.0)
+  - `attention_to_detail` - Attention to detail (0.0 to 1.0)
+  - `distraction_filtering` - Distraction filtering (0.0 to 1.0)
+  - `depth_of_analysis` - Depth of analysis (0.0 to 1.0)
+  - `goal_orientation` - Goal orientation (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          task_prioritization: float(),
+          attention_to_detail: float(),
+          distraction_filtering: float(),
+          depth_of_analysis: float(),
+          goal_orientation: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance focus, allowing for deeper engagement.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.NarrowFocus do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.NarrowFocus{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.NarrowFocus.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.NarrowFocus)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces focus, encouraging deeper engagement in tasks.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.NarrowFocus do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.NarrowFocus.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.NarrowFocus.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     task_prioritization = Map.get(state, :task_prioritization, 0.8)
     attention_to_detail = Map.get(state, :attention_to_detail, 0.75)
     _distraction_filtering = Map.get(state, :distraction_filtering, 0.7)

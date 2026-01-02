@@ -78,6 +78,42 @@ defmodule PrismaticTraits.Personality.Collectivism do
       conflict_resolution: 0.7
     ]
 
+  @doc """
+
+
+  Handles the positive_group_experience event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.Collectivism{}
+
+
+      iex> event = %{type: :positive_group_experience}
+
+
+      iex> updated_state = PrismaticTraits.Personality.Collectivism.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.Collectivism)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_group_experience}) do
     # Positive group experiences enhance the trait, reinforcing the importance of group cohesion
@@ -116,6 +152,54 @@ defmodule PrismaticTraits.Personality.Collectivism do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.Collectivism.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.Collectivism.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

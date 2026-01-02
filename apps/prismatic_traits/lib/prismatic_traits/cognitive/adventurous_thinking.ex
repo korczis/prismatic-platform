@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AdventurousThinking do
   This trait reflects a tendency toward creativity, risk-taking, and curiosity, and influences behaviors such as seeking innovative solutions, adapting to change, and thriving in dynamic environments.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `creativity` - Creativity (0.0 to 1.0)
+  - `risk_taking` - Risk taking (0.0 to 1.0)
+  - `curiosity` - Curiosity (0.0 to 1.0)
+  - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)
+  - `innovative_problem_solving` - Innovative problem solving (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          creativity: float(),
+          risk_taking: float(),
+          curiosity: float(),
+          adaptive_thinking: float(),
+          innovative_problem_solving: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage exploration and innovation, fostering adventurous thinking.
@@ -79,7 +98,21 @@ defmodule PrismaticTraits.Cognitive.AdventurousThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :inspiration}) do
+@doc """
+Handles the inspiration event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AdventurousThinking{}
+    iex> event = %{type: :inspiration}
+    iex> updated_state = PrismaticTraits.Cognitive.AdventurousThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AdventurousThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :inspiration}) do
+
     # Inspiration boosts creativity and innovative problem-solving, encouraging adventurous thinking.
     %__MODULE__{
       state
@@ -118,7 +151,25 @@ defmodule PrismaticTraits.Cognitive.AdventurousThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AdventurousThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AdventurousThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     creativity = Map.get(state, :creativity, 0.8)
     curiosity = Map.get(state, :curiosity, 0.9)
 

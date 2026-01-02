@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SelfInterest do
   This trait reflects a tendency toward self-preservation and influences decision-making processes, often favoring outcomes that enhance personal gain or security.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `risk_management` - Risk management (0.0 to 1.0)
+  - `personal_priority` - Personal priority (0.0 to 1.0)
+  - `resource_allocation` - Resource allocation (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          risk_management: float(),
+          personal_priority: float(),
+          resource_allocation: float(),
+          strategic_planning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce self-interest by validating personal goals.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.SelfInterest do
     ]
 
   @impl true
-  def handle_event(state, %{type: :resource_gain}) do
+@doc """
+Handles the resource_gain event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SelfInterest{}
+    iex> event = %{type: :resource_gain}
+    iex> updated_state = PrismaticTraits.Cognitive.SelfInterest.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfInterest)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :resource_gain}) do
+
     # Resource gain boosts the self-interest trait, enhancing personal priority and planning.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.SelfInterest do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SelfInterest.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SelfInterest.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.8)
     _risk_management = Map.get(state, :risk_management, 0.75)
     personal_priority = Map.get(state, :personal_priority, 0.85)

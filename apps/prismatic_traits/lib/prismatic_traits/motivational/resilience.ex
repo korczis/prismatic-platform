@@ -81,6 +81,42 @@ defmodule PrismaticTraits.Motivational.Resilience do
       stress_tolerance: 0.65
     ]
 
+  @doc """
+
+
+  Handles the positive_feedback event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Motivational.Resilience{}
+
+
+      iex> event = %{type: :positive_feedback}
+
+
+      iex> updated_state = PrismaticTraits.Motivational.Resilience.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Motivational.Resilience)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances resilience by reinforcing self-confidence and the belief in one's abilities.
@@ -119,6 +155,54 @@ defmodule PrismaticTraits.Motivational.Resilience do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Motivational.Resilience.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Motivational.Resilience.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

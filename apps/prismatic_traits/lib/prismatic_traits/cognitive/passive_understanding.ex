@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.PassiveUnderstanding do
   This trait reflects a tendency toward quiet absorption of information and influences behaviors such as deep listening and reflective thinking. It allows individuals to process information without immediate judgment or response.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `reflective_thinking` - Reflective thinking (0.0 to 1.0)
+  - `active_listening` - Active listening (0.0 to 1.0)
+  - `information_absorption` - Information absorption (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  - `contextual_awareness` - Contextual awareness (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          reflective_thinking: float(),
+          active_listening: float(),
+          information_absorption: float(),
+          emotional_resilience: float(),
+          contextual_awareness: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, individuals with this trait absorb and internalize information more effectively.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.PassiveUnderstanding do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.PassiveUnderstanding{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.PassiveUnderstanding.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PassiveUnderstanding)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions enhance the trait's capacity for reflective thinking and information absorption.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.PassiveUnderstanding do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.PassiveUnderstanding.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.PassiveUnderstanding.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     reflective_thinking = Map.get(state, :reflective_thinking, 0.8)
     active_listening = Map.get(state, :active_listening, 0.85)
     information_absorption = Map.get(state, :information_absorption, 0.9)

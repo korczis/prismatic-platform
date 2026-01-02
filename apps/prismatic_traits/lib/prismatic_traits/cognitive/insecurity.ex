@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Insecurity do
   This trait reflects a tendency toward self-critical thinking and influences decision-making, social interactions, and emotional responses.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `self_doubt` - Self doubt (0.0 to 1.0)
+  - `need_for_validation` - Need for validation (0.0 to 1.0)
+  - `fear_of_failure` - Fear of failure (0.0 to 1.0)
+  - `social_anxiety` - Social anxiety (0.0 to 1.0)
+  - `overthinking` - Overthinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          self_doubt: float(),
+          need_for_validation: float(),
+          fear_of_failure: float(),
+          social_anxiety: float(),
+          overthinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide temporary reassurance, slightly bolstering confidence.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Insecurity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Insecurity{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Insecurity.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Insecurity)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback provides a temporary boost to self-esteem, reducing self-doubt and the need for validation.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Insecurity do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Insecurity.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Insecurity.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     self_doubt = Map.get(state, :self_doubt, 0.8)
     need_for_validation = Map.get(state, :need_for_validation, 0.75)
     _fear_of_failure = Map.get(state, :fear_of_failure, 0.85)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ConservativeApproach do
   This trait reflects a tendency toward careful analysis and influences behaviors such as thorough risk assessment and preference for proven methods over novel approaches.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `information_processing` - Information processing (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          risk_assessment: float(),
+          decision_making: float(),
+          problem_solving: float(),
+          information_processing: float(),
+          communication_style: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence, encouraging adherence to known strategies
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.ConservativeApproach do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ConservativeApproach{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.ConservativeApproach.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConservativeApproach)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances confidence, supporting a more balanced conservative approach
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.ConservativeApproach do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ConservativeApproach.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ConservativeApproach.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     risk_assessment = Map.get(state, :risk_assessment, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.75)
 

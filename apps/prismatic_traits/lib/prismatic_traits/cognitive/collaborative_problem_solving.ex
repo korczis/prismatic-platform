@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.CollaborativeProblemSolving do
   This trait reflects a tendency toward teamwork, adaptability, and collective intelligence, and influences behaviors like negotiation, consensus-building, and shared decision-making.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `team_cohesion` - Team cohesion (0.0 to 1.0)
+  - `negotiation_skills` - Negotiation skills (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `consensus_building` - Consensus building (0.0 to 1.0)
+  - `communication_efficiency` - Communication efficiency (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          team_cohesion: float(),
+          negotiation_skills: float(),
+          conflict_resolution: float(),
+          consensus_building: float(),
+          communication_efficiency: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In a supportive environment, this trait thrives, enhancing problem-solving capabilities.
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.CollaborativeProblemSolving do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_collaboration}) do
+@doc """
+Handles the successful_collaboration event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.CollaborativeProblemSolving{}
+    iex> event = %{type: :successful_collaboration}
+    iex> updated_state = PrismaticTraits.Cognitive.CollaborativeProblemSolving.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CollaborativeProblemSolving)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :successful_collaboration}) do
+
     # A successful collaboration event boosts all aspects of collaborative problem-solving, reflecting increased confidence and skill in group settings.
     %__MODULE__{
       state
@@ -115,7 +148,25 @@ defmodule PrismaticTraits.Cognitive.CollaborativeProblemSolving do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.CollaborativeProblemSolving.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.CollaborativeProblemSolving.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     team_cohesion = Map.get(state, :team_cohesion, 0.75)
     negotiation_skills = Map.get(state, :negotiation_skills, 0.8)
     conflict_resolution = Map.get(state, :conflict_resolution, 0.7)

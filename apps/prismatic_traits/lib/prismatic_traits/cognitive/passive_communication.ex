@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.PassiveCommunication do
   This trait reflects a tendency toward introspection, subtlety in expression, and a preference for indirect communication. It influences behaviors such as active listening, interpretation of body language, and a calm demeanor in conversations.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `active_listening` - Active listening (0.0 to 1.0)
+  - `non_verbal_interpretation` - Non verbal interpretation (0.0 to 1.0)
+  - `conflict_mediation` - Conflict mediation (0.0 to 1.0)
+  - `empathetic_response` - Empathetic response (0.0 to 1.0)
+  - `subtle_expression` - Subtle expression (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          active_listening: float(),
+          non_verbal_interpretation: float(),
+          conflict_mediation: float(),
+          empathetic_response: float(),
+          subtle_expression: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the trait's effectiveness in interpreting subtle cues.
@@ -87,7 +106,21 @@ defmodule PrismaticTraits.Cognitive.PassiveCommunication do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.PassiveCommunication{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.PassiveCommunication.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PassiveCommunication)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances the confidence in passive communication, boosting related state aspects.
     %__MODULE__{
       state
@@ -126,7 +159,25 @@ defmodule PrismaticTraits.Cognitive.PassiveCommunication do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.PassiveCommunication.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.PassiveCommunication.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     active_listening = Map.get(state, :active_listening, 0.7)
     _non_verbal_interpretation = Map.get(state, :non_verbal_interpretation, 0.7)
 

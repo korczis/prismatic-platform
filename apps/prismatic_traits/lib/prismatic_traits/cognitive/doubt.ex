@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.Doubt do
   This trait reflects a tendency toward questioning assumptions and influences decision-making and trust in information sources.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `questioning_intensity` - Questioning intensity (0.0 to 1.0)
+  - `skepticism_level` - Skepticism level (0.0 to 1.0)
+  - `analysis_depth` - Analysis depth (0.0 to 1.0)
+  - `trust_sensitivity` - Trust sensitivity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          questioning_intensity: float(),
+          skepticism_level: float(),
+          analysis_depth: float(),
+          trust_sensitivity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces confidence, reducing the intensity of doubt.
@@ -83,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.Doubt do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information}) do
+@doc """
+Handles the new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Doubt{}
+    iex> event = %{type: :new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.Doubt.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Doubt)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :new_information}) do
+
     # New information increases questioning intensity as the trait seeks to understand and verify details.
     %__MODULE__{
       state
@@ -113,7 +144,25 @@ defmodule PrismaticTraits.Cognitive.Doubt do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Doubt.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Doubt.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     questioning_intensity = Map.get(state, :questioning_intensity, 0.7)
     skepticism_level = Map.get(state, :skepticism_level, 0.8)
 

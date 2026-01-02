@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.IndependentThinking do
   This trait reflects a tendency toward originality, critical analysis, and self-directed learning and influences behaviors such as questioning established norms, seeking novel solutions, and valuing autonomy in thought.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `critical_analysis` - Critical analysis (0.0 to 1.0)
+  - `idea_generation` - Idea generation (0.0 to 1.0)
+  - `self_reflection` - Self reflection (0.0 to 1.0)
+  - `autonomous_learning` - Autonomous learning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          problem_solving: float(),
+          critical_analysis: float(),
+          idea_generation: float(),
+          self_reflection: float(),
+          autonomous_learning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage and reinforce self-driven thoughts and learning.
@@ -86,7 +105,21 @@ defmodule PrismaticTraits.Cognitive.IndependentThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :exposure_to_new_ideas}) do
+@doc """
+Handles the exposure_to_new_ideas event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.IndependentThinking{}
+    iex> event = %{type: :exposure_to_new_ideas}
+    iex> updated_state = PrismaticTraits.Cognitive.IndependentThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IndependentThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :exposure_to_new_ideas}) do
+
     # Exposure to new ideas stimulates independent thinking, enhancing problem-solving and idea generation
     %__MODULE__{
       state
@@ -116,7 +149,25 @@ defmodule PrismaticTraits.Cognitive.IndependentThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.IndependentThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.IndependentThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     problem_solving = Map.get(state, :problem_solving, 0.75)
     critical_analysis = Map.get(state, :critical_analysis, 0.8)
     idea_generation = Map.get(state, :idea_generation, 0.75)

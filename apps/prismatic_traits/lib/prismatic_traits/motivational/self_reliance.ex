@@ -86,6 +86,42 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
       self_motivation: 0.9
     ]
 
+  @doc """
+
+
+  Handles the positive_feedback event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Motivational.SelfReliance{}
+
+
+      iex> event = %{type: :positive_feedback}
+
+
+      iex> updated_state = PrismaticTraits.Motivational.SelfReliance.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Motivational.SelfReliance)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback enhances self-reliance by boosting confidence in one's abilities.
@@ -124,6 +160,54 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Motivational.SelfReliance.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Motivational.SelfReliance.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.MeditativeReflection do
   This trait reflects a tendency toward introspection and mindfulness, influencing behaviors such as calm decision-making and thoughtful communication.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `thoughtful_analysis` - Thoughtful analysis (0.0 to 1.0)
+  - `mindful_communication` - Mindful communication (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  - `situational_awareness` - Situational awareness (0.0 to 1.0)
+  - `calm_decision_making` - Calm decision making (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          thoughtful_analysis: float(),
+          mindful_communication: float(),
+          emotional_resilience: float(),
+          situational_awareness: float(),
+          calm_decision_making: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fosters deeper contemplation and clarity.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.MeditativeReflection do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.MeditativeReflection{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.MeditativeReflection.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.MeditativeReflection)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions enhance reflective thinking and deepen analytical capabilities.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.MeditativeReflection do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.MeditativeReflection.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.MeditativeReflection.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     thoughtful_analysis = Map.get(state, :thoughtful_analysis, 0.7)
     calm_decision_making = Map.get(state, :calm_decision_making, 0.7)
 

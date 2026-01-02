@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.AmbiguityTolerance do
   This trait reflects a tendency toward openness to new ideas and flexibility in thought processes and influences decision-making, creative problem solving, and adaptive behavior in unfamiliar scenarios.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `openness_to_experience` - Openness to experience (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `stress_resilience` - Stress resilience (0.0 to 1.0)
+  - `innovative_thinking` - Innovative thinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          openness_to_experience: float(),
+          adaptability: float(),
+          stress_resilience: float(),
+          innovative_thinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance comfort with ambiguity, encouraging openness and exploration.
@@ -78,7 +95,21 @@ defmodule PrismaticTraits.Cognitive.AmbiguityTolerance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AmbiguityTolerance{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.AmbiguityTolerance.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AmbiguityTolerance)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # A positive interaction encourages openness and increases adaptability, enhancing ambiguity tolerance.
     %__MODULE__{
       state
@@ -116,7 +147,25 @@ defmodule PrismaticTraits.Cognitive.AmbiguityTolerance do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AmbiguityTolerance.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AmbiguityTolerance.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     openness_to_experience = Map.get(state, :openness_to_experience, 0.8)
     adaptability = Map.get(state, :adaptability, 0.7)
     _stress_resilience = Map.get(state, :stress_resilience, 0.75)

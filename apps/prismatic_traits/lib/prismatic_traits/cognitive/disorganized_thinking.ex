@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DisorganizedThinking do
   This trait reflects a tendency toward fragmented, unpredictable thinking and influences behaviors such as inconsistent communication, difficulty in following structured tasks, and unique problem-solving approaches.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `abstract_thinking` - Abstract thinking (0.0 to 1.0)
+  - `focus_duration` - Focus duration (0.0 to 1.0)
+  - `problem_solving_approach` - Problem solving approach (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  - `creative_expression` - Creative expression (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          abstract_thinking: float(),
+          focus_duration: float(),
+          problem_solving_approach: float(),
+          communication_style: float(),
+          creative_expression: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide a supportive environment, allowing disorganized thoughts to be expressed creatively.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.DisorganizedThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :creative_task}) do
+@doc """
+Handles the creative_task event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DisorganizedThinking{}
+    iex> event = %{type: :creative_task}
+    iex> updated_state = PrismaticTraits.Cognitive.DisorganizedThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DisorganizedThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :creative_task}) do
+
     # Engaging in creative tasks enhances abstract thinking and creative expression as these tasks align well with the strengths of disorganized thinking.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.DisorganizedThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DisorganizedThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DisorganizedThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     abstract_thinking = Map.get(state, :abstract_thinking, 0.85)
     focus_duration = Map.get(state, :focus_duration, 0.6)
     problem_solving_approach = Map.get(state, :problem_solving_approach, 0.65)

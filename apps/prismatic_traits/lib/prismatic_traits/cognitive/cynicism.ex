@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Cynicism do
   This trait reflects a tendency toward distrust and skepticism and influences critical evaluation of information and interactions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `skepticism_level` - Skepticism level (0.0 to 1.0)
+  - `trust_baseline` - Trust baseline (0.0 to 1.0)
+  - `critical_inquiry` - Critical inquiry (0.0 to 1.0)
+  - `motive_analysis` - Motive analysis (0.0 to 1.0)
+  - `authority_questioning` - Authority questioning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          skepticism_level: float(),
+          trust_baseline: float(),
+          critical_inquiry: float(),
+          motive_analysis: float(),
+          authority_questioning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, cynicism is slightly tempered as trust can temporarily increase.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Cynicism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Cynicism{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Cynicism.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Cynicism)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions slightly reduce skepticism and increase trust.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Cynicism do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Cynicism.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Cynicism.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     skepticism_level = Map.get(state, :skepticism_level, 0.8)
     trust_baseline = Map.get(state, :trust_baseline, 0.4)
     _critical_inquiry = Map.get(state, :critical_inquiry, 0.7)

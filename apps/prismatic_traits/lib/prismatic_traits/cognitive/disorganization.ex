@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Disorganization do
   This trait reflects a tendency toward chaotic thought patterns and influences the ability to organize, prioritize, and manage tasks effectively.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `task_management` - Task management (0.0 to 1.0)
+  - `focus_duration` - Focus duration (0.0 to 1.0)
+  - `idea_generation` - Idea generation (0.0 to 1.0)
+  - `problem_solving_approach` - Problem solving approach (0.0 to 1.0)
+  - `communication_clarity` - Communication clarity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          task_management: float(),
+          focus_duration: float(),
+          idea_generation: float(),
+          problem_solving_approach: float(),
+          communication_clarity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can help channel disorganized thoughts into creative outputs.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.Disorganization do
     ]
 
   @impl true
-  def handle_event(state, %{type: :focus_improvement}) do
+@doc """
+Handles the focus_improvement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Disorganization{}
+    iex> event = %{type: :focus_improvement}
+    iex> updated_state = PrismaticTraits.Cognitive.Disorganization.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Disorganization)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :focus_improvement}) do
+
     # This event represents an improvement in focus, which can help manage disorganization.
     %__MODULE__{
       state
@@ -132,7 +165,25 @@ defmodule PrismaticTraits.Cognitive.Disorganization do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Disorganization.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Disorganization.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     focus_duration = Map.get(state, :focus_duration, 0.3)
     idea_generation = Map.get(state, :idea_generation, 0.7)
 

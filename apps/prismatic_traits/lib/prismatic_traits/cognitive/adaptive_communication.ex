@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AdaptiveCommunication do
   This trait reflects a tendency toward flexibility and empathy in communication and influences how one interprets social cues and adjusts their verbal and non-verbal responses accordingly.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `verbal_expression` - Verbal expression (0.0 to 1.0)
+  - `non_verbal_cues` - Non verbal cues (0.0 to 1.0)
+  - `emotional_resonance` - Emotional resonance (0.0 to 1.0)
+  - `contextual_awareness` - Contextual awareness (0.0 to 1.0)
+  - `social_adaptability` - Social adaptability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          verbal_expression: float(),
+          non_verbal_cues: float(),
+          emotional_resonance: float(),
+          contextual_awareness: float(),
+          social_adaptability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, this trait enhances the ability to expand on ideas and express enthusiasm.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.AdaptiveCommunication do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AdaptiveCommunication{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.AdaptiveCommunication.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AdaptiveCommunication)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances confidence in verbal expression and emotional resonance.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.AdaptiveCommunication do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AdaptiveCommunication.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AdaptiveCommunication.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     verbal_expression = Map.get(state, :verbal_expression, 0.8)
     contextual_awareness = Map.get(state, :contextual_awareness, 0.9)
     _social_adaptability = Map.get(state, :social_adaptability, 0.8)

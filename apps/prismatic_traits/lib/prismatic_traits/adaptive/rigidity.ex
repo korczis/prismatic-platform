@@ -77,6 +77,63 @@ defmodule PrismaticTraits.Adaptive.Rigidity do
       emotional_resilience: 0.75
     ]
 
+  @doc """
+
+
+  Handles event and updates trait state.
+
+
+  """
+
+
+  @doc """
+
+
+
+  Handles the positive_feedback event and updates trait state.
+
+
+
+  
+
+
+
+  ## Examples
+
+
+
+  
+
+
+
+      iex> state = %PrismaticTraits.Adaptive.Rigidity{}
+
+
+
+      iex> event = %{type: :positive_feedback}
+
+
+
+      iex> updated_state = PrismaticTraits.Adaptive.Rigidity.handle_event(state, event)
+
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Adaptive.Rigidity)
+
+
+
+      true
+
+
+
+  
+
+
+
+  """
+
+
+
   @impl true
   def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces rigidity, boosting decision-making confidence and emotional resilience.
@@ -106,6 +163,79 @@ defmodule PrismaticTraits.Adaptive.Rigidity do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions.
+
+
+  """
+
+
+  @doc """
+
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+
+  
+
+
+
+  ## Examples
+
+
+
+  
+
+
+
+      iex> state = %{}
+
+
+
+      iex> instructions = PrismaticTraits.Adaptive.Rigidity.prompt_instructions(state)
+
+
+
+      iex> is_binary(instructions)
+
+
+
+      true
+
+
+
+  
+
+
+
+      iex> state = %{some_field: 0.8}
+
+
+
+      iex> instructions = PrismaticTraits.Adaptive.Rigidity.prompt_instructions(state)
+
+
+
+      iex> String.length(instructions) > 0
+
+
+
+      true
+
+
+
+  
+
+
+
+  """
+
+
 
   @impl true
   def prompt_instructions(state) do

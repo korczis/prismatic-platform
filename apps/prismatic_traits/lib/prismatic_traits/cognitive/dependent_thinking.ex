@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DependentThinking do
   This trait reflects a tendency toward seeking guidance and confirmation from others and influences how individuals approach problem-solving and decision-making processes.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `information_processing` - Information processing (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  - `confidence_levels` - Confidence levels (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          problem_solving: float(),
+          information_processing: float(),
+          emotional_resilience: float(),
+          confidence_levels: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Increases trust and reliance on external feedback
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.DependentThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :feedback_received}) do
+@doc """
+Handles the feedback_received event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DependentThinking{}
+    iex> event = %{type: :feedback_received}
+    iex> updated_state = PrismaticTraits.Cognitive.DependentThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DependentThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :feedback_received}) do
+
     # Positive feedback boosts confidence and decision-making, enhancing reliance on trusted sources
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.DependentThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DependentThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DependentThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     confidence_levels = Map.get(state, :confidence_levels, 0.6)
     problem_solving = Map.get(state, :problem_solving, 0.7)
 

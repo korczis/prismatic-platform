@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Restlessness do
   This trait reflects a tendency toward constant mental activity, exploration of new ideas, and a craving for change, influencing behaviors such as impulsive decision-making and difficulty with prolonged focus.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `mental_agility` - Mental agility (0.0 to 1.0)
+  - `focus_duration` - Focus duration (0.0 to 1.0)
+  - `impulsive_tendencies` - Impulsive tendencies (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `emotional_volatility` - Emotional volatility (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          mental_agility: float(),
+          focus_duration: float(),
+          impulsive_tendencies: float(),
+          adaptability: float(),
+          emotional_volatility: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions stimulate curiosity and engagement, enhancing energy and exploration.
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.Restlessness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :creative_task}) do
+@doc """
+Handles the creative_task event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Restlessness{}
+    iex> event = %{type: :creative_task}
+    iex> updated_state = PrismaticTraits.Cognitive.Restlessness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Restlessness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :creative_task}) do
+
     # Creative tasks invigorate mental agility and adaptability, increasing these aspects.
     %__MODULE__{
       state
@@ -121,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.Restlessness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Restlessness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Restlessness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     mental_agility = Map.get(state, :mental_agility, 0.8)
     _focus_duration = Map.get(state, :focus_duration, 0.6)
     impulsive_tendencies = Map.get(state, :impulsive_tendencies, 0.7)

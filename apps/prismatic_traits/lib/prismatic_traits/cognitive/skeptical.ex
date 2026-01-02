@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Skeptical do
   This trait reflects a tendency toward critical analysis and influences the evaluation of new information, decision-making processes, and communication of ideas.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `critical_thinking` - Critical thinking (0.0 to 1.0)
+  - `evidence_evaluation` - Evidence evaluation (0.0 to 1.0)
+  - `information_scrutiny` - Information scrutiny (0.0 to 1.0)
+  - `decision_cautiousness` - Decision cautiousness (0.0 to 1.0)
+  - `communication_clarity` - Communication clarity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          critical_thinking: float(),
+          evidence_evaluation: float(),
+          information_scrutiny: float(),
+          decision_cautiousness: float(),
+          communication_clarity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction increases openness to new ideas while maintaining a critical perspective.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Skeptical do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information}) do
+@doc """
+Handles the new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Skeptical{}
+    iex> event = %{type: :new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.Skeptical.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Skeptical)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :new_information}) do
+
     # When encountering new information, the skeptical trait enhances scrutiny and evaluation.
     %__MODULE__{
       state
@@ -114,7 +147,25 @@ defmodule PrismaticTraits.Cognitive.Skeptical do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Skeptical.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Skeptical.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     critical_thinking = Map.get(state, :critical_thinking, 0.75)
     evidence_evaluation = Map.get(state, :evidence_evaluation, 0.8)
     information_scrutiny = Map.get(state, :information_scrutiny, 0.85)

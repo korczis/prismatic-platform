@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.Adventurousness do
   This trait reflects a tendency toward curiosity, risk-taking, and open-mindedness, and influences behaviors such as exploring new ideas, embracing uncertainty, and seeking diverse experiences.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `curiosity` - Curiosity (0.0 to 1.0)
+  - `risk_taking` - Risk taking (0.0 to 1.0)
+  - `novelty_seeking` - Novelty seeking (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          curiosity: float(),
+          risk_taking: float(),
+          novelty_seeking: float(),
+          adaptability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the eagerness for new experiences and learning.
@@ -84,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.Adventurousness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Adventurousness{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Adventurousness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Adventurousness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions boost adventurous traits by enhancing curiosity and willingness to take risks.
     %__MODULE__{
       state
@@ -123,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.Adventurousness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Adventurousness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Adventurousness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     curiosity = Map.get(state, :curiosity, 0.8)
     risk_taking = Map.get(state, :risk_taking, 0.7)
     _novelty_seeking = Map.get(state, :novelty_seeking, 0.75)

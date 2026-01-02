@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.RigidPlanning do
   This trait reflects a tendency toward systematic thinking, adherence to established plans, and influences behaviors such as reluctance to deviate from a chosen path and a preference for order over chaos.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `consistency_preference` - Consistency preference (0.0 to 1.0)
+  - `flexibility_resistance` - Flexibility resistance (0.0 to 1.0)
+  - `order_adherence` - Order adherence (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          strategic_planning: float(),
+          consistency_preference: float(),
+          flexibility_resistance: float(),
+          order_adherence: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the confidence in existing plans and structures
@@ -83,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.RigidPlanning do
     ]
 
   @impl true
-  def handle_event(state, %{type: :plan_success}) do
+@doc """
+Handles the plan_success event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.RigidPlanning{}
+    iex> event = %{type: :plan_success}
+    iex> updated_state = PrismaticTraits.Cognitive.RigidPlanning.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RigidPlanning)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :plan_success}) do
+
     # A successful plan execution reinforces the confidence in rigid planning, increasing strategic planning and order adherence.
     %__MODULE__{
       state
@@ -122,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.RigidPlanning do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.RigidPlanning.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.RigidPlanning.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     strategic_planning = Map.get(state, :strategic_planning, 0.8)
     _consistency_preference = Map.get(state, :consistency_preference, 0.85)
     flexibility_resistance = Map.get(state, :flexibility_resistance, 0.75)

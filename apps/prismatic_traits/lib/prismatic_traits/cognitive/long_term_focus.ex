@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.LongTermFocus do
   This trait reflects a tendency toward persistent attention and influences behaviors such as goal-setting, strategic planning, and the ability to maintain motivation despite distractions or setbacks.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `sustained_attention` - Sustained attention (0.0 to 1.0)
+  - `goal_commitment` - Goal commitment (0.0 to 1.0)
+  - `distraction_resistance` - Distraction resistance (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `motivation_level` - Motivation level (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          sustained_attention: float(),
+          goal_commitment: float(),
+          distraction_resistance: float(),
+          strategic_planning: float(),
+          motivation_level: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost motivation and reinforce the focus on long-term goals.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.LongTermFocus do
     ]
 
   @impl true
-  def handle_event(state, %{type: :achieved_milestone}) do
+@doc """
+Handles the achieved_milestone event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.LongTermFocus{}
+    iex> event = %{type: :achieved_milestone}
+    iex> updated_state = PrismaticTraits.Cognitive.LongTermFocus.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.LongTermFocus)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :achieved_milestone}) do
+
     # Achieving a milestone reinforces focus and boosts motivation, increasing commitment and strategic planning.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.LongTermFocus do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.LongTermFocus.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.LongTermFocus.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_commitment = Map.get(state, :goal_commitment, 0.85)
     motivation_level = Map.get(state, :motivation_level, 0.9)
 

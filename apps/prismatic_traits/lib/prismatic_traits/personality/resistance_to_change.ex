@@ -86,6 +86,42 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
       social_interaction: 0.65
     ]
 
+  @doc """
+
+
+  Handles the positive_feedback event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.ResistanceToChange{}
+
+
+      iex> event = %{type: :positive_feedback}
+
+
+      iex> updated_state = PrismaticTraits.Personality.ResistanceToChange.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.ResistanceToChange)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback encourages stability and reinforces existing behaviors, enhancing communication style.
@@ -124,6 +160,54 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.ResistanceToChange.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.ResistanceToChange.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

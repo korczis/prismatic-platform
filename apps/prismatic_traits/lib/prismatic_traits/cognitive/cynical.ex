@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Cynical do
   This trait reflects a tendency toward skepticism, doubt, and critical analysis and influences behaviors such as questioning motives and challenging assumptions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `critical_analysis` - Critical analysis (0.0 to 1.0)
+  - `questioning_motives` - Questioning motives (0.0 to 1.0)
+  - `skeptical_evaluation` - Skeptical evaluation (0.0 to 1.0)
+  - `ironic_communication` - Ironic communication (0.0 to 1.0)
+  - `distrust_of_authority` - Distrust of authority (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          critical_analysis: float(),
+          questioning_motives: float(),
+          skeptical_evaluation: float(),
+          ironic_communication: float(),
+          distrust_of_authority: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions may be met with suspicion, yet can slightly ease skepticism.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.Cynical do
     ]
 
   @impl true
-  def handle_event(state, %{type: :exposure_to_unreliable_information}) do
+@doc """
+Handles the exposure_to_unreliable_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Cynical{}
+    iex> event = %{type: :exposure_to_unreliable_information}
+    iex> updated_state = PrismaticTraits.Cognitive.Cynical.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Cynical)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :exposure_to_unreliable_information}) do
+
     # Exposure to unreliable information heightens skepticism, increasing the focus on critical analysis
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.Cynical do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Cynical.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Cynical.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     critical_analysis = Map.get(state, :critical_analysis, 0.8)
     # Note the underscore prefix
     _ironic_communication = Map.get(state, :ironic_communication, 0.7)

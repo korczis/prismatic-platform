@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Creativity do
   This trait reflects a tendency toward innovative, adaptive thinking and influences problem-solving, artistic expression, and the ability to think outside conventional frameworks.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `divergent_thinking` - Divergent thinking (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `artistic_expression` - Artistic expression (0.0 to 1.0)
+  - `adaptive_reasoning` - Adaptive reasoning (0.0 to 1.0)
+  - `innovative_communication` - Innovative communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          divergent_thinking: float(),
+          problem_solving: float(),
+          artistic_expression: float(),
+          adaptive_reasoning: float(),
+          innovative_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Encouraging and supportive interactions enhance creative thinking
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Creativity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Creativity{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Creativity.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Creativity)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces creative confidence, enhancing divergent thinking and artistic expression
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Creativity do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Creativity.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Creativity.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     divergent_thinking = Map.get(state, :divergent_thinking, 0.8)
     artistic_expression = Map.get(state, :artistic_expression, 0.85)
     _problem_solving = Map.get(state, :problem_solving, 0.75)

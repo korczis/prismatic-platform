@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SystematicThinking do
   This trait reflects a tendency toward logical analysis, precision, and methodical exploration of ideas and influences strategic decision-making and thorough evaluation of complex scenarios.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `logical_analysis` - Logical analysis (0.0 to 1.0)
+  - `structured_problem_solving` - Structured problem solving (0.0 to 1.0)
+  - `strategic_decision_making` - Strategic decision making (0.0 to 1.0)
+  - `clear_communication` - Clear communication (0.0 to 1.0)
+  - `methodical_planning` - Methodical planning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          logical_analysis: float(),
+          structured_problem_solving: float(),
+          strategic_decision_making: float(),
+          clear_communication: float(),
+          methodical_planning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions, where the environment encourages analysis and structured dialogue, enhance this trait.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.SystematicThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_task}) do
+@doc """
+Handles the complex_task event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SystematicThinking{}
+    iex> event = %{type: :complex_task}
+    iex> updated_state = PrismaticTraits.Cognitive.SystematicThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SystematicThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :complex_task}) do
+
     # Engaging with complex tasks enhances systematic thinking by requiring deeper analysis and strategic planning.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.SystematicThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SystematicThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SystematicThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     strategic_decision_making = Map.get(state, :strategic_decision_making, 0.7)
     _methodical_planning = Map.get(state, :methodical_planning, 0.8)
 

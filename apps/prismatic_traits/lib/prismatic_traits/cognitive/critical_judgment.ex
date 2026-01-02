@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.CriticalJudgment do
   This trait reflects a tendency toward analytical thinking, skepticism towards unsubstantiated claims, and influences decision-making processes, debate engagement, and problem-solving strategies.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `analytical_reasoning` - Analytical reasoning (0.0 to 1.0)
+  - `skeptical_evaluation` - Skeptical evaluation (0.0 to 1.0)
+  - `evidence_based_decision_making` - Evidence based decision making (0.0 to 1.0)
+  - `argumentation_skill` - Argumentation skill (0.0 to 1.0)
+  - `bias_detection` - Bias detection (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          analytical_reasoning: float(),
+          skeptical_evaluation: float(),
+          evidence_based_decision_making: float(),
+          argumentation_skill: float(),
+          bias_detection: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions, such as constructive feedback, enhance critical evaluation.
@@ -81,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.CriticalJudgment do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.CriticalJudgment{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.CriticalJudgment.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalJudgment)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback encourages more thorough analytical reasoning and boosts confidence in judgment.
     %__MODULE__{
       state
@@ -120,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.CriticalJudgment do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.CriticalJudgment.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.CriticalJudgment.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     analytical_reasoning = Map.get(state, :analytical_reasoning, 0.7)
     skeptical_evaluation = Map.get(state, :skeptical_evaluation, 0.7)
     _evidence_based_decision_making = Map.get(state, :evidence_based_decision_making, 0.7)

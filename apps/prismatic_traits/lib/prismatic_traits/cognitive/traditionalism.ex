@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Traditionalism do
   This trait reflects a tendency toward valuing historical continuity and influences behaviors such as resistance to change and preference for conventional methods.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_consistency` - Decision consistency (0.0 to 1.0)
+  - `resistance_to_change` - Resistance to change (0.0 to 1.0)
+  - `value_alignment` - Value alignment (0.0 to 1.0)
+  - `risk_aversion` - Risk aversion (0.0 to 1.0)
+  - `respect_for_authority` - Respect for authority (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_consistency: float(),
+          resistance_to_change: float(),
+          value_alignment: float(),
+          risk_aversion: float(),
+          respect_for_authority: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce traditional beliefs, validating long-held views.
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.Traditionalism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :exposure_to_change}) do
+@doc """
+Handles the exposure_to_change event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Traditionalism{}
+    iex> event = %{type: :exposure_to_change}
+    iex> updated_state = PrismaticTraits.Cognitive.Traditionalism.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Traditionalism)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :exposure_to_change}) do
+
     # Exposure to change can challenge traditionalist views, potentially decreasing resistance to change.
     %__MODULE__{
       state
@@ -121,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.Traditionalism do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Traditionalism.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Traditionalism.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_consistency = Map.get(state, :decision_consistency, 0.85)
     resistance_to_change = Map.get(state, :resistance_to_change, 0.9)
     _value_alignment = Map.get(state, :value_alignment, 0.88)

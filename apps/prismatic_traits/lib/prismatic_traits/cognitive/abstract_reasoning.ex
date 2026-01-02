@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AbstractReasoning do
   This trait reflects a tendency toward analytical thinking, conceptualization, and influences decision-making and problem-solving strategies.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `theoretical_analysis` - Theoretical analysis (0.0 to 1.0)
+  - `conceptual_frameworks` - Conceptual frameworks (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `innovative_problem_solving` - Innovative problem solving (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          pattern_recognition: float(),
+          theoretical_analysis: float(),
+          conceptual_frameworks: float(),
+          strategic_planning: float(),
+          innovative_problem_solving: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the ability to think abstractly due to increased confidence and encouragement.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.AbstractReasoning do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_scenario}) do
+@doc """
+Handles the complex_scenario event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AbstractReasoning{}
+    iex> event = %{type: :complex_scenario}
+    iex> updated_state = PrismaticTraits.Cognitive.AbstractReasoning.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AbstractReasoning)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :complex_scenario}) do
+
     # Encountering a complex scenario enhances the need for abstract reasoning, increasing proficiency in related areas.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.AbstractReasoning do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AbstractReasoning.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AbstractReasoning.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
     theoretical_analysis = Map.get(state, :theoretical_analysis, 0.75)
 

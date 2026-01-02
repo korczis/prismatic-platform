@@ -84,6 +84,42 @@ defmodule PrismaticTraits.Moral.SelfInterest do
       empathy_suppression: 0.6
     ]
 
+  @doc """
+
+
+  Handles the personal_success event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Moral.SelfInterest{}
+
+
+      iex> event = %{type: :personal_success}
+
+
+      iex> updated_state = PrismaticTraits.Moral.SelfInterest.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Moral.SelfInterest)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :personal_success}) do
     # Personal success reinforces self-interest by validating the focus on personal goals.
@@ -130,6 +166,54 @@ defmodule PrismaticTraits.Moral.SelfInterest do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Moral.SelfInterest.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Moral.SelfInterest.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

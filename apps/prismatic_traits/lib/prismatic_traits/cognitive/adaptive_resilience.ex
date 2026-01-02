@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AdaptiveResilience do
   This trait reflects a tendency toward flexibility, resourcefulness, and influences how individuals navigate stress, overcome setbacks, and embrace change.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `stress_management` - Stress management (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `innovation_initiatives` - Innovation initiatives (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          stress_management: float(),
+          problem_solving: float(),
+          emotional_regulation: float(),
+          adaptability: float(),
+          innovation_initiatives: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the individual's ability to adapt and recover by providing encouragement and support.
@@ -86,7 +105,21 @@ defmodule PrismaticTraits.Cognitive.AdaptiveResilience do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AdaptiveResilience{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.AdaptiveResilience.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AdaptiveResilience)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances adaptive resilience by boosting confidence and motivation.
     %__MODULE__{
       state
@@ -125,7 +158,25 @@ defmodule PrismaticTraits.Cognitive.AdaptiveResilience do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AdaptiveResilience.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AdaptiveResilience.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     stress_management = Map.get(state, :stress_management, 0.7)
     adaptability = Map.get(state, :adaptability, 0.8)
     # Not directly used in the prompt

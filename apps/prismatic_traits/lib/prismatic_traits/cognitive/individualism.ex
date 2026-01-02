@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Individualism do
   This trait reflects a tendency toward self-direction and influences behaviors such as decision-making, personal expression, and interactions with group dynamics.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `personal_autonomy` - Personal autonomy (0.0 to 1.0)
+  - `self_reliance` - Self reliance (0.0 to 1.0)
+  - `independence` - Independence (0.0 to 1.0)
+  - `assertiveness` - Assertiveness (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          personal_autonomy: float(),
+          self_reliance: float(),
+          independence: float(),
+          assertiveness: float(),
+          adaptability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in self-reliance and autonomy.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.Individualism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Individualism{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Individualism.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Individualism)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces personal autonomy and encourages further self-reliance.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.Individualism do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Individualism.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Individualism.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     personal_autonomy = Map.get(state, :personal_autonomy, 0.7)
     _self_reliance = Map.get(state, :self_reliance, 0.6)
     independence = Map.get(state, :independence, 0.7)

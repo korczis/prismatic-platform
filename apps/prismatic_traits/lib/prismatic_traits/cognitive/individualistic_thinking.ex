@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.IndividualisticThinking do
   This trait reflects a tendency toward independence and personal expression and influences decision-making, problem-solving, and interaction styles.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `creative_problem_solving` - Creative problem solving (0.0 to 1.0)
+  - `self_expression` - Self expression (0.0 to 1.0)
+  - `independent_learning` - Independent learning (0.0 to 1.0)
+  - `critical_evaluation` - Critical evaluation (0.0 to 1.0)
+  - `innovation_initiation` - Innovation initiation (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          creative_problem_solving: float(),
+          self_expression: float(),
+          independent_learning: float(),
+          critical_evaluation: float(),
+          innovation_initiation: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Engaging in positive interactions promotes confidence in personal ideas and values.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.IndividualisticThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.IndividualisticThinking{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.IndividualisticThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IndividualisticThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Receiving positive feedback bolsters confidence, enhancing self-expression and innovation.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.IndividualisticThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.IndividualisticThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.IndividualisticThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.7)
     _self_expression = Map.get(state, :self_expression, 0.6)
 

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AttentionToDetail do
   This trait reflects a tendency toward thoroughness, conscientiousness, and an acute awareness of details, influencing behaviors such as error-checking, careful planning, and methodical execution.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `error_detection` - Error detection (0.0 to 1.0)
+  - `precision_in_execution` - Precision in execution (0.0 to 1.0)
+  - `thorough_analysis` - Thorough analysis (0.0 to 1.0)
+  - `quality_control` - Quality control (0.0 to 1.0)
+  - `methodical_planning` - Methodical planning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          error_detection: float(),
+          precision_in_execution: float(),
+          thorough_analysis: float(),
+          quality_control: float(),
+          methodical_planning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions stimulate focus and diligence, enhancing detail orientation.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.AttentionToDetail do
     ]
 
   @impl true
-  def handle_event(state, %{type: :task_completion}) do
+@doc """
+Handles the task_completion event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AttentionToDetail{}
+    iex> event = %{type: :task_completion}
+    iex> updated_state = PrismaticTraits.Cognitive.AttentionToDetail.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AttentionToDetail)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :task_completion}) do
+
     # Completing a task effectively reinforces attention to detail, boosting relevant aspects.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.AttentionToDetail do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AttentionToDetail.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AttentionToDetail.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     error_detection = Map.get(state, :error_detection, 0.8)
     precision_in_execution = Map.get(state, :precision_in_execution, 0.75)
     thorough_analysis = Map.get(state, :thorough_analysis, 0.7)

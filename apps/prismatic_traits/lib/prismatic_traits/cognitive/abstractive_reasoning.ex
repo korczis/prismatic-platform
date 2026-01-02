@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AbstractiveReasoning do
   This trait reflects a tendency toward innovative thinking and influences creative problem-solving and abstract communication.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `creative_problem_solving` - Creative problem solving (0.0 to 1.0)
+  - `abstract_communication` - Abstract communication (0.0 to 1.0)
+  - `theoretical_analysis` - Theoretical analysis (0.0 to 1.0)
+  - `innovative_connections` - Innovative connections (0.0 to 1.0)
+  - `conceptual_thinking` - Conceptual thinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          creative_problem_solving: float(),
+          abstract_communication: float(),
+          theoretical_analysis: float(),
+          innovative_connections: float(),
+          conceptual_thinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance creative synthesis and openness to abstract ideas.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.AbstractiveReasoning do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_task}) do
+@doc """
+Handles the complex_task event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AbstractiveReasoning{}
+    iex> event = %{type: :complex_task}
+    iex> updated_state = PrismaticTraits.Cognitive.AbstractiveReasoning.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AbstractiveReasoning)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :complex_task}) do
+
     # Complex tasks enhance the ability to think abstractly, boosting conceptual thinking and innovative connections.
     %__MODULE__{
       state
@@ -119,7 +152,25 @@ defmodule PrismaticTraits.Cognitive.AbstractiveReasoning do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AbstractiveReasoning.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AbstractiveReasoning.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.7)
     abstract_communication = Map.get(state, :abstract_communication, 0.75)
 

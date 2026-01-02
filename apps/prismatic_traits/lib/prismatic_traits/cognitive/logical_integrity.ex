@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.LogicalIntegrity do
   This trait reflects a tendency toward structured thinking, clarity in decision-making, and influences behaviors such as methodical problem-solving and a preference for logical consistency over emotional reasoning.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `coherent_reasoning` - Coherent reasoning (0.0 to 1.0)
+  - `methodical_problem_solving` - Methodical problem solving (0.0 to 1.0)
+  - `structured_communication` - Structured communication (0.0 to 1.0)
+  - `analytical_clarity` - Analytical clarity (0.0 to 1.0)
+  - `logical_consistency` - Logical consistency (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          coherent_reasoning: float(),
+          methodical_problem_solving: float(),
+          structured_communication: float(),
+          analytical_clarity: float(),
+          logical_consistency: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces logical confidence, boosting analytical clarity
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.LogicalIntegrity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.LogicalIntegrity{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.LogicalIntegrity.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.LogicalIntegrity)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces confidence in logical reasoning, enhancing clarity and consistency
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.LogicalIntegrity do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.LogicalIntegrity.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.LogicalIntegrity.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     coherent_reasoning = Map.get(state, :coherent_reasoning, 0.7)
     _methodical_problem_solving = Map.get(state, :methodical_problem_solving, 0.7)
 

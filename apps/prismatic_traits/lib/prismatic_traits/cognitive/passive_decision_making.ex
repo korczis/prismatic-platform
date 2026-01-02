@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.PassiveDecisionMaking do
   This trait reflects a tendency toward non-confrontational approaches and influences patterns of avoidance or delegation in complex decision-making scenarios.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_avoidance` - Decision avoidance (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `group_dynamics` - Group dynamics (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_avoidance: float(),
+          conflict_resolution: float(),
+          group_dynamics: float(),
+          emotional_resilience: float(),
+          communication_style: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In a supportive environment, this trait tends to flourish, allowing the individual to feel secure in deferring decisions.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.PassiveDecisionMaking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :supportive_feedback}) do
+@doc """
+Handles the supportive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.PassiveDecisionMaking{}
+    iex> event = %{type: :supportive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.PassiveDecisionMaking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PassiveDecisionMaking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :supportive_feedback}) do
+
     # Supportive feedback increases confidence, leading to improved group dynamics and better communication.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.PassiveDecisionMaking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.PassiveDecisionMaking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.PassiveDecisionMaking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_avoidance = Map.get(state, :decision_avoidance, 0.6)
     group_dynamics = Map.get(state, :group_dynamics, 0.7)
 

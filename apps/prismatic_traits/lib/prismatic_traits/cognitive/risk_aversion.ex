@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.RiskAversion do
   This trait reflects a tendency toward careful evaluation of potential risks and influences decision-making processes, often resulting in conservative choices and a preference for low-risk options.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  - `emotional_response` - Emotional response (0.0 to 1.0)
+  - `goal_setting` - Goal setting (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          problem_solving: float(),
+          communication_style: float(),
+          emotional_response: float(),
+          goal_setting: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction provides reassurance, bolstering cautious optimism.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.RiskAversion do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.RiskAversion{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.RiskAversion.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RiskAversion)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback bolsters confidence and slightly reduces risk aversion.
     %__MODULE__{
       state
@@ -115,7 +148,25 @@ defmodule PrismaticTraits.Cognitive.RiskAversion do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.RiskAversion.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.RiskAversion.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.75)
     _problem_solving = Map.get(state, :problem_solving, 0.8)
     communication_style = Map.get(state, :communication_style, 0.7)

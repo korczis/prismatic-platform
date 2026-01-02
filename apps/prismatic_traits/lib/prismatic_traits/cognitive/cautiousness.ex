@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.Cautiousness do
   This trait reflects a tendency toward risk aversion, thorough analysis before decision-making, and influences behaviors such as meticulous planning and heightened awareness of potential pitfalls.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `attention_to_detail` - Attention to detail (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          risk_assessment: float(),
+          decision_making: float(),
+          strategic_planning: float(),
+          attention_to_detail: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide reassurance, slightly enhancing cautious behavior.
@@ -71,7 +88,21 @@ defmodule PrismaticTraits.Cognitive.Cautiousness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information}) do
+@doc """
+Handles the new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Cautiousness{}
+    iex> event = %{type: :new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.Cautiousness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Cautiousness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :new_information}) do
+
     # Receiving new information increases cautiousness as it provides more data for analysis.
     %__MODULE__{
       state
@@ -106,7 +137,25 @@ defmodule PrismaticTraits.Cognitive.Cautiousness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Cautiousness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Cautiousness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     risk_assessment = Map.get(state, :risk_assessment, 0.7)
     attention_to_detail = Map.get(state, :attention_to_detail, 0.6)
 

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SelfRegulation do
   This trait reflects a tendency toward self-discipline, impulse control, and goal-oriented behavior and influences decision-making processes, emotional responses, and stress management.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `impulse_control` - Impulse control (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  - `goal_orientation` - Goal orientation (0.0 to 1.0)
+  - `stress_tolerance` - Stress tolerance (0.0 to 1.0)
+  - `focus` - Focus (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          impulse_control: float(),
+          emotional_resilience: float(),
+          goal_orientation: float(),
+          stress_tolerance: float(),
+          focus: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances self-regulation by reinforcing desired behaviors and providing supportive feedback.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.SelfRegulation do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SelfRegulation{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.SelfRegulation.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfRegulation)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces self-regulation by boosting confidence and validating behaviors, enhancing impulse control and focus.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.SelfRegulation do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SelfRegulation.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SelfRegulation.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     impulse_control = Map.get(state, :impulse_control, 0.8)
     emotional_resilience = Map.get(state, :emotional_resilience, 0.75)
     _goal_orientation = Map.get(state, :goal_orientation, 0.85)

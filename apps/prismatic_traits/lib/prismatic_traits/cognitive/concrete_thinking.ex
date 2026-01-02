@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ConcreteThinking do
   This trait reflects a tendency toward focusing on direct experiences, specific details, and practical applications and influences structured problem-solving, clear communication, and methodical planning.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `communication_clarity` - Communication clarity (0.0 to 1.0)
+  - `practical_application` - Practical application (0.0 to 1.0)
+  - `detail_focus` - Detail focus (0.0 to 1.0)
+  - `methodical_planning` - Methodical planning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          problem_solving: float(),
+          communication_clarity: float(),
+          practical_application: float(),
+          detail_focus: float(),
+          methodical_planning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide clarity and reinforce confidence in tangible ideas.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.ConcreteThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :task_completion}) do
+@doc """
+Handles the task_completion event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ConcreteThinking{}
+    iex> event = %{type: :task_completion}
+    iex> updated_state = PrismaticTraits.Cognitive.ConcreteThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConcreteThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :task_completion}) do
+
     # Successful completion of tasks reinforces confidence in problem-solving and planning.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.ConcreteThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ConcreteThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ConcreteThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     communication_clarity = Map.get(state, :communication_clarity, 0.8)
     practical_application = Map.get(state, :practical_application, 0.9)
 

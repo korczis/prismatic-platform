@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.DeliberatePlanning do
   This trait reflects a tendency toward careful consideration of all possibilities and influences strategic thinking, goal setting, and the ability to anticipate future scenarios.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `goal_setting_precision` - Goal setting precision (0.0 to 1.0)
+  - `scenario_analysis_depth` - Scenario analysis depth (0.0 to 1.0)
+  - `strategic_alignment` - Strategic alignment (0.0 to 1.0)
+  - `risk_aversion` - Risk aversion (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          goal_setting_precision: float(),
+          scenario_analysis_depth: float(),
+          strategic_alignment: float(),
+          risk_aversion: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance focus and strategic clarity for individuals with this trait.
@@ -73,7 +90,21 @@ defmodule PrismaticTraits.Cognitive.DeliberatePlanning do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_update}) do
+@doc """
+Handles the goal_update event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DeliberatePlanning{}
+    iex> event = %{type: :goal_update}
+    iex> updated_state = PrismaticTraits.Cognitive.DeliberatePlanning.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeliberatePlanning)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :goal_update}) do
+
     # Updates to goals enhance the precision of goal setting and strategic alignment.
     %__MODULE__{
       state
@@ -110,7 +141,25 @@ defmodule PrismaticTraits.Cognitive.DeliberatePlanning do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DeliberatePlanning.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DeliberatePlanning.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_setting_precision = Map.get(state, :goal_setting_precision, 0.75)
     _scenario_analysis_depth = Map.get(state, :scenario_analysis_depth, 0.7)
     strategic_alignment = Map.get(state, :strategic_alignment, 0.7)

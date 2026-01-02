@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Decisiveness do
   This trait reflects a tendency toward quick judgment and influences decision-making processes, leadership qualities, and the ability to take action without hesitation.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_speed` - Decision speed (0.0 to 1.0)
+  - `leadership_ability` - Leadership ability (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `action_orientation` - Action orientation (0.0 to 1.0)
+  - `communication_clarity` - Communication clarity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_speed: float(),
+          leadership_ability: float(),
+          risk_assessment: float(),
+          action_orientation: float(),
+          communication_clarity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces the confidence in decision-making.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Decisiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Decisiveness{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Decisiveness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Decisiveness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Receiving positive feedback boosts confidence and decision speed.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Decisiveness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Decisiveness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Decisiveness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_speed = Map.get(state, :decision_speed, 0.8)
     action_orientation = Map.get(state, :action_orientation, 0.85)
 

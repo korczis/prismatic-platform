@@ -87,6 +87,42 @@ defmodule PrismaticTraits.Personality.Extroversion do
       assertiveness: 0.85
     ]
 
+  @doc """
+
+
+  Handles the positive_interaction event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.Extroversion{}
+
+
+      iex> event = %{type: :positive_interaction}
+
+
+      iex> updated_state = PrismaticTraits.Personality.Extroversion.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.Extroversion)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance extroverted traits, boosting engagement and enthusiasm
@@ -125,6 +161,54 @@ defmodule PrismaticTraits.Personality.Extroversion do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.Extroversion.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.Extroversion.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

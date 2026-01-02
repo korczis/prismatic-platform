@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DeliberativeThinking do
   This trait reflects a tendency toward careful analysis and thorough consideration and influences decision-making, problem-solving, and response to complex situations.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `analytical_thinking` - Analytical thinking (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `reflective_judgment` - Reflective judgment (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          analytical_thinking: float(),
+          strategic_planning: float(),
+          reflective_judgment: float(),
+          decision_making: float(),
+          problem_solving: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage open-minded analysis and enhance cognitive flexibility, boosting the trait's effectiveness.
@@ -74,7 +93,21 @@ defmodule PrismaticTraits.Cognitive.DeliberativeThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_problem}) do
+@doc """
+Handles the complex_problem event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DeliberativeThinking{}
+    iex> event = %{type: :complex_problem}
+    iex> updated_state = PrismaticTraits.Cognitive.DeliberativeThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeliberativeThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :complex_problem}) do
+
     # Faced with a complex problem, deliberative thinking shines, enhancing analytical and strategic capabilities.
     %__MODULE__{
       state
@@ -112,7 +145,25 @@ defmodule PrismaticTraits.Cognitive.DeliberativeThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DeliberativeThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DeliberativeThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     analytical_thinking = Map.get(state, :analytical_thinking, 0.85)
     reflective_judgment = Map.get(state, :reflective_judgment, 0.75)
 

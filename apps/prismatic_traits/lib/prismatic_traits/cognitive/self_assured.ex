@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SelfAssured do
   This trait reflects a tendency toward decisiveness, assertiveness, and self-confidence, influencing behaviors such as leadership, risk-taking, and resilience in challenging situations.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `leadership_qualities` - Leadership qualities (0.0 to 1.0)
+  - `risk_taking` - Risk taking (0.0 to 1.0)
+  - `confidence_in_expression` - Confidence in expression (0.0 to 1.0)
+  - `resilience_in_adversity` - Resilience in adversity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          leadership_qualities: float(),
+          risk_taking: float(),
+          confidence_in_expression: float(),
+          resilience_in_adversity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, self-assured individuals express confidence and inspire others.
@@ -78,7 +97,21 @@ defmodule PrismaticTraits.Cognitive.SelfAssured do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+@doc """
+Handles the positive_reinforcement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SelfAssured{}
+    iex> event = %{type: :positive_reinforcement}
+    iex> updated_state = PrismaticTraits.Cognitive.SelfAssured.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfAssured)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_reinforcement}) do
+
     # Positive reinforcement increases confidence and assertiveness in decision-making and leadership.
     %__MODULE__{
       state
@@ -117,7 +150,25 @@ defmodule PrismaticTraits.Cognitive.SelfAssured do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SelfAssured.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SelfAssured.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.85)
     leadership_qualities = Map.get(state, :leadership_qualities, 0.9)
     _risk_taking = Map.get(state, :risk_taking, 0.8)

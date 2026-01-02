@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.RiskTaking do
   This trait reflects a tendency toward adventurousness, bold decision-making, and influences behaviors such as entrepreneurial ventures and thrill-seeking activities.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making_agility` - Decision making agility (0.0 to 1.0)
+  - `thrill_seeking_intensity` - Thrill seeking intensity (0.0 to 1.0)
+  - `strategic_risk_awareness` - Strategic risk awareness (0.0 to 1.0)
+  - `boldness_in_action` - Boldness in action (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making_agility: float(),
+          thrill_seeking_intensity: float(),
+          strategic_risk_awareness: float(),
+          boldness_in_action: float()
+        }
+
+
   @default_context_modifiers %{
     decision_scenario: %{
       # In high-stakes scenarios, this trait becomes more pronounced as individuals are more willing to take significant risks.
@@ -83,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.RiskTaking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :high_stakes_decision}) do
+@doc """
+Handles the high_stakes_decision event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.RiskTaking{}
+    iex> event = %{type: :high_stakes_decision}
+    iex> updated_state = PrismaticTraits.Cognitive.RiskTaking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RiskTaking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :high_stakes_decision}) do
+
     # High-stakes decisions amplify risk-taking as the potential for significant gain or loss is evident.
     %__MODULE__{
       state
@@ -122,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.RiskTaking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.RiskTaking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.RiskTaking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making_agility = Map.get(state, :decision_making_agility, 0.7)
     thrill_seeking_intensity = Map.get(state, :thrill_seeking_intensity, 0.75)
 

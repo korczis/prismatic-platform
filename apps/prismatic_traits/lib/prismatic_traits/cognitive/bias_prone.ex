@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.BiasProne do
   This trait reflects a tendency toward biased thinking patterns and influences decision-making, perception, and judgment.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `heuristic_reliance` - Heuristic reliance (0.0 to 1.0)
+  - `subjective_interpretation` - Subjective interpretation (0.0 to 1.0)
+  - `confirmation_bias` - Confirmation bias (0.0 to 1.0)
+  - `openness_to_feedback` - Openness to feedback (0.0 to 1.0)
+  - `defensive_posture` - Defensive posture (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          heuristic_reliance: float(),
+          subjective_interpretation: float(),
+          confirmation_bias: float(),
+          openness_to_feedback: float(),
+          defensive_posture: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces confirmation bias, increasing confidence in one's beliefs.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.BiasProne do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.BiasProne{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.BiasProne.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.BiasProne)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces existing beliefs, increasing reliance on heuristics and confirmation bias.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.BiasProne do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.BiasProne.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.BiasProne.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     heuristic_reliance = Map.get(state, :heuristic_reliance, 0.8)
     confirmation_bias = Map.get(state, :confirmation_bias, 0.7)
 

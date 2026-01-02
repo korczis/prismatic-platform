@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ImaginativeThinking do
   This trait reflects a tendency toward abstract thinking, creative problem-solving, and influences how individuals approach novel situations, brainstorm solutions, and communicate visionary ideas.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `creative_problem_solving` - Creative problem solving (0.0 to 1.0)
+  - `visionary_communication` - Visionary communication (0.0 to 1.0)
+  - `abstract_reasoning` - Abstract reasoning (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `theoretical_exploration` - Theoretical exploration (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          creative_problem_solving: float(),
+          visionary_communication: float(),
+          abstract_reasoning: float(),
+          pattern_recognition: float(),
+          theoretical_exploration: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions foster a sense of freedom and creativity, enhancing imaginative capabilities.
@@ -76,7 +95,21 @@ defmodule PrismaticTraits.Cognitive.ImaginativeThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :inspiration_event}) do
+@doc """
+Handles the inspiration_event event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ImaginativeThinking{}
+    iex> event = %{type: :inspiration_event}
+    iex> updated_state = PrismaticTraits.Cognitive.ImaginativeThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImaginativeThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :inspiration_event}) do
+
     # An inspiration event boosts imaginative thinking by providing new insights and ideas.
     %__MODULE__{
       state
@@ -115,7 +148,25 @@ defmodule PrismaticTraits.Cognitive.ImaginativeThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ImaginativeThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ImaginativeThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.75)
     visionary_communication = Map.get(state, :visionary_communication, 0.65)
     _abstract_reasoning = Map.get(state, :abstract_reasoning, 0.6)

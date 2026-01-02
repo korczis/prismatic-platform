@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Responsibility do
   This trait reflects a tendency toward conscientiousness and meticulousness and influences decision-making, task execution, and interpersonal reliability.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `task_management` - Task management (0.0 to 1.0)
+  - `deadline_adherence` - Deadline adherence (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `reliability` - Reliability (0.0 to 1.0)
+  - `accountability` - Accountability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          task_management: float(),
+          deadline_adherence: float(),
+          decision_making: float(),
+          reliability: float(),
+          accountability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance a sense of duty, bolstering commitment and accountability.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.Responsibility do
     ]
 
   @impl true
-  def handle_event(state, %{type: :completed_task}) do
+@doc """
+Handles the completed_task event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Responsibility{}
+    iex> event = %{type: :completed_task}
+    iex> updated_state = PrismaticTraits.Cognitive.Responsibility.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Responsibility)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :completed_task}) do
+
     # Completing a task enhances accountability and reliability, reinforcing the sense of responsibility.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Responsibility do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Responsibility.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Responsibility.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     task_management = Map.get(state, :task_management, 0.8)
     deadline_adherence = Map.get(state, :deadline_adherence, 0.85)
     _decision_making = Map.get(state, :decision_making, 0.75)

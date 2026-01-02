@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Introspection do
   This trait reflects a tendency toward deep analysis of one's thoughts and feelings, and influences thoughtful decision-making and self-awareness in various situations.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `self_awareness` - Self awareness (0.0 to 1.0)
+  - `emotional_processing` - Emotional processing (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          self_awareness: float(),
+          emotional_processing: float(),
+          decision_making: float(),
+          communication_style: float(),
+          problem_solving: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage deeper reflection and enhance self-awareness.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Introspection do
     ]
 
   @impl true
-  def handle_event(state, %{type: :self_reflection}) do
+@doc """
+Handles the self_reflection event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Introspection{}
+    iex> event = %{type: :self_reflection}
+    iex> updated_state = PrismaticTraits.Cognitive.Introspection.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Introspection)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :self_reflection}) do
+
     # Self-reflection events enhance introspection, increasing self-awareness and emotional processing.
     %__MODULE__{
       state
@@ -114,7 +147,25 @@ defmodule PrismaticTraits.Cognitive.Introspection do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Introspection.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Introspection.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     self_awareness = Map.get(state, :self_awareness, 0.7)
     emotional_processing = Map.get(state, :emotional_processing, 0.7)
 

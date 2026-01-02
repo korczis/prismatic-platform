@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Objectivity do
   This trait reflects a tendency toward balanced judgment and influences decision-making processes and analytical responses.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `analytical_reasoning` - Analytical reasoning (0.0 to 1.0)
+  - `impartial_decision_making` - Impartial decision making (0.0 to 1.0)
+  - `balanced_communication` - Balanced communication (0.0 to 1.0)
+  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
+  - `fairness_perception` - Fairness perception (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          analytical_reasoning: float(),
+          impartial_decision_making: float(),
+          balanced_communication: float(),
+          emotional_regulation: float(),
+          fairness_perception: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Increases objectivity by fostering open-mindedness and receptiveness to diverse viewpoints
@@ -86,7 +105,21 @@ defmodule PrismaticTraits.Cognitive.Objectivity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :exposure_to_new_information}) do
+@doc """
+Handles the exposure_to_new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Objectivity{}
+    iex> event = %{type: :exposure_to_new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.Objectivity.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Objectivity)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :exposure_to_new_information}) do
+
     # Exposure to new information enhances objectivity by broadening perspective and reducing bias
     %__MODULE__{
       state
@@ -125,7 +158,25 @@ defmodule PrismaticTraits.Cognitive.Objectivity do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Objectivity.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Objectivity.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     analytical_reasoning = Map.get(state, :analytical_reasoning, 0.75)
     impartial_decision_making = Map.get(state, :impartial_decision_making, 0.7)
     _balanced_communication = Map.get(state, :balanced_communication, 0.8)

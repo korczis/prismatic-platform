@@ -83,6 +83,63 @@ defmodule PrismaticTraits.Ethical.Empathy do
       interpersonal_understanding: 0.88
     ]
 
+  @doc """
+
+
+  Handles event and updates trait state.
+
+
+  """
+
+
+  @doc """
+
+
+
+  Handles the supportive_interaction event and updates trait state.
+
+
+
+  
+
+
+
+  ## Examples
+
+
+
+  
+
+
+
+      iex> state = %PrismaticTraits.Ethical.Empathy{}
+
+
+
+      iex> event = %{type: :supportive_interaction}
+
+
+
+      iex> updated_state = PrismaticTraits.Ethical.Empathy.handle_event(state, event)
+
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Ethical.Empathy)
+
+
+
+      true
+
+
+
+  
+
+
+
+  """
+
+
+
   @impl true
   def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions enhance empathy by reinforcing emotional resonance and active listening.
@@ -121,6 +178,79 @@ defmodule PrismaticTraits.Ethical.Empathy do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions.
+
+
+  """
+
+
+  @doc """
+
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+
+  
+
+
+
+  ## Examples
+
+
+
+  
+
+
+
+      iex> state = %{}
+
+
+
+      iex> instructions = PrismaticTraits.Ethical.Empathy.prompt_instructions(state)
+
+
+
+      iex> is_binary(instructions)
+
+
+
+      true
+
+
+
+  
+
+
+
+      iex> state = %{some_field: 0.8}
+
+
+
+      iex> instructions = PrismaticTraits.Ethical.Empathy.prompt_instructions(state)
+
+
+
+      iex> String.length(instructions) > 0
+
+
+
+      true
+
+
+
+  
+
+
+
+  """
+
+
 
   @impl true
   def prompt_instructions(state) do

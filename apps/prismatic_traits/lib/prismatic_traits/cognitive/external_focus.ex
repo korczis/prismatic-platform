@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ExternalFocus do
   This trait reflects a tendency toward attentiveness to surroundings and influences behaviors such as adaptability, responsiveness, and situational awareness.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `situational_awareness` - Situational awareness (0.0 to 1.0)
+  - `responsiveness_to_change` - Responsiveness to change (0.0 to 1.0)
+  - `environmental_engagement` - Environmental engagement (0.0 to 1.0)
+  - `observational_accuracy` - Observational accuracy (0.0 to 1.0)
+  - `adaptive_behavior` - Adaptive behavior (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          situational_awareness: float(),
+          responsiveness_to_change: float(),
+          environmental_engagement: float(),
+          observational_accuracy: float(),
+          adaptive_behavior: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance attentiveness and engagement with the environment
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.ExternalFocus do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ExternalFocus{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.ExternalFocus.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ExternalFocus)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions enhance the ability to focus on and engage with external stimuli
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.ExternalFocus do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ExternalFocus.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ExternalFocus.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     situational_awareness = Map.get(state, :situational_awareness, 0.8)
     environmental_engagement = Map.get(state, :environmental_engagement, 0.85)
 

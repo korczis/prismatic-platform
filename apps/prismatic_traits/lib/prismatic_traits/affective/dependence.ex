@@ -85,6 +85,42 @@ defmodule PrismaticTraits.Affective.Dependence do
       relationship_nurturing: 0.8
     ]
 
+  @doc """
+
+
+  Handles the positive_reinforcement event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Affective.Dependence{}
+
+
+      iex> event = %{type: :positive_reinforcement}
+
+
+      iex> updated_state = PrismaticTraits.Affective.Dependence.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Affective.Dependence)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement enhances the emotional responsiveness and validation-seeking aspects of the Dependence trait.
@@ -123,6 +159,54 @@ defmodule PrismaticTraits.Affective.Dependence do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Affective.Dependence.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Affective.Dependence.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

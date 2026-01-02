@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AdaptiveThinking do
   This trait reflects a tendency toward flexibility, open-mindedness, and continuous learning, and influences behaviors such as problem-solving, creativity, and decision-making.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `innovative_thinking` - Innovative thinking (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `cognitive_flexibility` - Cognitive flexibility (0.0 to 1.0)
+  - `learning_agility` - Learning agility (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          problem_solving: float(),
+          innovative_thinking: float(),
+          decision_making: float(),
+          cognitive_flexibility: float(),
+          learning_agility: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage this trait by reinforcing open-mindedness and adaptability.
@@ -75,7 +94,21 @@ defmodule PrismaticTraits.Cognitive.AdaptiveThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information}) do
+@doc """
+Handles the new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AdaptiveThinking{}
+    iex> event = %{type: :new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.AdaptiveThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AdaptiveThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :new_information}) do
+
     # Receiving new information enhances adaptive thinking by encouraging reassessment and integration of ideas.
     %__MODULE__{
       state
@@ -114,7 +147,25 @@ defmodule PrismaticTraits.Cognitive.AdaptiveThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AdaptiveThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AdaptiveThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     problem_solving = Map.get(state, :problem_solving, 0.75)
     cognitive_flexibility = Map.get(state, :cognitive_flexibility, 0.85)
 

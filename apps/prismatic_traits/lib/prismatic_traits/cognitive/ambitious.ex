@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.Ambitious do
   This trait reflects a tendency toward high aspiration levels and influences goal-oriented behaviors and perseverance.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `goal_focus` - Goal focus (0.0 to 1.0)
+  - `risk_tolerance` - Risk tolerance (0.0 to 1.0)
+  - `resilience` - Resilience (0.0 to 1.0)
+  - `strategic_thinking` - Strategic thinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          goal_focus: float(),
+          risk_tolerance: float(),
+          resilience: float(),
+          strategic_thinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions fuel ambition by providing encouragement and validation.
@@ -84,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.Ambitious do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_achievement}) do
+@doc """
+Handles the goal_achievement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Ambitious{}
+    iex> event = %{type: :goal_achievement}
+    iex> updated_state = PrismaticTraits.Cognitive.Ambitious.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Ambitious)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :goal_achievement}) do
+
     # Achieving a goal boosts the ambition, reinforcing goal focus and strategic thinking.
     %__MODULE__{
       state
@@ -123,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.Ambitious do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Ambitious.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Ambitious.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_focus = Map.get(state, :goal_focus, 0.7)
     resilience = Map.get(state, :resilience, 0.6)
 

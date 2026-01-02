@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.PessimisticThinking do
   This trait reflects a tendency toward cautious analysis, skepticism, and risk aversion, and influences decision-making, emotional responses, and interpersonal interactions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          risk_assessment: float(),
+          decision_making: float(),
+          problem_solving: float(),
+          emotional_regulation: float(),
+          communication_style: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Pessimistic thinkers may view positive interactions with skepticism, slightly increasing their suspicion.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.PessimisticThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :perceived_failure}) do
+@doc """
+Handles the perceived_failure event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.PessimisticThinking{}
+    iex> event = %{type: :perceived_failure}
+    iex> updated_state = PrismaticTraits.Cognitive.PessimisticThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PessimisticThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :perceived_failure}) do
+
     # Experiencing failure reinforces the pessimistic outlook, increasing risk assessment and problem-solving focus.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.PessimisticThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.PessimisticThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.PessimisticThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     risk_assessment = Map.get(state, :risk_assessment, 0.8)
     decision_making = Map.get(state, :decision_making, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.75)

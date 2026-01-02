@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.PositiveThinking do
   This trait reflects a tendency toward seeing the best in situations and influences resilience, motivation, and stress management.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `resilience_under_pressure` - Resilience under pressure (0.0 to 1.0)
+  - `motivation_maintenance` - Motivation maintenance (0.0 to 1.0)
+  - `stress_management` - Stress management (0.0 to 1.0)
+  - `goal_oriented_behavior` - Goal oriented behavior (0.0 to 1.0)
+  - `solution_focused_communication` - Solution focused communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          resilience_under_pressure: float(),
+          motivation_maintenance: float(),
+          stress_management: float(),
+          goal_oriented_behavior: float(),
+          solution_focused_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost optimism and reinforce positive thinking.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.PositiveThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.PositiveThinking{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.PositiveThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PositiveThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces optimism, enhancing resilience and motivation.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.PositiveThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.PositiveThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.PositiveThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     resilience_under_pressure = Map.get(state, :resilience_under_pressure, 0.7)
     motivation_maintenance = Map.get(state, :motivation_maintenance, 0.7)
 

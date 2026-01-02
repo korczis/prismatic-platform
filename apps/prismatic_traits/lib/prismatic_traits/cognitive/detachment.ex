@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Detachment do
   This trait reflects a tendency toward emotional neutrality and influences decision-making processes, allowing for unbiased judgments and clear, logical thinking.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `emotional_neutrality` - Emotional neutrality (0.0 to 1.0)
+  - `objective_decision_making` - Objective decision making (0.0 to 1.0)
+  - `logical_analysis` - Logical analysis (0.0 to 1.0)
+  - `unbiased_communication` - Unbiased communication (0.0 to 1.0)
+  - `clear_thinking` - Clear thinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          emotional_neutrality: float(),
+          objective_decision_making: float(),
+          logical_analysis: float(),
+          unbiased_communication: float(),
+          clear_thinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster the ability to remain objective by reinforcing confidence in unbiased assessments.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Detachment do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Detachment{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Detachment.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Detachment)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions reinforce the ability to remain detached by providing emotional support, thus increasing emotional neutrality and objective decision making.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Detachment do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Detachment.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Detachment.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     emotional_neutrality = Map.get(state, :emotional_neutrality, 0.8)
     _objective_decision_making = Map.get(state, :objective_decision_making, 0.75)
     _logical_analysis = Map.get(state, :logical_analysis, 0.85)

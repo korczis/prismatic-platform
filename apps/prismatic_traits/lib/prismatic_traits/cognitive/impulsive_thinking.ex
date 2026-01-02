@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveThinking do
   This trait reflects a tendency toward immediate reaction and influences decision-making and interpersonal interactions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making_speed` - Decision making speed (0.0 to 1.0)
+  - `spontaneity` - Spontaneity (0.0 to 1.0)
+  - `risk_taking` - Risk taking (0.0 to 1.0)
+  - `emotional_intensity` - Emotional intensity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making_speed: float(),
+          spontaneity: float(),
+          risk_taking: float(),
+          emotional_intensity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, impulsive thinkers may feel validated, increasing their natural tendency.
@@ -73,7 +90,21 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ImpulsiveThinking{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.ImpulsiveThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImpulsiveThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces impulsive behavior, encouraging more spontaneous decisions.
     %__MODULE__{
       state
@@ -112,7 +143,25 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ImpulsiveThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ImpulsiveThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making_speed = Map.get(state, :decision_making_speed, 0.7)
     spontaneity = Map.get(state, :spontaneity, 0.7)
     _risk_taking = Map.get(state, :risk_taking, 0.7)

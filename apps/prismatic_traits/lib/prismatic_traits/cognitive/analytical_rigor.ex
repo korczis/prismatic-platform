@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigor do
   This trait reflects a tendency toward deep analytical thinking and influences decision-making, problem-solving, and the ability to evaluate complex information critically.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `critical_thinking` - Critical thinking (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `systematic_processing` - Systematic processing (0.0 to 1.0)
+  - `evidence_evaluation` - Evidence evaluation (0.0 to 1.0)
+  - `logical_reasoning` - Logical reasoning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          critical_thinking: float(),
+          pattern_recognition: float(),
+          systematic_processing: float(),
+          evidence_evaluation: float(),
+          logical_reasoning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In a positive interaction, analytical rigor is bolstered, leading to more thorough and comprehensive analysis.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigor do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_problem}) do
+@doc """
+Handles the complex_problem event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AnalyticalRigor{}
+    iex> event = %{type: :complex_problem}
+    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalRigor.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalRigor)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :complex_problem}) do
+
     # Facing a complex problem increases the need for analytical rigor, enhancing critical thinking and systematic processing.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigor do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigor.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigor.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     critical_thinking = Map.get(state, :critical_thinking, 0.7)
     logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
 

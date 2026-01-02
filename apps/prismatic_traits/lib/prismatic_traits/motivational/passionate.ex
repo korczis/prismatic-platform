@@ -74,6 +74,42 @@ defmodule PrismaticTraits.Motivational.Passionate do
       goal_persistence: 0.88
     ]
 
+  @doc """
+
+
+  Handles the achievement event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Motivational.Passionate{}
+
+
+      iex> event = %{type: :achievement}
+
+
+      iex> updated_state = PrismaticTraits.Motivational.Passionate.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Motivational.Passionate)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :achievement}) do
     # Achievements boost emotional engagement and initiative as they validate efforts and fuel motivation.
@@ -103,6 +139,54 @@ defmodule PrismaticTraits.Motivational.Passionate do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Motivational.Passionate.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Motivational.Passionate.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

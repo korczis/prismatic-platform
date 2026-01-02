@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Competitive do
   This trait reflects a tendency toward ambition, determination, and a challenge-oriented mindset, influencing behaviors such as striving for excellence and responding proactively to competitive environments.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `goal_setting` - Goal setting (0.0 to 1.0)
+  - `performance_motivation` - Performance motivation (0.0 to 1.0)
+  - `competitive_edge` - Competitive edge (0.0 to 1.0)
+  - `risk_taking` - Risk taking (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          goal_setting: float(),
+          performance_motivation: float(),
+          competitive_edge: float(),
+          risk_taking: float(),
+          strategic_planning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage the display of competitive spirit, enhancing motivation and performance.
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.Competitive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_challenge}) do
+@doc """
+Handles the positive_challenge event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Competitive{}
+    iex> event = %{type: :positive_challenge}
+    iex> updated_state = PrismaticTraits.Cognitive.Competitive.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Competitive)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_challenge}) do
+
     # A positive challenge enhances competitive traits, boosting motivation and drive.
     %__MODULE__{
       state
@@ -121,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.Competitive do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Competitive.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Competitive.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_setting = Map.get(state, :goal_setting, 0.85)
     performance_motivation = Map.get(state, :performance_motivation, 0.9)
     competitive_edge = Map.get(state, :competitive_edge, 0.8)

@@ -47,6 +47,17 @@ defmodule PrismaticTraits.Manager do
 
   @doc """
   Adds a trait to the collection with optional custom state.
+
+  ## Examples
+
+      iex> alias PrismaticTraits.Manager
+      iex> traits = Manager.new([])
+      iex> updated = Manager.add_trait(traits, String, %{value: "test"})
+      iex> Map.has_key?(updated, String)
+      true
+      iex> Map.get(updated, String)
+      %{value: "test"}
+
   """
   @spec add_trait(trait_collection(), trait_module(), trait_state() | nil) :: trait_collection()
   def add_trait(traits, module, state \\ nil) do
@@ -56,6 +67,17 @@ defmodule PrismaticTraits.Manager do
 
   @doc """
   Removes a trait from the collection.
+
+  ## Examples
+
+      iex> alias PrismaticTraits.Manager
+      iex> traits = Manager.new([{String, %{value: "test"}}, {:atom, %{active: true}}])
+      iex> updated = Manager.remove_trait(traits, String)
+      iex> Map.has_key?(updated, String)
+      false
+      iex> Map.size(updated)
+      1
+
   """
   @spec remove_trait(trait_collection(), trait_module()) :: trait_collection()
   def remove_trait(traits, module) do

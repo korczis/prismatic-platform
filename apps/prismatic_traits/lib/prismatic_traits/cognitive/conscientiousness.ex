@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Conscientiousness do
   This trait reflects a tendency toward being organized, dependable, and detail-oriented, and it influences behaviors like planning, goal-setting, and adherence to schedules.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `task_management` - Task management (0.0 to 1.0)
+  - `goal_orientation` - Goal orientation (0.0 to 1.0)
+  - `time_management` - Time management (0.0 to 1.0)
+  - `precision` - Precision (0.0 to 1.0)
+  - `reliability` - Reliability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          task_management: float(),
+          goal_orientation: float(),
+          time_management: float(),
+          precision: float(),
+          reliability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance conscientiousness, promoting increased attention to detail and diligence.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.Conscientiousness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_achievement}) do
+@doc """
+Handles the goal_achievement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Conscientiousness{}
+    iex> event = %{type: :goal_achievement}
+    iex> updated_state = PrismaticTraits.Cognitive.Conscientiousness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Conscientiousness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :goal_achievement}) do
+
     # Achieving goals reinforces conscientiousness, boosting task management and reliability
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.Conscientiousness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Conscientiousness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Conscientiousness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     task_management = Map.get(state, :task_management, 0.8)
     precision = Map.get(state, :precision, 0.9)
     reliability = Map.get(state, :reliability, 0.8)

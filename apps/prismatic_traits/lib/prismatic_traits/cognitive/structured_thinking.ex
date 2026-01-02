@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.StructuredThinking do
   This trait reflects a tendency toward organization, pattern recognition, and systematic analysis, influencing behaviors such as decision-making and problem resolution.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `critical_thinking` - Critical thinking (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `systematic_analysis` - Systematic analysis (0.0 to 1.0)
+  - `logical_sequencing` - Logical sequencing (0.0 to 1.0)
+  - `prioritization` - Prioritization (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          critical_thinking: float(),
+          pattern_recognition: float(),
+          systematic_analysis: float(),
+          logical_sequencing: float(),
+          prioritization: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, structured thinking thrives, enhancing clarity and organization.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.StructuredThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_problem}) do
+@doc """
+Handles the complex_problem event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.StructuredThinking{}
+    iex> event = %{type: :complex_problem}
+    iex> updated_state = PrismaticTraits.Cognitive.StructuredThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.StructuredThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :complex_problem}) do
+
     # When faced with a complex problem, structured thinkers thrive, enhancing their critical thinking and systematic analysis.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.StructuredThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.StructuredThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.StructuredThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     critical_thinking = Map.get(state, :critical_thinking, 0.8)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
 

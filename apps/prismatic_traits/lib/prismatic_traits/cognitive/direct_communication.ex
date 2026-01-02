@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DirectCommunication do
   This trait reflects a tendency toward clarity, assertiveness, and responsiveness, influencing how individuals engage in dialogues, resolve misunderstandings, and express their thoughts effectively.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `clarity_of_expression` - Clarity of expression (0.0 to 1.0)
+  - `assertiveness` - Assertiveness (0.0 to 1.0)
+  - `responsiveness_to_feedback` - Responsiveness to feedback (0.0 to 1.0)
+  - `conflict_resolution_ability` - Conflict resolution ability (0.0 to 1.0)
+  - `emotional_transparency` - Emotional transparency (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          clarity_of_expression: float(),
+          assertiveness: float(),
+          responsiveness_to_feedback: float(),
+          conflict_resolution_ability: float(),
+          emotional_transparency: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance clarity and confidence in expression.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.DirectCommunication do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DirectCommunication{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.DirectCommunication.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DirectCommunication)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances the clarity and confidence in expression, reinforcing direct communication.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.DirectCommunication do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DirectCommunication.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DirectCommunication.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     clarity_of_expression = Map.get(state, :clarity_of_expression, 0.85)
     _assertiveness = Map.get(state, :assertiveness, 0.8)
     responsiveness_to_feedback = Map.get(state, :responsiveness_to_feedback, 0.75)

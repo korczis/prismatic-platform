@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.LogicalDetachment do
   This trait reflects a tendency toward analytical thinking and influences decision-making processes by minimizing emotional bias in favor of logical reasoning.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `critical_evaluation` - Critical evaluation (0.0 to 1.0)
+  - `abstract_reasoning` - Abstract reasoning (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `objective_communication` - Objective communication (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          critical_evaluation: float(),
+          abstract_reasoning: float(),
+          strategic_planning: float(),
+          objective_communication: float(),
+          decision_making: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance logical clarity and reinforce objective analysis.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.LogicalDetachment do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_problem}) do
+@doc """
+Handles the complex_problem event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.LogicalDetachment{}
+    iex> event = %{type: :complex_problem}
+    iex> updated_state = PrismaticTraits.Cognitive.LogicalDetachment.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.LogicalDetachment)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :complex_problem}) do
+
     # Complex problems enhance abstract reasoning and strategic planning by requiring deep analysis and planning.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.LogicalDetachment do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.LogicalDetachment.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.LogicalDetachment.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     critical_evaluation = Map.get(state, :critical_evaluation, 0.7)
     _abstract_reasoning = Map.get(state, :abstract_reasoning, 0.75)
 

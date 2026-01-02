@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Collaboration do
   This trait reflects a tendency toward teamwork, openness to others' ideas, and a focus on collective success. It influences behaviors such as communication, relationship building, and conflict resolution.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `teamwork_efficiency` - Teamwork efficiency (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `relationship_building` - Relationship building (0.0 to 1.0)
+  - `communication_clarity` - Communication clarity (0.0 to 1.0)
+  - `shared_goal_focus` - Shared goal focus (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          teamwork_efficiency: float(),
+          conflict_resolution: float(),
+          relationship_building: float(),
+          communication_clarity: float(),
+          shared_goal_focus: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction, such as constructive feedback or encouragement, enhances collaborative efforts.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Collaboration do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback_received}) do
+@doc """
+Handles the positive_feedback_received event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Collaboration{}
+    iex> event = %{type: :positive_feedback_received}
+    iex> updated_state = PrismaticTraits.Cognitive.Collaboration.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Collaboration)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback_received}) do
+
     # Receiving positive feedback boosts the collaboration trait by reinforcing teamwork and communication.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Collaboration do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Collaboration.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Collaboration.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     teamwork_efficiency = Map.get(state, :teamwork_efficiency, 0.8)
     communication_clarity = Map.get(state, :communication_clarity, 0.8)
 

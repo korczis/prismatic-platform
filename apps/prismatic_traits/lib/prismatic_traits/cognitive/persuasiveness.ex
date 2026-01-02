@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Persuasiveness do
   This trait reflects a tendency toward effective communication, emotional intelligence, and strategic thinking, and influences behaviors such as negotiation, leadership, and conflict resolution.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `communication_clarity` - Communication clarity (0.0 to 1.0)
+  - `emotional_resonance` - Emotional resonance (0.0 to 1.0)
+  - `negotiation_skill` - Negotiation skill (0.0 to 1.0)
+  - `leadership_influence` - Leadership influence (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          communication_clarity: float(),
+          emotional_resonance: float(),
+          negotiation_skill: float(),
+          leadership_influence: float(),
+          conflict_resolution: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the trait, making persuasion more effective due to openness and receptivity.
@@ -74,7 +93,21 @@ defmodule PrismaticTraits.Cognitive.Persuasiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Persuasiveness{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Persuasiveness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Persuasiveness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces persuasive efforts, enhancing clarity and emotional resonance.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.Persuasiveness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Persuasiveness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Persuasiveness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     communication_clarity = Map.get(state, :communication_clarity, 0.8)
     emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
 

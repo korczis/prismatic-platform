@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SuperficialThinking do
   This trait reflects a tendency toward quick judgments and influences the ability to process information efficiently but with less depth.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `quick_judgment` - Quick judgment (0.0 to 1.0)
+  - `surface_analysis` - Surface analysis (0.0 to 1.0)
+  - `impulsive_response` - Impulsive response (0.0 to 1.0)
+  - `detail_avoidance` - Detail avoidance (0.0 to 1.0)
+  - `efficiency_focus` - Efficiency focus (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          quick_judgment: float(),
+          surface_analysis: float(),
+          impulsive_response: float(),
+          detail_avoidance: float(),
+          efficiency_focus: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, superficial thinking may lead to more agreeable and swift responses.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.SuperficialThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :simple_task}) do
+@doc """
+Handles the simple_task event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SuperficialThinking{}
+    iex> event = %{type: :simple_task}
+    iex> updated_state = PrismaticTraits.Cognitive.SuperficialThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SuperficialThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :simple_task}) do
+
     # Simple tasks enhance the trait's effectiveness, boosting quick judgment and efficiency.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.SuperficialThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SuperficialThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SuperficialThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     quick_judgment = Map.get(state, :quick_judgment, 0.9)
     _surface_analysis = Map.get(state, :surface_analysis, 0.85)
 

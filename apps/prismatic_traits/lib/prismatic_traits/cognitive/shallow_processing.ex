@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ShallowProcessing do
   This trait reflects a tendency toward quick assessments and influences behaviors such as rapid decision-making, reliance on heuristics, and initial judgments based on limited information.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_speed` - Decision speed (0.0 to 1.0)
+  - `impression_formation` - Impression formation (0.0 to 1.0)
+  - `heuristic_usage` - Heuristic usage (0.0 to 1.0)
+  - `information_filtering` - Information filtering (0.0 to 1.0)
+  - `judgment_calls` - Judgment calls (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_speed: float(),
+          impression_formation: float(),
+          heuristic_usage: float(),
+          information_filtering: float(),
+          judgment_calls: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In a positive interaction, this trait may enhance due to reinforcement of quick assessments and impressions.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.ShallowProcessing do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ShallowProcessing{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.ShallowProcessing.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ShallowProcessing)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces the trait, enhancing confidence in quick judgments.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.ShallowProcessing do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ShallowProcessing.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ShallowProcessing.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_speed = Map.get(state, :decision_speed, 0.7)
     impression_formation = Map.get(state, :impression_formation, 0.7)
 

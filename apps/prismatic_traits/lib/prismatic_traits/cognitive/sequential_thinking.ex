@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SequentialThinking do
   This trait reflects a tendency toward logical progression, step-by-step problem-solving, and influences methodical planning and organization.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `logical_progression` - Logical progression (0.0 to 1.0)
+  - `methodical_planning` - Methodical planning (0.0 to 1.0)
+  - `step_by_step_analysis` - Step by step analysis (0.0 to 1.0)
+  - `structured_problem_solving` - Structured problem solving (0.0 to 1.0)
+  - `linear_communication` - Linear communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          logical_progression: float(),
+          methodical_planning: float(),
+          step_by_step_analysis: float(),
+          structured_problem_solving: float(),
+          linear_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance focus and clarity, bolstering linear reasoning and step-by-step analysis.
@@ -87,7 +106,21 @@ defmodule PrismaticTraits.Cognitive.SequentialThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SequentialThinking{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.SequentialThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SequentialThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces the sequential thinking process, enhancing logical progression and structured problem-solving.
     %__MODULE__{
       state
@@ -126,7 +159,25 @@ defmodule PrismaticTraits.Cognitive.SequentialThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SequentialThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SequentialThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     logical_progression = Map.get(state, :logical_progression, 0.7)
     _methodical_planning = Map.get(state, :methodical_planning, 0.6)
 

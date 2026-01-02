@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Precision do
   This trait reflects a tendency toward conscientiousness and exactness, influencing systematic thinking and careful decision-making.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `attention_to_detail` - Attention to detail (0.0 to 1.0)
+  - `systematic_thinking` - Systematic thinking (0.0 to 1.0)
+  - `logical_analysis` - Logical analysis (0.0 to 1.0)
+  - `accuracy_in_communication` - Accuracy in communication (0.0 to 1.0)
+  - `decision_thoroughness` - Decision thoroughness (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          attention_to_detail: float(),
+          systematic_thinking: float(),
+          logical_analysis: float(),
+          accuracy_in_communication: float(),
+          decision_thoroughness: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance focus and reinforce precise behavior
@@ -80,7 +99,21 @@ defmodule PrismaticTraits.Cognitive.Precision do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_task}) do
+@doc """
+Handles the complex_task event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Precision{}
+    iex> event = %{type: :complex_task}
+    iex> updated_state = PrismaticTraits.Cognitive.Precision.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Precision)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :complex_task}) do
+
     # Complex tasks enhance precision by requiring more focus and careful analysis
     %__MODULE__{
       state
@@ -110,7 +143,25 @@ defmodule PrismaticTraits.Cognitive.Precision do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Precision.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Precision.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     attention_to_detail = Map.get(state, :attention_to_detail, 0.8)
     logical_analysis = Map.get(state, :logical_analysis, 0.7)
 

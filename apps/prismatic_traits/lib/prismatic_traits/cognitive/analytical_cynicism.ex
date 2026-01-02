@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AnalyticalCynicism do
   This trait reflects a tendency toward skepticism and critical analysis and influences behaviors such as questioning motives, evaluating evidence rigorously, and prioritizing logic over emotion.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `critical_evaluation` - Critical evaluation (0.0 to 1.0)
+  - `questioning_motives` - Questioning motives (0.0 to 1.0)
+  - `evidence_assessment` - Evidence assessment (0.0 to 1.0)
+  - `logical_analysis` - Logical analysis (0.0 to 1.0)
+  - `skeptical_inquiry` - Skeptical inquiry (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          critical_evaluation: float(),
+          questioning_motives: float(),
+          evidence_assessment: float(),
+          logical_analysis: float(),
+          skeptical_inquiry: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction might slightly enhance openness to new ideas but still with a cautious lens
@@ -81,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.AnalyticalCynicism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :exposure_to_misinformation}) do
+@doc """
+Handles the exposure_to_misinformation event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AnalyticalCynicism{}
+    iex> event = %{type: :exposure_to_misinformation}
+    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalCynicism.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalCynicism)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :exposure_to_misinformation}) do
+
     # Exposure to misinformation increases skepticism and the need for thorough evidence assessment
     %__MODULE__{
       state
@@ -120,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.AnalyticalCynicism do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AnalyticalCynicism.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AnalyticalCynicism.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     critical_evaluation = Map.get(state, :critical_evaluation, 0.8)
     skeptical_inquiry = Map.get(state, :skeptical_inquiry, 0.9)
 

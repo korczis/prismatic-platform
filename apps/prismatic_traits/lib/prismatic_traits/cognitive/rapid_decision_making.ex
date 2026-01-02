@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.RapidDecisionMaking do
   This trait reflects a tendency toward swift cognitive processing and influences behaviors such as quick thinking, adaptability in high-stress environments, and decisiveness.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `information_processing_speed` - Information processing speed (0.0 to 1.0)
+  - `decision_efficiency` - Decision efficiency (0.0 to 1.0)
+  - `problem_solving_under_pressure` - Problem solving under pressure (0.0 to 1.0)
+  - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)
+  - `stress_management` - Stress management (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          information_processing_speed: float(),
+          decision_efficiency: float(),
+          problem_solving_under_pressure: float(),
+          adaptive_thinking: float(),
+          stress_management: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction boosts confidence and speeds up decision-making processes, increasing trait effectiveness.
@@ -86,7 +105,21 @@ defmodule PrismaticTraits.Cognitive.RapidDecisionMaking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.RapidDecisionMaking{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.RapidDecisionMaking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RapidDecisionMaking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback boosts confidence, enhancing decision efficiency and problem-solving capabilities under pressure.
     %__MODULE__{
       state
@@ -125,7 +158,25 @@ defmodule PrismaticTraits.Cognitive.RapidDecisionMaking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.RapidDecisionMaking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.RapidDecisionMaking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_efficiency = Map.get(state, :decision_efficiency, 0.8)
     stress_management = Map.get(state, :stress_management, 0.7)
 

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.StoicIndifference do
   This trait reflects a tendency toward emotional neutrality and influences behaviors by maintaining composure under pressure, reducing emotional reactivity, and focusing on logical problem-solving.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `emotional_control` - Emotional control (0.0 to 1.0)
+  - `logical_analysis` - Logical analysis (0.0 to 1.0)
+  - `stress_management` - Stress management (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `communication_clarity` - Communication clarity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          emotional_control: float(),
+          logical_analysis: float(),
+          stress_management: float(),
+          conflict_resolution: float(),
+          communication_clarity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, stoic individuals may increase their engagement slightly as they recognize the value of maintaining harmony.
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.StoicIndifference do
     ]
 
   @impl true
-  def handle_event(state, %{type: :high_stress_scenario}) do
+@doc """
+Handles the high_stress_scenario event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.StoicIndifference{}
+    iex> event = %{type: :high_stress_scenario}
+    iex> updated_state = PrismaticTraits.Cognitive.StoicIndifference.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.StoicIndifference)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :high_stress_scenario}) do
+
     # High stress scenarios increase the need for emotional control and stress management, prompting stoic individuals to enhance these aspects.
     %__MODULE__{
       state
@@ -119,7 +152,25 @@ defmodule PrismaticTraits.Cognitive.StoicIndifference do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.StoicIndifference.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.StoicIndifference.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     emotional_control = Map.get(state, :emotional_control, 0.9)
     logical_analysis = Map.get(state, :logical_analysis, 0.85)
 

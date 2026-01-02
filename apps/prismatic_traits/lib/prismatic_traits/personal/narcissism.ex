@@ -73,6 +73,42 @@ defmodule PrismaticTraits.Personal.Narcissism do
       attention_seeking: 0.9
     ]
 
+  @doc """
+
+
+  Handles the receive_praise event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personal.Narcissism{}
+
+
+      iex> event = %{type: :receive_praise}
+
+
+      iex> updated_state = PrismaticTraits.Personal.Narcissism.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personal.Narcissism)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :receive_praise}) do
     # Receiving praise boosts self-promotion and attention-seeking as the trait feeds on validation.
@@ -111,6 +147,54 @@ defmodule PrismaticTraits.Personal.Narcissism do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personal.Narcissism.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personal.Narcissism.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AnxiousSelfExpression do
   This trait reflects a tendency toward heightened self-awareness and anxiety-driven expression, which influences communication styles that may be cautious, hesitant, or overly apologetic in nature.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `verbal_expression` - Verbal expression (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  - `self_perception` - Self perception (0.0 to 1.0)
+  - `social_interaction` - Social interaction (0.0 to 1.0)
+  - `critical_self_reflection` - Critical self reflection (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          verbal_expression: float(),
+          emotional_resilience: float(),
+          self_perception: float(),
+          social_interaction: float(),
+          critical_self_reflection: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction can temporarily ease anxiety, allowing for clearer self-expression.
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.AnxiousSelfExpression do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AnxiousSelfExpression{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.AnxiousSelfExpression.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxiousSelfExpression)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback can boost confidence, improving verbal expression and self-perception.
     %__MODULE__{
       state
@@ -121,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.AnxiousSelfExpression do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AnxiousSelfExpression.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AnxiousSelfExpression.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     verbal_expression = Map.get(state, :verbal_expression, 0.7)
     emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
     _self_perception = Map.get(state, :self_perception, 0.65)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Mindfulness do
   This trait reflects a tendency toward introspection, attentiveness, and emotional regulation and influences behaviors such as stress management and interpersonal interactions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
+  - `present_awareness` - Present awareness (0.0 to 1.0)
+  - `active_listening` - Active listening (0.0 to 1.0)
+  - `stress_management` - Stress management (0.0 to 1.0)
+  - `attentive_focus` - Attentive focus (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          emotional_regulation: float(),
+          present_awareness: float(),
+          active_listening: float(),
+          stress_management: float(),
+          attentive_focus: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the mindfulness trait, promoting calm and awareness.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Mindfulness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :calm_environment}) do
+@doc """
+Handles the calm_environment event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Mindfulness{}
+    iex> event = %{type: :calm_environment}
+    iex> updated_state = PrismaticTraits.Cognitive.Mindfulness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Mindfulness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :calm_environment}) do
+
     # A calm environment naturally enhances mindfulness traits, boosting emotional regulation and focus.
     %__MODULE__{
       state
@@ -114,7 +147,25 @@ defmodule PrismaticTraits.Cognitive.Mindfulness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Mindfulness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Mindfulness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
     present_awareness = Map.get(state, :present_awareness, 0.85)
     active_listening = Map.get(state, :active_listening, 0.9)

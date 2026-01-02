@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Rigid do
   This trait reflects a tendency toward consistency, predictability, and a preference for clear guidelines. It influences behaviors such as adherence to routines, resistance to change, and a focus on maintaining stability.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `adherence_to_routines` - Adherence to routines (0.0 to 1.0)
+  - `resistance_to_change` - Resistance to change (0.0 to 1.0)
+  - `focus_on_consistency` - Focus on consistency (0.0 to 1.0)
+  - `preference_for_structure` - Preference for structure (0.0 to 1.0)
+  - `rule_following_behavior` - Rule following behavior (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          adherence_to_routines: float(),
+          resistance_to_change: float(),
+          focus_on_consistency: float(),
+          preference_for_structure: float(),
+          rule_following_behavior: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster the rigid trait, reinforcing adherence to known structures
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Rigid do
     ]
 
   @impl true
-  def handle_event(state, %{type: :routine_interruption}) do
+@doc """
+Handles the routine_interruption event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Rigid{}
+    iex> event = %{type: :routine_interruption}
+    iex> updated_state = PrismaticTraits.Cognitive.Rigid.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Rigid)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :routine_interruption}) do
+
     # Interruption of routines challenges the rigid trait, decreasing adherence to routines and focus on consistency
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Rigid do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Rigid.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Rigid.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     adherence_to_routines = Map.get(state, :adherence_to_routines, 0.8)
     resistance_to_change = Map.get(state, :resistance_to_change, 0.7)
     focus_on_consistency = Map.get(state, :focus_on_consistency, 0.75)

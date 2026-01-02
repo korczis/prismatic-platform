@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Avoidant do
   This trait reflects a tendency toward evasion and withdrawal, influencing behaviors such as hesitation in decision-making, preference for solitary activities, and avoidance of social conflicts or high-pressure environments.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `avoidance_level` - Avoidance level (0.0 to 1.0)
+  - `social_anxiety` - Social anxiety (0.0 to 1.0)
+  - `decision_hesitation` - Decision hesitation (0.0 to 1.0)
+  - `conflict_aversion` - Conflict aversion (0.0 to 1.0)
+  - `self_reflection` - Self reflection (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          avoidance_level: float(),
+          social_anxiety: float(),
+          decision_hesitation: float(),
+          conflict_aversion: float(),
+          self_reflection: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can encourage engagement and reduce avoidance tendencies slightly.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Avoidant do
     ]
 
   @impl true
-  def handle_event(state, %{type: :social_gathering}) do
+@doc """
+Handles the social_gathering event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Avoidant{}
+    iex> event = %{type: :social_gathering}
+    iex> updated_state = PrismaticTraits.Cognitive.Avoidant.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Avoidant)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :social_gathering}) do
+
     # Social gatherings can increase anxiety and avoidance, leading to a heightened state of avoidance.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Avoidant do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Avoidant.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Avoidant.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     avoidance_level = Map.get(state, :avoidance_level, 0.8)
     social_anxiety = Map.get(state, :social_anxiety, 0.7)
 

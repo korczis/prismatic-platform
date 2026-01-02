@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Honesty do
   This trait reflects a tendency toward sincerity and authenticity and influences communication, decision-making, and interpersonal relationships.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `truthful_communication` - Truthful communication (0.0 to 1.0)
+  - `ethical_decision_making` - Ethical decision making (0.0 to 1.0)
+  - `relationship_trust` - Relationship trust (0.0 to 1.0)
+  - `authentic_self_expression` - Authentic self expression (0.0 to 1.0)
+  - `transparency_in_actions` - Transparency in actions (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          truthful_communication: float(),
+          ethical_decision_making: float(),
+          relationship_trust: float(),
+          authentic_self_expression: float(),
+          transparency_in_actions: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, honesty is encouraged and reinforced, leading to open communication.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.Honesty do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Honesty{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Honesty.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Honesty)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions boost the confidence in being truthful, enhancing honest expression.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.Honesty do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Honesty.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Honesty.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     truthful_communication = Map.get(state, :truthful_communication, 0.8)
     _ethical_decision_making = Map.get(state, :ethical_decision_making, 0.75)
     _relationship_trust = Map.get(state, :relationship_trust, 0.7)

@@ -81,6 +81,42 @@ defmodule PrismaticTraits.Personality.Curiousity do
       adaptive_learning: 0.8
     ]
 
+  @doc """
+
+
+  Handles the discover_new_information event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.Curiousity{}
+
+
+      iex> event = %{type: :discover_new_information}
+
+
+      iex> updated_state = PrismaticTraits.Personality.Curiousity.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.Curiousity)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :discover_new_information}) do
     # Discovering new information naturally enhances curiosity, increasing the willingness to ask questions and seek more knowledge.
@@ -119,6 +155,54 @@ defmodule PrismaticTraits.Personality.Curiousity do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.Curiousity.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.Curiousity.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

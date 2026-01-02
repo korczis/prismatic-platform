@@ -3,6 +3,49 @@ defmodule PrismaticTraits.Social.Communication do
   Communication trait implementation representing the nuanced dynamics of interpersonal interactions.
 
   This trait reflects a tendency toward active listening, articulate expression, and adaptive feedback, influencing how individuals engage, interpret, and respond during social exchanges.
+
+  ## Examples
+
+      # Create a communication state for team collaboration
+      iex> state = %PrismaticTraits.Social.Communication{
+      ...>   verbal_expression: 0.75,
+      ...>   non_verbal_cues: 0.8,
+      ...>   active_listening: 0.85,
+      ...>   emotional_intelligence: 0.9,
+      ...>   conflict_resolution: 0.7
+      ...> }
+      iex> state.verbal_expression
+      0.75
+
+      # Receive positive feedback that improves communication confidence
+      iex> initial_state = %PrismaticTraits.Social.Communication{verbal_expression: 0.6, non_verbal_cues: 0.7}
+      iex> enhanced_state = PrismaticTraits.Social.Communication.handle_event(initial_state, %{type: :positive_feedback})
+      iex> enhanced_state.verbal_expression > initial_state.verbal_expression
+      true
+      iex> enhanced_state.non_verbal_cues > initial_state.non_verbal_cues
+      true
+
+      # Handle negative feedback that affects expression confidence
+      iex> confident_state = %PrismaticTraits.Social.Communication{verbal_expression: 0.9, non_verbal_cues: 0.8}
+      iex> affected_state = PrismaticTraits.Social.Communication.handle_event(confident_state, %{type: :negative_feedback})
+      iex> affected_state.verbal_expression < confident_state.verbal_expression
+      true
+
+      # Navigate conflict situation that challenges emotional skills
+      iex> balanced_state = %PrismaticTraits.Social.Communication{conflict_resolution: 0.8, emotional_intelligence: 0.9}
+      iex> challenged_state = PrismaticTraits.Social.Communication.handle_event(balanced_state, %{type: :conflict_situation})
+      iex> challenged_state.conflict_resolution < balanced_state.conflict_resolution
+      true
+      iex> challenged_state.emotional_intelligence < balanced_state.emotional_intelligence
+      true
+
+      # Benefit from supportive environment that enhances listening and emotional skills
+      iex> baseline_state = %PrismaticTraits.Social.Communication{active_listening: 0.7, emotional_intelligence: 0.8}
+      iex> supported_state = PrismaticTraits.Social.Communication.handle_event(baseline_state, %{type: :supportive_environment})
+      iex> supported_state.active_listening > baseline_state.active_listening
+      true
+      iex> supported_state.emotional_intelligence > baseline_state.emotional_intelligence
+      true
   """
 
   @default_context_modifiers %{
@@ -84,7 +127,22 @@ defmodule PrismaticTraits.Social.Communication do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def validate_state(%__MODULE__{} = state) do
+    case state do
+      %{verbal_expression: ve, non_verbal_cues: nvc, active_listening: al, emotional_intelligence: ei, conflict_resolution: cr}
+      when is_number(ve) and ve >= 0.0 and ve <= 1.0 and
+           is_number(nvc) and nvc >= 0.0 and nvc <= 1.0 and
+           is_number(al) and al >= 0.0 and al <= 1.0 and
+           is_number(ei) and ei >= 0.0 and ei <= 1.0 and
+           is_number(cr) and cr >= 0.0 and cr <= 1.0 ->
+        :ok
+      _ ->
+        {:error, "Invalid communication state: all values must be numbers between 0.0 and 1.0"}
+    end
+  end
+
+  @impl true
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence in verbal and non-verbal expression, enhancing communication.
     %__MODULE__{
       state
@@ -93,7 +151,7 @@ defmodule PrismaticTraits.Social.Communication do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can cause a retreat in expressiveness, affecting both verbal and non-verbal communication.
     %__MODULE__{
       state
@@ -102,7 +160,7 @@ defmodule PrismaticTraits.Social.Communication do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge emotional intelligence and conflict resolution capabilities.
     %__MODULE__{
       state
@@ -111,7 +169,7 @@ defmodule PrismaticTraits.Social.Communication do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment enhances all aspects of communication, promoting expressive and receptive capabilities.
     %__MODULE__{
       state
@@ -120,10 +178,10 @@ defmodule PrismaticTraits.Social.Communication do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+  def prompt_instructions(%__MODULE__{} = state) do
     verbal_expression = Map.get(state, :verbal_expression, 0.75)
     _non_verbal_cues = Map.get(state, :non_verbal_cues, 0.8)
     active_listening = Map.get(state, :active_listening, 0.85)

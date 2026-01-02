@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.InnovativeProblemSolving do
   This trait reflects a tendency toward exploring uncharted territories and influences behaviors such as thinking outside the box, adapting to new situations, and embracing challenges with a fresh perspective.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `creative_thinking` - Creative thinking (0.0 to 1.0)
+  - `flexibility` - Flexibility (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `abstract_reasoning` - Abstract reasoning (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          creative_thinking: float(),
+          flexibility: float(),
+          pattern_recognition: float(),
+          abstract_reasoning: float(),
+          risk_assessment: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions fuel creativity, enhancing problem-solving capabilities
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.InnovativeProblemSolving do
     ]
 
   @impl true
-  def handle_event(state, %{type: :brainstorming_session}) do
+@doc """
+Handles the brainstorming_session event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.InnovativeProblemSolving{}
+    iex> event = %{type: :brainstorming_session}
+    iex> updated_state = PrismaticTraits.Cognitive.InnovativeProblemSolving.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.InnovativeProblemSolving)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :brainstorming_session}) do
+
     # Brainstorming sessions enhance all aspects of innovative problem-solving by encouraging idea generation
     %__MODULE__{
       state
@@ -120,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.InnovativeProblemSolving do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.InnovativeProblemSolving.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.InnovativeProblemSolving.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     creative_thinking = Map.get(state, :creative_thinking, 0.7)
     _flexibility = Map.get(state, :flexibility, 0.6)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.7)

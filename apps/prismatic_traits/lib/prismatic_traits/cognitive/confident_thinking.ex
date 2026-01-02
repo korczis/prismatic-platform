@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ConfidentThinking do
   This trait reflects a tendency toward decisive thinking, self-belief in problem-solving abilities, and influences assertive communication and proactive decision-making.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `assertive_communication` - Assertive communication (0.0 to 1.0)
+  - `proactive_decision_making` - Proactive decision making (0.0 to 1.0)
+  - `self_efficacy` - Self efficacy (0.0 to 1.0)
+  - `risk_tolerance` - Risk tolerance (0.0 to 1.0)
+  - `initiative` - Initiative (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          assertive_communication: float(),
+          proactive_decision_making: float(),
+          self_efficacy: float(),
+          risk_tolerance: float(),
+          initiative: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce self-assurance, boosting confidence.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.ConfidentThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ConfidentThinking{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.ConfidentThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConfidentThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces self-assurance, boosting assertiveness and initiative.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.ConfidentThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ConfidentThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ConfidentThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     assertive_communication = Map.get(state, :assertive_communication, 0.85)
     proactive_decision_making = Map.get(state, :proactive_decision_making, 0.8)
     _self_efficacy = Map.get(state, :self_efficacy, 0.9)

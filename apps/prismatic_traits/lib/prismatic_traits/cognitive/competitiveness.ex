@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Competitiveness do
   This trait reflects a tendency toward ambition, resilience, and goal-orientation, and influences behaviors such as assertiveness, determination in challenging scenarios, and a preference for competitive environments.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `goal_orientation` - Goal orientation (0.0 to 1.0)
+  - `risk_taking` - Risk taking (0.0 to 1.0)
+  - `assertiveness` - Assertiveness (0.0 to 1.0)
+  - `competition_response` - Competition response (0.0 to 1.0)
+  - `stress_management` - Stress management (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          goal_orientation: float(),
+          risk_taking: float(),
+          assertiveness: float(),
+          competition_response: float(),
+          stress_management: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost competitiveness, reinforcing confidence and ambition
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Competitiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_achieved}) do
+@doc """
+Handles the goal_achieved event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Competitiveness{}
+    iex> event = %{type: :goal_achieved}
+    iex> updated_state = PrismaticTraits.Cognitive.Competitiveness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Competitiveness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :goal_achieved}) do
+
     # Achieving a goal reinforces competitiveness and increases assertiveness due to boosted confidence
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Competitiveness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Competitiveness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Competitiveness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_orientation = Map.get(state, :goal_orientation, 0.8)
     assertiveness = Map.get(state, :assertiveness, 0.7)
 

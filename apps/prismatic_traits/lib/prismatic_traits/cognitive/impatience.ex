@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Impatience do
   This trait reflects a tendency toward quick decision-making, a focus on immediate results, and influences behaviors such as interrupting others, rushing through tasks, or becoming easily frustrated when faced with delays or inefficiencies.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making_speed` - Decision making speed (0.0 to 1.0)
+  - `frustration_tolerance` - Frustration tolerance (0.0 to 1.0)
+  - `task_completion_rate` - Task completion rate (0.0 to 1.0)
+  - `communication_directness` - Communication directness (0.0 to 1.0)
+  - `attention_span` - Attention span (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making_speed: float(),
+          frustration_tolerance: float(),
+          task_completion_rate: float(),
+          communication_directness: float(),
+          attention_span: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions tend to briefly soothe impatience, enhancing focus.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Impatience do
     ]
 
   @impl true
-  def handle_event(state, %{type: :deadline_approaching}) do
+@doc """
+Handles the deadline_approaching event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Impatience{}
+    iex> event = %{type: :deadline_approaching}
+    iex> updated_state = PrismaticTraits.Cognitive.Impatience.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Impatience)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :deadline_approaching}) do
+
     # As a deadline approaches, impatience increases, affecting decision-making speed and task focus.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Impatience do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Impatience.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Impatience.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making_speed = Map.get(state, :decision_making_speed, 0.8)
     frustration_tolerance = Map.get(state, :frustration_tolerance, 0.4)
     _task_completion_rate = Map.get(state, :task_completion_rate, 0.7)

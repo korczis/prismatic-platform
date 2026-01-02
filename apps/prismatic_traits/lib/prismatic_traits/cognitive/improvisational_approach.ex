@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ImprovisationalApproach do
   This trait reflects a tendency toward flexibility, spontaneity, and creativity in problem-solving, and influences how individuals respond to uncertainty and novel challenges.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `adaptive_reasoning` - Adaptive reasoning (0.0 to 1.0)
+  - `creative_problem_solving` - Creative problem solving (0.0 to 1.0)
+  - `spontaneous_decision_making` - Spontaneous decision making (0.0 to 1.0)
+  - `dynamic_thinking` - Dynamic thinking (0.0 to 1.0)
+  - `flexible_communication` - Flexible communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          adaptive_reasoning: float(),
+          creative_problem_solving: float(),
+          spontaneous_decision_making: float(),
+          dynamic_thinking: float(),
+          flexible_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the trait's creative adaptability.
@@ -87,7 +106,21 @@ defmodule PrismaticTraits.Cognitive.ImprovisationalApproach do
     ]
 
   @impl true
-  def handle_event(state, %{type: :creative_challenge}) do
+@doc """
+Handles the creative_challenge event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ImprovisationalApproach{}
+    iex> event = %{type: :creative_challenge}
+    iex> updated_state = PrismaticTraits.Cognitive.ImprovisationalApproach.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImprovisationalApproach)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :creative_challenge}) do
+
     # Creative challenges enhance the trait's expression by stimulating adaptive reasoning and creative problem-solving.
     %__MODULE__{
       state
@@ -117,7 +150,25 @@ defmodule PrismaticTraits.Cognitive.ImprovisationalApproach do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ImprovisationalApproach.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ImprovisationalApproach.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     adaptive_reasoning = Map.get(state, :adaptive_reasoning, 0.75)
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
     _spontaneous_decision_making = Map.get(state, :spontaneous_decision_making, 0.7)

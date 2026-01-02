@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Apprehensive do
   This trait reflects a tendency toward careful consideration and risk aversion and influences decision-making and approach to new situations.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `caution_level` - Caution level (0.0 to 1.0)
+  - `risk_awareness` - Risk awareness (0.0 to 1.0)
+  - `decision_hesitancy` - Decision hesitancy (0.0 to 1.0)
+  - `change_resistance` - Change resistance (0.0 to 1.0)
+  - `anxiety_sensitivity` - Anxiety sensitivity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          caution_level: float(),
+          risk_awareness: float(),
+          decision_hesitancy: float(),
+          change_resistance: float(),
+          anxiety_sensitivity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Increases confidence and reduces apprehension due to supportive feedback.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Apprehensive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Apprehensive{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Apprehensive.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Apprehensive)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reduces anxiety and hesitancy, increasing confidence.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Apprehensive do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Apprehensive.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Apprehensive.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     risk_awareness = Map.get(state, :risk_awareness, 0.7)
     _anxiety_sensitivity = Map.get(state, :anxiety_sensitivity, 0.7)
 

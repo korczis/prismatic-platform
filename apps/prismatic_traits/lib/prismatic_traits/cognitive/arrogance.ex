@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Arrogance do
   This trait reflects a tendency toward overconfidence and dismissiveness of others' opinions, influencing behaviors such as condescension and a lack of willingness to collaborate.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `self_perception` - Self perception (0.0 to 1.0)
+  - `interpersonal_communication` - Interpersonal communication (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `team_collaboration` - Team collaboration (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          self_perception: float(),
+          interpersonal_communication: float(),
+          decision_making: float(),
+          conflict_resolution: float(),
+          team_collaboration: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can inflate the trait holder's ego, reinforcing their sense of superiority.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Arrogance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :achievement}) do
+@doc """
+Handles the achievement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Arrogance{}
+    iex> event = %{type: :achievement}
+    iex> updated_state = PrismaticTraits.Cognitive.Arrogance.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Arrogance)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :achievement}) do
+
     # Achievements boost self-confidence, increasing arrogance as the individual feels validated.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Arrogance do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Arrogance.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Arrogance.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     self_perception = Map.get(state, :self_perception, 0.9)
     interpersonal_communication = Map.get(state, :interpersonal_communication, 0.8)
     decision_making = Map.get(state, :decision_making, 0.85)

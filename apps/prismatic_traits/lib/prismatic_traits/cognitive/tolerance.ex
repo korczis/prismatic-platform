@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Tolerance do
   This trait reflects a tendency toward openness and understanding, influencing behaviors that promote inclusive thinking and conflict resolution.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `empathetic_listening` - Empathetic listening (0.0 to 1.0)
+  - `inclusive_dialogue` - Inclusive dialogue (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `cultural_understanding` - Cultural understanding (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          conflict_resolution: float(),
+          empathetic_listening: float(),
+          inclusive_dialogue: float(),
+          adaptability: float(),
+          cultural_understanding: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the capacity for dialogue and understanding.
@@ -81,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.Tolerance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Tolerance{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Tolerance.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Tolerance)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions increase the capacity for empathy and adaptability.
     %__MODULE__{
       state
@@ -120,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.Tolerance do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Tolerance.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Tolerance.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
     empathetic_listening = Map.get(state, :empathetic_listening, 0.8)
 

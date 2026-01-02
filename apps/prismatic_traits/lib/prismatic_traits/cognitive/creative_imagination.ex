@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.CreativeImagination do
   This trait reflects a tendency toward abstract thinking, novelty-seeking, and influences how individuals approach problem-solving, storytelling, and their ability to envision future possibilities.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `abstract_thinking` - Abstract thinking (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `storytelling` - Storytelling (0.0 to 1.0)
+  - `visualization` - Visualization (0.0 to 1.0)
+  - `innovation` - Innovation (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          abstract_thinking: float(),
+          problem_solving: float(),
+          storytelling: float(),
+          visualization: float(),
+          innovation: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions stimulate the imagination, encouraging creative flow and idea generation.
@@ -87,7 +106,21 @@ defmodule PrismaticTraits.Cognitive.CreativeImagination do
     ]
 
   @impl true
-  def handle_event(state, %{type: :brainstorm}) do
+@doc """
+Handles the brainstorm event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.CreativeImagination{}
+    iex> event = %{type: :brainstorm}
+    iex> updated_state = PrismaticTraits.Cognitive.CreativeImagination.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CreativeImagination)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :brainstorm}) do
+
     # Brainstorming sessions ignite the imagination, increasing the ability to think abstractly and innovate.
     %__MODULE__{
       state
@@ -126,7 +159,25 @@ defmodule PrismaticTraits.Cognitive.CreativeImagination do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.CreativeImagination.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.CreativeImagination.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     abstract_thinking = Map.get(state, :abstract_thinking, 0.8)
     storytelling = Map.get(state, :storytelling, 0.85)
 

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ResistanceToChange do
   This trait reflects a tendency toward maintaining the status quo and influences decision-making, adaptability, and openness to new experiences.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `openness_to_experience` - Openness to experience (0.0 to 1.0)
+  - `comfort_with_routine` - Comfort with routine (0.0 to 1.0)
+  - `risk_aversion` - Risk aversion (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          adaptability: float(),
+          openness_to_experience: float(),
+          comfort_with_routine: float(),
+          risk_aversion: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce existing beliefs, enhancing resistance
@@ -74,7 +93,21 @@ defmodule PrismaticTraits.Cognitive.ResistanceToChange do
     ]
 
   @impl true
-  def handle_event(state, %{type: :familiar_situation}) do
+@doc """
+Handles the familiar_situation event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ResistanceToChange{}
+    iex> event = %{type: :familiar_situation}
+    iex> updated_state = PrismaticTraits.Cognitive.ResistanceToChange.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ResistanceToChange)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :familiar_situation}) do
+
     # Familiar situations reinforce comfort with routine and decision-making stability.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.ResistanceToChange do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ResistanceToChange.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ResistanceToChange.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.75)
     adaptability = Map.get(state, :adaptability, 0.5)
     _openness_to_experience = Map.get(state, :openness_to_experience, 0.4)

@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.Hastiness do
   This trait reflects a tendency toward quick decision-making and influences behaviors such as impatience and a preference for immediate outcomes.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making_speed` - Decision making speed (0.0 to 1.0)
+  - `impulse_control` - Impulse control (0.0 to 1.0)
+  - `emotional_reactivity` - Emotional reactivity (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making_speed: float(),
+          impulse_control: float(),
+          emotional_reactivity: float(),
+          communication_style: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, hastiness may manifest as eager engagement or enthusiastic responses.
@@ -73,7 +90,21 @@ defmodule PrismaticTraits.Cognitive.Hastiness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :urgent_decision}) do
+@doc """
+Handles the urgent_decision event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Hastiness{}
+    iex> event = %{type: :urgent_decision}
+    iex> updated_state = PrismaticTraits.Cognitive.Hastiness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Hastiness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :urgent_decision}) do
+
     # In an urgent decision scenario, the hastiness trait is amplified, enhancing decision-making speed
     %__MODULE__{
       state
@@ -107,7 +138,25 @@ defmodule PrismaticTraits.Cognitive.Hastiness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Hastiness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Hastiness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making_speed = Map.get(state, :decision_making_speed, 0.85)
     impulse_control = Map.get(state, :impulse_control, 0.6)
 

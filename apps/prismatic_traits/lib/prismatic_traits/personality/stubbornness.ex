@@ -72,6 +72,42 @@ defmodule PrismaticTraits.Personality.Stubbornness do
       conflict_resolution_tenacity: 0.9
     ]
 
+  @doc """
+
+
+  Handles the encouragement event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.Stubbornness{}
+
+
+      iex> event = %{type: :encouragement}
+
+
+      iex> updated_state = PrismaticTraits.Personality.Stubbornness.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.Stubbornness)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :encouragement}) do
     # Encouragement enhances stubbornness by reinforcing self-belief and determination
@@ -110,6 +146,54 @@ defmodule PrismaticTraits.Personality.Stubbornness do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.Stubbornness.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.Stubbornness.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

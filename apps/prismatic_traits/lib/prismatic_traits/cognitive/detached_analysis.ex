@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DetachedAnalysis do
   This trait reflects a tendency toward logical reasoning, abstract thinking, and an unemotional approach to problem-solving. It influences behaviors such as maintaining composure in stressful situations, providing unbiased feedback, and focusing on data rather than emotions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `logical_reasoning` - Logical reasoning (0.0 to 1.0)
+  - `abstract_thinking` - Abstract thinking (0.0 to 1.0)
+  - `unbiased_feedback` - Unbiased feedback (0.0 to 1.0)
+  - `stress_management` - Stress management (0.0 to 1.0)
+  - `data_focus` - Data focus (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          logical_reasoning: float(),
+          abstract_thinking: float(),
+          unbiased_feedback: float(),
+          stress_management: float(),
+          data_focus: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, this trait enhances the ability to provide constructive and logical insights.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.DetachedAnalysis do
     ]
 
   @impl true
-  def handle_event(state, %{type: :intense_stress}) do
+@doc """
+Handles the intense_stress event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DetachedAnalysis{}
+    iex> event = %{type: :intense_stress}
+    iex> updated_state = PrismaticTraits.Cognitive.DetachedAnalysis.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetachedAnalysis)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :intense_stress}) do
+
     # Intense stress challenges the ability to maintain objectivity, slightly reducing effectiveness in stress management.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.DetachedAnalysis do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DetachedAnalysis.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DetachedAnalysis.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
     abstract_thinking = Map.get(state, :abstract_thinking, 0.8)
 

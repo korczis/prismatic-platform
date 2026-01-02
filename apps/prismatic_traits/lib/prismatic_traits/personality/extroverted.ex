@@ -83,6 +83,42 @@ defmodule PrismaticTraits.Personality.Extroverted do
       group_dynamics: 0.8
     ]
 
+  @doc """
+
+
+  Handles the positive_interaction event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.Extroverted{}
+
+
+      iex> event = %{type: :positive_interaction}
+
+
+      iex> updated_state = PrismaticTraits.Personality.Extroverted.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.Extroverted)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions boost the extroverted state, enhancing social engagement and enthusiasm.
@@ -121,6 +157,54 @@ defmodule PrismaticTraits.Personality.Extroverted do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.Extroverted.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.Extroverted.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

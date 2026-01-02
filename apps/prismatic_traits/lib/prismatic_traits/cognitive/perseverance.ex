@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Perseverance do
   This trait reflects a tendency toward maintaining effort and focus despite obstacles and influences goal-oriented behaviors and resilience in the face of setbacks.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `goal_setting_strength` - Goal setting strength (0.0 to 1.0)
+  - `problem_solving_efficiency` - Problem solving efficiency (0.0 to 1.0)
+  - `resilience_index` - Resilience index (0.0 to 1.0)
+  - `focus_and_attention` - Focus and attention (0.0 to 1.0)
+  - `stress_handling` - Stress handling (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          goal_setting_strength: float(),
+          problem_solving_efficiency: float(),
+          resilience_index: float(),
+          focus_and_attention: float(),
+          stress_handling: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence and reinforce determination.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.Perseverance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_achieved}) do
+@doc """
+Handles the goal_achieved event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Perseverance{}
+    iex> event = %{type: :goal_achieved}
+    iex> updated_state = PrismaticTraits.Cognitive.Perseverance.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Perseverance)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :goal_achieved}) do
+
     # Achieving a goal reinforces perseverance, boosting goal setting and resilience.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.Perseverance do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Perseverance.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Perseverance.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_setting_strength = Map.get(state, :goal_setting_strength, 0.8)
     resilience_index = Map.get(state, :resilience_index, 0.85)
     focus_and_attention = Map.get(state, :focus_and_attention, 0.8)

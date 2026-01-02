@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Motivation do
   This trait reflects a tendency toward goal-oriented behavior and influences persistence, initiative, and resilience in the face of challenges.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `goal_setting` - Goal setting (0.0 to 1.0)
+  - `task_completion` - Task completion (0.0 to 1.0)
+  - `resilience` - Resilience (0.0 to 1.0)
+  - `initiative` - Initiative (0.0 to 1.0)
+  - `energy_levels` - Energy levels (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          goal_setting: float(),
+          task_completion: float(),
+          resilience: float(),
+          initiative: float(),
+          energy_levels: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive encouragement boosts motivation significantly, enhancing drive and enthusiasm.
@@ -86,7 +105,21 @@ defmodule PrismaticTraits.Cognitive.Motivation do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_achievement}) do
+@doc """
+Handles the goal_achievement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Motivation{}
+    iex> event = %{type: :goal_achievement}
+    iex> updated_state = PrismaticTraits.Cognitive.Motivation.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Motivation)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :goal_achievement}) do
+
     # Achieving a goal boosts motivation by reinforcing the individual's capability and success.
     %__MODULE__{
       state
@@ -126,7 +159,25 @@ defmodule PrismaticTraits.Cognitive.Motivation do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Motivation.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Motivation.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_setting = Map.get(state, :goal_setting, 0.85)
     energy_levels = Map.get(state, :energy_levels, 0.8)
 

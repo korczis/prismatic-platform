@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DetailOriented do
   This trait reflects a tendency toward meticulousness, thoroughness, and influences behaviors such as careful analysis and systematic problem-solving.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `attention_to_detail` - Attention to detail (0.0 to 1.0)
+  - `systematic_analysis` - Systematic analysis (0.0 to 1.0)
+  - `precision_in_execution` - Precision in execution (0.0 to 1.0)
+  - `thoroughness_in_planning` - Thoroughness in planning (0.0 to 1.0)
+  - `accuracy_in_communication` - Accuracy in communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          attention_to_detail: float(),
+          systematic_analysis: float(),
+          precision_in_execution: float(),
+          thoroughness_in_planning: float(),
+          accuracy_in_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance this trait's ability to focus and analyze details effectively.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.DetailOriented do
     ]
 
   @impl true
-  def handle_event(state, %{type: :task_completion}) do
+@doc """
+Handles the task_completion event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DetailOriented{}
+    iex> event = %{type: :task_completion}
+    iex> updated_state = PrismaticTraits.Cognitive.DetailOriented.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetailOriented)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :task_completion}) do
+
     # Completing a task successfully reinforces confidence in detail-oriented skills, enhancing precision and thoroughness.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.DetailOriented do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DetailOriented.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DetailOriented.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     attention_to_detail = Map.get(state, :attention_to_detail, 0.85)
     _systematic_analysis = Map.get(state, :systematic_analysis, 0.8)
     _precision_in_execution = Map.get(state, :precision_in_execution, 0.75)

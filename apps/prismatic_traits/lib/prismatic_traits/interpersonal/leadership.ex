@@ -81,6 +81,42 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
       emotional_intelligence: 0.7
     ]
 
+  @doc """
+
+
+  Handles the inspirational_speech event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Interpersonal.Leadership{}
+
+
+      iex> event = %{type: :inspirational_speech}
+
+
+      iex> updated_state = PrismaticTraits.Interpersonal.Leadership.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Interpersonal.Leadership)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :inspirational_speech}) do
     # Delivering an inspirational speech boosts the leader's ability to motivate the team and enhance their vision.
@@ -119,6 +155,54 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Interpersonal.Leadership.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Interpersonal.Leadership.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

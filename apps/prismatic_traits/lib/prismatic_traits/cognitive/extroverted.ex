@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Extroverted do
   This trait reflects a tendency toward high energy in social settings, seeking stimulation through external activities, and influences behaviors such as enthusiastic communication, seeking group interactions, and thriving in dynamic environments.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `social_energy` - Social energy (0.0 to 1.0)
+  - `enthusiasm` - Enthusiasm (0.0 to 1.0)
+  - `engagement_level` - Engagement level (0.0 to 1.0)
+  - `interaction_focus` - Interaction focus (0.0 to 1.0)
+  - `dynamic_adaptability` - Dynamic adaptability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          social_energy: float(),
+          enthusiasm: float(),
+          engagement_level: float(),
+          interaction_focus: float(),
+          dynamic_adaptability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, extroverts become more energized and enthusiastic, often leading to increased engagement and more dynamic behaviors.
@@ -73,7 +92,21 @@ defmodule PrismaticTraits.Cognitive.Extroverted do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_social_interaction}) do
+@doc """
+Handles the positive_social_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Extroverted{}
+    iex> event = %{type: :positive_social_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Extroverted.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Extroverted)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_social_interaction}) do
+
     # Positive social interactions increase extroversion, enhancing energy and engagement.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.Extroverted do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Extroverted.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Extroverted.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     social_energy = Map.get(state, :social_energy, 0.7)
     enthusiasm = Map.get(state, :enthusiasm, 0.8)
     engagement_level = Map.get(state, :engagement_level, 0.7)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SpontaneousAction do
   This trait reflects a tendency toward quick decision-making and adaptability and influences behaviors such as impulsivity, creativity in problem-solving, and a preference for dynamic environments.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `impulsivity` - Impulsivity (0.0 to 1.0)
+  - `creativity_boost` - Creativity boost (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  - `quick_decision_making` - Quick decision making (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          impulsivity: float(),
+          creativity_boost: float(),
+          adaptability: float(),
+          emotional_resilience: float(),
+          quick_decision_making: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction, such as a supportive environment, enhances spontaneity and creativity.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.SpontaneousAction do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SpontaneousAction{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.SpontaneousAction.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SpontaneousAction)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback increases the impulsivity and creativity_boost as it creates a supportive environment that encourages spontaneous behavior.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.SpontaneousAction do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SpontaneousAction.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SpontaneousAction.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     impulsivity = Map.get(state, :impulsivity, 0.85)
     creativity_boost = Map.get(state, :creativity_boost, 0.9)
     _adaptability = Map.get(state, :adaptability, 0.8)

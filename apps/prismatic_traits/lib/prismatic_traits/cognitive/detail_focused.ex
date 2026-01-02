@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DetailFocused do
   This trait reflects a tendency toward precision, thoroughness, and a preference for handling information in a structured and comprehensive manner. It influences behaviors such as careful analysis, methodical planning, and a strong preference for accuracy in communication.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `attention_to_detail` - Attention to detail (0.0 to 1.0)
+  - `precision_in_communication` - Precision in communication (0.0 to 1.0)
+  - `methodical_problem_solving` - Methodical problem solving (0.0 to 1.0)
+  - `structured_planning` - Structured planning (0.0 to 1.0)
+  - `thorough_analysis` - Thorough analysis (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          attention_to_detail: float(),
+          precision_in_communication: float(),
+          methodical_problem_solving: float(),
+          structured_planning: float(),
+          thorough_analysis: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the attention to detail, fostering an environment where precision is appreciated.
@@ -86,7 +105,21 @@ defmodule PrismaticTraits.Cognitive.DetailFocused do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DetailFocused{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.DetailFocused.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetailFocused)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Receiving positive feedback enhances the trait's characteristics by reinforcing the value of precision and thoroughness.
     %__MODULE__{
       state
@@ -125,7 +158,25 @@ defmodule PrismaticTraits.Cognitive.DetailFocused do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DetailFocused.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DetailFocused.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     attention_to_detail = Map.get(state, :attention_to_detail, 0.85)
     precision_in_communication = Map.get(state, :precision_in_communication, 0.8)
 

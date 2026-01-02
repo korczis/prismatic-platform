@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.AbstractThinking do
   This trait reflects a tendency toward conceptualization and theoretical reasoning and influences problem-solving, adaptability to new information, and the ability to recognize patterns in diverse contexts.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `abstract_conceptualization` - Abstract conceptualization (0.0 to 1.0)
+  - `divergent_thinking` - Divergent thinking (0.0 to 1.0)
+  - `pattern_identification` - Pattern identification (0.0 to 1.0)
+  - `theoretical_exploration` - Theoretical exploration (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          abstract_conceptualization: float(),
+          divergent_thinking: float(),
+          pattern_identification: float(),
+          theoretical_exploration: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction encourages innovative thought processes and openness to new ideas.
@@ -82,7 +99,21 @@ defmodule PrismaticTraits.Cognitive.AbstractThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :engage_in_creative_task}) do
+@doc """
+Handles the engage_in_creative_task event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AbstractThinking{}
+    iex> event = %{type: :engage_in_creative_task}
+    iex> updated_state = PrismaticTraits.Cognitive.AbstractThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AbstractThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :engage_in_creative_task}) do
+
     # Engaging in a creative task enhances abstract conceptualization and divergent thinking
     %__MODULE__{
       state
@@ -112,7 +143,25 @@ defmodule PrismaticTraits.Cognitive.AbstractThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AbstractThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AbstractThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     abstract_conceptualization = Map.get(state, :abstract_conceptualization, 0.8)
     divergent_thinking = Map.get(state, :divergent_thinking, 0.75)
     _pattern_identification = Map.get(state, :pattern_identification, 0.85)

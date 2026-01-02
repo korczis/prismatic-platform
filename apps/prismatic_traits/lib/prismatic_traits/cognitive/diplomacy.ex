@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Diplomacy do
   This trait reflects a tendency toward cooperation, empathy, and conflict resolution and influences behaviors in social interactions, negotiation settings, and conflict de-escalation.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `relationship_building` - Relationship building (0.0 to 1.0)
+  - `negotiation_skill` - Negotiation skill (0.0 to 1.0)
+  - `empathy` - Empathy (0.0 to 1.0)
+  - `strategic_communication` - Strategic communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          conflict_resolution: float(),
+          relationship_building: float(),
+          negotiation_skill: float(),
+          empathy: float(),
+          strategic_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the trait's effectiveness in fostering collaboration.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Diplomacy do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_negotiation}) do
+@doc """
+Handles the successful_negotiation event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Diplomacy{}
+    iex> event = %{type: :successful_negotiation}
+    iex> updated_state = PrismaticTraits.Cognitive.Diplomacy.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Diplomacy)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :successful_negotiation}) do
+
     # A successful negotiation enhances diplomatic skills and boosts confidence in conflict resolution.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Diplomacy do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Diplomacy.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Diplomacy.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     conflict_resolution = Map.get(state, :conflict_resolution, 0.8)
     relationship_building = Map.get(state, :relationship_building, 0.7)
     negotiation_skill = Map.get(state, :negotiation_skill, 0.75)

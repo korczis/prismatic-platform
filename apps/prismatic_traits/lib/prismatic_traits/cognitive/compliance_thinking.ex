@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.ComplianceThinking do
   This trait reflects a tendency toward structured thinking, rule-following, and influences behaviors such as decision-making and problem-solving within defined guidelines.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `rule_adherence` - Rule adherence (0.0 to 1.0)
+  - `decision_making_precision` - Decision making precision (0.0 to 1.0)
+  - `problem_solving_structure` - Problem solving structure (0.0 to 1.0)
+  - `communication_clarity` - Communication clarity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          rule_adherence: float(),
+          decision_making_precision: float(),
+          problem_solving_structure: float(),
+          communication_clarity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction, such as receiving clear instructions, enhances this trait's effectiveness in maintaining compliance.
@@ -83,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.ComplianceThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :receive_clear_instructions}) do
+@doc """
+Handles the receive_clear_instructions event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ComplianceThinking{}
+    iex> event = %{type: :receive_clear_instructions}
+    iex> updated_state = PrismaticTraits.Cognitive.ComplianceThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ComplianceThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :receive_clear_instructions}) do
+
     # Receiving clear instructions enhances the trait's adherence to rules and precision in decision making.
     %__MODULE__{
       state
@@ -122,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.ComplianceThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ComplianceThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ComplianceThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     rule_adherence = Map.get(state, :rule_adherence, 0.8)
     communication_clarity = Map.get(state, :communication_clarity, 0.9)
 

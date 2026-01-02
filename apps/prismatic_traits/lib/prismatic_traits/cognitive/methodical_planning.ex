@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.MethodicalPlanning do
   This trait reflects a tendency toward organized thinking, foresight, and logical sequencing, influencing behaviors such as meticulous preparation, careful analysis, and strategic execution.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `strategic_thinking` - Strategic thinking (0.0 to 1.0)
+  - `resource_allocation` - Resource allocation (0.0 to 1.0)
+  - `risk_management` - Risk management (0.0 to 1.0)
+  - `task_prioritization` - Task prioritization (0.0 to 1.0)
+  - `goal_setting` - Goal setting (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          strategic_thinking: float(),
+          resource_allocation: float(),
+          risk_management: float(),
+          task_prioritization: float(),
+          goal_setting: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance focus and the ability to organize thoughts coherently.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.MethodicalPlanning do
     ]
 
   @impl true
-  def handle_event(state, %{type: :project_completed}) do
+@doc """
+Handles the project_completed event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.MethodicalPlanning{}
+    iex> event = %{type: :project_completed}
+    iex> updated_state = PrismaticTraits.Cognitive.MethodicalPlanning.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.MethodicalPlanning)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :project_completed}) do
+
     # Successfully completing a project reinforces the goal-setting and strategic thinking aspects.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.MethodicalPlanning do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.MethodicalPlanning.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.MethodicalPlanning.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     strategic_thinking = Map.get(state, :strategic_thinking, 0.8)
     _resource_allocation = Map.get(state, :resource_allocation, 0.75)
     risk_management = Map.get(state, :risk_management, 0.7)

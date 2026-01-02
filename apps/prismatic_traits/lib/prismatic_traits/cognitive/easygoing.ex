@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Easygoing do
   This trait reflects a tendency toward calmness, flexibility, and a laid-back approach to life, influencing social interactions and stress responses.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `stress_management` - Stress management (0.0 to 1.0)
+  - `social_interaction` - Social interaction (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          stress_management: float(),
+          social_interaction: float(),
+          conflict_resolution: float(),
+          adaptability: float(),
+          decision_making: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the easygoing nature by reinforcing calmness and adaptability.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Easygoing do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Easygoing{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Easygoing.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Easygoing)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances the easygoing trait by boosting confidence and reinforcing a relaxed demeanor.
     %__MODULE__{
       state
@@ -114,7 +147,25 @@ defmodule PrismaticTraits.Cognitive.Easygoing do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Easygoing.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Easygoing.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     stress_management = Map.get(state, :stress_management, 0.8)
     _social_interaction = Map.get(state, :social_interaction, 0.7)
     conflict_resolution = Map.get(state, :conflict_resolution, 0.75)

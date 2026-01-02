@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Hesitation do
   This trait reflects a tendency toward cautious deliberation and influences decision-making processes, often leading to prolonged analysis and avoidance of premature conclusions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `information_processing` - Information processing (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          risk_assessment: float(),
+          information_processing: float(),
+          problem_solving: float(),
+          strategic_planning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage confidence, reducing hesitation.
@@ -81,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.Hesitation do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Hesitation{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Hesitation.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Hesitation)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback boosts confidence, reducing hesitation and improving decision-making agility.
     %__MODULE__{
       state
@@ -120,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.Hesitation do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Hesitation.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Hesitation.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.7)
     risk_assessment = Map.get(state, :risk_assessment, 0.8)
 

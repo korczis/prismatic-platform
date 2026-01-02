@@ -83,6 +83,42 @@ defmodule PrismaticTraits.Personality.Determination do
       motivation: 0.88
     ]
 
+  @doc """
+
+
+  Handles the achievement event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.Determination{}
+
+
+      iex> event = %{type: :achievement}
+
+
+      iex> updated_state = PrismaticTraits.Personality.Determination.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.Determination)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :achievement}) do
     # Achieving a goal reinforces determination, enhancing goal setting and perseverance.
@@ -121,6 +157,54 @@ defmodule PrismaticTraits.Personality.Determination do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.Determination.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.Determination.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

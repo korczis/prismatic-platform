@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.CloseMindedness do
   This trait reflects a tendency toward maintaining existing beliefs and influences how individuals respond to change, novelty, and differing viewpoints.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `belief_resilience` - Belief resilience (0.0 to 1.0)
+  - `novelty_aversion` - Novelty aversion (0.0 to 1.0)
+  - `idea_acceptance` - Idea acceptance (0.0 to 1.0)
+  - `change_resistance` - Change resistance (0.0 to 1.0)
+  - `viewpoint_rigidity` - Viewpoint rigidity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          belief_resilience: float(),
+          novelty_aversion: float(),
+          idea_acceptance: float(),
+          change_resistance: float(),
+          viewpoint_rigidity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions slightly ease the rigidity, allowing for minimal openness.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.CloseMindedness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information}) do
+@doc """
+Handles the new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.CloseMindedness{}
+    iex> event = %{type: :new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.CloseMindedness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CloseMindedness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :new_information}) do
+
     # New information is often met with skepticism, increasing viewpoint rigidity and belief resilience.
     %__MODULE__{
       state
@@ -121,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.CloseMindedness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.CloseMindedness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.CloseMindedness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     belief_resilience = Map.get(state, :belief_resilience, 0.8)
     _novelty_aversion = Map.get(state, :novelty_aversion, 0.75)
     _idea_acceptance = Map.get(state, :idea_acceptance, 0.6)

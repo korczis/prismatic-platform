@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.CriticalReasoning do
   This trait reflects a tendency toward analytical thinking, skepticism, and a methodical approach to problem-solving, and it influences behaviors such as questioning assumptions and seeking evidence before drawing conclusions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `logical_reasoning` - Logical reasoning (0.0 to 1.0)
+  - `evidence_evaluation` - Evidence evaluation (0.0 to 1.0)
+  - `bias_detection` - Bias detection (0.0 to 1.0)
+  - `argument_analysis` - Argument analysis (0.0 to 1.0)
+  - `systematic_thinking` - Systematic thinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          logical_reasoning: float(),
+          evidence_evaluation: float(),
+          bias_detection: float(),
+          argument_analysis: float(),
+          systematic_thinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction encourages deeper analysis and validation of viewpoints.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.CriticalReasoning do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information}) do
+@doc """
+Handles the new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.CriticalReasoning{}
+    iex> event = %{type: :new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.CriticalReasoning.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalReasoning)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :new_information}) do
+
     # Receiving new information enhances the ability to evaluate evidence and analyze arguments.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.CriticalReasoning do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.CriticalReasoning.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.CriticalReasoning.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
     _evidence_evaluation = Map.get(state, :evidence_evaluation, 0.75)
     _bias_detection = Map.get(state, :bias_detection, 0.7)

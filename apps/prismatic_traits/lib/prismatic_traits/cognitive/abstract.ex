@@ -85,6 +85,36 @@ defmodule PrismaticTraits.Cognitive.Abstract do
     ]
 
   @impl true
+  @doc """
+  Handles trait events and updates the state accordingly.
+
+  ## Examples
+
+      iex> initial_state = %PrismaticTraits.Cognitive.Abstract{pattern_recognition: 0.7, conceptual_flexibility: 0.6}
+      iex> event = %{type: :engage_with_complexity}
+      iex> updated_state = PrismaticTraits.Cognitive.Abstract.handle_event(initial_state, event)
+      iex> updated_state.pattern_recognition
+      0.8
+      iex> updated_state.conceptual_flexibility
+      0.7
+
+      iex> state = %PrismaticTraits.Cognitive.Abstract{theoretical_analysis: 0.8, abstract_communication: 0.7}
+      iex> criticism_event = %{type: :encounter_criticism}
+      iex> result = PrismaticTraits.Cognitive.Abstract.handle_event(state, criticism_event)
+      iex> result.theoretical_analysis
+      0.6
+      iex> result.abstract_communication
+      0.6
+
+      iex> state = %PrismaticTraits.Cognitive.Abstract{innovative_ideas: 0.7, abstract_communication: 0.6}
+      iex> support_event = %{type: :receive_support}
+      iex> result = PrismaticTraits.Cognitive.Abstract.handle_event(state, support_event)
+      iex> result.innovative_ideas
+      0.85
+      iex> result.abstract_communication
+      0.7
+
+  """
   def handle_event(state, %{type: :engage_with_complexity}) do
     # Engaging with complex tasks enhances the trait's expression by stimulating interest and deep thinking.
     %__MODULE__{
@@ -124,8 +154,27 @@ defmodule PrismaticTraits.Cognitive.Abstract do
   def handle_event(state, _), do: state
 
   @impl true
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
+
+  ## Examples
+
+      iex> state = %{pattern_recognition: 0.9, conceptual_flexibility: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Abstract.prompt_instructions(state)
+      iex> String.contains?(instructions, "abstract concepts")
+      true
+      iex> String.contains?(instructions, "patterns")
+      true
+
+      iex> empty_state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Abstract.prompt_instructions(empty_state)
+      iex> String.contains?(instructions, "theoretical possibilities")
+      true
+
+  """
+  @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
     _conceptual_flexibility = Map.get(state, :conceptual_flexibility, 0.75)
     _theoretical_analysis = Map.get(state, :theoretical_analysis, 0.7)
     _abstract_communication = Map.get(state, :abstract_communication, 0.65)

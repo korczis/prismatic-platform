@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.CynicalPerspective do
   This trait reflects a tendency toward skepticism and critical analysis and influences behaviors such as doubtfulness, questioning motives, and challenging the status quo.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `skepticism_level` - Skepticism level (0.0 to 1.0)
+  - `trust_factor` - Trust factor (0.0 to 1.0)
+  - `analytical_focus` - Analytical focus (0.0 to 1.0)
+  - `questioning_intensity` - Questioning intensity (0.0 to 1.0)
+  - `defensive_reaction` - Defensive reaction (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          skepticism_level: float(),
+          trust_factor: float(),
+          analytical_focus: float(),
+          questioning_intensity: float(),
+          defensive_reaction: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions might be met with guarded optimism, slightly elevating trust.
@@ -75,7 +94,21 @@ defmodule PrismaticTraits.Cognitive.CynicalPerspective do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.CynicalPerspective{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.CynicalPerspective.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CynicalPerspective)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback may slightly lower skepticism, as trust is incrementally built.
     %__MODULE__{
       state
@@ -105,7 +138,25 @@ defmodule PrismaticTraits.Cognitive.CynicalPerspective do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.CynicalPerspective.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.CynicalPerspective.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     skepticism_level = Map.get(state, :skepticism_level, 0.75)
     analytical_focus = Map.get(state, :analytical_focus, 0.85)
 

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.OpportunisticThinking do
   This trait reflects a tendency toward strategic risk-taking and influences decision-making processes, adaptability in dynamic environments, and the ability to pivot plans when new opportunities arise.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `strategic_decision_making` - Strategic decision making (0.0 to 1.0)
+  - `risk_tolerance` - Risk tolerance (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `innovation` - Innovation (0.0 to 1.0)
+  - `opportunity_recognition` - Opportunity recognition (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          strategic_decision_making: float(),
+          risk_tolerance: float(),
+          adaptability: float(),
+          innovation: float(),
+          opportunity_recognition: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions foster creativity and willingness to explore new opportunities
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.OpportunisticThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :unexpected_opportunity}) do
+@doc """
+Handles the unexpected_opportunity event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.OpportunisticThinking{}
+    iex> event = %{type: :unexpected_opportunity}
+    iex> updated_state = PrismaticTraits.Cognitive.OpportunisticThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OpportunisticThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :unexpected_opportunity}) do
+
     # An unexpected opportunity increases the readiness to act and strategic decision-making
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.OpportunisticThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.OpportunisticThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.OpportunisticThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     strategic_decision_making = Map.get(state, :strategic_decision_making, 0.7)
     risk_tolerance = Map.get(state, :risk_tolerance, 0.8)
     adaptability = Map.get(state, :adaptability, 0.9)

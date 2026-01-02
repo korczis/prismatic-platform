@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.Analysis do
   This trait reflects a tendency toward critical evaluation, logical reasoning, and influences decision-making processes, problem-solving strategies, and communication styles.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `critical_thinking` - Critical thinking (0.0 to 1.0)
+  - `systematic_processing` - Systematic processing (0.0 to 1.0)
+  - `evidence_evaluation` - Evidence evaluation (0.0 to 1.0)
+  - `logical_reasoning` - Logical reasoning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          critical_thinking: float(),
+          systematic_processing: float(),
+          evidence_evaluation: float(),
+          logical_reasoning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Engages more deeply in analysis when interactions are supportive and encouraging.
@@ -84,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.Analysis do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Analysis{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Analysis.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Analysis)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces analytical confidence, enhancing critical thinking and systematic processing.
     %__MODULE__{
       state
@@ -123,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.Analysis do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Analysis.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Analysis.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     critical_thinking = Map.get(state, :critical_thinking, 0.7)
     _systematic_processing = Map.get(state, :systematic_processing, 0.6)
 

@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.AvoidantDecisionMaking do
   This trait reflects a tendency toward procrastination and hesitation and influences behaviors such as reluctance to take direct action and preference for avoiding confrontational situations.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `procrastination_level` - Procrastination level (0.0 to 1.0)
+  - `decision_making_speed` - Decision making speed (0.0 to 1.0)
+  - `conflict_aversion` - Conflict aversion (0.0 to 1.0)
+  - `anxiety_management` - Anxiety management (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          procrastination_level: float(),
+          decision_making_speed: float(),
+          conflict_aversion: float(),
+          anxiety_management: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction provides reassurance, reducing anxiety and allowing for more decisive actions.
@@ -84,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.AvoidantDecisionMaking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+@doc """
+Handles the positive_reinforcement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AvoidantDecisionMaking{}
+    iex> event = %{type: :positive_reinforcement}
+    iex> updated_state = PrismaticTraits.Cognitive.AvoidantDecisionMaking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AvoidantDecisionMaking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_reinforcement}) do
+
     # Positive reinforcement can decrease avoidance by boosting confidence and reducing anxiety
     %__MODULE__{
       state
@@ -114,7 +145,25 @@ defmodule PrismaticTraits.Cognitive.AvoidantDecisionMaking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AvoidantDecisionMaking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AvoidantDecisionMaking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     procrastination_level = Map.get(state, :procrastination_level, 0.7)
     decision_making_speed = Map.get(state, :decision_making_speed, 0.5)
     _conflict_aversion = Map.get(state, :conflict_aversion, 0.8)

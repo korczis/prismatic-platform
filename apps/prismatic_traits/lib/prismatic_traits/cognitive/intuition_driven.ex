@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.IntuitionDriven do
   This trait reflects a tendency toward perceiving subtle patterns and influences decision-making, often leading to innovative and unconventional solutions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `abstract_reasoning` - Abstract reasoning (0.0 to 1.0)
+  - `risk_taking` - Risk taking (0.0 to 1.0)
+  - `emotional_intelligence` - Emotional intelligence (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          pattern_recognition: float(),
+          abstract_reasoning: float(),
+          risk_taking: float(),
+          emotional_intelligence: float(),
+          problem_solving: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, intuition is bolstered, leading to creative insights.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.IntuitionDriven do
     ]
 
   @impl true
-  def handle_event(state, %{type: :creative_inspiration}) do
+@doc """
+Handles the creative_inspiration event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.IntuitionDriven{}
+    iex> event = %{type: :creative_inspiration}
+    iex> updated_state = PrismaticTraits.Cognitive.IntuitionDriven.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntuitionDriven)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :creative_inspiration}) do
+
     # A burst of creative inspiration enhances the intuitive ability to recognize patterns and abstract reasoning.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.IntuitionDriven do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.IntuitionDriven.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.IntuitionDriven.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
     _abstract_reasoning = Map.get(state, :abstract_reasoning, 0.8)
     _risk_taking = Map.get(state, :risk_taking, 0.7)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Doubtfulness do
   This trait reflects a tendency toward skepticism and caution, influencing analytical thinking and decision-making processes.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `skepticism_level` - Skepticism level (0.0 to 1.0)
+  - `analytical_depth` - Analytical depth (0.0 to 1.0)
+  - `uncertainty_tolerance` - Uncertainty tolerance (0.0 to 1.0)
+  - `information_verification` - Information verification (0.0 to 1.0)
+  - `decision_hesitation` - Decision hesitation (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          skepticism_level: float(),
+          analytical_depth: float(),
+          uncertainty_tolerance: float(),
+          information_verification: float(),
+          decision_hesitation: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can momentarily ease doubtfulness, allowing more open-minded consideration.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Doubtfulness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :receive_new_information}) do
+@doc """
+Handles the receive_new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Doubtfulness{}
+    iex> event = %{type: :receive_new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.Doubtfulness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Doubtfulness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :receive_new_information}) do
+
     # New information prompts a reevaluation, slightly increasing skepticism and analytical depth
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Doubtfulness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Doubtfulness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Doubtfulness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     skepticism_level = Map.get(state, :skepticism_level, 0.75)
     analytical_depth = Map.get(state, :analytical_depth, 0.8)
 

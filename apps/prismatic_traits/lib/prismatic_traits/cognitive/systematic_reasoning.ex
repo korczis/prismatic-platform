@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SystematicReasoning do
   This trait reflects a tendency toward logical analysis, pattern recognition, and methodical thinking, and influences decision-making, problem-solving, and communication styles.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `logical_analysis` - Logical analysis (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `methodical_approach` - Methodical approach (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `structured_communication` - Structured communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          logical_analysis: float(),
+          pattern_recognition: float(),
+          methodical_approach: float(),
+          strategic_planning: float(),
+          structured_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in logical approaches and enhance analytical capabilities
@@ -73,7 +92,21 @@ defmodule PrismaticTraits.Cognitive.SystematicReasoning do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information_received}) do
+@doc """
+Handles the new_information_received event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SystematicReasoning{}
+    iex> event = %{type: :new_information_received}
+    iex> updated_state = PrismaticTraits.Cognitive.SystematicReasoning.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SystematicReasoning)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :new_information_received}) do
+
     # New information enhances logical analysis and pattern recognition as the trait thrives on data and evidence
     %__MODULE__{
       state
@@ -112,7 +145,25 @@ defmodule PrismaticTraits.Cognitive.SystematicReasoning do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SystematicReasoning.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SystematicReasoning.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     logical_analysis = Map.get(state, :logical_analysis, 0.8)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
     _methodical_approach = Map.get(state, :methodical_approach, 0.85)

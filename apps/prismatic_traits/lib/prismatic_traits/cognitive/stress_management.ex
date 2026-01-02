@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.StressManagement do
   This trait reflects a tendency toward maintaining composure in high-pressure situations and influences behaviors such as decision-making, emotional regulation, and interpersonal interactions under stress.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `interpersonal_communication` - Interpersonal communication (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          emotional_regulation: float(),
+          decision_making: float(),
+          interpersonal_communication: float(),
+          problem_solving: float(),
+          adaptability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster stress management by providing support and reducing pressure
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.StressManagement do
     ]
 
   @impl true
-  def handle_event(state, %{type: :stressful_situation}) do
+@doc """
+Handles the stressful_situation event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.StressManagement{}
+    iex> event = %{type: :stressful_situation}
+    iex> updated_state = PrismaticTraits.Cognitive.StressManagement.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.StressManagement)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :stressful_situation}) do
+
     # A stressful situation challenges stress management, potentially enhancing emotional regulation and problem-solving if handled well
     %__MODULE__{
       state
@@ -114,7 +147,25 @@ defmodule PrismaticTraits.Cognitive.StressManagement do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.StressManagement.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.StressManagement.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
     decision_making = Map.get(state, :decision_making, 0.7)
 

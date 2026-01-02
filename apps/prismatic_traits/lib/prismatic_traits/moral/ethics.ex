@@ -84,6 +84,42 @@ defmodule PrismaticTraits.Moral.Ethics do
       value_consistency: 0.85
     ]
 
+  @doc """
+
+
+  Handles the acts_of_kindness event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Moral.Ethics{}
+
+
+      iex> event = %{type: :acts_of_kindness}
+
+
+      iex> updated_state = PrismaticTraits.Moral.Ethics.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Moral.Ethics)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :acts_of_kindness}) do
     # Acts of kindness reinforce ethical behavior, strengthening moral judgment and integrity.
@@ -122,6 +158,54 @@ defmodule PrismaticTraits.Moral.Ethics do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Moral.Ethics.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Moral.Ethics.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

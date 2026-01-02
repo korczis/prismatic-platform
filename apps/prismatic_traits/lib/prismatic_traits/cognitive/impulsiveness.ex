@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Impulsiveness do
   This trait reflects a tendency toward quick, unreflected actions and influences behaviors like risk-taking and prioritization of short-term rewards over long-term benefits.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `emotional_reactivity` - Emotional reactivity (0.0 to 1.0)
+  - `spontaneous_speech` - Spontaneous speech (0.0 to 1.0)
+  - `attention_span` - Attention span (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          risk_assessment: float(),
+          emotional_reactivity: float(),
+          spontaneous_speech: float(),
+          attention_span: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions might encourage impulsive actions due to heightened emotions and excitement.
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.Impulsiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :opportunity_presented}) do
+@doc """
+Handles the opportunity_presented event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Impulsiveness{}
+    iex> event = %{type: :opportunity_presented}
+    iex> updated_state = PrismaticTraits.Cognitive.Impulsiveness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Impulsiveness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :opportunity_presented}) do
+
     # An opportunity presented can increase impulsiveness as the individual may feel compelled to act quickly to seize the chance.
     %__MODULE__{
       state
@@ -121,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.Impulsiveness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Impulsiveness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Impulsiveness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.7)
     emotional_reactivity = Map.get(state, :emotional_reactivity, 0.8)
     _risk_assessment = Map.get(state, :risk_assessment, 0.6)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Manipulativeness do
   This trait reflects a tendency toward strategic thinking, persuasion, and influence, often manifesting in behaviors that seek to subtly steer outcomes in one's favor.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `persuasive_communication` - Persuasive communication (0.0 to 1.0)
+  - `emotional_influence` - Emotional influence (0.0 to 1.0)
+  - `subtle_negotiation` - Subtle negotiation (0.0 to 1.0)
+  - `tactical_adaptation` - Tactical adaptation (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          strategic_planning: float(),
+          persuasive_communication: float(),
+          emotional_influence: float(),
+          subtle_negotiation: float(),
+          tactical_adaptation: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, this trait uses charm and persuasion to foster cooperation.
@@ -75,7 +94,21 @@ defmodule PrismaticTraits.Cognitive.Manipulativeness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :gain_advantage}) do
+@doc """
+Handles the gain_advantage event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Manipulativeness{}
+    iex> event = %{type: :gain_advantage}
+    iex> updated_state = PrismaticTraits.Cognitive.Manipulativeness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Manipulativeness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :gain_advantage}) do
+
     # When gaining an advantage, the manipulativeness trait becomes more pronounced,
     # increasing aspects such as strategic planning and persuasive communication.
     %__MODULE__{
@@ -117,7 +150,25 @@ defmodule PrismaticTraits.Cognitive.Manipulativeness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Manipulativeness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Manipulativeness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     strategic_planning = Map.get(state, :strategic_planning, 0.75)
     persuasive_communication = Map.get(state, :persuasive_communication, 0.8)
     _emotional_influence = Map.get(state, :emotional_influence, 0.7)

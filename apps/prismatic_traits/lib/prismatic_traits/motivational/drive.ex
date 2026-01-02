@@ -82,6 +82,42 @@ defmodule PrismaticTraits.Motivational.Drive do
       task_focus: 0.9
     ]
 
+  @doc """
+
+
+  Handles the achievement_milestone event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Motivational.Drive{}
+
+
+      iex> event = %{type: :achievement_milestone}
+
+
+      iex> updated_state = PrismaticTraits.Motivational.Drive.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Motivational.Drive)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :achievement_milestone}) do
     # Achieving a milestone increases the drive by reinforcing the sense of progress and accomplishment.
@@ -120,6 +156,54 @@ defmodule PrismaticTraits.Motivational.Drive do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Motivational.Drive.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Motivational.Drive.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

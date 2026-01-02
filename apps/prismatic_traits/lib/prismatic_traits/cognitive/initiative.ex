@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Initiative do
   This trait reflects a tendency toward active engagement and influences decision-making, problem-solving, and leadership behaviors.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `proactive_thinking` - Proactive thinking (0.0 to 1.0)
+  - `self_motivation` - Self motivation (0.0 to 1.0)
+  - `leadership_tendency` - Leadership tendency (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          proactive_thinking: float(),
+          self_motivation: float(),
+          leadership_tendency: float(),
+          adaptability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fuels the drive and willingness to take action and lead.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.Initiative do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Initiative{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Initiative.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Initiative)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances the initiative trait, encouraging increased action-taking and leadership.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.Initiative do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Initiative.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Initiative.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.7)
     proactive_thinking = Map.get(state, :proactive_thinking, 0.6)
     _self_motivation = Map.get(state, :self_motivation, 0.7)

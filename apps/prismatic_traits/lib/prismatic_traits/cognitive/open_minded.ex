@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.OpenMinded do
   This trait reflects a tendency toward curiosity, adaptability, and receptiveness to novel experiences and influences behaviors such as openness to change and tolerance of ambiguity.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `perspective_taking` - Perspective taking (0.0 to 1.0)
+  - `tolerance_of_ambiguity` - Tolerance of ambiguity (0.0 to 1.0)
+  - `cognitive_flexibility` - Cognitive flexibility (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `inclusive_communication` - Inclusive communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          perspective_taking: float(),
+          tolerance_of_ambiguity: float(),
+          cognitive_flexibility: float(),
+          adaptability: float(),
+          inclusive_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance receptiveness and curiosity.
@@ -87,7 +106,21 @@ defmodule PrismaticTraits.Cognitive.OpenMinded do
     ]
 
   @impl true
-  def handle_event(state, %{type: :exposure_to_diversity}) do
+@doc """
+Handles the exposure_to_diversity event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.OpenMinded{}
+    iex> event = %{type: :exposure_to_diversity}
+    iex> updated_state = PrismaticTraits.Cognitive.OpenMinded.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OpenMinded)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :exposure_to_diversity}) do
+
     # Exposure to diverse perspectives enhances open-mindedness by increasing the acceptance of new ideas and flexibility.
     %__MODULE__{
       state
@@ -126,7 +159,25 @@ defmodule PrismaticTraits.Cognitive.OpenMinded do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.OpenMinded.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.OpenMinded.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     perspective_taking = Map.get(state, :perspective_taking, 0.8)
     tolerance_of_ambiguity = Map.get(state, :tolerance_of_ambiguity, 0.75)
     _cognitive_flexibility = Map.get(state, :cognitive_flexibility, 0.7)

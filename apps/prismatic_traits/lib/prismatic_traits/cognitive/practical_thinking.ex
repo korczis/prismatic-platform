@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.PracticalThinking do
   This trait reflects a tendency toward logical analysis, step-by-step planning, and a focus on tangible outcomes, influencing decision-making, problem resolution, and communication styles.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `problem_solving_ability` - Problem solving ability (0.0 to 1.0)
+  - `decision_making_clarity` - Decision making clarity (0.0 to 1.0)
+  - `efficiency_focus` - Efficiency focus (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `goal_orientation` - Goal orientation (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          problem_solving_ability: float(),
+          decision_making_clarity: float(),
+          efficiency_focus: float(),
+          adaptability: float(),
+          goal_orientation: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost confidence in practical solutions and encourage further analysis.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.PracticalThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_outcome}) do
+@doc """
+Handles the successful_outcome event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.PracticalThinking{}
+    iex> event = %{type: :successful_outcome}
+    iex> updated_state = PrismaticTraits.Cognitive.PracticalThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PracticalThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :successful_outcome}) do
+
     # Successful outcomes reinforce practical thinking, boosting confidence in problem-solving and decision-making.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.PracticalThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.PracticalThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.PracticalThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     problem_solving_ability = Map.get(state, :problem_solving_ability, 0.85)
     decision_making_clarity = Map.get(state, :decision_making_clarity, 0.8)
 

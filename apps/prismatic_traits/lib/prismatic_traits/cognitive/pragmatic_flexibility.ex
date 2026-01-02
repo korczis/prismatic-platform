@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.PragmaticFlexibility do
   This trait reflects a tendency toward adaptability, problem-solving, and realistic assessment of situations and influences decision-making, conflict resolution, and communication effectiveness.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `communication_effectiveness` - Communication effectiveness (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          problem_solving: float(),
+          adaptability: float(),
+          decision_making: float(),
+          conflict_resolution: float(),
+          communication_effectiveness: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances adaptability, encouraging open-mindedness and receptivity to new ideas.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.PragmaticFlexibility do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information}) do
+@doc """
+Handles the new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.PragmaticFlexibility{}
+    iex> event = %{type: :new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.PragmaticFlexibility.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PragmaticFlexibility)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :new_information}) do
+
     # New information enhances adaptability and problem-solving as it provides additional perspectives and potential solutions.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.PragmaticFlexibility do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.PragmaticFlexibility.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.PragmaticFlexibility.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     problem_solving = Map.get(state, :problem_solving, 0.7)
     adaptability = Map.get(state, :adaptability, 0.7)
     _decision_making = Map.get(state, :decision_making, 0.7)

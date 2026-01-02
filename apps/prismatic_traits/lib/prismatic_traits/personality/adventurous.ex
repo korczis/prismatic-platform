@@ -81,6 +81,42 @@ defmodule PrismaticTraits.Personality.Adventurous do
       enthusiastic_communication: 0.9
     ]
 
+  @doc """
+
+
+  Handles the new_experience event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.Adventurous{}
+
+
+      iex> event = %{type: :new_experience}
+
+
+      iex> updated_state = PrismaticTraits.Personality.Adventurous.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.Adventurous)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :new_experience}) do
     # Exposure to new experiences enhances adventurous tendencies, boosting enthusiasm and willingness to engage.
@@ -119,6 +155,54 @@ defmodule PrismaticTraits.Personality.Adventurous do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.Adventurous.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.Adventurous.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

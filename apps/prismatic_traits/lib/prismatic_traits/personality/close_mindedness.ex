@@ -75,6 +75,42 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
       emotional_resilience: 0.7
     ]
 
+  @doc """
+
+
+  Handles the positive_reinforcement event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.CloseMindedness{}
+
+
+      iex> event = %{type: :positive_reinforcement}
+
+
+      iex> updated_state = PrismaticTraits.Personality.CloseMindedness.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.CloseMindedness)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement of existing beliefs increases the rigidity of thought, strengthening close-mindedness.
@@ -113,6 +149,54 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.CloseMindedness.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.CloseMindedness.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

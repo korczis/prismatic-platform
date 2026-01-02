@@ -80,6 +80,42 @@ defmodule PrismaticTraits.Affective.Passivity do
       risk_taking: 0.3
     ]
 
+  @doc """
+
+
+  Handles the positive_reinforcement event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Affective.Passivity{}
+
+
+      iex> event = %{type: :positive_reinforcement}
+
+
+      iex> updated_state = PrismaticTraits.Affective.Passivity.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Affective.Passivity)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement encourages passivity by validating non-action, leading to increased comfort in maintaining the status quo.
@@ -118,6 +154,54 @@ defmodule PrismaticTraits.Affective.Passivity do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Affective.Passivity.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Affective.Passivity.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

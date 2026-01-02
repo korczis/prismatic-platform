@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Reflective do
   This trait reflects a tendency toward introspection and self-awareness and influences behaviors such as thoughtful decision-making and a tendency to analyze past experiences for learning.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `introspection` - Introspection (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `empathy_expression` - Empathy expression (0.0 to 1.0)
+  - `self_awareness` - Self awareness (0.0 to 1.0)
+  - `analytical_thinking` - Analytical thinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          introspection: float(),
+          decision_making: float(),
+          empathy_expression: float(),
+          self_awareness: float(),
+          analytical_thinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the reflective trait, encouraging openness to new perspectives.
@@ -87,7 +106,21 @@ defmodule PrismaticTraits.Cognitive.Reflective do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Reflective{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Reflective.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Reflective)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces the reflective trait by encouraging confidence in introspection and analysis.
     %__MODULE__{
       state
@@ -126,7 +159,25 @@ defmodule PrismaticTraits.Cognitive.Reflective do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Reflective.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Reflective.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     introspection = Map.get(state, :introspection, 0.8)
     decision_making = Map.get(state, :decision_making, 0.75)
 

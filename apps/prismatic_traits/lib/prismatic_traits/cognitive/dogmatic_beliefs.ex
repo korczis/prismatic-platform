@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.DogmaticBeliefs do
   This trait reflects a tendency toward inflexibility in thought, strong conviction in personal beliefs, and influences decision-making and interpersonal interactions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `belief_strength` - Belief strength (0.0 to 1.0)
+  - `openness_to_new_information` - Openness to new information (0.0 to 1.0)
+  - `assertiveness_in_communication` - Assertiveness in communication (0.0 to 1.0)
+  - `resistance_to_conflicting_views` - Resistance to conflicting views (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          belief_strength: float(),
+          openness_to_new_information: float(),
+          assertiveness_in_communication: float(),
+          resistance_to_conflicting_views: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the beliefs, leading to stronger adherence.
@@ -83,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.DogmaticBeliefs do
     ]
 
   @impl true
-  def handle_event(state, %{type: :confirming_information}) do
+@doc """
+Handles the confirming_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DogmaticBeliefs{}
+    iex> event = %{type: :confirming_information}
+    iex> updated_state = PrismaticTraits.Cognitive.DogmaticBeliefs.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DogmaticBeliefs)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :confirming_information}) do
+
     # Confirming information strengthens belief and assertiveness.
     %__MODULE__{
       state
@@ -120,7 +151,25 @@ defmodule PrismaticTraits.Cognitive.DogmaticBeliefs do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DogmaticBeliefs.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DogmaticBeliefs.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     belief_strength = Map.get(state, :belief_strength, 0.85)
     assertiveness_in_communication = Map.get(state, :assertiveness_in_communication, 0.75)
 

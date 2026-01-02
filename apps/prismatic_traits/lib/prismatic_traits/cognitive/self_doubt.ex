@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SelfDoubt do
   This trait reflects a tendency toward introspection and hesitancy, and influences decision-making processes, communication styles, and the ability to take risks confidently.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `introspection_level` - Introspection level (0.0 to 1.0)
+  - `decision_hesitancy` - Decision hesitancy (0.0 to 1.0)
+  - `reassurance_seeking` - Reassurance seeking (0.0 to 1.0)
+  - `self_critique` - Self critique (0.0 to 1.0)
+  - `risk_aversion` - Risk aversion (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          introspection_level: float(),
+          decision_hesitancy: float(),
+          reassurance_seeking: float(),
+          self_critique: float(),
+          risk_aversion: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost confidence, slightly diminishing self-doubt.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.SelfDoubt do
     ]
 
   @impl true
-  def handle_event(state, %{type: :receive_positive_feedback}) do
+@doc """
+Handles the receive_positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SelfDoubt{}
+    iex> event = %{type: :receive_positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.SelfDoubt.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfDoubt)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :receive_positive_feedback}) do
+
     # Receiving positive feedback slightly reduces self-doubt, enhancing confidence and lowering introspection.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.SelfDoubt do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SelfDoubt.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SelfDoubt.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     introspection_level = Map.get(state, :introspection_level, 0.75)
     decision_hesitancy = Map.get(state, :decision_hesitancy, 0.8)
     reassurance_seeking = Map.get(state, :reassurance_seeking, 0.7)

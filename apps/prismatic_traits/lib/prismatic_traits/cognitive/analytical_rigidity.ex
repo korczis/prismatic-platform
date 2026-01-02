@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigidity do
   This trait reflects a tendency toward systematic thinking and adherence to established frameworks and influences decision-making processes, problem-solving strategies, and adaptability to new information.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `information_processing` - Information processing (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          problem_solving: float(),
+          information_processing: float(),
+          communication_style: float(),
+          adaptability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce structured thinking, enhancing focus and clarity.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigidity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AnalyticalRigidity{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalRigidity.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalRigidity)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces confidence in structured methods, enhancing decision-making and problem-solving capabilities.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigidity do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigidity.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigidity.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
     _information_processing = Map.get(state, :information_processing, 0.6)

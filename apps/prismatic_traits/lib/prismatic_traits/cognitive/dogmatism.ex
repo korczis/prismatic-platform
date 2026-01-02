@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Dogmatism do
   This trait reflects a tendency toward rigid thinking, resistance to change, and influences behaviors such as strong adherence to one's own opinions and a reluctance to explore alternative viewpoints.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `belief_adherence` - Belief adherence (0.0 to 1.0)
+  - `openness_to_change` - Openness to change (0.0 to 1.0)
+  - `perspective_flexibility` - Perspective flexibility (0.0 to 1.0)
+  - `argumentativeness` - Argumentativeness (0.0 to 1.0)
+  - `certainty_in_decision_making` - Certainty in decision making (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          belief_adherence: float(),
+          openness_to_change: float(),
+          perspective_flexibility: float(),
+          argumentativeness: float(),
+          certainty_in_decision_making: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, the trait enhances confidence in one's beliefs.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Dogmatism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+@doc """
+Handles the positive_reinforcement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Dogmatism{}
+    iex> event = %{type: :positive_reinforcement}
+    iex> updated_state = PrismaticTraits.Cognitive.Dogmatism.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Dogmatism)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_reinforcement}) do
+
     # Positive reinforcement strengthens belief adherence and certainty in decision making.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Dogmatism do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Dogmatism.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Dogmatism.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     belief_adherence = Map.get(state, :belief_adherence, 0.9)
     perspective_flexibility = Map.get(state, :perspective_flexibility, 0.4)
     argumentativeness = Map.get(state, :argumentativeness, 0.8)

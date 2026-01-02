@@ -85,6 +85,42 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
       negotiation_skills: 0.7
     ]
 
+  @doc """
+
+
+  Handles the successful_collaboration event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Interpersonal.Collaboration{}
+
+
+      iex> event = %{type: :successful_collaboration}
+
+
+      iex> updated_state = PrismaticTraits.Interpersonal.Collaboration.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Interpersonal.Collaboration)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :successful_collaboration}) do
     # Successful collaboration enhances confidence in teamwork, boosting related aspects.
@@ -123,6 +159,54 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Interpersonal.Collaboration.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Interpersonal.Collaboration.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

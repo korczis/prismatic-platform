@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Independence do
   This trait reflects a tendency toward self-sufficiency and autonomy and influences behaviors such as decision-making, critical thinking, and resistance to external influence.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `self_reliance` - Self reliance (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `autonomous_goal_setting` - Autonomous goal setting (0.0 to 1.0)
+  - `critical_thinking` - Critical thinking (0.0 to 1.0)
+  - `resilience_to_external_influence` - Resilience to external influence (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          self_reliance: float(),
+          decision_making: float(),
+          autonomous_goal_setting: float(),
+          critical_thinking: float(),
+          resilience_to_external_influence: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in self-driven decision-making and increase independence.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Independence do
     ]
 
   @impl true
-  def handle_event(state, %{type: :supportive_feedback}) do
+@doc """
+Handles the supportive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Independence{}
+    iex> event = %{type: :supportive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Independence.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Independence)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :supportive_feedback}) do
+
     # Supportive feedback enhances confidence in self-reliance and decision-making.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Independence do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Independence.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Independence.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     self_reliance = Map.get(state, :self_reliance, 0.75)
     decision_making = Map.get(state, :decision_making, 0.8)
     critical_thinking = Map.get(state, :critical_thinking, 0.85)

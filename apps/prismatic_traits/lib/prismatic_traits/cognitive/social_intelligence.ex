@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SocialIntelligence do
   This trait reflects a tendency toward understanding social dynamics, reading emotional cues, and influences behaviors such as collaboration, conflict resolution, and empathetic communication.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `empathetic_communication` - Empathetic communication (0.0 to 1.0)
+  - `conflict_resolution_skills` - Conflict resolution skills (0.0 to 1.0)
+  - `emotional_cues_recognition` - Emotional cues recognition (0.0 to 1.0)
+  - `collaborative_problem_solving` - Collaborative problem solving (0.0 to 1.0)
+  - `interpersonal_relationship_building` - Interpersonal relationship building (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          empathetic_communication: float(),
+          conflict_resolution_skills: float(),
+          emotional_cues_recognition: float(),
+          collaborative_problem_solving: float(),
+          interpersonal_relationship_building: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance empathy and understanding, boosting the trait's effectiveness.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.SocialIntelligence do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SocialIntelligence{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.SocialIntelligence.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SocialIntelligence)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions enhance empathetic communication and emotional recognition.
     %__MODULE__{
       state
@@ -117,7 +150,25 @@ defmodule PrismaticTraits.Cognitive.SocialIntelligence do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SocialIntelligence.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SocialIntelligence.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     empathetic_communication = Map.get(state, :empathetic_communication, 0.7)
     _conflict_resolution_skills = Map.get(state, :conflict_resolution_skills, 0.8)
     emotional_cues_recognition = Map.get(state, :emotional_cues_recognition, 0.8)

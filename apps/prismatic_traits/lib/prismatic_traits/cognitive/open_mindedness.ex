@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.OpenMindedness do
   This trait reflects a tendency toward accepting a variety of perspectives and influences behaviors such as embracing novel ideas and being receptive to change.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `curiosity` - Curiosity (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `perspective_taking` - Perspective taking (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          curiosity: float(),
+          adaptability: float(),
+          perspective_taking: float(),
+          emotional_resilience: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the openness to new ideas and perspectives.
@@ -83,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.OpenMindedness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.OpenMindedness{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.OpenMindedness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OpenMindedness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions increase open-mindedness by reinforcing the value of diverse perspectives.
     %__MODULE__{
       state
@@ -122,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.OpenMindedness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.OpenMindedness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.OpenMindedness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     curiosity = Map.get(state, :curiosity, 0.8)
     adaptability = Map.get(state, :adaptability, 0.75)
 

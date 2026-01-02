@@ -82,6 +82,42 @@ defmodule PrismaticTraits.Affective.Anxiety do
       reassurance_need: 0.85
     ]
 
+  @doc """
+
+
+  Handles the external_threat event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Affective.Anxiety{}
+
+
+      iex> event = %{type: :external_threat}
+
+
+      iex> updated_state = PrismaticTraits.Affective.Anxiety.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Affective.Anxiety)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :external_threat}) do
     # An external threat increases vigilance and worry, reflecting heightened anxiety.
@@ -120,6 +156,54 @@ defmodule PrismaticTraits.Affective.Anxiety do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Affective.Anxiety.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Affective.Anxiety.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.Submissiveness do
   This trait reflects a tendency toward compliance, deference, and influence by external factors, impacting social interactions and decision-making processes.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `compliance_level` - Compliance level (0.0 to 1.0)
+  - `deference_tendency` - Deference tendency (0.0 to 1.0)
+  - `assertiveness_lack` - Assertiveness lack (0.0 to 1.0)
+  - `conflict_avoidance` - Conflict avoidance (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          compliance_level: float(),
+          deference_tendency: float(),
+          assertiveness_lack: float(),
+          conflict_avoidance: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage affirmation and cooperation, enhancing this trait's expression.
@@ -74,7 +91,21 @@ defmodule PrismaticTraits.Cognitive.Submissiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+@doc """
+Handles the positive_reinforcement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Submissiveness{}
+    iex> event = %{type: :positive_reinforcement}
+    iex> updated_state = PrismaticTraits.Cognitive.Submissiveness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Submissiveness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_reinforcement}) do
+
     # Positive reinforcement increases compliance and deference as the trait is rewarded for yielding behavior.
     %__MODULE__{
       state
@@ -112,7 +143,25 @@ defmodule PrismaticTraits.Cognitive.Submissiveness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Submissiveness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Submissiveness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     compliance_level = Map.get(state, :compliance_level, 0.75)
     deference_tendency = Map.get(state, :deference_tendency, 0.8)
     _assertiveness_lack = Map.get(state, :assertiveness_lack, 0.65)

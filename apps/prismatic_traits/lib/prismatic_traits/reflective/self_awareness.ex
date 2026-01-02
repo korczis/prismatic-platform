@@ -78,6 +78,42 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
       adaptive_learning: 0.65
     ]
 
+  @doc """
+
+
+  Handles the positive_interaction event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Reflective.SelfAwareness{}
+
+
+      iex> event = %{type: :positive_interaction}
+
+
+      iex> updated_state = PrismaticTraits.Reflective.SelfAwareness.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Reflective.SelfAwareness)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions reinforce self-awareness by boosting confidence and clarity.
@@ -116,6 +152,54 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Reflective.SelfAwareness.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Reflective.SelfAwareness.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

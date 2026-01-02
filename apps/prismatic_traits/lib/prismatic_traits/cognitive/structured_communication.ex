@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.StructuredCommunication do
   This trait reflects a tendency toward thoroughness, precision, and clarity in communication and influences behaviors such as detailed explanation, logical argumentation, and effective information dissemination.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `logical_argumentation` - Logical argumentation (0.0 to 1.0)
+  - `information_organization` - Information organization (0.0 to 1.0)
+  - `clarity_in_communication` - Clarity in communication (0.0 to 1.0)
+  - `detailed_explanation` - Detailed explanation (0.0 to 1.0)
+  - `precision_in_language` - Precision in language (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          logical_argumentation: float(),
+          information_organization: float(),
+          clarity_in_communication: float(),
+          detailed_explanation: float(),
+          precision_in_language: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance clarity and encourage detailed communication
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.StructuredCommunication do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.StructuredCommunication{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.StructuredCommunication.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.StructuredCommunication)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback encourages the trait, enhancing clarity and confidence in communication
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.StructuredCommunication do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.StructuredCommunication.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.StructuredCommunication.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     clarity_in_communication = Map.get(state, :clarity_in_communication, 0.75)
     _detailed_explanation = Map.get(state, :detailed_explanation, 0.85)
     _logical_argumentation = Map.get(state, :logical_argumentation, 0.7)

@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveAction do
   This trait reflects a tendency toward rapid decision-making without extensive deliberation and influences behaviors such as risk-taking, quick emotional responses, and a preference for immediate gratification.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `quick_decision_making` - Quick decision making (0.0 to 1.0)
+  - `emotional_intensity` - Emotional intensity (0.0 to 1.0)
+  - `spontaneity` - Spontaneity (0.0 to 1.0)
+  - `risk_tolerance` - Risk tolerance (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          quick_decision_making: float(),
+          emotional_intensity: float(),
+          spontaneity: float(),
+          risk_tolerance: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost confidence and spur impulsive decisions.
@@ -82,7 +99,21 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveAction do
     ]
 
   @impl true
-  def handle_event(state, %{type: :surprise_scenario}) do
+@doc """
+Handles the surprise_scenario event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ImpulsiveAction{}
+    iex> event = %{type: :surprise_scenario}
+    iex> updated_state = PrismaticTraits.Cognitive.ImpulsiveAction.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImpulsiveAction)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :surprise_scenario}) do
+
     # A surprise scenario heightens impulsivity, leading to quicker decisions and heightened emotional response.
     %__MODULE__{
       state
@@ -121,7 +152,25 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveAction do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ImpulsiveAction.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ImpulsiveAction.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     quick_decision_making = Map.get(state, :quick_decision_making, 0.75)
     emotional_intensity = Map.get(state, :emotional_intensity, 0.8)
     _spontaneity = Map.get(state, :spontaneity, 0.85)

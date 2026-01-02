@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Determined do
   This trait reflects a tendency toward persistence, resilience, and focus, and influences behaviors such as problem-solving and decision-making under pressure. It also impacts how individuals manage setbacks and persevere through challenges.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `goal_orientation` - Goal orientation (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `stress_management` - Stress management (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `persistence` - Persistence (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          goal_orientation: float(),
+          problem_solving: float(),
+          stress_management: float(),
+          decision_making: float(),
+          persistence: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction boosts determination by reinforcing confidence and motivation.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Determined do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_achieved}) do
+@doc """
+Handles the goal_achieved event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Determined{}
+    iex> event = %{type: :goal_achieved}
+    iex> updated_state = PrismaticTraits.Cognitive.Determined.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Determined)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :goal_achieved}) do
+
     # Achieving a goal reinforces the determined trait, boosting aspects related to goal orientation and persistence.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Determined do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Determined.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Determined.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_orientation = Map.get(state, :goal_orientation, 0.9)
     persistence = Map.get(state, :persistence, 0.95)
 

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DecisionMaking do
   This trait reflects a tendency toward analytical evaluation and influences problem-solving, strategic planning, and adaptability to changing circumstances.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `critical_thinking` - Critical thinking (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          critical_thinking: float(),
+          risk_assessment: float(),
+          strategic_planning: float(),
+          problem_solving: float(),
+          adaptability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in decision-making, enhancing clarity and precision.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.DecisionMaking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information}) do
+@doc """
+Handles the new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DecisionMaking{}
+    iex> event = %{type: :new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.DecisionMaking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DecisionMaking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :new_information}) do
+
     # When new information is introduced, it enhances critical thinking and problem-solving capabilities.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.DecisionMaking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DecisionMaking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DecisionMaking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     critical_thinking = Map.get(state, :critical_thinking, 0.75)
     strategic_planning = Map.get(state, :strategic_planning, 0.7)
     adaptability = Map.get(state, :adaptability, 0.65)

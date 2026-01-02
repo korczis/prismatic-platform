@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ConflictOrientation do
   This trait reflects a tendency toward strategic thinking and adaptability in challenging scenarios and influences decision-making and problem-solving behaviors.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `negotiation_tactics` - Negotiation tactics (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          strategic_planning: float(),
+          problem_solving: float(),
+          negotiation_tactics: float(),
+          emotional_resilience: float(),
+          decision_making: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance strategic adaptability, fostering collaborative solutions.
@@ -86,7 +105,21 @@ defmodule PrismaticTraits.Cognitive.ConflictOrientation do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ConflictOrientation{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.ConflictOrientation.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConflictOrientation)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions enhance strategic planning and improve problem-solving abilities
     %__MODULE__{
       state
@@ -125,7 +158,25 @@ defmodule PrismaticTraits.Cognitive.ConflictOrientation do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ConflictOrientation.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ConflictOrientation.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     strategic_planning = Map.get(state, :strategic_planning, 0.75)
     problem_solving = Map.get(state, :problem_solving, 0.8)
     _negotiation_tactics = Map.get(state, :negotiation_tactics, 0.7)

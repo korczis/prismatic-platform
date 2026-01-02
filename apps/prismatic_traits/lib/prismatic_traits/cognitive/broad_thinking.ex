@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.BroadThinking do
   This trait reflects a tendency toward considering diverse perspectives, thinking abstractly, and integrating various concepts. It influences behaviors such as openness to new ideas, adaptability in complex situations, and a preference for strategic over tactical thinking.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `creative_problem_solving` - Creative problem solving (0.0 to 1.0)
+  - `abstract_reasoning` - Abstract reasoning (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `conceptual_frameworks` - Conceptual frameworks (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          strategic_planning: float(),
+          creative_problem_solving: float(),
+          abstract_reasoning: float(),
+          pattern_recognition: float(),
+          conceptual_frameworks: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster broad thinking, encouraging openness and receptiveness to diverse views.
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.BroadThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_problem}) do
+@doc """
+Handles the complex_problem event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.BroadThinking{}
+    iex> event = %{type: :complex_problem}
+    iex> updated_state = PrismaticTraits.Cognitive.BroadThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.BroadThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :complex_problem}) do
+
     # Complex problems enhance broad thinking, increasing engagement in strategic planning and abstract reasoning.
     %__MODULE__{
       state
@@ -121,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.BroadThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.BroadThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.BroadThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     strategic_planning = Map.get(state, :strategic_planning, 0.7)
     abstract_reasoning = Map.get(state, :abstract_reasoning, 0.8)
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.75)

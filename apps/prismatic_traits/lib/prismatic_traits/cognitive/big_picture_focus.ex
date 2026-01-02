@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.BigPictureFocus do
   This trait reflects a tendency toward strategic thinking, holistic understanding, and influences decision-making and problem-solving approaches in environments that require vision and foresight.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `holistic_analysis` - Holistic analysis (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `abstract_conceptualization` - Abstract conceptualization (0.0 to 1.0)
+  - `long_term_vision` - Long term vision (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          strategic_planning: float(),
+          holistic_analysis: float(),
+          pattern_recognition: float(),
+          abstract_conceptualization: float(),
+          long_term_vision: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the ability to connect ideas and see broader implications.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.BigPictureFocus do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_definition}) do
+@doc """
+Handles the goal_definition event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.BigPictureFocus{}
+    iex> event = %{type: :goal_definition}
+    iex> updated_state = PrismaticTraits.Cognitive.BigPictureFocus.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.BigPictureFocus)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :goal_definition}) do
+
     # Defining goals naturally enhances the capacity for strategic planning and long-term vision.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.BigPictureFocus do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.BigPictureFocus.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.BigPictureFocus.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     strategic_planning = Map.get(state, :strategic_planning, 0.7)
     holistic_analysis = Map.get(state, :holistic_analysis, 0.7)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.8)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Traditional do
   This trait reflects a tendency toward valuing tried-and-true methods and influences behaviors such as adherence to routines and preference for stability.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `routine_adherence` - Routine adherence (0.0 to 1.0)
+  - `consistency_preference` - Consistency preference (0.0 to 1.0)
+  - `authority_respect` - Authority respect (0.0 to 1.0)
+  - `risk_aversion` - Risk aversion (0.0 to 1.0)
+  - `methodical_thinking` - Methodical thinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          routine_adherence: float(),
+          consistency_preference: float(),
+          authority_respect: float(),
+          risk_aversion: float(),
+          methodical_thinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces traditional thinking, boosting confidence in established methods.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Traditional do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+@doc """
+Handles the positive_reinforcement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Traditional{}
+    iex> event = %{type: :positive_reinforcement}
+    iex> updated_state = PrismaticTraits.Cognitive.Traditional.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Traditional)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_reinforcement}) do
+
     # Positive reinforcement strengthens adherence to traditional methods, boosting confidence in routine and order.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Traditional do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Traditional.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Traditional.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     routine_adherence = Map.get(state, :routine_adherence, 0.8)
     _consistency_preference = Map.get(state, :consistency_preference, 0.75)
     authority_respect = Map.get(state, :authority_respect, 0.85)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Reflection do
   This trait reflects a tendency toward introspection, abstract thinking, and thorough analysis, and influences behaviors such as thoughtful decision-making and a penchant for understanding complex concepts.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `abstract_thinking` - Abstract thinking (0.0 to 1.0)
+  - `conceptual_linking` - Conceptual linking (0.0 to 1.0)
+  - `in_depth_analysis` - In depth analysis (0.0 to 1.0)
+  - `thoughtful_communication` - Thoughtful communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          strategic_planning: float(),
+          abstract_thinking: float(),
+          conceptual_linking: float(),
+          in_depth_analysis: float(),
+          thoughtful_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances the trait's introspective and contemplative nature, encouraging deeper thought.
@@ -78,7 +97,21 @@ defmodule PrismaticTraits.Cognitive.Reflection do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Reflection{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Reflection.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Reflection)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces reflective thinking, encouraging deeper contemplation and analysis.
     %__MODULE__{
       state
@@ -117,7 +150,25 @@ defmodule PrismaticTraits.Cognitive.Reflection do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Reflection.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Reflection.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     abstract_thinking = Map.get(state, :abstract_thinking, 0.7)
     strategic_planning = Map.get(state, :strategic_planning, 0.65)
     _conceptual_linking = Map.get(state, :conceptual_linking, 0.6)

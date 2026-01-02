@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Efficiency do
   This trait reflects a tendency toward streamlined thinking and influences goal-oriented behaviors and rapid processing of information.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `time_management` - Time management (0.0 to 1.0)
+  - `task_execution` - Task execution (0.0 to 1.0)
+  - `information_processing` - Information processing (0.0 to 1.0)
+  - `goal_setting` - Goal setting (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          time_management: float(),
+          task_execution: float(),
+          information_processing: float(),
+          goal_setting: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance quick processing and goal attainment.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Efficiency do
     ]
 
   @impl true
-  def handle_event(state, %{type: :increase_focus}) do
+@doc """
+Handles the increase_focus event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Efficiency{}
+    iex> event = %{type: :increase_focus}
+    iex> updated_state = PrismaticTraits.Cognitive.Efficiency.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Efficiency)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :increase_focus}) do
+
     # Increasing focus supports efficiency by improving information processing and task execution.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Efficiency do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Efficiency.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Efficiency.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.8)
     time_management = Map.get(state, :time_management, 0.85)
 

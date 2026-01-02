@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Reservedness do
   This trait reflects a tendency toward thoughtful contemplation, cautious communication, and influences an individual's preference for observing over participating in social interactions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `communication_style` - Communication style (0.0 to 1.0)
+  - `social_engagement` - Social engagement (0.0 to 1.0)
+  - `emotional_expression` - Emotional expression (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          communication_style: float(),
+          social_engagement: float(),
+          emotional_expression: float(),
+          decision_making: float(),
+          problem_solving: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in reserved individuals, slightly enhancing their engagement.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Reservedness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Reservedness{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Reservedness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Reservedness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions increase comfort, leading to slightly more open communication and engagement.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Reservedness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Reservedness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Reservedness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     communication_style = Map.get(state, :communication_style, 0.7)
     social_engagement = Map.get(state, :social_engagement, 0.6)
     emotional_expression = Map.get(state, :emotional_expression, 0.5)

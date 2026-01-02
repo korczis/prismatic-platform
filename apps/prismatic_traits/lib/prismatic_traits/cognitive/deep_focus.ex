@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DeepFocus do
   This trait reflects a tendency toward sustained attention and influences behaviors like meticulous planning and thorough problem-solving.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `sustained_attention` - Sustained attention (0.0 to 1.0)
+  - `mental_clarity` - Mental clarity (0.0 to 1.0)
+  - `task_engagement` - Task engagement (0.0 to 1.0)
+  - `distraction_resistance` - Distraction resistance (0.0 to 1.0)
+  - `cognitive_resilience` - Cognitive resilience (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          sustained_attention: float(),
+          mental_clarity: float(),
+          task_engagement: float(),
+          distraction_resistance: float(),
+          cognitive_resilience: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance focus, allowing for deeper engagement with tasks.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.DeepFocus do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DeepFocus{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.DeepFocus.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeepFocus)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances deep focus by increasing confidence and clarity.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.DeepFocus do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DeepFocus.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DeepFocus.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     sustained_attention = Map.get(state, :sustained_attention, 0.85)
     mental_clarity = Map.get(state, :mental_clarity, 0.8)
 

@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.Curiosity do
   This trait reflects a tendency toward inquisitiveness and a relentless quest for knowledge and influences exploratory behaviors, open-minded thinking, and adaptive learning.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `inquiry_drive` - Inquiry drive (0.0 to 1.0)
+  - `openness_to_experience` - Openness to experience (0.0 to 1.0)
+  - `information_seeking` - Information seeking (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          inquiry_drive: float(),
+          openness_to_experience: float(),
+          information_seeking: float(),
+          adaptability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fuels curiosity, encouraging further exploration and questioning.
@@ -81,7 +98,21 @@ defmodule PrismaticTraits.Cognitive.Curiosity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information}) do
+@doc """
+Handles the new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Curiosity{}
+    iex> event = %{type: :new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.Curiosity.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Curiosity)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :new_information}) do
+
     # When exposed to new information, curiosity is naturally heightened, prompting further questions and exploration.
     %__MODULE__{
       state
@@ -120,7 +151,25 @@ defmodule PrismaticTraits.Cognitive.Curiosity do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Curiosity.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Curiosity.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     inquiry_drive = Map.get(state, :inquiry_drive, 0.85)
     openness_to_experience = Map.get(state, :openness_to_experience, 0.9)
 

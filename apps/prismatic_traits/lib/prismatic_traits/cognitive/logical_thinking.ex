@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.LogicalThinking do
   This trait reflects a tendency toward systematic processing, precision, and influences decision-making, problem-solving, and the ability to see relationships between complex concepts.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `critical_thinking` - Critical thinking (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          critical_thinking: float(),
+          problem_solving: float(),
+          decision_making: float(),
+          pattern_recognition: float(),
+          strategic_planning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions foster clarity and enhance reasoning skills, reinforcing analytical capabilities.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.LogicalThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information}) do
+@doc """
+Handles the new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.LogicalThinking{}
+    iex> event = %{type: :new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.LogicalThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.LogicalThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :new_information}) do
+
     # New information can enhance logical thinking by providing additional data for analysis
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.LogicalThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.LogicalThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.LogicalThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     critical_thinking = Map.get(state, :critical_thinking, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
     decision_making = Map.get(state, :decision_making, 0.7)

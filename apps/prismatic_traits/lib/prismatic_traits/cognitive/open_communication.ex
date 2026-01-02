@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.OpenCommunication do
   This trait reflects a tendency toward active listening, empathy, and clarity in conveying thoughts, influencing how individuals participate in dialogues and resolve misunderstandings.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `active_listening` - Active listening (0.0 to 1.0)
+  - `empathy` - Empathy (0.0 to 1.0)
+  - `clarity_in_expression` - Clarity in expression (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `engagement_in_dialogue` - Engagement in dialogue (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          active_listening: float(),
+          empathy: float(),
+          clarity_in_expression: float(),
+          conflict_resolution: float(),
+          engagement_in_dialogue: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions foster openness and encourage sharing ideas freely.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.OpenCommunication do
     ]
 
   @impl true
-  def handle_event(state, %{type: :received_positive_feedback}) do
+@doc """
+Handles the received_positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.OpenCommunication{}
+    iex> event = %{type: :received_positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.OpenCommunication.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OpenCommunication)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :received_positive_feedback}) do
+
     # Positive feedback boosts confidence in open communication, enhancing active listening and engagement.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.OpenCommunication do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.OpenCommunication.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.OpenCommunication.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     active_listening = Map.get(state, :active_listening, 0.85)
     empathy = Map.get(state, :empathy, 0.8)
     clarity_in_expression = Map.get(state, :clarity_in_expression, 0.9)

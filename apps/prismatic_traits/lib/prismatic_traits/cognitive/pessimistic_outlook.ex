@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.PessimisticOutlook do
   This trait reflects a tendency toward cautious reasoning, skepticism, and influences decision-making and risk assessment behaviors.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `detail_orientation` - Detail orientation (0.0 to 1.0)
+  - `critical_thinking` - Critical thinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          risk_assessment: float(),
+          decision_making: float(),
+          detail_orientation: float(),
+          critical_thinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction has little effect, as the trait remains cautious.
@@ -83,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.PessimisticOutlook do
     ]
 
   @impl true
-  def handle_event(state, %{type: :negative_feedback_received}) do
+@doc """
+Handles the negative_feedback_received event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.PessimisticOutlook{}
+    iex> event = %{type: :negative_feedback_received}
+    iex> updated_state = PrismaticTraits.Cognitive.PessimisticOutlook.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PessimisticOutlook)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :negative_feedback_received}) do
+
     # Negative feedback reinforces the trait's natural inclination towards skepticism and caution.
     %__MODULE__{
       state
@@ -113,7 +144,25 @@ defmodule PrismaticTraits.Cognitive.PessimisticOutlook do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.PessimisticOutlook.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.PessimisticOutlook.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.75)
     # Used for context, not directly in instructions
     _risk_assessment = Map.get(state, :risk_assessment, 0.85)

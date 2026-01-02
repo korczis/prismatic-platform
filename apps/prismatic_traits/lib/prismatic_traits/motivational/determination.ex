@@ -74,6 +74,42 @@ defmodule PrismaticTraits.Motivational.Determination do
       proactive_approach: 0.8
     ]
 
+  @doc """
+
+
+  Handles the encouragement_received event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Motivational.Determination{}
+
+
+      iex> event = %{type: :encouragement_received}
+
+
+      iex> updated_state = PrismaticTraits.Motivational.Determination.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Motivational.Determination)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :encouragement_received}) do
     # Receiving encouragement boosts determination-related aspects, enhancing the ability to focus and solve problems.
@@ -112,6 +148,54 @@ defmodule PrismaticTraits.Motivational.Determination do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Motivational.Determination.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Motivational.Determination.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.LiteralThinking do
   This trait reflects a tendency toward direct interpretations, precise communication, and influences pragmatic decision-making and problem-solving.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `precise_communication` - Precise communication (0.0 to 1.0)
+  - `direct_problem_solving` - Direct problem solving (0.0 to 1.0)
+  - `fact_based_decision_making` - Fact based decision making (0.0 to 1.0)
+  - `attention_to_detail` - Attention to detail (0.0 to 1.0)
+  - `clarity_in_expression` - Clarity in expression (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          precise_communication: float(),
+          direct_problem_solving: float(),
+          fact_based_decision_making: float(),
+          attention_to_detail: float(),
+          clarity_in_expression: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, literal thinkers are more engaged and communicative, appreciating directness.
@@ -75,7 +94,21 @@ defmodule PrismaticTraits.Cognitive.LiteralThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.LiteralThinking{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.LiteralThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.LiteralThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces the trait, enhancing precise communication and clarity
     %__MODULE__{
       state
@@ -114,7 +147,25 @@ defmodule PrismaticTraits.Cognitive.LiteralThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.LiteralThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.LiteralThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     precise_communication = Map.get(state, :precise_communication, 0.8)
     clarity_in_expression = Map.get(state, :clarity_in_expression, 0.8)
 

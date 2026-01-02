@@ -73,6 +73,42 @@ defmodule PrismaticTraits.Interpersonal.Assertiveness do
       self_confidence: 0.85
     ]
 
+  @doc """
+
+
+  Handles the positive_feedback event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Interpersonal.Assertiveness{}
+
+
+      iex> event = %{type: :positive_feedback}
+
+
+      iex> updated_state = PrismaticTraits.Interpersonal.Assertiveness.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Interpersonal.Assertiveness)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances assertiveness by reinforcing self-confidence and communication clarity.
@@ -111,6 +147,54 @@ defmodule PrismaticTraits.Interpersonal.Assertiveness do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Interpersonal.Assertiveness.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Interpersonal.Assertiveness.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

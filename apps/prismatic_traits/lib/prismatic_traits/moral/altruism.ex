@@ -82,6 +82,42 @@ defmodule PrismaticTraits.Moral.Altruism do
       social_support_capacity: 0.8
     ]
 
+  @doc """
+
+
+  Handles the act_of_kindness event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Moral.Altruism{}
+
+
+      iex> event = %{type: :act_of_kindness}
+
+
+      iex> updated_state = PrismaticTraits.Moral.Altruism.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Moral.Altruism)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :act_of_kindness}) do
     # Acts of kindness reinforce altruism, elevating empathy and generosity.
@@ -120,6 +156,54 @@ defmodule PrismaticTraits.Moral.Altruism do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Moral.Altruism.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Moral.Altruism.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

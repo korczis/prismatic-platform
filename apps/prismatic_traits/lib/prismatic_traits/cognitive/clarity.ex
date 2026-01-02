@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.Clarity do
   This trait reflects a tendency toward clear, structured thinking and influences decision-making processes, communication styles, and conflict resolution strategies.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `logical_reasoning` - Logical reasoning (0.0 to 1.0)
+  - `information_organization` - Information organization (0.0 to 1.0)
+  - `verbal_expression` - Verbal expression (0.0 to 1.0)
+  - `focus_intensity` - Focus intensity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          logical_reasoning: float(),
+          information_organization: float(),
+          verbal_expression: float(),
+          focus_intensity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance clarity by providing supportive environments for expression
@@ -82,7 +99,21 @@ defmodule PrismaticTraits.Cognitive.Clarity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Clarity{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Clarity.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Clarity)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances clarity by reinforcing confidence in communication.
     %__MODULE__{
       state
@@ -114,7 +145,25 @@ defmodule PrismaticTraits.Cognitive.Clarity do
   end
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Clarity.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Clarity.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
     _information_organization = Map.get(state, :information_organization, 0.75)
     verbal_expression = Map.get(state, :verbal_expression, 0.85)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Passivity do
   This trait reflects a tendency toward non-interference and influences behaviors such as hesitancy to take initiative, preference for indirect communication, and reliance on others for decision-making.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `initiative` - Initiative (0.0 to 1.0)
+  - `emotional_expression` - Emotional expression (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          communication_style: float(),
+          problem_solving: float(),
+          initiative: float(),
+          emotional_expression: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, individuals with this trait may feel more comfortable and thus express themselves slightly more.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Passivity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :supportive_interaction}) do
+@doc """
+Handles the supportive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Passivity{}
+    iex> event = %{type: :supportive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.Passivity.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Passivity)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :supportive_interaction}) do
+
     # Supportive interactions can bolster confidence, making the individual feel more comfortable in expressing themselves.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Passivity do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Passivity.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Passivity.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.6)
     _communication_style = Map.get(state, :communication_style, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.5)

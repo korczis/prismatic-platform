@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.IntuitiveJudgment do
   This trait reflects a tendency toward perceiving subtle patterns and influences decision-making through an innate sense of understanding and foresight.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `abstract_thinking` - Abstract thinking (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  - `adaptive_responses` - Adaptive responses (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          pattern_recognition: float(),
+          abstract_thinking: float(),
+          decision_making: float(),
+          strategic_planning: float(),
+          adaptive_responses: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances the intuitive judgment, reinforcing trust in instinctive decisions.
@@ -74,7 +93,21 @@ defmodule PrismaticTraits.Cognitive.IntuitiveJudgment do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.IntuitiveJudgment{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.IntuitiveJudgment.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntuitiveJudgment)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances confidence in intuitive judgment, reinforcing pattern recognition and decision-making.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.IntuitiveJudgment do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.IntuitiveJudgment.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.IntuitiveJudgment.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     pattern_recognition = Map.get(state, :pattern_recognition, 0.85)
     abstract_thinking = Map.get(state, :abstract_thinking, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.75)

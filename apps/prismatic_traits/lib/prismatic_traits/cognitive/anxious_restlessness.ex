@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AnxiousRestlessness do
   This trait reflects a tendency toward overthinking and hyper-vigilance and influences behaviors such as impulsivity and rapid decision-making under pressure.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `impulse_control` - Impulse control (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `attention_to_detail` - Attention to detail (0.0 to 1.0)
+  - `stress_response` - Stress response (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          impulse_control: float(),
+          decision_making: float(),
+          attention_to_detail: float(),
+          stress_response: float(),
+          communication_style: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can temporarily soothe restlessness, leading to more calm decision-making.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.AnxiousRestlessness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :sudden_change}) do
+@doc """
+Handles the sudden_change event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AnxiousRestlessness{}
+    iex> event = %{type: :sudden_change}
+    iex> updated_state = PrismaticTraits.Cognitive.AnxiousRestlessness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxiousRestlessness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :sudden_change}) do
+
     # Sudden changes can increase anxiety, leading to heightened restlessness and impulsivity.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.AnxiousRestlessness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AnxiousRestlessness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AnxiousRestlessness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     impulse_control = Map.get(state, :impulse_control, 0.6)
     decision_making = Map.get(state, :decision_making, 0.7)
     stress_response = Map.get(state, :stress_response, 0.8)

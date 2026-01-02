@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Abstraction do
   This trait reflects a tendency toward conceptual thinking and influences problem-solving approaches, creativity, and communication styles.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `conceptualization` - Conceptualization (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `theoretical_analysis` - Theoretical analysis (0.0 to 1.0)
+  - `innovative_approaches` - Innovative approaches (0.0 to 1.0)
+  - `abstract_communication` - Abstract communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          conceptualization: float(),
+          pattern_recognition: float(),
+          theoretical_analysis: float(),
+          innovative_approaches: float(),
+          abstract_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage the free flow of abstract ideas
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Abstraction do
     ]
 
   @impl true
-  def handle_event(state, %{type: :enhanced_exposure_to_ideas}) do
+@doc """
+Handles the enhanced_exposure_to_ideas event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Abstraction{}
+    iex> event = %{type: :enhanced_exposure_to_ideas}
+    iex> updated_state = PrismaticTraits.Cognitive.Abstraction.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Abstraction)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :enhanced_exposure_to_ideas}) do
+
     # Exposure to diverse ideas enhances conceptual thinking and pattern recognition
     %__MODULE__{
       state
@@ -114,7 +147,25 @@ defmodule PrismaticTraits.Cognitive.Abstraction do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Abstraction.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Abstraction.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     conceptualization = Map.get(state, :conceptualization, 0.8)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
     _theoretical_analysis = Map.get(state, :theoretical_analysis, 0.7)

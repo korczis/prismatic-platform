@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.LaissezFaire do
   This trait reflects a tendency toward allowing events to unfold naturally without interference and influences behaviors such as adaptability in changing circumstances and a calm demeanor in potentially stressful situations.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `stress_management` - Stress management (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `calm_demeanor` - Calm demeanor (0.0 to 1.0)
+  - `non_interventionist_approach` - Non interventionist approach (0.0 to 1.0)
+  - `flexibility_in_thinking` - Flexibility in thinking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          stress_management: float(),
+          adaptability: float(),
+          calm_demeanor: float(),
+          non_interventionist_approach: float(),
+          flexibility_in_thinking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances the laissez-faire approach by reinforcing non-resistance.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.LaissezFaire do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.LaissezFaire{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.LaissezFaire.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.LaissezFaire)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions enhance laissez-faire by boosting the individual's natural relaxed state.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.LaissezFaire do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.LaissezFaire.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.LaissezFaire.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     calm_demeanor = Map.get(state, :calm_demeanor, 0.75)
     adaptability = Map.get(state, :adaptability, 0.8)
 

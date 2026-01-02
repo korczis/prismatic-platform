@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Recklessness do
   This trait reflects a tendency toward impulsivity and influences risk-taking behaviors, often leading to spontaneous actions without thorough consideration of consequences.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `impulsivity` - Impulsivity (0.0 to 1.0)
+  - `risk_appetite` - Risk appetite (0.0 to 1.0)
+  - `foresight` - Foresight (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `decision_speed` - Decision speed (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          impulsivity: float(),
+          risk_appetite: float(),
+          foresight: float(),
+          adaptability: float(),
+          decision_speed: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive settings, recklessness may thrive, encouraging bold and rapid decision-making.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Recklessness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :high_risk_scenario}) do
+@doc """
+Handles the high_risk_scenario event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Recklessness{}
+    iex> event = %{type: :high_risk_scenario}
+    iex> updated_state = PrismaticTraits.Cognitive.Recklessness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Recklessness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :high_risk_scenario}) do
+
     %__MODULE__{
       state
       | # High-risk scenarios heighten impulsivity due to increased adrenaline.
@@ -127,7 +160,25 @@ defmodule PrismaticTraits.Cognitive.Recklessness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Recklessness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Recklessness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     impulsivity = Map.get(state, :impulsivity, 0.75)
     risk_appetite = Map.get(state, :risk_appetite, 0.8)
     foresight = Map.get(state, :foresight, 0.5)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Rebelliousness do
   This trait reflects a tendency toward independent thinking and non-conformity, influencing behaviors such as resistance to control and a desire for creative freedom.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `independent_thinking` - Independent thinking (0.0 to 1.0)
+  - `risk_taking` - Risk taking (0.0 to 1.0)
+  - `creativity` - Creativity (0.0 to 1.0)
+  - `social_dynamics` - Social dynamics (0.0 to 1.0)
+  - `authority_challenge` - Authority challenge (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          independent_thinking: float(),
+          risk_taking: float(),
+          creativity: float(),
+          social_dynamics: float(),
+          authority_challenge: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions fuel the rebellious spirit, encouraging more boldness and innovation.
@@ -81,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.Rebelliousness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :encounter_new_idea}) do
+@doc """
+Handles the encounter_new_idea event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Rebelliousness{}
+    iex> event = %{type: :encounter_new_idea}
+    iex> updated_state = PrismaticTraits.Cognitive.Rebelliousness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Rebelliousness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :encounter_new_idea}) do
+
     # Exposure to new ideas stimulates rebelliousness, enhancing independent thinking and creativity.
     %__MODULE__{
       state
@@ -120,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.Rebelliousness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Rebelliousness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Rebelliousness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     independent_thinking = Map.get(state, :independent_thinking, 0.7)
     _risk_taking = Map.get(state, :risk_taking, 0.6)
     creativity = Map.get(state, :creativity, 0.8)

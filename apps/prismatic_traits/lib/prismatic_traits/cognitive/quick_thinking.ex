@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.QuickThinking do
   This trait reflects a tendency toward rapid cognition and adaptability, influencing spontaneous decision-making and efficient problem-solving abilities.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making_speed` - Decision making speed (0.0 to 1.0)
+  - `problem_solving_efficiency` - Problem solving efficiency (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `information_processing` - Information processing (0.0 to 1.0)
+  - `spontaneous_reaction` - Spontaneous reaction (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making_speed: float(),
+          problem_solving_efficiency: float(),
+          adaptability: float(),
+          information_processing: float(),
+          spontaneous_reaction: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions stimulate and enhance quick thinking, leading to faster processing.
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.QuickThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :stimulating_challenge}) do
+@doc """
+Handles the stimulating_challenge event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.QuickThinking{}
+    iex> event = %{type: :stimulating_challenge}
+    iex> updated_state = PrismaticTraits.Cognitive.QuickThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.QuickThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :stimulating_challenge}) do
+
     # Stimulating challenges boost quick thinking, leading to enhanced decision-making and processing.
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.QuickThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.QuickThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.QuickThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making_speed = Map.get(state, :decision_making_speed, 0.8)
     spontaneous_reaction = Map.get(state, :spontaneous_reaction, 0.85)
 

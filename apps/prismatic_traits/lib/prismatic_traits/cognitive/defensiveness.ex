@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Defensiveness do
   This trait reflects a tendency toward guardedness and influences behaviors such as resistance to feedback, justification of actions, and skepticism towards others’ intentions.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `feedback_processing` - Feedback processing (0.0 to 1.0)
+  - `trust_building` - Trust building (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          feedback_processing: float(),
+          trust_building: float(),
+          risk_assessment: float(),
+          communication_style: float(),
+          conflict_resolution: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions may slightly decrease defensiveness as trust builds
@@ -85,7 +104,21 @@ defmodule PrismaticTraits.Cognitive.Defensiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :received_criticism}) do
+@doc """
+Handles the received_criticism event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Defensiveness{}
+    iex> event = %{type: :received_criticism}
+    iex> updated_state = PrismaticTraits.Cognitive.Defensiveness.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Defensiveness)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :received_criticism}) do
+
     # Criticism tends to increase defensiveness as the individual feels the need to protect their self-esteem
     %__MODULE__{
       state
@@ -124,7 +157,25 @@ defmodule PrismaticTraits.Cognitive.Defensiveness do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Defensiveness.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Defensiveness.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     feedback_processing = Map.get(state, :feedback_processing, 0.7)
     trust_building = Map.get(state, :trust_building, 0.6)
     risk_assessment = Map.get(state, :risk_assessment, 0.8)

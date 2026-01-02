@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DisorderlyConduct do
   This trait reflects a tendency toward impulsivity, disorganization, and non-conformity, and influences behaviors that are erratic and often disruptive to structured environments.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `impulse_control` - Impulse control (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `social_interaction_styles` - Social interaction styles (0.0 to 1.0)
+  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          impulse_control: float(),
+          decision_making: float(),
+          risk_assessment: float(),
+          social_interaction_styles: float(),
+          emotional_regulation: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide a sense of acceptance, slightly stabilizing this trait
@@ -80,7 +99,21 @@ defmodule PrismaticTraits.Cognitive.DisorderlyConduct do
     ]
 
   @impl true
-  def handle_event(state, %{type: :unexpected_outcome}) do
+@doc """
+Handles the unexpected_outcome event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DisorderlyConduct{}
+    iex> event = %{type: :unexpected_outcome}
+    iex> updated_state = PrismaticTraits.Cognitive.DisorderlyConduct.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DisorderlyConduct)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :unexpected_outcome}) do
+
     # An unexpected outcome can destabilize decision making and impulse control, increasing disorderly conduct.
     %__MODULE__{
       state
@@ -118,7 +151,25 @@ defmodule PrismaticTraits.Cognitive.DisorderlyConduct do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DisorderlyConduct.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DisorderlyConduct.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     impulse_control = Map.get(state, :impulse_control, 0.3)
     decision_making = Map.get(state, :decision_making, 0.4)
     _risk_assessment = Map.get(state, :risk_assessment, 0.5)

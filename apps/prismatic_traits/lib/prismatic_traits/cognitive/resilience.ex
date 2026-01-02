@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Resilience do
   This trait reflects a tendency toward adaptability, perseverance, and a positive outlook in the face of adversity. It influences behaviors such as problem-solving, stress management, and emotional regulation.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
+  - `stress_management` - Stress management (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `perseverance` - Perseverance (0.0 to 1.0)
+  - `outlook_on_challenges` - Outlook on challenges (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          emotional_regulation: float(),
+          stress_management: float(),
+          problem_solving: float(),
+          perseverance: float(),
+          outlook_on_challenges: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce resilience, encouraging a more optimistic outlook.
@@ -87,7 +106,21 @@ defmodule PrismaticTraits.Cognitive.Resilience do
     ]
 
   @impl true
-  def handle_event(state, %{type: :support_received}) do
+@doc """
+Handles the support_received event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Resilience{}
+    iex> event = %{type: :support_received}
+    iex> updated_state = PrismaticTraits.Cognitive.Resilience.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Resilience)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :support_received}) do
+
     # Receiving support enhances resilience, boosting emotional regulation and outlook
     %__MODULE__{
       state
@@ -117,7 +150,25 @@ defmodule PrismaticTraits.Cognitive.Resilience do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Resilience.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Resilience.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
     stress_management = Map.get(state, :stress_management, 0.7)
     problem_solving = Map.get(state, :problem_solving, 0.75)

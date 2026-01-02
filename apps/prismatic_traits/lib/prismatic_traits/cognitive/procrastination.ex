@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Procrastination do
   This trait reflects a tendency toward avoidance and indecision and influences time management, prioritization, and task completion behaviors.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `task_avoidance` - Task avoidance (0.0 to 1.0)
+  - `decision_indecision` - Decision indecision (0.0 to 1.0)
+  - `pressure_response` - Pressure response (0.0 to 1.0)
+  - `motivation_fluctuation` - Motivation fluctuation (0.0 to 1.0)
+  - `focus_drift` - Focus drift (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          task_avoidance: float(),
+          decision_indecision: float(),
+          pressure_response: float(),
+          motivation_fluctuation: float(),
+          focus_drift: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # When positively engaged, procrastinators may feel more motivated to act.
@@ -86,7 +105,21 @@ defmodule PrismaticTraits.Cognitive.Procrastination do
     ]
 
   @impl true
-  def handle_event(state, %{type: :deadline_approaching}) do
+@doc """
+Handles the deadline_approaching event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Procrastination{}
+    iex> event = %{type: :deadline_approaching}
+    iex> updated_state = PrismaticTraits.Cognitive.Procrastination.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Procrastination)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :deadline_approaching}) do
+
     # As deadlines approach, procrastinators often feel the pressure to act, increasing pressure_response.
     %__MODULE__{
       state
@@ -126,7 +159,25 @@ defmodule PrismaticTraits.Cognitive.Procrastination do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Procrastination.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Procrastination.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     task_avoidance = Map.get(state, :task_avoidance, 0.7)
     decision_indecision = Map.get(state, :decision_indecision, 0.8)
     _pressure_response = Map.get(state, :pressure_response, 0.6)

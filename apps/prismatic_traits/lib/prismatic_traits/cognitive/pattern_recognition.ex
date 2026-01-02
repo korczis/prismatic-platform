@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.PatternRecognition do
   This trait reflects a tendency toward analytical thinking and influences behaviors such as problem-solving, decision-making, and learning from historical data.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `pattern_detection` - Pattern detection (0.0 to 1.0)
+  - `abstract_connection` - Abstract connection (0.0 to 1.0)
+  - `strategic_insight` - Strategic insight (0.0 to 1.0)
+  - `adaptive_response` - Adaptive response (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          pattern_detection: float(),
+          abstract_connection: float(),
+          strategic_insight: float(),
+          adaptive_response: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance pattern recognition by fostering an open mindset and curiosity.
@@ -74,7 +91,21 @@ defmodule PrismaticTraits.Cognitive.PatternRecognition do
     ]
 
   @impl true
-  def handle_event(state, %{type: :data_influx}) do
+@doc """
+Handles the data_influx event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.PatternRecognition{}
+    iex> event = %{type: :data_influx}
+    iex> updated_state = PrismaticTraits.Cognitive.PatternRecognition.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PatternRecognition)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :data_influx}) do
+
     # An influx of data provides opportunities to identify new patterns, thus enhancing this trait.
     %__MODULE__{
       state
@@ -112,7 +143,25 @@ defmodule PrismaticTraits.Cognitive.PatternRecognition do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.PatternRecognition.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.PatternRecognition.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     pattern_detection = Map.get(state, :pattern_detection, 0.75)
     _abstract_connection = Map.get(state, :abstract_connection, 0.7)
     strategic_insight = Map.get(state, :strategic_insight, 0.8)

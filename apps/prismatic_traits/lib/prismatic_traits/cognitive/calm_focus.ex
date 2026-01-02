@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.CalmFocus do
   This trait reflects a tendency toward maintaining composure amidst chaos and influences behaviors like thoughtful decision-making and methodical problem-solving.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `concentration_level` - Concentration level (0.0 to 1.0)
+  - `emotional_balance` - Emotional balance (0.0 to 1.0)
+  - `distraction_resistance` - Distraction resistance (0.0 to 1.0)
+  - `task_efficiency` - Task efficiency (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          concentration_level: float(),
+          emotional_balance: float(),
+          distraction_resistance: float(),
+          task_efficiency: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster calm focus, encouraging clear and focused thinking.
@@ -83,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.CalmFocus do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.CalmFocus{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.CalmFocus.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CalmFocus)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions enhance concentration and emotional balance, reinforcing calm focus.
     %__MODULE__{
       state
@@ -122,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.CalmFocus do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.CalmFocus.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.CalmFocus.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     concentration_level = Map.get(state, :concentration_level, 0.8)
     emotional_balance = Map.get(state, :emotional_balance, 0.85)
 

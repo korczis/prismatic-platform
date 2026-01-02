@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Rigidity do
   This trait reflects a tendency toward inflexibility and resistance to change, influencing decision-making processes, problem-solving approaches, and receptiveness to new ideas.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `consistency` - Consistency (0.0 to 1.0)
+  - `flexibility` - Flexibility (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `openness_to_change` - Openness to change (0.0 to 1.0)
+  - `persistence` - Persistence (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          consistency: float(),
+          flexibility: float(),
+          adaptability: float(),
+          openness_to_change: float(),
+          persistence: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces the trait's tendency to maintain its current state, enhancing stability.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Rigidity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :routine_situation}) do
+@doc """
+Handles the routine_situation event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Rigidity{}
+    iex> event = %{type: :routine_situation}
+    iex> updated_state = PrismaticTraits.Cognitive.Rigidity.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Rigidity)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :routine_situation}) do
+
     # Routine situations reinforce rigidity by allowing the individual to operate within familiar patterns, increasing consistency and persistence.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.Rigidity do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Rigidity.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Rigidity.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     consistency = Map.get(state, :consistency, 0.85)
     flexibility = Map.get(state, :flexibility, 0.3)
 

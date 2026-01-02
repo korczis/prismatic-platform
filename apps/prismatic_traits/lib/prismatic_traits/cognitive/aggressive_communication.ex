@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AggressiveCommunication do
   This trait reflects a tendency toward assertiveness, confrontation, and directness, influencing behaviors such as argumentation, persuasion, and sometimes intimidation.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `argumentation_style` - Argumentation style (0.0 to 1.0)
+  - `persuasive_ability` - Persuasive ability (0.0 to 1.0)
+  - `conflict_resolution_approach` - Conflict resolution approach (0.0 to 1.0)
+  - `dominance_in_discussion` - Dominance in discussion (0.0 to 1.0)
+  - `defensiveness` - Defensiveness (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          argumentation_style: float(),
+          persuasive_ability: float(),
+          conflict_resolution_approach: float(),
+          dominance_in_discussion: float(),
+          defensiveness: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, the aggressive communication is channeled into strong leadership and assertive persuasion.
@@ -74,7 +93,21 @@ defmodule PrismaticTraits.Cognitive.AggressiveCommunication do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AggressiveCommunication{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.AggressiveCommunication.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AggressiveCommunication)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback increases confidence, enhancing argumentation style and persuasive ability.
     %__MODULE__{
       state
@@ -104,7 +137,25 @@ defmodule PrismaticTraits.Cognitive.AggressiveCommunication do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AggressiveCommunication.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AggressiveCommunication.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     argumentation_style = Map.get(state, :argumentation_style, 0.8)
     persuasive_ability = Map.get(state, :persuasive_ability, 0.7)
     _conflict_resolution_approach = Map.get(state, :conflict_resolution_approach, 0.6)

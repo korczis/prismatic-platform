@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Idealism do
   This trait reflects a tendency toward seeing possibilities and potential in situations and influences creative problem-solving and a focus on lofty goals.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `visionary_thinking` - Visionary thinking (0.0 to 1.0)
+  - `aspirational_goals` - Aspirational goals (0.0 to 1.0)
+  - `abstract_thinking` - Abstract thinking (0.0 to 1.0)
+  - `creative_strategy` - Creative strategy (0.0 to 1.0)
+  - `future_orientation` - Future orientation (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          visionary_thinking: float(),
+          aspirational_goals: float(),
+          abstract_thinking: float(),
+          creative_strategy: float(),
+          future_orientation: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster the idealist's vision, encouraging them to stay optimistic and ambitious.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Idealism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+@doc """
+Handles the positive_reinforcement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Idealism{}
+    iex> event = %{type: :positive_reinforcement}
+    iex> updated_state = PrismaticTraits.Cognitive.Idealism.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Idealism)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_reinforcement}) do
+
     # Positive reinforcement enhances idealistic traits, boosting confidence in visionary thinking and aspirational goals.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Idealism do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Idealism.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Idealism.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     visionary_thinking = Map.get(state, :visionary_thinking, 0.8)
     aspirational_goals = Map.get(state, :aspirational_goals, 0.85)
     _abstract_thinking = Map.get(state, :abstract_thinking, 0.75)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveDecisionMaking do
   This trait reflects a tendency toward making decisions without prolonged deliberation and influences behaviors such as quick responses to stimuli and preference for immediate rewards over long-term gains.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_speed` - Decision speed (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `emotional_responsiveness` - Emotional responsiveness (0.0 to 1.0)
+  - `focus_on_immediate_consequences` - Focus on immediate consequences (0.0 to 1.0)
+  - `reward_sensitivity` - Reward sensitivity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_speed: float(),
+          risk_assessment: float(),
+          emotional_responsiveness: float(),
+          focus_on_immediate_consequences: float(),
+          reward_sensitivity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can amplify impulsive behaviors by creating a sense of encouragement and validation.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveDecisionMaking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :high_pressure_scenario}) do
+@doc """
+Handles the high_pressure_scenario event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ImpulsiveDecisionMaking{}
+    iex> event = %{type: :high_pressure_scenario}
+    iex> updated_state = PrismaticTraits.Cognitive.ImpulsiveDecisionMaking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImpulsiveDecisionMaking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :high_pressure_scenario}) do
+
     # In high-pressure scenarios, impulsive decision making is likely to increase to cope with the demand for quick responses.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveDecisionMaking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ImpulsiveDecisionMaking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ImpulsiveDecisionMaking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_speed = Map.get(state, :decision_speed, 0.85)
     _risk_assessment = Map.get(state, :risk_assessment, 0.4)
     _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.75)

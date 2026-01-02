@@ -82,6 +82,42 @@ defmodule PrismaticTraits.Affective.Independence do
       risk_taking_behavior: 0.6
     ]
 
+  @doc """
+
+
+  Handles the received_positive_feedback event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Affective.Independence{}
+
+
+      iex> event = %{type: :received_positive_feedback}
+
+
+      iex> updated_state = PrismaticTraits.Affective.Independence.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Affective.Independence)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :received_positive_feedback}) do
     # Positive feedback reinforces the trait of independence, enhancing confidence in decision-making and problem-solving.
@@ -111,6 +147,54 @@ defmodule PrismaticTraits.Affective.Independence do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Affective.Independence.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Affective.Independence.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

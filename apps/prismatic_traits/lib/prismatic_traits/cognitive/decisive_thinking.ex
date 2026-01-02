@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DecisiveThinking do
   This trait reflects a tendency toward assertiveness, clarity, and confidence in decision-making processes and influences strategic planning, leadership, and problem-solving.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `leadership_style` - Leadership style (0.0 to 1.0)
+  - `strategic_thinking` - Strategic thinking (0.0 to 1.0)
+  - `risk_management` - Risk management (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          problem_solving: float(),
+          leadership_style: float(),
+          strategic_thinking: float(),
+          risk_management: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in decisions and enhance decisiveness.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.DecisiveThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :urgent_decision_needed}) do
+@doc """
+Handles the urgent_decision_needed event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DecisiveThinking{}
+    iex> event = %{type: :urgent_decision_needed}
+    iex> updated_state = PrismaticTraits.Cognitive.DecisiveThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DecisiveThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :urgent_decision_needed}) do
+
     # Urgent decisions increase the focus and efficiency of decisive thinking, enhancing its effectiveness.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.DecisiveThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DecisiveThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DecisiveThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.8)
     _problem_solving = Map.get(state, :problem_solving, 0.75)
     leadership_style = Map.get(state, :leadership_style, 0.7)

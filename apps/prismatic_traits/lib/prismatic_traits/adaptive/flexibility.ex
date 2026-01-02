@@ -84,6 +84,63 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
       collaborative_efforts: 0.9
     ]
 
+  @doc """
+
+
+  Handles event and updates trait state.
+
+
+  """
+
+
+  @doc """
+
+
+
+  Handles the environment_change event and updates trait state.
+
+
+
+  
+
+
+
+  ## Examples
+
+
+
+  
+
+
+
+      iex> state = %PrismaticTraits.Adaptive.Flexibility{}
+
+
+
+      iex> event = %{type: :environment_change}
+
+
+
+      iex> updated_state = PrismaticTraits.Adaptive.Flexibility.handle_event(state, event)
+
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Adaptive.Flexibility)
+
+
+
+      true
+
+
+
+  
+
+
+
+  """
+
+
+
   @impl true
   def handle_event(state, %{type: :environment_change}) do
     # Environmental changes can enhance or hinder flexibility depending on their nature.
@@ -119,6 +176,79 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions.
+
+
+  """
+
+
+  @doc """
+
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+
+  
+
+
+
+  ## Examples
+
+
+
+  
+
+
+
+      iex> state = %{}
+
+
+
+      iex> instructions = PrismaticTraits.Adaptive.Flexibility.prompt_instructions(state)
+
+
+
+      iex> is_binary(instructions)
+
+
+
+      true
+
+
+
+  
+
+
+
+      iex> state = %{some_field: 0.8}
+
+
+
+      iex> instructions = PrismaticTraits.Adaptive.Flexibility.prompt_instructions(state)
+
+
+
+      iex> String.length(instructions) > 0
+
+
+
+      true
+
+
+
+  
+
+
+
+  """
+
+
 
   @impl true
   def prompt_instructions(state) do

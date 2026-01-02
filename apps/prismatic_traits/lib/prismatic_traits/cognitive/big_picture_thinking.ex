@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.BigPictureThinking do
   This trait reflects a tendency toward strategic foresight and influences decision-making by prioritizing long-term goals over immediate concerns.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `strategic_vision` - Strategic vision (0.0 to 1.0)
+  - `conceptual_synthesis` - Conceptual synthesis (0.0 to 1.0)
+  - `long_term_planning` - Long term planning (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `abstract_reasoning` - Abstract reasoning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          strategic_vision: float(),
+          conceptual_synthesis: float(),
+          long_term_planning: float(),
+          pattern_recognition: float(),
+          abstract_reasoning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Encourages broader perspective and strategic insight
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.BigPictureThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :strategic_opportunity}) do
+@doc """
+Handles the strategic_opportunity event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.BigPictureThinking{}
+    iex> event = %{type: :strategic_opportunity}
+    iex> updated_state = PrismaticTraits.Cognitive.BigPictureThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.BigPictureThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :strategic_opportunity}) do
+
     # The discovery of a strategic opportunity enhances the focus on long-term planning and synthesis.
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.BigPictureThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.BigPictureThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.BigPictureThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     strategic_vision = Map.get(state, :strategic_vision, 0.85)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
 

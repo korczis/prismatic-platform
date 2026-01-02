@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SystematicProcessing do
   This trait reflects a tendency toward methodical analysis, logical reasoning, and organized thought processes and influences decision-making, problem-solving, and communication clarity.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `analytical_thinking` - Analytical thinking (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `communication_clarity` - Communication clarity (0.0 to 1.0)
+  - `logical_reasoning` - Logical reasoning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          analytical_thinking: float(),
+          decision_making: float(),
+          problem_solving: float(),
+          communication_clarity: float(),
+          logical_reasoning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction encourages systematic thinkers to engage more deeply and refine their processes.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.SystematicProcessing do
     ]
 
   @impl true
-  def handle_event(state, %{type: :analytical_challenge}) do
+@doc """
+Handles the analytical_challenge event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SystematicProcessing{}
+    iex> event = %{type: :analytical_challenge}
+    iex> updated_state = PrismaticTraits.Cognitive.SystematicProcessing.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SystematicProcessing)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :analytical_challenge}) do
+
     # Analytical challenges stimulate systematic processing, enhancing analytical thinking and problem-solving capabilities.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.SystematicProcessing do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SystematicProcessing.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SystematicProcessing.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     analytical_thinking = Map.get(state, :analytical_thinking, 0.75)
     _communication_clarity = Map.get(state, :communication_clarity, 0.7)
 

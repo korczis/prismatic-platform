@@ -83,6 +83,42 @@ defmodule PrismaticTraits.Affective.Anger do
       stress_tolerance: 0.65
     ]
 
+  @doc """
+
+
+  Handles the provocation event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Affective.Anger{}
+
+
+      iex> event = %{type: :provocation}
+
+
+      iex> updated_state = PrismaticTraits.Affective.Anger.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Affective.Anger)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :provocation}) do
     # A provocation event directly triggers an increase in emotional arousal and conflict engagement.
@@ -121,6 +157,54 @@ defmodule PrismaticTraits.Affective.Anger do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Affective.Anger.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Affective.Anger.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

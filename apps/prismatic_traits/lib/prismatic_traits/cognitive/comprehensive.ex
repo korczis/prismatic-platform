@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Comprehensive do
   This trait reflects a tendency toward holistic thinking and influences problem-solving approaches, communication clarity, and adaptability in diverse environments.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `pattern_identification` - Pattern identification (0.0 to 1.0)
+  - `systemic_analysis` - Systemic analysis (0.0 to 1.0)
+  - `theoretical_exploration` - Theoretical exploration (0.0 to 1.0)
+  - `interdisciplinary_connection` - Interdisciplinary connection (0.0 to 1.0)
+  - `conceptual_clarity` - Conceptual clarity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          pattern_identification: float(),
+          systemic_analysis: float(),
+          theoretical_exploration: float(),
+          interdisciplinary_connection: float(),
+          conceptual_clarity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the ability to synthesize information and see the big picture
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.Comprehensive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Comprehensive{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Comprehensive.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Comprehensive)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances the ability to connect concepts and identify patterns more effectively
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.Comprehensive do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Comprehensive.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Comprehensive.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     pattern_identification = Map.get(state, :pattern_identification, 0.85)
     systemic_analysis = Map.get(state, :systemic_analysis, 0.8)
     _theoretical_exploration = Map.get(state, :theoretical_exploration, 0.9)

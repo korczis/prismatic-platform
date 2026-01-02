@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.StrategicVision do
   This trait reflects a tendency toward foresight, long-term planning, and the ability to anticipate future trends and influences strategic decision-making processes and goal-setting behaviors.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `long_term_planning` - Long term planning (0.0 to 1.0)
+  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
+  - `goal_setting` - Goal setting (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `visionary_communication` - Visionary communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          long_term_planning: float(),
+          pattern_recognition: float(),
+          goal_setting: float(),
+          risk_assessment: float(),
+          visionary_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage a broadened perspective, enhancing strategic thinking capabilities.
@@ -86,7 +105,21 @@ defmodule PrismaticTraits.Cognitive.StrategicVision do
     ]
 
   @impl true
-  def handle_event(state, %{type: :strategic_opportunity}) do
+@doc """
+Handles the strategic_opportunity event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.StrategicVision{}
+    iex> event = %{type: :strategic_opportunity}
+    iex> updated_state = PrismaticTraits.Cognitive.StrategicVision.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.StrategicVision)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :strategic_opportunity}) do
+
     # When a strategic opportunity arises, the trait's effectiveness is bolstered, enhancing planning and pattern recognition.
     %__MODULE__{
       state
@@ -125,7 +158,25 @@ defmodule PrismaticTraits.Cognitive.StrategicVision do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.StrategicVision.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.StrategicVision.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     long_term_planning = Map.get(state, :long_term_planning, 0.7)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.7)
     _goal_setting = Map.get(state, :goal_setting, 0.7)

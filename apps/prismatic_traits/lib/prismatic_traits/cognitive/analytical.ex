@@ -1,4 +1,4 @@
-defmodule PrismaticTraits.Analytical do
+defmodule PrismaticTraits.Cognitive.Analytical do
   use PrismaticTraits.TraitBehaviour,
     trait_type: :cognitive,
     category: :analytical,
@@ -12,7 +12,20 @@ defmodule PrismaticTraits.Analytical do
     ]
 
   @impl true
-  def handle_event(state, %{type: :illogical_argument}) do
+@doc """
+Handles the illogical_argument event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Analytical{}
+    iex> event = %{type: :illogical_argument}
+    iex> updated_state = PrismaticTraits.Cognitive.Analytical.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Analytical)
+    true
+
+"""
+def handle_event(state, %{type: :illogical_argument}) do
+
     %__MODULE__{
       state
       | logical_thinking: min(1.0, state.logical_thinking + 0.1),
@@ -61,7 +74,25 @@ defmodule PrismaticTraits.Analytical do
   end
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Analytical.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Analytical.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     """
     Express analytical personality with:
     - Employ logical thinking (Level: #{(state.logical_thinking * 100) |> round}%)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SelfReliant do
   This trait reflects a tendency toward independence and resilience and influences behaviors such as initiative-taking, confidence in personal judgment, and minimal reliance on others for guidance.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `initiative` - Initiative (0.0 to 1.0)
+  - `confidence` - Confidence (0.0 to 1.0)
+  - `independence` - Independence (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          problem_solving: float(),
+          initiative: float(),
+          confidence: float(),
+          independence: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces confidence and supports self-reliance.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.SelfReliant do
     ]
 
   @impl true
-  def handle_event(state, %{type: :receive_positive_feedback}) do
+@doc """
+Handles the receive_positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SelfReliant{}
+    iex> event = %{type: :receive_positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.SelfReliant.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfReliant)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :receive_positive_feedback}) do
+
     # Positive feedback reinforces confidence and validates self-reliance.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.SelfReliant do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SelfReliant.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SelfReliant.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     confidence = Map.get(state, :confidence, 0.8)
     decision_making = Map.get(state, :decision_making, 0.7)
 

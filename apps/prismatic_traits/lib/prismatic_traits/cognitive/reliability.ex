@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Reliability do
   This trait reflects a tendency toward stability and trustworthiness and influences consistent behaviors and responsible decision-making.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `task_completion` - Task completion (0.0 to 1.0)
+  - `commitment_adherence` - Commitment adherence (0.0 to 1.0)
+  - `punctuality` - Punctuality (0.0 to 1.0)
+  - `decision_consistency` - Decision consistency (0.0 to 1.0)
+  - `methodical_approach` - Methodical approach (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          task_completion: float(),
+          commitment_adherence: float(),
+          punctuality: float(),
+          decision_consistency: float(),
+          methodical_approach: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster the feeling of dependability, enhancing this trait.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.Reliability do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Reliability{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Reliability.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Reliability)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces the reliability trait by boosting confidence in consistent outcomes.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.Reliability do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Reliability.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Reliability.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     task_completion = Map.get(state, :task_completion, 0.85)
     commitment_adherence = Map.get(state, :commitment_adherence, 0.9)
 

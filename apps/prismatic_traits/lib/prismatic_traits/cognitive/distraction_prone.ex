@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DistractionProne do
   This trait reflects a tendency toward a wandering focus and influences behaviors such as task management, prioritization, and attention to detail.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `attention_control` - Attention control (0.0 to 1.0)
+  - `task_management` - Task management (0.0 to 1.0)
+  - `focus_duration` - Focus duration (0.0 to 1.0)
+  - `multi_tasking` - Multi tasking (0.0 to 1.0)
+  - `prioritization_ability` - Prioritization ability (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          attention_control: float(),
+          task_management: float(),
+          focus_duration: float(),
+          multi_tasking: float(),
+          prioritization_ability: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide stimulating engagement, enhancing focus temporarily.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.DistractionProne do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DistractionProne{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.DistractionProne.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DistractionProne)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback boosts confidence, enhancing attention control and task management temporarily.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.DistractionProne do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DistractionProne.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DistractionProne.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     attention_control = Map.get(state, :attention_control, 0.6)
     task_management = Map.get(state, :task_management, 0.5)
 

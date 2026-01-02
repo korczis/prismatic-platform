@@ -85,6 +85,63 @@ defmodule PrismaticTraits.Personal.Charisma do
       confidence_in_presence: 0.8
     ]
 
+  @doc """
+
+
+  Handles event and updates trait state.
+
+
+  """
+
+
+  @doc """
+
+
+
+  Handles the successful_presentation event and updates trait state.
+
+
+
+  
+
+
+
+  ## Examples
+
+
+
+  
+
+
+
+      iex> state = %PrismaticTraits.Personal.Charisma{}
+
+
+
+      iex> event = %{type: :successful_presentation}
+
+
+
+      iex> updated_state = PrismaticTraits.Personal.Charisma.handle_event(state, event)
+
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personal.Charisma)
+
+
+
+      true
+
+
+
+  
+
+
+
+  """
+
+
+
   @impl true
   def handle_event(state, %{type: :successful_presentation}) do
     # A successful presentation boosts charisma, enhancing public speaking and confidence.
@@ -123,6 +180,79 @@ defmodule PrismaticTraits.Personal.Charisma do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions.
+
+
+  """
+
+
+  @doc """
+
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+
+  
+
+
+
+  ## Examples
+
+
+
+  
+
+
+
+      iex> state = %{}
+
+
+
+      iex> instructions = PrismaticTraits.Personal.Charisma.prompt_instructions(state)
+
+
+
+      iex> is_binary(instructions)
+
+
+
+      true
+
+
+
+  
+
+
+
+      iex> state = %{some_field: 0.8}
+
+
+
+      iex> instructions = PrismaticTraits.Personal.Charisma.prompt_instructions(state)
+
+
+
+      iex> String.length(instructions) > 0
+
+
+
+      true
+
+
+
+  
+
+
+
+  """
+
+
 
   @impl true
   def prompt_instructions(state) do

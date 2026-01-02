@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.Avoidance do
   This trait reflects a tendency toward caution and risk aversion, influencing behaviors such as procrastination, hesitance in decision-making, and avoidance of conflict or confrontation.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `avoidance_level` - Avoidance level (0.0 to 1.0)
+  - `decision_hesitance` - Decision hesitance (0.0 to 1.0)
+  - `risk_aversion` - Risk aversion (0.0 to 1.0)
+  - `comfort_seeking` - Comfort seeking (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          avoidance_level: float(),
+          decision_hesitance: float(),
+          risk_aversion: float(),
+          comfort_seeking: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide reassurance, slightly reducing avoidance.
@@ -84,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.Avoidance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :challenge_encountered}) do
+@doc """
+Handles the challenge_encountered event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Avoidance{}
+    iex> event = %{type: :challenge_encountered}
+    iex> updated_state = PrismaticTraits.Cognitive.Avoidance.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Avoidance)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :challenge_encountered}) do
+
     # Encountering a challenge tends to increase avoidance as the individual seeks to evade difficult situations.
     %__MODULE__{
       state
@@ -123,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.Avoidance do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Avoidance.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Avoidance.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     avoidance_level = Map.get(state, :avoidance_level, 0.7)
     decision_hesitance = Map.get(state, :decision_hesitance, 0.8)
 

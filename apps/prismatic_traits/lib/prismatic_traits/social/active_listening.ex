@@ -3,6 +3,41 @@ defmodule PrismaticTraits.Social.ActiveListening do
   Active_listening trait implementation representing the capacity to fully engage and understand others during interactions.
 
   This trait reflects a tendency toward empathy, attentiveness, and openness, and influences communication styles, emotional responses, and conflict resolution abilities.
+
+  ## Examples
+
+      # Create an active listening state with moderate engagement
+      iex> state = %PrismaticTraits.Social.ActiveListening{
+      ...>   empathetic_response: 0.8,
+      ...>   attentiveness: 0.75,
+      ...>   cue_recognition: 0.7,
+      ...>   patience: 0.85,
+      ...>   focus: 0.8
+      ...> }
+      iex> state.empathetic_response
+      0.8
+
+      # Simulate a positive conversation that enhances listening skills
+      iex> initial_state = %PrismaticTraits.Social.ActiveListening{empathetic_response: 0.7, attentiveness: 0.6}
+      iex> improved_state = PrismaticTraits.Social.ActiveListening.handle_event(initial_state, %{type: :positive_interaction})
+      iex> improved_state.empathetic_response >= initial_state.empathetic_response
+      true
+      iex> improved_state.attentiveness >= initial_state.attentiveness
+      true
+
+      # Handle challenging conversation that tests listening abilities
+      iex> calm_state = %PrismaticTraits.Social.ActiveListening{empathetic_response: 0.9, attentiveness: 0.8}
+      iex> stressed_state = PrismaticTraits.Social.ActiveListening.handle_event(calm_state, %{type: :negative_interaction})
+      iex> stressed_state.empathetic_response < calm_state.empathetic_response
+      true
+
+      # Create supportive environment for better listening
+      iex> baseline_state = %PrismaticTraits.Social.ActiveListening{focus: 0.6, patience: 0.7}
+      iex> enhanced_state = PrismaticTraits.Social.ActiveListening.handle_event(baseline_state, %{type: :calm_environment})
+      iex> enhanced_state.focus > baseline_state.focus
+      true
+      iex> enhanced_state.patience > baseline_state.patience
+      true
   """
 
   @default_context_modifiers %{
@@ -84,7 +119,22 @@ defmodule PrismaticTraits.Social.ActiveListening do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def validate_state(%__MODULE__{} = state) do
+    case state do
+      %{empathetic_response: er, attentiveness: a, cue_recognition: cr, patience: p, focus: f}
+      when is_number(er) and er >= 0.0 and er <= 1.0 and
+           is_number(a) and a >= 0.0 and a <= 1.0 and
+           is_number(cr) and cr >= 0.0 and cr <= 1.0 and
+           is_number(p) and p >= 0.0 and p <= 1.0 and
+           is_number(f) and f >= 0.0 and f <= 1.0 ->
+        :ok
+      _ ->
+        {:error, "Invalid active listening state: all values must be numbers between 0.0 and 1.0"}
+    end
+  end
+
+  @impl true
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance active listening by boosting engagement and reinforcing the listener's confidence.
     %__MODULE__{
       state
@@ -93,7 +143,7 @@ defmodule PrismaticTraits.Social.ActiveListening do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions can challenge active listening, leading to reduced attentiveness and understanding.
     %__MODULE__{
       state
@@ -102,7 +152,7 @@ defmodule PrismaticTraits.Social.ActiveListening do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may decrease patience and focus, impacting the ability to listen actively.
     %__MODULE__{
       state
@@ -111,7 +161,7 @@ defmodule PrismaticTraits.Social.ActiveListening do
     }
   end
 
-  def handle_event(state, %{type: :calm_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
     # Calm environments encourage active listening by enhancing focus and patience.
     %__MODULE__{
       state
@@ -120,10 +170,10 @@ defmodule PrismaticTraits.Social.ActiveListening do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+  def prompt_instructions(%__MODULE__{} = state) do
     empathetic_response = Map.get(state, :empathetic_response, 0.8)
     attentiveness = Map.get(state, :attentiveness, 0.75)
     _cue_recognition = Map.get(state, :cue_recognition, 0.7)

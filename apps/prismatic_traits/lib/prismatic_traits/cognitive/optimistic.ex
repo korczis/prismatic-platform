@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Optimistic do
   This trait reflects a tendency toward positive outlooks and influences how individuals approach challenges, setbacks, and opportunities with a belief in favorable outcomes.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `stress_management` - Stress management (0.0 to 1.0)
+  - `goal_setting` - Goal setting (0.0 to 1.0)
+  - `interpersonal_communication` - Interpersonal communication (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          problem_solving: float(),
+          stress_management: float(),
+          goal_setting: float(),
+          interpersonal_communication: float(),
+          emotional_resilience: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the optimistic outlook, boosting confidence and positivity.
@@ -88,7 +107,21 @@ defmodule PrismaticTraits.Cognitive.Optimistic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :achievement}) do
+@doc """
+Handles the achievement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Optimistic{}
+    iex> event = %{type: :achievement}
+    iex> updated_state = PrismaticTraits.Cognitive.Optimistic.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Optimistic)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :achievement}) do
+
     # Achievements enhance optimistic traits, reinforcing belief in positive outcomes.
     %__MODULE__{
       state
@@ -127,7 +160,25 @@ defmodule PrismaticTraits.Cognitive.Optimistic do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Optimistic.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Optimistic.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     problem_solving = Map.get(state, :problem_solving, 0.8)
     emotional_resilience = Map.get(state, :emotional_resilience, 0.8)
     _goal_setting = Map.get(state, :goal_setting, 0.85)

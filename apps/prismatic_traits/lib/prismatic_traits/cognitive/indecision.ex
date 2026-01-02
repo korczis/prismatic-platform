@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Indecision do
   This trait reflects a tendency toward prolonged decision-making processes and influences behaviors such as excessive caution, second-guessing, and difficulty in committing to choices.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  - `information_processing` - Information processing (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `strategic_planning` - Strategic planning (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          risk_assessment: float(),
+          information_processing: float(),
+          problem_solving: float(),
+          strategic_planning: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide reassurance, slightly easing indecision.
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.Indecision do
     ]
 
   @impl true
-  def handle_event(state, %{type: :receiving_new_information}) do
+@doc """
+Handles the receiving_new_information event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Indecision{}
+    iex> event = %{type: :receiving_new_information}
+    iex> updated_state = PrismaticTraits.Cognitive.Indecision.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Indecision)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :receiving_new_information}) do
+
     # Receiving new information can increase indecision by adding more variables to consider.
     %__MODULE__{
       state
@@ -121,7 +154,25 @@ defmodule PrismaticTraits.Cognitive.Indecision do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Indecision.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Indecision.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.6)
     information_processing = Map.get(state, :information_processing, 0.65)
 

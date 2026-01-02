@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ConfidentExpression do
   This trait reflects a tendency toward self-assurance in articulating thoughts and influences effective leadership, decision-making, and persuasive communication.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `assertive_communication` - Assertive communication (0.0 to 1.0)
+  - `persuasive_ability` - Persuasive ability (0.0 to 1.0)
+  - `leadership_presence` - Leadership presence (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          assertive_communication: float(),
+          persuasive_ability: float(),
+          leadership_presence: float(),
+          decision_making: float(),
+          emotional_resilience: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Increases the trait's influence during supportive and encouraging interactions.
@@ -82,7 +101,21 @@ defmodule PrismaticTraits.Cognitive.ConfidentExpression do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ConfidentExpression{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.ConfidentExpression.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConfidentExpression)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback boosts confidence, enhancing assertive communication and leadership presence.
     %__MODULE__{
       state
@@ -112,7 +145,25 @@ defmodule PrismaticTraits.Cognitive.ConfidentExpression do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ConfidentExpression.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ConfidentExpression.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     assertive_communication = Map.get(state, :assertive_communication, 0.85)
     _persuasive_ability = Map.get(state, :persuasive_ability, 0.75)
     leadership_presence = Map.get(state, :leadership_presence, 0.8)

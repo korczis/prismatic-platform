@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AnxietyDrivenResponse do
   This trait reflects a tendency toward heightened sensitivity to perceived threats and influences the likelihood of stress responses, hyper-vigilance, and avoidance behaviors.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `stress_response` - Stress response (0.0 to 1.0)
+  - `vigilance` - Vigilance (0.0 to 1.0)
+  - `avoidance` - Avoidance (0.0 to 1.0)
+  - `emotional_sensitivity` - Emotional sensitivity (0.0 to 1.0)
+  - `decision_caution` - Decision caution (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          stress_response: float(),
+          vigilance: float(),
+          avoidance: float(),
+          emotional_sensitivity: float(),
+          decision_caution: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions help mitigate anxiety by providing reassurance and support.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.AnxietyDrivenResponse do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+@doc """
+Handles the positive_reinforcement event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AnxietyDrivenResponse{}
+    iex> event = %{type: :positive_reinforcement}
+    iex> updated_state = PrismaticTraits.Cognitive.AnxietyDrivenResponse.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxietyDrivenResponse)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_reinforcement}) do
+
     # Positive reinforcement can reduce anxiety by building confidence and reassurance.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.AnxietyDrivenResponse do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AnxietyDrivenResponse.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AnxietyDrivenResponse.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     stress_response = Map.get(state, :stress_response, 0.8)
     decision_caution = Map.get(state, :decision_caution, 0.9)
 

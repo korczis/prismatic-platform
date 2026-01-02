@@ -82,6 +82,42 @@ defmodule PrismaticTraits.Personality.Dependability do
       reliability_under_pressure: 0.7
     ]
 
+  @doc """
+
+
+  Handles the receive_positive_feedback event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personality.Dependability{}
+
+
+      iex> event = %{type: :receive_positive_feedback}
+
+
+      iex> updated_state = PrismaticTraits.Personality.Dependability.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personality.Dependability)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :receive_positive_feedback}) do
     # Receiving positive feedback reinforces the dependability trait by boosting confidence in one's reliability.
@@ -120,6 +156,54 @@ defmodule PrismaticTraits.Personality.Dependability do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personality.Dependability.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personality.Dependability.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

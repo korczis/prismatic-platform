@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.Skepticism do
   This trait reflects a tendency toward questioning assumptions and influences decision-making and problem-solving behaviors.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `evidence_evaluation` - Evidence evaluation (0.0 to 1.0)
+  - `assumption_challenging` - Assumption challenging (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `risk_assessment` - Risk assessment (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          evidence_evaluation: float(),
+          assumption_challenging: float(),
+          decision_making: float(),
+          problem_solving: float(),
+          risk_assessment: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces trust and openness, slightly reducing skepticism.
@@ -75,7 +94,21 @@ defmodule PrismaticTraits.Cognitive.Skepticism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :information_received}) do
+@doc """
+Handles the information_received event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Skepticism{}
+    iex> event = %{type: :information_received}
+    iex> updated_state = PrismaticTraits.Cognitive.Skepticism.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Skepticism)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :information_received}) do
+
     # When new information is received, skepticism evaluates its credibility.
     # If the source is trustworthy, skepticism decreases slightly as confidence grows.
     %__MODULE__{
@@ -115,7 +148,25 @@ defmodule PrismaticTraits.Cognitive.Skepticism do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Skepticism.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Skepticism.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     evidence_evaluation = Map.get(state, :evidence_evaluation, 0.75)
     assumption_challenging = Map.get(state, :assumption_challenging, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.7)

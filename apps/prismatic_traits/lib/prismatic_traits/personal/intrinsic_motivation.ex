@@ -82,6 +82,42 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
       persistence: 0.7
     ]
 
+  @doc """
+
+
+  Handles the success_achievement event and updates trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %PrismaticTraits.Personal.IntrinsicMotivation{}
+
+
+      iex> event = %{type: :success_achievement}
+
+
+      iex> updated_state = PrismaticTraits.Personal.IntrinsicMotivation.handle_event(state, event)
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Personal.IntrinsicMotivation)
+
+
+      true
+
+
+  
+
+
+  """
+
+
   @impl true
   def handle_event(state, %{type: :success_achievement}) do
     # Success in achieving a goal boosts intrinsic motivation by reinforcing self-efficacy and satisfaction.
@@ -120,6 +156,54 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+  
+
+
+  ## Examples
+
+
+  
+
+
+      iex> state = %{}
+
+
+      iex> instructions = PrismaticTraits.Personal.IntrinsicMotivation.prompt_instructions(state)
+
+
+      iex> is_binary(instructions)
+
+
+      true
+
+
+  
+
+
+      iex> state = %{some_field: 0.8}
+
+
+      iex> instructions = PrismaticTraits.Personal.IntrinsicMotivation.prompt_instructions(state)
+
+
+      iex> String.length(instructions) > 0
+
+
+      true
+
+
+  
+
+
+  """
+
 
   @impl true
   def prompt_instructions(state) do

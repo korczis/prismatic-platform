@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.DistractedFocus do
   This trait reflects a tendency toward easily shifting focus and influences behaviors such as multitasking and sporadic engagement in tasks.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `attention_span` - Attention span (0.0 to 1.0)
+  - `multitasking_ability` - Multitasking ability (0.0 to 1.0)
+  - `engagement_style` - Engagement style (0.0 to 1.0)
+  - `focus_drift` - Focus drift (0.0 to 1.0)
+  - `task_completion_rate` - Task completion rate (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          attention_span: float(),
+          multitasking_ability: float(),
+          engagement_style: float(),
+          focus_drift: float(),
+          task_completion_rate: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions help to momentarily anchor attention, offering a slight improvement in focus.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.DistractedFocus do
     ]
 
   @impl true
-  def handle_event(state, %{type: :start_new_task}) do
+@doc """
+Handles the start_new_task event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.DistractedFocus{}
+    iex> event = %{type: :start_new_task}
+    iex> updated_state = PrismaticTraits.Cognitive.DistractedFocus.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DistractedFocus)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :start_new_task}) do
+
     # Starting a new task can temporarily heighten focus due to novelty, increasing multitasking ability and attention span.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.DistractedFocus do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.DistractedFocus.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.DistractedFocus.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     attention_span = Map.get(state, :attention_span, 0.55)
     _multitasking_ability = Map.get(state, :multitasking_ability, 0.7)
     _engagement_style = Map.get(state, :engagement_style, 0.6)

@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.RigidMindset do
   This trait reflects a tendency toward structured thinking, adherence to established protocols, and influences behaviors such as resistance to new ideas or changes in routine.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `problem_solving` - Problem solving (0.0 to 1.0)
+  - `communication_style` - Communication style (0.0 to 1.0)
+  - `adaptability` - Adaptability (0.0 to 1.0)
+  - `stress_response` - Stress response (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          decision_making: float(),
+          problem_solving: float(),
+          communication_style: float(),
+          adaptability: float(),
+          stress_response: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the comfort and predictability favored by this trait
@@ -80,7 +99,21 @@ defmodule PrismaticTraits.Cognitive.RigidMindset do
     ]
 
   @impl true
-  def handle_event(state, %{type: :routine_disruption}) do
+@doc """
+Handles the routine_disruption event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.RigidMindset{}
+    iex> event = %{type: :routine_disruption}
+    iex> updated_state = PrismaticTraits.Cognitive.RigidMindset.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RigidMindset)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :routine_disruption}) do
+
     # Routine disruptions increase rigidity as a defense mechanism against unpredictability
     %__MODULE__{
       state
@@ -110,7 +143,25 @@ defmodule PrismaticTraits.Cognitive.RigidMindset do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.RigidMindset.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.RigidMindset.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     decision_making = Map.get(state, :decision_making, 0.8)
     adaptability = Map.get(state, :adaptability, 0.4)
 

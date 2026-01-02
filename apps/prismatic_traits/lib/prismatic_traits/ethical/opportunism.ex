@@ -83,6 +83,63 @@ defmodule PrismaticTraits.Ethical.Opportunism do
       strategic_planning: 0.75
     ]
 
+  @doc """
+
+
+  Handles event and updates trait state.
+
+
+  """
+
+
+  @doc """
+
+
+
+  Handles the opportunity_present event and updates trait state.
+
+
+
+  
+
+
+
+  ## Examples
+
+
+
+  
+
+
+
+      iex> state = %PrismaticTraits.Ethical.Opportunism{}
+
+
+
+      iex> event = %{type: :opportunity_present}
+
+
+
+      iex> updated_state = PrismaticTraits.Ethical.Opportunism.handle_event(state, event)
+
+
+
+      iex> is_struct(updated_state, PrismaticTraits.Ethical.Opportunism)
+
+
+
+      true
+
+
+
+  
+
+
+
+  """
+
+
+
   @impl true
   def handle_event(state, %{type: :opportunity_present}) do
     # When presented with an opportunity, this trait enhances decision making and strategic planning.
@@ -121,6 +178,79 @@ defmodule PrismaticTraits.Ethical.Opportunism do
   end
 
   def handle_event(state, _), do: state
+
+  @doc """
+
+
+  Generates dynamic prompt instructions.
+
+
+  """
+
+
+  @doc """
+
+
+
+  Generates dynamic prompt instructions based on current trait state.
+
+
+
+  
+
+
+
+  ## Examples
+
+
+
+  
+
+
+
+      iex> state = %{}
+
+
+
+      iex> instructions = PrismaticTraits.Ethical.Opportunism.prompt_instructions(state)
+
+
+
+      iex> is_binary(instructions)
+
+
+
+      true
+
+
+
+  
+
+
+
+      iex> state = %{some_field: 0.8}
+
+
+
+      iex> instructions = PrismaticTraits.Ethical.Opportunism.prompt_instructions(state)
+
+
+
+      iex> String.length(instructions) > 0
+
+
+
+      true
+
+
+
+  
+
+
+
+  """
+
+
 
   @impl true
   def prompt_instructions(state) do

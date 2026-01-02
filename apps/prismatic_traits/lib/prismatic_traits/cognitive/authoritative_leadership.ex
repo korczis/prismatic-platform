@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.AuthoritativeLeadership do
   This trait reflects a tendency toward decisive decision-making, clear direction-setting, and charisma. It influences behaviors such as inspiring others, maintaining control, and fostering a sense of purpose.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `goal_setting` - Goal setting (0.0 to 1.0)
+  - `team_motivation` - Team motivation (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
+  - `vision_communication` - Vision communication (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          goal_setting: float(),
+          team_motivation: float(),
+          decision_making: float(),
+          conflict_resolution: float(),
+          vision_communication: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance this trait's ability to inspire and lead with confidence.
@@ -86,7 +105,21 @@ defmodule PrismaticTraits.Cognitive.AuthoritativeLeadership do
     ]
 
   @impl true
-  def handle_event(state, %{type: :team_success}) do
+@doc """
+Handles the team_success event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.AuthoritativeLeadership{}
+    iex> event = %{type: :team_success}
+    iex> updated_state = PrismaticTraits.Cognitive.AuthoritativeLeadership.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AuthoritativeLeadership)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :team_success}) do
+
     # When a team succeeds, this trait's influence on goal setting and team motivation increases,
     # as successful outcomes reinforce confidence in leadership.
     %__MODULE__{
@@ -129,7 +162,25 @@ defmodule PrismaticTraits.Cognitive.AuthoritativeLeadership do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.AuthoritativeLeadership.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.AuthoritativeLeadership.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     goal_setting = Map.get(state, :goal_setting, 0.85)
     decision_making = Map.get(state, :decision_making, 0.8)
 

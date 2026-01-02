@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.IntrospectiveThinking do
   This trait reflects a tendency toward self-examination, reflection, and thoughtful consideration of one's own thoughts and feelings. It influences how an individual processes experiences, learns from past events, and interacts with others through a lens of self-awareness.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `self_reflection` - Self reflection (0.0 to 1.0)
+  - `emotional_insight` - Emotional insight (0.0 to 1.0)
+  - `thoughtful_decision_making` - Thoughtful decision making (0.0 to 1.0)
+  - `personal_growth` - Personal growth (0.0 to 1.0)
+  - `empathy_development` - Empathy development (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          self_reflection: float(),
+          emotional_insight: float(),
+          thoughtful_decision_making: float(),
+          personal_growth: float(),
+          empathy_development: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction, such as supportive feedback, enhances self-reflection and insight.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.IntrospectiveThinking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.IntrospectiveThinking{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.IntrospectiveThinking.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntrospectiveThinking)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback enhances self-reflection and emotional insight, reinforcing introspective thinking.
     %__MODULE__{
       state
@@ -122,7 +155,25 @@ defmodule PrismaticTraits.Cognitive.IntrospectiveThinking do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.IntrospectiveThinking.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.IntrospectiveThinking.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     self_reflection = Map.get(state, :self_reflection, 0.85)
     emotional_insight = Map.get(state, :emotional_insight, 0.75)
     thoughtful_decision_making = Map.get(state, :thoughtful_decision_making, 0.8)

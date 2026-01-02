@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.SustainedFocus do
   This trait reflects a tendency toward deep concentration, persistent attention, and influences goal-oriented behaviors and resistance to distraction.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `concentration_level` - Concentration level (0.0 to 1.0)
+  - `distraction_resistance` - Distraction resistance (0.0 to 1.0)
+  - `task_engagement` - Task engagement (0.0 to 1.0)
+  - `detail_orientation` - Detail orientation (0.0 to 1.0)
+  - `mental_endurance` - Mental endurance (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          concentration_level: float(),
+          distraction_resistance: float(),
+          task_engagement: float(),
+          detail_orientation: float(),
+          mental_endurance: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces focus, leading to heightened attentiveness and engagement.
@@ -84,7 +103,21 @@ defmodule PrismaticTraits.Cognitive.SustainedFocus do
     ]
 
   @impl true
-  def handle_event(state, %{type: :focus_enhancing_task}) do
+@doc """
+Handles the focus_enhancing_task event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.SustainedFocus{}
+    iex> event = %{type: :focus_enhancing_task}
+    iex> updated_state = PrismaticTraits.Cognitive.SustainedFocus.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SustainedFocus)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :focus_enhancing_task}) do
+
     # Engaging in a task that enhances focus increases concentration and task engagement.
     %__MODULE__{
       state
@@ -123,7 +156,25 @@ defmodule PrismaticTraits.Cognitive.SustainedFocus do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.SustainedFocus.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.SustainedFocus.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     concentration_level = Map.get(state, :concentration_level, 0.7)
     _distraction_resistance = Map.get(state, :distraction_resistance, 0.7)
     task_engagement = Map.get(state, :task_engagement, 0.7)

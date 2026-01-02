@@ -5,6 +5,23 @@ defmodule PrismaticTraits.Cognitive.Altruism do
   This trait reflects a tendency toward empathy, generosity, and cooperative behavior. It influences social interactions, conflict resolution, and emotional support.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `empathy_level` - Empathy level (0.0 to 1.0)
+  - `social_influence` - Social influence (0.0 to 1.0)
+  - `selflessness` - Selflessness (0.0 to 1.0)
+  - `generosity` - Generosity (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          empathy_level: float(),
+          social_influence: float(),
+          selflessness: float(),
+          generosity: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance altruistic behavior, encouraging more selfless actions.
@@ -83,7 +100,21 @@ defmodule PrismaticTraits.Cognitive.Altruism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+@doc """
+Handles the positive_feedback event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.Altruism{}
+    iex> event = %{type: :positive_feedback}
+    iex> updated_state = PrismaticTraits.Cognitive.Altruism.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Altruism)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_feedback}) do
+
     # Positive feedback reinforces altruistic behaviors, encouraging higher empathy and generosity.
     %__MODULE__{
       state
@@ -122,7 +153,25 @@ defmodule PrismaticTraits.Cognitive.Altruism do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.Altruism.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.Altruism.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     empathy_level = Map.get(state, :empathy_level, 0.8)
     generosity = Map.get(state, :generosity, 0.85)
     _social_influence = Map.get(state, :social_influence, 0.7)

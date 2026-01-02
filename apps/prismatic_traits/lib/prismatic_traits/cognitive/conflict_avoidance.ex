@@ -5,6 +5,25 @@ defmodule PrismaticTraits.Cognitive.ConflictAvoidance do
   This trait reflects a preference for harmony and influences behaviors such as deferring to others' opinions, prioritizing consensus, and diplomatically navigating interactions to maintain peaceful environments.
   """
 
+  @typedoc """
+  Represents the internal state of the cognitive trait.
+
+  ## Fields
+  - `communication_style` - Communication style (0.0 to 1.0)
+  - `decision_making` - Decision making (0.0 to 1.0)
+  - `social_dynamics` - Social dynamics (0.0 to 1.0)
+  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
+  - `relationship_management` - Relationship management (0.0 to 1.0)
+  """
+  @type t :: %__MODULE__{
+          communication_style: float(),
+          decision_making: float(),
+          social_dynamics: float(),
+          emotional_regulation: float(),
+          relationship_management: float()
+        }
+
+
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster the trait's natural inclination towards harmony.
@@ -83,7 +102,21 @@ defmodule PrismaticTraits.Cognitive.ConflictAvoidance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+@doc """
+Handles the positive_interaction event and updates trait state.
+
+## Examples
+
+    iex> state = %PrismaticTraits.Cognitive.ConflictAvoidance{}
+    iex> event = %{type: :positive_interaction}
+    iex> updated_state = PrismaticTraits.Cognitive.ConflictAvoidance.handle_event(state, event)
+    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConflictAvoidance)
+    true
+
+"""
+@spec handle_event(t(), map()) :: t()
+def handle_event(state, %{type: :positive_interaction}) do
+
     # Positive interactions reinforce the trait, enhancing skills like communication and relationship management
     %__MODULE__{
       state
@@ -113,7 +146,25 @@ defmodule PrismaticTraits.Cognitive.ConflictAvoidance do
   def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(state) do
+@doc """
+Generates dynamic prompt instructions based on current trait state.
+
+## Examples
+
+    iex> state = %{}
+    iex> instructions = PrismaticTraits.Cognitive.ConflictAvoidance.prompt_instructions(state)
+    iex> is_binary(instructions)
+    true
+
+    iex> state = %{some_field: 0.8}
+    iex> instructions = PrismaticTraits.Cognitive.ConflictAvoidance.prompt_instructions(state)
+    iex> String.length(instructions) > 0
+    true
+
+"""
+@spec prompt_instructions(map()) :: String.t()
+def prompt_instructions(state) do
+
     communication_style = Map.get(state, :communication_style, 0.85)
     decision_making = Map.get(state, :decision_making, 0.75)
     _social_dynamics = Map.get(state, :social_dynamics, 0.8)

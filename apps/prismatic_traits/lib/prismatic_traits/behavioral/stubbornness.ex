@@ -5,6 +5,7 @@ defmodule PrismaticTraits.Behavioral.Stubbornness do
   This trait reflects a tendency toward resolute persistence and influences decisiveness in maintaining personal beliefs and resistance to change under pressure.
   """
 
+
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, stubbornness may soften slightly, allowing for more open-mindedness.
@@ -84,6 +85,65 @@ defmodule PrismaticTraits.Behavioral.Stubbornness do
       self_reliance: 0.75
     ]
 
+  @doc """
+  Handles events that affect the stubbornness trait state.
+
+  Processes different types of events and adjusts trait state accordingly:
+  - `:positive_feedback` - Softens stubbornness slightly, encouraging openness
+  - `:criticism` - Triggers defensive increase in stubbornness
+  - `:collaborative_task` - Reduces stubbornness to promote cooperation
+
+  ## Examples
+
+      iex> initial_state = %PrismaticTraits.Behavioral.Stubbornness{
+      ...>   decision_consistency: 0.85,
+      ...>   resistance_to_persuasion: 0.8,
+      ...>   firmness_in_negotiation: 0.9,
+      ...>   persistence_in_goals: 0.9,
+      ...>   self_reliance: 0.75
+      ...> }
+      iex> PrismaticTraits.Behavioral.Stubbornness.handle_event(initial_state, %{type: :positive_feedback})
+      %PrismaticTraits.Behavioral.Stubbornness{
+        decision_consistency: 0.9,
+        resistance_to_persuasion: 0.75,
+        firmness_in_negotiation: 0.9,
+        persistence_in_goals: 0.9,
+        self_reliance: 0.75
+      }
+
+      iex> initial_state = %PrismaticTraits.Behavioral.Stubbornness{
+      ...>   decision_consistency: 0.85,
+      ...>   resistance_to_persuasion: 0.8,
+      ...>   firmness_in_negotiation: 0.9,
+      ...>   persistence_in_goals: 0.9,
+      ...>   self_reliance: 0.75
+      ...> }
+      iex> PrismaticTraits.Behavioral.Stubbornness.handle_event(initial_state, %{type: :criticism})
+      %PrismaticTraits.Behavioral.Stubbornness{
+        decision_consistency: 0.85,
+        resistance_to_persuasion: 0.9,
+        firmness_in_negotiation: 1.0,
+        persistence_in_goals: 0.9,
+        self_reliance: 0.75
+      }
+
+      iex> initial_state = %PrismaticTraits.Behavioral.Stubbornness{
+      ...>   decision_consistency: 0.85,
+      ...>   resistance_to_persuasion: 0.8,
+      ...>   firmness_in_negotiation: 0.9,
+      ...>   persistence_in_goals: 0.9,
+      ...>   self_reliance: 0.75
+      ...> }
+      iex> PrismaticTraits.Behavioral.Stubbornness.handle_event(initial_state, %{type: :collaborative_task})
+      %PrismaticTraits.Behavioral.Stubbornness{
+        decision_consistency: 0.85,
+        resistance_to_persuasion: 0.8,
+        firmness_in_negotiation: 0.9,
+        persistence_in_goals: 0.8,
+        self_reliance: 0.65
+      }
+
+  """
   @impl true
   def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback can slightly soften stubbornness, encouraging a more open stance.
@@ -114,6 +174,28 @@ defmodule PrismaticTraits.Behavioral.Stubbornness do
 
   def handle_event(state, _), do: state
 
+  @doc """
+  Generates dynamic prompt instructions based on current stubbornness trait state.
+
+  Returns context-aware instructions that reflect the current level of
+  stubbornness traits such as decision consistency and resistance to persuasion.
+
+  ## Examples
+
+      iex> state = %PrismaticTraits.Behavioral.Stubbornness{
+      ...>   decision_consistency: 0.9,
+      ...>   resistance_to_persuasion: 0.85,
+      ...>   firmness_in_negotiation: 0.9,
+      ...>   persistence_in_goals: 0.9,
+      ...>   self_reliance: 0.75
+      ...> }
+      iex> instructions = PrismaticTraits.Behavioral.Stubbornness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
+      iex> String.contains?(instructions, "stubbornness")
+      true
+
+  """
   @impl true
   def prompt_instructions(state) do
     decision_consistency = Map.get(state, :decision_consistency, 0.85)
