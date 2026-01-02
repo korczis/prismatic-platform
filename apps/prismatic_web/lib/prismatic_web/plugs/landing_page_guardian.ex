@@ -125,20 +125,20 @@ defmodule PrismaticWeb.Plugs.LandingPageGuardian do
         # Should be HawkeyeLandingController in HAWKEYE mode
         expected_controller = PrismaticWeb.HawkeyeLandingController
 
-        if conn.private[:phoenix_controller] == expected_controller do
+        if Map.get(conn.private, :phoenix_controller) == expected_controller do
           :ok
         else
-          {:error, {:wrong_controller, conn.private[:phoenix_controller]}}
+          {:error, {:wrong_controller, Map.get(conn.private, :phoenix_controller)}}
         end
 
       "/home" ->
         # Should be HomeLive
         expected_live_view = PrismaticWeb.HomeLive
 
-        if conn.private[:phoenix_live_view] == expected_live_view do
+        if Map.get(conn.private, :phoenix_live_view) == expected_live_view do
           :ok
         else
-          {:error, {:wrong_live_view, conn.private[:phoenix_live_view]}}
+          {:error, {:wrong_live_view, Map.get(conn.private, :phoenix_live_view)}}
         end
 
       _ ->
