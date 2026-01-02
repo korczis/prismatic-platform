@@ -37,10 +37,12 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
 
   @impl Guardian
   def resource_from_claims(%{"sub" => user_id}) do
-    case Accounts.get_user(user_id) do
-      nil -> {:error, :user_not_found}
+    Accounts.get_user!(user_id)
+    |> case do
       user -> {:ok, user}
     end
+  rescue
+    Ecto.NoResultsError -> {:error, :user_not_found}
   end
 
   def resource_from_claims(_), do: {:error, :invalid_claims}

@@ -78,8 +78,14 @@ import MCPHooks from './mcp-hooks.js';
 import SocietyChatHooks from './hooks/society_chat.js';
 import CzechCrawlerCharts from './hooks/czech_crawler_charts.js';
 import StreamingChatHooks from './hooks/streaming-chat.js';
-// TODO: hawkeye-charts.js not implemented yet
-// import { LineChart, PieChart, DoughnutChart } from './hooks/hawkeye-charts.js';
+// HAWKEYE Charts - Visitor Intelligence visualization hooks
+import HawkeyeCharts, {
+  LineChart as HawkeyeLineChart,
+  PieChart as HawkeyePieChart,
+  DoughnutChart as HawkeyeDoughnutChart,
+  IntentGauge,
+  SessionTimelineChart
+} from './hooks/hawkeye-charts.js';
 import VisitorTimelineChart from './hooks/visitor_timeline_chart.js';
 import {
   FitnessEvolutionChart,
@@ -3540,10 +3546,12 @@ Hooks.StreamingStopButton = StreamingChatHooks.StreamingStopButton;
 Hooks.ChatStreamingContainer = StreamingChatHooks.ChatStreamingContainer;
 Hooks.TypewriterEffect = StreamingChatHooks.TypewriterEffect;
 
-// HAWKEYE Chart Hooks - TODO: implement hawkeye-charts.js
-// Hooks.LineChart = LineChart;
-// Hooks.PieChart = PieChart;
-// Hooks.DoughnutChart = DoughnutChart;
+// HAWKEYE Chart Hooks - Visitor Intelligence visualization
+Hooks.HawkeyeLineChart = HawkeyeLineChart;
+Hooks.HawkeyePieChart = HawkeyePieChart;
+Hooks.HawkeyeDoughnutChart = HawkeyeDoughnutChart;
+Hooks.IntentGauge = IntentGauge;
+Hooks.SessionTimelineChart = SessionTimelineChart;
 
 // Billing Usage Chart Hook - Real-time billing metrics visualization
 Hooks.UsageChart = {

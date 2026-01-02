@@ -389,12 +389,63 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     """
   end
 
+  # PLAT-1290: Comprehensive command filters implementation
   defp commands_filters(assigns) do
     ~H"""
-    <div class="flex items-center space-x-4">
-      <!-- TODO: Implement filter controls -->
-      <button class="text-sm text-blue-600 hover:text-blue-500">
-        Filter
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="relative">
+        <select
+          name="filters[status]"
+          phx-change="filter_commands"
+          class="block w-36 text-sm border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+          aria-label="Filter by status"
+        >
+          <option value="">All Statuses</option>
+          <option value="prepared" selected={Map.get(@filters, "status") == "prepared"}>Prepared</option>
+          <option value="awaiting_approval" selected={Map.get(@filters, "status") == "awaiting_approval"}>Awaiting</option>
+          <option value="approved" selected={Map.get(@filters, "status") == "approved"}>Approved</option>
+          <option value="executing" selected={Map.get(@filters, "status") == "executing"}>Executing</option>
+          <option value="executed" selected={Map.get(@filters, "status") == "executed"}>Executed</option>
+          <option value="failed" selected={Map.get(@filters, "status") == "failed"}>Failed</option>
+        </select>
+      </div>
+      <div class="relative">
+        <select
+          name="filters[priority]"
+          phx-change="filter_commands"
+          class="block w-28 text-sm border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+          aria-label="Filter by priority"
+        >
+          <option value="">Priority</option>
+          <option value="low" selected={Map.get(@filters, "priority") == "low"}>Low</option>
+          <option value="medium" selected={Map.get(@filters, "priority") == "medium"}>Medium</option>
+          <option value="high" selected={Map.get(@filters, "priority") == "high"}>High</option>
+          <option value="critical" selected={Map.get(@filters, "priority") == "critical"}>Critical</option>
+        </select>
+      </div>
+      <div class="relative">
+        <input
+          type="text"
+          name="filters[search]"
+          value={Map.get(@filters, "search", "")}
+          placeholder="Search..."
+          phx-debounce="300"
+          phx-change="filter_commands"
+          class="block w-40 text-sm border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white placeholder-gray-400"
+          aria-label="Search commands"
+        />
+      </div>
+      <button
+        type="button"
+        phx-click="filter_commands"
+        phx-value-filters={Jason.encode!(@filters)}
+        class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 rounded-md hover:bg-blue-100 transition-colors"
+        aria-label="Refresh"
+      >
+        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        Refresh
       </button>
     </div>
     """

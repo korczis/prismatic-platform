@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Accounts do
   import Ecto.Query, warn: false
 
   alias PrismaticWeb.Accounts.AccountLockout
+  alias PrismaticWeb.Accounts.ApiToken
   alias PrismaticWeb.Accounts.Role
   alias PrismaticWeb.Accounts.RoleBinding
   alias PrismaticWeb.Accounts.User
@@ -913,5 +914,101 @@ defmodule PrismaticWeb.Accounts do
       {:error, changeset} ->
         {:error, changeset}
     end
+  end
+
+  ## API Token Management
+
+  @doc """
+  Creates an API token for programmatic access.
+
+  ## Parameters
+
+  - `attrs` - Token attributes including:
+    - `:user_id` - Required. The user ID who owns the token
+    - `:token_hash` - Required. The hashed token value
+    - `:name` - Optional. Descriptive name for the token
+    - `:type` - Optional. Token type (:personal or :service)
+    - `:scopes` - Optional. List of permission scopes
+    - `:expires_at` - Optional. Token expiration datetime
+
+  ## Examples
+
+      iex> create_api_token(%{user_id: 1, token_hash: "abc123", name: "My Token"})
+      {:ok, %ApiToken{}}
+
+      iex> create_api_token(%{})
+      {:error, %Ecto.Changeset{}}
+
+  """
+  @spec create_api_token(map()) :: {:ok, ApiToken.t()} | {:error, Ecto.Changeset.t()}
+  def create_api_token(attrs) when is_map(attrs) do
+    %ApiToken{}
+    |> ApiToken.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Gets an API token by its hash.
+
+  ## Examples
+
+      iex> get_api_token_by_hash("valid_hash")
+      %ApiToken{}
+
+      iex> get_api_token_by_hash("invalid_hash")
+      nil
+
+  """
+  @spec get_api_token_by_hash(String.t()) :: ApiToken.t() | nil
+  def get_api_token_by_hash(token_hash) when is_binary(token_hash) do
+    Repo.get_by(ApiToken, token_hash: token_hash)
+  end
+
+  @doc """
+  Updates an API token.
+
+  ## Examples
+
+      iex> update_api_token(token, %{revoked_at: DateTime.utc_now()})
+      {:ok, %ApiToken{}}
+
+  """
+  @spec update_api_token(ApiToken.t(), map()) :: {:ok, ApiToken.t()} | {:error, Ecto.Changeset.t()}
+  def update_api_token(%ApiToken{} = token, attrs) when is_map(attrs) do
+    token
+    |> ApiToken.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Revokes an API token by setting its revoked_at timestamp.
+
+  ## Examples
+
+      iex> revoke_api_token(token)
+      {:ok, %ApiToken{revoked_at: ~N[...]}}
+
+  """
+  @spec revoke_api_token(ApiToken.t()) :: {:ok, ApiToken.t()} | {:error, Ecto.Changeset.t()}
+  def revoke_api_token(%ApiToken{} = token) do
+    update_api_token(token, %{revoked_at: NaiveDateTime.utc_now()})
+  end
+
+  @doc """
+  Lists all API tokens for a user.
+
+  ## Examples
+
+      iex> list_user_api_tokens(user_id)
+      [%ApiToken{}, ...]
+
+  """
+  @spec list_user_api_tokens(integer()) :: [ApiToken.t()]
+  def list_user_api_tokens(user_id) when is_integer(user_id) do
+    ApiToken
+    |> where([t], t.user_id == ^user_id)
+    |> where([t], is_nil(t.revoked_at))
+    |> order_by([t], desc: t.inserted_at)
+    |> Repo.all()
   end
 end
