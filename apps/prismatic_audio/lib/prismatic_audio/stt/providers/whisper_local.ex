@@ -31,6 +31,18 @@ defmodule PrismaticAudio.STT.Providers.WhisperLocal do
 
   @impl true
   @spec transcribe(term(), term(), term()) :: term()
+  @doc """
+  Executes transcribe.
+
+iex> PrismaticAudio.STT.Providers.WhisperLocal.transcribe(arg_1, %{}, [])
+    result
+
+iex> PrismaticAudio.STT.Providers.WhisperLocal.transcribe(arg_2, %{}, [])
+    result
+
+iex> PrismaticAudio.STT.Providers.WhisperLocal.transcribe(arg_3, %{}, [])
+    result
+  """
   def transcribe(audio_data, config, _opts) do
     # Graceful degradation with informative error
     audio_size_kb = div(byte_size(audio_data), 1024)

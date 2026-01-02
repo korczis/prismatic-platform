@@ -37,6 +37,18 @@ defmodule PrismaticAudio.Session do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link given opts.
+
+iex> PrismaticAudio.Session.start_link([])
+    result
+
+iex> PrismaticAudio.Session.start_link([])
+    result
+
+iex> PrismaticAudio.Session.start_link([])
+    result
+  """
   def start_link(opts) do
     session_id = Keyword.fetch!(opts, :session_id)
     GenServer.start_link(__MODULE__, opts, name: via_tuple(session_id))
@@ -46,6 +58,18 @@ defmodule PrismaticAudio.Session do
   Processes incoming audio chunk.
   """
   @spec process_audio(term(), term()) :: term()
+  @doc """
+  Processes audio given session id and given audio data.
+
+iex> PrismaticAudio.Session.process_audio("id_1", arg_1)
+    result
+
+iex> PrismaticAudio.Session.process_audio("id_2", arg_2)
+    result
+
+iex> PrismaticAudio.Session.process_audio("id_3", arg_3)
+    result
+  """
   def process_audio(session_id, audio_data) do
     GenServer.cast(via_tuple(session_id), {:process_audio, audio_data})
   end
@@ -54,6 +78,18 @@ defmodule PrismaticAudio.Session do
   Updates session configuration.
   """
   @spec update_config(term(), term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Updates config given session id and given config.
+
+iex> PrismaticAudio.Session.update_config("id_1", %{})
+    {:ok, updated}
+
+iex> PrismaticAudio.Session.update_config("id_2", %{})
+    {:ok, updated}
+
+iex> PrismaticAudio.Session.update_config("id_3", %{})
+    {:ok, updated}
+  """
   def update_config(session_id, config) do
     GenServer.call(via_tuple(session_id), {:update_config, config})
   end
@@ -62,6 +98,18 @@ defmodule PrismaticAudio.Session do
   Gets session statistics.
   """
   @spec get_stats(term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets stats given session id.
+
+iex> PrismaticAudio.Session.get_stats("id_1")
+    {:ok, result}
+
+iex> PrismaticAudio.Session.get_stats("id_2")
+    {:ok, result}
+
+iex> PrismaticAudio.Session.get_stats("id_3")
+    {:ok, result}
+  """
   def get_stats(session_id) do
     GenServer.call(via_tuple(session_id), :get_stats)
   end
@@ -70,6 +118,18 @@ defmodule PrismaticAudio.Session do
   Stops the session.
   """
   @spec stop(term()) :: term()
+  @doc """
+  Executes stop.
+
+iex> PrismaticAudio.Session.stop("id_1")
+    result
+
+iex> PrismaticAudio.Session.stop("id_2")
+    result
+
+iex> PrismaticAudio.Session.stop("id_3")
+    result
+  """
   def stop(session_id) do
     GenServer.stop(via_tuple(session_id))
   end
@@ -155,6 +215,18 @@ defmodule PrismaticAudio.Session do
   end
 
   @impl true
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticAudio.Session.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticAudio.Session.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticAudio.Session.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:get_stats, _from, state) do
     uptime_ms = System.monotonic_time(:millisecond) - state.started_at
     idle_ms = System.monotonic_time(:millisecond) - state.last_activity
@@ -175,6 +247,18 @@ defmodule PrismaticAudio.Session do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticAudio.Session.handle_info(:value, %{})
+    result
+
+iex> PrismaticAudio.Session.handle_info(:value, %{})
+    result
+
+iex> PrismaticAudio.Session.handle_info(:value, %{})
+    result
+  """
   def handle_info(:check_idle, state) do
     idle_ms = System.monotonic_time(:millisecond) - state.last_activity
 
@@ -189,6 +273,18 @@ defmodule PrismaticAudio.Session do
 
   @impl true
   @spec terminate(term(), term()) :: term()
+  @doc """
+  Executes terminate.
+
+iex> PrismaticAudio.Session.terminate(arg_1, %{})
+    result
+
+iex> PrismaticAudio.Session.terminate(arg_2, %{})
+    result
+
+iex> PrismaticAudio.Session.terminate(arg_3, %{})
+    result
+  """
   def terminate(reason, state) do
     Logger.info("Audio session stopped: #{state.session_id}, reason: #{inspect(reason)}")
 

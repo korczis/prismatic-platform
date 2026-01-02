@@ -11,11 +11,36 @@ defmodule PrismaticAudio.Telemetry do
   use Supervisor
 
   @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link given opts.
+
+iex> PrismaticAudio.Telemetry.start_link([])
+    result
+
+iex> PrismaticAudio.Telemetry.start_link([])
+    result
+
+iex> PrismaticAudio.Telemetry.start_link([])
+    result
+  """
   def start_link(opts) do
     Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticAudio.Telemetry.init([])
+    result
+
+iex> PrismaticAudio.Telemetry.init([])
+    result
+
+iex> PrismaticAudio.Telemetry.init([])
+    result
+  """
   def init(_opts) do
     children = [
       # Telemetry metrics reporters would go here

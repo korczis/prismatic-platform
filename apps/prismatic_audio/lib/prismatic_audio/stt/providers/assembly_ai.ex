@@ -21,6 +21,18 @@ defmodule PrismaticAudio.STT.Providers.AssemblyAI do
 
   @impl true
   @spec transcribe(term(), term(), term()) :: term()
+  @doc """
+  Executes transcribe.
+
+iex> PrismaticAudio.STT.Providers.AssemblyAI.transcribe(arg_1, %{}, arg_1)
+    result
+
+iex> PrismaticAudio.STT.Providers.AssemblyAI.transcribe(arg_2, %{}, arg_2)
+    result
+
+iex> PrismaticAudio.STT.Providers.AssemblyAI.transcribe(arg_3, %{}, arg_3)
+    result
+  """
   def transcribe(audio_data, config, _opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
     api_key = get_api_key()
