@@ -149,6 +149,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.Isvs do
   Get services provided by an entity.
   """
   @spec get_services(String.t()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Gets services given entity id.
+
+iex> PrismaticOsintSources.Adapters.Czech.Isvs.get_services("id_1")
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Isvs.get_services("id_2")
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Isvs.get_services("id_3")
+    {:ok, result}
+  """
   def get_services(entity_id) do
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
       case make_request("/entities/#{entity_id}/services") do
@@ -168,6 +180,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.Isvs do
   Get projects associated with an entity.
   """
   @spec get_projects(String.t()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Gets projects given entity id.
+
+iex> PrismaticOsintSources.Adapters.Czech.Isvs.get_projects("id_1")
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Isvs.get_projects("id_2")
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Isvs.get_projects("id_3")
+    {:ok, result}
+  """
   def get_projects(entity_id) do
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
       case make_request("/entities/#{entity_id}/projects") do

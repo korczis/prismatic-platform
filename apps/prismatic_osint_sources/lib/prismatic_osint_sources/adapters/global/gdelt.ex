@@ -52,6 +52,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GDELT do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.init([])
+    result
+  """
   def init(opts) do
     {:ok,
      %{
@@ -62,6 +74,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GDELT do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -85,6 +109,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GDELT do
   Search GDELT documents.
   """
   @spec search_doc(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes search doc.
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.search_doc(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.search_doc(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.search_doc(arg_3, arg_3, %{})
+    result
+  """
   def search_doc(query, opts \\ [], state) do
     params =
       [
@@ -105,6 +141,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GDELT do
   Search GDELT geographic data.
   """
   @spec search_geo(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes search geo.
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.search_geo(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.search_geo(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GDELT.search_geo(arg_3, arg_3, %{})
+    result
+  """
   def search_geo(query, opts \\ [], state) do
     params =
       [

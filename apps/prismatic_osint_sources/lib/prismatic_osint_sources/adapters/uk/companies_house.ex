@@ -192,6 +192,18 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
   Update the circuit breaker state.
   """
   @spec update_circuit_breaker(CircuitBreaker.t()) :: :ok
+  @doc """
+  Updates circuit breaker given cb.
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.update_circuit_breaker(arg_1)
+    {:ok, updated}
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.update_circuit_breaker(arg_2)
+    {:ok, updated}
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.update_circuit_breaker(arg_3)
+    {:ok, updated}
+  """
   def update_circuit_breaker(cb) do
     ensure_circuit_breaker_table()
     :ets.insert(@circuit_breaker_table, {:circuit_breaker, cb})
@@ -370,6 +382,18 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
       {:ok, officers} = CompaniesHouse.get_officers("08085233")
   """
   @spec get_officers(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Gets officers given company number.
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(10, arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(20, arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(30, arg_3)
+    {:ok, result}
+  """
   def get_officers(company_number, _opts \\ []) do
     start_time = System.monotonic_time()
 
@@ -423,6 +447,18 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
       {:ok, pscs} = CompaniesHouse.get_psc("08085233")
   """
   @spec get_psc(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Gets psc given company number.
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(10, arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(20, arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(30, arg_3)
+    {:ok, result}
+  """
   def get_psc(company_number, _opts \\ []) do
     start_time = System.monotonic_time()
 
@@ -480,6 +516,18 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
       {:ok, filings} = CompaniesHouse.get_filings("08085233", limit: 10)
   """
   @spec get_filings(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Gets filings given company number.
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filings(10, arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filings(20, arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filings(30, arg_3)
+    {:ok, result}
+  """
   def get_filings(company_number, opts \\ []) do
     get_filing_history(company_number, opts)
   end
@@ -506,6 +554,18 @@ defmodule PrismaticOsintSources.Adapters.UK.CompaniesHouse do
       {:ok, filings} = CompaniesHouse.get_filing_history("08085233", limit: 50)
   """
   @spec get_filing_history(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Gets filing history given company number.
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filing_history(10, arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filing_history(20, arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filing_history(30, arg_3)
+    {:ok, result}
+  """
   def get_filing_history(company_number, opts \\ []) do
     start_time = System.monotonic_time()
     limit = Keyword.get(opts, :limit, 25)

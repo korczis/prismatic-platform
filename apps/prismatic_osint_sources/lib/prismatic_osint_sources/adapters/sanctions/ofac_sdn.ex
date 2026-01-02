@@ -110,6 +110,19 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   # ============================================================================
 
   @impl Source
+  @spec search(Ecto.Query.t(), list()) :: term()
+  @doc """
+  Executes search.
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.search(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.search(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.search(arg_3, arg_3)
+    result
+  """
   def search(query, opts \\ []) do
     entity_type = Keyword.get(opts, :type, :any)
     limit = Keyword.get(opts, :limit, 20)
@@ -137,6 +150,19 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   end
 
   @impl Source
+  @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets details given source id.
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_details("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_details("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_details("id_3", arg_3)
+    {:ok, result}
+  """
   def get_details(source_id, _opts \\ []) do
     case get_sdn_entry(source_id) do
       {:ok, entry} ->
@@ -202,6 +228,18 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   - `{:error, reason}` - Error details
   """
   @spec screen_individual(String.t(), keyword()) :: {:ok, screening_result()} | {:error, term()}
+  @doc """
+  Executes screen individual.
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_individual("name_1", arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_individual("name_2", arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_individual("name_3", arg_3)
+    result
+  """
   def screen_individual(name, opts \\ []) do
     threshold = Keyword.get(opts, :threshold, @low_confidence_threshold)
     nationality = Keyword.get(opts, :nationality)
@@ -243,6 +281,18 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   - `{:error, reason}` - Error details
   """
   @spec screen_entity(String.t(), keyword()) :: {:ok, screening_result()} | {:error, term()}
+  @doc """
+  Executes screen entity.
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_entity("name_1", arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_entity("name_2", arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.screen_entity("name_3", arg_3)
+    result
+  """
   def screen_entity(name, opts \\ []) do
     threshold = Keyword.get(opts, :threshold, @low_confidence_threshold)
     country = Keyword.get(opts, :country)
@@ -272,6 +322,18 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   Returns the complete list of SDN entries with all available data.
   """
   @spec get_full_list(keyword()) :: {:ok, [sdn_match()]} | {:error, term()}
+  @doc """
+  Gets full list.
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_full_list(arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_full_list(arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_full_list(arg_3)
+    {:ok, result}
+  """
   def get_full_list(opts \\ []) do
     force_refresh = Keyword.get(opts, :force_refresh, false)
 
@@ -286,6 +348,18 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.OfacSdn do
   Gets a specific SDN entry by ID.
   """
   @spec get_sdn_entry(String.t()) :: {:ok, sdn_match()} | {:error, term()}
+  @doc """
+  Gets sdn entry given sdn id.
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_sdn_entry("id_1")
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_sdn_entry("id_2")
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Sanctions.OfacSdn.get_sdn_entry("id_3")
+    {:ok, result}
+  """
   def get_sdn_entry(sdn_id) do
     with {:ok, sdn_list} <- get_cached_sdn_list() do
       case Enum.find(sdn_list, &(&1.sdn_id == sdn_id)) do

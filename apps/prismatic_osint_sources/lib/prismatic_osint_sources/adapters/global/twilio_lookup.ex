@@ -52,6 +52,18 @@ defmodule PrismaticOsintSources.Adapters.Global.TwilioLookup do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.init([])
+    result
+  """
   def init(opts) do
     account_sid = Keyword.get(opts, :account_sid) || System.get_env("TWILIO_ACCOUNT_SID")
     auth_token = Keyword.get(opts, :auth_token) || System.get_env("TWILIO_AUTH_TOKEN")
@@ -76,6 +88,18 @@ defmodule PrismaticOsintSources.Adapters.Global.TwilioLookup do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -99,6 +123,18 @@ defmodule PrismaticOsintSources.Adapters.Global.TwilioLookup do
   Lookup phone number with carrier info.
   """
   @spec lookup_phone(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes lookup phone.
+
+iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.lookup_phone(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.lookup_phone(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TwilioLookup.lookup_phone(arg_3, %{})
+    result
+  """
   def lookup_phone(phone, state) do
     encoded_phone = URI.encode(phone)
     url = "#{state.base_url}/PhoneNumbers/#{encoded_phone}?Type=carrier&Type=caller-name"

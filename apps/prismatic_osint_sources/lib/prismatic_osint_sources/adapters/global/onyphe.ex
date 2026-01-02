@@ -51,6 +51,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.init([])
+    result
+  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("ONYPHE_API_KEY")
 
@@ -68,6 +80,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -91,6 +115,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
   Simple IP lookup.
   """
   @spec simple_ip_lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes simple ip lookup.
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_ip_lookup(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_ip_lookup(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_ip_lookup(arg_3, %{})
+    result
+  """
   def simple_ip_lookup(ip, state) do
     get_request("simple/ip/#{ip}", state)
   end
@@ -99,6 +135,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
   Simple domain lookup.
   """
   @spec simple_domain_lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes simple domain lookup.
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_domain_lookup(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_domain_lookup(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.simple_domain_lookup(arg_3, %{})
+    result
+  """
   def simple_domain_lookup(domain, state) do
     get_request("simple/domain/#{domain}", state)
   end
@@ -107,6 +155,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
   Get summary for an IP.
   """
   @spec summary_ip(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes summary ip.
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_ip(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_ip(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_ip(arg_3, %{})
+    result
+  """
   def summary_ip(ip, state) do
     get_request("summary/ip/#{ip}", state)
   end
@@ -115,6 +175,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
   Get summary for a domain.
   """
   @spec summary_domain(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes summary domain.
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_domain(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_domain(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.summary_domain(arg_3, %{})
+    result
+  """
   def summary_domain(domain, state) do
     get_request("summary/domain/#{domain}", state)
   end
@@ -123,6 +195,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
   Search with OSDL query.
   """
   @spec search(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes search.
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.search(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.search(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.search(arg_3, %{})
+    result
+  """
   def search(query, state) do
     encoded = URI.encode(query)
     get_request("search/#{encoded}", state)
@@ -132,6 +216,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
   Get geolocation for an IP.
   """
   @spec geoloc_ip(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes geoloc ip.
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.geoloc_ip(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.geoloc_ip(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.geoloc_ip(arg_3, %{})
+    result
+  """
   def geoloc_ip(ip, state) do
     get_request("simple/geoloc/#{ip}", state)
   end
@@ -140,6 +236,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
   Get threat list for an IP.
   """
   @spec threatlist_ip(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes threatlist ip.
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.threatlist_ip(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.threatlist_ip(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.threatlist_ip(arg_3, %{})
+    result
+  """
   def threatlist_ip(ip, state) do
     get_request("simple/threatlist/#{ip}", state)
   end
@@ -148,6 +256,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Onyphe do
   Get vulnerabilities for an IP.
   """
   @spec vulnscan_ip(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes vulnscan ip.
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.vulnscan_ip(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.vulnscan_ip(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Onyphe.vulnscan_ip(arg_3, %{})
+    result
+  """
   def vulnscan_ip(ip, state) do
     get_request("simple/vulnscan/#{ip}", state)
   end

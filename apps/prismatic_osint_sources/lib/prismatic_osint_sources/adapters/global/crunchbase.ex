@@ -51,6 +51,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Crunchbase do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.Crunchbase.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Crunchbase.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Crunchbase.init([])
+    result
+  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("CRUNCHBASE_API_KEY")
 
@@ -91,6 +103,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Crunchbase do
   Search for organizations.
   """
   @spec search_organizations(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes search organizations.
+
+iex> PrismaticOsintSources.Adapters.Global.Crunchbase.search_organizations(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Crunchbase.search_organizations(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Crunchbase.search_organizations(arg_3, %{})
+    result
+  """
   def search_organizations(query, state) do
     body = %{
       "field_ids" => [
@@ -124,6 +148,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Crunchbase do
   Get organization details by permalink.
   """
   @spec get_organization(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets organization given permalink and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.Crunchbase.get_organization(arg_1, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Crunchbase.get_organization(arg_2, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Crunchbase.get_organization(arg_3, %{})
+    {:ok, result}
+  """
   def get_organization(permalink, state) do
     url =
       "#{state.base_url}/entities/organizations/#{permalink}?card_ids=fields,funding_rounds,founders,investors"

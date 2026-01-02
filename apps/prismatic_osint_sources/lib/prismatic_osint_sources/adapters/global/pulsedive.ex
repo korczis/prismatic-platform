@@ -60,6 +60,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.init([])
+    result
+  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("PULSEDIVE_API_KEY")
 
@@ -73,6 +85,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -96,6 +120,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
   Get indicator information by value.
   """
   @spec get_indicator(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets indicator given indicator and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator(arg_1, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator(arg_2, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator(arg_3, %{})
+    {:ok, result}
+  """
   def get_indicator(indicator, state) do
     get_indicator_info(indicator, state)
   end
@@ -104,6 +140,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
   Get indicator information by ID.
   """
   @spec get_indicator_by_id(integer(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets indicator by id given indicator id and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id("id_1", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id("id_2", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id("id_3", %{})
+    {:ok, result}
+  """
   def get_indicator_by_id(indicator_id, state) do
     url = build_url(state, "/info.php", %{"iid" => indicator_id, "pretty" => 1})
 
@@ -114,6 +162,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
   Get threat information by ID.
   """
   @spec get_threat(integer(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets threat given threat id and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_threat("id_1", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_threat("id_2", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_threat("id_3", %{})
+    {:ok, result}
+  """
   def get_threat(threat_id, state) do
     url = build_url(state, "/info.php", %{"tid" => threat_id, "pretty" => 1})
 
@@ -124,6 +184,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
   Search for indicators.
   """
   @spec search(String.t(), state(), keyword()) :: {:ok, list()} | {:error, term()}
+  @doc """
+  Executes search.
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.search(arg_1, %{}, arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.search(arg_2, %{}, arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.search(arg_3, %{}, arg_3)
+    result
+  """
   def search(query, state, opts \\ []) do
     params = %{
       "q" => query,
@@ -143,6 +215,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Pulsedive do
   Get feed data.
   """
   @spec get_feed(String.t(), state()) :: {:ok, list()} | {:error, term()}
+  @doc """
+  Gets feed given feed id and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_feed("id_1", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_feed("id_2", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Pulsedive.get_feed("id_3", %{})
+    {:ok, result}
+  """
   def get_feed(feed_id, state) do
     url = build_url(state, "/info.php", %{"fid" => feed_id, "pretty" => 1})
 

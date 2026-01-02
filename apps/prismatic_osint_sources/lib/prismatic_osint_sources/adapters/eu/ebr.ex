@@ -95,6 +95,19 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
   Search for companies by name across the EBR network.
   """
   @impl Source
+  @spec search(Ecto.Query.t(), list()) :: term()
+  @doc """
+  Executes search.
+
+iex> PrismaticOsintSources.Adapters.EU.EBR.search(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.EU.EBR.search(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.EU.EBR.search(arg_3, arg_3)
+    result
+  """
   def search(query, opts \\ []) do
     country = Keyword.get(opts, :country)
     limit = Keyword.get(opts, :limit, 20)
@@ -124,6 +137,19 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
   Get detailed information for a specific company.
   """
   @impl Source
+  @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets details given source id.
+
+iex> PrismaticOsintSources.Adapters.EU.EBR.get_details("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.EU.EBR.get_details("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.EU.EBR.get_details("id_3", arg_3)
+    {:ok, result}
+  """
   def get_details(source_id, opts \\ []) do
     country = Keyword.get(opts, :country, "CZ")
 
@@ -180,6 +206,19 @@ defmodule PrismaticOsintSources.Adapters.EU.EBR do
     }
   end
 
+  @spec get_by_id(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets by id given id.
+
+iex> PrismaticOsintSources.Adapters.EU.EBR.get_by_id("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.EU.EBR.get_by_id("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.EU.EBR.get_by_id("id_3", arg_3)
+    {:ok, result}
+  """
   def get_by_id(id, opts \\ []) do
     country = Keyword.get(opts, :country, "CZ")
 

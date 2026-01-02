@@ -53,6 +53,18 @@ defmodule PrismaticOsintSources.Adapters.Global.DuckDuckGo do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.init([])
+    result
+  """
   def init(opts) do
     {:ok,
      %{
@@ -63,6 +75,18 @@ defmodule PrismaticOsintSources.Adapters.Global.DuckDuckGo do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -86,6 +110,18 @@ defmodule PrismaticOsintSources.Adapters.Global.DuckDuckGo do
   Get instant answer for a query.
   """
   @spec instant_answer(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes instant answer.
+
+iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.instant_answer(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.instant_answer(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DuckDuckGo.instant_answer(arg_3, %{})
+    result
+  """
   def instant_answer(query, state) do
     params = [
       {"q", query},

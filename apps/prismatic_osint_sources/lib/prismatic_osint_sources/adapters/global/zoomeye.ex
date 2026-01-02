@@ -51,6 +51,18 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomEye do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.init([])
+    result
+  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("ZOOMEYE_API_KEY")
 
@@ -68,6 +80,18 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomEye do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -91,6 +115,18 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomEye do
   Search hosts (devices).
   """
   @spec host_search(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes host search.
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_search(arg_1, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_search(arg_2, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_search(arg_3, [], %{})
+    result
+  """
   def host_search(query, opts, state) do
     page = Keyword.get(opts, :page, 1)
     facets = Keyword.get(opts, :facets, "")
@@ -109,6 +145,18 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomEye do
   Search web applications.
   """
   @spec web_search(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes web search.
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.web_search(arg_1, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.web_search(arg_2, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.web_search(arg_3, [], %{})
+    result
+  """
   def web_search(query, opts, state) do
     page = Keyword.get(opts, :page, 1)
 
@@ -120,6 +168,18 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomEye do
   Get user resource info.
   """
   @spec resources_info(state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes resources info.
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.resources_info(%{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.resources_info(%{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.resources_info(%{})
+    result
+  """
   def resources_info(state) do
     get_request("resources-info", state)
   end
@@ -128,6 +188,18 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomEye do
   Get host details by IP.
   """
   @spec host_details(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes host details.
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_details(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_details(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.host_details(arg_3, %{})
+    result
+  """
   def host_details(ip, state) do
     host_search("ip:#{ip}", [], state)
   end
@@ -136,6 +208,18 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomEye do
   Search by domain.
   """
   @spec domain_search(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes domain search.
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.domain_search(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.domain_search(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.ZoomEye.domain_search(arg_3, %{})
+    result
+  """
   def domain_search(domain, state) do
     host_search("hostname:#{domain}", [], state)
   end

@@ -50,6 +50,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.init([])
+    result
+  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("WHOISOLOGY_API_KEY")
 
@@ -63,6 +75,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -86,6 +110,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
   Get WHOIS data for a domain.
   """
   @spec whois_lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes whois lookup.
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_lookup(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_lookup(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_lookup(arg_3, %{})
+    result
+  """
   def whois_lookup(domain, state) do
     lookup(:domain, domain, state)
   end
@@ -94,6 +130,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
   Reverse WHOIS lookup by email.
   """
   @spec reverse_whois_email(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes reverse whois email.
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_email("user1@example.com", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_email("user2@example.com", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_email("user3@example.com", %{})
+    result
+  """
   def reverse_whois_email(email, state) do
     lookup(:email, email, state)
   end
@@ -102,6 +150,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
   Reverse WHOIS lookup by name.
   """
   @spec reverse_whois_name(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes reverse whois name.
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_name("name_1", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_name("name_2", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_name("name_3", %{})
+    result
+  """
   def reverse_whois_name(name, state) do
     lookup(:name, name, state)
   end
@@ -110,6 +170,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Whoisology do
   Get WHOIS history for a domain.
   """
   @spec whois_history(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes whois history.
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_history(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_history(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Whoisology.whois_history(arg_3, %{})
+    result
+  """
   def whois_history(domain, state) do
     lookup(:history, domain, state)
   end

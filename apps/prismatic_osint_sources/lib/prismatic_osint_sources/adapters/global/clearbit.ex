@@ -49,6 +49,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.init([])
+    result
+  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("CLEARBIT_API_KEY")
 
@@ -65,6 +77,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -88,6 +112,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
   Enrich company data from domain.
   """
   @spec enrich_company(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes enrich company.
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_company(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_company(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_company(arg_3, %{})
+    result
+  """
   def enrich_company(domain, state) do
     url = "https://company.clearbit.com/v2/companies/find?domain=#{URI.encode(domain)}"
     get_request(url, state)
@@ -97,6 +133,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
   Enrich person data from email.
   """
   @spec enrich_person(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes enrich person.
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_person("user1@example.com", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_person("user2@example.com", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_person("user3@example.com", %{})
+    result
+  """
   def enrich_person(email, state) do
     url = "https://person.clearbit.com/v2/people/find?email=#{URI.encode(email)}"
     get_request(url, state)
@@ -106,6 +154,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Clearbit do
   Combined person and company enrichment.
   """
   @spec enrich_combined(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes enrich combined.
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_combined("user1@example.com", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_combined("user2@example.com", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Clearbit.enrich_combined("user3@example.com", %{})
+    result
+  """
   def enrich_combined(email, state) do
     url = "https://person.clearbit.com/v2/combined/find?email=#{URI.encode(email)}"
     get_request(url, state)

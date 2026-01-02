@@ -78,6 +78,18 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
   Run all benchmark categories with default settings.
   """
   @spec run_all(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Runs all.
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_all(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_all(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_all(arg_3)
+    result
+  """
   def run_all(opts \\ []) do
     Logger.info("""
 
@@ -133,6 +145,18 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
   Run quick validation benchmarks (reduced iterations).
   """
   @spec run_quick(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Runs quick.
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_quick(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_quick(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_quick(arg_3)
+    result
+  """
   def run_quick(opts \\ []) do
     Logger.info("Running QUICK benchmark validation...")
     run_all(Keyword.merge([warmup: 1, time: 3], opts))
@@ -142,6 +166,18 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
   Run comprehensive benchmarks (extended iterations for statistical significance).
   """
   @spec run_comprehensive(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Runs comprehensive.
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_comprehensive(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_comprehensive(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_comprehensive(arg_3)
+    result
+  """
   def run_comprehensive(opts \\ []) do
     Logger.info("Running COMPREHENSIVE benchmark suite...")
     run_all(Keyword.merge([warmup: 5, time: 30], opts))
@@ -151,6 +187,18 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
   Run a specific benchmark category.
   """
   @spec run_category(atom(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Runs category given category.
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_category(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_category(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_category(arg_3, arg_3)
+    result
+  """
   def run_category(category, opts \\ []) do
     case Map.get(@categories, category) do
       nil ->
@@ -174,6 +222,18 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
   Get benchmark statistics for a category.
   """
   @spec category_stats(atom()) :: map() | nil
+  @doc """
+  Executes category stats.
+
+iex> PrismaticOsintSources.Benchmark.Runner.category_stats(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.category_stats(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.category_stats(arg_3)
+    result
+  """
   def category_stats(category) do
     case Map.get(@categories, category) do
       nil -> nil
@@ -185,6 +245,18 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
   Generate P95/P99 statistical analysis from benchmark results.
   """
   @spec analyze_percentiles(map()) :: map()
+  @doc """
+  Executes analyze percentiles.
+
+iex> PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(arg_3)
+    result
+  """
   def analyze_percentiles(results) when is_map(results) do
     results
     |> Enum.map(fn {category, {:ok, data}} ->
@@ -285,6 +357,18 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
   Each adapter gets 7 benchmarks (Miller's Law: 7±2).
   """
   @spec run_all_adapters(keyword()) :: {:ok, map()}
+  @doc """
+  Runs all adapters.
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_all_adapters(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_all_adapters(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_all_adapters(arg_3)
+    result
+  """
   def run_all_adapters(opts \\ []) do
     Logger.info("""
 
@@ -305,6 +389,18 @@ defmodule PrismaticOsintSources.Benchmark.Runner do
   Run benchmarks for a specific adapter category.
   """
   @spec run_adapter_category(atom(), keyword()) :: :ok
+  @doc """
+  Runs adapter category given category.
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_adapter_category(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_adapter_category(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Runner.run_adapter_category(arg_3, arg_3)
+    result
+  """
   def run_adapter_category(category, opts \\ []) do
     AdapterBenchmarks.run_category(category, opts)
   end

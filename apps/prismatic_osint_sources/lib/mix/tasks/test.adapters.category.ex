@@ -171,6 +171,19 @@ defmodule Mix.Tasks.Test.Adapters.Category do
   }
 
   @impl Mix.Task
+  @spec run(term()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Test.Adapters.Category.run(arg_1)
+    result
+
+iex> Mix.Tasks.Test.Adapters.Category.run(arg_2)
+    result
+
+iex> Mix.Tasks.Test.Adapters.Category.run(arg_3)
+    result
+  """
   def run([]) do
     Mix.shell().error("""
 

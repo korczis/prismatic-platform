@@ -82,6 +82,18 @@ defmodule PrismaticOsintSources.Benchmark.Core do
   Run all OSINT benchmark suites.
   """
   @spec run_all(keyword()) :: {:ok, [benchmark_result()]} | {:error, term()}
+  @doc """
+  Runs all.
+
+iex> PrismaticOsintSources.Benchmark.Core.run_all(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Core.run_all(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Core.run_all(arg_3)
+    result
+  """
   def run_all(opts \\ []) do
     opts = Keyword.merge(default_opts(), opts)
 
@@ -115,6 +127,18 @@ defmodule PrismaticOsintSources.Benchmark.Core do
   Run benchmarks for a specific category.
   """
   @spec run_category(atom(), keyword()) :: {:ok, [benchmark_result()]} | {:error, term()}
+  @doc """
+  Runs category given category.
+
+iex> PrismaticOsintSources.Benchmark.Core.run_category(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Core.run_category(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Core.run_category(arg_3, arg_3)
+    result
+  """
   def run_category(category, opts \\ []) do
     opts = Keyword.merge(default_opts(), opts)
 
@@ -138,6 +162,18 @@ defmodule PrismaticOsintSources.Benchmark.Core do
   Run benchmarks for a single adapter with 7±2 test suites.
   """
   @spec run_adapter_benchmarks(module(), keyword()) :: [benchmark_result()]
+  @doc """
+  Runs adapter benchmarks given adapter.
+
+iex> PrismaticOsintSources.Benchmark.Core.run_adapter_benchmarks(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Core.run_adapter_benchmarks(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Core.run_adapter_benchmarks(arg_3, arg_3)
+    result
+  """
   def run_adapter_benchmarks(adapter, opts \\ []) do
     opts = Keyword.merge(default_opts(), opts)
 
@@ -184,6 +220,18 @@ defmodule PrismaticOsintSources.Benchmark.Core do
   3. L3 Linguistic - Semantic scenarios
   """
   @spec build_adapter_suites(module()) :: keyword()
+  @doc """
+  Builds adapter suites given adapter.
+
+iex> PrismaticOsintSources.Benchmark.Core.build_adapter_suites(arg_1)
+    %{...}
+
+iex> PrismaticOsintSources.Benchmark.Core.build_adapter_suites(arg_2)
+    %{...}
+
+iex> PrismaticOsintSources.Benchmark.Core.build_adapter_suites(arg_3)
+    %{...}
+  """
   def build_adapter_suites(adapter) do
     adapter_name = adapter |> Module.split() |> List.last() |> String.downcase()
 
@@ -221,6 +269,18 @@ defmodule PrismaticOsintSources.Benchmark.Core do
   Catches all errors and returns structured result.
   """
   @spec safe_execute((-> any())) :: {:ok, any()} | {:error, term()}
+  @doc """
+  Executes safe execute.
+
+iex> PrismaticOsintSources.Benchmark.Core.safe_execute(fn x -> x end)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Core.safe_execute(fn x -> x end)
+    result
+
+iex> PrismaticOsintSources.Benchmark.Core.safe_execute(fn x -> x end)
+    result
+  """
   def safe_execute(fun) when is_function(fun, 0) do
     try do
       {:ok, fun.()}

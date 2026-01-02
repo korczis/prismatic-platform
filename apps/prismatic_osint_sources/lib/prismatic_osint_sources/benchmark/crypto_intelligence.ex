@@ -52,6 +52,18 @@ defmodule PrismaticOsintSources.Benchmark.CryptoIntelligence do
   Run complete crypto intelligence benchmark suite.
   """
   @spec run(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run(arg_3)
+    result
+  """
   def run(opts \\ []) do
     Logger.info("""
     ╔══════════════════════════════════════════════════════════════╗
@@ -87,6 +99,18 @@ defmodule PrismaticOsintSources.Benchmark.CryptoIntelligence do
   Run quick validation.
   """
   @spec run_quick(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Runs quick.
+
+iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run_quick(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run_quick(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.CryptoIntelligence.run_quick(arg_3)
+    result
+  """
   def run_quick(opts \\ []) do
     run(Keyword.merge([warmup: 1, time: 3], opts))
   end

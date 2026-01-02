@@ -70,6 +70,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
   ## Source Behaviour Implementation
 
   @impl true
+  @spec search(Ecto.Query.t(), list()) :: term()
+  @doc """
+  Executes search.
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search(arg_3, arg_3)
+    result
+  """
   def search(query, opts \\ []) do
     case String.trim(query) do
       "" ->
@@ -103,6 +116,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
   end
 
   @impl true
+  @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets details given source id.
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_details("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_details("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_details("id_3", arg_3)
+    {:ok, result}
+  """
   def get_details(source_id, _opts \\ []) do
     case String.trim(source_id) do
       "" ->
@@ -173,20 +199,72 @@ defmodule PrismaticOsintSources.Adapters.Czech.CourtCases do
   @doc """
   Search for civil court cases by party name.
   """
+  @spec search_civil(String.t()) :: term()
+  @doc """
+  Executes search civil.
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil("name_1")
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil("name_2")
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_civil("name_3")
+    result
+  """
   def search_civil(party_name), do: search(party_name, case_type: :civil)
 
   @doc """
   Search for criminal court cases by defendant name.
+  """
+  @spec search_criminal(String.t()) :: term()
+  @doc """
+  Executes search criminal.
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal("name_1")
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal("name_2")
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_criminal("name_3")
+    result
   """
   def search_criminal(defendant_name), do: search(defendant_name, case_type: :criminal)
 
   @doc """
   Search for administrative court cases.
   """
+  @spec search_administrative(String.t()) :: term()
+  @doc """
+  Executes search administrative.
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative("name_1")
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative("name_2")
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.search_administrative("name_3")
+    result
+  """
   def search_administrative(party_name), do: search(party_name, case_type: :administrative)
 
   @doc """
   Get detailed information about a specific court case.
+  """
+  @spec get_case_details(number()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets case details given case number.
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_case_details(10)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_case_details(20)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.CourtCases.get_case_details(30)
+    {:ok, result}
   """
   def get_case_details(case_number), do: get_details(case_number)
 

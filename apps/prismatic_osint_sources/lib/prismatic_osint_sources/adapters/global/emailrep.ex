@@ -50,6 +50,18 @@ defmodule PrismaticOsintSources.Adapters.Global.EmailRep do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.init([])
+    result
+  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("EMAILREP_API_KEY")
 
@@ -63,6 +75,18 @@ defmodule PrismaticOsintSources.Adapters.Global.EmailRep do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -86,6 +110,18 @@ defmodule PrismaticOsintSources.Adapters.Global.EmailRep do
   Query email reputation.
   """
   @spec query(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes query.
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.query("user1@example.com", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.query("user2@example.com", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.query("user3@example.com", %{})
+    result
+  """
   def query(email, state) do
     lookup_email(email, state)
   end
@@ -94,6 +130,18 @@ defmodule PrismaticOsintSources.Adapters.Global.EmailRep do
   Report an email address.
   """
   @spec report(String.t(), map(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes report.
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.report("user1@example.com", arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.report("user2@example.com", arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.EmailRep.report("user3@example.com", arg_3, %{})
+    result
+  """
   def report(email, report_data, state) do
     if state.api_key do
       url = "#{state.base_url}/report"

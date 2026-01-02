@@ -316,6 +316,18 @@ defmodule PrismaticOsintSources.Integration.BlackboardPublisher do
       )
   """
   @spec run_investigation(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Runs investigation given query.
+
+iex> PrismaticOsintSources.Integration.BlackboardPublisher.run_investigation(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Integration.BlackboardPublisher.run_investigation(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Integration.BlackboardPublisher.run_investigation(arg_3, arg_3)
+    result
+  """
   def run_investigation(query, opts \\ []) do
     investigation_id = Keyword.get(opts, :investigation_id, generate_investigation_id())
     adapters = Keyword.get(opts, :adapters, default_adapters())

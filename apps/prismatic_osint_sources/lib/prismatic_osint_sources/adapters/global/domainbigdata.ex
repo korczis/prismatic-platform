@@ -50,6 +50,18 @@ defmodule PrismaticOsintSources.Adapters.Global.DomainBigData do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.init([])
+    result
+  """
   def init(opts) do
     {:ok,
      %{
@@ -60,6 +72,18 @@ defmodule PrismaticOsintSources.Adapters.Global.DomainBigData do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -83,6 +107,18 @@ defmodule PrismaticOsintSources.Adapters.Global.DomainBigData do
   Look up domain information.
   """
   @spec domain_lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes domain lookup.
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.domain_lookup(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.domain_lookup(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.domain_lookup(arg_3, %{})
+    result
+  """
   def domain_lookup(domain, state) do
     lookup(:domain, domain, state)
   end
@@ -91,6 +127,18 @@ defmodule PrismaticOsintSources.Adapters.Global.DomainBigData do
   Look up domains by IP.
   """
   @spec ip_lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes ip lookup.
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.ip_lookup(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.ip_lookup(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.ip_lookup(arg_3, %{})
+    result
+  """
   def ip_lookup(ip, state) do
     lookup(:ip, ip, state)
   end
@@ -99,6 +147,18 @@ defmodule PrismaticOsintSources.Adapters.Global.DomainBigData do
   Look up domains by email.
   """
   @spec email_lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes email lookup.
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.email_lookup("user1@example.com", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.email_lookup("user2@example.com", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.email_lookup("user3@example.com", %{})
+    result
+  """
   def email_lookup(email, state) do
     lookup(:email, email, state)
   end
@@ -107,6 +167,18 @@ defmodule PrismaticOsintSources.Adapters.Global.DomainBigData do
   Look up domains by name.
   """
   @spec name_lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes name lookup.
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.name_lookup("name_1", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.name_lookup("name_2", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.DomainBigData.name_lookup("name_3", %{})
+    result
+  """
   def name_lookup(name, state) do
     lookup(:name, name, state)
   end

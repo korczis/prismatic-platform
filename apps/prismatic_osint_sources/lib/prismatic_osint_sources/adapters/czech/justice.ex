@@ -108,11 +108,37 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   ## GenServer Implementation
 
+  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.start_link(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.start_link(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl GenServer
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.init([])
+    result
+  """
   def init(_opts) do
     # Initialize ML engine
     ml_engine = initialize_ml_engine()
@@ -149,6 +175,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   ## ML-Enhanced Source Behaviour Implementation
 
   @impl true
+  @spec search(Ecto.Query.t(), list()) :: term()
+  @doc """
+  Executes search.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.search(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.search(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.search(arg_3, arg_3)
+    result
+  """
   def search(query, opts \\ []) do
     case String.trim(query) do
       "" ->
@@ -178,6 +217,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   @doc """
   Enhanced search with ML capabilities and quality insights.
   """
+  @spec search_enhanced(Ecto.Query.t(), list()) :: term()
+  @doc """
+  Executes search enhanced.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.search_enhanced(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.search_enhanced(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.search_enhanced(arg_3, arg_3)
+    result
+  """
   def search_enhanced(query, opts \\ []) do
     ml_insights = Keyword.get(opts, :ml_insights, false)
     quality_score = Keyword.get(opts, :quality_score, false)
@@ -201,6 +253,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   @doc """
   Get enhanced details with ML quality assessment and related entities.
+  """
+  @spec get_enhanced_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets enhanced details given company id.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_enhanced_details("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_enhanced_details("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_enhanced_details("id_3", arg_3)
+    {:ok, result}
   """
   def get_enhanced_details(company_id, opts \\ []) do
     quality_score = Keyword.get(opts, :quality_score, false)
@@ -228,6 +293,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   @doc """
   Bulk search with ML-optimized processing strategies.
   """
+  @spec bulk_search(list(), list()) :: term()
+  @doc """
+  Executes bulk search.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.bulk_search("id_1", arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.bulk_search("id_2", arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.bulk_search("id_3", arg_3)
+    result
+  """
   def bulk_search(identifiers, opts \\ []) do
     parallel = Keyword.get(opts, :parallel, length(identifiers) > 3)
     batch_size = Keyword.get(opts, :batch_size, 5)
@@ -242,11 +320,37 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   @doc """
   Get ML-generated insights for a company.
   """
+  @spec get_ml_insights(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets ml insights given company id.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ml_insights("id_3", arg_3)
+    {:ok, result}
+  """
   def get_ml_insights(company_id, _opts \\ []) do
     GenServer.call(__MODULE__, {:get_ml_insights, company_id})
   end
 
   @impl true
+  @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets details given source id.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_details("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_details("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_details("id_3", arg_3)
+    {:ok, result}
+  """
   def get_details(source_id, opts \\ []) do
     case String.trim(source_id) do
       "" ->
@@ -311,6 +415,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   @doc """
   Get ownership structure with detailed shareholding information.
   """
+  @spec get_ownership_structure(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets ownership structure given company id.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ownership_structure("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ownership_structure("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_ownership_structure("id_3", arg_3)
+    {:ok, result}
+  """
   def get_ownership_structure(company_id, opts \\ []) do
     with {:ok, details} <- get_details(company_id, opts) do
       owners = extract_ownership_structure(details)
@@ -320,6 +437,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   @doc """
   Get company documents and filings.
+  """
+  @spec get_documents(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets documents given company id.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_documents("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_documents("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.get_documents("id_3", arg_3)
+    {:ok, result}
   """
   def get_documents(company_id, opts \\ []) do
     with {:ok, session} <- ensure_session(),
@@ -394,6 +524,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec determine_search_type(Ecto.Query.t(), atom()) :: term()
+  @doc """
+  Executes determine search type.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(arg_1, :value)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(arg_2, :value)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.determine_search_type(arg_3, :value)
+    result
+  """
   def determine_search_type(query, :auto_detect) do
     # IČO is 8 digits, possibly with spaces
     if String.replace(query, ~r/\s/, "") |> String.match?(~r/^\d{8}$/) do
@@ -443,6 +586,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec extract_cookies(list()) :: term()
+  @doc """
+  Executes extract cookies.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_cookies(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_cookies(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_cookies(arg_3)
+    result
+  """
   def extract_cookies(headers) do
     headers
     |> Enum.filter(fn {key, _} -> String.downcase(key) == "set-cookie" end)
@@ -452,6 +608,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec parse_cookie(String.t()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Parses cookie given cookie string.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_cookie(arg_1)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_cookie(arg_2)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_cookie(arg_3)
+    {:ok, parsed}
+  """
   def parse_cookie(cookie_string) when is_binary(cookie_string) do
     cookie_string
     |> String.split(";")
@@ -497,6 +666,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec build_search_params(Ecto.Query.t(), atom()) :: map() | struct()
+  @doc """
+  Builds search params given query.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.build_search_params(arg_1, :value)
+    %{...}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.build_search_params(arg_2, :value)
+    %{...}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.build_search_params(arg_3, :value)
+    %{...}
+  """
   def build_search_params(query, :name) do
     [
       {"nazev", query},
@@ -515,6 +697,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec build_headers(term()) :: map() | struct()
+  @doc """
+  Builds headers given session.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.build_headers(arg_1)
+    %{...}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.build_headers(arg_2)
+    %{...}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.build_headers(arg_3)
+    %{...}
+  """
   def build_headers(session) do
     [
       {"user-agent", @user_agent},
@@ -528,6 +723,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec lookup_cache(String.t() | atom()) :: term()
+  @doc """
+  Executes lookup cache.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.lookup_cache(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.lookup_cache(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.lookup_cache(arg_3)
+    result
+  """
   def lookup_cache(cache_key) do
     case :ets.lookup(@cache_table, cache_key) do
       [{^cache_key, cached_data, timestamp}] ->
@@ -657,6 +865,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec extract_company_id_from_link(atom()) :: term()
+  @doc """
+  Executes extract company id from link.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_id_from_link(:value)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_id_from_link(:value)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_id_from_link(:value)
+    result
+  """
   def extract_company_id_from_link(nil), do: "UNKNOWN_#{:rand.uniform(99999)}"
   # Made public for testing
   @doc false
@@ -677,6 +898,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec extract_ico_from_row(list()) :: term()
+  @doc """
+  Executes extract ico from row.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_ico_from_row(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_ico_from_row(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_ico_from_row(arg_3)
+    result
+  """
   def extract_ico_from_row(cells) do
     Enum.find_value(cells, fn cell ->
       text = extract_text_from_element(cell)
@@ -691,6 +925,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec extract_legal_form(list()) :: term()
+  @doc """
+  Executes extract legal form.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_legal_form(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_legal_form(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_legal_form(arg_3)
+    result
+  """
   def extract_legal_form(cells) do
     forms = ["s.r.o.", "a.s.", "v.o.s.", "k.s.", "družstvo"]
 
@@ -702,6 +949,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec extract_court_from_row(list()) :: term()
+  @doc """
+  Executes extract court from row.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_court_from_row(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_court_from_row(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_court_from_row(arg_3)
+    result
+  """
   def extract_court_from_row(cells) do
     courts = [
       "Praha",
@@ -762,6 +1022,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec extract_text(term(), list()) :: term()
+  @doc """
+  Executes extract text.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_text(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_text(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_text(arg_3, arg_3)
+    result
+  """
   def extract_text(document, selectors) when is_binary(selectors) do
     # Split selectors by comma and try each one
     selectors
@@ -849,6 +1122,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec extract_executive_info(term()) :: term()
+  @doc """
+  Executes extract executive info.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_executive_info(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_executive_info(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_executive_info(arg_3)
+    result
+  """
   def extract_executive_info(element) do
     name = extract_text(element, ".jmeno, td:first-child")
     position = extract_text(element, ".funkce, td:nth-child(2)") || "jednatel"
@@ -1014,6 +1300,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   # Kept for backward compatibility but not used in new extraction
   # Made public for testing
   @doc false
+  @spec extract_structured_owner(term()) :: term()
+  @doc """
+  Executes extract structured owner.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_structured_owner(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_structured_owner(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_structured_owner(arg_3)
+    result
+  """
   def extract_structured_owner(element) do
     name = extract_text(element, "td:first-child, .owner-name")
     shares_text = extract_text(element, "td:nth-child(2), .shares")
@@ -1044,6 +1343,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec extract_company_status(term()) :: term()
+  @doc """
+  Executes extract company status.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_status(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_status(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_company_status(arg_3)
+    result
+  """
   def extract_company_status(document) do
     status_text = extract_text(document, ".stav, td:contains('Stav') + td")
 
@@ -1064,6 +1376,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec parse_czech_date(atom()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Parses czech date.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(:value)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(:value)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_czech_date(:value)
+    {:ok, parsed}
+  """
   def parse_czech_date(nil), do: nil
   # Made public for testing
   @doc false
@@ -1090,6 +1415,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec parse_share_capital_amount(atom()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Parses share capital amount.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_capital_amount(:value)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_capital_amount(:value)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_capital_amount(:value)
+    {:ok, parsed}
+  """
   def parse_share_capital_amount(nil), do: Decimal.new("0")
   # Made public for testing
   @doc false
@@ -1107,6 +1445,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec parse_share_count(atom()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Parses share count.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_count(:value)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_count(:value)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_share_count(:value)
+    {:ok, parsed}
+  """
   def parse_share_count(nil), do: nil
   # Made public for testing
   @doc false
@@ -1119,6 +1470,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec parse_monetary_value(atom()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Parses monetary value.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_monetary_value(:value)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_monetary_value(:value)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_monetary_value(:value)
+    {:ok, parsed}
+  """
   def parse_monetary_value(nil), do: nil
   # Made public for testing
   @doc false
@@ -1136,6 +1500,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec parse_percentage(atom()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Parses percentage.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_percentage(:value)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_percentage(:value)
+    {:ok, parsed}
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.parse_percentage(:value)
+    {:ok, parsed}
+  """
   def parse_percentage(nil), do: nil
   # Made public for testing
   @doc false
@@ -1157,6 +1534,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec clean_name(String.t()) :: term()
+  @doc """
+  Executes clean name.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.clean_name("name_1")
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.clean_name("name_2")
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.clean_name("name_3")
+    result
+  """
   def clean_name(name) do
     name
     |> String.trim()
@@ -1181,6 +1571,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec extract_document_info(term()) :: term()
+  @doc """
+  Executes extract document info.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_document_info(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_document_info(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.extract_document_info(arg_3)
+    result
+  """
   def extract_document_info(element) do
     %{
       type: extract_text(element, ".typ-dokumentu, td:first-child"),
@@ -1212,6 +1615,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec calculate_ownership_percentages(list(), term()) :: number()
+  @doc """
+  Calculates ownership percentages given owners and given  share capital.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_ownership_percentages(arg_3, arg_3)
+    result
+  """
   def calculate_ownership_percentages(owners, _share_capital)
       when is_list(owners) and owners != [] do
     total_value = Enum.reduce(owners, 0, &(Map.get(&1, :share_value, 0) + &2))
@@ -1234,6 +1650,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec format_search_result(term()) :: term()
+  @doc """
+  Executes format search result.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.format_search_result(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.format_search_result(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.format_search_result(arg_3)
+    result
+  """
   def format_search_result(company) do
     %{
       source: :czech_justice,
@@ -1261,6 +1690,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
 
   # Made public for testing
   @doc false
+  @spec calculate_confidence(term()) :: number()
+  @doc """
+  Calculates confidence given company.
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_confidence(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_confidence(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.Justice.calculate_confidence(arg_3)
+    result
+  """
   def calculate_confidence(company) do
     # Higher base for official source
     base_confidence = 0.9

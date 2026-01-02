@@ -51,6 +51,18 @@ defmodule PrismaticOsintSources.Adapters.Global.BitcoinAbuse do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.init([])
+    result
+  """
   def init(opts) do
     api_token = Keyword.get(opts, :api_token) || System.get_env("BITCOINABUSE_API_TOKEN")
 
@@ -68,6 +80,18 @@ defmodule PrismaticOsintSources.Adapters.Global.BitcoinAbuse do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -91,6 +115,18 @@ defmodule PrismaticOsintSources.Adapters.Global.BitcoinAbuse do
   Check if address has abuse reports.
   """
   @spec check_address(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Checks address given address and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.check_address(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.check_address(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.check_address(arg_3, %{})
+    result
+  """
   def check_address(address, state) do
     url = "#{state.base_url}/reports/check?address=#{address}&api_token=#{state.api_token}"
     get_request(url, state)
@@ -100,6 +136,18 @@ defmodule PrismaticOsintSources.Adapters.Global.BitcoinAbuse do
   Get detailed reports for an address.
   """
   @spec get_reports(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets reports given address and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.get_reports(arg_1, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.get_reports(arg_2, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.BitcoinAbuse.get_reports(arg_3, %{})
+    {:ok, result}
+  """
   def get_reports(address, state) do
     url = "#{state.base_url}/reports/distinct?address=#{address}&api_token=#{state.api_token}"
     get_request(url, state)

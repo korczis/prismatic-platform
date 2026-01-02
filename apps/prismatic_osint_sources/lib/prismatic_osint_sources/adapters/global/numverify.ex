@@ -51,6 +51,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Numverify do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.Numverify.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Numverify.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Numverify.init([])
+    result
+  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("NUMVERIFY_API_KEY")
 
@@ -68,6 +80,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Numverify do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.Numverify.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Numverify.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Numverify.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -91,6 +115,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Numverify do
   Validate and lookup phone number.
   """
   @spec validate_phone(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Validates phone given phone and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.Numverify.validate_phone(arg_1, %{})
+    {:ok, validated}
+
+iex> PrismaticOsintSources.Adapters.Global.Numverify.validate_phone(arg_2, %{})
+    {:ok, validated}
+
+iex> PrismaticOsintSources.Adapters.Global.Numverify.validate_phone(arg_3, %{})
+    {:ok, validated}
+  """
   def validate_phone(phone, state) do
     clean_phone = String.replace(phone, ~r/[^\d+]/, "")
     url = "#{state.base_url}/validate?access_key=#{state.api_key}&number=#{clean_phone}"

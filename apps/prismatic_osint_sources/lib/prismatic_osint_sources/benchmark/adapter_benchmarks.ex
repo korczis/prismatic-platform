@@ -237,6 +237,18 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
   Run benchmarks for all adapters in a category.
   """
   @spec run_category(atom(), keyword()) :: :ok
+  @doc """
+  Runs category given category.
+
+iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_category(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_category(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_category(arg_3, arg_3)
+    result
+  """
   def run_category(category, opts \\ []) do
     adapters = Map.get(all_adapters(), category, [])
     output_path = Keyword.get(opts, :output_path, "benchmarks/osint/#{category}")
@@ -267,6 +279,18 @@ defmodule PrismaticOsintSources.Benchmark.AdapterBenchmarks do
   Run benchmarks for ALL adapters (comprehensive).
   """
   @spec run_all(keyword()) :: :ok
+  @doc """
+  Runs all.
+
+iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_all(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_all(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.AdapterBenchmarks.run_all(arg_3)
+    result
+  """
   def run_all(opts \\ []) do
     categories = Map.keys(all_adapters())
     output_path = Keyword.get(opts, :output_path, "benchmarks/osint/comprehensive")

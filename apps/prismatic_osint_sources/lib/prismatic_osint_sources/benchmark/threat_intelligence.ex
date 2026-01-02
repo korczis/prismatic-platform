@@ -51,6 +51,18 @@ defmodule PrismaticOsintSources.Benchmark.ThreatIntelligence do
   Run complete threat intelligence benchmark suite.
   """
   @spec run(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run(arg_3)
+    result
+  """
   def run(opts \\ []) do
     Logger.info("""
     ╔══════════════════════════════════════════════════════════════╗
@@ -86,6 +98,18 @@ defmodule PrismaticOsintSources.Benchmark.ThreatIntelligence do
   Run quick validation (reduced iterations).
   """
   @spec run_quick(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Runs quick.
+
+iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_quick(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_quick(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_quick(arg_3)
+    result
+  """
   def run_quick(opts \\ []) do
     run(Keyword.merge([warmup: 1, time: 3], opts))
   end
@@ -94,6 +118,18 @@ defmodule PrismaticOsintSources.Benchmark.ThreatIntelligence do
   Run comprehensive benchmark (extended iterations).
   """
   @spec run_comprehensive(keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Runs comprehensive.
+
+iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_comprehensive(arg_1)
+    result
+
+iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_comprehensive(arg_2)
+    result
+
+iex> PrismaticOsintSources.Benchmark.ThreatIntelligence.run_comprehensive(arg_3)
+    result
+  """
   def run_comprehensive(opts \\ []) do
     run(Keyword.merge([warmup: 5, time: 30], opts))
   end

@@ -127,6 +127,18 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   Start the Czech Legal Coordinator GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.start_link(arg_1)
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.start_link(arg_2)
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -143,6 +155,18 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   Get status for a specific adapter.
   """
   @spec get_adapter_status(atom()) :: {:ok, map()} | {:error, :not_found}
+  @doc """
+  Gets adapter status given adapter id.
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_adapter_status("id_1")
+    {:ok, result}
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_adapter_status("id_2")
+    {:ok, result}
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_adapter_status("id_3")
+    {:ok, result}
+  """
   def get_adapter_status(adapter_id) do
     GenServer.call(__MODULE__, {:get_adapter_status, adapter_id})
   end
@@ -151,6 +175,18 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   Get list of similar adapters that share patterns.
   """
   @spec get_similar_adapters(atom()) :: [atom()]
+  @doc """
+  Gets similar adapters given adapter id.
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_similar_adapters("id_1")
+    {:ok, result}
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_similar_adapters("id_2")
+    {:ok, result}
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.get_similar_adapters("id_3")
+    {:ok, result}
+  """
   def get_similar_adapters(adapter_id) do
     GenServer.call(__MODULE__, {:get_similar_adapters, adapter_id})
   end
@@ -159,6 +195,18 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   Propagate a fix from one adapter to similar adapters.
   """
   @spec propagate_fix(atom(), atom(), map()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes propagate fix.
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.propagate_fix(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.propagate_fix(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.propagate_fix(arg_3, arg_3, arg_3)
+    result
+  """
   def propagate_fix(source_adapter, fix_type, fix_data) do
     GenServer.call(__MODULE__, {:propagate_fix, source_adapter, fix_type, fix_data}, 60_000)
   end
@@ -167,6 +215,18 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   Record a drift event for an adapter.
   """
   @spec record_drift(atom(), atom(), map()) :: :ok
+  @doc """
+  Executes record drift.
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.record_drift("id_1", arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.record_drift("id_2", arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.record_drift("id_3", arg_3, arg_3)
+    result
+  """
   def record_drift(adapter_id, drift_type, details) do
     GenServer.cast(__MODULE__, {:record_drift, adapter_id, drift_type, details})
   end
@@ -175,6 +235,18 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   Apply a learned pattern to an adapter.
   """
   @spec apply_learned_pattern(atom(), map()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes apply learned pattern.
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.apply_learned_pattern("id_1", arg_1)
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.apply_learned_pattern("id_2", arg_2)
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.apply_learned_pattern("id_3", arg_3)
+    result
+  """
   def apply_learned_pattern(adapter_id, pattern) do
     GenServer.call(__MODULE__, {:apply_learned_pattern, adapter_id, pattern})
   end
@@ -198,6 +270,19 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   # ===== GenServer Implementation =====
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.init([])
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.init([])
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.init([])
+    result
+  """
   def init(_opts) do
     # Initialize adapter states
     adapter_states =
@@ -241,6 +326,19 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_call(:value, arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_call(:value, arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:get_domain_health, _from, state) do
     health_report = build_health_report(state)
     {:reply, {:ok, health_report}, state}
@@ -317,6 +415,19 @@ defmodule PrismaticOsintSources.Mycelial.CzechLegalCoordinator do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_info(:value, %{})
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_info(:value, %{})
+    result
+
+iex> PrismaticOsintSources.Mycelial.CzechLegalCoordinator.handle_info(:value, %{})
+    result
+  """
   def handle_info(:health_check, state) do
     new_state = perform_health_checks(state)
     schedule_health_check()

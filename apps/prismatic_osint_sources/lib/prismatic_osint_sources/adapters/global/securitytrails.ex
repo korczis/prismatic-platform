@@ -65,6 +65,18 @@ defmodule PrismaticOsintSources.Adapters.Global.SecurityTrails do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.SecurityTrails.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SecurityTrails.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SecurityTrails.init([])
+    result
+  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || get_config(:api_key)
 
@@ -83,6 +95,18 @@ defmodule PrismaticOsintSources.Adapters.Global.SecurityTrails do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.SecurityTrails.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SecurityTrails.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SecurityTrails.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 

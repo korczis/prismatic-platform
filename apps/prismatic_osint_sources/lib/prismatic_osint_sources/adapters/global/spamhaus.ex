@@ -137,6 +137,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Spamhaus do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.init([])
+    result
+  """
   def init(opts) do
     {:ok,
      %{
@@ -146,6 +158,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Spamhaus do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -169,6 +193,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Spamhaus do
   Check if an IP is listed on Spamhaus blocklists.
   """
   @spec check_ip(String.t(), state()) :: {:ok, list()} | {:error, term()}
+  @doc """
+  Checks ip given ip and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_ip(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_ip(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_ip(arg_3, %{})
+    result
+  """
   def check_ip(ip, state) do
     check_blocklist(:ip, ip, state)
   end
@@ -177,6 +213,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Spamhaus do
   Check if a domain is listed on Spamhaus DBL.
   """
   @spec check_domain(String.t(), state()) :: {:ok, list()} | {:error, term()}
+  @doc """
+  Checks domain given domain and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_domain(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_domain(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Spamhaus.check_domain(arg_3, %{})
+    result
+  """
   def check_domain(domain, state) do
     check_blocklist(:domain, domain, state)
   end

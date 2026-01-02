@@ -51,6 +51,18 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyOnWeb do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.init([])
+    result
+  """
   def init(opts) do
     access_token = Keyword.get(opts, :access_token) || System.get_env("SPYONWEB_ACCESS_TOKEN")
 
@@ -68,6 +80,18 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyOnWeb do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -91,6 +115,18 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyOnWeb do
   Search by domain.
   """
   @spec lookup_domain(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes lookup domain.
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_domain(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_domain(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_domain(arg_3, %{})
+    result
+  """
   def lookup_domain(domain, state) do
     get_request("#{state.base_url}/domain/#{domain}?access_token=#{state.access_token}", state)
   end
@@ -99,6 +135,18 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyOnWeb do
   Search by Google Analytics ID.
   """
   @spec lookup_analytics(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes lookup analytics.
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics("id_1", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics("id_2", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics("id_3", %{})
+    result
+  """
   def lookup_analytics(analytics_id, state) do
     get_request(
       "#{state.base_url}/analytics/#{analytics_id}?access_token=#{state.access_token}",
@@ -110,6 +158,18 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyOnWeb do
   Search by AdSense publisher ID.
   """
   @spec lookup_adsense(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes lookup adsense.
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_adsense("id_1", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_adsense("id_2", %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_adsense("id_3", %{})
+    result
+  """
   def lookup_adsense(adsense_id, state) do
     get_request(
       "#{state.base_url}/adsense/#{adsense_id}?access_token=#{state.access_token}",
@@ -121,6 +181,18 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyOnWeb do
   Search by IP address.
   """
   @spec lookup_ip(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes lookup ip.
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_ip(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_ip(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_ip(arg_3, %{})
+    result
+  """
   def lookup_ip(ip, state) do
     get_request("#{state.base_url}/ip/#{ip}?access_token=#{state.access_token}", state)
   end

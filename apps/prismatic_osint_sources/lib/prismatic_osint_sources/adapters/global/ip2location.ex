@@ -67,6 +67,18 @@ defmodule PrismaticOsintSources.Adapters.Global.IP2Location do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.init([])
+    result
+  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("IP2LOCATION_API_KEY")
 
@@ -84,6 +96,18 @@ defmodule PrismaticOsintSources.Adapters.Global.IP2Location do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -107,6 +131,18 @@ defmodule PrismaticOsintSources.Adapters.Global.IP2Location do
   Look up IP geolocation data.
   """
   @spec lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes lookup.
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.lookup(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.lookup(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.lookup(arg_3, %{})
+    result
+  """
   def lookup(ip, state) do
     lookup_ip(ip, state)
   end
@@ -115,6 +151,18 @@ defmodule PrismaticOsintSources.Adapters.Global.IP2Location do
   Check if IP is a proxy/VPN.
   """
   @spec check_proxy(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Checks proxy given ip and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.check_proxy(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.check_proxy(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.check_proxy(arg_3, %{})
+    result
+  """
   def check_proxy(ip, state) do
     case lookup_ip(ip, state) do
       {:ok, data} ->
@@ -135,6 +183,18 @@ defmodule PrismaticOsintSources.Adapters.Global.IP2Location do
   Get domain associated with IP.
   """
   @spec get_domain(String.t(), state()) :: {:ok, String.t() | nil} | {:error, term()}
+  @doc """
+  Gets domain given ip and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.get_domain(arg_1, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.get_domain(arg_2, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.IP2Location.get_domain(arg_3, %{})
+    {:ok, result}
+  """
   def get_domain(ip, state) do
     case lookup_ip(ip, state) do
       {:ok, data} -> {:ok, Map.get(data, "domain")}

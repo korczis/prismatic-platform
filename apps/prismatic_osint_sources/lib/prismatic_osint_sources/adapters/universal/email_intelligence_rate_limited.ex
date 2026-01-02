@@ -56,6 +56,19 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   # Supervisor and Startup
   # =============================================================================
 
+  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> SimpleRateLimiter.start_link(arg_1)
+    result
+
+iex> SimpleRateLimiter.start_link(arg_2)
+    result
+
+iex> SimpleRateLimiter.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     # Start our simple test rate limiter
     name = @rate_limiter_name
@@ -74,6 +87,19 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   # =============================================================================
 
   @impl true
+  @spec search(Ecto.Query.t(), list()) :: term()
+  @doc """
+  Executes search.
+
+iex> SimpleRateLimiter.search(arg_1, arg_1)
+    result
+
+iex> SimpleRateLimiter.search(arg_2, arg_2)
+    result
+
+iex> SimpleRateLimiter.search(arg_3, arg_3)
+    result
+  """
   def search(query, opts \\ []) do
     execute_with_rate_limit(fn ->
       EmailIntelligence.search(query, opts)
@@ -81,6 +107,19 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   end
 
   @impl true
+  @spec get_details(String.t(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets details given email.
+
+iex> SimpleRateLimiter.get_details("user1@example.com", arg_1)
+    {:ok, result}
+
+iex> SimpleRateLimiter.get_details("user2@example.com", arg_2)
+    {:ok, result}
+
+iex> SimpleRateLimiter.get_details("user3@example.com", arg_3)
+    {:ok, result}
+  """
   def get_details(email, opts \\ []) do
     execute_with_rate_limit(fn ->
       EmailIntelligence.get_details(email, opts)
@@ -172,6 +211,18 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   Enable test mode for E2E testing.
   """
   @spec enable_test_mode(keyword()) :: :ok
+  @doc """
+  Executes enable test mode.
+
+iex> SimpleRateLimiter.enable_test_mode(arg_1)
+    result
+
+iex> SimpleRateLimiter.enable_test_mode(arg_2)
+    result
+
+iex> SimpleRateLimiter.enable_test_mode(arg_3)
+    result
+  """
   def enable_test_mode(opts \\ []) do
     TestMode.enable(opts)
     Logger.info("Email Intelligence Test Mode enabled for E2E testing")
@@ -190,6 +241,18 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
   Execute test with specific rate limit simulation.
   """
   @spec with_test_config(keyword(), (-> term())) :: term()
+  @doc """
+  Returns with test config given config and given fun.
+
+iex> SimpleRateLimiter.with_test_config(%{}, fn x -> x end)
+    result
+
+iex> SimpleRateLimiter.with_test_config(%{}, fn x -> x end)
+    result
+
+iex> SimpleRateLimiter.with_test_config(%{}, fn x -> x end)
+    result
+  """
   def with_test_config(config, fun) when is_function(fun, 0) do
     TestMode.with_config(config, fun)
   end
@@ -287,6 +350,19 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
       end
     end
 
+    @spec process(map()) :: term()
+    @doc """
+    Executes process.
+
+iex> SimpleRateLimiter.process(%{key: "value"})
+    result
+
+iex> SimpleRateLimiter.process(%{key: "value"})
+    result
+
+iex> SimpleRateLimiter.process(%{key: "value"})
+    result
+    """
     def process(item) do
       Logger.warning("Unknown item type in EmailProcessor: #{inspect(item)}")
       {:error, :unknown_item_type}
@@ -351,6 +427,19 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
     end
 
     @impl GenServer
+    @spec init(list()) :: {:ok, term()} | {:error, term()}
+    @doc """
+    Initializes  given opts.
+
+iex> SimpleRateLimiter.init([])
+    result
+
+iex> SimpleRateLimiter.init([])
+    result
+
+iex> SimpleRateLimiter.init([])
+    result
+    """
     def init(opts) do
       limit = Keyword.get(opts, :limit, 100)
       period = Keyword.get(opts, :period, 60_000)
@@ -366,6 +455,19 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
     end
 
     @impl GenServer
+    @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+    @doc """
+    Handles call given  from and given state.
+
+iex> SimpleRateLimiter.handle_call(:value, arg_1, %{})
+    result
+
+iex> SimpleRateLimiter.handle_call(:value, arg_2, %{})
+    result
+
+iex> SimpleRateLimiter.handle_call(:value, arg_3, %{})
+    result
+    """
     def handle_call(:check_rate_limit, _from, state) do
       now = System.monotonic_time(:millisecond)
 
@@ -427,6 +529,19 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
 
   @doc """
   Start a test instance with specific configuration.
+  """
+  @spec start_test_instance(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts test instance.
+
+iex> SimpleRateLimiter.start_test_instance(arg_1)
+    result
+
+iex> SimpleRateLimiter.start_test_instance(arg_2)
+    result
+
+iex> SimpleRateLimiter.start_test_instance(arg_3)
+    result
   """
   def start_test_instance(opts \\ []) do
     # Just start a simple rate limiter for testing

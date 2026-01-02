@@ -51,6 +51,18 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.init([])
+    result
+  """
   def init(opts) do
     {:ok,
      %{
@@ -62,6 +74,18 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -85,6 +109,18 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
   Get coin data by ID.
   """
   @spec get_coin(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets coin given coin id and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_coin("id_1", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_coin("id_2", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_coin("id_3", %{})
+    {:ok, result}
+  """
   def get_coin(coin_id, state) do
     params =
       "localization=false&tickers=true&market_data=true&community_data=true&developer_data=true"
@@ -97,6 +133,18 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
   Search for coins.
   """
   @spec search(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes search.
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.search(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.search(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.search(arg_3, %{})
+    result
+  """
   def search(query, state) do
     url = "#{state.base_url}/search?query=#{URI.encode(query)}"
     get_request(url, state)
@@ -106,6 +154,18 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
   Get coin list.
   """
   @spec list_coins(state()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Lists coins given state.
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.list_coins(%{})
+    [...]
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.list_coins(%{})
+    [...]
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.list_coins(%{})
+    [...]
+  """
   def list_coins(state) do
     url = "#{state.base_url}/coins/list"
     get_request(url, state)
@@ -115,6 +175,18 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinGecko do
   Get market chart data.
   """
   @spec get_market_chart(String.t(), integer(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets market chart given coin id and given days and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_market_chart("id_1", arg_1, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_market_chart("id_2", arg_2, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.CoinGecko.get_market_chart("id_3", arg_3, %{})
+    {:ok, result}
+  """
   def get_market_chart(coin_id, days, state) do
     url =
       "#{state.base_url}/coins/#{URI.encode(coin_id)}/market_chart?vs_currency=usd&days=#{days}"

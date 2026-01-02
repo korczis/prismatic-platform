@@ -50,6 +50,18 @@ defmodule PrismaticOsintSources.Adapters.Global.WalletExplorer do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.init([])
+    result
+  """
   def init(opts) do
     {:ok,
      %{
@@ -60,6 +72,18 @@ defmodule PrismaticOsintSources.Adapters.Global.WalletExplorer do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -83,6 +107,18 @@ defmodule PrismaticOsintSources.Adapters.Global.WalletExplorer do
   Get address information including wallet clustering.
   """
   @spec get_address_info(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets address info given address and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_address_info(arg_1, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_address_info(arg_2, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_address_info(arg_3, %{})
+    {:ok, result}
+  """
   def get_address_info(address, state) do
     url = "#{state.base_url}/api/1/address?address=#{address}&caller=prismatic"
     get_request(url, state)
@@ -92,6 +128,18 @@ defmodule PrismaticOsintSources.Adapters.Global.WalletExplorer do
   Get wallet information by wallet ID.
   """
   @spec get_wallet(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets wallet given wallet id and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_wallet("id_1", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_wallet("id_2", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.WalletExplorer.get_wallet("id_3", %{})
+    {:ok, result}
+  """
   def get_wallet(wallet_id, state) do
     url = "#{state.base_url}/api/1/wallet?wallet=#{wallet_id}&caller=prismatic"
     get_request(url, state)

@@ -63,6 +63,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Censys do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.Censys.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Censys.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Censys.init([])
+    result
+  """
   def init(opts) do
     api_id = Keyword.get(opts, :api_id) || get_config(:api_id)
     api_secret = Keyword.get(opts, :api_secret) || get_config(:api_secret)
@@ -88,6 +100,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Censys do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.Censys.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Censys.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Censys.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 

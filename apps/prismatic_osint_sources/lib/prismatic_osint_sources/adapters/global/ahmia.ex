@@ -65,6 +65,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Ahmia do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.init([])
+    result
+  """
   def init(opts) do
     {:ok,
      %{
@@ -75,6 +87,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Ahmia do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -98,6 +122,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Ahmia do
   Search for .onion sites.
   """
   @spec search(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes search.
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.search(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.search(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.search(arg_3, %{})
+    result
+  """
   def search(query, state) do
     url = "#{state.base_url}/search/?q=#{URI.encode(query)}"
     get_html_request(url, state)
@@ -107,6 +143,18 @@ defmodule PrismaticOsintSources.Adapters.Global.Ahmia do
   Get statistics about indexed onion services.
   """
   @spec get_stats(state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets stats given state.
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.get_stats(%{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.get_stats(%{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.Ahmia.get_stats(%{})
+    {:ok, result}
+  """
   def get_stats(state) do
     url = "#{state.base_url}/stats/onions"
     get_request(url, state)

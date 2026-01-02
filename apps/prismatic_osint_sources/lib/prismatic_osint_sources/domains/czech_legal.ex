@@ -113,6 +113,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   - Hlídač Státu (government contracts)
   """
   @spec get_company_profile(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets company profile given ico.
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_company_profile(arg_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_company_profile(arg_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_company_profile(arg_3, arg_3)
+    {:ok, result}
+  """
   def get_company_profile(ico, opts \\ []) do
     ensure_cache_table()
 
@@ -140,6 +152,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   Returns unified results from ARES, Commercial Register, ISIR, etc.
   """
   @spec search_all(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Executes search all.
+
+iex> PrismaticOsintSources.Domains.CzechLegal.search_all(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Domains.CzechLegal.search_all(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Domains.CzechLegal.search_all(arg_3, arg_3)
+    result
+  """
   def search_all(query, opts \\ []) do
     ensure_cache_table()
     timeout = Keyword.get(opts, :timeout, 30_000)
@@ -175,6 +199,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   Get all connections for a person across Czech legal databases.
   """
   @spec get_person_connections(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets person connections given person name.
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_person_connections("name_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_person_connections("name_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_person_connections("name_3", arg_3)
+    {:ok, result}
+  """
   def get_person_connections(person_name, opts \\ []) do
     ensure_cache_table()
     timeout = Keyword.get(opts, :timeout, 30_000)
@@ -213,6 +249,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   Returns score 0.0-1.0 where 1.0 is highest risk.
   """
   @spec calculate_risk_score(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Calculates risk score given ico.
+
+iex> PrismaticOsintSources.Domains.CzechLegal.calculate_risk_score(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Domains.CzechLegal.calculate_risk_score(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Domains.CzechLegal.calculate_risk_score(arg_3, arg_3)
+    result
+  """
   def calculate_risk_score(ico, opts \\ []) do
     with {:ok, profile} <- get_company_profile(ico, opts) do
       risk = compute_risk_assessment(profile)
@@ -224,6 +272,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   Get entity relationship graph from KuzuDB.
   """
   @spec get_entity_graph(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets entity graph given ico.
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_entity_graph(arg_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_entity_graph(arg_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_entity_graph(arg_3, arg_3)
+    {:ok, result}
+  """
   def get_entity_graph(ico, opts \\ []) do
     depth = Keyword.get(opts, :depth, 2)
 
@@ -250,6 +310,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   Search indexed Czech legal data using Meilisearch.
   """
   @spec search_indexed(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Executes search indexed.
+
+iex> PrismaticOsintSources.Domains.CzechLegal.search_indexed(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Domains.CzechLegal.search_indexed(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Domains.CzechLegal.search_indexed(arg_3, arg_3)
+    result
+  """
   def search_indexed(query, opts \\ []) do
     limit = Keyword.get(opts, :limit, 20)
     filters = Keyword.get(opts, :filters, [])
@@ -1067,12 +1139,36 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   Validate IČO format.
   """
   @spec validate_ico(String.t()) :: {:ok, String.t()} | {:error, atom()}
+  @doc """
+  Validates ico given ico.
+
+iex> PrismaticOsintSources.Domains.CzechLegal.validate_ico(arg_1)
+    {:ok, validated}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.validate_ico(arg_2)
+    {:ok, validated}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.validate_ico(arg_3)
+    {:ok, validated}
+  """
   def validate_ico(ico), do: validate_and_normalize_ico(ico)
 
   @doc """
   Get company timeline from all sources.
   """
   @spec get_company_timeline(String.t(), keyword()) :: {:ok, list()} | {:error, term()}
+  @doc """
+  Gets company timeline given ico.
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_company_timeline(arg_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_company_timeline(arg_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_company_timeline(arg_3, arg_3)
+    {:ok, result}
+  """
   def get_company_timeline(ico, opts \\ []) do
     with {:ok, profile} <- get_company_profile(ico, opts) do
       {:ok, profile.timeline}
@@ -1083,6 +1179,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   Clear cache for a specific IČO or all cache.
   """
   @spec clear_cache(String.t() | nil) :: :ok
+  @doc """
+  Executes clear cache.
+
+iex> PrismaticOsintSources.Domains.CzechLegal.clear_cache(:value)
+    result
+
+iex> PrismaticOsintSources.Domains.CzechLegal.clear_cache(:value)
+    result
+
+iex> PrismaticOsintSources.Domains.CzechLegal.clear_cache(:value)
+    result
+  """
   def clear_cache(nil) do
     ensure_cache_table()
     :ets.delete_all_objects(@cache_table)
@@ -1106,6 +1214,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   Full-text search using Meilisearch.
   """
   @spec fulltext_search(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes fulltext search.
+
+iex> PrismaticOsintSources.Domains.CzechLegal.fulltext_search(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Domains.CzechLegal.fulltext_search(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Domains.CzechLegal.fulltext_search(arg_3, arg_3)
+    result
+  """
   def fulltext_search(query, opts \\ []) do
     case get_meilisearch_adapter() do
       {:ok, adapter} ->
@@ -1180,6 +1300,18 @@ defmodule PrismaticOsintSources.Domains.CzechLegal do
   Source behaviour get_details implementation.
   """
   @spec get_details(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets details given ico.
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_details(arg_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_details(arg_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Domains.CzechLegal.get_details(arg_3, arg_3)
+    {:ok, result}
+  """
   def get_details(ico, opts \\ []) do
     get_company_profile(ico, opts)
   end

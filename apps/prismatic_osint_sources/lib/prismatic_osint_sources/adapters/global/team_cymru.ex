@@ -62,6 +62,18 @@ defmodule PrismaticOsintSources.Adapters.Global.TeamCymru do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.init([])
+    result
+  """
   def init(opts) do
     {:ok,
      %{
@@ -72,6 +84,18 @@ defmodule PrismaticOsintSources.Adapters.Global.TeamCymru do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -96,6 +120,18 @@ defmodule PrismaticOsintSources.Adapters.Global.TeamCymru do
   Look up origin AS for an IP.
   """
   @spec origin_lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes origin lookup.
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.origin_lookup(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.origin_lookup(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.origin_lookup(arg_3, %{})
+    result
+  """
   def origin_lookup(ip, state) do
     lookup_origin(ip, state)
   end
@@ -104,6 +140,18 @@ defmodule PrismaticOsintSources.Adapters.Global.TeamCymru do
   Look up ASN details.
   """
   @spec asn_lookup(String.t() | integer(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes asn lookup.
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.asn_lookup(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.asn_lookup(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.asn_lookup(arg_3, %{})
+    result
+  """
   def asn_lookup(asn, state) do
     lookup_asn_name(asn, state)
   end
@@ -112,6 +160,18 @@ defmodule PrismaticOsintSources.Adapters.Global.TeamCymru do
   Look up peer ASNs for an IP.
   """
   @spec peer_lookup(String.t(), state()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Executes peer lookup.
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.peer_lookup(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.peer_lookup(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.TeamCymru.peer_lookup(arg_3, %{})
+    result
+  """
   def peer_lookup(ip, state) do
     lookup_peers(ip, state)
   end

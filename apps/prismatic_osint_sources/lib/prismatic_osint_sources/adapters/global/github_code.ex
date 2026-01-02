@@ -51,6 +51,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.init([])
+    result
+  """
   def init(opts) do
     token = Keyword.get(opts, :token) || System.get_env("GITHUB_TOKEN")
 
@@ -64,6 +76,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -87,6 +111,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
   Search code across GitHub.
   """
   @spec search_code(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes search code.
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_code(arg_1, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_code(arg_2, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_code(arg_3, [], %{})
+    result
+  """
   def search_code(query, opts, state) do
     page = Keyword.get(opts, :page, 1)
     per_page = Keyword.get(opts, :per_page, 30)
@@ -107,6 +143,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
   Search repositories.
   """
   @spec search_repos(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes search repos.
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_repos(arg_1, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_repos(arg_2, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_repos(arg_3, [], %{})
+    result
+  """
   def search_repos(query, opts, state) do
     page = Keyword.get(opts, :page, 1)
     per_page = Keyword.get(opts, :per_page, 30)
@@ -119,6 +167,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
   Search users.
   """
   @spec search_users(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes search users.
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_users(arg_1, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_users(arg_2, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_users(arg_3, [], %{})
+    result
+  """
   def search_users(query, opts, state) do
     page = Keyword.get(opts, :page, 1)
     per_page = Keyword.get(opts, :per_page, 30)
@@ -131,6 +191,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
   Search commits.
   """
   @spec search_commits(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes search commits.
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_commits(arg_1, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_commits(arg_2, [], %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.search_commits(arg_3, [], %{})
+    result
+  """
   def search_commits(query, opts, state) do
     page = Keyword.get(opts, :page, 1)
     per_page = Keyword.get(opts, :per_page, 30)
@@ -143,6 +215,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
   Get user profile.
   """
   @spec get_user(String.t(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets user given username and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user("name_1", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user("name_2", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user("name_3", %{})
+    {:ok, result}
+  """
   def get_user(username, state) do
     get_request("users/#{username}", state)
   end
@@ -151,6 +235,18 @@ defmodule PrismaticOsintSources.Adapters.Global.GitHubCode do
   Get user repositories.
   """
   @spec get_user_repos(String.t(), state()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Gets user repos given username and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user_repos("name_1", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user_repos("name_2", %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.GitHubCode.get_user_repos("name_3", %{})
+    {:ok, result}
+  """
   def get_user_repos(username, state) do
     get_request("users/#{username}/repos?per_page=100&sort=updated", state)
   end

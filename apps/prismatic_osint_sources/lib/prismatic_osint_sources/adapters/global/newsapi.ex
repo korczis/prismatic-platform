@@ -51,6 +51,18 @@ defmodule PrismaticOsintSources.Adapters.Global.NewsAPI do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.init([])
+    result
+  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("NEWSAPI_API_KEY")
 
@@ -68,6 +80,18 @@ defmodule PrismaticOsintSources.Adapters.Global.NewsAPI do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -91,6 +115,18 @@ defmodule PrismaticOsintSources.Adapters.Global.NewsAPI do
   Search all articles.
   """
   @spec search_everything(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes search everything.
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.search_everything(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.search_everything(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.search_everything(arg_3, arg_3, %{})
+    result
+  """
   def search_everything(query, opts \\ [], state) do
     params =
       [
@@ -111,6 +147,18 @@ defmodule PrismaticOsintSources.Adapters.Global.NewsAPI do
   Get top headlines.
   """
   @spec top_headlines(keyword(), state()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes top headlines.
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.top_headlines(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.top_headlines(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.NewsAPI.top_headlines(arg_3, %{})
+    result
+  """
   def top_headlines(opts \\ [], state) do
     params =
       [

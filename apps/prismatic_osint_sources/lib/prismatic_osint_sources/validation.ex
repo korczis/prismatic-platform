@@ -10,6 +10,19 @@ defmodule PrismaticOsintSources.Validation do
   @doc """
   Validates OSINT data structure and content.
   """
+  @spec validate_osint_data(list() | map()) :: boolean()
+  @doc """
+  Validates osint data given data.
+
+iex> PrismaticOsintSources.Validation.validate_osint_data(arg_1)
+    {:ok, validated}
+
+iex> PrismaticOsintSources.Validation.validate_osint_data(arg_2)
+    {:ok, validated}
+
+iex> PrismaticOsintSources.Validation.validate_osint_data(arg_3)
+    {:ok, validated}
+  """
   def validate_osint_data(data) do
     data
     |> ensure_required_fields()

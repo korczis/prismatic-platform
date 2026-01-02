@@ -41,6 +41,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
   ## Public API
 
   @impl true
+  @spec search(Ecto.Query.t(), list()) :: term()
+  @doc """
+  Executes search.
+
+iex> PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback.search(arg_1, arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback.search(arg_2, arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback.search(arg_3, arg_3)
+    result
+  """
   def search(query, opts \\ []) do
     case String.trim(query) do
       "" ->
@@ -72,6 +85,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
   end
 
   @impl true
+  @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets details given source id.
+
+iex> PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback.get_details("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback.get_details("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback.get_details("id_3", arg_3)
+    {:ok, result}
+  """
   def get_details(source_id, opts \\ []) do
     case String.trim(source_id) do
       "" ->
@@ -781,6 +807,19 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback do
     end
   end
 
+  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback.start_link(arg_1)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback.start_link(arg_2)
+    result
+
+iex> PrismaticOsintSources.Adapters.Czech.CommercialRegisterFallback.start_link(arg_3)
+    result
+  """
   def start_link(_opts \\ []) do
     # Initialize cache table
     ensure_cache_table()

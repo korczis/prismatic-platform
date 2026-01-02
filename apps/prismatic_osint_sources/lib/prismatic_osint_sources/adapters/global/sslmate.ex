@@ -51,6 +51,18 @@ defmodule PrismaticOsintSources.Adapters.Global.SSLMate do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticOsintSources.Adapters.Global.SSLMate.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SSLMate.init([])
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SSLMate.init([])
+    result
+  """
   def init(opts) do
     {:ok,
      %{
@@ -62,6 +74,18 @@ defmodule PrismaticOsintSources.Adapters.Global.SSLMate do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
+  @doc """
+  Executes run.
+
+iex> PrismaticOsintSources.Adapters.Global.SSLMate.run(arg_1, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SSLMate.run(arg_2, %{})
+    result
+
+iex> PrismaticOsintSources.Adapters.Global.SSLMate.run(arg_3, %{})
+    result
+  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -85,6 +109,18 @@ defmodule PrismaticOsintSources.Adapters.Global.SSLMate do
   Get certificate issuances for a domain.
   """
   @spec get_issuances(String.t(), state()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Gets issuances given domain and given state.
+
+iex> PrismaticOsintSources.Adapters.Global.SSLMate.get_issuances(arg_1, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.SSLMate.get_issuances(arg_2, %{})
+    {:ok, result}
+
+iex> PrismaticOsintSources.Adapters.Global.SSLMate.get_issuances(arg_3, %{})
+    {:ok, result}
+  """
   def get_issuances(domain, state) do
     url =
       "#{state.base_url}/issuances?domain=#{URI.encode(domain)}&include_subdomains=true&expand=dns_names&expand=issuer"
