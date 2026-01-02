@@ -57,6 +57,19 @@ defmodule Mix.Tasks.Knowledge.Import do
   @shortdoc "Import markdown knowledge files into DuckDB"
 
   @impl Mix.Task
+  @spec run(list()) :: term()
+  @doc """
+  Executes run.
+
+iex> Mix.Tasks.Knowledge.Import.run(arg_1)
+    result
+
+iex> Mix.Tasks.Knowledge.Import.run(arg_2)
+    result
+
+iex> Mix.Tasks.Knowledge.Import.run(arg_3)
+    result
+  """
   def run(args) do
     {opts, _, _} =
       OptionParser.parse(args,

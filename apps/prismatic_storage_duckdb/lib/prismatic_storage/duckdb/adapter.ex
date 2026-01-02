@@ -50,6 +50,7 @@ defmodule PrismaticStorage.DuckDB.Adapter do
   """
   defstruct [:database_path, :pool_size, :timeout, :config]
 
+  @spec new(list()) :: term()
   def new(opts \\ []) do
     database_path = Keyword.get(opts, :database_path, ":memory:")
     pool_size = Keyword.get(opts, :pool_size, 5)
@@ -65,6 +66,19 @@ defmodule PrismaticStorage.DuckDB.Adapter do
 
   @doc """
   Initialize the DuckDB adapter and create necessary tables.
+  """
+  @spec init(term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given adapter.
+
+iex> PrismaticStorage.DuckDB.Adapter.init(arg_1)
+    result
+
+iex> PrismaticStorage.DuckDB.Adapter.init(arg_2)
+    result
+
+iex> PrismaticStorage.DuckDB.Adapter.init(arg_3)
+    result
   """
   def init(adapter) do
     # Create tables for AIAD entities
@@ -83,6 +97,19 @@ defmodule PrismaticStorage.DuckDB.Adapter do
 
   @doc """
   Store data in DuckDB with the specified key.
+  """
+  @spec put(term(), String.t() | atom(), list() | map(), list()) :: term()
+  @doc """
+  Executes put.
+
+iex> PrismaticStorage.DuckDB.Adapter.put(arg_1, arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticStorage.DuckDB.Adapter.put(arg_2, arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticStorage.DuckDB.Adapter.put(arg_3, arg_3, arg_3, arg_3)
+    result
   """
   def put(_adapter, key, data, _opts \\ []) do
     Telemetry.instrument_api_operation(:put, %{key: key, size: byte_size(:erlang.term_to_binary(data))}, fn ->
@@ -106,6 +133,7 @@ defmodule PrismaticStorage.DuckDB.Adapter do
   @doc """
   Retrieve data from DuckDB by key.
   """
+  @spec get(term(), String.t() | atom(), list()) :: term()
   def get(_adapter, key, _opts \\ []) do
     Telemetry.instrument_api_operation(:get, %{key: key}, fn ->
       case detect_key_type(key) do
@@ -128,6 +156,19 @@ defmodule PrismaticStorage.DuckDB.Adapter do
   @doc """
   Delete data from DuckDB by key.
   """
+  @spec delete(term(), String.t() | atom(), list()) :: term()
+  @doc """
+  Executes delete.
+
+iex> PrismaticStorage.DuckDB.Adapter.delete(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticStorage.DuckDB.Adapter.delete(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticStorage.DuckDB.Adapter.delete(arg_3, arg_3, arg_3)
+    result
+  """
   def delete(_adapter, key, _opts \\ []) do
     Telemetry.instrument_api_operation(:delete, %{key: key}, fn ->
       case detect_key_type(key) do
@@ -149,6 +190,19 @@ defmodule PrismaticStorage.DuckDB.Adapter do
 
   @doc """
   List all keys in the DuckDB storage with optional pattern matching.
+  """
+  @spec list_keys(term(), term()) :: list()
+  @doc """
+  Lists keys given  adapter.
+
+iex> PrismaticStorage.DuckDB.Adapter.list_keys(arg_1, arg_1)
+    [...]
+
+iex> PrismaticStorage.DuckDB.Adapter.list_keys(arg_2, arg_2)
+    [...]
+
+iex> PrismaticStorage.DuckDB.Adapter.list_keys(arg_3, arg_3)
+    [...]
   """
   def list_keys(_adapter, pattern \\ "*") do
     sql = """
@@ -194,6 +248,7 @@ defmodule PrismaticStorage.DuckDB.Adapter do
       iex> get_agent("storage-core-architect")
       {:ok, %{name: "storage-core-architect", capabilities: [...]}}
   """
+  @spec get_agent(String.t()) :: {:ok, term()} | {:error, term()}
   def get_agent(name) do
     Telemetry.instrument_api_operation(:get_agent, name, fn ->
       case ConnectionPool.query("SELECT spec FROM agents WHERE name = ?", [name]) do
@@ -215,6 +270,7 @@ defmodule PrismaticStorage.DuckDB.Adapter do
       iex> list_agents(domain: "storage")
       {:ok, [%{name: "storage-core-architect", ...}]}
   """
+  @spec list_agents(list()) :: list()
   def list_agents(filters \\ []) do
     Telemetry.instrument_api_operation(:list_agents, filters, fn ->
       {where_clause, params} = build_where_clause(filters)
@@ -255,6 +311,7 @@ defmodule PrismaticStorage.DuckDB.Adapter do
       iex> find_agents_by_capability("storage")
       {:ok, [%{name: "storage-core-architect", ...}]}
   """
+  @spec find_agents_by_capability(term()) :: {:ok, term()} | {:error, :not_found}
   def find_agents_by_capability(capability) do
     sql = """
     SELECT name, spec
@@ -283,6 +340,19 @@ defmodule PrismaticStorage.DuckDB.Adapter do
 
   @doc """
   Get command definition by name.
+  """
+  @spec get_command(String.t()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets command given name.
+
+iex> PrismaticStorage.DuckDB.Adapter.get_command("name_1")
+    {:ok, result}
+
+iex> PrismaticStorage.DuckDB.Adapter.get_command("name_2")
+    {:ok, result}
+
+iex> PrismaticStorage.DuckDB.Adapter.get_command("name_3")
+    {:ok, result}
   """
   def get_command(name) do
     case ConnectionPool.query("SELECT definition FROM commands WHERE name = ?", [name]) do
@@ -391,6 +461,19 @@ defmodule PrismaticStorage.DuckDB.Adapter do
 
   @doc """
   Full-text search across all knowledge.
+  """
+  @spec search(String.t()) :: term()
+  @doc """
+  Executes search.
+
+iex> PrismaticStorage.DuckDB.Adapter.search(arg_1)
+    result
+
+iex> PrismaticStorage.DuckDB.Adapter.search(arg_2)
+    result
+
+iex> PrismaticStorage.DuckDB.Adapter.search(arg_3)
+    result
   """
   def search(query_string) do
     Telemetry.instrument_search(query_string, fn ->

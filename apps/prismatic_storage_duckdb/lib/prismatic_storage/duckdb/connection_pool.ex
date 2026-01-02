@@ -34,12 +34,38 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
 
   ## Client API
 
+  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.start_link(arg_1)
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.start_link(arg_2)
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @doc """
   Execute a query against the knowledge base with telemetry instrumentation.
+  """
+  @spec query(term(), list()) :: term()
+  @doc """
+  Executes query.
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.query(arg_1, arg_1)
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.query(arg_2, arg_2)
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.query(arg_3, arg_3)
+    result
   """
   def query(sql, params \\ []) do
     Telemetry.instrument_query(sql, params, fn ->
@@ -66,6 +92,19 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   ## Server Callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
+    result
+  """
   def init(_opts) do
     db_path = get_db_path()
     Logger.info("Starting DuckDB connection pool: #{db_path}")
@@ -127,6 +166,19 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   end
 
   @impl true
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 3-element tuple and given  from and given state.
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.handle_call({:ok, 1, []}, arg_1, %{})
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.handle_call({:ok, 2, []}, arg_2, %{})
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.handle_call({:ok, 3, []}, arg_3, %{})
+    result
+  """
   def handle_call(:stats, _from, state) do
     uptime = System.monotonic_time(:millisecond) - state.start_time
     error_rate = if state.query_count > 0, do: state.error_count / state.query_count, else: 0.0
@@ -174,6 +226,19 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
+    result
+  """
   def handle_info(:health_check, state) do
     # Perform health check
     uptime = System.monotonic_time(:millisecond) - state.start_time
@@ -204,6 +269,19 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   end
 
   @impl true
+  @spec terminate(atom() | term(), map() | term()) :: :ok
+  @doc """
+  Executes terminate.
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.terminate(arg_1, %{})
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.terminate(arg_2, %{})
+    result
+
+iex> PrismaticStorage.DuckDB.ConnectionPool.terminate(arg_3, %{})
+    result
+  """
   def terminate(_reason, state) do
     Duckdbex.release(state.conn)
     Duckdbex.release(state.db)
