@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback encourages stability and reinforces existing behaviors, enhancing communication style.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
     }
   end
 
-  def handle_event(state, %{type: :sudden_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :sudden_change}) do
     # Sudden changes challenge this trait, potentially decreasing decision making and problem solving effectiveness.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment fosters emotional resilience and enhances social interaction.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations provoke a defensive response, potentially decreasing communication and social interaction.
     %__MODULE__{
       state
@@ -159,7 +159,7 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

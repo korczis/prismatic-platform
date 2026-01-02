@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Social.Rebellious do
     ]
 
   @impl true
-  def handle_event(state, %{type: :encounter_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_challenge}) do
     # Facing challenges increases the rebellious drive to push boundaries and resist conformity.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Social.Rebellious do
     }
   end
 
-  def handle_event(state, %{type: :receive_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_support}) do
     # Receiving support can moderate some rebellious tendencies by providing a sense of validation.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Social.Rebellious do
     }
   end
 
-  def handle_event(state, %{type: :face_authority}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_authority}) do
     # Encountering authority can heighten rebellious traits, leading to greater resistance and challenge.
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Social.Rebellious do
     }
   end
 
-  def handle_event(state, %{type: :find_innovation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :find_innovation}) do
     # Discovering innovative solutions can spur a rebellious individual to further explore non-conventional paths.
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Social.Rebellious do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

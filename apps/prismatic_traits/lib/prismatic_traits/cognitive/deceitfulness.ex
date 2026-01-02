@@ -101,7 +101,7 @@ Handles the increased_stakes event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :increased_stakes}) do
+def handle_event(%__MODULE__{} = state, %{type: :increased_stakes}) do
 
     # In high-stakes situations, deceitfulness may increase as the need for strategic advantage becomes more critical.
     %__MODULE__{
@@ -111,7 +111,7 @@ def handle_event(state, %{type: :increased_stakes}) do
     }
   end
 
-  def handle_event(state, %{type: :trust_breach}) do
+  def handle_event(%__MODULE__{} = state, %{type: :trust_breach}) do
     # A breach of trust might decrease deceitfulness as the individual reassesses their strategy and its effectiveness.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ def handle_event(state, %{type: :increased_stakes}) do
     }
   end
 
-  def handle_event(state, %{type: :new_opportunity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_opportunity}) do
     # New opportunities may enhance deceitfulness as individuals explore how to best position themselves.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :increased_stakes}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

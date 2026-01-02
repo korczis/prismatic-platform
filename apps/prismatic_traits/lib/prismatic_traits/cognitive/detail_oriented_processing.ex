@@ -115,7 +115,7 @@ Handles the focus_intensive_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :focus_intensive_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :focus_intensive_task}) do
 
     # This event enhances the trait's strengths as it aligns with its natural inclinations.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :focus_intensive_task}) do
     }
   end
 
-  def handle_event(state, %{type: :distraction_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :distraction_event}) do
     # Distractions can hinder the trait's ability to maintain focus on details.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :focus_intensive_task}) do
     }
   end
 
-  def handle_event(state, %{type: :high_complexity_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_complexity_challenge}) do
     # High complexity challenges provide an opportunity to fully utilize detail-oriented skills.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :focus_intensive_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

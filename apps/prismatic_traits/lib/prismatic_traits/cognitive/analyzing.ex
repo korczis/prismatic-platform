@@ -107,7 +107,7 @@ Handles the complex_task_solved event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_task_solved}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_task_solved}) do
 
     # Solving a complex task boosts confidence in analytical capabilities, enhancing key aspects.
     %__MODULE__{
@@ -118,7 +118,7 @@ def handle_event(state, %{type: :complex_task_solved}) do
     }
   end
 
-  def handle_event(state, %{type: :decision_made_under_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :decision_made_under_pressure}) do
     # Making decisions under pressure can challenge and slightly reduce analytical clarity.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :complex_task_solved}) do
     }
   end
 
-  def handle_event(state, %{type: :received_negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_negative_feedback}) do
     # Negative feedback can momentarily affect confidence, reducing analytical precision.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :complex_task_solved}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

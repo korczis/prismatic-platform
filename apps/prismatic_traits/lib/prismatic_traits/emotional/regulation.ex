@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.Regulation do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances the ability to handle stress and maintain composure, increasing regulation capacity.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.Regulation do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress situations challenge regulation, reducing the ability to manage stress and maintain composure.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Regulation do
     }
   end
 
-  def handle_event(state, %{type: :conflict_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
     # Conflict requires increased effort in regulation, potentially straining emotional resilience.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.Regulation do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment strengthens emotional regulation, enhancing resilience and adaptive capacity.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.Regulation do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

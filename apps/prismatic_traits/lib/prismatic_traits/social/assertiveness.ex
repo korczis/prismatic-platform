@@ -72,7 +72,7 @@ defmodule PrismaticTraits.Social.Assertiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces assertive behavior, enhancing confidence and willingness to express oneself.
     %__MODULE__{
       state
@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Social.Assertiveness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may challenge assertiveness, potentially leading to defensive behavior if not managed well.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Social.Assertiveness do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment boosts assertiveness by providing reassurance and encouragement.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Social.Assertiveness do
     }
   end
 
-  def handle_event(state, %{type: :hostile_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :hostile_environment}) do
     # A hostile environment may suppress assertiveness, leading to withdrawal or aggression.
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Social.Assertiveness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

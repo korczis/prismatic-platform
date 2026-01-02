@@ -115,7 +115,7 @@ Handles the positive_reinforcement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_reinforcement}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
 
     # Positive reinforcement strengthens adherence to traditional methods, boosting confidence in routine and order.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_change}) do
     # Exposure to change challenges traditional preferences, potentially reducing adherence to routines as adaptation is required.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
     # A structured environment supports traditional thinking, enhancing methodical and consistent approaches.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may undermine traditional stability, requiring adjustments and potentially increasing stress.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

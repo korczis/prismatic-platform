@@ -116,7 +116,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback enhances attentiveness by increasing motivation and engagement, leading to improved focus sustainability and detail recognition.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :distraction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
     # Distractions reduce attentiveness by shifting focus away from the task, decreasing focus sustainability and task completion efficiency.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :high_complexity_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_complexity_task}) do
     # Engaging with a high complexity task increases attentiveness as it demands greater cognitive resources, enhancing focus sustainability and detail recognition.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :environmental_noise}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environmental_noise}) do
     # Environmental noise can hinder attentiveness by creating distractions, reducing environmental awareness and response timeliness.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -118,7 +118,7 @@ Handles the brainstorm_session event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :brainstorm_session}) do
+def handle_event(%__MODULE__{} = state, %{type: :brainstorm_session}) do
 
     # Brainstorm sessions naturally stimulate creative problem-solving and theoretical exploration.
     %__MODULE__{
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :brainstorm_session}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can dampen imaginative thinking by reducing engagement with novel ideas.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :brainstorm_session}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_collaboration}) do
     # Creative collaboration enhances storytelling ability and visionary planning through shared inspiration.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ def handle_event(state, %{type: :brainstorm_session}) do
     }
   end
 
-  def handle_event(state, %{type: :restrictive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
     # Restrictive environments can limit creative expression, affecting imaginative aspects.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ def handle_event(state, %{type: :brainstorm_session}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

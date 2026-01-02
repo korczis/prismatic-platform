@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Affective.Optimism do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback bolsters both the positive outlook and proactive engagement, reinforcing optimism.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ defmodule PrismaticTraits.Affective.Optimism do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can slightly diminish optimism, affecting stress management and positive outlook.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ defmodule PrismaticTraits.Affective.Optimism do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
     # Facing an unexpected challenge tests resilience and adaptability, potentially affecting optimism levels.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ defmodule PrismaticTraits.Affective.Optimism do
     }
   end
 
-  def handle_event(state, %{type: :achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
     # Achievements enhance optimism, boosting positive outlook and stress management.
     %__MODULE__{
       state
@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Affective.Optimism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

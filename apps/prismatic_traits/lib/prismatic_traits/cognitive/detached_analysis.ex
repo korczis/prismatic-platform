@@ -115,7 +115,7 @@ Handles the intense_stress event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :intense_stress}) do
+def handle_event(%__MODULE__{} = state, %{type: :intense_stress}) do
 
     # Intense stress challenges the ability to maintain objectivity, slightly reducing effectiveness in stress management.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :intense_stress}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_collaboration}) do
     # Positive collaboration enhances analytical thinking by promoting shared insights and logical discourse.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :intense_stress}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Receiving negative feedback challenges unbiased feedback, requiring effort to maintain objectivity.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :intense_stress}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_problem_solving}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_problem_solving}) do
     # Complex problem-solving scenarios are ideal for exercising detached analysis and logical reasoning.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :intense_stress}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

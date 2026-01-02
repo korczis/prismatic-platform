@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.Inflexibility do
     ]
 
   @impl true
-  def handle_event(state, %{type: :routine_disruption}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_disruption}) do
     # A disruption in routine typically increases stress response and decreases adaptability
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Inflexibility do
     }
   end
 
-  def handle_event(state, %{type: :positive_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
     # Positive reinforcement in routine adherence boosts confidence in decision making and routine adherence
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Inflexibility do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes decrease adaptability and increase stress response
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Inflexibility do
     }
   end
 
-  def handle_event(state, %{type: :structured_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
     # A structured environment enhances routine adherence and decision making
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Inflexibility do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

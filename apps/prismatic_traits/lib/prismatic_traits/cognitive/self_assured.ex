@@ -110,7 +110,7 @@ Handles the positive_reinforcement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_reinforcement}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
 
     # Positive reinforcement increases confidence and assertiveness in decision-making and leadership.
     %__MODULE__{
@@ -120,7 +120,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :constructive_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :constructive_criticism}) do
     # Constructive criticism slightly decreases confidence but encourages reflection and improvement.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations test resilience and may slightly decrease confidence temporarily.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :successful_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_outcome}) do
     # Successful outcomes reinforce confidence and risk-taking behaviors.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

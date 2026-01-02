@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Emotional.Flexibility do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance all aspects of emotional flexibility by reinforcing confidence and openness.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Emotional.Flexibility do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations test flexibility, potentially reducing adaptability and communication effectiveness.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Flexibility do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # Supportive environments boost emotional resilience and stress management by providing safety and encouragement.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.Flexibility do
     }
   end
 
-  def handle_event(state, %{type: :high_emotional_intensity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_emotional_intensity}) do
     # High emotional intensity can strain adaptability and resilience, requiring careful management.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.Flexibility do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

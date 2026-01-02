@@ -112,7 +112,7 @@ Handles the successful_execution event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_execution}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_execution}) do
 
     # Successful execution of plans enhances confidence and reinforces planning aspects.
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :successful_execution}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # Encountering obstacles can temporarily lower confidence in planning, requiring adjustments.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :successful_execution}) do
     }
   end
 
-  def handle_event(state, %{type: :resource_boost}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_boost}) do
     # Additional resources allow for more comprehensive planning and execution.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :successful_execution}) do
     }
   end
 
-  def handle_event(state, %{type: :time_constraint}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_constraint}) do
     # Time constraints necessitate prioritization and streamlined planning processes.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :successful_execution}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

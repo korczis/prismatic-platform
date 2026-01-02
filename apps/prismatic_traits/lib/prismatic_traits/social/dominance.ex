@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Social.Dominance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :leadership_opportunity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :leadership_opportunity}) do
     # A leadership opportunity naturally enhances the dominance trait as it aligns with the core desire to lead and influence
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Social.Dominance do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge dominance, but also provide an opportunity for assertive communication and decision-making
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Social.Dominance do
     }
   end
 
-  def handle_event(state, %{type: :social_resistance}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_resistance}) do
     # Encountering resistance can slightly diminish dominance as it challenges control, requiring adaptive strategies
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Social.Dominance do
     }
   end
 
-  def handle_event(state, %{type: :stress_increase}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stress_increase}) do
     # High stress reduces the ability to maintain dominance as focus shifts to stress management
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Social.Dominance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -117,7 +117,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback enhances confidence and focus, thereby increasing attention to detail and precision.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
     # Engaging with complex tasks stimulates detail-oriented traits, enhancing thoroughness and observation.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :environment_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environment_change}) do
     # A change in environment, especially to a more chaotic one, can hinder focus, reducing detail-oriented capabilities.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

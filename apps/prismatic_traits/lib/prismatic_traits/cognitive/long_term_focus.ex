@@ -117,7 +117,7 @@ Handles the achieved_milestone event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :achieved_milestone}) do
+def handle_event(%__MODULE__{} = state, %{type: :achieved_milestone}) do
 
     # Achieving a milestone reinforces focus and boosts motivation, increasing commitment and strategic planning.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :achieved_milestone}) do
     }
   end
 
-  def handle_event(state, %{type: :faced_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :faced_obstacle}) do
     # Facing an obstacle tests resilience and may temporarily lower sustained attention and motivation.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :achieved_milestone}) do
     }
   end
 
-  def handle_event(state, %{type: :received_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_support}) do
     # Receiving support enhances focus by increasing motivation and reinforcing strategic planning.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :achieved_milestone}) do
     }
   end
 
-  def handle_event(state, %{type: :environment_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environment_change}) do
     # Changes in environment can either support or hinder focus depending on the nature of the change.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :achieved_milestone}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

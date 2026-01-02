@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Emotional.Optimistic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :encouraging_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encouraging_feedback}) do
     # Receiving encouraging feedback boosts optimism, enhancing positive thinking and motivational drive.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Emotional.Optimistic do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Experiencing a setback challenges optimism, slightly reducing resilience but maintaining problem-solving efforts.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Emotional.Optimistic do
     }
   end
 
-  def handle_event(state, %{type: :positive_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_outcome}) do
     # Achieving a positive outcome reinforces optimism, increasing positive thinking and interpersonal communication.
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Emotional.Optimistic do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Resolving a conflict restores optimism, enhancing resilience and interpersonal communication.
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Emotional.Optimistic do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

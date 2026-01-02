@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.Disorganization do
     ]
 
   @impl true
-  def handle_event(state, %{type: :sudden_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :sudden_change}) do
     # Sudden changes can disrupt any semblance of order, increasing disorganization.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Behavioral.Disorganization do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can provide a slight structure, reducing disorganization temporarily.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Behavioral.Disorganization do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # Unexpected obstacles can exacerbate disorganization by disrupting plans.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.Disorganization do
     }
   end
 
-  def handle_event(state, %{type: :creative_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_project}) do
     # Creative projects might enhance disorganization as they often encourage less structure.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Behavioral.Disorganization do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

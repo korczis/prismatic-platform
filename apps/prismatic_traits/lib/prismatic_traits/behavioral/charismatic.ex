@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Charismatic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :public_speech}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_speech}) do
     # Public speeches typically enhance charismatic influence due to the large audience size.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Charismatic do
     }
   end
 
-  def handle_event(state, %{type: :personal_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :personal_conflict}) do
     # Personal conflicts may reduce charisma, as emotional tension can hinder influence.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Charismatic do
     }
   end
 
-  def handle_event(state, %{type: :networking_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :networking_event}) do
     # Networking events boost charisma through opportunities for relationship building.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Charismatic do
     }
   end
 
-  def handle_event(state, %{type: :criticism_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism_received}) do
     # Receiving criticism can challenge charismatic traits, requiring resilience.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.Charismatic do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

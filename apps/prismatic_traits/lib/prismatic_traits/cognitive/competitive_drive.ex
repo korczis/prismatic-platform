@@ -117,7 +117,7 @@ Handles the goal_achievement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :goal_achievement}) do
+def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
 
     # Achieving a goal enhances competitive intensity and goal setting efficiency
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :feedback_received, feedback: :positive}) do
+  def handle_event(%__MODULE__{} = state, %{type: :feedback_received, feedback: :positive}) do
     # Positive feedback boosts resilience under pressure and adaptability to feedback
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :competition_loss}) do
+  def handle_event(%__MODULE__{} = state, %{type: :competition_loss}) do
     # Losing a competition may decrease competitive intensity but increase resilience
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :peer_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :peer_challenge}) do
     # Being challenged by peers can enhance responsiveness and competitive intensity
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

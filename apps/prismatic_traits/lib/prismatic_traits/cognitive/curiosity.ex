@@ -111,7 +111,7 @@ Handles the new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
 
     # When exposed to new information, curiosity is naturally heightened, prompting further questions and exploration.
     %__MODULE__{
@@ -121,7 +121,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may reduce the excitement of curiosity due to repetitive nature, leading to a slight decline in engagement.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
     # Unexpected challenges can spark curiosity as individuals seek to understand and navigate novel situations.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # Conflict scenarios may shift focus away from exploration to resolution, thus dampening curiosity slightly.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

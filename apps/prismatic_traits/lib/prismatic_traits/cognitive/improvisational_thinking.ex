@@ -111,7 +111,7 @@ Handles the creative_challenge event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :creative_challenge}) do
+def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
 
     # Creative challenges stimulate improvisational thinking, enhancing problem-solving and idea exploration
     %__MODULE__{
@@ -121,7 +121,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # Unexpected obstacles might initially hinder improvisation but can also trigger adaptive responses
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks tend to provide less stimulation for improvisational thinking, slightly decreasing creativity
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

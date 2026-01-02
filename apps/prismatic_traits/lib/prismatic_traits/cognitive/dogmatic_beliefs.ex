@@ -113,7 +113,7 @@ Handles the confirming_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :confirming_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :confirming_information}) do
 
     # Confirming information strengthens belief and assertiveness.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :confirming_information}) do
     }
   end
 
-  def handle_event(state, %{type: :contradicting_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :contradicting_information}) do
     # Contradicting information is often rationalized, causing minor impacts.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :confirming_information}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions reinforce existing beliefs.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :confirming_information}) do
     }
   end
 
-  def handle_event(state, %{type: :hostile_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :hostile_interaction}) do
     # Hostile interactions increase defensiveness and resistance.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ def handle_event(state, %{type: :confirming_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

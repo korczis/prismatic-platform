@@ -112,7 +112,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback reinforces stubbornness by validating one's beliefs and decisions.
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback introduces doubt, slightly reducing stubbornness and prompting reevaluation.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts challenge stubbornness by forcing consideration of alternative perspectives.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_scenario}) do
     # Stressful scenarios heighten stubbornness as a form of control and stability.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

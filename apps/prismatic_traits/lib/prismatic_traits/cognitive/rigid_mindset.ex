@@ -112,7 +112,7 @@ Handles the routine_disruption event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :routine_disruption}) do
+def handle_event(%__MODULE__{} = state, %{type: :routine_disruption}) do
 
     # Routine disruptions increase rigidity as a defense mechanism against unpredictability
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :routine_disruption}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces established patterns and increases comfort with current methods
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :routine_disruption}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes often lead to increased stress and decreased adaptability
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :routine_disruption}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

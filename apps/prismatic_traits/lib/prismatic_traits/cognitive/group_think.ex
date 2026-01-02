@@ -116,7 +116,7 @@ Handles the group_formation event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :group_formation}) do
+def handle_event(%__MODULE__{} = state, %{type: :group_formation}) do
 
     # Group formation enhances the sense of belonging, increasing consensus drive and norm reinforcement.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :group_formation}) do
     }
   end
 
-  def handle_event(state, %{type: :external_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :external_challenge}) do
     # External challenges can bring groups together, slightly increasing consensus drive but may also cause some conflict avoidance.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :group_formation}) do
     }
   end
 
-  def handle_event(state, %{type: :internal_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :internal_conflict}) do
     # Internal conflicts decrease consensus drive and increase dissent aversion as the group seeks stability.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :group_formation}) do
     }
   end
 
-  def handle_event(state, %{type: :innovation_push}) do
+  def handle_event(%__MODULE__{} = state, %{type: :innovation_push}) do
     # An innovation push can challenge existing norms, decreasing norm reinforcement and innovation resistance.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :group_formation}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

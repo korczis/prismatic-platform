@@ -106,7 +106,7 @@ Handles the task_assigned event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :task_assigned}) do
+def handle_event(%__MODULE__{} = state, %{type: :task_assigned}) do
 
     # Being assigned a new task can slightly increase laziness, as it might be perceived as an additional burden
     %__MODULE__{
@@ -116,7 +116,7 @@ def handle_event(state, %{type: :task_assigned}) do
     }
   end
 
-  def handle_event(state, %{type: :deadline_approaching}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
     # Approaching deadlines can reduce laziness due to the urgency of tasks at hand
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :task_assigned}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can increase laziness slightly as it can create a sense of satisfaction or complacency
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :task_assigned}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

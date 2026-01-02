@@ -115,7 +115,7 @@ Handles the strategic_opportunity event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :strategic_opportunity}) do
+def handle_event(%__MODULE__{} = state, %{type: :strategic_opportunity}) do
 
     # The discovery of a strategic opportunity enhances the focus on long-term planning and synthesis.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :strategic_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :detail_oriented_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :detail_oriented_task}) do
     # Engaging in detail-oriented tasks can temporarily reduce the focus on big picture thinking.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :strategic_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_brainstorm}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_brainstorm}) do
     # Participating in a collaborative brainstorm enhances conceptual synthesis and abstract reasoning.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :strategic_opportunity}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

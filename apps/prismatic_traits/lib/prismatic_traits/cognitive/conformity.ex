@@ -118,7 +118,7 @@ Handles the positive_peer_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_peer_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_peer_feedback}) do
 
     # Positive feedback from peers enhances conformity by reinforcing group norms and increasing group cohesion.
     %__MODULE__{
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :positive_peer_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_diverse_perspectives}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_diverse_perspectives}) do
     # Exposure to diverse perspectives can reduce conformity as individuals may seek to integrate varied viewpoints.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :positive_peer_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :group_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_conflict}) do
     # Group conflict can decrease conformity by highlighting differences and reducing the desire for alignment.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ def handle_event(state, %{type: :positive_peer_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :cultural_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :cultural_event}) do
     # Participation in cultural events can enhance conformity by fostering cultural assimilation and shared experiences.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ def handle_event(state, %{type: :positive_peer_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

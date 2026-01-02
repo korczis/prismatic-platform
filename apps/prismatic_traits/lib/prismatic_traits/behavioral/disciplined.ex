@@ -73,7 +73,7 @@ defmodule PrismaticTraits.Behavioral.Disciplined do
     ]
 
   @impl true
-  def handle_event(state, %{type: :task_completion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
     # Completing tasks successfully reinforces discipline, enhancing self-control and focus.
     %__MODULE__{
       state
@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.Disciplined do
     }
   end
 
-  def handle_event(state, %{type: :distraction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
     # Distractions can reduce focus and task completion efficiency, slightly lowering discipline.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Behavioral.Disciplined do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks reinforce discipline by aligning with established habits and processes.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Behavioral.Disciplined do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict introduces stress and uncertainty, reducing focus and self-control.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.Disciplined do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

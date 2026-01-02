@@ -79,7 +79,7 @@ defmodule PrismaticTraits.Emotional.Empathy do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance empathetic traits by validating emotional responses.
     %__MODULE__{
       state
@@ -88,7 +88,7 @@ defmodule PrismaticTraits.Emotional.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions can reduce empathetic engagement as self-preservation takes precedence.
     %__MODULE__{
       state
@@ -97,7 +97,7 @@ defmodule PrismaticTraits.Emotional.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts may suppress empathy as focus shifts to problem-solving rather than emotional connection.
     %__MODULE__{
       state
@@ -106,7 +106,7 @@ defmodule PrismaticTraits.Emotional.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :emotional_clarity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_clarity}) do
     # Clarity in emotional communication enhances empathetic responses by reducing ambiguity.
     %__MODULE__{
       state
@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Emotional.Empathy do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Social.Avoidant do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions can slightly alleviate the avoidant tendencies, reducing anxiety and discomfort.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Social.Avoidant do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions exacerbate avoidant behavior, increasing anxiety and discomfort.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Social.Avoidant do
     }
   end
 
-  def handle_event(state, %{type: :large_group_exposure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :large_group_exposure}) do
     # Exposure to large groups heightens avoidance, increasing discomfort and solitude preference.
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Social.Avoidant do
     }
   end
 
-  def handle_event(state, %{type: :one_on_one_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :one_on_one_interaction}) do
     # One-on-one interactions can reduce avoidance slightly, easing anxiety and discomfort.
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Social.Avoidant do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

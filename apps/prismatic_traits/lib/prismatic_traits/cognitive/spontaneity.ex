@@ -116,7 +116,7 @@ Handles the creative_challenge event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :creative_challenge}) do
+def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
 
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     %__MODULE__{
       state
       | decision_making_speed: max(0.5, state.decision_making_speed - 0.1),
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :social_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_interaction}) do
     %__MODULE__{
       state
       | social_interaction_style: min(1.0, state.social_interaction_style + 0.1),
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     %__MODULE__{
       state
       | risk_taking: max(0.3, state.risk_taking - 0.2),
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

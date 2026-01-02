@@ -113,7 +113,7 @@ Handles the new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
 
     # New information increases questioning intensity as the trait seeks to understand and verify details.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :trusted_advice}) do
+  def handle_event(%__MODULE__{} = state, %{type: :trusted_advice}) do
     # Receiving trusted advice reduces skepticism and questioning intensity, fostering acceptance.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :urgent_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
     # An urgent decision heightens doubt, increasing skepticism and analysis depth as the trait seeks assurance.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

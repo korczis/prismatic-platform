@@ -111,7 +111,7 @@ Handles the encounter_positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :encounter_positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :encounter_positive_interaction}) do
 
     # Positive interactions help reduce worry intensity and stress level by providing reassurance.
     %__MODULE__{
@@ -121,7 +121,7 @@ def handle_event(state, %{type: :encounter_positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :experience_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_conflict}) do
     # Conflict increases both worry intensity and need for reassurance due to heightened stress and uncertainty.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :encounter_positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :face_time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_time_pressure}) do
     # Facing time pressure increases stress level and risk aversion due to urgency and fear of making mistakes.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :encounter_positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :enter_familiar_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :enter_familiar_environment}) do
     # Being in a familiar environment slightly decreases worry intensity, offering comfort and predictability.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :encounter_positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

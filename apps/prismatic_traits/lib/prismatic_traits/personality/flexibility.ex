@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Personality.Flexibility do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances adaptability and openness, reinforcing the trait's strengths.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Personality.Flexibility do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes challenge flexibility, testing resilience and adaptability.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Personality.Flexibility do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflicts reduce decision flexibility and stress tolerance due to increased pressure.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Personality.Flexibility do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

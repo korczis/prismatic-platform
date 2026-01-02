@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Personality.Dominance do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts dominant behaviors, enhancing assertiveness and confidence.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Personality.Dominance do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may temporarily reduce dominance, leading to more introspection.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Personality.Dominance do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # In conflict situations, dominance might become either more aggressive or cautious, depending on the context.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Personality.Dominance do
     }
   end
 
-  def handle_event(state, %{type: :leadership_opportunity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :leadership_opportunity}) do
     # Opportunities for leadership can strengthen dominant traits, enhancing leadership ability and social influence.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Personality.Dominance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

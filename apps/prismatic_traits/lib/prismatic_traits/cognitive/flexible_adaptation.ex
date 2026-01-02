@@ -115,7 +115,7 @@ Handles the novel_experience event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :novel_experience}) do
+def handle_event(%__MODULE__{} = state, %{type: :novel_experience}) do
 
     # Exposure to novel experiences enhances flexible adaptation, boosting problem solving and cognitive flexibility.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :novel_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
     # High stress decreases adaptability, lowering learning agility and emotional regulation.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :novel_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge flexible adaptation, impacting communication style and emotional regulation.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :novel_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions boost flexibility and communication style.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :novel_experience}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

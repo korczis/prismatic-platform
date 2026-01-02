@@ -105,7 +105,7 @@ Handles the positive_social_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_social_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_social_interaction}) do
 
     # Positive social interactions increase extroversion, enhancing energy and engagement.
     %__MODULE__{
@@ -116,7 +116,7 @@ def handle_event(state, %{type: :positive_social_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can temporarily decrease extroverted tendencies, leading to reduced enthusiasm.
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_social_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :prolonged_solitude}) do
+  def handle_event(%__MODULE__{} = state, %{type: :prolonged_solitude}) do
     # Extended solitude may decrease social energy, affecting the extroverted state.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_social_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :dynamic_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :dynamic_environment}) do
     # Dynamic environments boost extroverted traits by enhancing adaptability and energy levels.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :positive_social_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

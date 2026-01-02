@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Social.Charisma do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_persuasion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_persuasion}) do
     # Successful persuasion boosts the trait, enhancing both communication and influence.
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Social.Charisma do
     }
   end
 
-  def handle_event(state, %{type: :public_speaking_engagement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_speaking_engagement}) do
     # Public speaking engagements solidify leadership and emotional resonance.
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Social.Charisma do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # Conflicts can challenge charisma, reducing its effectiveness in resolution.
     %__MODULE__{
       state
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Social.Charisma do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can undermine confidence, affecting communication and resonance.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Social.Charisma do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

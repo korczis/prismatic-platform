@@ -53,7 +53,7 @@ defmodule PrismaticTraits.Emotional.Amused do
     ]
 
   @impl true
-  def handle_event(state, %{type: :heard_joke}) do
+  def handle_event(%__MODULE__{} = state, %{type: :heard_joke}) do
     %__MODULE__{
       state
       | humor: min(1.0, state.humor + 0.2),
@@ -61,7 +61,7 @@ defmodule PrismaticTraits.Emotional.Amused do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     %__MODULE__{
       state
       | humor: max(0.2, state.humor - 0.3),
@@ -69,5 +69,5 @@ defmodule PrismaticTraits.Emotional.Amused do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

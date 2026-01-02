@@ -80,7 +80,7 @@ defmodule PrismaticTraits.Behavioral.Initiative do
     ]
 
   @impl true
-  def handle_event(state, %{type: :success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :success}) do
     # Success boosts confidence and willingness to take initiative further
     %__MODULE__{
       state
@@ -89,7 +89,7 @@ defmodule PrismaticTraits.Behavioral.Initiative do
     }
   end
 
-  def handle_event(state, %{type: :failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failure}) do
     # Failure can temporarily dampen initiative, causing more hesitancy
     %__MODULE__{
       state
@@ -98,7 +98,7 @@ defmodule PrismaticTraits.Behavioral.Initiative do
     }
   end
 
-  def handle_event(state, %{type: :new_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
     # Facing a new challenge invigorates initiative, prompting readiness to act
     %__MODULE__{
       state
@@ -107,7 +107,7 @@ defmodule PrismaticTraits.Behavioral.Initiative do
     }
   end
 
-  def handle_event(state, %{type: :prolonged_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :prolonged_stress}) do
     # Prolonged stress might reduce the inclination to take initiative
     %__MODULE__{
       state
@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Behavioral.Initiative do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Emotional.ResilientComposure do
     ]
 
   @impl true
-  def handle_event(state, %{type: :support_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
     # Receiving support boosts the trait's key aspects, enhancing composure and decision-making.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Emotional.ResilientComposure do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations test the trait's resilience, reducing composure and emotional regulation temporarily.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Emotional.ResilientComposure do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_event}) do
     # High stress events challenge the trait's ability to maintain calm, affecting stress management and decision-making.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Emotional.ResilientComposure do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the trait, enhancing communication and decision-making.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Emotional.ResilientComposure do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -116,7 +116,7 @@ Handles the receive_positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :receive_positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
 
     # Receiving positive feedback slightly reduces self-doubt, enhancing confidence and lowering introspection.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :encounter_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_criticism}) do
     # Encountering criticism increases self-doubt, elevating self-critique and risk aversion.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :make_complex_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :make_complex_decision}) do
     # Facing a complex decision augments decision hesitancy and introspection, amplifying self-doubt.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :engage_in_supportive_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engage_in_supportive_discussion}) do
     # Engaging in supportive discussions lowers self-doubt, reducing risk aversion and boosting reassurance.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

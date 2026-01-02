@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
     # Positive reinforcement of existing beliefs increases the rigidity of thought, strengthening close-mindedness.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_diversity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_diversity}) do
     # Exposure to diverse ideas may decrease close-mindedness by challenging existing beliefs.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # During conflict, close-mindedness may become more pronounced as the individual resists opposing views.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
     }
   end
 
-  def handle_event(state, %{type: :routine_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_change}) do
     # A change in routine can decrease close-mindedness by fostering adaptability.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

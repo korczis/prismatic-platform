@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Behavioral.Meticulous do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence and encourages meticulous individuals to maintain their attention to detail.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Behavioral.Meticulous do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can lead to self-doubt, reducing precision and organization.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Behavioral.Meticulous do
     }
   end
 
-  def handle_event(state, %{type: :high_complexity_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_complexity_task}) do
     # High complexity tasks are engaging, enhancing meticulous traits like planning and thoroughness.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Behavioral.Meticulous do
     }
   end
 
-  def handle_event(state, %{type: :urgent_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_deadline}) do
     # Urgent deadlines can disrupt meticulousness, leading to stress and reduced attention to detail.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Behavioral.Meticulous do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

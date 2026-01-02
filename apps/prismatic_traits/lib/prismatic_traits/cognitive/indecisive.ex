@@ -116,7 +116,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback increases confidence, slightly improving decision-making and communication style.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
     # High-pressure scenarios exacerbate indecisiveness, decreasing decision-making and risk assessment.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :conflicting_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflicting_information}) do
     # Conflicting information increases uncertainty, affecting problem-solving and self-reflection negatively.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :ample_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ample_information}) do
     # Ample information provides clarity, boosting decision-making and problem-solving capabilities.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

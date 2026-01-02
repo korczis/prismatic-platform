@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Cynicism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :trust_breach}) do
+  def handle_event(%__MODULE__{} = state, %{type: :trust_breach}) do
     # A breach of trust significantly heightens skepticism and defensive posture.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Cynicism do
     }
   end
 
-  def handle_event(state, %{type: :reassurance}) do
+  def handle_event(%__MODULE__{} = state, %{type: :reassurance}) do
     # Receiving reassurance reduces skepticism and questioning motives, promoting a more balanced view.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Cynicism do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
     # An unexpected outcome triggers analytical thinking and a reassessment of motives.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Cynicism do
     }
   end
 
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions slightly reduce cynicism, promoting openness.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Cynicism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

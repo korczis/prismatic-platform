@@ -113,7 +113,7 @@ Handles the successful_completion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_completion}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_completion}) do
 
     # Successful task completion reinforces organizational skills, increasing confidence in task management and systematic thinking.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :successful_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :missed_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :missed_deadline}) do
     # Missing a deadline can decrease confidence in time management and priority setting, leading to a temporary reduction in these areas.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :successful_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
     # High-pressure situations can test organizational skills, sometimes leading to decreased resource allocation and task management capabilities.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :successful_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback can boost confidence and enhance systematic thinking and priority setting.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :successful_completion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

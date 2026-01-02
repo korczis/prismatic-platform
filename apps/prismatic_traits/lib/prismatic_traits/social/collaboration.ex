@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Social.Collaboration do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_team_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_team_project}) do
     # Successful team projects enhance group dynamics and communication effectiveness.
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Social.Collaboration do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Resolving conflicts improves problem-solving ability and empathy expression.
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Social.Collaboration do
     }
   end
 
-  def handle_event(state, %{type: :failed_collaborative_attempt}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failed_collaborative_attempt}) do
     # Failed attempts may reduce problem-solving ability and group dynamics temporarily.
     %__MODULE__{
       state
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Social.Collaboration do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Emotional.Confidence do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback boosts confidence by reinforcing self-belief and encouraging assertiveness.
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Emotional.Confidence do
     }
   end
 
-  def handle_event(state, %{type: :criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
     # Receiving criticism can challenge confidence, causing self-doubt and hesitation.
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Emotional.Confidence do
     }
   end
 
-  def handle_event(state, %{type: :success_achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :success_achievement}) do
     # Achieving success increases confidence, promoting more risk-taking and assertive social interactions.
     %__MODULE__{
       state
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Emotional.Confidence do
     }
   end
 
-  def handle_event(state, %{type: :failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failure}) do
     # Experiencing failure can decrease confidence, impacting decision-making and problem-solving negatively.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Emotional.Confidence do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Affective.Resilience do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances resilience by boosting confidence and emotional regulation.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Affective.Resilience do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress situations challenge resilience, demanding enhanced stress management and adaptability.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Affective.Resilience do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Successfully resolving conflict can improve problem solving and stress management, enhancing resilience.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Affective.Resilience do
     }
   end
 
-  def handle_event(state, %{type: :social_support_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_support_received}) do
     # Receiving social support strengthens resilience by boosting confidence and emotional regulation.
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Affective.Resilience do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

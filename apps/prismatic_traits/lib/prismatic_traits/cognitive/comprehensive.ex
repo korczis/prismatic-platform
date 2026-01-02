@@ -115,7 +115,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback enhances the ability to connect concepts and identify patterns more effectively
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
     # Engaging in a complex task boosts comprehensive thinking and systemic analysis abilities
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # Conflict scenarios can reduce the capacity to maintain clarity and interdisciplinary connections
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :dynamic_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :dynamic_environment}) do
     # A dynamic environment enhances adaptability and interdisciplinary connection skills
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

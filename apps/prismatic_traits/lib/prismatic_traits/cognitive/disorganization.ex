@@ -117,7 +117,7 @@ Handles the focus_improvement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :focus_improvement}) do
+def handle_event(%__MODULE__{} = state, %{type: :focus_improvement}) do
 
     # This event represents an improvement in focus, which can help manage disorganization.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :focus_improvement}) do
     }
   end
 
-  def handle_event(state, %{type: :stress_increase}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stress_increase}) do
     # An increase in stress typically exacerbates disorganization, reducing clarity.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :focus_improvement}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_activity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_activity}) do
     # Creative activities can positively channel disorganized thoughts into productive outputs.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :focus_improvement}) do
     }
   end
 
-  def handle_event(state, %{type: :environmental_chaos}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environmental_chaos}) do
     # Chaotic environments amplify disorganization, reducing effectiveness in various aspects.
     %__MODULE__{
       state
@@ -162,7 +162,7 @@ def handle_event(state, %{type: :focus_improvement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

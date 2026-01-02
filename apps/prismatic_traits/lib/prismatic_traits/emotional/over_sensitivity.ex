@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.OverSensitivity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance emotional well-being, boosting empathy and emotional awareness.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.OverSensitivity do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can lead to increased self-criticism and stress reactivity.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.OverSensitivity do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may heighten conflict aversion and stress reactivity.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.OverSensitivity do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # Supportive environments decrease stress and enhance emotional regulation.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.OverSensitivity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

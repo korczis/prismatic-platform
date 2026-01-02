@@ -115,7 +115,7 @@ Handles the creative_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :creative_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
 
     # Engaging in creative tasks enhances abstract thinking and creative expression as these tasks align well with the strengths of disorganized thinking.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :creative_task}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_task}) do
     # Structured tasks challenge the disorganized thinking trait, leading to decreased focus duration and problem-solving efficiency.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :creative_task}) do
     }
   end
 
-  def handle_event(state, %{type: :social_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_interaction}) do
     # Positive social interactions can improve communication style and creative expression through supportive dialogue.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :creative_task}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations exacerbate the scatter of thoughts, reducing focus duration and effective communication.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :creative_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

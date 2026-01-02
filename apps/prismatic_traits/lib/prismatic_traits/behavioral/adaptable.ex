@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Behavioral.Adaptable do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances flexibility and resilience, reinforcing adaptability
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Behavioral.Adaptable do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes challenge adaptability, potentially reducing composure and openness
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Behavioral.Adaptable do
     }
   end
 
-  def handle_event(state, %{type: :team_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_collaboration}) do
     # Collaboration boosts creativity and flexibility, enhancing adaptability
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Behavioral.Adaptable do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts can strain adaptability, decreasing resilience and composure
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Behavioral.Adaptable do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

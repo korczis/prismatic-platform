@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.Trustfulness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance trustfulness by reinforcing positive beliefs about others.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.Trustfulness do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions decrease trustfulness as they introduce doubts about others' intentions.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Trustfulness do
     }
   end
 
-  def handle_event(state, %{type: :build_relationship}) do
+  def handle_event(%__MODULE__{} = state, %{type: :build_relationship}) do
     # Building relationships inherently requires and fosters trust, enhancing this trait.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.Trustfulness do
     }
   end
 
-  def handle_event(state, %{type: :experience_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_conflict}) do
     # Experiencing conflict tests trustfulness, potentially challenging one's resilience.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.Trustfulness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

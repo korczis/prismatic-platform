@@ -72,7 +72,7 @@ defmodule PrismaticTraits.Emotional.Gullibility do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
     # Positive reinforcement increases trust and persuasion susceptibility.
     %__MODULE__{
       state
@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Emotional.Gullibility do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback decreases trust and information acceptance.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Emotional.Gullibility do
     }
   end
 
-  def handle_event(state, %{type: :authoritative_instruction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :authoritative_instruction}) do
     # Authoritative instruction increases compliance and naivety.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Emotional.Gullibility do
     }
   end
 
-  def handle_event(state, %{type: :peer_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :peer_pressure}) do
     # Peer pressure increases persuasion susceptibility.
     %__MODULE__{
       state
@@ -107,7 +107,7 @@ defmodule PrismaticTraits.Emotional.Gullibility do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -114,7 +114,7 @@ Handles the deep_discussion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :deep_discussion}) do
+def handle_event(%__MODULE__{} = state, %{type: :deep_discussion}) do
 
     # In a deep discussion, circular thinkers find opportunities to explore ideas fully, enhancing recursion and introspection.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :deep_discussion}) do
     }
   end
 
-  def handle_event(state, %{type: :urgent_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
     # Urgent decisions challenge circular thinkers, often increasing hesitancy and reducing clarity.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :deep_discussion}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_brainstorm}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_brainstorm}) do
     # Creative brainstorming encourages circular thinkers to explore patterns and connections freely.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :deep_discussion}) do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
     # High-pressure scenarios can overwhelm circular thinkers, causing an increase in hesitancy and a decrease in introspection.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :deep_discussion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

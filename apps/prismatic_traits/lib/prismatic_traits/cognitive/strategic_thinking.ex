@@ -111,7 +111,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions provide new insights and enhance strategic capabilities.
     %__MODULE__{
@@ -121,7 +121,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions may cause strategic thinkers to become more cautious, slightly hindering their foresight.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :information_scarcity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :information_scarcity}) do
     # Scarcity of information limits the ability to make informed strategic decisions.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :environmental_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environmental_change}) do
     # Environmental changes challenge strategic thinkers to adapt quickly, which can be both a stress and a growth opportunity.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

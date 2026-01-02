@@ -116,7 +116,7 @@ Handles the new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
 
     # New information enhances adaptability and problem-solving as it provides additional perspectives and potential solutions.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :deadline_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deadline_pressure}) do
     # Deadline pressure might reduce adaptability as focus narrows to meet time constraints.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
     # Encountering conflict can challenge conflict resolution abilities and communication effectiveness.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
     # Supportive feedback boosts communication effectiveness and decision-making by reinforcing confidence and clarity.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

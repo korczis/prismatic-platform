@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Personality.Adventurousness do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions boost adventurous traits, encouraging more exploration and risk-taking.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Personality.Adventurousness do
     }
   end
 
-  def handle_event(state, %{type: :restrictive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
     # Restrictive environments dampen adventurous behaviors, as freedom to explore is limited.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Personality.Adventurousness do
     }
   end
 
-  def handle_event(state, %{type: :innovative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :innovative_task}) do
     # Innovative tasks align with adventurousness, fostering creativity and exploration.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Personality.Adventurousness do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict can reduce adventurousness, as focus shifts to resolution.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Personality.Adventurousness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

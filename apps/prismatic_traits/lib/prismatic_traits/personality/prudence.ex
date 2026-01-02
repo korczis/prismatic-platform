@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Personality.Prudence do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces prudent behavior by validating thoughtful decision-making
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Personality.Prudence do
     }
   end
 
-  def handle_event(state, %{type: :high_stakes_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
     # High-stakes situations increase prudence as the risk factors necessitate careful analysis
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Personality.Prudence do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict can decrease prudent behavior as stress impacts decision-making capabilities
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Personality.Prudence do
     }
   end
 
-  def handle_event(state, %{type: :ambiguous_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_scenario}) do
     # Ambiguity can slightly reduce prudent behavior due to uncertainty in outcomes
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Personality.Prudence do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

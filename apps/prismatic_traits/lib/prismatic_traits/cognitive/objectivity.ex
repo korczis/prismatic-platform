@@ -118,7 +118,7 @@ Handles the exposure_to_new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :exposure_to_new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :exposure_to_new_information}) do
 
     # Exposure to new information enhances objectivity by broadening perspective and reducing bias
     %__MODULE__{
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :exposure_to_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :emotional_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_conflict}) do
     # Emotional conflict can detract from objectivity by emphasizing emotional responses over rational judgment
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :exposure_to_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_problem_solving}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_problem_solving}) do
     # Solving complex problems reinforces objectivity by necessitating detailed analysis and unbiased evaluation
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ def handle_event(state, %{type: :exposure_to_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :bias_inducing_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :bias_inducing_scenario}) do
     # Scenarios that induce bias can impair objectivity by favoring preconceived notions over impartial analysis
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ def handle_event(state, %{type: :exposure_to_new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

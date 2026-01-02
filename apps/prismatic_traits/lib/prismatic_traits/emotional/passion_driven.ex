@@ -87,7 +87,7 @@ defmodule PrismaticTraits.Emotional.PassionDriven do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances motivation and emotional resilience, reinforcing passion-driven behaviors
     %__MODULE__{
       state
@@ -96,7 +96,7 @@ defmodule PrismaticTraits.Emotional.PassionDriven do
     }
   end
 
-  def handle_event(state, %{type: :creative_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
     # Creative challenges stimulate passion, leading to increased creative expression and motivation
     %__MODULE__{
       state
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Emotional.PassionDriven do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can stress emotional resilience but also activate passionate problem-solving
     %__MODULE__{
       state
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Emotional.PassionDriven do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks might slightly lower motivation but do not significantly impact passion-driven traits
     %__MODULE__{
       state
@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Emotional.PassionDriven do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

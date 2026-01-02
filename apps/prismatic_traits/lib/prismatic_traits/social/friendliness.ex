@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Social.Friendliness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback bolsters the trait, enhancing openness and warmth
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Social.Friendliness do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions lead to a temporary retraction in openness and sociability
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Social.Friendliness do
     }
   end
 
-  def handle_event(state, %{type: :social_gathering}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_gathering}) do
     # Social gatherings enhance sociability and trust-building
     %__MODULE__{
       state
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Social.Friendliness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations reduce emotional warmth and increase conflict aversion
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Social.Friendliness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

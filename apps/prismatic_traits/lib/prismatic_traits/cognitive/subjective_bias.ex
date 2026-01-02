@@ -116,7 +116,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback reinforces personal judgment and emotional interpretation, enhancing subjective bias.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :critical_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :critical_discussion}) do
     # A critical discussion challenges subjective biases, encouraging more objective decision-making.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :emotional_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_stress}) do
     # Emotional stress increases reliance on personal bias, affecting judgment and communication.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_work}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_work}) do
     # Collaborative work encourages balancing subjective views with group input, reducing personal bias.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

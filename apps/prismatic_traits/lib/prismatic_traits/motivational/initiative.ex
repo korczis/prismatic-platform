@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Motivational.Initiative do
 
 
   @impl true
-  def handle_event(state, %{type: :success_achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :success_achievement}) do
     # Achieving success boosts initiative by reinforcing confidence and a sense of accomplishment.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Motivational.Initiative do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Experiencing a setback might decrease initiative as it can shake confidence and motivation.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Motivational.Initiative do
     }
   end
 
-  def handle_event(state, %{type: :supportive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
     # Receiving supportive feedback enhances initiative by validating efforts and encouraging continued action.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Motivational.Initiative do
     }
   end
 
-  def handle_event(state, %{type: :overwhelming_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :overwhelming_task}) do
     # Facing an overwhelming task can reduce initiative as it may seem insurmountable without sufficient support.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Motivational.Initiative do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

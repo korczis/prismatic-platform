@@ -115,7 +115,7 @@ Handles the task_completion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :task_completion}) do
+def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
 
     # Completing a task successfully reinforces confidence in detail-oriented skills, enhancing precision and thoroughness.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :task_failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_failure}) do
     # Failure may lead to self-doubt, reducing confidence in detail-oriented abilities, thus decreasing precision and analysis.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the value of detail-oriented work, boosting enthusiasm and engagement.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can cause a temporary dip in confidence, affecting focus and precision.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

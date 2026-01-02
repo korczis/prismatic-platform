@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Personality.Discipline do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts discipline by reinforcing productive behaviors and increasing motivation.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Personality.Discipline do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback might slightly reduce discipline by causing doubt and decreasing morale.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Personality.Discipline do
     }
   end
 
-  def handle_event(state, %{type: :urgent_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_deadline}) do
     # Urgent deadlines enhance focus and consistency as the individual channels energy into completing tasks.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Personality.Discipline do
     }
   end
 
-  def handle_event(state, %{type: :creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
     # Creative tasks may reduce consistency as the discipline trait needs to adapt to less structured activities.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Personality.Discipline do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

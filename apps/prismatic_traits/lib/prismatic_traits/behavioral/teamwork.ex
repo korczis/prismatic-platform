@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Teamwork do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
     # Successful collaboration increases group cohesion and shared goal focus, reflecting improved teamwork dynamics.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Teamwork do
     }
   end
 
-  def handle_event(state, %{type: :conflict_arose}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_arose}) do
     # Conflict arising decreases group cohesion and conflict resolution as tensions may weaken teamwork.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Teamwork do
     }
   end
 
-  def handle_event(state, %{type: :team_building_activity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_building_activity}) do
     # Team-building activities enhance interpersonal communication and group cohesion by fostering understanding.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Teamwork do
     }
   end
 
-  def handle_event(state, %{type: :project_deadline_met}) do
+  def handle_event(%__MODULE__{} = state, %{type: :project_deadline_met}) do
     # Meeting project deadlines boosts collaborative problem-solving and shared goal focus, reinforcing effective teamwork.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Teamwork do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

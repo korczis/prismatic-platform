@@ -114,7 +114,7 @@ Handles the positive_reinforcement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_reinforcement}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
 
     # Positive reinforcement can decrease avoidance by boosting confidence and reducing anxiety
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback heightens avoidance due to increased fear of failure and conflict
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
     # Complex decisions increase perceived risk, leading to higher avoidance and procrastination
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

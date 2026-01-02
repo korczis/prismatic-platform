@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Gullibility do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances trust and openness, increasing gullibility.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Gullibility do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback introduces doubt and skepticism, reducing gullibility.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Gullibility do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflicts foster skepticism, reducing gullibility significantly.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Gullibility do
     }
   end
 
-  def handle_event(state, %{type: :new_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
     # Exposure to new information increases openness but may slightly decrease risk awareness.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Gullibility do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

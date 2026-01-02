@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Analytical do
     ]
 
   @impl true
-  def handle_event(state, %{type: :complex_problem}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
     # Complex problems stimulate analytical thinking, enhancing critical thinking and logical reasoning.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Analytical do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can dull the sharpness of analytical capabilities, slightly decreasing pattern recognition.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Analytical do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_effort}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_effort}) do
     # Collaborative efforts can introduce new perspectives, enhancing pattern recognition and evidence evaluation.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Analytical do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
     # Unexpected challenges may temporarily unsettle systematic planning and evidence evaluation.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Analytical do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -24,7 +24,7 @@ Handles the illogical_argument event and updates trait state.
     true
 
 """
-def handle_event(state, %{type: :illogical_argument}) do
+def handle_event(%__MODULE__{} = state, %{type: :illogical_argument}) do
 
     %__MODULE__{
       state
@@ -33,7 +33,7 @@ def handle_event(state, %{type: :illogical_argument}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_problem}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
     %__MODULE__{
       state
       | systematic_approach: min(1.0, state.systematic_approach + 0.1),
@@ -41,7 +41,7 @@ def handle_event(state, %{type: :illogical_argument}) do
     }
   end
 
-  def handle_event(state, %{type: :emotional_appeal}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_appeal}) do
     %__MODULE__{
       state
       | objectivity: min(1.0, state.objectivity + 0.1),
@@ -49,7 +49,7 @@ def handle_event(state, %{type: :illogical_argument}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def calculate_weight(state, context) do

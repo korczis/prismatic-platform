@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Dominance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_leadership}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_leadership}) do
     # Successful leadership experiences reinforce the dominance trait, boosting assertiveness and influence.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Dominance do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution_failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution_failure}) do
     # Failure in resolving conflicts may decrease confidence in dominance, reducing assertiveness.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Dominance do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress situations can undermine the clarity and effectiveness of dominance.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Dominance do
     }
   end
 
-  def handle_event(state, %{type: :supportive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
     # Supportive feedback enhances the confidence and perceived efficacy of dominant behaviors.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.Dominance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

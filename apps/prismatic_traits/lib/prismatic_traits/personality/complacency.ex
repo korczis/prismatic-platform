@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Personality.Complacency do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces complacency, increasing comfort level and risk aversion
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Personality.Complacency do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge complacency, reducing comfort level and increasing change acceptance
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Personality.Complacency do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks support complacency, maintaining or slightly increasing comfort level
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Personality.Complacency do
     }
   end
 
-  def handle_event(state, %{type: :innovative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :innovative_task}) do
     # Innovative tasks challenge complacency, decreasing comfort level and increasing motivation
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Personality.Complacency do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -114,7 +114,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback reinforces analytical confidence, enhancing critical thinking and systematic processing.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may shake confidence, reducing critical thinking and systematic processing.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_problem}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
     # Tackling complex problems increases logical reasoning and evidence evaluation, as the trait thrives on complexity.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # High time pressure can lead to hurried reasoning, decreasing logical reasoning and evidence evaluation.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

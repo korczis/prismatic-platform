@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Conative.SelfReliance do
 
 
   @impl true
-  def handle_event(state, %{type: :encouraging_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encouraging_feedback}) do
     # Encouraging feedback boosts aspects of self-reliance by validating independent actions and decisions
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Conative.SelfReliance do
     }
   end
 
-  def handle_event(state, %{type: :obstacle_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :obstacle_encounter}) do
     # Encountering obstacles can challenge self-reliance, requiring self-motivation to overcome
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Conative.SelfReliance do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment enhances the individual's trust in their abilities to act independently
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Conative.SelfReliance do
     }
   end
 
-  def handle_event(state, %{type: :overwhelming_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :overwhelming_task}) do
     # Overwhelming tasks can decrease confidence in self-reliance due to perceived inability to manage alone
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Conative.SelfReliance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

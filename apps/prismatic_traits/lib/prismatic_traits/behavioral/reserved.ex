@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Reserved do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions promote trust, slightly enhancing reflective and communicative abilities.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Reserved do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can cause a reserved individual to withdraw, decreasing communication engagement.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Reserved do
     }
   end
 
-  def handle_event(state, %{type: :complex_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
     # Complex decisions engage analytical observation and reflective thinking, enhancing these aspects.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Reserved do
     }
   end
 
-  def handle_event(state, %{type: :public_speaking}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_speaking}) do
     # Public speaking challenges reserved individuals, decreasing emotional resilience and decision making.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.Reserved do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

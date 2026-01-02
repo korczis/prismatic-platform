@@ -115,7 +115,7 @@ Handles the overload event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :overload}) do
+def handle_event(%__MODULE__{} = state, %{type: :overload}) do
 
     # When faced with overload, the attention to detail decreases as the individual may prioritize speed over accuracy to cope.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :overload}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Performing routine tasks may slightly improve task completion as familiarity reduces the cognitive load.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :overload}) do
     }
   end
 
-  def handle_event(state, %{type: :critical_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :critical_task}) do
     # During critical tasks, the lack of care can lead to an increased error rate and decreased problem-solving capacity.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :overload}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
     # Engaging in creative tasks can bolster decision-making and reduce perceived error rate due to flexibility.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :overload}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

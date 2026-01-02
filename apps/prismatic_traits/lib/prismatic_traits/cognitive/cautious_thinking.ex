@@ -117,7 +117,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback boosts confidence, slightly reducing the need for extreme caution.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :encounter_uncertainty}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_uncertainty}) do
     # Uncertainty prompts cautious thinkers to increase scrutiny and information gathering.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations increase caution as they become more defensive and analytical.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :trusted_advice}) do
+  def handle_event(%__MODULE__{} = state, %{type: :trusted_advice}) do
     # Receiving advice from a trusted source slightly reduces caution and increases confidence.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -69,7 +69,7 @@ defmodule PrismaticTraits.Emotional.ImpulsiveDecisionMaking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance the impulsive decision-making tendency by reinforcing open emotional expression and quick responses.
     %__MODULE__{
       state
@@ -78,7 +78,7 @@ defmodule PrismaticTraits.Emotional.ImpulsiveDecisionMaking do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions might dampen impulsivity momentarily but could lead to an increased emotional response later.
     %__MODULE__{
       state
@@ -87,7 +87,7 @@ defmodule PrismaticTraits.Emotional.ImpulsiveDecisionMaking do
     }
   end
 
-  def handle_event(state, %{type: :urgent_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_scenario}) do
     # Urgent scenarios heighten the impulsive nature, pushing immediate decision-making and risk-taking.
     %__MODULE__{
       state
@@ -96,7 +96,7 @@ defmodule PrismaticTraits.Emotional.ImpulsiveDecisionMaking do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflicts may lead to a defensive impulsivity, causing a decrease in thoughtful decision-making.
     %__MODULE__{
       state
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Emotional.ImpulsiveDecisionMaking do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

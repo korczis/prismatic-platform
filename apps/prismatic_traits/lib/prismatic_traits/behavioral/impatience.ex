@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.Impatience do
     ]
 
   @impl true
-  def handle_event(state, %{type: :deadline_approaching}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
     # As a deadline approaches, impatience may increase, prompting faster decision-making and communication.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Behavioral.Impatience do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_delay}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_delay}) do
     # An unexpected delay can decrease frustration tolerance and increase urgency to complete tasks.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Behavioral.Impatience do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # During conflict resolution, impatience can either increase or decrease depending on the outcome.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.Impatience do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

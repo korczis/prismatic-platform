@@ -114,7 +114,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback can boost confidence, improving verbal expression and self-perception.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may increase anxiety, decreasing verbal expression and emotional resilience.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations can reduce emotional resilience and affect social interaction negatively.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment can enhance social interaction and verbal expression.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

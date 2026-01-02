@@ -115,7 +115,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback reinforces the trait, enhancing confidence in quick judgments.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_problem}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
     # Complex problems challenge the trait, decreasing its effectiveness as deeper analysis is required.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # Time pressure amplifies the trait, increasing reliance on quick and efficient decision-making.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :ambiguous_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_information}) do
     # Ambiguous information slightly reduces the trait's effectiveness as it struggles with uncertainty.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

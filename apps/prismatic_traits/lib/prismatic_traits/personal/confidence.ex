@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Personal.Confidence do
 
 
   @impl true
-  def handle_event(state, %{type: :achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
     # Achievements bolster confidence, increasing self-assurance and assertiveness.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Personal.Confidence do
     }
   end
 
-  def handle_event(state, %{type: :failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failure}) do
     # Failures can temporarily decrease confidence, affecting decisiveness and resilience.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Personal.Confidence do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances confidence, boosting adaptability and self-assurance.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Personal.Confidence do
     }
   end
 
-  def handle_event(state, %{type: :criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
     # Criticism can lower confidence, affecting assertiveness and self-assurance.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Personal.Confidence do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

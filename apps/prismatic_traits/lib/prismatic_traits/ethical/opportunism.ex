@@ -141,7 +141,7 @@ defmodule PrismaticTraits.Ethical.Opportunism do
 
 
   @impl true
-  def handle_event(state, %{type: :opportunity_present}) do
+  def handle_event(%__MODULE__{} = state, %{type: :opportunity_present}) do
     # When presented with an opportunity, this trait enhances decision making and strategic planning.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ defmodule PrismaticTraits.Ethical.Opportunism do
     }
   end
 
-  def handle_event(state, %{type: :ethical_dilemma}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ethical_dilemma}) do
     # Facing an ethical dilemma, the trait emphasizes ethical consideration and reduces risk-taking.
     %__MODULE__{
       state
@@ -159,7 +159,7 @@ defmodule PrismaticTraits.Ethical.Opportunism do
     }
   end
 
-  def handle_event(state, %{type: :resource_scarcity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
     # In resource scarcity, ethical consideration becomes paramount, reducing opportunistic behavior.
     %__MODULE__{
       state
@@ -168,7 +168,7 @@ defmodule PrismaticTraits.Ethical.Opportunism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # During conflicts, the trait's opportunistic nature is subdued to prioritize ethical resolution.
     %__MODULE__{
       state
@@ -177,7 +177,7 @@ defmodule PrismaticTraits.Ethical.Opportunism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

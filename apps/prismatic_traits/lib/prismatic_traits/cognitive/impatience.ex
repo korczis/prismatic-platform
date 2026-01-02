@@ -115,7 +115,7 @@ Handles the deadline_approaching event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :deadline_approaching}) do
+def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
 
     # As a deadline approaches, impatience increases, affecting decision-making speed and task focus.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :deadline_approaching}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_delay}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_delay}) do
     # Unexpected delays decrease frustration tolerance and increase the sense of urgency.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :deadline_approaching}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
     # Creative tasks allow impatience to be channeled into productive energy, enhancing completion rate.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :deadline_approaching}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations exacerbate impatience, reducing tolerance and increasing directness.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :deadline_approaching}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -116,7 +116,7 @@ Handles the new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
 
     # When new information is introduced, it enhances critical thinking and problem-solving capabilities.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :stakeholder_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stakeholder_feedback}) do
     # Stakeholder feedback enhances strategic planning and risk assessment as more perspectives are considered.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes challenge adaptability and can temporarily reduce strategic clarity.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High-stress situations can impact risk assessment and problem-solving negatively.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

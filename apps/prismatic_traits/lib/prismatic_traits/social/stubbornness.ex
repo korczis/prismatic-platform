@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Social.Stubbornness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :receive_praise}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_praise}) do
     # Receiving praise boosts determination as confidence is reinforced, reducing stubbornness slightly.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Social.Stubbornness do
     }
   end
 
-  def handle_event(state, %{type: :face_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_criticism}) do
     # Criticism often triggers defensiveness, increasing stubbornness to protect self-esteem.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Social.Stubbornness do
     }
   end
 
-  def handle_event(state, %{type: :engage_in_debate}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engage_in_debate}) do
     # During debates, stubbornness intensifies as the individual holds firm to their beliefs.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Social.Stubbornness do
     }
   end
 
-  def handle_event(state, %{type: :experience_failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_failure}) do
     # Experiencing failure may either harden or soften stubbornness depending on self-reflection.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Social.Stubbornness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

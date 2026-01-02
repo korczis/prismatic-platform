@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
 
 
   @impl true
-  def handle_event(state, %{type: :inspirational_speech}) do
+  def handle_event(%__MODULE__{} = state, %{type: :inspirational_speech}) do
     # Delivering an inspirational speech boosts the leader's ability to motivate the team and enhance their vision.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
     }
   end
 
-  def handle_event(state, %{type: :team_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_conflict}) do
     # Encountering team conflict challenges the leader's conflict resolution skills and emotional intelligence.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
     }
   end
 
-  def handle_event(state, %{type: :successful_project_completion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_project_completion}) do
     # Successfully completing a project enhances decision-making and reinforces motivation within the team.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Receiving negative feedback requires the leader to stabilize their emotional intelligence and decision-making.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

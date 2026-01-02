@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Social.Supportiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :received_positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_positive_feedback}) do
     # Positive feedback enhances supportiveness by reinforcing the effectiveness of empathetic interactions.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Social.Supportiveness do
     }
   end
 
-  def handle_event(state, %{type: :experienced_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experienced_conflict}) do
     # Experiencing conflict can challenge supportiveness, potentially reducing empathy and patience.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Social.Supportiveness do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress situations may hinder supportiveness by reducing emotional availability and active listening.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Social.Supportiveness do
     }
   end
 
-  def handle_event(state, %{type: :team_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_success}) do
     # Success within a team setting boosts supportiveness, enhancing collaboration and encouragement.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Social.Supportiveness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

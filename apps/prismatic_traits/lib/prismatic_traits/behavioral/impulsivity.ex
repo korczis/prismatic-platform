@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Impulsivity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :stimulating_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stimulating_environment}) do
     # A stimulating environment increases impulsivity as it encourages quick reactions and spontaneous decisions.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Impulsivity do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # An unexpected obstacle can decrease impulsivity as it requires more careful consideration and planning.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Impulsivity do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can increase impulsivity by boosting confidence and encouraging immediate actions.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Impulsivity do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
     # High pressure situations can decrease impulsivity as they require more focused and deliberate actions.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.Impulsivity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

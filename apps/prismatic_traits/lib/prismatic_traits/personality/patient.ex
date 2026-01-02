@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Personality.Patient do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance composure and tolerance, reinforcing this trait.
     %__MODULE__{
       state
@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Personality.Patient do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can challenge patience, reducing composure and stress resistance.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ defmodule PrismaticTraits.Personality.Patient do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # Time pressure can erode patience under pressure, affecting tolerance and composure.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ defmodule PrismaticTraits.Personality.Patient do
     }
   end
 
-  def handle_event(state, %{type: :relaxed_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :relaxed_environment}) do
     # A relaxed environment enhances all patience-related aspects.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ defmodule PrismaticTraits.Personality.Patient do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

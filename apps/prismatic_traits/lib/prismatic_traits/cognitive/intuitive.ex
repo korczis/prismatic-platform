@@ -108,7 +108,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback reinforces intuitive tendencies, boosting confidence in abstract reasoning.
     %__MODULE__{
@@ -118,7 +118,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_challenge}) do
     # Structured challenges may constrain intuitive processes, requiring more concrete thinking.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_project}) do
     # Collaborative projects can stimulate new ideas and enhance pattern recognition.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

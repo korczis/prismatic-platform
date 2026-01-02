@@ -117,7 +117,7 @@ Handles the challenge_beliefs event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :challenge_beliefs}) do
+def handle_event(%__MODULE__{} = state, %{type: :challenge_beliefs}) do
 
     # When beliefs are challenged, individuals may either reinforce their positions or consider new perspectives.
     # Here, belief rigidity increases due to defensive mechanisms.
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :challenge_beliefs}) do
     }
   end
 
-  def handle_event(state, %{type: :exposed_to_new_ideas}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposed_to_new_ideas}) do
     # Exposure to new ideas can potentially decrease belief rigidity and slightly increase adaptability.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :challenge_beliefs}) do
     }
   end
 
-  def handle_event(state, %{type: :social_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_support}) do
     # Social support typically solidifies dogmatic tendencies by affirming existing beliefs.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ def handle_event(state, %{type: :challenge_beliefs}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress can cause a fallback to rigid thinking and reduce adaptability.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ def handle_event(state, %{type: :challenge_beliefs}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

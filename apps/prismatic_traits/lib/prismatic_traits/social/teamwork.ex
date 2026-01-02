@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Social.Teamwork do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
     # Successful collaboration increases clarity and cohesion; the team works more efficiently together
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Social.Teamwork do
     }
   end
 
-  def handle_event(state, %{type: :conflict_occurred}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_occurred}) do
     # Conflicts decrease clarity and cohesion; unresolved issues can hinder teamwork
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Social.Teamwork do
     }
   end
 
-  def handle_event(state, %{type: :goal_achieved}) do
+  def handle_event(%__MODULE__{} = state, %{type: :goal_achieved}) do
     # Achieving goals reinforces the focus on shared objectives and success
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.Teamwork do
     }
   end
 
-  def handle_event(state, %{type: :isolated_work}) do
+  def handle_event(%__MODULE__{} = state, %{type: :isolated_work}) do
     # Working in isolation can decrease the focus on shared goals and communication clarity
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Social.Teamwork do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

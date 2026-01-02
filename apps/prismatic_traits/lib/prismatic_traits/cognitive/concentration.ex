@@ -113,7 +113,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback enhances concentration by boosting confidence and motivation.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :distraction_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :distraction_event}) do
     # Distractions can interrupt concentration, reducing focus and increasing cognitive load.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
     # Complex tasks require more mental effort, temporarily reducing concentration.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :calm_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
     # A calm environment enhances concentration by reducing sensory overload.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

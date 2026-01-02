@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.Insecure do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback provides a temporary boost to self-confidence, reducing self-doubt and anxiety.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Behavioral.Insecure do
     }
   end
 
-  def handle_event(state, %{type: :criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
     # Criticism exacerbates feelings of inadequacy, increasing self-doubt and triggering avoidance behavior.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Behavioral.Insecure do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions help mitigate anxiety and reduce the need for reassurance.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.Insecure do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
     # High-pressure situations increase stress and insecurity, leading to heightened avoidance behavior.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Behavioral.Insecure do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

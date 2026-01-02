@@ -115,7 +115,7 @@ Handles the positive_group_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_group_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_group_interaction}) do
 
     # Positive group interactions enhance consensus-building and idea sharing.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_group_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # Conflict scenarios reduce group coherence and collective decision-making ability.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_group_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :diverse_ideas_exposure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :diverse_ideas_exposure}) do
     # Exposure to diverse ideas enhances idea synthesis and perspective sharing.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :positive_group_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :competitive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :competitive_environment}) do
     # Competitive environments hinder consensus-building and collaborative processes.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :positive_group_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

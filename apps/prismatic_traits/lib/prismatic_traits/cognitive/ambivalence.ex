@@ -106,7 +106,7 @@ Handles the interaction_positive event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :interaction_positive}) do
+def handle_event(%__MODULE__{} = state, %{type: :interaction_positive}) do
 
     # Positive interactions can enhance the state of ambivalence by introducing additional positive emotions that compete with existing doubts.
     %__MODULE__{
@@ -116,7 +116,7 @@ def handle_event(state, %{type: :interaction_positive}) do
     }
   end
 
-  def handle_event(state, %{type: :interaction_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :interaction_conflict}) do
     # Conflict situations tend to reduce ambivalence by forcing decisions and reducing the luxury of indecision.
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :interaction_positive}) do
     }
   end
 
-  def handle_event(state, %{type: :thoughtful_consideration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :thoughtful_consideration}) do
     # Thoughtful consideration increases ambivalence as multiple perspectives are weighed more heavily.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :interaction_positive}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -117,7 +117,7 @@ Handles the new_challenge event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_challenge}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
 
     # Encountering a new challenge can spark innovative thinking, boosting creative problem-solving and lateral thinking.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :new_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can dull innovation by reducing the need for creativity, slightly decreasing innovation-related states.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :new_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
     # Supportive feedback reinforces innovative efforts, enhancing risk-taking and visionary ideation.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :new_challenge}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

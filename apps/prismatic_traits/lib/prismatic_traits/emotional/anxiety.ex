@@ -79,7 +79,7 @@ defmodule PrismaticTraits.Emotional.Anxiety do
     ]
 
   @impl true
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Exposure to a stressful situation elevates anxiety-related states like worry and alertness.
     %__MODULE__{
       state
@@ -88,7 +88,7 @@ defmodule PrismaticTraits.Emotional.Anxiety do
     }
   end
 
-  def handle_event(state, %{type: :relaxing_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :relaxing_environment}) do
     # A relaxing environment helps reduce anxiety-related states, decreasing worry and sensitivity.
     %__MODULE__{
       state
@@ -97,7 +97,7 @@ defmodule PrismaticTraits.Emotional.Anxiety do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive social interactions can significantly reduce anxiety, lowering avoidance and worry.
     %__MODULE__{
       state
@@ -106,7 +106,7 @@ defmodule PrismaticTraits.Emotional.Anxiety do
     }
   end
 
-  def handle_event(state, %{type: :critical_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :critical_feedback}) do
     # Receiving critical feedback increases anxiety, raising avoidance and sensitivity.
     %__MODULE__{
       state
@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Emotional.Anxiety do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -80,7 +80,7 @@ defmodule PrismaticTraits.Behavioral.Leadership do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_team_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_team_outcome}) do
     # This event reflects a positive outcome achieved by the team, boosting leadership confidence.
     %__MODULE__{
       state
@@ -89,7 +89,7 @@ defmodule PrismaticTraits.Behavioral.Leadership do
     }
   end
 
-  def handle_event(state, %{type: :communication_breakdown}) do
+  def handle_event(%__MODULE__{} = state, %{type: :communication_breakdown}) do
     # A communication breakdown decreases clarity and affects leadership effectiveness.
     %__MODULE__{
       state
@@ -98,7 +98,7 @@ defmodule PrismaticTraits.Behavioral.Leadership do
     }
   end
 
-  def handle_event(state, %{type: :strategic_shift}) do
+  def handle_event(%__MODULE__{} = state, %{type: :strategic_shift}) do
     # Shifting strategies require leaders to adapt, affecting their strategic vision.
     %__MODULE__{
       state
@@ -107,7 +107,7 @@ defmodule PrismaticTraits.Behavioral.Leadership do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Successfully resolving conflict enhances conflict management and team influence.
     %__MODULE__{
       state
@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Behavioral.Leadership do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

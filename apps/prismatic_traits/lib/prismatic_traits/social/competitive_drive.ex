@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Social.CompetitiveDrive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :victory_celebration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :victory_celebration}) do
     # A victory celebration enhances the competitive drive by reinforcing the rewards of competition, boosting confidence and aspirations.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Social.CompetitiveDrive do
     }
   end
 
-  def handle_event(state, %{type: :criticism_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism_received}) do
     # Receiving criticism can temporarily reduce competitive drive as it introduces self-doubt and focuses on personal shortcomings.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Social.CompetitiveDrive do
     }
   end
 
-  def handle_event(state, %{type: :high_stakes_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_challenge}) do
     # A high-stakes challenge significantly boosts competitive drive, as it aligns with the desire to excel in demanding situations.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Social.CompetitiveDrive do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
     # Collaborative tasks may slightly decrease competitive drive as focus shifts from individual success to group harmony and cooperation.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Social.CompetitiveDrive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -117,7 +117,7 @@ Handles the received_criticism event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :received_criticism}) do
+def handle_event(%__MODULE__{} = state, %{type: :received_criticism}) do
 
     # Criticism tends to increase defensiveness as the individual feels the need to protect their self-esteem
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :received_criticism}) do
     }
   end
 
-  def handle_event(state, %{type: :received_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_support}) do
     # Supportive interactions can decrease defensiveness as trust is reinforced
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :received_criticism}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations naturally escalate defensiveness due to perceived threats
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :received_criticism}) do
     }
   end
 
-  def handle_event(state, %{type: :stable_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stable_environment}) do
     # A stable environment helps reduce defensiveness as predictability and safety are increased
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :received_criticism}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

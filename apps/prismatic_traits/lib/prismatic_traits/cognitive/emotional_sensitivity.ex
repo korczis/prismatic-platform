@@ -113,7 +113,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions enhance emotional sensitivity, boosting empathy and emotional awareness.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions can diminish mood stability and adaptability, affecting emotional responses.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # Being in a supportive environment enhances mood stability and empathy, fostering positive emotional growth.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations challenge emotional awareness and mood stability, requiring greater adaptability.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

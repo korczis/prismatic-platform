@@ -78,7 +78,7 @@ defmodule PrismaticTraits.Communicative.SupportiveListening do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance supportive listening, strengthening active listening and empathetic response.
     %__MODULE__{
       state
@@ -87,7 +87,7 @@ defmodule PrismaticTraits.Communicative.SupportiveListening do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts can challenge supportive listening, slightly decreasing active listening and relationship building.
     %__MODULE__{
       state
@@ -96,7 +96,7 @@ defmodule PrismaticTraits.Communicative.SupportiveListening do
     }
   end
 
-  def handle_event(state, %{type: :emotional_outburst}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_outburst}) do
     # Emotional outbursts may bolster emotional intelligence and empathetic responses, as the trait seeks to connect.
     %__MODULE__{
       state
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Communicative.SupportiveListening do
     }
   end
 
-  def handle_event(state, %{type: :distant_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :distant_interaction}) do
     # Interactions with distant individuals may reduce empathetic response and relationship building.
     %__MODULE__{
       state
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Communicative.SupportiveListening do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

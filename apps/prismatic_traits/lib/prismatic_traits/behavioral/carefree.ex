@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Carefree do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance the carefree trait by boosting mood and engagement.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Carefree do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions slightly dampen the carefree trait, reducing positivity and engagement.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Carefree do
     }
   end
 
-  def handle_event(state, %{type: :urgent_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_task}) do
     # Urgent tasks require focus, which can temporarily reduce spontaneity and adaptability.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Carefree do
     }
   end
 
-  def handle_event(state, %{type: :creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
     # Engaging in creative tasks boosts spontaneity and positivity.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Carefree do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

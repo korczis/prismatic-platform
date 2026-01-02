@@ -116,7 +116,7 @@ Handles the goal_achieved event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :goal_achieved}) do
+def handle_event(%__MODULE__{} = state, %{type: :goal_achieved}) do
 
     # Achieving a goal reinforces the determined trait, boosting aspects related to goal orientation and persistence.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :goal_achieved}) do
     }
   end
 
-  def handle_event(state, %{type: :setback_encountered}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback_encountered}) do
     # Encountering a setback challenges determination, but also provides an opportunity to strengthen problem-solving skills.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :goal_achieved}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolved}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolved}) do
     # Resolving a conflict boosts determination by enhancing stress management and decision-making skills.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :goal_achieved}) do
     }
   end
 
-  def handle_event(state, %{type: :prolonged_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :prolonged_stress}) do
     # Prolonged stress can erode determination by affecting stress management and persistence.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :goal_achieved}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

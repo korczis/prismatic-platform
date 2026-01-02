@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Affective.Assertiveness do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     %__MODULE__{
       state
       | # Positive feedback boosts communication confidence.
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Affective.Assertiveness do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     %__MODULE__{
       state
       | # Negative feedback may reduce self-advocacy slightly.
@@ -140,7 +140,7 @@ defmodule PrismaticTraits.Affective.Assertiveness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     %__MODULE__{
       state
       | # In conflict, boundaries might be tested.
@@ -150,7 +150,7 @@ defmodule PrismaticTraits.Affective.Assertiveness do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     %__MODULE__{
       state
       | # Supportive environments enhance communication efforts.
@@ -160,7 +160,7 @@ defmodule PrismaticTraits.Affective.Assertiveness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

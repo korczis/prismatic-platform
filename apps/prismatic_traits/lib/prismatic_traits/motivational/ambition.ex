@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Motivational.Ambition do
 
 
   @impl true
-  def handle_event(state, %{type: :achieved_milestone}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achieved_milestone}) do
     # Achieving a milestone boosts ambition by solidifying confidence and motivating further progress
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Motivational.Ambition do
     }
   end
 
-  def handle_event(state, %{type: :faced_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :faced_obstacle}) do
     # Facing an obstacle tests resilience, potentially reducing ambition slightly, but can initiate strategic adaptations
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Motivational.Ambition do
     }
   end
 
-  def handle_event(state, %{type: :resource_influx}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_influx}) do
     # An influx of resources significantly boosts ambition by enabling more aggressive goal pursuit
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Motivational.Ambition do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_setback}) do
     # An unexpected setback can temporarily dampen ambition, requiring recovery and reevaluation
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Motivational.Ambition do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

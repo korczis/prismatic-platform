@@ -118,7 +118,7 @@ Handles the successful_outcome event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_outcome}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_outcome}) do
 
     # A successful outcome reinforces the solution-oriented trait, enhancing its aspects.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :successful_outcome}) do
     }
   end
 
-  def handle_event(state, %{type: :significant_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :significant_obstacle}) do
     # Facing a significant obstacle might challenge the trait but can also boost persistence.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :successful_outcome}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_effort}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_effort}) do
     # Collaborative efforts enhance the trait by encouraging creativity and solution diversity.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :successful_outcome}) do
     }
   end
 
-  def handle_event(state, %{type: :resource_scarcity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
     # Resource scarcity might limit straightforward solutions but can trigger creative problem-solving.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :successful_outcome}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

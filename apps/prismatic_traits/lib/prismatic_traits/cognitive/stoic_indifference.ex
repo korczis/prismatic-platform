@@ -114,7 +114,7 @@ Handles the high_stress_scenario event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :high_stress_scenario}) do
+def handle_event(%__MODULE__{} = state, %{type: :high_stress_scenario}) do
 
     # High stress scenarios increase the need for emotional control and stress management, prompting stoic individuals to enhance these aspects.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :high_stress_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations require enhanced conflict resolution skills and maintain communication clarity.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :high_stress_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions slightly decrease the need for emotional control as the environment is conducive to engagement.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :high_stress_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :urgent_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
     # Urgent decision-making scenarios require a boost in logical analysis to make quick, rational decisions.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :high_stress_scenario}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

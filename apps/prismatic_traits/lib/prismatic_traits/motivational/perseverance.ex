@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Motivational.Perseverance do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances perseverance by reinforcing commitment and boosting morale.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Motivational.Perseverance do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # Unexpected obstacles challenge perseverance, potentially increasing stress but also testing resilience.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Motivational.Perseverance do
     }
   end
 
-  def handle_event(state, %{type: :goal_achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
     # Achieving goals boosts perseverance by proving capability and increasing resilience for future tasks.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Motivational.Perseverance do
     }
   end
 
-  def handle_event(state, %{type: :prolonged_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :prolonged_stress}) do
     # Prolonged stress can diminish perseverance, making it harder to maintain focus and commitment.
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Motivational.Perseverance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

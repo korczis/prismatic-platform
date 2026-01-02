@@ -113,7 +113,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback boosts confidence, reducing hesitation and improving decision-making agility.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback increases caution, heightening hesitation and slowing decision processes.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :time_constraint}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_constraint}) do
     # Time constraints increase stress, leading to higher hesitation and potential decision paralysis.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :familiar_context}) do
+  def handle_event(%__MODULE__{} = state, %{type: :familiar_context}) do
     # Familiar contexts provide security, reducing over-cautiousness and fostering more fluid decision-making.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

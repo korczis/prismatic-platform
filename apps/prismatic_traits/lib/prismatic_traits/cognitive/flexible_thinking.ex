@@ -116,7 +116,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     %__MODULE__{
       state
       | # Negative feedback can cause a temporary dip in adaptability.
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
     %__MODULE__{
       state
       | # Unexpected challenges stimulate creative thinking.
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     %__MODULE__{
       state
       | # Routine tasks may slightly reduce the need for adaptability.
@@ -157,7 +157,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

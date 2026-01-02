@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Behavioral.Introverted do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_social_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_social_interaction}) do
     # Positive social interactions with familiar or supportive individuals increase comfort and engagement.
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Behavioral.Introverted do
     }
   end
 
-  def handle_event(state, %{type: :overstimulating_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :overstimulating_environment}) do
     # Overstimulating environments may lead to withdrawal and decreased energy levels.
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Behavioral.Introverted do
     }
   end
 
-  def handle_event(state, %{type: :engaging_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engaging_task}) do
     # Engaging tasks that align with personal interests can enhance focus and satisfaction.
     %__MODULE__{
       state
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Behavioral.Introverted do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can be draining and may lead to reduced emotional resilience.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Behavioral.Introverted do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

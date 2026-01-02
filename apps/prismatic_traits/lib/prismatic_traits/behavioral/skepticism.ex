@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Skepticism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :receive_verified_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_verified_information}) do
     # Receiving verified information slightly reduces skepticism, allowing for more trust.
     %__MODULE__{
       state
@@ -93,12 +93,12 @@ defmodule PrismaticTraits.Behavioral.Skepticism do
     }
   end
 
-  def handle_event(state, %{type: :receive_unverified_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_unverified_information}) do
     # Unverified information maintains skepticism, not affecting trust or evaluation significantly.
     state
   end
 
-  def handle_event(state, %{type: :experience_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_conflict}) do
     # Experiencing conflict heightens skepticism, focusing on self-preservation.
     %__MODULE__{
       state
@@ -107,7 +107,7 @@ defmodule PrismaticTraits.Behavioral.Skepticism do
     }
   end
 
-  def handle_event(state, %{type: :engage_in_debate}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engage_in_debate}) do
     # Engaging in debate enhances critical thinking and questioning assumptions.
     %__MODULE__{
       state
@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Behavioral.Skepticism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Insecurity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback can momentarily boost confidence, reducing self-doubt and the need for reassurance.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Insecurity do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback tends to increase self-doubt and sensitivity, reinforcing insecurity.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Insecurity do
     }
   end
 
-  def handle_event(state, %{type: :new_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
     # Facing new challenges can either bolster resilience or exacerbate insecurity depending on past experiences.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Insecurity do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions provide reassurance, reducing the intensity of insecurity.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.Insecurity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

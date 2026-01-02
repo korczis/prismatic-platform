@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Social.Introversion do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions provide a boost to social energy and reinforce introspective thinking.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Social.Introversion do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions drain social energy and can dampen creative focus.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Social.Introversion do
     }
   end
 
-  def handle_event(state, %{type: :quiet_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :quiet_environment}) do
     # Quiet environments enhance introspective thinking and creative focus.
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Social.Introversion do
     }
   end
 
-  def handle_event(state, %{type: :chaotic_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
     # Chaotic environments significantly drain emotional resilience and social energy.
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Social.Introversion do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

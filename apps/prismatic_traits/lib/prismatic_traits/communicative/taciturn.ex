@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Communicative.Taciturn do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions encourage slightly more verbal engagement and enhance listening skills.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Communicative.Taciturn do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions may lead to further withdrawal in verbal communication.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Communicative.Taciturn do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations significantly reduce verbal interaction and increase reliance on non-verbal cues.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Communicative.Taciturn do
     }
   end
 
-  def handle_event(state, %{type: :intimate_setting}) do
+  def handle_event(%__MODULE__{} = state, %{type: :intimate_setting}) do
     # In intimate settings, there might be a slight increase in verbal communication and social engagement.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Communicative.Taciturn do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

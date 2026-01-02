@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Personality.Stubbornness do
 
 
   @impl true
-  def handle_event(state, %{type: :encouragement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encouragement}) do
     # Encouragement enhances stubbornness by reinforcing self-belief and determination
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Personality.Stubbornness do
     }
   end
 
-  def handle_event(state, %{type: :criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
     # Criticism may challenge stubbornness, slightly reducing resolve and increasing openness to change
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Personality.Stubbornness do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations can either intensify stubbornness or lead to entrenchment, affecting tenacity
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Personality.Stubbornness do
     }
   end
 
-  def handle_event(state, %{type: :compromise}) do
+  def handle_event(%__MODULE__{} = state, %{type: :compromise}) do
     # In situations where compromise is necessary, stubbornness may decrease to allow for flexibility
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Personality.Stubbornness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

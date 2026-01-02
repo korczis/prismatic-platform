@@ -78,7 +78,7 @@ defmodule PrismaticTraits.Social.Harmony do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions bolster the harmony trait, enhancing abilities like empathy and communication.
     %__MODULE__{
       state
@@ -88,7 +88,7 @@ defmodule PrismaticTraits.Social.Harmony do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # Conflict scenarios challenge the harmony trait, potentially reducing the individual's ability to manage stress and resolve conflicts.
     %__MODULE__{
       state
@@ -97,7 +97,7 @@ defmodule PrismaticTraits.Social.Harmony do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment enhances most aspects of the harmony trait, allowing the individual to thrive.
     %__MODULE__{
       state
@@ -107,7 +107,7 @@ defmodule PrismaticTraits.Social.Harmony do
     }
   end
 
-  def handle_event(state, %{type: :hostile_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :hostile_environment}) do
     # A hostile environment can severely impact the harmony trait, reducing its effectiveness.
     %__MODULE__{
       state
@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Social.Harmony do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

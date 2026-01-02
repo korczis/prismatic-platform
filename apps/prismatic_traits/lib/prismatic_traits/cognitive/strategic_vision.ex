@@ -118,7 +118,7 @@ Handles the strategic_opportunity event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :strategic_opportunity}) do
+def handle_event(%__MODULE__{} = state, %{type: :strategic_opportunity}) do
 
     # When a strategic opportunity arises, the trait's effectiveness is bolstered, enhancing planning and pattern recognition.
     %__MODULE__{
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :strategic_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :unforeseen_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unforeseen_challenge}) do
     # Unforeseen challenges may temporarily lower strategic effectiveness, demanding recalibration of strategies.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :strategic_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :resource_constraint}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_constraint}) do
     # Resource constraints require a more focused strategic approach, reducing the scope of visionary communication.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ def handle_event(state, %{type: :strategic_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_success}) do
     # Successful collaboration enhances strategic vision by validating proposed strategies and ideas.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ def handle_event(state, %{type: :strategic_opportunity}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -111,7 +111,7 @@ Handles the brainstorming_session event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :brainstorming_session}) do
+def handle_event(%__MODULE__{} = state, %{type: :brainstorming_session}) do
 
     # Brainstorming sessions enhance creative capabilities, boosting ideation fluency and divergent thinking.
     %__MODULE__{
@@ -121,7 +121,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, %{type: :tight_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :tight_deadline}) do
     # Tight deadlines can constrain creative processes, reducing adaptive strategy and problem reframing.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_challenge}) do
     # Complex challenges stimulate the trait, enhancing pattern recognition and divergent thinking.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks do not demand high creativity, potentially reducing ideation fluency.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

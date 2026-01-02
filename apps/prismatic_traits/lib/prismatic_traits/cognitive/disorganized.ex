@@ -104,7 +104,7 @@ Handles the intense_focus_needed event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :intense_focus_needed}) do
+def handle_event(%__MODULE__{} = state, %{type: :intense_focus_needed}) do
 
     # When intense focus is needed, this trait may struggle, decreasing attention span and task management
     %__MODULE__{
@@ -114,7 +114,7 @@ def handle_event(state, %{type: :intense_focus_needed}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_environment}) do
     # A creative environment can enhance problem solving and decision making, aligning with the trait's strengths
     %__MODULE__{
       state
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :intense_focus_needed}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can exacerbate disorganized thinking, reducing effectiveness in several aspects
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :intense_focus_needed}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

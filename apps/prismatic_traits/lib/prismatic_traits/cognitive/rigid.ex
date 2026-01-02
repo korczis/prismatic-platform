@@ -116,7 +116,7 @@ Handles the routine_interruption event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :routine_interruption}) do
+def handle_event(%__MODULE__{} = state, %{type: :routine_interruption}) do
 
     # Interruption of routines challenges the rigid trait, decreasing adherence to routines and focus on consistency
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :routine_interruption}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
     # Being in a structured environment enhances the rigid trait, increasing preference for structure and rule-following behavior
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :routine_interruption}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes can decrease resistance to change, making the trait more adaptable temporarily
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :routine_interruption}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts can increase stress on the rigid trait, potentially making it more inflexible
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :routine_interruption}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

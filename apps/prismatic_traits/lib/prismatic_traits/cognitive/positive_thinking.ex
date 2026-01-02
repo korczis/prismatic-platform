@@ -117,7 +117,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback reinforces optimism, enhancing resilience and motivation.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback challenges optimism, requiring effort to maintain motivation.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :goal_achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
     # Achieving a goal boosts confidence and further motivates goal-oriented behavior.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations test stress management and resilience, though they can also lead to growth.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

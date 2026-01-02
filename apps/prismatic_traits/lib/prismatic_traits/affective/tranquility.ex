@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Affective.Tranquility do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance tranquility by reinforcing emotional stability and harmony.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Affective.Tranquility do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions challenge tranquility, leading to a slight decrease in emotional resilience.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Affective.Tranquility do
     }
   end
 
-  def handle_event(state, %{type: :stressful_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_event}) do
     # Stressful events decrease tranquility by challenging stress resilience and emotional stability.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Affective.Tranquility do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Successfully resolving conflicts can boost tranquility by affirming interpersonal harmony and emotional stability.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Affective.Tranquility do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Personality.Adaptability do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances adaptability by boosting confidence and openness to further adjustments.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ defmodule PrismaticTraits.Personality.Adaptability do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes test adaptability, often requiring enhanced problem-solving and stress management.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ defmodule PrismaticTraits.Personality.Adaptability do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge adaptability by straining emotional regulation and interpersonal interaction.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ defmodule PrismaticTraits.Personality.Adaptability do
     }
   end
 
-  def handle_event(state, %{type: :complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
     # Tackling complex tasks can enhance problem-solving skills and decision-making aspects of adaptability.
     %__MODULE__{
       state
@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Personality.Adaptability do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

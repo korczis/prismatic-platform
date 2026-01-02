@@ -114,7 +114,7 @@ Handles the challenge_encountered event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :challenge_encountered}) do
+def handle_event(%__MODULE__{} = state, %{type: :challenge_encountered}) do
 
     # Encountering a challenge tends to increase avoidance as the individual seeks to evade difficult situations.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :challenge_encountered}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can reduce avoidance tendencies by boosting confidence and perceived support.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :challenge_encountered}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations typically amplify avoidance behaviors as a protective response.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :challenge_encountered}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment can lower avoidance by providing safety and reassurance.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :challenge_encountered}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

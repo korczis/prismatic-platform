@@ -104,7 +104,7 @@ Handles the supportive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :supportive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
 
     # Supportive feedback slightly boosts decision-making and self-confidence by providing reassurance.
     %__MODULE__{
@@ -114,7 +114,7 @@ def handle_event(state, %{type: :supportive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :critical_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :critical_feedback}) do
     # Critical feedback can increase doubt, lowering self-confidence and decision-making ability.
     %__MODULE__{
       state
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :supportive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :deadline_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deadline_pressure}) do
     # Deadline pressures can exacerbate indecisiveness by increasing stress levels.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :supportive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :clear_guidance}) do
+  def handle_event(%__MODULE__{} = state, %{type: :clear_guidance}) do
     # Clear guidance helps reduce indecisiveness by providing direction and clarity.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :supportive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

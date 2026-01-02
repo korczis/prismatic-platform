@@ -116,7 +116,7 @@ Handles the exposure_to_new_ideas event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :exposure_to_new_ideas}) do
+def handle_event(%__MODULE__{} = state, %{type: :exposure_to_new_ideas}) do
 
     # Exposure to new ideas challenges closed-mindedness, slightly reducing belief rigidity.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :exposure_to_new_ideas}) do
     }
   end
 
-  def handle_event(state, %{type: :reinforcement_of_existing_beliefs}) do
+  def handle_event(%__MODULE__{} = state, %{type: :reinforcement_of_existing_beliefs}) do
     # Reinforcement of existing beliefs strengthens closed-mindedness, increasing belief rigidity.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :exposure_to_new_ideas}) do
     }
   end
 
-  def handle_event(state, %{type: :engagement_in_debate}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engagement_in_debate}) do
     # Engagement in debate may temporarily reduce resistance to change as alternative perspectives are considered.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :exposure_to_new_ideas}) do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_biased_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_biased_information}) do
     # Exposure to biased information increases belief rigidity and confirmation bias.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :exposure_to_new_ideas}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

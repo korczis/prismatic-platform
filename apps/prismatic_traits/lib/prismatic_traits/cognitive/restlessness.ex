@@ -114,7 +114,7 @@ Handles the creative_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :creative_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
 
     # Creative tasks invigorate mental agility and adaptability, increasing these aspects.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :creative_task}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks decrease focus duration and mental agility due to lack of stimulation.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :creative_task}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations increase impulsive tendencies and emotional volatility.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :creative_task}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
     # Structured environments can help stabilize emotional volatility but may reduce adaptability.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :creative_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

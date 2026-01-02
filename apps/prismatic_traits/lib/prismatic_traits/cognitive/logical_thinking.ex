@@ -117,7 +117,7 @@ Handles the new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
 
     # New information can enhance logical thinking by providing additional data for analysis
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations can impair logical thinking, reducing clarity and consistency
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_discussion}) do
     # Engaging in collaborative discussions can enhance problem-solving and strategic planning
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # Time pressure can reduce the effectiveness of logical thinking, leading to rushed conclusions
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

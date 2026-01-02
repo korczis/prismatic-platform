@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Emotional.Cautiousness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions boost the cautious individual's confidence, enhancing resilience and communication.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Emotional.Cautiousness do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions cause cautious individuals to become more reserved and introspective.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Emotional.Cautiousness do
     }
   end
 
-  def handle_event(state, %{type: :high_risk_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_risk_decision}) do
     # High-risk decisions amplify caution, slowing decision-making and increasing scrutiny.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Emotional.Cautiousness do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment helps cautious individuals feel more at ease, boosting communication.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Emotional.Cautiousness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

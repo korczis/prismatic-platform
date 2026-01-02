@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Social.Inhibition do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can reduce inhibition, encouraging more open expression
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Social.Inhibition do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback increases inhibition, leading to greater social caution
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Social.Inhibition do
     }
   end
 
-  def handle_event(state, %{type: :large_group_exposure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :large_group_exposure}) do
     # Exposure to large groups can heighten inhibition due to increased social complexity
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Social.Inhibition do
     }
   end
 
-  def handle_event(state, %{type: :authority_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :authority_interaction}) do
     # Interaction with authority figures tends to increase inhibition due to perceived pressure
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Social.Inhibition do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

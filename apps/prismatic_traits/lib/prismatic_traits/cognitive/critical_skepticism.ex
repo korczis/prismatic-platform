@@ -116,7 +116,7 @@ Handles the receive_new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :receive_new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :receive_new_information}) do
 
     # Receiving new information heightens curiosity and the need for critical evaluation.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :receive_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :information_contradiction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :information_contradiction}) do
     # Encountering contradictions enhances skepticism, prompting further analysis and reassessment.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :receive_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :expert_confirmation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :expert_confirmation}) do
     # Confirmation from experts boosts confidence in findings but maintains an edge of skepticism.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :receive_new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

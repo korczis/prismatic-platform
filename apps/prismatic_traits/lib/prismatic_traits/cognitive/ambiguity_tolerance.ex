@@ -108,7 +108,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # A positive interaction encourages openness and increases adaptability, enhancing ambiguity tolerance.
     %__MODULE__{
@@ -118,7 +118,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # A negative interaction can introduce stress, reducing both stress resilience and adaptability, thus lowering ambiguity tolerance.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
     # Engaging in complex tasks enhances innovative thinking and openness to experience, boosting ambiguity tolerance.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may slightly decrease innovative thinking due to the lack of new stimuli.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

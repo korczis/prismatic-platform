@@ -135,7 +135,7 @@ defmodule PrismaticTraits.Adaptive.Rigidity do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces rigidity, boosting decision-making confidence and emotional resilience.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ defmodule PrismaticTraits.Adaptive.Rigidity do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes challenge rigidity, requiring more adaptability and flexible communication.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ defmodule PrismaticTraits.Adaptive.Rigidity do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts stress the rigidity trait, impacting decision-making and emotional resilience.
     %__MODULE__{
       state
@@ -162,7 +162,7 @@ defmodule PrismaticTraits.Adaptive.Rigidity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

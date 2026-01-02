@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Communicative.Passive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback encourages more engagement, boosting active listening and harmonious interaction.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Communicative.Passive do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations increase the tendency to avoid confrontation, reducing active listening and engagement.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Communicative.Passive do
     }
   end
 
-  def handle_event(state, %{type: :introspective_moment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :introspective_moment}) do
     # Introspective moments enhance reflective thinking and careful word choice.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Communicative.Passive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

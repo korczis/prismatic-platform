@@ -118,7 +118,7 @@ Handles the exposure_to_new_ideas event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :exposure_to_new_ideas}) do
+def handle_event(%__MODULE__{} = state, %{type: :exposure_to_new_ideas}) do
 
     # Exposure to new ideas stimulates independent thinking, enhancing problem-solving and idea generation
     %__MODULE__{
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :exposure_to_new_ideas}) do
     }
   end
 
-  def handle_event(state, %{type: :criticism_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism_received}) do
     # Constructive criticism can enhance critical analysis but may decrease temporary self-reflection
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :exposure_to_new_ideas}) do
     }
   end
 
-  def handle_event(state, %{type: :restrictive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
     # A restrictive environment can stifle independent thinking, reducing self-reflection and autonomous learning
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ def handle_event(state, %{type: :exposure_to_new_ideas}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Personality.Adventurous do
 
 
   @impl true
-  def handle_event(state, %{type: :new_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_experience}) do
     # Exposure to new experiences enhances adventurous tendencies, boosting enthusiasm and willingness to engage.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Personality.Adventurous do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can dampen the adventurous spirit, leading to slight reductions in engagement and enthusiasm.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Personality.Adventurous do
     }
   end
 
-  def handle_event(state, %{type: :challenge_faced}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenge_faced}) do
     # Facing challenges bolsters adaptability and resilience, reinforcing the adventurous approach to problem-solving.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Personality.Adventurous do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations might cause a temporary dip in adventurous behavior due to cautiousness.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Personality.Adventurous do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

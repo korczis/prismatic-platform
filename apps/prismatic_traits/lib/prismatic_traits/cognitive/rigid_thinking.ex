@@ -111,7 +111,7 @@ Handles the receive_positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :receive_positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
 
     # Receiving positive feedback reinforces the tendency to adhere to structured thinking, increasing confidence in established patterns.
     %__MODULE__{
@@ -121,7 +121,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :face_unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_unexpected_change}) do
     # Facing unexpected change challenges rigid thinking, requiring adaptation and potentially reducing reliance on fixed patterns.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :engage_in_complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engage_in_complex_task}) do
     # Engaging in complex tasks that are new or ambiguous can test the limits of rigid thinking, requiring more flexible approaches.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

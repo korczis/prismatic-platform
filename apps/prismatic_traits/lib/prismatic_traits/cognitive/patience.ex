@@ -119,7 +119,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions reinforce patience by boosting emotional regulation and empathetic listening.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions challenge patience, slightly reducing emotional regulation and stress management.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
     # Complex tasks can reduce patience but also encourage deliberate decision-making as a compensatory mechanism.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :urgent_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_situation}) do
     # Urgent situations challenge patience by requiring quick responses, impacting conflict resolution and stress management.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

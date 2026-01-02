@@ -115,7 +115,7 @@ Handles the strategic_opportunity event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :strategic_opportunity}) do
+def handle_event(%__MODULE__{} = state, %{type: :strategic_opportunity}) do
 
     # When a strategic opportunity arises, cunning individuals are likely to increase their strategic planning
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :strategic_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_challenge}) do
     # Facing a complex challenge enhances adaptive problem-solving and resourcefulness
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :strategic_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :social_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_conflict}) do
     # Social conflicts may temporarily decrease social navigation and anticipation of outcomes
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :strategic_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :resource_scarcity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
     # Resource scarcity challenges resourcefulness but can also hone strategic planning
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :strategic_opportunity}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

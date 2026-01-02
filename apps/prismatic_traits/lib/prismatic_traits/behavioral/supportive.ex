@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Supportive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances supportive behaviors by reinforcing the value of supportive interactions.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Supportive do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge supportive traits, requiring increased effort to maintain supportiveness.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Supportive do
     }
   end
 
-  def handle_event(state, %{type: :community_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :community_event}) do
     # Community events provide opportunities to express supportive traits through engagement and cooperation.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Supportive do
     }
   end
 
-  def handle_event(state, %{type: :high_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
     # High stress can temporarily reduce supportive behaviors as individuals become more inward-focused.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Supportive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -117,7 +117,7 @@ Handles the unexpected_opportunity event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :unexpected_opportunity}) do
+def handle_event(%__MODULE__{} = state, %{type: :unexpected_opportunity}) do
 
     # An unexpected opportunity increases the readiness to act and strategic decision-making
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :unexpected_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
     # An unexpected challenge tests adaptability and can refine strategic approaches
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :unexpected_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :resource_scarcity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
     # Scarcity necessitates cautious resource management, slightly reducing risk tolerance
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :unexpected_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces confidence in strategic and opportunistic endeavors
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :unexpected_opportunity}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

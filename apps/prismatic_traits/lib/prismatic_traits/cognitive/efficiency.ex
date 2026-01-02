@@ -115,7 +115,7 @@ Handles the increase_focus event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :increase_focus}) do
+def handle_event(%__MODULE__{} = state, %{type: :increase_focus}) do
 
     # Increasing focus supports efficiency by improving information processing and task execution.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :increase_focus}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # Unexpected obstacles can reduce efficiency by disrupting task flow and decision-making.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :increase_focus}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts efficiency by reinforcing effective goal-setting and time management.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :increase_focus}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
     # High stress levels reduce efficiency by impairing information processing and decision-making abilities.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :increase_focus}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

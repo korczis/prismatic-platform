@@ -107,7 +107,7 @@ Handles the positive_experience event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_experience}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_experience}) do
 
     # Positive experiences enhance emotional resilience by reinforcing adaptive coping mechanisms.
     %__MODULE__{
@@ -117,7 +117,7 @@ def handle_event(state, %{type: :positive_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict can challenge emotional resilience, impacting emotional control and conflict resolution.
     %__MODULE__{
       state
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :positive_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations test resilience, affecting stress management and adaptability.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :positive_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions bolster resilience, enhancing emotional control and positive outlook.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :positive_experience}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

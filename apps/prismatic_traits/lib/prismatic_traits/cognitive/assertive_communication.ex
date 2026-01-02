@@ -115,7 +115,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback enhances the assertive communication trait by reinforcing confidence.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may challenge assertive communication, requiring careful management to prevent escalation.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :public_speaking}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_speaking}) do
     # Public speaking can be a challenge for assertive communication, slightly decreasing clarity and confidence.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :private_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :private_discussion}) do
     # Private discussions tend to support assertive communication, enhancing clarity and confidence.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

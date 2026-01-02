@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
 
 
   @impl true
-  def handle_event(state, %{type: :successful_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
     # Successful collaboration enhances confidence in teamwork, boosting related aspects.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Resolving conflict successfully increases capabilities in conflict resolution and negotiation.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
     }
   end
 
-  def handle_event(state, %{type: :communication_breakdown}) do
+  def handle_event(%__MODULE__{} = state, %{type: :communication_breakdown}) do
     # A breakdown in communication may temporarily reduce efficiency and collaboration.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
     }
   end
 
-  def handle_event(state, %{type: :task_completion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
     # Completing tasks effectively can enhance problem-solving and team dynamics.
     %__MODULE__{
       state
@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

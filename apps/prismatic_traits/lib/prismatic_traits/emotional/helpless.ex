@@ -54,7 +54,7 @@ defmodule PrismaticTraits.Emotional.Helpless do
     ]
 
   @impl true
-  def handle_event(state, %{type: :overwhelmed_by_events}) do
+  def handle_event(%__MODULE__{} = state, %{type: :overwhelmed_by_events}) do
     %__MODULE__{
       state
       | powerlessness: min(1.0, state.powerlessness + 0.2),
@@ -62,7 +62,7 @@ defmodule PrismaticTraits.Emotional.Helpless do
     }
   end
 
-  def handle_event(state, %{type: :support_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
     %__MODULE__{
       state
       | powerlessness: max(0.3, state.powerlessness - 0.2),
@@ -70,5 +70,5 @@ defmodule PrismaticTraits.Emotional.Helpless do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

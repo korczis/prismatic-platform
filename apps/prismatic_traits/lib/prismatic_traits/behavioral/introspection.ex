@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Introspection do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances introspective abilities, boosting self-awareness and reflective thinking.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Introspection do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may hinder introspection by causing self-doubt, reducing self-awareness and personal growth.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Introspection do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations can impair emotional processing and decision making, drawing focus away from introspection.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Introspection do
     }
   end
 
-  def handle_event(state, %{type: :calming_activity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calming_activity}) do
     # Calming activities enhance introspection by providing mental space for reflection and emotional processing.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.Introspection do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

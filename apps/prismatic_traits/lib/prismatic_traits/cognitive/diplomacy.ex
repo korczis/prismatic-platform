@@ -115,7 +115,7 @@ Handles the successful_negotiation event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_negotiation}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_negotiation}) do
 
     # A successful negotiation enhances diplomatic skills and boosts confidence in conflict resolution.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :successful_negotiation}) do
     }
   end
 
-  def handle_event(state, %{type: :cultural_misunderstanding}) do
+  def handle_event(%__MODULE__{} = state, %{type: :cultural_misunderstanding}) do
     # Cultural misunderstandings can challenge diplomatic adaptability and empathy, requiring adjustment.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :successful_negotiation}) do
     }
   end
 
-  def handle_event(state, %{type: :aggressive_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :aggressive_encounter}) do
     # Encounters with aggression test the trait's ability to maintain composure and strategic focus.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :successful_negotiation}) do
     }
   end
 
-  def handle_event(state, %{type: :cross_cultural_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :cross_cultural_collaboration}) do
     # Successful cross-cultural collaboration enhances understanding and broadens diplomatic perspectives.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :successful_negotiation}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

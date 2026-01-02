@@ -106,7 +106,7 @@ Handles the familiar_situation event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :familiar_situation}) do
+def handle_event(%__MODULE__{} = state, %{type: :familiar_situation}) do
 
     # Familiar situations reinforce comfort with routine and decision-making stability.
     %__MODULE__{
@@ -116,7 +116,7 @@ def handle_event(state, %{type: :familiar_situation}) do
     }
   end
 
-  def handle_event(state, %{type: :unfamiliar_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unfamiliar_situation}) do
     # Unfamiliar situations challenge the trait by requiring adaptability and openness.
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :familiar_situation}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_change_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_change_experience}) do
     # Positive change experiences can slightly reduce resistance by demonstrating benefits.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :familiar_situation}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_change_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_change_experience}) do
     # Negative change experiences reinforce resistance by highlighting potential risks.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :familiar_situation}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

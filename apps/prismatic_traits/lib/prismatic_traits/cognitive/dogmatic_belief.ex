@@ -115,7 +115,7 @@ Handles the positive_reinforcement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_reinforcement}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
 
     # Positive reinforcement strengthens the adherence to existing beliefs and increases rigidity.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_contradictions}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_contradictions}) do
     # Exposure to contradictions can lead to defensive reactions, slightly reducing the ability to form new beliefs.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment enhances the confidence in established beliefs.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

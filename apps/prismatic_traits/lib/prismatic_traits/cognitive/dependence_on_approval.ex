@@ -114,7 +114,7 @@ Handles the receive_praise event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :receive_praise}) do
+def handle_event(%__MODULE__{} = state, %{type: :receive_praise}) do
 
     # Receiving praise boosts approval-seeking behavior and stabilizes self-esteem.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :receive_praise}) do
     }
   end
 
-  def handle_event(state, %{type: :receive_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_criticism}) do
     # Receiving criticism increases anxiety and destabilizes self-esteem.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :receive_praise}) do
     }
   end
 
-  def handle_event(state, %{type: :experience_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_conflict}) do
     # Experiencing conflict increases anxiety and heightens social sensitivity.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :receive_praise}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

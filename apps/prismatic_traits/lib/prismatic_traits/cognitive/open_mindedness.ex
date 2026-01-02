@@ -113,7 +113,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions increase open-mindedness by reinforcing the value of diverse perspectives.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions can lead to defensiveness, reducing open-mindedness temporarily.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :challenging_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenging_environment}) do
     # Challenging environments can stimulate open-mindedness if they encourage problem-solving.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # Supportive environments enhance open-mindedness by providing a secure space for exploration.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Personality.Extroverted do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions boost the extroverted state, enhancing social engagement and enthusiasm.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Personality.Extroverted do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions decrease the extroverted state, reducing enthusiasm and engagement.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Personality.Extroverted do
     }
   end
 
-  def handle_event(state, %{type: :group_activity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_activity}) do
     # Group activities enhance social engagement and initiative-taking.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Personality.Extroverted do
     }
   end
 
-  def handle_event(state, %{type: :solitary_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :solitary_task}) do
     # Solitary tasks reduce the extroverted state, impacting engagement and expressiveness.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Personality.Extroverted do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Communicative.EmpatheticListening do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces empathetic listening, enhancing emotional resonance and trust.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Communicative.EmpatheticListening do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions challenge empathetic listening, potentially reducing trust and engagement.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Communicative.EmpatheticListening do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations test empathetic listening but can grow conflict resolution skills if managed well.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Communicative.EmpatheticListening do
     }
   end
 
-  def handle_event(state, %{type: :deep_conversation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deep_conversation}) do
     # Deep conversations enhance empathetic listening, particularly in active engagement and emotional resonance.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Communicative.EmpatheticListening do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

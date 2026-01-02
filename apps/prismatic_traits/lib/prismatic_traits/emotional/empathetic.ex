@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.Empathetic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions bolster the empathetic trait, enhancing emotional resonance and relationship-building capabilities.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.Empathetic do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # In conflict situations, the empathetic trait may be challenged, leading to a decrease in active listening and empathic communication.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Empathetic do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # Supportive environments enhance emotional intelligence and strengthen empathetic communication.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.Empathetic do
     }
   end
 
-  def handle_event(state, %{type: :hostile_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :hostile_environment}) do
     # Hostile environments may suppress empathetic tendencies, decreasing emotional resonance and relationship-building.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.Empathetic do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

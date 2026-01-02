@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Social.Competitiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :success_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :success_event}) do
     # Success events increase competitiveness by boosting confidence and reinforcing the value of assertive behavior
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Social.Competitiveness do
     }
   end
 
-  def handle_event(state, %{type: :failure_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failure_event}) do
     # Failure events might slightly decrease competitiveness due to temporary setbacks or discouragement
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Social.Competitiveness do
     }
   end
 
-  def handle_event(state, %{type: :challenge_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenge_event}) do
     # Challenges stimulate competitive drive, encouraging strategic planning and resilience
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Social.Competitiveness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

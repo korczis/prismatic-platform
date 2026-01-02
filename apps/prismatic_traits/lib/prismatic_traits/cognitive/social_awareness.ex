@@ -116,7 +116,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions enhance emotional intelligence and interpersonal communication skills.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge conflict resolution skills and may reduce social cue perception.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :harmonious_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :harmonious_environment}) do
     # Harmonious environments improve group dynamics understanding and emotional intelligence.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :large_group_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :large_group_interaction}) do
     # Large group interactions can challenge the ability to focus on individual dynamics.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

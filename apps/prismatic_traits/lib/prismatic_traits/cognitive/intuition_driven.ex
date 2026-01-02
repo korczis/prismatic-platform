@@ -115,7 +115,7 @@ Handles the creative_inspiration event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :creative_inspiration}) do
+def handle_event(%__MODULE__{} = state, %{type: :creative_inspiration}) do
 
     # A burst of creative inspiration enhances the intuitive ability to recognize patterns and abstract reasoning.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :creative_inspiration}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations may hinder risk-taking and emotional intelligence, impacting intuitive decision-making.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :creative_inspiration}) do
     }
   end
 
-  def handle_event(state, %{type: :knowledge_gain}) do
+  def handle_event(%__MODULE__{} = state, %{type: :knowledge_gain}) do
     # Gaining new knowledge supports problem-solving and enhances abstract reasoning by adding to the intuitive toolkit.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :creative_inspiration}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
     # Conflict encounters can reduce emotional intelligence and hinder problem-solving by creating distractions.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :creative_inspiration}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Social.Confrontational do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the confrontational trait, enhancing confidence in direct communication.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Social.Confrontational do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations trigger a natural increase in confrontational behavior, enhancing debate skills.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Social.Confrontational do
     }
   end
 
-  def handle_event(state, %{type: :team_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_collaboration}) do
     # During team collaborations, confrontational tendencies are moderated to encourage teamwork.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Social.Confrontational do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may temporarily reduce confidence in assertive thinking and direct communication.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Social.Confrontational do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -116,7 +116,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions enhance decision-making clarity by reinforcing a calm environment.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may slightly reduce objective analysis due to the need for rapid emotional assessments.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_event}) do
     # High stress events increase emotional suppression as a coping mechanism.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
     # Complex decisions enhance objective analysis by requiring detailed evaluation.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

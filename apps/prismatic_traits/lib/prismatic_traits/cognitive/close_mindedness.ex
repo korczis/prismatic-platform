@@ -115,7 +115,7 @@ Handles the new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
 
     # New information is often met with skepticism, increasing viewpoint rigidity and belief resilience.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions slightly reduce rigidity, encouraging openness to new ideas.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations reinforce existing beliefs, increasing change resistance.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_decision}) do
     # Routine decisions provide comfort, slightly reducing novelty aversion.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

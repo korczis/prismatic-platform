@@ -56,7 +56,7 @@ defmodule PrismaticTraits.Emotional.Enthusiastic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_event}) do
     %__MODULE__{
       state
       | excitement: min(1.0, state.excitement + 0.2),
@@ -64,7 +64,7 @@ defmodule PrismaticTraits.Emotional.Enthusiastic do
     }
   end
 
-  def handle_event(state, %{type: :negative_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_event}) do
     %__MODULE__{
       state
       | excitement: max(0.3, state.excitement - 0.2),
@@ -72,5 +72,5 @@ defmodule PrismaticTraits.Emotional.Enthusiastic do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

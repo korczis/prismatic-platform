@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Moral.Justice do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_social_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_social_interaction}) do
     # Positive social interactions enhance the justice trait by reinforcing beliefs in fairness and cooperation.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Moral.Justice do
     }
   end
 
-  def handle_event(state, %{type: :moral_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :moral_challenge}) do
     # Moral challenges test the justice trait, potentially strengthening its resolve or causing reevaluation.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Moral.Justice do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may decrease the effectiveness of conflict resolution, requiring increased focus on equitable solutions.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Moral.Justice do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

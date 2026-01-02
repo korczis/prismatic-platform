@@ -117,7 +117,7 @@ Handles the brainstorming_session event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :brainstorming_session}) do
+def handle_event(%__MODULE__{} = state, %{type: :brainstorming_session}) do
 
     # During a brainstorming session, the trait is highly engaged, leading to increased creative output.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may suppress the trait as predictability increases, reducing engagement with randomness.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, %{type: :novel_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :novel_experience}) do
     # Novel experiences stimulate the trait, enhancing abstract thinking and adaptability.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge the trait, potentially reducing immediate adaptability but promoting deeper reflection.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

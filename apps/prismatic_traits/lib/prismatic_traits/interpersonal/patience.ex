@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Interpersonal.Patience do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback enhances patience by reinforcing emotional regulation and communication style.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ defmodule PrismaticTraits.Interpersonal.Patience do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Receiving negative feedback can challenge patience, slightly reducing stress management and emotional regulation.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ defmodule PrismaticTraits.Interpersonal.Patience do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
     # High-pressure situations test patience, potentially lowering problem-solving capabilities and decision-making.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ defmodule PrismaticTraits.Interpersonal.Patience do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Successfully resolving a conflict can enhance patience by improving stress management and decision-making.
     %__MODULE__{
       state
@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Interpersonal.Patience do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Interpersonal.Competition do
 
 
   @impl true
-  def handle_event(state, %{type: :achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
     # Achievements reinforce the competitive nature, boosting confidence and drive.
     %__MODULE__{
       state
@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Interpersonal.Competition do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Setbacks challenge the competitive spirit, potentially leading to reassessment of strategies.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ defmodule PrismaticTraits.Interpersonal.Competition do
     }
   end
 
-  def handle_event(state, %{type: :public_recognition}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_recognition}) do
     # Public recognition enhances the competitive drive by providing validation and encouragement.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ defmodule PrismaticTraits.Interpersonal.Competition do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

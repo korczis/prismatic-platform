@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Emotional.Resistance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions enhance emotional resistance by reinforcing positive coping mechanisms.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Emotional.Resistance do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge emotional resistance by introducing stress, requiring more internal resources to maintain composure.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Emotional.Resistance do
     }
   end
 
-  def handle_event(state, %{type: :health_decline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :health_decline}) do
     # Declining health affects emotional resistance by reducing physical energy available for emotional regulation.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Emotional.Resistance do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can enhance emotional resistance by boosting morale and reinforcing positive self-perception.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Emotional.Resistance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -117,7 +117,7 @@ Handles the completed_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :completed_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :completed_task}) do
 
     # Completing a task enhances accountability and reliability, reinforcing the sense of responsibility.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :completed_task}) do
     }
   end
 
-  def handle_event(state, %{type: :missed_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :missed_deadline}) do
     # Missing a deadline decreases deadline adherence and reliability, impacting the overall sense of responsibility.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :completed_task}) do
     }
   end
 
-  def handle_event(state, %{type: :received_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_feedback}) do
     # Receiving feedback can positively or negatively impact decision-making, depending on its nature.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :completed_task}) do
     }
   end
 
-  def handle_event(state, %{type: :overwhelmed}) do
+  def handle_event(%__MODULE__{} = state, %{type: :overwhelmed}) do
     # Feeling overwhelmed can reduce task management effectiveness and decrease accountability temporarily.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :completed_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

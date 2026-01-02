@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Motivational.Procrastination do
 
 
   @impl true
-  def handle_event(state, %{type: :deadline_approaching}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
     # As a deadline approaches, the pressure can decrease procrastination slightly.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Motivational.Procrastination do
     }
   end
 
-  def handle_event(state, %{type: :task_started}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_started}) do
     # Starting a task decreases procrastination, improving decision making and time management.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Motivational.Procrastination do
     }
   end
 
-  def handle_event(state, %{type: :distraction_encountered}) do
+  def handle_event(%__MODULE__{} = state, %{type: :distraction_encountered}) do
     # Encountering distractions increases procrastination by lowering focus on task prioritization.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Motivational.Procrastination do
     }
   end
 
-  def handle_event(state, %{type: :motivation_boost}) do
+  def handle_event(%__MODULE__{} = state, %{type: :motivation_boost}) do
     # A boost in motivation can reduce procrastination by improving stress management and goal setting.
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Motivational.Procrastination do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

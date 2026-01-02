@@ -115,7 +115,7 @@ Handles the routine_situation event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :routine_situation}) do
+def handle_event(%__MODULE__{} = state, %{type: :routine_situation}) do
 
     # Routine situations reinforce rigidity by allowing the individual to operate within familiar patterns, increasing consistency and persistence.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :routine_situation}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes challenge rigidity, requiring increased flexibility and adaptability to cope with new circumstances.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :routine_situation}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts necessitate a decrease in rigidity to allow for compromise and resolution, thus increasing openness to change.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :routine_situation}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

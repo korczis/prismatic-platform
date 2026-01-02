@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Motivational.Adventurousness do
 
 
   @impl true
-  def handle_event(state, %{type: :encounter_new_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_new_environment}) do
     # Encountering a new environment naturally enhances the drive for exploration and curiosity.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Motivational.Adventurousness do
     }
   end
 
-  def handle_event(state, %{type: :face_risk}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_risk}) do
     # Facing risk challenges the adventurous nature, potentially increasing risk tolerance and adaptability.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Motivational.Adventurousness do
     }
   end
 
-  def handle_event(state, %{type: :encounter_opposition}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_opposition}) do
     # Encountering opposition may decrease adventurousness by forcing a more cautious and strategic approach.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Motivational.Adventurousness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

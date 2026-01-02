@@ -116,7 +116,7 @@ Handles the information_exposure event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :information_exposure}) do
+def handle_event(%__MODULE__{} = state, %{type: :information_exposure}) do
 
     # Exposure to new information enhances the state aspects related to evaluation and reasoning.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :information_exposure}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
     # High stress can negatively impact logical reasoning and error detection, reducing these aspects.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :information_exposure}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_discussion}) do
     # Engaging in discussions can enhance argument construction and bias identification.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :information_exposure}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

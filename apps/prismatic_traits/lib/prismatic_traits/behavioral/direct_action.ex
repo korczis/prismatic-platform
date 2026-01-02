@@ -80,7 +80,7 @@ defmodule PrismaticTraits.Behavioral.DirectAction do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances confidence and decision-making speed.
     %__MODULE__{
       state
@@ -89,7 +89,7 @@ defmodule PrismaticTraits.Behavioral.DirectAction do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress might cause slight hesitance, reducing calculated risk-taking.
     %__MODULE__{
       state
@@ -98,7 +98,7 @@ defmodule PrismaticTraits.Behavioral.DirectAction do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Conflict resolution can sharpen problem-solving skills but may strain leadership.
     %__MODULE__{
       state
@@ -107,7 +107,7 @@ defmodule PrismaticTraits.Behavioral.DirectAction do
     }
   end
 
-  def handle_event(state, %{type: :complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
     # Tackling complex tasks might slow down initiative but enhance problem-solving over time.
     %__MODULE__{
       state
@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Behavioral.DirectAction do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

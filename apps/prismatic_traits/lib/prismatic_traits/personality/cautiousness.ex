@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Personality.Cautiousness do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces cautious behavior, encouraging thorough analysis and detail orientation
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Personality.Cautiousness do
     }
   end
 
-  def handle_event(state, %{type: :urgent_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
     # Urgent decisions may reduce cautiousness, as the need for speed can override careful deliberation
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Personality.Cautiousness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can hinder cautiousness, potentially leading to defensiveness or avoidance
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Personality.Cautiousness do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_project}) do
     # Collaborative projects enhance cautiousness, fostering a careful and detail-oriented approach
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Personality.Cautiousness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

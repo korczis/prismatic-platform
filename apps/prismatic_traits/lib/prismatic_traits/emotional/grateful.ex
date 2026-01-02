@@ -55,7 +55,7 @@ defmodule PrismaticTraits.Emotional.Grateful do
     ]
 
   @impl true
-  def handle_event(state, %{type: :received_kindness}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_kindness}) do
     %__MODULE__{
       state
       | appreciation: min(1.0, state.appreciation + 0.2),
@@ -63,7 +63,7 @@ defmodule PrismaticTraits.Emotional.Grateful do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     %__MODULE__{
       state
       | appreciation: max(0.3, state.appreciation - 0.1),
@@ -71,5 +71,5 @@ defmodule PrismaticTraits.Emotional.Grateful do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

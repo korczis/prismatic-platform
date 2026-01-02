@@ -107,7 +107,7 @@ Handles the information_received event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :information_received}) do
+def handle_event(%__MODULE__{} = state, %{type: :information_received}) do
 
     # When new information is received, skepticism evaluates its credibility.
     # If the source is trustworthy, skepticism decreases slightly as confidence grows.
@@ -118,7 +118,7 @@ def handle_event(state, %{type: :information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :assumption_challenged}) do
+  def handle_event(%__MODULE__{} = state, %{type: :assumption_challenged}) do
     # Challenging assumptions reinforces the skepticism trait, increasing its expression.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_encountered}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_encountered}) do
     # Conflict situations heighten skepticism, as trust is questioned.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions slightly reduce skepticism by fostering trust.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :information_received}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

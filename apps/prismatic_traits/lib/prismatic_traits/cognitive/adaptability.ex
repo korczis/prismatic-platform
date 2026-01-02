@@ -119,7 +119,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     %__MODULE__{
       state
       | # Negative feedback can decrease resilience, making challenges harder to overcome.
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :learning_opportunity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :learning_opportunity}) do
     %__MODULE__{
       state
       | # Learning opportunities enhance innovation by providing new knowledge and skills.
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :environmental_stability}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environmental_stability}) do
     %__MODULE__{
       state
       | # Stability can enhance flexibility by providing a secure base for exploration.
@@ -160,7 +160,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

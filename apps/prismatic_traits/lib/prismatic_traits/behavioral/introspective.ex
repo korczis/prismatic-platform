@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Introspective do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance introspection by reinforcing self-awareness and confidence.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Introspective do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions may cloud introspection, leading to lowered self-reflection.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Introspective do
     }
   end
 
-  def handle_event(state, %{type: :solitude}) do
+  def handle_event(%__MODULE__{} = state, %{type: :solitude}) do
     # Solitude enables deeper introspection, enhancing reflective capabilities.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Introspective do
     }
   end
 
-  def handle_event(state, %{type: :chaotic_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
     # Chaotic environments disrupt introspection, reducing the clarity of thought processes.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.Introspective do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -117,7 +117,7 @@ Handles the goal_achievement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :goal_achievement}) do
+def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
 
     # Achieving a goal boosts motivation and persistence, reinforcing the trait's expression
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Experiencing a setback can challenge persistence but often triggers strategic thinking adjustments
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :new_goal}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_goal}) do
     # Setting a new goal invigorates motivation and strategic thinking as new plans are formed
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :distraction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
     # Distractions can reduce focus and motivation temporarily
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

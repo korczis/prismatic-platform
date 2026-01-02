@@ -117,7 +117,7 @@ Handles the successful_outcome event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_outcome}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_outcome}) do
 
     # Successful outcomes reinforce practical thinking, boosting confidence in problem-solving and decision-making.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :successful_outcome}) do
     }
   end
 
-  def handle_event(state, %{type: :resource_scarcity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
     # Resource scarcity challenges practical thinking, requiring adaptability and prioritization of essential tasks.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :successful_outcome}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress situations can disrupt practical thinking, leading to potential decreases in clarity and efficiency.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :successful_outcome}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback encourages a focus on goal orientation and enhances confidence in practical strategies.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :successful_outcome}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

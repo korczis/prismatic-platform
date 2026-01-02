@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Affective.Pessimism do
 
 
   @impl true
-  def handle_event(state, %{type: :encounter_negative_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_negative_scenario}) do
     # A negative scenario reinforces current pessimistic tendencies
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Affective.Pessimism do
     }
   end
 
-  def handle_event(state, %{type: :receive_positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
     # Positive feedback slightly reduces pessimism but doesn't eliminate it
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Affective.Pessimism do
     }
   end
 
-  def handle_event(state, %{type: :enter_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :enter_conflict}) do
     # Conflict scenarios heighten pessimistic outlooks significantly
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Affective.Pessimism do
     }
   end
 
-  def handle_event(state, %{type: :stable_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stable_environment}) do
     # A stable environment maintains current pessimistic tendencies
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Affective.Pessimism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

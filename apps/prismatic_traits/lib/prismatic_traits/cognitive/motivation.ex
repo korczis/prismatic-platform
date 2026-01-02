@@ -118,7 +118,7 @@ Handles the goal_achievement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :goal_achievement}) do
+def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
 
     # Achieving a goal boosts motivation by reinforcing the individual's capability and success.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :setback_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback_encounter}) do
     # Experiencing a setback can decrease motivation temporarily as it challenges the individual's progress.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback enhances motivation by validating efforts and boosting morale.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may diminish motivation, leading to self-doubt and hesitation.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

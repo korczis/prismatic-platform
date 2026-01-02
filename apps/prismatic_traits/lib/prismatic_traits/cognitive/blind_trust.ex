@@ -112,7 +112,7 @@ Handles the positive_reinforcement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_reinforcement}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
 
     # Positive reinforcement increases trust and openness, reinforcing the belief in others' good intentions.
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :betrayal}) do
+  def handle_event(%__MODULE__{} = state, %{type: :betrayal}) do
     # Experiencing betrayal decreases trust and increases skepticism, causing a reevaluation of trust.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Successful conflict resolution can restore some trust and confidence in others.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_risk}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_risk}) do
     # Exposure to high risk situations decreases trust, requiring more evidence before trusting.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

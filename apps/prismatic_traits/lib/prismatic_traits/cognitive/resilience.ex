@@ -119,7 +119,7 @@ Handles the support_received event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :support_received}) do
+def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
 
     # Receiving support enhances resilience, boosting emotional regulation and outlook
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :support_received}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
     # High stress can challenge resilience, potentially reducing stress management and problem-solving ability
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :support_received}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations challenge emotional regulation and perseverance
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :support_received}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

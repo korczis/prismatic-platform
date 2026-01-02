@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Social.ExtrovertedEngagement do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions increase social initiation and communication flair due to enhanced mood and confidence.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Social.ExtrovertedEngagement do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can decrease energy management and group dynamics as it dampens enthusiasm.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Social.ExtrovertedEngagement do
     }
   end
 
-  def handle_event(state, %{type: :large_group_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :large_group_event}) do
     # Large group events boost public speaking and social initiation due to the expansive audience.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Social.ExtrovertedEngagement do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations decrease communication flair and energy management due to stress.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Social.ExtrovertedEngagement do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

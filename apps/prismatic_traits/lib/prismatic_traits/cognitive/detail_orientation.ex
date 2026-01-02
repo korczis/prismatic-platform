@@ -114,7 +114,7 @@ Handles the task_completion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :task_completion}) do
+def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
 
     # Completing a detailed task successfully enhances the state aspects related to accuracy and focus on details.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :feedback_received, feedback_type: :positive}) do
+  def handle_event(%__MODULE__{} = state, %{type: :feedback_received, feedback_type: :positive}) do
     # Receiving positive feedback reinforces the value of detail orientation, boosting meticulous planning and precision.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :feedback_received, feedback_type: :negative}) do
+  def handle_event(%__MODULE__{} = state, %{type: :feedback_received, feedback_type: :negative}) do
     # Negative feedback may challenge confidence in detail orientation, slightly reducing accuracy and focus.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure_increase}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure_increase}) do
     # An increase in time pressure challenges the ability to maintain meticulous planning and thorough analysis.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

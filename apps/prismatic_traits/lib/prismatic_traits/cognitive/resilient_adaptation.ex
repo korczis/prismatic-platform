@@ -119,7 +119,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions reinforce adaptive behaviors, enhancing problem-solving and emotional regulation.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback challenges emotional regulation and stress management, requiring careful adjustment.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :environmental_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environmental_change}) do
     # Environmental changes test learning agility and strategic planning as new strategies are needed.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :crisis_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :crisis_situation}) do
     # Crisis situations demand immediate stress management and strategic planning to navigate effectively.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

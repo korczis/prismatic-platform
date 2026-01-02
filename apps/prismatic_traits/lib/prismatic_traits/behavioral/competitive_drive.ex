@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Behavioral.CompetitiveDrive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
     # Achieving a goal reinforces competitive drive, increasing goal orientation and assertiveness
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Behavioral.CompetitiveDrive do
     }
   end
 
-  def handle_event(state, %{type: :failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failure}) do
     # Experiencing failure can initially lower resilience, but may increase assertiveness to overcome setbacks
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Behavioral.CompetitiveDrive do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Engaging in conflict can heighten conflict engagement and adaptability, but may strain resilience if prolonged
     %__MODULE__{
       state
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Behavioral.CompetitiveDrive do
     }
   end
 
-  def handle_event(state, %{type: :collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaboration}) do
     # Collaboration can reduce competitive assertiveness but may improve adaptability
     %__MODULE__{
       state
@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Behavioral.CompetitiveDrive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

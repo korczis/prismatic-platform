@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Communicative.Flexible do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the trait, enhancing adaptability and engagement in communication.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Communicative.Flexible do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can cause a temporary drop in adaptability, focusing the individual on analyzing the feedback.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Communicative.Flexible do
     }
   end
 
-  def handle_event(state, %{type: :new_audience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_audience}) do
     # Encountering a new audience encourages an increase in cultural sensitivity and perspective shifting.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Communicative.Flexible do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge the trait to focus on conflict resolution and empathetic engagement.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Communicative.Flexible do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

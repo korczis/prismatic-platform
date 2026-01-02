@@ -116,7 +116,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions enhance the ability to focus on and engage with external stimuli
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions may cause a reduction in focus on external elements as attention shifts inward
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :stimulating_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stimulating_environment}) do
     # A stimulating environment boosts external focus, enhancing engagement and awareness
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :monotonous_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :monotonous_environment}) do
     # A monotonous environment can lead to decreased focus, as attention may drift
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

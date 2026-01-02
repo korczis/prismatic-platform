@@ -115,7 +115,7 @@ Handles the creative_challenge event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :creative_challenge}) do
+def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
 
     # Creative challenges can stimulate spontaneous thinking, enhancing both ideation and problem-solving capabilities.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations might inhibit spontaneous thinking, reducing adaptability and quick decision-making.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :group_brainstorming}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_brainstorming}) do
     # Group brainstorming encourages spontaneous thinking, boosting both dynamic ideation and intuitive processing.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :solitude_reflection}) do
+  def handle_event(%__MODULE__{} = state, %{type: :solitude_reflection}) do
     # Solitude reflection can stabilize spontaneous thinking, allowing for deeper intuitive processing.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

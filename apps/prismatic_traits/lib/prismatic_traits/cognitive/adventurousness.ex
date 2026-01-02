@@ -114,7 +114,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions boost adventurous traits by enhancing curiosity and willingness to take risks.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations may reduce adventurousness, leading to a decrease in willingness to take risks.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :novel_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :novel_environment}) do
     # Novel environments stimulate adventurous behaviors, increasing curiosity and novelty seeking.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :restrictive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
     # Restrictive environments may dampen adventurous traits, reducing curiosity and adaptability.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

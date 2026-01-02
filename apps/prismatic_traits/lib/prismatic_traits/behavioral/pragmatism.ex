@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Behavioral.Pragmatism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :strategic_planning}) do
+  def handle_event(%__MODULE__{} = state, %{type: :strategic_planning}) do
     # Strategic planning enhances pragmatic traits by providing a clear framework for decision-making.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Behavioral.Pragmatism do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_environment}) do
     # High stress environments can decrease efficiency and adaptability, hindering pragmatic decision-making.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Behavioral.Pragmatism do
     }
   end
 
-  def handle_event(state, %{type: :data_analysis}) do
+  def handle_event(%__MODULE__{} = state, %{type: :data_analysis}) do
     # Engaging in data analysis supports pragmatism by grounding decisions in factual evidence.
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Behavioral.Pragmatism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

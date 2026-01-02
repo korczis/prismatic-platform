@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.SolitaryWork do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can enhance focus and creativity, reinforcing solitary tendencies.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Behavioral.SolitaryWork do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can slightly reduce focus and increase aversion to social interaction.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Behavioral.SolitaryWork do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress can reduce stress resilience and focus intensity.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.SolitaryWork do
     }
   end
 
-  def handle_event(state, %{type: :quiet_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :quiet_environment}) do
     # A quiet environment enhances focus and reduces stress.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Behavioral.SolitaryWork do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

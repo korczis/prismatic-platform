@@ -87,7 +87,7 @@ defmodule PrismaticTraits.Social.Connectedness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :social_gathering}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_gathering}) do
     # Social gatherings provide opportunities to enhance connectedness through interactions.
     %__MODULE__{
       state
@@ -98,7 +98,7 @@ defmodule PrismaticTraits.Social.Connectedness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can challenge connectedness by creating emotional barriers.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.Connectedness do
     }
   end
 
-  def handle_event(state, %{type: :supportive_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_discussion}) do
     # Supportive discussions reinforce connectedness by reaffirming trust and understanding.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Social.Connectedness do
     }
   end
 
-  def handle_event(state, %{type: :isolation_period}) do
+  def handle_event(%__MODULE__{} = state, %{type: :isolation_period}) do
     # Periods of isolation can deteriorate the connectedness trait by limiting social interactions.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ defmodule PrismaticTraits.Social.Connectedness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

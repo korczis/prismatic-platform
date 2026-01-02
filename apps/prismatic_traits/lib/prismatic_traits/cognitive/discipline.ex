@@ -118,7 +118,7 @@ Handles the successful_task_completion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_task_completion}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_task_completion}) do
 
     # Successfully completing a task reinforces the trait, boosting confidence in goal-setting and task completion.
     %__MODULE__{
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :successful_task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :encountered_distraction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encountered_distraction}) do
     # Encountering a distraction can temporarily reduce discipline, affecting resilience and time management.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :successful_task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :received_positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_positive_feedback}) do
     # Positive feedback enhances focus and attention to detail by reinforcing disciplined efforts.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ def handle_event(state, %{type: :successful_task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :facing_ambiguous_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :facing_ambiguous_task}) do
     # Ambiguity in tasks can challenge discipline, requiring more effort to maintain focus and detail.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ def handle_event(state, %{type: :successful_task_completion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

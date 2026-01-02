@@ -112,7 +112,7 @@ Handles the complex_problem event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_problem}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
 
     # Handling a complex problem enhances the analytical capabilities by requiring deep critical thinking and pattern recognition.
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may not fully engage the analytical mindset, slightly decreasing focus on logical reasoning and data analysis.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
     # High stress situations can impair strategic planning and critical thinking due to emotional interference.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

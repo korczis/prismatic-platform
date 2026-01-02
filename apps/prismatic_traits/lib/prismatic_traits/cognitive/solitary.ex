@@ -113,7 +113,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions enhance the cognitive focus and ease the solitary individual's comfort with occasional social contacts.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations increase social withdrawal and reduce emotional reserve, reinforcing solitude.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :quiet_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :quiet_environment}) do
     # A quiet environment enhances introspective depth and cognitive focus.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :noisy_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :noisy_environment}) do
     # A noisy environment disrupts cognitive focus and increases social withdrawal.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

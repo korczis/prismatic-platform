@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Prudence do
     ]
 
   @impl true
-  def handle_event(state, %{type: :receive_positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
     # Positive feedback reinforces confidence in cautious decision-making, enhancing risk assessment and communication.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Prudence do
     }
   end
 
-  def handle_event(state, %{type: :face_critical_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_critical_decision}) do
     # Facing a critical decision accentuates prudence, increasing focus on strategic planning and risk assessment.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Prudence do
     }
   end
 
-  def handle_event(state, %{type: :experience_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_conflict}) do
     # Experiencing conflict can decrease decision-making capacity and communication effectiveness due to heightened caution.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Prudence do
     }
   end
 
-  def handle_event(state, %{type: :work_in_isolation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :work_in_isolation}) do
     # Working in isolation might lead to excessive caution, reducing decisiveness and initiative.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Prudence do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

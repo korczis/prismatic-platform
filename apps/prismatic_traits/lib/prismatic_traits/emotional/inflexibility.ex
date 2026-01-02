@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Emotional.Inflexibility do
     ]
 
   @impl true
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # An unexpected change challenges the trait, increasing resistance and reducing adaptability.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Emotional.Inflexibility do
     }
   end
 
-  def handle_event(state, %{type: :positive_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
     # Positive reinforcement enhances emotional resilience and consistency.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Emotional.Inflexibility do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict tends to solidify inflexible responses, lowering adaptability.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Emotional.Inflexibility do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

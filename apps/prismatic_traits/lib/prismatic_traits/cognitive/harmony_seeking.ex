@@ -115,7 +115,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions enhance harmony-seeking behaviors by fostering an environment conducive to collaboration and understanding.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge harmony-seeking tendencies, potentially reducing the effectiveness of this trait in resolving disputes and maintaining balance.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # Supportive environments reinforce the harmony-seeking trait, enhancing the ability to foster group cohesion and empathetic communication.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :adversarial_context}) do
+  def handle_event(%__MODULE__{} = state, %{type: :adversarial_context}) do
     # Adversarial contexts can significantly hinder the harmony-seeking trait, decreasing its influence on collaborative decision-making and emotional resilience.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

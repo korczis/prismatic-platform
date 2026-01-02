@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.Conformity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :group_approval}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_approval}) do
     # When receiving group approval, conformity aspects such as group cohesion and communication style increase as the individual feels validated and integrated.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Social.Conformity do
     }
   end
 
-  def handle_event(state, %{type: :peer_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :peer_conflict}) do
     # In the event of peer conflict, aspects like conflict resolution and social adaptation decrease as conformity-driven individuals prefer avoiding friction.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Social.Conformity do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_diversity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_diversity}) do
     # Exposure to diverse perspectives can challenge conformity, slightly decreasing group cohesion but increasing adaptability.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.Conformity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

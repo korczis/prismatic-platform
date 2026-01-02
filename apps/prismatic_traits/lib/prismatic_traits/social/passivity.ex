@@ -87,7 +87,7 @@ defmodule PrismaticTraits.Social.Passivity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions reinforce passive traits as they align with the desire for harmony.
     %__MODULE__{
       state
@@ -96,7 +96,7 @@ defmodule PrismaticTraits.Social.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge passive traits, potentially reducing their influence.
     %__MODULE__{
       state
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Social.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :group_setting}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_setting}) do
     # In group settings, passivity is often reinforced to promote cohesion.
     %__MODULE__{
       state
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Social.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :directive_command}) do
+  def handle_event(%__MODULE__{} = state, %{type: :directive_command}) do
     # Directive commands require assertiveness, which can reduce passive tendencies.
     %__MODULE__{
       state
@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Social.Passivity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -54,7 +54,7 @@ defmodule PrismaticTraits.Emotional.Resentful do
     ]
 
   @impl true
-  def handle_event(state, %{type: :betrayal}) do
+  def handle_event(%__MODULE__{} = state, %{type: :betrayal}) do
     %__MODULE__{
       state
       | anger_retention: min(1.0, state.anger_retention + 0.2),
@@ -62,7 +62,7 @@ defmodule PrismaticTraits.Emotional.Resentful do
     }
   end
 
-  def handle_event(state, %{type: :forgiveness}) do
+  def handle_event(%__MODULE__{} = state, %{type: :forgiveness}) do
     %__MODULE__{
       state
       | anger_retention: max(0.4, state.anger_retention - 0.2),
@@ -70,5 +70,5 @@ defmodule PrismaticTraits.Emotional.Resentful do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

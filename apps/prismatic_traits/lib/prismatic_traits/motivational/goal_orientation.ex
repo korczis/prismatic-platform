@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Motivational.GoalOrientation do
 
 
   @impl true
-  def handle_event(state, %{type: :goal_achieved}) do
+  def handle_event(%__MODULE__{} = state, %{type: :goal_achieved}) do
     # Achieving a goal reinforces the trait, boosting confidence and motivation.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Motivational.GoalOrientation do
     }
   end
 
-  def handle_event(state, %{type: :encounter_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_obstacle}) do
     # Encountering an obstacle may challenge the trait, requiring adaptive strategies to maintain motivation.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Motivational.GoalOrientation do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances motivation and focus for future tasks.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Motivational.GoalOrientation do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

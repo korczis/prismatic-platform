@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.GroupDependent do
     ]
 
   @impl true
-  def handle_event(state, %{type: :social_gathering}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_gathering}) do
     # Social gatherings enhance group-dependent behaviors, increasing engagement and validation seeking.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Social.GroupDependent do
     }
   end
 
-  def handle_event(state, %{type: :group_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_conflict}) do
     # Group conflicts challenge group harmony, reducing confidence in decision-making and increasing stress.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Social.GroupDependent do
     }
   end
 
-  def handle_event(state, %{type: :peer_approval}) do
+  def handle_event(%__MODULE__{} = state, %{type: :peer_approval}) do
     # Receiving peer approval boosts validation and confidence in group settings.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.GroupDependent do
     }
   end
 
-  def handle_event(state, %{type: :new_group_introduction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_group_introduction}) do
     # Introducing to a new group reduces familiarity and increases caution, affecting engagement.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Social.GroupDependent do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

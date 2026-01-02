@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Affective.Passivity do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
     # Positive reinforcement encourages passivity by validating non-action, leading to increased comfort in maintaining the status quo.
     %__MODULE__{
       state
@@ -126,7 +126,7 @@ defmodule PrismaticTraits.Affective.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can decrease passivity by prompting the individual to reconsider their passive stance.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ defmodule PrismaticTraits.Affective.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :group_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_pressure}) do
     # Group pressure often increases passivity as the individual may yield to collective decisions.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ defmodule PrismaticTraits.Affective.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :personal_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :personal_challenge}) do
     # Personal challenges can decrease passivity by incentivizing the individual to take action and engage more actively.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ defmodule PrismaticTraits.Affective.Passivity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

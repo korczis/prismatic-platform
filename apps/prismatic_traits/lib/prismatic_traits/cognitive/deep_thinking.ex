@@ -115,7 +115,7 @@ Handles the complex_problem_encountered event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_problem_encountered}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_problem_encountered}) do
 
     # Encountering a complex problem stimulates deep thinking, enhancing analytical depth and pattern recognition.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :complex_problem_encountered}) do
     }
   end
 
-  def handle_event(state, %{type: :distraction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
     # A distraction hinders deep thinking, reducing both conceptual understanding and strategic planning.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :complex_problem_encountered}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_collaboration}) do
     # Positive collaboration inspires reflective judgment and enhances conceptual understanding.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :complex_problem_encountered}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # Time pressure can impede strategic planning, decreasing the effectiveness of deep thinking.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :complex_problem_encountered}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

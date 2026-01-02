@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Behavioral.Stoicism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     %__MODULE__{
       state
       | # Positive feedback reinforces emotional stability.
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Behavioral.Stoicism do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     %__MODULE__{
       state
       | # High stress tests stoic endurance, slightly reducing stress management.
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Behavioral.Stoicism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
     %__MODULE__{
       state
       | # Conflict may disturb rational detachment.
@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Behavioral.Stoicism do
     }
   end
 
-  def handle_event(state, %{type: :meditative_practice}) do
+  def handle_event(%__MODULE__{} = state, %{type: :meditative_practice}) do
     %__MODULE__{
       state
       | # Meditation significantly boosts emotional regulation.
@@ -125,7 +125,7 @@ defmodule PrismaticTraits.Behavioral.Stoicism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

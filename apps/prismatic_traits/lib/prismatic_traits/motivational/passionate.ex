@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Motivational.Passionate do
 
 
   @impl true
-  def handle_event(state, %{type: :achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
     # Achievements boost emotional engagement and initiative as they validate efforts and fuel motivation.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Motivational.Passionate do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Setbacks can temporarily decrease emotional engagement but often increase goal persistence as challenges to overcome.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Motivational.Passionate do
     }
   end
 
-  def handle_event(state, %{type: :inspiration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :inspiration}) do
     # Inspirational events amplify expressive communication and persuasiveness by refreshing enthusiasm and creative expression.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Motivational.Passionate do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

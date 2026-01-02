@@ -117,7 +117,7 @@ Handles the task_completion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :task_completion}) do
+def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
 
     # Completing tasks successfully boosts confidence in task focus and time management.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :resource_waste}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_waste}) do
     # Wasting resources decreases the perception of efficiency, impacting resource optimization.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :deadline_miss}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deadline_miss}) do
     # Missing a deadline affects confidence in time management and decision-making capabilities.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :successful_problem_solving}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_problem_solving}) do
     # Successfully solving problems reinforces problem-solving skills and task focus.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

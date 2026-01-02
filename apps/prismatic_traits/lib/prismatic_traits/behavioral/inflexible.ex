@@ -75,7 +75,7 @@ defmodule PrismaticTraits.Behavioral.Inflexible do
     ]
 
   @impl true
-  def handle_event(state, %{type: :routine_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_event}) do
     # Routine events reinforce the trait, increasing its stability and intensity.
     %__MODULE__{
       state
@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Inflexible do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes challenge the inflexibility, reducing the trait's influence.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Inflexible do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can cause rigidity to increase as a defense mechanism.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Inflexible do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

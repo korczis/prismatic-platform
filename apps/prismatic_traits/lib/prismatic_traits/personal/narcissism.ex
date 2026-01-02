@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Personal.Narcissism do
 
 
   @impl true
-  def handle_event(state, %{type: :receive_praise}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_praise}) do
     # Receiving praise boosts self-promotion and attention-seeking as the trait feeds on validation.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Personal.Narcissism do
     }
   end
 
-  def handle_event(state, %{type: :receive_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_criticism}) do
     # Receiving criticism increases sensitivity and may decrease relationship management due to defensive reactions.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Personal.Narcissism do
     }
   end
 
-  def handle_event(state, %{type: :public_speaking}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_speaking}) do
     # Public speaking opportunities enhance self-promotion and attention-seeking.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Personal.Narcissism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can further erode empathy and increase sensitivity to criticism.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Personal.Narcissism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

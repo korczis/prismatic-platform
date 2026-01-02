@@ -78,7 +78,7 @@ defmodule PrismaticTraits.Emotional.Impulsive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :urgent_decision_required}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision_required}) do
     # An urgent decision prompts more impulsive behavior, increasing decision-making agility and risk-taking tendency
     %__MODULE__{
       state
@@ -87,7 +87,7 @@ defmodule PrismaticTraits.Emotional.Impulsive do
     }
   end
 
-  def handle_event(state, %{type: :calming_influence_present}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calming_influence_present}) do
     # A calming influence reduces emotional intensity and impulsivity in decision-making
     %__MODULE__{
       state
@@ -96,7 +96,7 @@ defmodule PrismaticTraits.Emotional.Impulsive do
     }
   end
 
-  def handle_event(state, %{type: :social_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_encounter}) do
     # Social encounters can increase social spontaneity and emotional intensity
     %__MODULE__{
       state
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Emotional.Impulsive do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may increase emotional intensity but could also temper decision-making agility to avoid rash actions
     %__MODULE__{
       state
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Emotional.Impulsive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

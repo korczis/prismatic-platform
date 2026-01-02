@@ -117,7 +117,7 @@ Handles the complex_problem event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_problem}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
 
     # Facing a complex problem increases the need for analytical rigor, enhancing critical thinking and systematic processing.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :lack_of_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :lack_of_information}) do
     # A lack of information decreases the effectiveness of evidence evaluation and logical reasoning.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback boosts confidence in analytical abilities, enhancing pattern recognition.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :conflicting_data}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflicting_data}) do
     # Conflicting data can create cognitive dissonance, temporarily reducing systematic processing.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

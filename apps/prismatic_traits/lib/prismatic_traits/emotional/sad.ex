@@ -87,7 +87,7 @@ defmodule PrismaticTraits.Emotional.Sad do
     ]
 
   @impl true
-  def handle_event(state, %{type: :criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
     # Increase sadness and melancholy from criticism
     %__MODULE__{
       state
@@ -96,7 +96,7 @@ defmodule PrismaticTraits.Emotional.Sad do
     }
   end
 
-  def handle_event(state, %{type: :disappointment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :disappointment}) do
     # Increase sadness and reflection from disappointment
     %__MODULE__{
       state
@@ -106,7 +106,7 @@ defmodule PrismaticTraits.Emotional.Sad do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Increase sadness and subdued expression from negative interactions
     %__MODULE__{
       state
@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Emotional.Sad do
     }
   end
 
-  def handle_event(state, %{type: :received_compliment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_compliment}) do
     # Decrease sadness and melancholy from compliments
     %__MODULE__{
       state
@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Emotional.Sad do
     }
   end
 
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Decrease all aspects from positive interactions
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ defmodule PrismaticTraits.Emotional.Sad do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

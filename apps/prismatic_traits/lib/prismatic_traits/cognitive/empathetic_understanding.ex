@@ -106,7 +106,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions boost the ability to connect and resonate with others emotionally.
     %__MODULE__{
@@ -116,7 +116,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge empathetic understanding, requiring more effort to maintain.
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :isolated_context}) do
+  def handle_event(%__MODULE__{} = state, %{type: :isolated_context}) do
     # Isolation decreases opportunities for empathetic engagement, reducing its expression.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :group_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_interaction}) do
     # Group interactions enhance shared understanding but require effort to maintain individual connections.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

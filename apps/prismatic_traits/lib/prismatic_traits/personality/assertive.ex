@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Personality.Assertive do
 
 
   @impl true
-  def handle_event(state, %{type: :public_speaking_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_speaking_event}) do
     # During public speaking events, assertiveness increases, enhancing communication clarity and leadership influence.
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ defmodule PrismaticTraits.Personality.Assertive do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can slightly reduce assertiveness, impacting emotional control and decision confidence.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ defmodule PrismaticTraits.Personality.Assertive do
     }
   end
 
-  def handle_event(state, %{type: :successful_leadership}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_leadership}) do
     # Successful leadership experiences boost assertiveness, enhancing leadership influence and conflict handling.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ defmodule PrismaticTraits.Personality.Assertive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.DetailOriented do
     ]
 
   @impl true
-  def handle_event(state, %{type: :task_completed}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_completed}) do
     # Completing a task successfully enhances attention to detail and thoroughness due to increased confidence.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.DetailOriented do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Receiving negative feedback can temporarily decrease precision and confidence in details.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.DetailOriented do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment boosts all aspects of detail orientation by providing a conducive atmosphere.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.DetailOriented do
     }
   end
 
-  def handle_event(state, %{type: :overwhelming_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :overwhelming_task}) do
     # An overwhelming task can diminish attention to detail due to stress and workload.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.DetailOriented do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

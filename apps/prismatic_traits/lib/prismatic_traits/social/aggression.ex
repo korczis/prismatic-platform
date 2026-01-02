@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Social.Aggression do
     ]
 
   @impl true
-  def handle_event(state, %{type: :social_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_challenge}) do
     # A social challenge increases assertiveness and dominance as the individual seeks to assert control.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Social.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # During conflict resolution, conflict management skills improve as aggression is channeled constructively.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Social.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations amplify risk-taking and competitiveness as a means of coping.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Social.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :supportive_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_encounter}) do
     # A supportive encounter reduces assertiveness and competitiveness, promoting calm interaction.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Social.Aggression do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

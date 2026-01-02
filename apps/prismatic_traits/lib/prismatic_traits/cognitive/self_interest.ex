@@ -116,7 +116,7 @@ Handles the resource_gain event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :resource_gain}) do
+def handle_event(%__MODULE__{} = state, %{type: :resource_gain}) do
 
     # Resource gain boosts the self-interest trait, enhancing personal priority and planning.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :resource_gain}) do
     }
   end
 
-  def handle_event(state, %{type: :social_setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_setback}) do
     # Social setbacks slightly reduce decision-making and risk management due to caution.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :resource_gain}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Conflict resolution can temporarily reduce self-interest to align with group harmony.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :resource_gain}) do
     }
   end
 
-  def handle_event(state, %{type: :goal_achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
     # Achieving goals boosts self-interest by reinforcing positive personal outcomes.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :resource_gain}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

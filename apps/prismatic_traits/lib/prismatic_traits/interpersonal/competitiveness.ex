@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Interpersonal.Competitiveness do
 
 
   @impl true
-  def handle_event(state, %{type: :success_achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :success_achievement}) do
     # Success in achieving a goal boosts competitiveness by reinforcing goal-orientation and performance focus.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Interpersonal.Competitiveness do
     }
   end
 
-  def handle_event(state, %{type: :failure_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failure_experience}) do
     # Experiencing failure can decrease competitiveness by challenging confidence and persistence.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Interpersonal.Competitiveness do
     }
   end
 
-  def handle_event(state, %{type: :competitive_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :competitive_challenge}) do
     # Facing a competitive challenge enhances assertive communication and risk-taking as the individual seeks to excel.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Interpersonal.Competitiveness do
     }
   end
 
-  def handle_event(state, %{type: :team_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_collaboration}) do
     # Collaborative team settings may lower assertiveness as the focus shifts from individual to group success.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Interpersonal.Competitiveness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

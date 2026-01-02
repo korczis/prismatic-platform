@@ -107,7 +107,7 @@ Handles the gain_advantage event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :gain_advantage}) do
+def handle_event(%__MODULE__{} = state, %{type: :gain_advantage}) do
 
     # When gaining an advantage, the manipulativeness trait becomes more pronounced,
     # increasing aspects such as strategic planning and persuasive communication.
@@ -118,7 +118,7 @@ def handle_event(state, %{type: :gain_advantage}) do
     }
   end
 
-  def handle_event(state, %{type: :faced_with_truth}) do
+  def handle_event(%__MODULE__{} = state, %{type: :faced_with_truth}) do
     # When confronted with truth or honesty, manipulativeness may feel challenged,
     # leading to a decrease in subtle negotiation and tactical adaptation.
     %__MODULE__{
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :gain_advantage}) do
     }
   end
 
-  def handle_event(state, %{type: :social_dynamic_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_dynamic_change}) do
     # A change in social dynamics can affect how manipulativeness is expressed,
     # often increasing tactical adaptation as it seeks to regain balance.
     %__MODULE__{
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :gain_advantage}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # During conflict resolution, manipulativeness may tone down strategic planning
     # to focus more on emotional influence for a smoother outcome.
     %__MODULE__{
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :gain_advantage}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

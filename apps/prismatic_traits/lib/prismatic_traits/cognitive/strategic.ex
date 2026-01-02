@@ -115,7 +115,7 @@ Handles the successful_plan_execution event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_plan_execution}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_plan_execution}) do
 
     # Successfully executing a plan reinforces strategic confidence and foresight.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :successful_plan_execution}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # Encountering an unexpected obstacle might challenge strategic assumptions, requiring recalibration.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :successful_plan_execution}) do
     }
   end
 
-  def handle_event(state, %{type: :team_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_collaboration}) do
     # Collaborating with a team often enhances strategic planning through diverse input and shared goals.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :successful_plan_execution}) do
     }
   end
 
-  def handle_event(state, %{type: :resource_scarcity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
     # Resource scarcity challenges strategic thinkers to innovate and prioritize effectively.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :successful_plan_execution}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

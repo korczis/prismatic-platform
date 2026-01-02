@@ -117,7 +117,7 @@ Handles the problem_resolution event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :problem_resolution}) do
+def handle_event(%__MODULE__{} = state, %{type: :problem_resolution}) do
 
     # When a problem is resolved, confidence in problem-solving increases, boosting related aspects.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :problem_resolution}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # Encountering an unexpected obstacle may temporarily hinder problem-solving, reducing effectiveness.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :problem_resolution}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_brainstorming}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_brainstorming}) do
     # Engaging in creative brainstorming enhances innovative thinking and problem-solving capabilities.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :problem_resolution}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

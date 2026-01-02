@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Communicative.Clarity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces clarity by boosting confidence and precision.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Communicative.Clarity do
     }
   end
 
-  def handle_event(state, %{type: :misunderstanding}) do
+  def handle_event(%__MODULE__{} = state, %{type: :misunderstanding}) do
     # Misunderstandings can challenge clarity, reducing coherence temporarily.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Communicative.Clarity do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
     # High-pressure situations can temporarily reduce clarity due to stress.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Communicative.Clarity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

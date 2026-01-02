@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Interpersonal.Assertiveness do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances assertiveness by reinforcing self-confidence and communication clarity.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Interpersonal.Assertiveness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge assertiveness, potentially reducing clarity and confidence.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Interpersonal.Assertiveness do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions bolster assertiveness by enhancing decision making and leadership presence.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Interpersonal.Assertiveness do
     }
   end
 
-  def handle_event(state, %{type: :high_stakes_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
     # High stakes decisions can test assertiveness, impacting decision making and self-confidence.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Interpersonal.Assertiveness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

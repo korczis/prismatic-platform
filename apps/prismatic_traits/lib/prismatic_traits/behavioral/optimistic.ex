@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Behavioral.Optimistic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
     # Positive reinforcement boosts optimism, enhancing problem-solving and emotional resilience.
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Behavioral.Optimistic do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback challenges optimism, slightly reducing stress management and interpersonal communication.
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Behavioral.Optimistic do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations test optimism, diminishing leadership initiative and emotional resilience temporarily.
     %__MODULE__{
       state
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Behavioral.Optimistic do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment enhances all aspects of optimism, especially interpersonal communication and leadership.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Behavioral.Optimistic do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

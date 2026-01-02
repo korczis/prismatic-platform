@@ -110,7 +110,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback reinforces reflective thinking, encouraging deeper contemplation and analysis.
     %__MODULE__{
@@ -120,7 +120,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can reduce reflective capabilities by inducing self-doubt or distraction.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may disrupt reflective processes, reducing the ability to think abstractly.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :calm_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
     # A calm environment enhances the ability to reflect and connect ideas, boosting overall reflective capacity.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

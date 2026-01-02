@@ -115,7 +115,7 @@ Handles the supportive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :supportive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
 
     # Supportive feedback increases confidence, leading to improved group dynamics and better communication.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :supportive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
     # High pressure situations decrease emotional resilience and increase decision avoidance.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :supportive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
     # Complex decisions can lead to increased decision avoidance and reliance on others.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :supportive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -116,7 +116,7 @@ Handles the analytical_challenge event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :analytical_challenge}) do
+def handle_event(%__MODULE__{} = state, %{type: :analytical_challenge}) do
 
     # Analytical challenges stimulate systematic processing, enhancing analytical thinking and problem-solving capabilities.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :analytical_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes can disrupt systematic processing, reducing decision-making and logical reasoning efficiency.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :analytical_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_task}) do
     # Structured tasks align well with systematic processing, boosting communication clarity and decision-making.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :analytical_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
     # Creative tasks challenge systematic processing, slightly reducing analytical thinking and problem-solving.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :analytical_challenge}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

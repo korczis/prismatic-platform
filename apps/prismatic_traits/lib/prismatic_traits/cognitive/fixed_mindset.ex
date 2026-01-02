@@ -112,7 +112,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback slightly enhances confidence in existing abilities, reinforcing a fixed mindset.
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback decreases confidence and increases defensiveness.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :challenge_encountered}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenge_encountered}) do
     # Encountering a challenge decreases the willingness to engage further.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

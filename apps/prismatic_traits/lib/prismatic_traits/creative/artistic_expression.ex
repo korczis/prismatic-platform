@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Creative.ArtisticExpression do
 
 
   @impl true
-  def handle_event(state, %{type: :inspiration_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :inspiration_event}) do
     # An inspiration event boosts creativity_flow and emotional_resonance due to increased motivation and excitement.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Creative.ArtisticExpression do
     }
   end
 
-  def handle_event(state, %{type: :critique_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :critique_event}) do
     # A critique event may lower aesthetic_sensitivity and empathetic_communication due to potential discouragement.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Creative.ArtisticExpression do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations can negatively impact creativity_flow and abstract_thinking by increasing cognitive load.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Creative.ArtisticExpression do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

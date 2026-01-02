@@ -117,7 +117,7 @@ Handles the negative_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :negative_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
 
     # Negative feedback can reinforce pessimistic thinking, increasing the focus on risks and caution.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :negative_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
     # Positive reinforcement can help reduce pessimistic tendencies, encouraging more balanced decision-making.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :negative_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
     # An unexpected outcome might slightly increase pessimism as it introduces uncertainty and unpredictability.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :negative_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Successfully resolving conflict could reduce pessimism, enhancing emotional resilience slightly.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :negative_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Social.CharismaticPresence do
     ]
 
   @impl true
-  def handle_event(state, %{type: :networking_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :networking_event}) do
     # Networking events typically provide opportunities for charismatic presence to shine, enhancing influence and connection.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Social.CharismaticPresence do
     }
   end
 
-  def handle_event(state, %{type: :public_speaking}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_speaking}) do
     # Public speaking allows for demonstration of leadership presence and persuasive communication.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Social.CharismaticPresence do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress situations can challenge the maintenance of charismatic traits, reducing effectiveness.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Social.CharismaticPresence do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # During conflict resolution, the ability to maintain a charismatic presence is crucial but challenging, as it requires balancing multiple aspects.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Social.CharismaticPresence do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

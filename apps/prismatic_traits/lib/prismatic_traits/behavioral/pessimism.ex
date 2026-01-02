@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Pessimism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback reinforces the pessimistic outlook, increasing the focus on risk assessment
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Pessimism do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_success}) do
     # An unexpected success may temporarily lower the intensity of pessimism, reducing its influence
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Pessimism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # In conflict situations, pessimism heightens defensive communication and cautious decision-making
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Pessimism do
     }
   end
 
-  def handle_event(state, %{type: :calm_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calm_resolution}) do
     # A calm resolution helps balance pessimistic tendencies, stabilizing emotional regulation
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Pessimism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

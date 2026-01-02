@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.Aggression do
     ]
 
   @impl true
-  def handle_event(state, %{type: :confrontational_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :confrontational_situation}) do
     # A confrontational situation heightens aggressive tendencies, boosting assertive communication and conflict engagement.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Behavioral.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :stressful_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_event}) do
     # Stressful events increase emotional intensity and can elevate competitive drive as a coping mechanism.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Behavioral.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :calming_influence}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calming_influence}) do
     # Calming influences reduce emotional intensity and assertive communication, promoting relaxation.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :teamwork_activity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :teamwork_activity}) do
     # Teamwork activities can temper aggression by redirecting focus towards collaborative goals.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Behavioral.Aggression do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

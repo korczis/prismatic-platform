@@ -112,7 +112,7 @@ Handles the surprise_scenario event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :surprise_scenario}) do
+def handle_event(%__MODULE__{} = state, %{type: :surprise_scenario}) do
 
     # A surprise scenario heightens impulsivity, leading to quicker decisions and heightened emotional response.
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :surprise_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks lower impulsivity as predictability allows for more deliberate actions.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :surprise_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stakes_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
     # High-stakes decisions increase impulsivity due to the perceived need for quick action.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :surprise_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :emotional_trigger}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_trigger}) do
     # Emotional triggers amplify impulsive actions, especially if tied to excitement or anger.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :surprise_scenario}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Social.Collaborativeness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts team cohesion and reinforces the value of collaboration, enhancing these aspects.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Social.Collaborativeness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_occurred}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_occurred}) do
     # Conflict can strain both team cohesion and group communication, requiring effort to restore balance.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Social.Collaborativeness do
     }
   end
 
-  def handle_event(state, %{type: :successful_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
     # Successful collaboration reinforces positive collaborative behaviors, boosting several aspects.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Social.Collaborativeness do
     }
   end
 
-  def handle_event(state, %{type: :group_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_change}) do
     # Changes in group composition can temporarily disrupt shared goal orientation and team cohesion.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Social.Collaborativeness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

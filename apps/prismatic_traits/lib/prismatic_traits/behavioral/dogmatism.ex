@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Dogmatism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :reinforcement_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :reinforcement_event}) do
     # This event represents external validation or reinforcement of existing beliefs,
     # which increases the trait's influence on decision-making and communication style.
     %__MODULE__{
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Dogmatism do
     }
   end
 
-  def handle_event(state, %{type: :challenge_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenge_event}) do
     # This event represents a challenge to existing beliefs, potentially decreasing dogmatic tendencies
     # by increasing openness to experience and reducing rigidity in problem-solving.
     %__MODULE__{
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Behavioral.Dogmatism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution_event}) do
     # Engaging in conflict resolution can lead to a slight decrease in dogmatism
     # by necessitating compromise and reconsideration of one's position.
     %__MODULE__{
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Behavioral.Dogmatism do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_diversity_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_diversity_event}) do
     # Exposure to diverse perspectives can reduce dogmatic tendencies
     # by increasing openness to experience and emotional responsiveness.
     %__MODULE__{
@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Behavioral.Dogmatism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -119,7 +119,7 @@ Handles the successful_analysis event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_analysis}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_analysis}) do
 
     # Successful analysis boosts critical thinking aspects, reinforcing confidence in reasoning processes.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :successful_analysis}) do
     }
   end
 
-  def handle_event(state, %{type: :failed_argument}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failed_argument}) do
     # A failed argument might reduce confidence in critical thinking, leading to a slight decrease in related aspects.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :successful_analysis}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_problem}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
     # Facing a complex problem enhances critical thinking by engaging all cognitive resources to tackle the issue.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :successful_analysis}) do
     }
   end
 
-  def handle_event(state, _) do
+  def handle_event(%__MODULE__{} = state, _) do
     state
   end
 

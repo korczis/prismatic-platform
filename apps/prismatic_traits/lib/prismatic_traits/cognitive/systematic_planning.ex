@@ -115,7 +115,7 @@ Handles the increased_resources event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :increased_resources}) do
+def handle_event(%__MODULE__{} = state, %{type: :increased_resources}) do
 
     # Having increased resources enhances the ability to plan effectively, boosting related aspects.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :increased_resources}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # Encountering unexpected obstacles requires recalibration, slightly reducing planning effectiveness.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :increased_resources}) do
     }
   end
 
-  def handle_event(state, %{type: :successful_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_outcome}) do
     # A successful outcome reinforces effective planning habits, strengthening related aspects.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :increased_resources}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # Time pressure can challenge planning capabilities, requiring quick adjustments and decision-making.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :increased_resources}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

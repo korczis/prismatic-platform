@@ -119,7 +119,7 @@ Handles the exposure_to_novelty event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :exposure_to_novelty}) do
+def handle_event(%__MODULE__{} = state, %{type: :exposure_to_novelty}) do
 
     # Novel experiences enhance adaptive flexibility by encouraging openness to new ideas and approaches.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :exposure_to_novelty}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can suppress adaptive flexibility due to repetitive and predictable patterns.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :exposure_to_novelty}) do
     }
   end
 
-  def handle_event(state, %{type: :problem_solving_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :problem_solving_challenge}) do
     # Challenging problems stimulate strategic thinking and innovation, enhancing adaptive flexibility.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :exposure_to_novelty}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may initially hinder flexibility, requiring more effort to remain adaptable.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :exposure_to_novelty}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

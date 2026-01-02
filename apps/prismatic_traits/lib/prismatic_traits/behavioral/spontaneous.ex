@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Spontaneous do
     ]
 
   @impl true
-  def handle_event(state, %{type: :energizing_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :energizing_interaction}) do
     # Energizing interactions boost spontaneous behaviors, increasing impulsivity and creativity.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Spontaneous do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can dampen spontaneity, leading to decreased impulsivity and creativity.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Spontaneous do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
     # Unexpected challenges can enhance adaptability, leading to more spontaneous problem-solving.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Spontaneous do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations may decrease spontaneity, reducing decision flexibility and adaptability.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.Spontaneous do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

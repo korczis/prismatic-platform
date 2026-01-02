@@ -115,7 +115,7 @@ Handles the high_pressure_scenario event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :high_pressure_scenario}) do
+def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
 
     # In high-pressure scenarios, impulsive decision making is likely to increase to cope with the demand for quick responses.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :high_pressure_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :reward_opportunity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :reward_opportunity}) do
     # The presence of immediate rewards encourages impulsive decisions to seize the opportunity, emphasizing quick actions.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :high_pressure_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # During conflicts, impulsive decision-making might decrease as the individual might pull back slightly to avoid exacerbating the situation.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :high_pressure_scenario}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

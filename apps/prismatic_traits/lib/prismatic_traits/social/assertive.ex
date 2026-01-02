@@ -75,7 +75,7 @@ defmodule PrismaticTraits.Social.Assertive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence and enhances assertive behaviors.
     %__MODULE__{
       state
@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Social.Assertive do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations might require a slight tempering of assertiveness to allow for resolution.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Social.Assertive do
     }
   end
 
-  def handle_event(state, %{type: :leadership_opportunity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :leadership_opportunity}) do
     # Leadership opportunities enhance the assertive trait, promoting proactive engagement.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Social.Assertive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

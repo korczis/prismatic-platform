@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Behavioral.Reflective do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces reflective tendencies by validating thoughtful analysis.
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Behavioral.Reflective do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can cause a temporary dip in self-awareness and mindful communication.
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Behavioral.Reflective do
     }
   end
 
-  def handle_event(state, %{type: :high_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
     # High stress scenarios reduce the capacity for deep thought and analytical reasoning.
     %__MODULE__{
       state
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Behavioral.Reflective do
     }
   end
 
-  def handle_event(state, %{type: :calm_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
     # A calm environment enhances reflective capacity, improving self-awareness and deep thought.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Behavioral.Reflective do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.Curiosity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
     # Encountering new information invigorates curiosity, enhancing the desire to learn and explore.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Behavioral.Curiosity do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can dampen curiosity, leading to reduced interest and exploration.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Behavioral.Curiosity do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_challenge}) do
     # Collaborative challenges stimulate curiosity by providing opportunities for shared discovery and problem-solving.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.Curiosity do
     }
   end
 
-  def handle_event(state, %{type: :restrictive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
     # Restrictive environments suppress curiosity, limiting the drive to explore and question.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Behavioral.Curiosity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

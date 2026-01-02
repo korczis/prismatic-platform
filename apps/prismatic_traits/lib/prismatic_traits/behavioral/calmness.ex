@@ -72,7 +72,7 @@ defmodule PrismaticTraits.Behavioral.Calmness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations test the calmness trait, requiring increased emotional stability and stress management.
     %__MODULE__{
       state
@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Behavioral.Calmness do
     }
   end
 
-  def handle_event(state, %{type: :relaxing_activity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :relaxing_activity}) do
     # Relaxing activities enhance calmness, boosting emotional stability and mindful presence.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Behavioral.Calmness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
     # Conflicts challenge calmness, necessitating greater effort in conflict resolution and positive communication.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Behavioral.Calmness do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions bolster calmness, enhancing conflict resolution and emotional stability.
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Behavioral.Calmness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

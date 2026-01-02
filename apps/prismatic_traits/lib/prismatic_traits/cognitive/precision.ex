@@ -112,7 +112,7 @@ Handles the complex_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
 
     # Complex tasks enhance precision by requiring more focus and careful analysis
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :complex_task}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # Time pressure can reduce the ability to maintain precision, leading to more rushed decisions
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :complex_task}) do
     }
   end
 
-  def handle_event(state, %{type: :constructive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :constructive_feedback}) do
     # Constructive feedback supports the precision trait by validating and enhancing accuracy
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :complex_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

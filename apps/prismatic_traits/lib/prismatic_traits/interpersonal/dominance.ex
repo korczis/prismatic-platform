@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Interpersonal.Dominance do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions bolster confidence in assertive communication and leadership.
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ defmodule PrismaticTraits.Interpersonal.Dominance do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # In conflict scenarios, dominance may become confrontational, affecting resolution styles.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ defmodule PrismaticTraits.Interpersonal.Dominance do
     }
   end
 
-  def handle_event(state, %{type: :group_leadership}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_leadership}) do
     # Taking a leadership role enhances decision-making speed and leadership ability.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ defmodule PrismaticTraits.Interpersonal.Dominance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Lazy do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_encounter}) do
     # A positive encounter slightly increases motivation and willingness to engage
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Lazy do
     }
   end
 
-  def handle_event(state, %{type: :task_assignment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_assignment}) do
     # Assignment of a new task decreases initiative and focus due to perceived effort
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Lazy do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict increases avoidance, reducing task completion and motivation
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Lazy do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

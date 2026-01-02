@@ -53,7 +53,7 @@ defmodule PrismaticTraits.Emotional.Suspicious do
     ]
 
   @impl true
-  def handle_event(state, %{type: :uncertain_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :uncertain_situation}) do
     %__MODULE__{
       state
       | skepticism: min(1.0, state.skepticism + 0.2),
@@ -61,7 +61,7 @@ defmodule PrismaticTraits.Emotional.Suspicious do
     }
   end
 
-  def handle_event(state, %{type: :trust_gained}) do
+  def handle_event(%__MODULE__{} = state, %{type: :trust_gained}) do
     %__MODULE__{
       state
       | skepticism: max(0.4, state.skepticism - 0.2),
@@ -69,5 +69,5 @@ defmodule PrismaticTraits.Emotional.Suspicious do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

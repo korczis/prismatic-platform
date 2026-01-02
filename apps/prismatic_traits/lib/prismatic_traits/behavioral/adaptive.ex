@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Adaptive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :environmental_change_rapid}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environmental_change_rapid}) do
     # Rapid environmental changes require quick adaptation, enhancing problem-solving and decision-making capacities.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Adaptive do
     }
   end
 
-  def handle_event(state, %{type: :emotional_state_anxious}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_state_anxious}) do
     # An anxious emotional state can decrease adaptability, negatively impacting communication and problem-solving.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Adaptive do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge adaptability, potentially reducing open-mindedness and resilience.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Adaptive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

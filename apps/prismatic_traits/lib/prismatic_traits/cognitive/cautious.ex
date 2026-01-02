@@ -114,7 +114,7 @@ Handles the new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
 
     # Receiving new information enhances the cautious trait's ability to make informed decisions.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_risk}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_risk}) do
     # Encountering unexpected risks heightens caution, leading to increased detail orientation and strategic planning.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # Time pressure decreases the cautious trait's effectiveness in careful decision-making.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
     # Positive reinforcement of cautious behavior can slightly increase the trait’s overall effectiveness.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

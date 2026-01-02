@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Social.Isolative do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions can slightly decrease social withdrawal as they provide comfort
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Social.Isolative do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions increase the desire to withdraw to avoid discomfort
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Social.Isolative do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations significantly heighten withdrawal tendencies due to stress
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Social.Isolative do
     }
   end
 
-  def handle_event(state, %{type: :solitary_activity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :solitary_activity}) do
     # Solitary activities strengthen introspective thinking and reduce the need for social interaction
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Social.Isolative do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

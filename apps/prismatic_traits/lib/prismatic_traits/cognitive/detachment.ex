@@ -115,7 +115,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions reinforce the ability to remain detached by providing emotional support, thus increasing emotional neutrality and objective decision making.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # Conflict scenarios introduce emotional tension, which can challenge detachment and lead to decreased neutrality and clarity.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :analytical_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :analytical_task}) do
     # Engaging in analytical tasks enhances detachment by focusing attention on logic and data, boosting logical analysis and unbiased communication.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :emotional_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_encounter}) do
     # Emotional encounters can reduce detachment by triggering emotional responses, affecting emotional neutrality and objective decision making.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

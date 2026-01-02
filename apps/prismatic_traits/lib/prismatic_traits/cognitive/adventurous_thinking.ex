@@ -111,7 +111,7 @@ Handles the inspiration event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :inspiration}) do
+def handle_event(%__MODULE__{} = state, %{type: :inspiration}) do
 
     # Inspiration boosts creativity and innovative problem-solving, encouraging adventurous thinking.
     %__MODULE__{
@@ -121,7 +121,7 @@ def handle_event(state, %{type: :inspiration}) do
     }
   end
 
-  def handle_event(state, %{type: :challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenge}) do
     # Challenges enhance adaptive thinking and risk-taking, fostering growth in adventurous thinking.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :inspiration}) do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Setbacks can cause a temporary dip in creative and adaptive thinking, requiring recovery time.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :inspiration}) do
     }
   end
 
-  def handle_event(state, %{type: :routine}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine}) do
     # Routine can dull curiosity and innovative problem-solving as novelty decreases.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ def handle_event(state, %{type: :inspiration}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

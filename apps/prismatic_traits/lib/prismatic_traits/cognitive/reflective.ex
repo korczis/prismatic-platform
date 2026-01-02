@@ -119,7 +119,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback reinforces the reflective trait by encouraging confidence in introspection and analysis.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can cause the reflective trait to become overly cautious, reducing its effectiveness.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_problem}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
     # Complex problems stimulate the reflective trait, enhancing analytical thinking and introspection.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :urgent_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
     # Urgent decisions may pressure the reflective trait, limiting time for thorough analysis and reflection.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

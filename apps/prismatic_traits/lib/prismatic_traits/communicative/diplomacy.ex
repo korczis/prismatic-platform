@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Communicative.Diplomacy do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_negotiation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_negotiation}) do
     # A successful negotiation enhances diplomatic traits, boosting confidence and skills.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Communicative.Diplomacy do
     }
   end
 
-  def handle_event(state, %{type: :cultural_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :cultural_conflict}) do
     # Exposure to cultural conflict requires adaptation, testing and refining diplomatic skills.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Communicative.Diplomacy do
     }
   end
 
-  def handle_event(state, %{type: :power_struggle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :power_struggle}) do
     # Power struggles challenge diplomacy, necessitating strategic thinking and resilience.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Communicative.Diplomacy do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_project}) do
     # Collaborative projects enhance diplomacy through shared goals and mutual support.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Communicative.Diplomacy do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

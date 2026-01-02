@@ -113,7 +113,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback boosts confidence in cautious individuals, enhancing decision-making and communication style.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback increases the cautious nature, causing a decrease in emotional regulation and communication style.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stakes_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
     # High stakes decisions intensify the need for caution, increasing risk assessment while slightly reducing decision-making speed.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :time_constraint}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_constraint}) do
     # Time constraints force quicker decisions, reducing the usual thoroughness in problem-solving.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

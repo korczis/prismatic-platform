@@ -87,7 +87,7 @@ defmodule PrismaticTraits.Social.Collaborative do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_team_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_team_project}) do
     # Successful team projects reinforce the collaborative trait, enhancing cohesion and motivation.
     %__MODULE__{
       state
@@ -96,7 +96,7 @@ defmodule PrismaticTraits.Social.Collaborative do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge the collaborative trait, requiring focus on resolution and listening.
     %__MODULE__{
       state
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Social.Collaborative do
     }
   end
 
-  def handle_event(state, %{type: :competitive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :competitive_environment}) do
     # Competitive environments may reduce collaborative behaviors, focusing more on individual outcomes.
     %__MODULE__{
       state
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Social.Collaborative do
     }
   end
 
-  def handle_event(state, %{type: :diverse_group_meeting}) do
+  def handle_event(%__MODULE__{} = state, %{type: :diverse_group_meeting}) do
     # Diverse group meetings enhance collaboration by bringing varied perspectives and boosting cohesion.
     %__MODULE__{
       state
@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Social.Collaborative do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

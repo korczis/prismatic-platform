@@ -119,7 +119,7 @@ Handles the achievement_unlocked event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :achievement_unlocked}) do
+def handle_event(%__MODULE__{} = state, %{type: :achievement_unlocked}) do
 
     # Achieving a goal reinforces ambitious behavior, boosting motivation and strategic thinking.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :achievement_unlocked}) do
     }
   end
 
-  def handle_event(state, %{type: :setback_encountered}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback_encountered}) do
     # A setback challenges resilience but can also refine strategic thinking and determination.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :achievement_unlocked}) do
     }
   end
 
-  def handle_event(state, %{type: :new_goal_set}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_goal_set}) do
     # Setting a new goal invigorates proactive behavior and reinforces goal-setting capabilities.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :achievement_unlocked}) do
     }
   end
 
-  def handle_event(state, %{type: :support_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
     # Receiving support enhances motivation and resilience, reinforcing ambition.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :achievement_unlocked}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

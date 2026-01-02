@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Personality.Confidence do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence, reinforcing self-assurance and assertiveness.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ defmodule PrismaticTraits.Personality.Confidence do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may cause a temporary dip in confidence, affecting decisiveness.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ defmodule PrismaticTraits.Personality.Confidence do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress situations challenge stress management, potentially reducing self-assurance.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ defmodule PrismaticTraits.Personality.Confidence do
     }
   end
 
-  def handle_event(state, %{type: :successful_risk}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_risk}) do
     # Successfully taking a risk reinforces confidence, enhancing risk willingness and self-assurance.
     %__MODULE__{
       state
@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Personality.Confidence do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

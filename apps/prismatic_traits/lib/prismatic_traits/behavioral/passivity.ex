@@ -73,7 +73,7 @@ defmodule PrismaticTraits.Behavioral.Passivity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions encourage passivity, leading to enhanced comfort and reduced defensiveness.
     %__MODULE__{
       state
@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations reduce passivity as the individual may need to engage more actively.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Behavioral.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :familiar_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
     # Familiar environments increase passivity as individuals feel more secure and less threatened.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Behavioral.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :unfamiliar_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unfamiliar_environment}) do
     # Unfamiliar environments decrease passivity due to uncertainty and the need for active adaptation.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.Passivity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

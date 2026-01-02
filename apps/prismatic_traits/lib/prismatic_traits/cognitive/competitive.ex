@@ -114,7 +114,7 @@ Handles the positive_challenge event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_challenge}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_challenge}) do
 
     # A positive challenge enhances competitive traits, boosting motivation and drive.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :positive_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # A setback may temporarily reduce competitive edge and motivation.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :positive_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :group_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_support}) do
     # Support from a group enhances strategic planning and motivation.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :positive_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stakes_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_situation}) do
     # High stakes situations increase risk-taking and competitive edge.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :positive_challenge}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

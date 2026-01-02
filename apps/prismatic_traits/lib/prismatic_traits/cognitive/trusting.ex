@@ -112,7 +112,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions reinforce trust and openness, increasing the willingness to engage and invest in relationships.
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions can erode trust, leading to a decrease in openness and a heightened sense of caution.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations may trigger conflict avoidance, reducing the inclination to engage openly.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :validation_of_trust}) do
+  def handle_event(%__MODULE__{} = state, %{type: :validation_of_trust}) do
     # Validation of trust strengthens the trait, enhancing trust levels and relationship investment.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

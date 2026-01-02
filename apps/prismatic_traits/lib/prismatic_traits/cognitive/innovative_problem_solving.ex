@@ -114,7 +114,7 @@ Handles the brainstorming_session event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :brainstorming_session}) do
+def handle_event(%__MODULE__{} = state, %{type: :brainstorming_session}) do
 
     # Brainstorming sessions enhance all aspects of innovative problem-solving by encouraging idea generation
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may temporarily decrease creativity and flexibility as they don't typically require innovative thinking
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Conflict resolution can shift focus from innovation to finding a compromise, affecting pattern recognition
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, %{type: :inspirational_talk}) do
+  def handle_event(%__MODULE__{} = state, %{type: :inspirational_talk}) do
     # Listening to an inspirational talk can boost abstract reasoning and creative thinking
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :brainstorming_session}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

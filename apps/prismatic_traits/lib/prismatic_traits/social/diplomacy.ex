@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Social.Diplomacy do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions bolster the trait's diplomatic capabilities, enhancing consensus-building and communication skills.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Social.Diplomacy do
     }
   end
 
-  def handle_event(state, %{type: :cultural_exchange}) do
+  def handle_event(%__MODULE__{} = state, %{type: :cultural_exchange}) do
     # Cultural exchanges enrich the trait's cultural sensitivity, improving cross-cultural negotiation abilities.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Social.Diplomacy do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations put stress on diplomatic skills, requiring extra effort in conflict resolution and negotiation.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Social.Diplomacy do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

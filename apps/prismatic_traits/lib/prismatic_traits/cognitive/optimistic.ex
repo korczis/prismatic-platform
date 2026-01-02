@@ -120,7 +120,7 @@ Handles the achievement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :achievement}) do
+def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
 
     # Achievements enhance optimistic traits, reinforcing belief in positive outcomes.
     %__MODULE__{
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Setbacks test optimism, but only slightly reduce positive outlook due to resilience.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :support_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
     # Receiving support bolsters optimism, enhancing emotional resilience and communication.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
     # Criticism can challenge optimism, leading to a temporary dip in stress management.
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

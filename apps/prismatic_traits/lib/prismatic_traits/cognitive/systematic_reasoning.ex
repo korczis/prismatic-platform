@@ -105,7 +105,7 @@ Handles the new_information_received event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_information_received}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_information_received}) do
 
     # New information enhances logical analysis and pattern recognition as the trait thrives on data and evidence
     %__MODULE__{
@@ -115,7 +115,7 @@ def handle_event(state, %{type: :new_information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # Time pressure can disrupt methodical approaches, leading to decreased effectiveness in strategic planning
     %__MODULE__{
       state
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :new_information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_session}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_session}) do
     # Collaborative sessions often enhance structured communication and strategic planning through shared insights
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :new_information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
     # Unexpected outcomes might challenge existing patterns, requiring adaptive thinking and adjustment
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :new_information_received}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

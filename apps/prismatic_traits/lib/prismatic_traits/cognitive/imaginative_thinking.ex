@@ -108,7 +108,7 @@ Handles the inspiration_event event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :inspiration_event}) do
+def handle_event(%__MODULE__{} = state, %{type: :inspiration_event}) do
 
     # An inspiration event boosts imaginative thinking by providing new insights and ideas.
     %__MODULE__{
@@ -118,7 +118,7 @@ def handle_event(state, %{type: :inspiration_event}) do
     }
   end
 
-  def handle_event(state, %{type: :stress_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stress_event}) do
     # Stress events diminish imaginative thinking as focus shifts to immediate concerns.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :inspiration_event}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_event}) do
     # Collaborative events enhance imaginative thinking through shared ideas and perspectives.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :inspiration_event}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_event}) do
     # Routine events may slightly reduce imaginative thinking due to lack of novelty.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :inspiration_event}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

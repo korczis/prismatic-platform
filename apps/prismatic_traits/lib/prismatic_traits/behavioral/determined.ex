@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Determined do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
     # Achieving a goal boosts determination, enhancing the ability to set new challenging goals and improve problem-solving skills.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Determined do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Setbacks test determination, slightly decreasing focus and stress management abilities, but can also foster growth in problem-solving.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Behavioral.Determined do
     }
   end
 
-  def handle_event(state, %{type: :support_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
     # Receiving support bolsters determination, improving stress management and decision-making processes.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Behavioral.Determined do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict challenges determination, reducing focus but potentially strengthening resilience if managed well.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Behavioral.Determined do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

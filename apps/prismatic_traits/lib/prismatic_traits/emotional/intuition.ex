@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Emotional.Intuition do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance intuitive clarity and confidence, boosting pattern recognition and emotional insight.
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Emotional.Intuition do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations introduce emotional noise, which can obscure intuitive processing.
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Emotional.Intuition do
     }
   end
 
-  def handle_event(state, %{type: :creative_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
     # Creative challenges stimulate intuitive problem-solving and abstract reasoning.
     %__MODULE__{
       state
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Emotional.Intuition do
     }
   end
 
-  def handle_event(state, %{type: :isolation_period}) do
+  def handle_event(%__MODULE__{} = state, %{type: :isolation_period}) do
     # Isolation can dampen intuitive abilities due to a lack of external stimuli and feedback.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Emotional.Intuition do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

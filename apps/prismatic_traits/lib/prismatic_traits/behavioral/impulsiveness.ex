@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Impulsiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     %__MODULE__{
       state
       | # Positive feedback encourages faster decision-making.
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Behavioral.Impulsiveness do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     %__MODULE__{
       state
       | # Negative interactions dampen emotional expression.
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Behavioral.Impulsiveness do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_event}) do
     %__MODULE__{
       state
       | # Stressful situations require quick adaptations.
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Behavioral.Impulsiveness do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     %__MODULE__{
       state
       | # Necessitates quick adaptation to new circumstances.
@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Behavioral.Impulsiveness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

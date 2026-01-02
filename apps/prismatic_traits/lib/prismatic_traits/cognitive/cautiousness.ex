@@ -101,7 +101,7 @@ Handles the new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
 
     # Receiving new information increases cautiousness as it provides more data for analysis.
     %__MODULE__{
@@ -111,7 +111,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_event}) do
     # An unexpected event may disrupt cautiousness by introducing elements of surprise and uncertainty.
     %__MODULE__{
       state
@@ -120,12 +120,12 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks allow cautiousness to remain stable as they are predictable and familiar.
     state
   end
 
-  def handle_event(state, %{type: :high_pressure_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
     # High-pressure situations may reduce cautiousness due to the need for quick decision-making.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

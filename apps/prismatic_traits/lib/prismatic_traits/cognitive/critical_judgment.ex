@@ -113,7 +113,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback encourages more thorough analytical reasoning and boosts confidence in judgment.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_low_quality_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_low_quality_information}) do
     # Low-quality information may undermine confidence and decrease the effectiveness of critical evaluation.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stakes_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
     # High-stakes decisions heighten the need for careful judgment and can stress analytical capabilities.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :debate_engagement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :debate_engagement}) do
     # Engaging in debates can enhance argumentation skills and promote skeptical evaluation.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

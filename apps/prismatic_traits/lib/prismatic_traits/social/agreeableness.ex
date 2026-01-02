@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Social.Agreeableness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :encounter_positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_positive_interaction}) do
     # Positive interactions enhance agreeableness, promoting empathy and collaboration.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Social.Agreeableness do
     }
   end
 
-  def handle_event(state, %{type: :encounter_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_conflict}) do
     # Conflicts challenge agreeableness, often leading to efforts in conflict resolution or avoidance.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Social.Agreeableness do
     }
   end
 
-  def handle_event(state, %{type: :participate_cooperative_group}) do
+  def handle_event(%__MODULE__{} = state, %{type: :participate_cooperative_group}) do
     # Cooperative groups bolster agreeable traits, enhancing collaboration and empathy.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Social.Agreeableness do
     }
   end
 
-  def handle_event(state, %{type: :experience_hostile_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_hostile_environment}) do
     # Hostile environments can diminish agreeableness, leading to reduced trust and empathy.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Social.Agreeableness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

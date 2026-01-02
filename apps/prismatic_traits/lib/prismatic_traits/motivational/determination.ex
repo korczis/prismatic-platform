@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Motivational.Determination do
 
 
   @impl true
-  def handle_event(state, %{type: :encouragement_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encouragement_received}) do
     # Receiving encouragement boosts determination-related aspects, enhancing the ability to focus and solve problems.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Motivational.Determination do
     }
   end
 
-  def handle_event(state, %{type: :setback_encountered}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback_encountered}) do
     # A setback could decrease determination slightly but primarily tests resilience, which remains strong.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Motivational.Determination do
     }
   end
 
-  def handle_event(state, %{type: :successful_completion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_completion}) do
     # Successfully completing a task reinforces determination, boosting proactive approaches and problem-solving.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Motivational.Determination do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_experienced}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_experienced}) do
     # High stress diminishes focus and proactive approaches, but resilience helps mitigate long-term negative impacts.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Motivational.Determination do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

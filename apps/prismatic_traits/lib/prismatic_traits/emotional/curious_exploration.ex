@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Emotional.CuriousExploration do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions boost curiosity and exploration drive, encouraging further engagement.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Emotional.CuriousExploration do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can lead to a temporary reduction in curiosity and openness, promoting caution.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Emotional.CuriousExploration do
     }
   end
 
-  def handle_event(state, %{type: :new_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_experience}) do
     # New experiences greatly enhance the exploration drive and learning agility.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Emotional.CuriousExploration do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may reduce the overall curiosity and exploration drive slightly.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Emotional.CuriousExploration do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

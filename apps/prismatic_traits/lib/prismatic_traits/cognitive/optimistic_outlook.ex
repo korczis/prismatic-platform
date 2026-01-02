@@ -114,7 +114,7 @@ Handles the received_positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :received_positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :received_positive_feedback}) do
 
     # Positive feedback boosts optimism, reinforcing problem-solving and stress management.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :received_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :faced_unexpected_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :faced_unexpected_challenge}) do
     # Unexpected challenges may temporarily reduce optimism but can enhance adaptability.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :received_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :experienced_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experienced_conflict}) do
     # Experiencing conflict can hinder interpersonal communication and stress management.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :received_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_success}) do
     # Success in creative endeavors enhances overall optimism and adaptability.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :received_positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

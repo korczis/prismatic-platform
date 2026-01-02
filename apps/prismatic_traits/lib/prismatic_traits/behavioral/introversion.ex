@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.Introversion do
     ]
 
   @impl true
-  def handle_event(state, %{type: :quiet_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :quiet_environment}) do
     # A quiet environment enhances the introvert's reflective thinking and concentration abilities.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Behavioral.Introversion do
     }
   end
 
-  def handle_event(state, %{type: :large_social_gathering}) do
+  def handle_event(%__MODULE__{} = state, %{type: :large_social_gathering}) do
     # Large social gatherings can overwhelm introverts, reducing their energy and need for personal space.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Behavioral.Introversion do
     }
   end
 
-  def handle_event(state, %{type: :engaging_conversation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engaging_conversation}) do
     # Engaging conversations enhance introverts' meaningful interaction and creative expression.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.Introversion do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations are draining, reducing the introvert's ability to concentrate and think reflectively.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Behavioral.Introversion do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

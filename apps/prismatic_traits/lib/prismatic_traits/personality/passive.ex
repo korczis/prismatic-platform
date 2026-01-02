@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Personality.Passive do
 
 
   @impl true
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # A supportive interaction enhances the feeling of safety, reinforcing passive tendencies.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Personality.Passive do
     }
   end
 
-  def handle_event(state, %{type: :hostile_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :hostile_interaction}) do
     # Hostile interactions decrease passivity as the individual might shift to self-protective behaviors.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Personality.Passive do
     }
   end
 
-  def handle_event(state, %{type: :new_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
     # Facing a new challenge can reduce passive behavior as it requires active engagement.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Personality.Passive do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks reinforce passive tendencies due to their predictable nature.
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Personality.Passive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

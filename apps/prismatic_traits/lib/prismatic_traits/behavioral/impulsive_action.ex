@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.ImpulsiveAction do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions validate spontaneous behavior, increasing spontaneous decision-making and social boldness.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.ImpulsiveAction do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can lead to a temporary reduction in impulsive actions, decreasing emotional impulsiveness.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.ImpulsiveAction do
     }
   end
 
-  def handle_event(state, %{type: :stress_increase}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stress_increase}) do
     # An increase in stress levels typically causes a decrease in risk-taking and immediate reactions.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.ImpulsiveAction do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # Supportive environments encourage more spontaneous behaviors and a willingness to take risks.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.ImpulsiveAction do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

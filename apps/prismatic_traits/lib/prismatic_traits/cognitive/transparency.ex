@@ -111,7 +111,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback reinforces the trait's natural inclination towards openness and clarity
     %__MODULE__{
@@ -121,7 +121,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can reduce the tendency for transparency as individuals may become more cautious
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations might impair the clarity and openness of communication
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :familiar_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
     # Familiar environments enhance the comfort level, promoting transparency
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

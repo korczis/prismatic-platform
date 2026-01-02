@@ -117,7 +117,7 @@ Handles the insightful_discussion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :insightful_discussion}) do
+def handle_event(%__MODULE__{} = state, %{type: :insightful_discussion}) do
 
     # Insightful discussions stimulate intuitive thinking, enhancing pattern recognition and abstract reasoning.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :insightful_discussion}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can dampen intuitive thinking, leading to decreased conceptualization and strategic thinking.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :insightful_discussion}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
     # Creative challenges invigorate intuitive thinking, boosting innovative problem-solving abilities.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :insightful_discussion}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may hinder strategic thinking and abstract reasoning due to emotional interference.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :insightful_discussion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

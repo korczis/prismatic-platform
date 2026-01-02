@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Emotional.EmotionalSensitivity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance the trait's empathy and emotional resonance.
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Emotional.EmotionalSensitivity do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may overwhelm emotional sensitivity, decreasing empathy and bonding.
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Emotional.EmotionalSensitivity do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # Supportive environments increase emotional sensitivity and social bonding.
     %__MODULE__{
       state
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Emotional.EmotionalSensitivity do
     }
   end
 
-  def handle_event(state, %{type: :stressful_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_event}) do
     # Stressful events require emotional regulation, slightly decreasing sensitivity.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Emotional.EmotionalSensitivity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

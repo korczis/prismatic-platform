@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Affective.Kindness do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance kindness, boosting the ability to respond emotionally and communicate supportively.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ defmodule PrismaticTraits.Affective.Kindness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # During conflicts, kindness might be challenged, leading to a slight reduction in supportive communication.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ defmodule PrismaticTraits.Affective.Kindness do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
     # Collaborative tasks enhance kindness, improving empathetic understanding and altruistic behavior.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ defmodule PrismaticTraits.Affective.Kindness do
     }
   end
 
-  def handle_event(state, %{type: :hostile_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :hostile_environment}) do
     # Hostile environments suppress kindness, reducing emotional responsiveness and altruistic behavior.
     %__MODULE__{
       state
@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Affective.Kindness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Motivational.Enthusiasm do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions boost enthusiasm, increasing energy and engagement.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Motivational.Enthusiasm do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions dampen enthusiasm, reducing energy and motivation.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Motivational.Enthusiasm do
     }
   end
 
-  def handle_event(state, %{type: :creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
     # Creative tasks stimulate enthusiasm, enhancing motivation and energy.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Motivational.Enthusiasm do
     }
   end
 
-  def handle_event(state, %{type: :monotonous_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :monotonous_task}) do
     # Monotonous tasks can decrease enthusiasm, leading to lower energy levels.
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Motivational.Enthusiasm do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

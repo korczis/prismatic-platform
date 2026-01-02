@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Motivational.TeamOrientation do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts motivation and confidence in team interactions
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ defmodule PrismaticTraits.Motivational.TeamOrientation do
     }
   end
 
-  def handle_event(state, %{type: :team_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_conflict}) do
     # Conflict may initially disrupt team dynamics but also presents an opportunity for growth
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ defmodule PrismaticTraits.Motivational.TeamOrientation do
     }
   end
 
-  def handle_event(state, %{type: :task_completion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
     # Completing tasks together strengthens team bonds and reinforces positive team orientation
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ defmodule PrismaticTraits.Motivational.TeamOrientation do
     }
   end
 
-  def handle_event(state, %{type: :criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
     # Criticism can challenge team orientation, requiring resilience and adaptive strategies
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ defmodule PrismaticTraits.Motivational.TeamOrientation do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Diligence do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances the trait's aspects by boosting motivation and reinforcing diligent behavior.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Diligence do
     }
   end
 
-  def handle_event(state, %{type: :overwhelming_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :overwhelming_task}) do
     # Overwhelming tasks can reduce focus and persistence, leading to a decrease in diligence.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Diligence do
     }
   end
 
-  def handle_event(state, %{type: :resource_scarcity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
     # Scarcity of resources challenges diligence by creating obstacles in task completion and consistency.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Diligence do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations distract and stress, reducing attention to detail and consistency.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.Diligence do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

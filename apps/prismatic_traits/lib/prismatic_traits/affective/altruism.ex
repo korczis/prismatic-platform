@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Affective.Altruism do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance the trait's expression by increasing empathetic and supportive behaviors.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ defmodule PrismaticTraits.Affective.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # During conflicts, altruistic tendencies may be challenged, resulting in a reduction of supportive behaviors.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ defmodule PrismaticTraits.Affective.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :community_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :community_support}) do
     # A supportive community environment boosts all aspects of altruism, encouraging more selfless actions.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ defmodule PrismaticTraits.Affective.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :competitive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :competitive_environment}) do
     # Competitive environments can suppress altruism, requiring focus on self-interest.
     %__MODULE__{
       state
@@ -159,7 +159,7 @@ defmodule PrismaticTraits.Affective.Altruism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -116,7 +116,7 @@ Handles the urgent_decision_needed event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :urgent_decision_needed}) do
+def handle_event(%__MODULE__{} = state, %{type: :urgent_decision_needed}) do
 
     # Urgent decisions increase the focus and efficiency of decisive thinking, enhancing its effectiveness.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :urgent_decision_needed}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge decisiveness, leading to temporary decreases in decision-making capability.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :urgent_decision_needed}) do
     }
   end
 
-  def handle_event(state, %{type: :misinformation_detected}) do
+  def handle_event(%__MODULE__{} = state, %{type: :misinformation_detected}) do
     # Encountering misinformation leads to uncertainty, reducing the decisiveness in decision-making processes.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :urgent_decision_needed}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces confidence and decision-making capabilities, slightly boosting the trait.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :urgent_decision_needed}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

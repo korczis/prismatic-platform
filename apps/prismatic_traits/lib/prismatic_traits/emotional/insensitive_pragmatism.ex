@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.InsensitivePragmatism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the logical approach, making decision-making more efficient.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.InsensitivePragmatism do
     }
   end
 
-  def handle_event(state, %{type: :emotional_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_challenge}) do
     # Emotional challenges may decrease the effectiveness of a logical approach.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.InsensitivePragmatism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts might reduce problem-solving efficiency as emotional variables are introduced.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.InsensitivePragmatism do
     }
   end
 
-  def handle_event(state, %{type: :strategic_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :strategic_success}) do
     # Success in strategic scenarios enhances the logical approach and problem-solving.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.InsensitivePragmatism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

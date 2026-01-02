@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Personality.Agreeable do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances the agreeable trait by reinforcing behaviors that foster positive relationships
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Personality.Agreeable do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may challenge the agreeable trait, leading to a decrease in its expression
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Personality.Agreeable do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # Being in a supportive environment boosts the agreeable trait, facilitating empathy and collaboration
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Personality.Agreeable do
     }
   end
 
-  def handle_event(state, %{type: :competitiveness}) do
+  def handle_event(%__MODULE__{} = state, %{type: :competitiveness}) do
     # A competitive environment can suppress agreeable tendencies, reducing the expression of empathy
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Personality.Agreeable do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

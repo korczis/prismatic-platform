@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Affective.Anxiety do
 
 
   @impl true
-  def handle_event(state, %{type: :external_threat}) do
+  def handle_event(%__MODULE__{} = state, %{type: :external_threat}) do
     # An external threat increases vigilance and worry, reflecting heightened anxiety.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Affective.Anxiety do
     }
   end
 
-  def handle_event(state, %{type: :social_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_support}) do
     # Receiving social support can decrease worry intensity and reassurance need, providing comfort.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Affective.Anxiety do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes can heighten avoidance tendencies and vigilance due to unpredictability.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Affective.Anxiety do
     }
   end
 
-  def handle_event(state, %{type: :routine_stability}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_stability}) do
     # Stability in routines can lower vigilance and avoidance tendencies, offering predictability.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Affective.Anxiety do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

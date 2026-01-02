@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Social.Cooperative do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
     # Successful collaborations reinforce the cooperative trait, boosting related state aspects.
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Social.Cooperative do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Resolving conflicts successfully enhances the trait, increasing conflict resolution and harmony.
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Social.Cooperative do
     }
   end
 
-  def handle_event(state, %{type: :competitive_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :competitive_scenario}) do
     # Competitive scenarios might challenge cooperation, slightly decreasing certain aspects.
     %__MODULE__{
       state
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Social.Cooperative do
     }
   end
 
-  def handle_event(state, %{type: :empathetic_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :empathetic_interaction}) do
     # Empathetic interactions strengthen communication and empathy aspects of the trait.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Social.Cooperative do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

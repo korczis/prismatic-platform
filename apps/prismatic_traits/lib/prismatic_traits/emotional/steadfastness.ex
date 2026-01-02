@@ -79,7 +79,7 @@ defmodule PrismaticTraits.Emotional.Steadfastness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback reinforces emotional resilience and calm communication.
     %__MODULE__{
       state
@@ -88,7 +88,7 @@ defmodule PrismaticTraits.Emotional.Steadfastness do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress situations challenge patience and consistent behavior, slightly reducing these aspects.
     %__MODULE__{
       state
@@ -97,7 +97,7 @@ defmodule PrismaticTraits.Emotional.Steadfastness do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict tests emotional resilience and calm communication, requiring effort to maintain them.
     %__MODULE__{
       state
@@ -106,7 +106,7 @@ defmodule PrismaticTraits.Emotional.Steadfastness do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment enhances all aspects of steadfastness, especially patience and consistent behavior.
     %__MODULE__{
       state
@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Emotional.Steadfastness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

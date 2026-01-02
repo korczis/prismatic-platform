@@ -116,7 +116,7 @@ Handles the inspiration_surge event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :inspiration_surge}) do
+def handle_event(%__MODULE__{} = state, %{type: :inspiration_surge}) do
 
     # An inspiration surge boosts creativity aspects significantly, enhancing idea generation and abstract thinking.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :inspiration_surge}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations can hamper creativity, decreasing idea generation and emotional resilience.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :inspiration_surge}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may reduce engagement, slightly decreasing abstract thinking and adaptive behavior.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :inspiration_surge}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
     # Creative challenges stimulate growth in problem-solving and adaptive behavior.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :inspiration_surge}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

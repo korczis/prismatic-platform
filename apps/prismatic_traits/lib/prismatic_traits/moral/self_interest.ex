@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Moral.SelfInterest do
 
 
   @impl true
-  def handle_event(state, %{type: :personal_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :personal_success}) do
     # Personal success reinforces self-interest by validating the focus on personal goals.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ defmodule PrismaticTraits.Moral.SelfInterest do
     }
   end
 
-  def handle_event(state, %{type: :team_failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_failure}) do
     # Team failure may lead to a re-evaluation of collaborative efforts, increasing self-interest focus.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ defmodule PrismaticTraits.Moral.SelfInterest do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Resolution of conflict requires compromise, which may temporarily reduce self-interest aspects.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Moral.SelfInterest do
     }
   end
 
-  def handle_event(state, %{type: :altruistic_action}) do
+  def handle_event(%__MODULE__{} = state, %{type: :altruistic_action}) do
     # Engaging in altruistic actions can reduce the focus on self-interest by shifting priorities.
     %__MODULE__{
       state
@@ -165,7 +165,7 @@ defmodule PrismaticTraits.Moral.SelfInterest do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

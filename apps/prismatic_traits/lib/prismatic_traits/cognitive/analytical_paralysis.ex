@@ -105,7 +105,7 @@ Handles the complex_problem event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_problem}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
 
     # When faced with a complex problem, the trait's characteristics become more pronounced, increasing problem_solving and risk_assessment as the individual delves deeper into analysis.
     %__MODULE__{
@@ -115,7 +115,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # Time pressure reduces the effectiveness of decision_making and communication_clarity, as the individual struggles to condense their analysis.
     %__MODULE__{
       state
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
     # Supportive feedback can slightly alleviate the paralysis, improving decision_making and communication_clarity by providing reassurance and validation.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_event}) do
     # An unexpected event can disrupt the trait's normal processing, slightly decreasing problem_solving as the individual attempts to reorient their analysis.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

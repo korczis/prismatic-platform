@@ -113,7 +113,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback reinforces altruistic behaviors, encouraging higher empathy and generosity.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_encounter}) do
     # Negative encounters can diminish altruistic tendencies, reducing empathy and social influence.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Engaging in conflict resolution can increase selflessness and improve social bonds.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :community_service}) do
+  def handle_event(%__MODULE__{} = state, %{type: :community_service}) do
     # Participating in community service enhances generosity and fosters stronger social connections.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

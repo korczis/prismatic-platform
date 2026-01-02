@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Motivational.Drive do
 
 
   @impl true
-  def handle_event(state, %{type: :achievement_milestone}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achievement_milestone}) do
     # Achieving a milestone increases the drive by reinforcing the sense of progress and accomplishment.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Motivational.Drive do
     }
   end
 
-  def handle_event(state, %{type: :major_setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :major_setback}) do
     # A major setback can temporarily decrease drive by impacting motivation and increasing frustration.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Motivational.Drive do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts drive by enhancing motivational energy and reinforcing persistence.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Motivational.Drive do
     }
   end
 
-  def handle_event(state, %{type: :exhaustion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exhaustion}) do
     # Experiencing exhaustion significantly lowers drive as energy is depleted, affecting focus and persistence.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Motivational.Drive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

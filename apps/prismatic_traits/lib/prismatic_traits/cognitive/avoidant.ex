@@ -116,7 +116,7 @@ Handles the social_gathering event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :social_gathering}) do
+def handle_event(%__MODULE__{} = state, %{type: :social_gathering}) do
 
     # Social gatherings can increase anxiety and avoidance, leading to a heightened state of avoidance.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :social_gathering}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations trigger a strong avoidant response, increasing conflict aversion.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :social_gathering}) do
     }
   end
 
-  def handle_event(state, %{type: :solitary_activity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :solitary_activity}) do
     # Solitary activities provide comfort and reduce avoidance, lowering anxiety levels.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :social_gathering}) do
     }
   end
 
-  def handle_event(state, %{type: :familiar_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
     # Familiar environments decrease social anxiety and avoidance, promoting engagement.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :social_gathering}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

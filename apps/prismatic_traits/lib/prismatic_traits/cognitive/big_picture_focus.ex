@@ -115,7 +115,7 @@ Handles the goal_definition event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :goal_definition}) do
+def handle_event(%__MODULE__{} = state, %{type: :goal_definition}) do
 
     # Defining goals naturally enhances the capacity for strategic planning and long-term vision.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :goal_definition}) do
     }
   end
 
-  def handle_event(state, %{type: :data_overload}) do
+  def handle_event(%__MODULE__{} = state, %{type: :data_overload}) do
     # Exposure to excessive data without structure can overwhelm and decrease holistic analysis.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :goal_definition}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_brainstorm}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_brainstorm}) do
     # Collaborative brainstorming enhances pattern recognition and abstract conceptualization.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :goal_definition}) do
     }
   end
 
-  def handle_event(state, %{type: :time_constraint}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_constraint}) do
     # Tight time constraints may negatively impact the ability to maintain a broad perspective.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :goal_definition}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

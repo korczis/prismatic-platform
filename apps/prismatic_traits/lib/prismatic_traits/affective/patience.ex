@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Affective.Patience do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance patience by reinforcing calm and cooperative behaviors
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Affective.Patience do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions can diminish patience, potentially leading to frustration
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Affective.Patience do
     }
   end
 
-  def handle_event(state, %{type: :high_noise_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_noise_environment}) do
     # Loud environments test patience by increasing irritation and cognitive load
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Affective.Patience do
     }
   end
 
-  def handle_event(state, %{type: :complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
     # Complex tasks can strain patience, demanding more cognitive resources
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Affective.Patience do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

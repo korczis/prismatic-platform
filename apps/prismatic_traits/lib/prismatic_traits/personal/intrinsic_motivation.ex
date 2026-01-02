@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
 
 
   @impl true
-  def handle_event(state, %{type: :success_achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :success_achievement}) do
     # Success in achieving a goal boosts intrinsic motivation by reinforcing self-efficacy and satisfaction.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
     }
   end
 
-  def handle_event(state, %{type: :setback_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback_experience}) do
     # Experiencing a setback may temporarily lower intrinsic motivation but often strengthens resilience.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
     }
   end
 
-  def handle_event(state, %{type: :creative_inspiration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_inspiration}) do
     # Encountering creative inspiration significantly boosts intrinsic motivation by exciting curiosity and expression.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can decrease intrinsic motivation, especially if perceived as unconstructive.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

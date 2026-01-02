@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Procrastination do
     ]
 
   @impl true
-  def handle_event(state, %{type: :incoming_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :incoming_deadline}) do
     # When a deadline approaches, the urgency response might increase as the pressure mounts, leading to a potential last-minute effort to complete tasks.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Procrastination do
     }
   end
 
-  def handle_event(state, %{type: :received_praise}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_praise}) do
     # Receiving praise can temporarily boost motivation and reduce procrastination tendencies due to increased self-esteem and encouragement.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Procrastination do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations can increase procrastination as a mechanism to avoid dealing with the stressor directly.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Procrastination do
     }
   end
 
-  def handle_event(state, %{type: :achieved_goal}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achieved_goal}) do
     # Achieving a goal can reduce procrastination by providing a sense of accomplishment, thus lowering task aversion and distraction tendency.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Procrastination do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

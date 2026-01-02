@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Social.Individualistic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_independent_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_independent_task}) do
     # Successfully completing a task independently boosts self-expression and autonomy
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Social.Individualistic do
     }
   end
 
-  def handle_event(state, %{type: :group_task_failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_task_failure}) do
     # Failing in a group task may decrease self-expression and autonomy due to perceived reliance on others
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Social.Individualistic do
     }
   end
 
-  def handle_event(state, %{type: :public_praise}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_praise}) do
     # Public praise can enhance goal orientation and decision making by reinforcing individual achievements
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Social.Individualistic do
     }
   end
 
-  def handle_event(state, %{type: :private_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :private_criticism}) do
     # Receiving criticism in private can decrease self-expression slightly
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Social.Individualistic do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.Responsibility do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the trait of responsibility, enhancing moral reasoning and trust-building.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Social.Responsibility do
     }
   end
 
-  def handle_event(state, %{type: :missed_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :missed_deadline}) do
     # Missing a deadline challenges commitment fulfillment, leading to self-assessment and reduced reliability.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Social.Responsibility do
     }
   end
 
-  def handle_event(state, %{type: :ethical_dilemma}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ethical_dilemma}) do
     # An ethical dilemma intensifies moral reasoning but may temporarily decrease ethical communication due to uncertainty.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.Responsibility do
     }
   end
 
-  def handle_event(state, %{type: :team_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_success}) do
     # Success in a team context boosts commitment fulfillment and enhances trust-building through shared achievement.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Social.Responsibility do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

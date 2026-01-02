@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Motivational.Resilience do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances resilience by reinforcing self-confidence and the belief in one's abilities.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Motivational.Resilience do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_failure}) do
     # Unexpected failure challenges resilience, temporarily affecting optimism and stress tolerance.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Motivational.Resilience do
     }
   end
 
-  def handle_event(state, %{type: :support_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
     # Receiving support bolsters resilience by enhancing recovery speed and adaptability.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Motivational.Resilience do
     }
   end
 
-  def handle_event(state, %{type: :prolonged_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :prolonged_stress}) do
     # Prolonged stress tests resilience, potentially decreasing adaptability and stress tolerance.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Motivational.Resilience do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

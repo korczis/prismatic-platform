@@ -74,7 +74,7 @@ defmodule PrismaticTraits.Emotional.AnxiousAvoidance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can slightly decrease anxiety, encouraging cautious engagement
     %__MODULE__{
       state
@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Emotional.AnxiousAvoidance do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback increases anxiety and avoidance, reinforcing withdrawal
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Emotional.AnxiousAvoidance do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # Conflict scenarios heighten stress response, increasing both anxiety and avoidance
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Emotional.AnxiousAvoidance do
     }
   end
 
-  def handle_event(state, %{type: :supportive_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_encounter}) do
     # Supportive encounters can reduce stress and encourage engagement
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Emotional.AnxiousAvoidance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

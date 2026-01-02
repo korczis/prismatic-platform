@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.Aggression do
     ]
 
   @impl true
-  def handle_event(state, %{type: :competitive_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :competitive_scenario}) do
     # In competitive scenarios, aggression is likely to increase as the trait pushes for dominance and victory.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions can soothe aggressive tendencies, promoting more collaborative behavior.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :conflict_occasion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_occasion}) do
     # Conflict occasions heighten aggression as the trait seeks to assert and defend.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :peaceful_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :peaceful_environment}) do
     # In peaceful environments, aggression may decrease as the need for assertiveness lessens.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.Aggression do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

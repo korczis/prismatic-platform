@@ -116,7 +116,7 @@ Handles the enhanced_exposure_to_ideas event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :enhanced_exposure_to_ideas}) do
+def handle_event(%__MODULE__{} = state, %{type: :enhanced_exposure_to_ideas}) do
 
     # Exposure to diverse ideas enhances conceptual thinking and pattern recognition
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :enhanced_exposure_to_ideas}) do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_concrete_tasks}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_concrete_tasks}) do
     # Continuous focus on concrete tasks can reduce abstract thinking capabilities
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :enhanced_exposure_to_ideas}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_brainstorming_session}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_brainstorming_session}) do
     # Creative brainstorming sessions boost innovative approaches and abstract communication
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :enhanced_exposure_to_ideas}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -116,7 +116,7 @@ Handles the supportive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :supportive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
 
     # Supportive feedback enhances confidence in self-reliance and decision-making.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :supportive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :critical_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :critical_feedback}) do
     # Critical feedback might challenge independence but also solidifies self-reliance by prompting introspection.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :supportive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :group_conformity_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_conformity_pressure}) do
     # Pressure to conform can temporarily reduce independence but might also strengthen resolve to maintain autonomy.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :supportive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :autonomous_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :autonomous_success}) do
     # Achieving success independently boosts confidence in autonomy and strengthens decision-making capabilities.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :supportive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

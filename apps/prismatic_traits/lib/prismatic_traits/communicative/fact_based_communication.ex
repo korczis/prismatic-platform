@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Communicative.FactBasedCommunication do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the trait's confidence in factual communication.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Communicative.FactBasedCommunication do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can decrease confidence, affecting clarity and precision.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Communicative.FactBasedCommunication do
     }
   end
 
-  def handle_event(state, %{type: :complex_topic_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_topic_discussion}) do
     # Discussing complex topics increases the need for structured argumentation and logical reasoning.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Communicative.FactBasedCommunication do
     }
   end
 
-  def handle_event(state, %{type: :simple_topic_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :simple_topic_discussion}) do
     # Simple topics might reduce the emphasis on detailed argumentation.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Communicative.FactBasedCommunication do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

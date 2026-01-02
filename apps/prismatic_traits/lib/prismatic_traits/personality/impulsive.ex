@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Personality.Impulsive do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback increases impulsivity as it reinforces the behavior of acting quickly.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Personality.Impulsive do
     }
   end
 
-  def handle_event(state, %{type: :negative_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_outcome}) do
     # Experiencing a negative outcome decreases impulsivity as it encourages more thoughtful consideration.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Personality.Impulsive do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
     # High-pressure scenarios enhance impulsivity, as quick responses are often needed.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Personality.Impulsive do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may decrease impulsivity slightly to allow for careful emotional navigation.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Personality.Impulsive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

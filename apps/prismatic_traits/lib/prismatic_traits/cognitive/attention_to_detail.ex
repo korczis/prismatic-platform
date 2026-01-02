@@ -116,7 +116,7 @@ Handles the task_completion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :task_completion}) do
+def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
 
     # Completing a task effectively reinforces attention to detail, boosting relevant aspects.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :distraction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
     # Distractions can negatively impact attention to detail, leading to decreased precision.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :feedback_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :feedback_received}) do
     # Receiving feedback, especially constructive, enhances focus on detail-oriented improvements.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :multitasking}) do
+  def handle_event(%__MODULE__{} = state, %{type: :multitasking}) do
     # Multitasking can stretch cognitive resources, reducing attention to individual details.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

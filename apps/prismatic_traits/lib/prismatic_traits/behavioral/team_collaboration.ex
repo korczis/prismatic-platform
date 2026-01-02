@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Behavioral.TeamCollaboration do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance group cohesion and communication clarity
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Behavioral.TeamCollaboration do
     }
   end
 
-  def handle_event(state, %{type: :conflict_occurred}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_occurred}) do
     # Conflicts challenge conflict management and can reduce group cohesion
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Behavioral.TeamCollaboration do
     }
   end
 
-  def handle_event(state, %{type: :successful_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
     # Successful collaborations boost participatory involvement and communication clarity
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Behavioral.TeamCollaboration do
     }
   end
 
-  def handle_event(state, %{type: :task_failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_failure}) do
     # Task failures can decrease communication clarity and participatory involvement
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Behavioral.TeamCollaboration do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

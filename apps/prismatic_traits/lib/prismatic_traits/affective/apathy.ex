@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Affective.Apathy do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback might slightly increase emotional engagement but remains mostly indifferent.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Affective.Apathy do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback enhances withdrawal, decreasing motivation and engagement further.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Affective.Apathy do
     }
   end
 
-  def handle_event(state, %{type: :new_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
     # A new challenge might temporarily decrease apathy by increasing engagement and response.
     %__MODULE__{
       state
@@ -147,12 +147,12 @@ defmodule PrismaticTraits.Affective.Apathy do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks do not change apathy significantly, maintaining baseline levels.
     state
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

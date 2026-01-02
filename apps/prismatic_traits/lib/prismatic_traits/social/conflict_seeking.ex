@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Social.ConflictSeeking do
     ]
 
   @impl true
-  def handle_event(state, %{type: :enter_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :enter_conflict}) do
     # This event represents entering a conflict scenario which naturally heightens the conflict-seeking behavior
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Social.ConflictSeeking do
     }
   end
 
-  def handle_event(state, %{type: :resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resolution}) do
     # Resolution of a conflict can reduce the need for assertiveness, as the conflict's purpose is fulfilled
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Social.ConflictSeeking do
     }
   end
 
-  def handle_event(state, %{type: :group_cooperation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_cooperation}) do
     # Cooperation scenarios may slightly diminish the trait's influence as harmony is prioritized
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Social.ConflictSeeking do
     }
   end
 
-  def handle_event(state, %{type: :competitive_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :competitive_challenge}) do
     # Competitive challenges enhance the trait by exciting its competitive and assertive elements
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Social.ConflictSeeking do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

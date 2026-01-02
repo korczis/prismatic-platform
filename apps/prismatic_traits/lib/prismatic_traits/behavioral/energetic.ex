@@ -87,7 +87,7 @@ defmodule PrismaticTraits.Behavioral.Energetic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions boost the energetic trait by increasing engagement and enthusiasm.
     %__MODULE__{
       state
@@ -96,7 +96,7 @@ defmodule PrismaticTraits.Behavioral.Energetic do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations can temporarily reduce energetic aspects due to overwhelm.
     %__MODULE__{
       state
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Behavioral.Energetic do
     }
   end
 
-  def handle_event(state, %{type: :creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
     # Creative tasks invigorate the energetic trait, enhancing innovation and enthusiasm.
     %__MODULE__{
       state
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Behavioral.Energetic do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks might slightly decrease the energy levels, affecting engagement.
     %__MODULE__{
       state
@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Behavioral.Energetic do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

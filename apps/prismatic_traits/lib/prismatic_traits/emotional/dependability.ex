@@ -79,7 +79,7 @@ defmodule PrismaticTraits.Emotional.Dependability do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback boosts dependability, encouraging further commitment and reliability.
     %__MODULE__{
       state
@@ -88,7 +88,7 @@ defmodule PrismaticTraits.Emotional.Dependability do
     }
   end
 
-  def handle_event(state, %{type: :work_overload}) do
+  def handle_event(%__MODULE__{} = state, %{type: :work_overload}) do
     # Experiencing work overload can strain dependability, potentially reducing consistency and emotional stability.
     %__MODULE__{
       state
@@ -97,7 +97,7 @@ defmodule PrismaticTraits.Emotional.Dependability do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may challenge dependability, particularly affecting emotional stability and communication clarity.
     %__MODULE__{
       state
@@ -106,7 +106,7 @@ defmodule PrismaticTraits.Emotional.Dependability do
     }
   end
 
-  def handle_event(state, %{type: :supportive_team_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_team_environment}) do
     # A supportive team environment enhances dependability by bolstering trust and commitment.
     %__MODULE__{
       state
@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Emotional.Dependability do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

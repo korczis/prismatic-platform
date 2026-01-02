@@ -87,7 +87,7 @@ defmodule PrismaticTraits.Behavioral.DisciplinedAction do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_completion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_completion}) do
     # Completing a task successfully reinforces the disciplined approach, boosting task management and consistency.
     %__MODULE__{
       state
@@ -96,7 +96,7 @@ defmodule PrismaticTraits.Behavioral.DisciplinedAction do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # Facing unexpected obstacles can disrupt planning accuracy and test attention to detail.
     %__MODULE__{
       state
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Behavioral.DisciplinedAction do
     }
   end
 
-  def handle_event(state, %{type: :team_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_collaboration}) do
     # Collaboration may enhance responsibility handling but challenge consistency if team dynamics are chaotic.
     %__MODULE__{
       state
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Behavioral.DisciplinedAction do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # Under time pressure, task management efficiency may decrease as quick decision-making is needed.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Behavioral.DisciplinedAction do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

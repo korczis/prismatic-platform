@@ -115,7 +115,7 @@ Handles the goal_achievement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :goal_achievement}) do
+def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
 
     # Achieving a goal reinforces the control-oriented trait, boosting confidence and efficiency in planning and execution.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes challenge the trait's ability to maintain structure, potentially causing a decrease in order maintenance.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Resolving conflict can either stabilize or destabilize the control-oriented approach depending on the outcome.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :task_completion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
     # Completing a task successfully enhances the trait's efficiency in goal setting and decision making.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

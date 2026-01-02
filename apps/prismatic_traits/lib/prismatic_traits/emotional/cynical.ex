@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Emotional.Cynical do
     ]
 
   @impl true
-  def handle_event(state, %{type: :betrayal_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :betrayal_experience}) do
     # Experiencing betrayal significantly increases cynicism, impacting trust and communication negatively.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Emotional.Cynical do
     }
   end
 
-  def handle_event(state, %{type: :validation_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :validation_experience}) do
     # Validation experiences help reduce cynical tendencies by reinforcing positive interactions.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Emotional.Cynical do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations exacerbate cynical views and decrease emotional resilience.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Emotional.Cynical do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions can soften cynicism by improving interpersonal interactions.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Emotional.Cynical do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

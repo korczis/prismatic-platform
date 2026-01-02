@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.Isolation do
     ]
 
   @impl true
-  def handle_event(state, %{type: :social_gathering}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_gathering}) do
     # Social gatherings tend to increase the desire for isolation, decreasing social interaction state.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Social.Isolation do
     }
   end
 
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions can slightly enhance emotional resilience and open up social interaction.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Social.Isolation do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations increase the tendency to isolate and strengthen personal boundaries.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.Isolation do
     }
   end
 
-  def handle_event(state, %{type: :solitary_activity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :solitary_activity}) do
     # Engaging in solitary activity reinforces self-reflection and stability in communication style.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Social.Isolation do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

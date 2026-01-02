@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Emotional.Resilience do
     ]
 
   @impl true
-  def handle_event(state, %{type: :success_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :success_experience}) do
     # Experiencing success can enhance resilience by boosting confidence and reinforcing positive behavior patterns.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Emotional.Resilience do
     }
   end
 
-  def handle_event(state, %{type: :failure_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failure_experience}) do
     # Failure experiences might challenge resilience, requiring individuals to draw on internal resources to maintain emotional balance.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Emotional.Resilience do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_period}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_period}) do
     # High stress periods can strain resilience, necessitating effective stress management techniques to cope.
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Emotional.Resilience do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions can bolster resilience by providing emotional support and fostering a positive outlook.
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Emotional.Resilience do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -104,7 +104,7 @@ Handles the positive_reinforcement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_reinforcement}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
 
     # Positive reinforcement increases compliance and deference as the trait is rewarded for yielding behavior.
     %__MODULE__{
@@ -114,7 +114,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback decreases compliance and increases assertiveness, as the trait reacts by stepping back from yielding.
     %__MODULE__{
       state
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations increase conflict avoidance and decrease assertiveness, reinforcing submissive tendencies.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :authority_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :authority_interaction}) do
     # Interaction with authority figures enhances deference, as the trait naturally respects hierarchical structures.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

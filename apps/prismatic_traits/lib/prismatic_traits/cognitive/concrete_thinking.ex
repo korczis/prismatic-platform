@@ -117,7 +117,7 @@ Handles the task_completion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :task_completion}) do
+def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
 
     # Successful completion of tasks reinforces confidence in problem-solving and planning.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
     # Facing creative challenges may decrease comfort in concrete thinkers, affecting their problem-solving confidence.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_input}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_input}) do
     # Receiving structured information enhances the focus on details and clarity in communication.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :unpredictable_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unpredictable_situation}) do
     # Unpredictable situations can cause stress, impacting practical application and focus.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

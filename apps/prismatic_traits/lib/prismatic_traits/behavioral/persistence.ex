@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Persistence do
     ]
 
   @impl true
-  def handle_event(state, %{type: :achieved_milestone}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achieved_milestone}) do
     # Achieving a milestone reinforces persistence by boosting motivation and focus.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Persistence do
     }
   end
 
-  def handle_event(state, %{type: :faced_setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :faced_setback}) do
     # Facing a setback tests persistence, potentially lowering focus but can increase resilience over time.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Persistence do
     }
   end
 
-  def handle_event(state, %{type: :received_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_support}) do
     # Receiving support can enhance persistence by improving emotional resilience and motivation.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Persistence do
     }
   end
 
-  def handle_event(state, %{type: :encountered_distraction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encountered_distraction}) do
     # Distractions can temporarily decrease persistence by reducing focus and time management.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Persistence do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

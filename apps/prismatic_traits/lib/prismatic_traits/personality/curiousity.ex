@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Personality.Curiousity do
 
 
   @impl true
-  def handle_event(state, %{type: :discover_new_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :discover_new_information}) do
     # Discovering new information naturally enhances curiosity, increasing the willingness to ask questions and seek more knowledge.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Personality.Curiousity do
     }
   end
 
-  def handle_event(state, %{type: :encounter_routine}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_routine}) do
     # Routine tasks may reduce the drive for novelty, slightly decreasing the eagerness to seek new information.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Personality.Curiousity do
     }
   end
 
-  def handle_event(state, %{type: :face_restriction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_restriction}) do
     # Facing restrictions can suppress curiosity, leading to a decrease in open-mindedness and adaptability.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Personality.Curiousity do
     }
   end
 
-  def handle_event(state, %{type: :experience_novelty}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_novelty}) do
     # Novel experiences stimulate curiosity, enhancing novelty seeking and adaptive learning.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Personality.Curiousity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

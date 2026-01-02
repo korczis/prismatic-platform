@@ -117,7 +117,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions enhance laissez-faire by boosting the individual's natural relaxed state.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
     # High-pressure scenarios can slightly suppress laissez-faire, as stress introduces tension.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_environment}) do
     # Collaborative environments support laissez-faire by encouraging shared responsibility.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_task}) do
     # Structured tasks might slightly constrain the laissez-faire nature, imposing external order.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

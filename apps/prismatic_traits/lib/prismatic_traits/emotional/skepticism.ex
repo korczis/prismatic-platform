@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.Skepticism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :new_information_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_information_received}) do
     # When new information is received, skepticism prompts increased scrutiny.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.Skepticism do
     }
   end
 
-  def handle_event(state, %{type: :trust_breach_detected}) do
+  def handle_event(%__MODULE__{} = state, %{type: :trust_breach_detected}) do
     # A breach of trust significantly heightens skepticism, affecting relationships and trust.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Skepticism do
     }
   end
 
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions can momentarily reduce skepticism, fostering openness.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.Skepticism do
     }
   end
 
-  def handle_event(state, %{type: :risk_encountered}) do
+  def handle_event(%__MODULE__{} = state, %{type: :risk_encountered}) do
     # Encountering risk enhances skepticism, sharpening risk assessment.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.Skepticism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

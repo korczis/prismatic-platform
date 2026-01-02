@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Behavioral.Stubbornness do
 
   """
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can slightly soften stubbornness, encouraging a more open stance.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Behavioral.Stubbornness do
     }
   end
 
-  def handle_event(state, %{type: :criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
     # Criticism often triggers a defensive increase in stubbornness, reinforcing current views.
     %__MODULE__{
       state
@@ -163,7 +163,7 @@ defmodule PrismaticTraits.Behavioral.Stubbornness do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
     # Engagement in collaborative tasks might reduce stubbornness, promoting cooperation.
     %__MODULE__{
       state
@@ -172,7 +172,7 @@ defmodule PrismaticTraits.Behavioral.Stubbornness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
   Generates dynamic prompt instructions based on current stubbornness trait state.

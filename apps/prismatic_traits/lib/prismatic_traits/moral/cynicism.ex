@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Moral.Cynicism do
 
 
   @impl true
-  def handle_event(state, %{type: :trust_breach}) do
+  def handle_event(%__MODULE__{} = state, %{type: :trust_breach}) do
     # A breach of trust sharpens cynicism, increasing skepticism and the evaluative tone.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Moral.Cynicism do
     }
   end
 
-  def handle_event(state, %{type: :genuine_act}) do
+  def handle_event(%__MODULE__{} = state, %{type: :genuine_act}) do
     # Experiencing a genuine act can slightly reduce the level of skepticism and irony usage.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Moral.Cynicism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Resolving conflicts positively can diminish the trust deficit and reduce skepticism.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Moral.Cynicism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -106,7 +106,7 @@ Handles the complex_problem event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_problem}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
 
     # Faced with a complex problem, deliberative thinking shines, enhancing analytical and strategic capabilities.
     %__MODULE__{
@@ -116,7 +116,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :urgent_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
     # Urgent decisions can cause stress, potentially hindering deliberative processes and decreasing decision-making effectiveness.
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_discussion}) do
     # Collaborative discussions enhance reflective judgment and problem-solving through shared insights and perspectives.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may not fully engage deliberative thinking, leading to a slight decrease in analytical focus.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

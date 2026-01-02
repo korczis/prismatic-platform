@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Personality.Introverted do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_social_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_social_interaction}) do
     # Positive social interactions, like deep conversations, enhance reflective thinking and emotional resilience.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Personality.Introverted do
     }
   end
 
-  def handle_event(state, %{type: :high_stimulation_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stimulation_environment}) do
     # High-stimulation environments reduce deep focus and increase the need for personal boundaries.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Personality.Introverted do
     }
   end
 
-  def handle_event(state, %{type: :independent_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :independent_task}) do
     # Engaging in independent tasks boosts internal processing and deep focus due to autonomy.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Personality.Introverted do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations decrease reflective thinking due to stress, increasing the desire for solitude.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Personality.Introverted do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

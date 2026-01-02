@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Moral.Egoism do
 
 
   @impl true
-  def handle_event(state, %{type: :personal_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :personal_success}) do
     # Personal success reinforces egoistic tendencies as it validates self-interest.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Moral.Egoism do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_success}) do
     # Collaborative success might slightly reduce egoism as it highlights the value of teamwork.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Moral.Egoism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # In conflict situations, egoism might decrease to facilitate resolution and understanding.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Moral.Egoism do
     }
   end
 
-  def handle_event(state, %{type: :ethical_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ethical_decision}) do
     # Making ethical decisions can reduce egoistic tendencies as they require considering others' needs.
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Moral.Egoism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

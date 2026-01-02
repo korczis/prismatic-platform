@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Motivational.Optimism do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces optimism, increasing hopefulness and enthusiasm
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Motivational.Optimism do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Setbacks challenge optimism, slightly decreasing hopefulness and positivity, but resilience remains intact
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Motivational.Optimism do
     }
   end
 
-  def handle_event(state, %{type: :learning_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :learning_experience}) do
     # Learning experiences enhance adaptability and resilience, reinforcing optimistic responses
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Motivational.Optimism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Resolving conflicts boosts optimism by enhancing resilience and positivity
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Motivational.Optimism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

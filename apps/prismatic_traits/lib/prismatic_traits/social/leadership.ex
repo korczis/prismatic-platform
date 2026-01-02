@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.Leadership do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_project}) do
     # A successful project enhances leadership qualities, particularly in motivation and decision-making.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Social.Leadership do
     }
   end
 
-  def handle_event(state, %{type: :team_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_conflict}) do
     # Team conflicts can test leadership, potentially reducing motivation and resolution abilities.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Social.Leadership do
     }
   end
 
-  def handle_event(state, %{type: :strategic_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :strategic_challenge}) do
     # Strategic challenges might increase strategic planning but can stress decision-making.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.Leadership do
     }
   end
 
-  def handle_event(state, %{type: :vision_achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :vision_achievement}) do
     # Achieving a vision significantly boosts communication and motivation aspects.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Social.Leadership do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

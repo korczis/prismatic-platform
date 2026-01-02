@@ -114,7 +114,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions enhance empathetic engagement, boosting emotional resonance and active listening.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions can challenge empathy, reducing emotional resonance and interpersonal sensitivity.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts may test empathy, potentially reducing empathic communication but increasing conflict resolution efforts.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :high_emotional_intensity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_emotional_intensity}) do
     # High emotional intensity can overwhelm empathy, decreasing emotional resonance but possibly increasing active listening to cope.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

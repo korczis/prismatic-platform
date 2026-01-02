@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.Spontaneity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance spontaneity by increasing comfort and enthusiasm.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Social.Spontaneity do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions can dampen spontaneity, leading to more cautious behavior.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Social.Spontaneity do
     }
   end
 
-  def handle_event(state, %{type: :familiar_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
     # Familiar environments boost confidence, enhancing spontaneous actions.
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Social.Spontaneity do
     }
   end
 
-  def handle_event(state, %{type: :structured_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
     # Structured environments may limit spontaneity, requiring more deliberate actions.
     %__MODULE__{
       state
@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Social.Spontaneity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

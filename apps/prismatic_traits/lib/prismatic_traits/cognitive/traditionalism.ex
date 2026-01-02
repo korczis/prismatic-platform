@@ -114,7 +114,7 @@ Handles the exposure_to_change event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :exposure_to_change}) do
+def handle_event(%__MODULE__{} = state, %{type: :exposure_to_change}) do
 
     # Exposure to change can challenge traditionalist views, potentially decreasing resistance to change.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :exposure_to_change}) do
     }
   end
 
-  def handle_event(state, %{type: :reinforcement_of_values}) do
+  def handle_event(%__MODULE__{} = state, %{type: :reinforcement_of_values}) do
     # Reinforcement of core values strengthens traditionalist perspectives and adherence to norms.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :exposure_to_change}) do
     }
   end
 
-  def handle_event(state, %{type: :innovation_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :innovation_challenge}) do
     # Exposure to innovative ideas can cause stress or defensive reactions in traditionalists.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :exposure_to_change}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment encourages traditionalist values, enhancing comfort and confidence.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :exposure_to_change}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

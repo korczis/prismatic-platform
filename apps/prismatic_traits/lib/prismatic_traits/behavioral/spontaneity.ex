@@ -80,7 +80,7 @@ defmodule PrismaticTraits.Behavioral.Spontaneity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances spontaneous decision-making and creative engagement.
     %__MODULE__{
       state
@@ -89,7 +89,7 @@ defmodule PrismaticTraits.Behavioral.Spontaneity do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback reduces impulsivity to allow for reflection and cautious behavior.
     %__MODULE__{
       state
@@ -98,7 +98,7 @@ defmodule PrismaticTraits.Behavioral.Spontaneity do
     }
   end
 
-  def handle_event(state, %{type: :challenging_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenging_task}) do
     # Challenging tasks increase adaptability and emotional intensity by demanding creative solutions.
     %__MODULE__{
       state
@@ -107,7 +107,7 @@ defmodule PrismaticTraits.Behavioral.Spontaneity do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks decrease creative engagement as they require structured approaches.
     %__MODULE__{
       state
@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Behavioral.Spontaneity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

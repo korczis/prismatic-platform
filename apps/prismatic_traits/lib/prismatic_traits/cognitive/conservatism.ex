@@ -112,7 +112,7 @@ Handles the positive_reinforcement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_reinforcement}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
 
     # Positive reinforcement strengthens the adherence to existing norms and consistency in decision-making.
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback challenges the current norms, leading to a potential decrease in risk aversion and tradition adherence.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_decision}) do
     # High-pressure situations demand quick adaptability, decreasing change resistance.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :stable_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stable_environment}) do
     # A stable environment supports conservative traits, reinforcing tradition adherence.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

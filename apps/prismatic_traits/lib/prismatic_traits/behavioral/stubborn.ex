@@ -72,7 +72,7 @@ defmodule PrismaticTraits.Behavioral.Stubborn do
     ]
 
   @impl true
-  def handle_event(state, %{type: :encounter_opposition}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_opposition}) do
     # When encountering opposition, stubbornness often increases as a defense mechanism to reinforce one's position.
     %__MODULE__{
       state
@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Behavioral.Stubborn do
     }
   end
 
-  def handle_event(state, %{type: :receive_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_support}) do
     # Receiving support can temper stubbornness slightly by validating the individual's stance.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Behavioral.Stubborn do
     }
   end
 
-  def handle_event(state, %{type: :faced_with_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :faced_with_change}) do
     # Facing change increases resistance as stubbornness resists deviation from the norm.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Behavioral.Stubborn do
     }
   end
 
-  def handle_event(state, %{type: :successful_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_outcome}) do
     # A successful outcome reinforces the stubborn behavior, validating the chosen path.
     %__MODULE__{
       state
@@ -107,7 +107,7 @@ defmodule PrismaticTraits.Behavioral.Stubborn do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Affective.Calmness do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances calmness by reinforcing confidence and reducing anxiety.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Affective.Calmness do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
     # High-pressure situations challenge calmness by increasing stress and demanding quick responses.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Affective.Calmness do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflicts can destabilize calmness, requiring more effort in conflict resolution.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Affective.Calmness do
     }
   end
 
-  def handle_event(state, %{type: :meditative_practice}) do
+  def handle_event(%__MODULE__{} = state, %{type: :meditative_practice}) do
     # Meditative practices significantly enhance calmness by promoting relaxation and mental clarity.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Affective.Calmness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

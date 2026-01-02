@@ -117,7 +117,7 @@ Handles the data_intensive_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :data_intensive_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :data_intensive_task}) do
 
     # Engaging in data-intensive tasks enhances logical and systematic processing capabilities
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :data_intensive_task}) do
     }
   end
 
-  def handle_event(state, %{type: :emotional_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_conflict}) do
     # Emotional conflicts can challenge unemotional analysis, requiring increased emotional detachment
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :data_intensive_task}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_brainstorming}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_brainstorming}) do
     # Creative tasks may require bridging unemotional analysis with abstract thinking
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :data_intensive_task}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_analysis}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_analysis}) do
     # Routine analytical tasks help maintain and reinforce baseline analytical abilities
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :data_intensive_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

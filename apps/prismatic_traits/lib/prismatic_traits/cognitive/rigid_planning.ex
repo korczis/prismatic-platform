@@ -113,7 +113,7 @@ Handles the plan_success event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :plan_success}) do
+def handle_event(%__MODULE__{} = state, %{type: :plan_success}) do
 
     # A successful plan execution reinforces the confidence in rigid planning, increasing strategic planning and order adherence.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :plan_success}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # An unexpected change challenges the rigidity of planning, slightly reducing strategic planning and increasing resistance to flexibility.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :plan_success}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations amplify the resistance to change and adherence to established plans.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :plan_success}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
     # Receiving supportive feedback encourages adherence to order and increases confidence in current planning strategies.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :plan_success}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

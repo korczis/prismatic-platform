@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Aggressiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :competition_won}) do
+  def handle_event(%__MODULE__{} = state, %{type: :competition_won}) do
     # Winning a competition boosts assertiveness and confidence, reinforcing aggressive tendencies.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Behavioral.Aggressiveness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolved}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolved}) do
     # Resolving a conflict can moderate aggressive tendencies, as resolution brings balance.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Behavioral.Aggressiveness do
     }
   end
 
-  def handle_event(state, %{type: :stress_increased}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stress_increased}) do
     # Increased stress elevates emotional intensity and aggressive responses.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Behavioral.Aggressiveness do
     }
   end
 
-  def handle_event(state, %{type: :team_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_collaboration}) do
     # Collaboration in a team setting can reduce competitiveness and aggressive stance.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Behavioral.Aggressiveness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

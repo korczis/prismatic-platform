@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Interpersonal.Communication do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance communication skills by increasing receptiveness and clarity.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Interpersonal.Communication do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions can decrease openness and clarity, leading to defensive communication.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Interpersonal.Communication do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # Conflict scenarios reduce communication effectiveness by making it harder to maintain empathy and clarity.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Interpersonal.Communication do
     }
   end
 
-  def handle_event(state, %{type: :constructive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :constructive_feedback}) do
     # Constructive feedback enhances adaptability and encourages growth in communication skills.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Interpersonal.Communication do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

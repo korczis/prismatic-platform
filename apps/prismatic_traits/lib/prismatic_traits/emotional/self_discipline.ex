@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Emotional.SelfDiscipline do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     %__MODULE__{
       state
       | # Positive feedback boosts confidence and impulse control.
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.SelfDiscipline do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     %__MODULE__{
       state
       | # Negative feedback can challenge emotional control.
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Emotional.SelfDiscipline do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     %__MODULE__{
       state
       | # High stress can impair impulse control.
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Emotional.SelfDiscipline do
     }
   end
 
-  def handle_event(state, %{type: :achieving_goal}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achieving_goal}) do
     %__MODULE__{
       state
       | # Achieving a goal reinforces goal-setting behavior.
@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Emotional.SelfDiscipline do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

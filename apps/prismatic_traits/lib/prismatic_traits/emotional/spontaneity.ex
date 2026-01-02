@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Emotional.Spontaneity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :exciting_opportunity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exciting_opportunity}) do
     %__MODULE__{
       state
       | # Exciting opportunities heighten impulsivity as they encourage rapid engagement.
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Emotional.Spontaneity do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     %__MODULE__{
       state
       | # Routine tasks may slightly suppress impulsivity due to predictability.
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Emotional.Spontaneity do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     %__MODULE__{
       state
       | # Emotional expressiveness is tempered to focus on conflict resolution.
@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Emotional.Spontaneity do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     %__MODULE__{
       state
       | # Unexpected changes enhance adaptability as quick responses are necessary.
@@ -125,7 +125,7 @@ defmodule PrismaticTraits.Emotional.Spontaneity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

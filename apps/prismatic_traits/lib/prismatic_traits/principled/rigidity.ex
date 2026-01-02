@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Principled.Rigidity do
 
 
   @impl true
-  def handle_event(state, %{type: :structured_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_decision}) do
     # Structured decisions reinforce rigidity, increasing relevant state aspects
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Principled.Rigidity do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes challenge rigidity, decreasing relevant state aspects
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Principled.Rigidity do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can destabilize rigidity, reducing control maintenance
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Principled.Rigidity do
     }
   end
 
-  def handle_event(state, %{type: :routine_affirmation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_affirmation}) do
     # Affirmation of routine enhances rigidity, increasing routine maintenance
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Principled.Rigidity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

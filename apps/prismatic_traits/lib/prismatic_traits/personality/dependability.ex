@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Personality.Dependability do
 
 
   @impl true
-  def handle_event(state, %{type: :receive_positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
     # Receiving positive feedback reinforces the dependability trait by boosting confidence in one's reliability.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Personality.Dependability do
     }
   end
 
-  def handle_event(state, %{type: :miss_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :miss_deadline}) do
     # Missing a deadline negatively impacts the perception of dependability, reducing trustworthiness and deadline adherence.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Personality.Dependability do
     }
   end
 
-  def handle_event(state, %{type: :handle_high_pressure_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :handle_high_pressure_situation}) do
     # Successfully managing a high-pressure situation boosts reliability under pressure, enhancing dependability.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Personality.Dependability do
     }
   end
 
-  def handle_event(state, %{type: :encounter_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_conflict}) do
     # Encountering conflict can challenge dependability, affecting consistency and task completion.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Personality.Dependability do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

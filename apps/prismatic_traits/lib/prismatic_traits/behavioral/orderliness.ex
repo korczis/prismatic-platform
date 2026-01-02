@@ -88,7 +88,7 @@ defmodule PrismaticTraits.Behavioral.Orderliness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :task_completion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
     # Successfully completing tasks boosts confidence in organizational skills and routine adherence
     %__MODULE__{
       state
@@ -97,7 +97,7 @@ defmodule PrismaticTraits.Behavioral.Orderliness do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes can disrupt planned routines, challenging task management and increasing stress
     %__MODULE__{
       state
@@ -106,7 +106,7 @@ defmodule PrismaticTraits.Behavioral.Orderliness do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces attention to detail and organizational skills
     %__MODULE__{
       state
@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Behavioral.Orderliness do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress situations can strain stress resilience and disrupt organization
     %__MODULE__{
       state
@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Behavioral.Orderliness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

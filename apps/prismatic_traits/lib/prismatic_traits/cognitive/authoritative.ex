@@ -105,7 +105,7 @@ Handles the success event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :success}) do
+def handle_event(%__MODULE__{} = state, %{type: :success}) do
 
     # A successful outcome reinforces the trait's assertiveness and confidence
     %__MODULE__{
@@ -115,7 +115,7 @@ def handle_event(state, %{type: :success}) do
     }
   end
 
-  def handle_event(state, %{type: :failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failure}) do
     # A failure may slightly reduce confidence but encourages reflective growth
     %__MODULE__{
       state
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :success}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations may challenge this trait, potentially decreasing influence
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :success}) do
     }
   end
 
-  def handle_event(state, %{type: :public_speaking}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_speaking}) do
     # Public speaking opportunities enhance leadership and communication skills
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :success}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

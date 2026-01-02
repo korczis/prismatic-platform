@@ -78,7 +78,7 @@ defmodule PrismaticTraits.Behavioral.RoutineOriented do
     ]
 
   @impl true
-  def handle_event(state, %{type: :routine_disruption}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_disruption}) do
     # Routine disruptions challenge the trait, requiring adaptation and reducing its effectiveness.
     %__MODULE__{
       state
@@ -87,7 +87,7 @@ defmodule PrismaticTraits.Behavioral.RoutineOriented do
     }
   end
 
-  def handle_event(state, %{type: :routine_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_reinforcement}) do
     # Reinforcement of routines strengthens the trait, enhancing structured behaviors.
     %__MODULE__{
       state
@@ -96,7 +96,7 @@ defmodule PrismaticTraits.Behavioral.RoutineOriented do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes require flexibility, challenging the routine-oriented mindset.
     %__MODULE__{
       state
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Behavioral.RoutineOriented do
     }
   end
 
-  def handle_event(state, %{type: :routine_optimization}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_optimization}) do
     # Optimizing routines enhances efficiency and strengthens the trait's core aspects.
     %__MODULE__{
       state
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Behavioral.RoutineOriented do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

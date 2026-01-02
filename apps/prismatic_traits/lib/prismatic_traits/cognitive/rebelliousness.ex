@@ -113,7 +113,7 @@ Handles the encounter_new_idea event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :encounter_new_idea}) do
+def handle_event(%__MODULE__{} = state, %{type: :encounter_new_idea}) do
 
     # Exposure to new ideas stimulates rebelliousness, enhancing independent thinking and creativity.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :encounter_new_idea}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_with_authority}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_with_authority}) do
     # Conflicts with authority can either heighten the challenge to authority or lead to strategic compliance.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :encounter_new_idea}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_environment}) do
     # Routine environments can dull rebellious tendencies, reducing risk-taking and creativity.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :encounter_new_idea}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
     # Positive reinforcement can boost rebellious aspects by validating non-conformist behavior.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :encounter_new_idea}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

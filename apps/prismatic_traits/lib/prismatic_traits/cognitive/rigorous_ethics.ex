@@ -117,7 +117,7 @@ Handles the moral_dilemma event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :moral_dilemma}) do
+def handle_event(%__MODULE__{} = state, %{type: :moral_dilemma}) do
 
     # A moral dilemma tests the trait's ability to maintain ethical clarity, increasing moral deliberation and ethical judgment.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :moral_dilemma}) do
     }
   end
 
-  def handle_event(state, %{type: :societal_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :societal_pressure}) do
     # Societal pressure challenges the trait's resilience, potentially decreasing moral resilience and integrity in decision-making.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :moral_dilemma}) do
     }
   end
 
-  def handle_event(state, %{type: :ethical_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ethical_support}) do
     # Receiving ethical support from peers reinforces the trait, enhancing principled communication and moral resilience.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :moral_dilemma}) do
     }
   end
 
-  def handle_event(state, %{type: :ethical_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ethical_conflict}) do
     # An ethical conflict requires deep contemplation, increasing moral deliberation and testing ethical judgment.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :moral_dilemma}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

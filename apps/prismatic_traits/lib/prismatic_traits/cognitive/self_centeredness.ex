@@ -120,7 +120,7 @@ Handles the personal_success event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :personal_success}) do
+def handle_event(%__MODULE__{} = state, %{type: :personal_success}) do
 
     # Personal success reinforces self-centered traits, boosting confidence and assertiveness.
     %__MODULE__{
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :personal_success}) do
     }
   end
 
-  def handle_event(state, %{type: :feedback_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :feedback_received}) do
     # Receiving feedback, especially critical, can decrease self-centered tendencies as it prompts reflection.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :personal_success}) do
     }
   end
 
-  def handle_event(state, %{type: :group_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_collaboration}) do
     # Collaborating in groups can shift focus from self to others, reducing self-centeredness.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ def handle_event(state, %{type: :personal_success}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

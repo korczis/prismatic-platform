@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Behavioral.Flexible do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances flexible traits, encouraging further adaptability and openness.
     %__MODULE__{
       state
@@ -95,7 +95,7 @@ defmodule PrismaticTraits.Behavioral.Flexible do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can reduce flexibility, making it harder to adapt.
     %__MODULE__{
       state
@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Behavioral.Flexible do
     }
   end
 
-  def handle_event(state, %{type: :environmental_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environmental_change}) do
     # Environmental change can stimulate flexible traits, enhancing adaptability.
     %__MODULE__{
       state
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Behavioral.Flexible do
     }
   end
 
-  def handle_event(state, %{type: :complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
     # Handling complex tasks can improve problem-solving and reasoning capabilities.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Behavioral.Flexible do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -54,7 +54,7 @@ defmodule PrismaticTraits.Emotional.Ashamed do
     ]
 
   @impl true
-  def handle_event(state, %{type: :received_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_criticism}) do
     %__MODULE__{
       state
       | guilt: min(1.0, state.guilt + 0.2),
@@ -62,7 +62,7 @@ defmodule PrismaticTraits.Emotional.Ashamed do
     }
   end
 
-  def handle_event(state, %{type: :forgiveness}) do
+  def handle_event(%__MODULE__{} = state, %{type: :forgiveness}) do
     %__MODULE__{
       state
       | guilt: max(0.3, state.guilt - 0.2),
@@ -70,5 +70,5 @@ defmodule PrismaticTraits.Emotional.Ashamed do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

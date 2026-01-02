@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Ethical.Integrity do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions reinforce the trait's influence, enhancing honesty and trustworthiness
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Ethical.Integrity do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may challenge ethical decision-making and moral judgment, leading to a decrease
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Ethical.Integrity do
     }
   end
 
-  def handle_event(state, %{type: :ethical_dilemma}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ethical_dilemma}) do
     # Ethical dilemmas test the boundaries of integrity, affecting moral judgment and accountability
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Ethical.Integrity do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment enhances all aspects of integrity, boosting overall state
     %__MODULE__{
       state
@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Ethical.Integrity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -74,7 +74,7 @@ defmodule PrismaticTraits.Communicative.Aggressiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :intense_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :intense_discussion}) do
     # Intense discussions often fuel the aggressiveness trait, enhancing assertive communication and leadership dynamics.
     %__MODULE__{
       state
@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Communicative.Aggressiveness do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
     # Collaborative tasks might temper aggressiveness, encouraging more balanced decision-making and conflict resolution.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Communicative.Aggressiveness do
     }
   end
 
-  def handle_event(state, %{type: :public_speaking_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_speaking_event}) do
     # Public speaking events heighten aggressiveness, particularly in persuasive tactics and assertive communication.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Communicative.Aggressiveness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution_meeting}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution_meeting}) do
     # Conflict resolution meetings can challenge aggressiveness, requiring a reduction in dominance to achieve harmony.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Communicative.Aggressiveness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -103,7 +103,7 @@ Handles the goal_update event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :goal_update}) do
+def handle_event(%__MODULE__{} = state, %{type: :goal_update}) do
 
     # Updates to goals enhance the precision of goal setting and strategic alignment.
     %__MODULE__{
@@ -113,7 +113,7 @@ def handle_event(state, %{type: :goal_update}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
     # Unexpected outcomes may result in a lower depth of scenario analysis and increased risk aversion.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :goal_update}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can decrease strategic alignment due to potential need for immediate resolution.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :goal_update}) do
     }
   end
 
-  def handle_event(state, %{type: :project_initiation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :project_initiation}) do
     # Project initiation often boosts goal setting precision as plans are laid out.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :goal_update}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

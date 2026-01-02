@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
 
 
   @impl true
-  def handle_event(state, %{type: :inspirational_exposure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :inspirational_exposure}) do
     # Inspirational events stimulate imaginative thinking, enhancing creative expression and conceptual vision.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can lead to a decrease in imaginative thinking by reinforcing repetitive thought patterns.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_project}) do
     # Collaborative projects often enhance problem-solving and abstract reasoning through shared creativity.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can narrow imaginative scope, reducing abstract reasoning and creative expression.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

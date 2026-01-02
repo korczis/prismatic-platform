@@ -117,7 +117,7 @@ Handles the distraction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :distraction}) do
+def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
 
     # Distractions can temporarily lower focus-related states, requiring recovery afterward.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :distraction}) do
     }
   end
 
-  def handle_event(state, %{type: :deadline_approaching}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
     # An approaching deadline can increase urgency and focus, boosting task completion and decision speed.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :distraction}) do
     }
   end
 
-  def handle_event(state, %{type: :task_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_success}) do
     # Successfully completing a task reinforces focus and problem-solving confidence.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :distraction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations may disrupt focus and reduce decision-making efficiency.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :distraction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

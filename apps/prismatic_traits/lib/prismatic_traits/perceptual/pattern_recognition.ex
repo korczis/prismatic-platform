@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances confidence and encourages the exploration of patterns, thus increasing effectiveness.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
     }
   end
 
-  def handle_event(state, %{type: :high_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
     # High stress can distract and diminish the ability to concentrate on identifying patterns, thus reducing effectiveness.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
     }
   end
 
-  def handle_event(state, %{type: :intellectual_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :intellectual_challenge}) do
     # Intellectual challenges stimulate the trait, enhancing its ability to process complex patterns.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
     }
   end
 
-  def handle_event(state, %{type: :ambient_noise}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ambient_noise}) do
     # Ambient noise can be distracting, slightly reducing the ability to focus on patterns.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

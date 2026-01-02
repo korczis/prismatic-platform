@@ -116,7 +116,7 @@ Handles the intellectual_challenge event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :intellectual_challenge}) do
+def handle_event(%__MODULE__{} = state, %{type: :intellectual_challenge}) do
 
     # An intellectual challenge stimulates deeper cognitive processes, enhancing abstract reasoning and conceptual analysis.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :intellectual_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_collaboration}) do
     # Engaging in creative collaboration enhances pattern recognition and critical thinking by introducing new perspectives.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :intellectual_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can suppress deep cognitive engagement, slightly decreasing abstract reasoning and reflective contemplation.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :intellectual_challenge}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -56,7 +56,7 @@ defmodule PrismaticTraits.Emotional.Confident do
     ]
 
   @impl true
-  def handle_event(state, %{type: :received_praise}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_praise}) do
     %__MODULE__{
       state
       | self_assurance: min(1.0, state.self_assurance + 0.1),
@@ -64,7 +64,7 @@ defmodule PrismaticTraits.Emotional.Confident do
     }
   end
 
-  def handle_event(state, %{type: :failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failure}) do
     %__MODULE__{
       state
       | self_assurance: max(0.4, state.self_assurance - 0.2),
@@ -72,5 +72,5 @@ defmodule PrismaticTraits.Emotional.Confident do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

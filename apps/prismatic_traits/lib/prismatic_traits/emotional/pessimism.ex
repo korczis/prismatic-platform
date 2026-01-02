@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.Pessimism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :unexpected_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
     # An unexpected negative outcome reinforces the pessimistic outlook, increasing the focus on risk assessment.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.Pessimism do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can slightly mitigate pessimism, improving emotional resilience and communication style.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Pessimism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts heighten pessimistic traits, leading to a decrease in problem-solving effectiveness.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.Pessimism do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment can help balance the trait, enhancing decision-making and resilience.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.Pessimism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

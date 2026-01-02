@@ -119,7 +119,7 @@ Handles the exposure_to_diversity event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :exposure_to_diversity}) do
+def handle_event(%__MODULE__{} = state, %{type: :exposure_to_diversity}) do
 
     # Exposure to diverse perspectives enhances open-mindedness by increasing the acceptance of new ideas and flexibility.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :exposure_to_diversity}) do
     }
   end
 
-  def handle_event(state, %{type: :faced_with_rigidity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :faced_with_rigidity}) do
     # Encounters with rigidity may challenge open-mindedness, slightly reducing flexibility and adaptability.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :exposure_to_diversity}) do
     }
   end
 
-  def handle_event(state, %{type: :engagement_in_debate}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engagement_in_debate}) do
     # Engaging in debates can strengthen open-mindedness by promoting perspective-taking and tolerance of ambiguity.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :exposure_to_diversity}) do
     }
   end
 
-  def handle_event(state, %{type: :confronted_with_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :confronted_with_conflict}) do
     # Confrontations with conflict may test the limits of open-mindedness, affecting communication and adaptability.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :exposure_to_diversity}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

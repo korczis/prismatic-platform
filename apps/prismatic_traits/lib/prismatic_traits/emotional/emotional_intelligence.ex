@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Emotional.EmotionalIntelligence do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances emotional intelligence by increasing empathy and social skills
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Emotional.EmotionalIntelligence do
     }
   end
 
-  def handle_event(state, %{type: :high_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
     # High stress can challenge self-regulation and motivation
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Emotional.EmotionalIntelligence do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can strain empathy but are opportunities for growth
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Emotional.EmotionalIntelligence do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions boost self-awareness and social skills
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Emotional.EmotionalIntelligence do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

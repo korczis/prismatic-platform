@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Personality.Individualism do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances self-expression and reinforces independent thinking.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Personality.Individualism do
     }
   end
 
-  def handle_event(state, %{type: :criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
     # Criticism may lead to decreased assertiveness as self-doubt can emerge.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Personality.Individualism do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
     # Collaborative tasks challenge independence but can improve adaptability.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Personality.Individualism do
     }
   end
 
-  def handle_event(state, %{type: :creative_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_project}) do
     # Creative projects boost creativity and self-expression significantly.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Personality.Individualism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

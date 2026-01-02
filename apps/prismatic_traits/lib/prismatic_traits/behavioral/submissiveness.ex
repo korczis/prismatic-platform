@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Submissiveness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions reinforce submissive behavior, increasing cooperation and guidance seeking.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Submissiveness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # Conflict scenarios challenge submissiveness, reducing cooperation and increasing conflict avoidance.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Submissiveness do
     }
   end
 
-  def handle_event(state, %{type: :authority_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :authority_encounter}) do
     # Encounters with authority figures enhance submissiveness, increasing deference and reducing assertiveness.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Submissiveness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

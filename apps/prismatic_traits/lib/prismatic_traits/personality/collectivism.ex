@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Personality.Collectivism do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_group_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_group_experience}) do
     # Positive group experiences enhance the trait, reinforcing the importance of group cohesion
     %__MODULE__{
       state
@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Personality.Collectivism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may challenge the trait, requiring increased effort for resolution
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ defmodule PrismaticTraits.Personality.Collectivism do
     }
   end
 
-  def handle_event(state, %{type: :cultural_shift}) do
+  def handle_event(%__MODULE__{} = state, %{type: :cultural_shift}) do
     # A cultural shift towards individualism can suppress collectivist tendencies
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ defmodule PrismaticTraits.Personality.Collectivism do
     }
   end
 
-  def handle_event(state, %{type: :team_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_success}) do
     # Success within the team context reinforces the trait, boosting morale and cohesion
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ defmodule PrismaticTraits.Personality.Collectivism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

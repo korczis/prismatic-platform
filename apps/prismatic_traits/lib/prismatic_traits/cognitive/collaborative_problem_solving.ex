@@ -114,7 +114,7 @@ Handles the successful_collaboration event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_collaboration}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
 
     # A successful collaboration event boosts all aspects of collaborative problem-solving, reflecting increased confidence and skill in group settings.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :successful_collaboration}) do
     }
   end
 
-  def handle_event(state, %{type: :miscommunication}) do
+  def handle_event(%__MODULE__{} = state, %{type: :miscommunication}) do
     # Miscommunication decreases effectiveness in several areas, particularly impacting negotiation and communication efficiency.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :successful_collaboration}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations test the trait's limits, often reducing conflict resolution and team cohesion.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :successful_collaboration}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

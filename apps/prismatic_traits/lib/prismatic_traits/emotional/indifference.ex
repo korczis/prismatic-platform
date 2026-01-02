@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Emotional.Indifference do
     ]
 
   @impl true
-  def handle_event(state, %{type: :encounter_positive_emotion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_positive_emotion}) do
     # Positive emotions might slightly challenge indifference, but overall detachment remains.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Emotional.Indifference do
     }
   end
 
-  def handle_event(state, %{type: :encounter_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_conflict}) do
     # Conflict typically enhances detachment as a defense mechanism, reducing emotional involvement.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Emotional.Indifference do
     }
   end
 
-  def handle_event(state, %{type: :face_stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_stressful_situation}) do
     # Stressful situations can strain indifference, leading to a decrease in stress tolerance.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Emotional.Indifference do
     }
   end
 
-  def handle_event(state, %{type: :social_gathering}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_gathering}) do
     # Social gatherings might slightly engage individuals with indifference, challenging their detachment.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Emotional.Indifference do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -54,7 +54,7 @@ defmodule PrismaticTraits.Emotional.Overwhelmed do
     ]
 
   @impl true
-  def handle_event(state, %{type: :high_workload}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_workload}) do
     %__MODULE__{
       state
       | stress: min(1.0, state.stress + 0.2),
@@ -62,7 +62,7 @@ defmodule PrismaticTraits.Emotional.Overwhelmed do
     }
   end
 
-  def handle_event(state, %{type: :relief_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :relief_received}) do
     %__MODULE__{
       state
       | stress: max(0.4, state.stress - 0.2),
@@ -70,5 +70,5 @@ defmodule PrismaticTraits.Emotional.Overwhelmed do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

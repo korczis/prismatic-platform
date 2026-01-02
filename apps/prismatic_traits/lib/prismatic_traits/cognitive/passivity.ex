@@ -116,7 +116,7 @@ Handles the supportive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :supportive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
 
     # Supportive interactions can bolster confidence, making the individual feel more comfortable in expressing themselves.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :supportive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
     # High pressure scenarios often exacerbate passivity, leading to decreased initiative and decision-making ability.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :supportive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_task}) do
     # Structured tasks can enhance comfort and performance, positively impacting problem-solving and initiative.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :supportive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations typically cause an increase in passivity, as the individual may retreat from engagement.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :supportive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

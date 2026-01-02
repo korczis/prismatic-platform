@@ -116,7 +116,7 @@ Handles the encounter_novel_situation event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :encounter_novel_situation}) do
+def handle_event(%__MODULE__{} = state, %{type: :encounter_novel_situation}) do
 
     # Encountering a novel situation boosts novelty seeking and curiosity level as the individual is drawn to new experiences.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :encounter_novel_situation}) do
     }
   end
 
-  def handle_event(state, %{type: :experience_setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_setback}) do
     # Experiencing a setback might slightly dampen risk-taking as the individual reassesses strategies.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :encounter_novel_situation}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborate_with_others}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborate_with_others}) do
     # Collaborating with others can enhance openness to experience and flexibility in thinking due to exposure to diverse perspectives.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :encounter_novel_situation}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Engaging in routine tasks can reduce the adventurous drive by limiting novelty and exploration opportunities.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :encounter_novel_situation}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

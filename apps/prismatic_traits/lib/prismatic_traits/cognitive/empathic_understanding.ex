@@ -106,7 +106,7 @@ Handles the supportive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :supportive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
 
     # Supportive interactions enhance empathic traits, reinforcing emotional resonance and trust.
     %__MODULE__{
@@ -116,7 +116,7 @@ def handle_event(state, %{type: :supportive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations might reduce empathic clarity as emotional defenses are activated.
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :supportive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback strengthens compassionate communication.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :supportive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may challenge emotional resonance, affecting empathic response.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :supportive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

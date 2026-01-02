@@ -115,7 +115,7 @@ Handles the positive_collaboration event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_collaboration}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_collaboration}) do
 
     # Positive collaboration enhances active listening and team cohesion
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_collaboration}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
     # Conflict encounters challenge conflict resolution skills and can reduce cohesion
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_collaboration}) do
     }
   end
 
-  def handle_event(state, %{type: :public_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_discussion}) do
     # Public discussions may inhibit inclusive communication due to perceived scrutiny
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :positive_collaboration}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may not fully engage communal thinking, slightly reducing active listening
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :positive_collaboration}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

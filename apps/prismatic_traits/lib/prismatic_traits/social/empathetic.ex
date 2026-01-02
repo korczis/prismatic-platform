@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Social.Empathetic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions bolster empathetic traits, enhancing emotional resonance and supportive responses
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Social.Empathetic do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations test empathy, slightly diminishing active listening and conflict resolution
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Social.Empathetic do
     }
   end
 
-  def handle_event(state, %{type: :sorrowful_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :sorrowful_encounter}) do
     # Sorrowful encounters significantly engage empathy, boosting compassionate communication
     %__MODULE__{
       state
@@ -109,12 +109,12 @@ defmodule PrismaticTraits.Social.Empathetic do
     }
   end
 
-  def handle_event(state, %{type: :neutral_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :neutral_interaction}) do
     # Neutral interactions maintain baseline empathetic states, with no changes
     state
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

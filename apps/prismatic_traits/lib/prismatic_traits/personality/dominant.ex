@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Personality.Dominant do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence in leadership and decision-making
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ defmodule PrismaticTraits.Personality.Dominant do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict can decrease the effectiveness of assertiveness if not managed well
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ defmodule PrismaticTraits.Personality.Dominant do
     }
   end
 
-  def handle_event(state, %{type: :group_leadership}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_leadership}) do
     # Leading a group enhances leadership presence and goal-driven focus
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ defmodule PrismaticTraits.Personality.Dominant do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -107,7 +107,7 @@ Handles the positive_stimulus event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_stimulus}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_stimulus}) do
 
     # Positive stimuli amplify impulsive behavior by enhancing mood and reducing perceived risks.
     %__MODULE__{
@@ -117,7 +117,7 @@ def handle_event(state, %{type: :positive_stimulus}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback introduces caution, slightly reducing impulsive tendencies.
     %__MODULE__{
       state
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :positive_stimulus}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
     # Creative tasks encourage impulsive actions by allowing freedom of thought and exploration.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :positive_stimulus}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress situations demand more careful analysis, reducing impulsive behavior.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :positive_stimulus}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

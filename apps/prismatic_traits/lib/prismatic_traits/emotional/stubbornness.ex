@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Emotional.Stubbornness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the stubborn trait, boosting resolve intensity and communication clarity.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Emotional.Stubbornness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
     # During conflict, stubbornness can lead to decreased flexibility but increased resolve to maintain one's stance.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Emotional.Stubbornness do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_discussion}) do
     # Collaborative discussions may slightly increase flexibility while maintaining resolve.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Emotional.Stubbornness do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_decision}) do
     # High-pressure decisions might decrease flexibility but intensify resolve and emotional resilience.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Emotional.Stubbornness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

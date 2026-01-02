@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Passive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions boost introspection and social harmony, reinforcing passive traits.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Passive do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may challenge the passive trait, leading to increased conflict avoidance.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Passive do
     }
   end
 
-  def handle_event(state, %{type: :anxiety_trigger}) do
+  def handle_event(%__MODULE__{} = state, %{type: :anxiety_trigger}) do
     # Anxiety triggers can reduce the effectiveness of passive traits like emotional resilience.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Passive do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_environment}) do
     # Collaborative environments enhance social harmony and introspective thinking.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Passive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

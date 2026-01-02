@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.CharismaticCommunication do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances the trait, boosting confidence and expressiveness.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Social.CharismaticCommunication do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can cause self-doubt, reducing the trait's effectiveness.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Social.CharismaticCommunication do
     }
   end
 
-  def handle_event(state, %{type: :public_speaking_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_speaking_event}) do
     # Public speaking events can enhance the trait due to audience engagement and feedback.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.CharismaticCommunication do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge this trait, potentially reducing clarity and influence.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Social.CharismaticCommunication do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

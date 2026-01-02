@@ -116,7 +116,7 @@ Handles the encouraging_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :encouraging_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :encouraging_feedback}) do
 
     # Encouraging feedback increases impulsiveness as it boosts confidence and reduces hesitation
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :encouraging_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_problem}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
     # Facing a complex problem decreases impulsiveness as it requires more deliberate thinking
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :encouraging_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations can inhibit impulsive actions as caution takes precedence
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :encouraging_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :exciting_opportunity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exciting_opportunity}) do
     # Exciting opportunities increase impulsiveness due to heightened enthusiasm and eagerness
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :encouraging_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

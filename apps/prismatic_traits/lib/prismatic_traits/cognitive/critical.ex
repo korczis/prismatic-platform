@@ -116,7 +116,7 @@ Handles the receive_credible_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :receive_credible_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :receive_credible_information}) do
 
     # Receiving credible information enhances the trait by increasing confidence in evidence-based analysis.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :receive_credible_information}) do
     }
   end
 
-  def handle_event(state, %{type: :face_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_conflict}) do
     # Facing conflict prompts heightened scrutiny and critical evaluation, leading to increased trait expression.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :receive_credible_information}) do
     }
   end
 
-  def handle_event(state, %{type: :engage_in_impulsive_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engage_in_impulsive_decision}) do
     # Engaging in impulsive decisions reduces the trait's influence, diminishing critical thinking and evaluation.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :receive_credible_information}) do
     }
   end
 
-  def handle_event(state, %{type: :participate_in_collaborative_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :participate_in_collaborative_discussion}) do
     # Collaborative discussion slightly enhances the trait by introducing diverse perspectives for analysis.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :receive_credible_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

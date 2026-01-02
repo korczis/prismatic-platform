@@ -73,7 +73,7 @@ defmodule PrismaticTraits.Emotional.Angry do
     ]
 
   @impl true
-  def handle_event(state, %{type: :received_insult}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_insult}) do
     # Increase frustration and irritation from direct insults
     %__MODULE__{
       state
@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Emotional.Angry do
     }
   end
 
-  def handle_event(state, %{type: :failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :failure}) do
     # Increase frustration and impatience after failure
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Emotional.Angry do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Aggravates frustration and emotional intensity
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Angry do
     }
   end
 
-  def handle_event(state, %{type: :resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resolution}) do
     # Slightly reduces anger levels when a conflict is resolved
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Emotional.Angry do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

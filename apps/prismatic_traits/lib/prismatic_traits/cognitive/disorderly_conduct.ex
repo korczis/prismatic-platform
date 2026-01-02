@@ -112,7 +112,7 @@ Handles the unexpected_outcome event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :unexpected_outcome}) do
+def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
 
     # An unexpected outcome can destabilize decision making and impulse control, increasing disorderly conduct.
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :unexpected_outcome}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_challenge}) do
     # A structured challenge can provide focus, slightly improving impulse control and decision making.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :unexpected_outcome}) do
     }
   end
 
-  def handle_event(state, %{type: :social_disruption}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_disruption}) do
     # Social disruptions often lead to heightened emotional reactivity and decreased regulation.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :unexpected_outcome}) do
     }
   end
 
-  def handle_event(state, %{type: :novel_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :novel_experience}) do
     # Novel experiences can either stabilize or destabilize depending on their nature, often increasing openness to risk.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ def handle_event(state, %{type: :unexpected_outcome}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

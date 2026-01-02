@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Personality.Determination do
 
 
   @impl true
-  def handle_event(state, %{type: :achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
     # Achieving a goal reinforces determination, enhancing goal setting and perseverance.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Personality.Determination do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Experiencing a setback challenges determination, slightly reducing focus and motivation.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Personality.Determination do
     }
   end
 
-  def handle_event(state, %{type: :resource_gain}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_gain}) do
     # Gaining additional resources boosts determination, improving focus and problem-solving.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Personality.Determination do
     }
   end
 
-  def handle_event(state, %{type: :resource_loss}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_loss}) do
     # Losing resources tests adaptability, slightly reducing goal setting and perseverance.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Personality.Determination do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

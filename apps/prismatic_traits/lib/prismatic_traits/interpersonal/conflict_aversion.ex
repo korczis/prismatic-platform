@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces conflict aversion traits, enhancing communication and relationship management
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback might challenge conflict aversion, decreasing emotional resilience
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Direct conflict situations can strain conflict aversion, affecting decision making and stress management
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment boosts all conflict aversion aspects, especially relationship management
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

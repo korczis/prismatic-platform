@@ -115,7 +115,7 @@ Handles the task_completion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :task_completion}) do
+def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
 
     # Completing a task boosts confidence in methodical approach, enhancing problem-solving and logical reasoning
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
     # An unexpected outcome can challenge the predictability desired by linear processors, reducing confidence
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :information_overload}) do
+  def handle_event(%__MODULE__{} = state, %{type: :information_overload}) do
     # Overload of information disrupts order, impacting detail recognition and sequential thinking
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :successful_planning}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_planning}) do
     # Successful planning reinforces the value of a linear approach, boosting confidence in sequential thinking
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

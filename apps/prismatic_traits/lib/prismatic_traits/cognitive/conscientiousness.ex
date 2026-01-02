@@ -117,7 +117,7 @@ Handles the goal_achievement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :goal_achievement}) do
+def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
 
     # Achieving goals reinforces conscientiousness, boosting task management and reliability
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :missed_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :missed_deadline}) do
     # Missing deadlines can negatively impact conscientiousness, reducing time management and goal orientation
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances conscientiousness, increasing precision and reliability
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :disruptive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :disruptive_environment}) do
     # A disruptive environment can decrease conscientious traits like task management and precision
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

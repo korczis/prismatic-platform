@@ -118,7 +118,7 @@ Handles the deadline_approaching event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :deadline_approaching}) do
+def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
 
     # As deadlines approach, procrastinators often feel the pressure to act, increasing pressure_response.
     %__MODULE__{
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :deadline_approaching}) do
     }
   end
 
-  def handle_event(state, %{type: :receiving_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receiving_feedback}) do
     # Receiving feedback can either motivate or demotivate, affecting motivation_fluctuation.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :deadline_approaching}) do
     }
   end
 
-  def handle_event(state, %{type: :task_ambiguity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_ambiguity}) do
     # Ambiguous tasks increase indecision and avoidance, impacting decision_indecision and task_avoidance.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ def handle_event(state, %{type: :deadline_approaching}) do
     }
   end
 
-  def handle_event(state, %{type: :motivation_boost}) do
+  def handle_event(%__MODULE__{} = state, %{type: :motivation_boost}) do
     # Boosts in motivation can decrease procrastination tendencies, affecting multiple aspects.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :deadline_approaching}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

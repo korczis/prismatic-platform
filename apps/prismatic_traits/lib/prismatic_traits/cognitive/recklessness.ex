@@ -116,7 +116,7 @@ Handles the high_risk_scenario event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :high_risk_scenario}) do
+def handle_event(%__MODULE__{} = state, %{type: :high_risk_scenario}) do
 
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :high_risk_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
     %__MODULE__{
       state
       | # Structured environments impose order, reducing impulsivity.
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :high_risk_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     %__MODULE__{
       state
       | # Conflict excites impulsive reactions to assert control.
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :high_risk_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :calming_influence}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calming_influence}) do
     %__MODULE__{
       state
       | # Calming influences temper impulsivity, fostering reflection.
@@ -157,7 +157,7 @@ def handle_event(state, %{type: :high_risk_scenario}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

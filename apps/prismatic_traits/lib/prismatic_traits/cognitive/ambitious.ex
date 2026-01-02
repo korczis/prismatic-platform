@@ -114,7 +114,7 @@ Handles the goal_achievement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :goal_achievement}) do
+def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
 
     # Achieving a goal boosts the ambition, reinforcing goal focus and strategic thinking.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Experiencing a setback may temporarily decrease resilience and risk tolerance.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback enhances goal focus and resilience.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stakes_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_situation}) do
     # High stakes situations may increase strategic thinking and risk tolerance as ambition rises to meet the challenge.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -116,7 +116,7 @@ Handles the calm_environment event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :calm_environment}) do
+def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
 
     # A calm environment naturally enhances mindfulness traits, boosting emotional regulation and focus.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :calm_environment}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
     # High stress events challenge mindfulness, reducing emotional regulation and stress management abilities.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :calm_environment}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions bolster mindfulness, enhancing listening and present awareness.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :calm_environment}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

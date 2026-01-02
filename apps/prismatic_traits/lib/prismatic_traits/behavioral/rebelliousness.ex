@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Rebelliousness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :encounter_with_authority}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_with_authority}) do
     # Increases defiance and unconventional thinking as a reaction to authority, pushing back against control.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Rebelliousness do
     }
   end
 
-  def handle_event(state, %{type: :structured_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
     # Decreases independence and risk-taking due to the suppressive nature of structured environments.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Rebelliousness do
     }
   end
 
-  def handle_event(state, %{type: :creative_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
     # Encourages both independence and unconventional thinking as the individual seeks innovative solutions.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Rebelliousness do
     }
   end
 
-  def handle_event(state, %{type: :peer_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :peer_pressure}) do
     # Increases defiance as a natural response to pressure to conform, resisting peer influence.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.Rebelliousness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

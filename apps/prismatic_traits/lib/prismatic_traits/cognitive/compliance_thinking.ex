@@ -113,7 +113,7 @@ Handles the receive_clear_instructions event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :receive_clear_instructions}) do
+def handle_event(%__MODULE__{} = state, %{type: :receive_clear_instructions}) do
 
     # Receiving clear instructions enhances the trait's adherence to rules and precision in decision making.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :receive_clear_instructions}) do
     }
   end
 
-  def handle_event(state, %{type: :encounter_ambiguity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_ambiguity}) do
     # Encountering ambiguity decreases the trait's effectiveness in maintaining clarity and structured problem solving.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :receive_clear_instructions}) do
     }
   end
 
-  def handle_event(state, %{type: :undergo_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :undergo_conflict}) do
     # Conflict situations challenge the trait's capacity for maintaining adherence to structured problem solving.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :receive_clear_instructions}) do
     }
   end
 
-  def handle_event(state, %{type: :complete_routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complete_routine_task}) do
     # Successfully completing routine tasks reinforces the trait's strength in decision making and adherence.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :receive_clear_instructions}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

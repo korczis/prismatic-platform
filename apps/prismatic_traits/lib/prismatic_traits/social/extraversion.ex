@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.Extraversion do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_social_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_social_event}) do
     # Positive social events boost extraversion by enhancing enthusiasm and social initiation.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Social.Extraversion do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback might reduce extraversion, affecting enthusiasm and energy levels.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Social.Extraversion do
     }
   end
 
-  def handle_event(state, %{type: :extended_solitude}) do
+  def handle_event(%__MODULE__{} = state, %{type: :extended_solitude}) do
     # Extended solitude can significantly reduce energy and social initiation for extraverts.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.Extraversion do
     }
   end
 
-  def handle_event(state, %{type: :high_activity_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_activity_event}) do
     # High activity events energize extraverts, boosting their energy and group dynamics.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Social.Extraversion do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

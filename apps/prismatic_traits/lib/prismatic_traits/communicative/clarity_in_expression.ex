@@ -80,7 +80,7 @@ defmodule PrismaticTraits.Communicative.ClarityInExpression do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback boosts confidence, enhancing both verbal precision and structured communication.
     %__MODULE__{
       state
@@ -89,7 +89,7 @@ defmodule PrismaticTraits.Communicative.ClarityInExpression do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can decrease confidence, slightly reducing verbal precision and coherence in thought.
     %__MODULE__{
       state
@@ -98,7 +98,7 @@ defmodule PrismaticTraits.Communicative.ClarityInExpression do
     }
   end
 
-  def handle_event(state, %{type: :complex_topic}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_topic}) do
     # Engaging with a complex topic tests the limits of clarity and can enhance coherence if navigated well.
     %__MODULE__{
       state
@@ -106,7 +106,7 @@ defmodule PrismaticTraits.Communicative.ClarityInExpression do
     }
   end
 
-  def handle_event(state, %{type: :one_on_one_conversation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :one_on_one_conversation}) do
     # A one-on-one conversation allows for tailored expression, boosting effective storytelling.
     %__MODULE__{
       state
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Communicative.ClarityInExpression do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

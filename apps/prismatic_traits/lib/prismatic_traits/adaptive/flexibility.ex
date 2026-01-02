@@ -84,13 +84,6 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
       collaborative_efforts: 0.9
     ]
 
-  @doc """
-
-
-  Handles event and updates trait state.
-
-
-  """
 
 
   @doc """
@@ -142,7 +135,7 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
 
 
   @impl true
-  def handle_event(state, %{type: :environment_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environment_change}) do
     # Environmental changes can enhance or hinder flexibility depending on their nature.
     %__MODULE__{
       state
@@ -153,7 +146,7 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
     }
   end
 
-  def handle_event(state, %{type: :interpersonal_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :interpersonal_conflict}) do
     # Conflict situations test flexibility, often requiring increased emotional regulation.
     %__MODULE__{
       state
@@ -164,7 +157,7 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
     }
   end
 
-  def handle_event(state, %{type: :positive_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_collaboration}) do
     # Positive collaboration boosts flexibility by enhancing collaborative efforts.
     %__MODULE__{
       state
@@ -175,15 +168,8 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
-  @doc """
-
-
-  Generates dynamic prompt instructions.
-
-
-  """
 
 
   @doc """

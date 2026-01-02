@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Personality.Impulsivity do
 
 
   @impl true
-  def handle_event(state, %{type: :sudden_opportunity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :sudden_opportunity}) do
     # Sudden opportunities enhance impulsivity as they present immediate chances to act.
     %__MODULE__{
       state
@@ -126,7 +126,7 @@ defmodule PrismaticTraits.Personality.Impulsivity do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
     # Unexpected challenges may increase impulsivity as a quick response mechanism.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ defmodule PrismaticTraits.Personality.Impulsivity do
     }
   end
 
-  def handle_event(state, %{type: :social_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_conflict}) do
     # Social conflicts can decrease impulsivity as they introduce caution and reflection.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ defmodule PrismaticTraits.Personality.Impulsivity do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks reduce impulsivity by promoting structured and predictable behaviors.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ defmodule PrismaticTraits.Personality.Impulsivity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

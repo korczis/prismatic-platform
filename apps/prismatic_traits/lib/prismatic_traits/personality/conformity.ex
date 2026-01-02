@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Personality.Conformity do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces conformity by affirming group-aligned behaviors.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Personality.Conformity do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may reduce conformity as individuals reassess group norms.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Personality.Conformity do
     }
   end
 
-  def handle_event(state, %{type: :group_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_conflict}) do
     # Group conflict challenges conformity as individuals navigate competing perspectives.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Personality.Conformity do
     }
   end
 
-  def handle_event(state, %{type: :group_consensus}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_consensus}) do
     # Group consensus strengthens conformity by reinforcing shared norms.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Personality.Conformity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

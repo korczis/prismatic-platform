@@ -80,7 +80,7 @@ defmodule PrismaticTraits.Social.Adaptability do
     ]
 
   @impl true
-  def handle_event(state, %{type: :cultural_exchange}) do
+  def handle_event(%__MODULE__{} = state, %{type: :cultural_exchange}) do
     # Exposure to different cultures enhances cultural sensitivity and broadens perspectives.
     %__MODULE__{
       state
@@ -89,7 +89,7 @@ defmodule PrismaticTraits.Social.Adaptability do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict can strain conflict resolution abilities, testing emotional resilience.
     %__MODULE__{
       state
@@ -98,7 +98,7 @@ defmodule PrismaticTraits.Social.Adaptability do
     }
   end
 
-  def handle_event(state, %{type: :stressful_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_event}) do
     # High stress levels can decrease adaptability, impacting communication and flexibility.
     %__MODULE__{
       state
@@ -107,7 +107,7 @@ defmodule PrismaticTraits.Social.Adaptability do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

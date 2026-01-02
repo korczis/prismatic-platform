@@ -107,7 +107,7 @@ Handles the goal_achievement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :goal_achievement}) do
+def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
 
     # Achieving a goal reinforces strategic planning capabilities, boosting confidence in future planning.
     %__MODULE__{
@@ -117,7 +117,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
     # Facing unexpected challenges can test strategic planning, potentially decreasing confidence if not managed well.
     %__MODULE__{
       state
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :resource_shortage}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_shortage}) do
     # A resource shortage necessitates re-evaluation and more efficient resource management, which can stress planning systems.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances strategic planning by reinforcing confidence and motivation.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :goal_achievement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

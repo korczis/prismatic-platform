@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Cognitive.Abstract do
       0.7
 
   """
-  def handle_event(state, %{type: :engage_with_complexity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engage_with_complexity}) do
     # Engaging with complex tasks enhances the trait's expression by stimulating interest and deep thinking.
     %__MODULE__{
       state
@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Cognitive.Abstract do
     }
   end
 
-  def handle_event(state, %{type: :encounter_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_criticism}) do
     # Exposure to criticism can hinder the trait's effectiveness, making abstract thinking less fluid.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ defmodule PrismaticTraits.Cognitive.Abstract do
     }
   end
 
-  def handle_event(state, %{type: :receive_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_support}) do
     # Supportive interactions boost confidence, enhancing the trait's expression.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ defmodule PrismaticTraits.Cognitive.Abstract do
     }
   end
 
-  def handle_event(state, %{type: :face_ambiguity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_ambiguity}) do
     # Ambiguous situations stimulate abstract thinking by pushing for deeper analysis and pattern recognition.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ defmodule PrismaticTraits.Cognitive.Abstract do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   @doc """

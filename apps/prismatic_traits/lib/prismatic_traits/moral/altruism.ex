@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Moral.Altruism do
 
 
   @impl true
-  def handle_event(state, %{type: :act_of_kindness}) do
+  def handle_event(%__MODULE__{} = state, %{type: :act_of_kindness}) do
     # Acts of kindness reinforce altruism, elevating empathy and generosity.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Moral.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :resource_scarcity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
     # Resource scarcity challenges altruism, potentially reducing generosity and support capacity.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Moral.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations test altruistic conflict resolution skills, potentially affecting empathy.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Moral.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :community_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :community_support}) do
     # Community support situations enhance social support capacity and empathy.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Moral.Altruism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

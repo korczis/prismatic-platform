@@ -109,7 +109,7 @@ Handles the positive_encounter event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_encounter}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_encounter}) do
 
     # Positive social encounters increase emotional expression and social interaction.
     %__MODULE__{
@@ -119,7 +119,7 @@ def handle_event(state, %{type: :positive_encounter}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations typically decrease impulse control as immediate reactions are prioritized.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :positive_encounter}) do
     }
   end
 
-  def handle_event(state, %{type: :solitary_reflection}) do
+  def handle_event(%__MODULE__{} = state, %{type: :solitary_reflection}) do
     # Solitary reflection increases impulse control by providing space for introspection.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :positive_encounter}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflicts typically decrease both emotional expression and social interaction.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ def handle_event(state, %{type: :positive_encounter}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

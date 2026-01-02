@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Social.Diplomatic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_negotiation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_negotiation}) do
     # A successful negotiation enhances the diplomat's skills, boosting their confidence and effectiveness
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Social.Diplomatic do
     }
   end
 
-  def handle_event(state, %{type: :conflict_escalation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_escalation}) do
     # Conflict escalation challenges the diplomat, potentially reducing their effectiveness in resolving issues
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Social.Diplomatic do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback bolsters the diplomat's confidence and motivation to maintain harmonious interactions
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Social.Diplomatic do
     }
   end
 
-  def handle_event(state, %{type: :miscommunication}) do
+  def handle_event(%__MODULE__{} = state, %{type: :miscommunication}) do
     # Miscommunication can hinder the diplomat's ability to convey ideas effectively, leading to potential setbacks
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Social.Diplomatic do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Emotional.ResilientAdaptability do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_experience}) do
     # Positive experiences enhance emotional recovery and reinforce optimistic outlook
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Emotional.ResilientAdaptability do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can challenge resilience, slightly reducing stress management
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Emotional.ResilientAdaptability do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts may test conflict resolution abilities, requiring increased adaptability
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Emotional.ResilientAdaptability do
     }
   end
 
-  def handle_event(state, %{type: :environmental_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environmental_change}) do
     # Environmental changes can enhance adaptive thinking and emotional recovery
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Emotional.ResilientAdaptability do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

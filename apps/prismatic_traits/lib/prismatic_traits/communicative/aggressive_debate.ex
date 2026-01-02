@@ -70,7 +70,7 @@ defmodule PrismaticTraits.Communicative.AggressiveDebate do
     ]
 
   @impl true
-  def handle_event(state, %{type: :engage_debate}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engage_debate}) do
     # Engaging in a debate typically enhances argument strength and verbal dominance.
     %__MODULE__{
       state
@@ -79,7 +79,7 @@ defmodule PrismaticTraits.Communicative.AggressiveDebate do
     }
   end
 
-  def handle_event(state, %{type: :receive_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_criticism}) do
     # Receiving criticism might decrease persuasiveness and opinion assertion temporarily.
     %__MODULE__{
       state
@@ -88,7 +88,7 @@ defmodule PrismaticTraits.Communicative.AggressiveDebate do
     }
   end
 
-  def handle_event(state, %{type: :resolution_achieved}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resolution_achieved}) do
     # Achieving resolution in a debate can stabilize the trait's intensity.
     %__MODULE__{
       state
@@ -97,7 +97,7 @@ defmodule PrismaticTraits.Communicative.AggressiveDebate do
     }
   end
 
-  def handle_event(state, %{type: :heated_argument}) do
+  def handle_event(%__MODULE__{} = state, %{type: :heated_argument}) do
     # Participating in a heated argument can increase verbal dominance but may strain persuasiveness.
     %__MODULE__{
       state
@@ -106,7 +106,7 @@ defmodule PrismaticTraits.Communicative.AggressiveDebate do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

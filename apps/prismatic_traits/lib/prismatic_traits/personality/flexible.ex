@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Personality.Flexible do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces flexible behaviors, enhancing adaptability and problem-solving.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Personality.Flexible do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict may challenge flexibility, slightly reducing open-mindedness but strengthening emotional resilience.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Personality.Flexible do
     }
   end
 
-  def handle_event(state, %{type: :rapid_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :rapid_change}) do
     # Rapid changes engage flexibility, boosting adaptability and open-mindedness.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Personality.Flexible do
     }
   end
 
-  def handle_event(state, %{type: :structured_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
     # A structured environment may slightly decrease flexibility, affecting problem-solving and communication style.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Personality.Flexible do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

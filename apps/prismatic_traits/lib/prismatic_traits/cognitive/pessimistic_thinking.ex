@@ -116,7 +116,7 @@ Handles the perceived_failure event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :perceived_failure}) do
+def handle_event(%__MODULE__{} = state, %{type: :perceived_failure}) do
 
     # Experiencing failure reinforces the pessimistic outlook, increasing risk assessment and problem-solving focus.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :perceived_failure}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_success}) do
     # Success can temporarily decrease pessimism, lowering risk assessment and decision-making caution.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :perceived_failure}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
     # Resolving conflict can slightly alleviate the pessimistic outlook by reducing emotional regulation strain.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :perceived_failure}) do
     }
   end
 
-  def handle_event(state, %{type: :new_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
     # Facing a new challenge intensifies the focus on risk assessment and problem-solving.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :perceived_failure}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

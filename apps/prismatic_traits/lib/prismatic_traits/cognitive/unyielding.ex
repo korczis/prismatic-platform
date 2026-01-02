@@ -114,7 +114,7 @@ Handles the affirmation_received event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :affirmation_received}) do
+def handle_event(%__MODULE__{} = state, %{type: :affirmation_received}) do
 
     # When receiving affirmation, the trait strengthens its resolve, boosting decision-making and principle adherence.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :affirmation_received}) do
     }
   end
 
-  def handle_event(state, %{type: :challenge_faced}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenge_faced}) do
     # Facing a challenge can test the unyielding trait, slightly reducing resilience and conflict resolution.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :affirmation_received}) do
     }
   end
 
-  def handle_event(state, %{type: :goal_achieved}) do
+  def handle_event(%__MODULE__{} = state, %{type: :goal_achieved}) do
     # Achieving a goal reinforces the trait's goal orientation and overall resolve.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :affirmation_received}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes can unsettle the unyielding trait, impacting decision-making and principle adherence.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :affirmation_received}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Communication.DirectCommunication do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances confidence, thus improving expression clarity and assertiveness.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Communication.DirectCommunication do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may cause a temporary dip in assertiveness and clarity to reassess communication approach.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Communication.DirectCommunication do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # During conflict, direct communication may need adjustment to avoid escalation, affecting conflict resolution.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Communication.DirectCommunication do
     }
   end
 
-  def handle_event(state, %{type: :team_meeting}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_meeting}) do
     # In team meetings, direct communication can enhance decision-making and feedback delivery.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Communication.DirectCommunication do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

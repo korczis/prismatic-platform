@@ -113,7 +113,7 @@ Handles the negative_feedback_received event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :negative_feedback_received}) do
+def handle_event(%__MODULE__{} = state, %{type: :negative_feedback_received}) do
 
     # Negative feedback reinforces the trait's natural inclination towards skepticism and caution.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :negative_feedback_received}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_outcome_experienced}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_outcome_experienced}) do
     # Experiencing positive outcomes slightly tempers the trait's cautious tendencies.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :negative_feedback_received}) do
     }
   end
 
-  def handle_event(state, %{type: :detailed_analysis_completed}) do
+  def handle_event(%__MODULE__{} = state, %{type: :detailed_analysis_completed}) do
     # Completing a detailed analysis strengthens this trait's reliance on thorough, careful thought.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :negative_feedback_received}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

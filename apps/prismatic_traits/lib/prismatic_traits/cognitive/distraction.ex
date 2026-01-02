@@ -113,7 +113,7 @@ Handles the engaging_activity event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :engaging_activity}) do
+def handle_event(%__MODULE__{} = state, %{type: :engaging_activity}) do
 
     # Engaging activities capture attention more effectively, thereby enhancing focus sustainability.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :engaging_activity}) do
     }
   end
 
-  def handle_event(state, %{type: :distracting_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :distracting_environment}) do
     # A distracting environment reduces attention span and focus sustainability due to excessive stimuli.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :engaging_activity}) do
     }
   end
 
-  def handle_event(state, %{type: :simple_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :simple_task}) do
     # Simple tasks may not hold attention well, decreasing task prioritization abilities.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :engaging_activity}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may lead to increased distraction, affecting multitasking ability and task prioritization.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :engaging_activity}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

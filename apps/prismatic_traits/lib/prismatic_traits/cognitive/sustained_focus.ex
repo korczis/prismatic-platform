@@ -116,7 +116,7 @@ Handles the focus_enhancing_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :focus_enhancing_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :focus_enhancing_task}) do
 
     # Engaging in a task that enhances focus increases concentration and task engagement.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :focus_enhancing_task}) do
     }
   end
 
-  def handle_event(state, %{type: :disruptive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :disruptive_environment}) do
     # A disruptive environment reduces concentration and distraction resistance.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :focus_enhancing_task}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks maintain or slightly enhance focus by fostering a predictable environment.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :focus_enhancing_task}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can significantly undermine focus by introducing stress and distractions.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :focus_enhancing_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

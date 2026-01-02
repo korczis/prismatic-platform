@@ -117,7 +117,7 @@ Handles the receive_positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :receive_positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
 
     # Positive feedback boosts self-confidence, enhancing decision-making and assertive communication.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :face_setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_setback}) do
     # Setbacks can challenge self-confidence, but resilience helps in maintaining a positive outlook.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :achieve_goal}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achieve_goal}) do
     # Achieving goals reinforces self-confidence, boosting goal-setting and decision-making.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :receive_critical_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_critical_feedback}) do
     # Critical feedback can decrease self-confidence, affecting assertive communication and decision-making.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

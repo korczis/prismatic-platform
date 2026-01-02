@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Moral.Ethics do
 
 
   @impl true
-  def handle_event(state, %{type: :acts_of_kindness}) do
+  def handle_event(%__MODULE__{} = state, %{type: :acts_of_kindness}) do
     # Acts of kindness reinforce ethical behavior, strengthening moral judgment and integrity.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Moral.Ethics do
     }
   end
 
-  def handle_event(state, %{type: :unethical_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unethical_pressure}) do
     # Pressure to act unethically challenges the trait, decreasing moral judgment and decision-making.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ defmodule PrismaticTraits.Moral.Ethics do
     }
   end
 
-  def handle_event(state, %{type: :ethical_dilemma}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ethical_dilemma}) do
     # Facing an ethical dilemma tests the trait's influence, requiring careful judgment and fairness.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ defmodule PrismaticTraits.Moral.Ethics do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_success}) do
     # Success in collaboration reinforces ethical decision-making and consistency in values.
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ defmodule PrismaticTraits.Moral.Ethics do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

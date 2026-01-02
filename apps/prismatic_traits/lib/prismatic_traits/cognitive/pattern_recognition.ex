@@ -104,7 +104,7 @@ Handles the data_influx event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :data_influx}) do
+def handle_event(%__MODULE__{} = state, %{type: :data_influx}) do
 
     # An influx of data provides opportunities to identify new patterns, thus enhancing this trait.
     %__MODULE__{
@@ -114,7 +114,7 @@ def handle_event(state, %{type: :data_influx}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_condition}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_condition}) do
     # Stressful conditions can impede cognitive functions, reducing the capacity for pattern recognition.
     %__MODULE__{
       state
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :data_influx}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_stimulus}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_stimulus}) do
     # Creative stimuli can enhance the ability to see patterns by encouraging innovative thinking.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :data_influx}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks might not stimulate pattern recognition as much, maintaining or slightly decreasing current capability.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :data_influx}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Interpersonal.Intolerance do
 
 
   @impl true
-  def handle_event(state, %{type: :encounter_divergent_opinion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_divergent_opinion}) do
     # Encountering divergent opinions often solidifies rigid thinking and increases critical judgment.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Interpersonal.Intolerance do
     }
   end
 
-  def handle_event(state, %{type: :experience_high_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_high_stress}) do
     # High stress levels heighten impatience and exacerbate difficulty in collaboration.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Interpersonal.Intolerance do
     }
   end
 
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions can slightly reduce rigid thinking and impatience.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Interpersonal.Intolerance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

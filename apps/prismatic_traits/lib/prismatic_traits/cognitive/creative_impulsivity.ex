@@ -116,7 +116,7 @@ Handles the new_experience event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_experience}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_experience}) do
 
     # New experiences enhance the creative impulsivity trait by providing fresh stimuli and ideas.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :new_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may dampen creative impulses by reducing engagement and stimulation.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :new_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_project}) do
     # Collaborative projects can boost creative thinking by introducing diverse perspectives and ideas.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :new_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :criticism_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism_received}) do
     # Receiving criticism may temporarily lower creative impulses, especially if perceived as negative.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :new_experience}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -114,7 +114,7 @@ Handles the receiving_new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :receiving_new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :receiving_new_information}) do
 
     # Receiving new information can increase indecision by adding more variables to consider.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :receiving_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :time_constraint_imposed}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_constraint_imposed}) do
     # Imposing a time constraint heightens indecision due to increased pressure and stress.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :receiving_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback_received}) do
     # Positive feedback can slightly reduce indecision by boosting confidence in decision-making.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :receiving_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :encountering_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encountering_conflict}) do
     # Encountering conflict increases indecision as it requires further evaluation of the situation.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :receiving_new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

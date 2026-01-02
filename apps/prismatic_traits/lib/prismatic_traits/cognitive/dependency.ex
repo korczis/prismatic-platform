@@ -111,7 +111,7 @@ Handles the received_positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :received_positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :received_positive_feedback}) do
 
     # Positive feedback increases the trait's influence, boosting confidence and decision-making reliance on others.
     %__MODULE__{
@@ -121,7 +121,7 @@ def handle_event(state, %{type: :received_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :faced_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :faced_conflict}) do
     # Conflict situations decrease the trait's influence, resulting in reduced confidence and increased anxiety.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :received_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :supported_in_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supported_in_decision}) do
     # Being supported in decisions enhances interaction style and problem-solving aspect of the trait.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :received_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :left_to_decide_alone}) do
+  def handle_event(%__MODULE__{} = state, %{type: :left_to_decide_alone}) do
     # Being left to decide alone decreases reliance on others, boosting problem-solving but reducing confidence.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ def handle_event(state, %{type: :received_positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

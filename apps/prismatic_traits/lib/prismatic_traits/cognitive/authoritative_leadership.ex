@@ -118,7 +118,7 @@ Handles the team_success event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :team_success}) do
+def handle_event(%__MODULE__{} = state, %{type: :team_success}) do
 
     # When a team succeeds, this trait's influence on goal setting and team motivation increases,
     # as successful outcomes reinforce confidence in leadership.
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :team_success}) do
     }
   end
 
-  def handle_event(state, %{type: :strategic_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :strategic_decision}) do
     # Making a strategic decision enhances the trait's decision-making ability
     # and reinforces the visionary aspect of leadership.
     %__MODULE__{
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :team_success}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_arises}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_arises}) do
     # Conflicts can diminish the trait's effectiveness in conflict resolution and team motivation,
     # as they may challenge the leader's authority.
     %__MODULE__{
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :team_success}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_operations}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_operations}) do
     # In routine operations, the trait's influence on decision-making and vision communication
     # might be less pronounced, given the lack of necessity for strong leadership actions.
     %__MODULE__{
@@ -159,7 +159,7 @@ def handle_event(state, %{type: :team_success}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

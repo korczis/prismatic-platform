@@ -115,7 +115,7 @@ Handles the achievement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :achievement}) do
+def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
 
     # Achievements boost self-confidence, increasing arrogance as the individual feels validated.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
     # Criticism can deflate arrogance slightly as the individual is forced to confront their limitations.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
     # Collaborative tasks can decrease arrogance as they require more openness and listening skills.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :leadership_role}) do
+  def handle_event(%__MODULE__{} = state, %{type: :leadership_role}) do
     # Being in a leadership role can increase arrogance as the individual feels empowered and in control.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

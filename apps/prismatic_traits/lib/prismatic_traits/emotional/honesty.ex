@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Emotional.Honesty do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the honesty trait, enhancing communication clarity and trustworthiness.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Emotional.Honesty do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback might cause a slight decrease in emotional transparency, as one may become more guarded.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Emotional.Honesty do
     }
   end
 
-  def handle_event(state, %{type: :ethical_dilemma}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ethical_dilemma}) do
     # Facing an ethical dilemma can heighten ethical decision-making as the individual navigates complex moral landscapes.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Emotional.Honesty do
     }
   end
 
-  def handle_event(state, %{type: :trust_breach}) do
+  def handle_event(%__MODULE__{} = state, %{type: :trust_breach}) do
     # A breach of trust significantly impacts relationship authenticity and may decrease trustworthiness temporarily.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Emotional.Honesty do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

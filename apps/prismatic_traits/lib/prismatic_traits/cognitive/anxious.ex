@@ -113,7 +113,7 @@ Handles the positive_reinforcement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_reinforcement}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
 
     # Positive reinforcement can slightly reduce anxiety by providing reassurance and validation.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback increases anxiety, leading to heightened worry and avoidance behaviors.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :high_demand_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_demand_task}) do
     # High demand tasks increase alertness and cautiousness due to perceived pressure.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, %{type: :calming_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calming_environment}) do
     # A calming environment helps reduce overall anxiety levels by providing a sense of safety.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :positive_reinforcement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

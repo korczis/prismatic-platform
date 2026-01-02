@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Emotional.Sensitive do
     ]
 
   @impl true
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions enhance the sensitivity trait by reinforcing positive emotional experiences.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Emotional.Sensitive do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may overwhelm the sensitivity trait, leading to withdrawal or heightened distress.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Emotional.Sensitive do
     }
   end
 
-  def handle_event(state, %{type: :chaotic_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
     # A chaotic environment can exacerbate stress and reduce the positive expression of sensitivity.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Emotional.Sensitive do
     }
   end
 
-  def handle_event(state, %{type: :emotional_cue_detection}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_cue_detection}) do
     # Detecting emotional cues enhances the sensitivity trait by improving emotional intelligence and empathy.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Emotional.Sensitive do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

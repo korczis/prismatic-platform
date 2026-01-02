@@ -107,7 +107,7 @@ Handles the gain_new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :gain_new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :gain_new_information}) do
 
     # When detailed thinkers gain new information, their capacity for critical analysis and comprehensive evaluation increases.
     %__MODULE__{
@@ -117,7 +117,7 @@ def handle_event(state, %{type: :gain_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :face_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_deadline}) do
     # Facing a deadline can decrease systematic thinking as the pressure might hinder thorough analysis.
     %__MODULE__{
       state
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :gain_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :resolve_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resolve_conflict}) do
     # Resolving conflict may require stepping back from detail-oriented focus, affecting critical analysis.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :gain_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :reflect_on_results}) do
+  def handle_event(%__MODULE__{} = state, %{type: :reflect_on_results}) do
     # Reflection on outcomes encourages detailed thinkers to enhance their comprehensive evaluation.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :gain_new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

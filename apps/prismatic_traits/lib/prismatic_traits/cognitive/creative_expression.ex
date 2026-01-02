@@ -113,7 +113,7 @@ Handles the inspirational_event event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :inspirational_event}) do
+def handle_event(%__MODULE__{} = state, %{type: :inspirational_event}) do
 
     # Inspirational events significantly boost creative capacities, enhancing both imaginative thinking and emotional resonance.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :inspirational_event}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_event}) do
     # Stressful events tend to inhibit creative expression by lowering imaginative thinking and metaphorical thinking.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :inspirational_event}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_event}) do
     # Routine events have a neutral impact, slightly reducing artistic expression as they may lack stimulation.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :inspirational_event}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_event}) do
     # Conflict events suppress emotional resonance and metaphorical thinking due to emotional turmoil.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :inspirational_event}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

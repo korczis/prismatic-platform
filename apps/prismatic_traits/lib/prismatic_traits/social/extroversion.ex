@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.Extroversion do
     ]
 
   @impl true
-  def handle_event(state, %{type: :social_gathering}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_gathering}) do
     # In a social gathering, extroversion is naturally enhanced due to the abundance of social stimuli.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Social.Extroversion do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # During conflict, extroversion may decrease as the focus shifts to managing the situation rather than socializing.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Social.Extroversion do
     }
   end
 
-  def handle_event(state, %{type: :creative_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_collaboration}) do
     # Creative collaboration boosts extroversion by merging social interaction with creative expression.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.Extroversion do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

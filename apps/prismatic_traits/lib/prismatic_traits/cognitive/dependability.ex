@@ -118,7 +118,7 @@ Handles the successful_commitment event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_commitment}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_commitment}) do
 
     # A successful commitment increases the reliability and trustworthiness perceptions.
     %__MODULE__{
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :successful_commitment}) do
     }
   end
 
-  def handle_event(state, %{type: :missed_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :missed_deadline}) do
     # Missing a deadline decreases the consistency and predictability metrics.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :successful_commitment}) do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations can lower the reliability index and responsibility score.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ def handle_event(state, %{type: :successful_commitment}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts trustworthiness and consistency.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ def handle_event(state, %{type: :successful_commitment}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

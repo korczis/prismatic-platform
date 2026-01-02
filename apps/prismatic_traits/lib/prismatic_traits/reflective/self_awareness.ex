@@ -115,7 +115,7 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions reinforce self-awareness by boosting confidence and clarity.
     %__MODULE__{
       state
@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions may lead to self-doubt, reducing self-awareness.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts can overshadow introspection, leading to emotional volatility.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
     }
   end
 
-  def handle_event(state, %{type: :calm_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
     # Calm environments enhance introspection and emotional clarity.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

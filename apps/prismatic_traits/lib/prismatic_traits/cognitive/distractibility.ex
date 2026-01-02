@@ -116,7 +116,7 @@ Handles the engaging_stimulus event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :engaging_stimulus}) do
+def handle_event(%__MODULE__{} = state, %{type: :engaging_stimulus}) do
 
     # Encountering an engaging stimulus increases distractibility by drawing attention away from current tasks.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :engaging_stimulus}) do
     }
   end
 
-  def handle_event(state, %{type: :task_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :task_deadline}) do
     # Imminent deadlines can decrease distractibility by necessitating focus and urgency.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :engaging_stimulus}) do
     }
   end
 
-  def handle_event(state, %{type: :new_task_assignment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_task_assignment}) do
     # Receiving a new task can increase distractibility by splitting attention between tasks.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :engaging_stimulus}) do
     }
   end
 
-  def handle_event(state, %{type: :calm_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
     # A calm environment can decrease distractibility by providing fewer distractions.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :engaging_stimulus}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

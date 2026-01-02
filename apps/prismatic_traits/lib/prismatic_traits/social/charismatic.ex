@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.Charismatic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :praise_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :praise_event}) do
     # Praise enhances the charismatic presence, boosting communication and influence aspects.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Social.Charismatic do
     }
   end
 
-  def handle_event(state, %{type: :criticism_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism_event}) do
     # Criticism can temporarily dampen charismatic expression but may lead to growth over time.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Social.Charismatic do
     }
   end
 
-  def handle_event(state, %{type: :crowd_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :crowd_event}) do
     # Performing in front of a crowd often enhances charismatic traits, especially enthusiasm and presence.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.Charismatic do
     }
   end
 
-  def handle_event(state, %{type: :conflict_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_event}) do
     # Conflict may challenge charisma, requiring a careful balance of emotional resonance and influence.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Social.Charismatic do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

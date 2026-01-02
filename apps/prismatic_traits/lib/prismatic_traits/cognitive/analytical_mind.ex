@@ -119,7 +119,7 @@ Handles the complex_challenge event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_challenge}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_challenge}) do
 
     # Encountering a complex challenge enhances analytical engagement and focus.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :complex_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can decrease engagement, slightly reducing analytical precision.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :complex_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress can disrupt logical reasoning and systematic analysis.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :complex_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :inspiring_lecture}) do
+  def handle_event(%__MODULE__{} = state, %{type: :inspiring_lecture}) do
     # Exposure to inspiring content can boost pattern recognition and critical thinking.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :complex_challenge}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

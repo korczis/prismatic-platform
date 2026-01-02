@@ -116,7 +116,7 @@ Handles the positive_team_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_team_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_team_interaction}) do
 
     # Positive team interactions enhance active listening and empathy, facilitating better collaboration.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :positive_team_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_scenario}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
     # Conflict scenarios can reduce the effectiveness of negotiation skills and conflict resolution.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :positive_team_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :successful_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
     # Successful collaborations reinforce idea integration and negotiation skills.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :positive_team_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

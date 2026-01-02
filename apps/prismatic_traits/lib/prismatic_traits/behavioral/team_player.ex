@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.TeamPlayer do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
     # Successful collaboration boosts the effectiveness and clarity of communication within the team.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.TeamPlayer do
     }
   end
 
-  def handle_event(state, %{type: :communication_breakdown}) do
+  def handle_event(%__MODULE__{} = state, %{type: :communication_breakdown}) do
     # A communication breakdown decreases clarity and may also impact overall team adaptability.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.TeamPlayer do
     }
   end
 
-  def handle_event(state, %{type: :conflict_arisen}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_arisen}) do
     # Conflict situations can challenge conflict resolution skills but also offer growth opportunities.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.TeamPlayer do
     }
   end
 
-  def handle_event(state, %{type: :leadership_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :leadership_change}) do
     # Changes in leadership dynamics can affect team player characteristics, particularly adaptability.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.TeamPlayer do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

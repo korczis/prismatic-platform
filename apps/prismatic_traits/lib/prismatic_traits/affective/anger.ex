@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Affective.Anger do
 
 
   @impl true
-  def handle_event(state, %{type: :provocation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :provocation}) do
     # A provocation event directly triggers an increase in emotional arousal and conflict engagement.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Affective.Anger do
     }
   end
 
-  def handle_event(state, %{type: :calming_influence}) do
+  def handle_event(%__MODULE__{} = state, %{type: :calming_influence}) do
     # A calming influence helps in reducing emotional arousal and improving impulse control.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Affective.Anger do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations increase emotional arousal and decrease stress tolerance.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ defmodule PrismaticTraits.Affective.Anger do
     }
   end
 
-  def handle_event(state, %{type: :resolution}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resolution}) do
     # Successfully resolving conflict can lower emotional arousal and increase stress tolerance.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ defmodule PrismaticTraits.Affective.Anger do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

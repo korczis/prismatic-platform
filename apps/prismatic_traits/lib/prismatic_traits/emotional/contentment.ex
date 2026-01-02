@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Emotional.Contentment do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance the sense of inner peace and satisfaction, reinforcing contentment.
     %__MODULE__{
       state
@@ -96,7 +96,7 @@ defmodule PrismaticTraits.Emotional.Contentment do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations can challenge contentment, potentially lowering the ability to maintain composure.
     %__MODULE__{
       state
@@ -105,7 +105,7 @@ defmodule PrismaticTraits.Emotional.Contentment do
     }
   end
 
-  def handle_event(state, %{type: :peaceful_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :peaceful_environment}) do
     # A peaceful environment enhances inner peace and present focus, reinforcing feelings of contentment.
     %__MODULE__{
       state
@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Emotional.Contentment do
     }
   end
 
-  def handle_event(state, %{type: :chaotic_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
     # A chaotic environment can disrupt emotional stability, requiring effort to maintain contentment.
     %__MODULE__{
       state
@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Emotional.Contentment do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

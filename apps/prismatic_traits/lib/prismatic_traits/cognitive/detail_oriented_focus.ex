@@ -117,7 +117,7 @@ Handles the complex_task_assigned event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_task_assigned}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_task_assigned}) do
 
     # Complex tasks naturally engage and enhance attention to detail, increasing related state aspects.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :complex_task_assigned}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback_received}) do
     # Receiving positive feedback boosts confidence and reinforces a focus on clarity and precision.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :complex_task_assigned}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_experienced}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_experienced}) do
     # High stress levels can impair the focus on details, reducing the effectiveness in those areas.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :complex_task_assigned}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task_completed}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task_completed}) do
     # Completing routine tasks may not fully engage detail-oriented focus, possibly leading to slight decreases.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :complex_task_assigned}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Social.CommunicationSkill do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances the confidence and effectiveness of communication skills.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Social.CommunicationSkill do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback might temporarily hinder communication effectiveness, requiring recalibration.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Social.CommunicationSkill do
     }
   end
 
-  def handle_event(state, %{type: :conflict_resolution_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution_success}) do
     # Successfully resolving a conflict boosts confidence in this skill set.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Social.CommunicationSkill do
     }
   end
 
-  def handle_event(state, %{type: :miscommunication}) do
+  def handle_event(%__MODULE__{} = state, %{type: :miscommunication}) do
     # An instance of miscommunication might lead to reflection and adjustment in strategies.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Social.CommunicationSkill do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

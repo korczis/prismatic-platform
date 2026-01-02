@@ -107,7 +107,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback may slightly lower skepticism, as trust is incrementally built.
     %__MODULE__{
@@ -117,7 +117,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_encounter}) do
     # Negative encounters reinforce skepticism and heighten defensive reactions.
     %__MODULE__{
       state
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :strategic_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :strategic_decision}) do
     # Strategic decisions align with this trait, enhancing analytical focus.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

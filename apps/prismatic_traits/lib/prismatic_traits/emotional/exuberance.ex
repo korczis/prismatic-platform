@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.Exuberance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance the exuberance trait, boosting social interaction and emotional expression
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.Exuberance do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can dampen exuberance, leading to decreased emotional expression and optimistic outlook
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Exuberance do
     }
   end
 
-  def handle_event(state, %{type: :high_stimulation_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stimulation_experience}) do
     # High stimulation experiences enhance proactive behavior and enthusiastic engagement
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.Exuberance do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts can suppress exuberance, reducing social interaction and proactive behavior
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.Exuberance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

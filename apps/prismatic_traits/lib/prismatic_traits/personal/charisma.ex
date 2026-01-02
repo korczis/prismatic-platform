@@ -143,7 +143,7 @@ defmodule PrismaticTraits.Personal.Charisma do
 
 
   @impl true
-  def handle_event(state, %{type: :successful_presentation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_presentation}) do
     # A successful presentation boosts charisma, enhancing public speaking and confidence.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ defmodule PrismaticTraits.Personal.Charisma do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may challenge charisma, reducing emotional connection and engagement.
     %__MODULE__{
       state
@@ -161,7 +161,7 @@ defmodule PrismaticTraits.Personal.Charisma do
     }
   end
 
-  def handle_event(state, %{type: :networking_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :networking_event}) do
     # Networking events provide opportunities to shine, boosting social engagement and persuasive skills.
     %__MODULE__{
       state
@@ -170,7 +170,7 @@ defmodule PrismaticTraits.Personal.Charisma do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress can dampen charisma, affecting confidence and public speaking.
     %__MODULE__{
       state
@@ -179,7 +179,7 @@ defmodule PrismaticTraits.Personal.Charisma do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

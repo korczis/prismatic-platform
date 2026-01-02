@@ -117,7 +117,7 @@ Handles the spontaneous_opportunity event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :spontaneous_opportunity}) do
+def handle_event(%__MODULE__{} = state, %{type: :spontaneous_opportunity}) do
 
     # Spontaneous opportunities enhance the focus on immediate gratification, increasing agility and reducing impulse control.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :spontaneous_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :reflective_thought}) do
+  def handle_event(%__MODULE__{} = state, %{type: :reflective_thought}) do
     # Reflective thought encourages careful consideration, decreasing immediate gratification focus.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :spontaneous_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress situations reduce the focus on immediate gratification as survival instincts prioritize essential actions.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :spontaneous_opportunity}) do
     }
   end
 
-  def handle_event(state, %{type: :goal_achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
     # Achieving goals can momentarily boost gratification delay as the satisfaction of completion is rewarding.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :spontaneous_opportunity}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

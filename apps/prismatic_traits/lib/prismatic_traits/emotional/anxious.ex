@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Emotional.Anxious do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback temporarily alleviates worry and reduces the need for reassurance.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Emotional.Anxious do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback increases worry and stress response due to perceived threats.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Emotional.Anxious do
     }
   end
 
-  def handle_event(state, %{type: :unpredictable_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unpredictable_environment}) do
     # An unpredictable environment heightens vigilance and avoidance behaviors due to uncertainty.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Emotional.Anxious do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions reduce stress response and reassurance seeking through positive reinforcement.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Emotional.Anxious do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

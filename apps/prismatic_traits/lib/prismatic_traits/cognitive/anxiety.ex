@@ -116,7 +116,7 @@ Handles the increase_stress event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :increase_stress}) do
+def handle_event(%__MODULE__{} = state, %{type: :increase_stress}) do
 
     # An increase in stress levels typically heightens the anxiety trait, affecting various cognitive aspects.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :increase_stress}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback can temporarily alleviate anxiety, enhancing emotional regulation and decision-making.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :increase_stress}) do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_uncertainty}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_uncertainty}) do
     # Exposure to uncertain situations tends to increase anxiety, affecting risk assessment and attention focus.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :increase_stress}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

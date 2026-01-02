@@ -118,7 +118,7 @@ Handles the creative_inspiration event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :creative_inspiration}) do
+def handle_event(%__MODULE__{} = state, %{type: :creative_inspiration}) do
 
     # A burst of creative inspiration enhances imaginative faculties, leading to increased visionary thinking and metaphorical expression.
     %__MODULE__{
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :creative_inspiration}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Engaging in routine tasks can dull imaginative thinking, reducing abstract reasoning and narrative creation.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :creative_inspiration}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_discussion}) do
     # Collaborative discussions can spark new ideas, boosting creative problem-solving and visionary thinking.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ def handle_event(state, %{type: :creative_inspiration}) do
     }
   end
 
-  def handle_event(state, %{type: :environment_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :environment_change}) do
     # A change to a more stimulating environment enhances imaginative capacities, improving abstract reasoning and narrative creation.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ def handle_event(state, %{type: :creative_inspiration}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

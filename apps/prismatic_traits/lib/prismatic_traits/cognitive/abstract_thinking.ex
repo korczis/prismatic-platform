@@ -112,7 +112,7 @@ Handles the engage_in_creative_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :engage_in_creative_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :engage_in_creative_task}) do
 
     # Engaging in a creative task enhances abstract conceptualization and divergent thinking
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :engage_in_creative_task}) do
     }
   end
 
-  def handle_event(state, %{type: :experience_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_stress}) do
     # Stress can impede abstract thinking, reducing pattern identification and theoretical exploration
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :engage_in_creative_task}) do
     }
   end
 
-  def handle_event(state, %{type: :participate_in_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :participate_in_discussion}) do
     # Participating in a discussion can enhance theoretical exploration and abstract conceptualization
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :engage_in_creative_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

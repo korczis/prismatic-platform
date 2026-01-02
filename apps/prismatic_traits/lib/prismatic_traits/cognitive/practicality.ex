@@ -114,7 +114,7 @@ Handles the achievement event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :achievement}) do
+def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
 
     # Achievements naturally enhance practical traits by reaffirming the effectiveness of real-world applications.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Setbacks can challenge practicality by disrupting the flow of task management and logical reasoning.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :resource_gain}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_gain}) do
     # Gaining resources enhances practicality by enabling more detailed and effective planning.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, %{type: :resource_loss}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_loss}) do
     # Loss of resources can hinder practical approaches by limiting available options and increasing constraints.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :achievement}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

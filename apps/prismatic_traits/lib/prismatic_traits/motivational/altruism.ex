@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Motivational.Altruism do
 
 
   @impl true
-  def handle_event(state, %{type: :act_of_kindness}) do
+  def handle_event(%__MODULE__{} = state, %{type: :act_of_kindness}) do
     # Acts of kindness reinforce altruistic tendencies, enhancing the desire to support others.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Motivational.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :selfish_act}) do
+  def handle_event(%__MODULE__{} = state, %{type: :selfish_act}) do
     # Witnessing or committing selfish acts can temporarily dampen altruistic tendencies.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Motivational.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :community_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :community_event}) do
     # Participation in community events enhances the sense of community involvement and connectedness.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Motivational.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts challenge altruistic responses, requiring effort to maintain supportive interactions.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Motivational.Altruism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

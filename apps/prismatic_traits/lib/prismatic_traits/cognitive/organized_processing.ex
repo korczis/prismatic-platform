@@ -119,7 +119,7 @@ Handles the task_completion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :task_completion}) do
+def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
 
     # Completing a task enhances the trait's ability to organize subsequent tasks, increasing efficiency.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # An unexpected change may disrupt the trait's usual order, leading to a temporary decrease in organization.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback reinforces the trait's structured approach, slightly boosting its aspects.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress can challenge this trait's ability to maintain order, leading to a decrease in some aspects.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :task_completion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

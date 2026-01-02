@@ -117,7 +117,7 @@ Handles the goal_achieved event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :goal_achieved}) do
+def handle_event(%__MODULE__{} = state, %{type: :goal_achieved}) do
 
     # Achieving a goal reinforces perseverance, boosting goal setting and resilience.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :goal_achieved}) do
     }
   end
 
-  def handle_event(state, %{type: :setback_encountered}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback_encountered}) do
     # Encountering a setback can challenge perseverance, reducing stress handling and focus slightly.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :goal_achieved}) do
     }
   end
 
-  def handle_event(state, %{type: :received_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_support}) do
     # Receiving support boosts perseverance, enhancing problem-solving efficiency and resilience.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :goal_achieved}) do
     }
   end
 
-  def handle_event(state, %{type: :overwhelming_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :overwhelming_challenge}) do
     # An overwhelming challenge may test perseverance, slightly reducing goal setting and resilience.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :goal_achieved}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

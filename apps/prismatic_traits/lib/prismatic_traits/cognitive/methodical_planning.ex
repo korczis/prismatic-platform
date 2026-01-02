@@ -115,7 +115,7 @@ Handles the project_completed event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :project_completed}) do
+def handle_event(%__MODULE__{} = state, %{type: :project_completed}) do
 
     # Successfully completing a project reinforces the goal-setting and strategic thinking aspects.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :project_completed}) do
     }
   end
 
-  def handle_event(state, %{type: :project_failed}) do
+  def handle_event(%__MODULE__{} = state, %{type: :project_failed}) do
     # A project failure may lead to a temporary decrease in risk management and task prioritization.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :project_completed}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # Encountering an unexpected obstacle can challenge resource allocation and strategic thinking.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :project_completed}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback boosts confidence in task prioritization and goal setting.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :project_completed}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

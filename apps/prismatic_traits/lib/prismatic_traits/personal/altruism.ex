@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Personal.Altruism do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions bolster altruistic tendencies, enhancing the desire to help and communicate empathetically.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ defmodule PrismaticTraits.Personal.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :stressful_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
     # Stressful situations can detract from altruistic behaviors as individuals focus more on personal issues.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ defmodule PrismaticTraits.Personal.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :empathetic_response}) do
+  def handle_event(%__MODULE__{} = state, %{type: :empathetic_response}) do
     # Receiving empathy from others can reinforce altruistic behaviors, increasing kindness in interactions.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ defmodule PrismaticTraits.Personal.Altruism do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations may reduce altruism as individuals prioritize self-preservation over others' needs.
     %__MODULE__{
       state
@@ -159,7 +159,7 @@ defmodule PrismaticTraits.Personal.Altruism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

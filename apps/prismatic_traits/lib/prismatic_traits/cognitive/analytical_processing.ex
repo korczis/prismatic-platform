@@ -116,7 +116,7 @@ Handles the complex_problem_encountered event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_problem_encountered}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_problem_encountered}) do
 
     # Encountering a complex problem enhances pattern recognition and logical reasoning as the trait is stimulated.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :complex_problem_encountered}) do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
     # High pressure situations lead to a decrease in decision-making efficiency due to stress.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :complex_problem_encountered}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback_received}) do
     # Receiving positive feedback boosts confidence, thus enhancing critical thinking.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :complex_problem_encountered}) do
     }
   end
 
-  def handle_event(state, %{type: :distracting_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :distracting_environment}) do
     # A distracting environment reduces the ability for logical reasoning and pattern recognition.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :complex_problem_encountered}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

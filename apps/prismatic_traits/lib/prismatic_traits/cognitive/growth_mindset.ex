@@ -115,7 +115,7 @@ Handles the learning_experience event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :learning_experience}) do
+def handle_event(%__MODULE__{} = state, %{type: :learning_experience}) do
 
     # Learning experiences enhance the growth mindset, increasing openness to new ideas and adaptability.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :learning_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :challenge_faced}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenge_faced}) do
     # Facing challenges reinforces perseverance and problem-solving abilities.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :learning_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback, while initially discouraging, is processed as a learning opportunity, slightly reducing enthusiasm but maintaining growth orientation.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :learning_experience}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

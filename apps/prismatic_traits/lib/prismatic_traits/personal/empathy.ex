@@ -83,13 +83,6 @@ defmodule PrismaticTraits.Personal.Empathy do
       social_connection: 0.82
     ]
 
-  @doc """
-
-
-  Handles event and updates trait state.
-
-
-  """
 
 
   @doc """
@@ -141,7 +134,7 @@ defmodule PrismaticTraits.Personal.Empathy do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions encourage empathy, enhancing emotional awareness and social connection.
     %__MODULE__{
       state
@@ -150,7 +143,7 @@ defmodule PrismaticTraits.Personal.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations may challenge empathy, reducing conflict mediation and active listening.
     %__MODULE__{
       state
@@ -159,7 +152,7 @@ defmodule PrismaticTraits.Personal.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :stressful_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_environment}) do
     # Stressful environments can hinder empathetic responses, lowering emotional awareness.
     %__MODULE__{
       state
@@ -167,7 +160,7 @@ defmodule PrismaticTraits.Personal.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :supportive_setting}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_setting}) do
     # Supportive settings bolster empathy, improving compassionate communication and active listening.
     %__MODULE__{
       state
@@ -176,7 +169,7 @@ defmodule PrismaticTraits.Personal.Empathy do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

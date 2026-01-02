@@ -103,7 +103,7 @@ Handles the urgent_decision event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :urgent_decision}) do
+def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
 
     # In an urgent decision scenario, the hastiness trait is amplified, enhancing decision-making speed
     %__MODULE__{
@@ -113,7 +113,7 @@ def handle_event(state, %{type: :urgent_decision}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_interaction}) do
     # During conflict, hastiness can lead to increased emotional reactivity and a more direct communication style
     %__MODULE__{
       state
@@ -122,12 +122,12 @@ def handle_event(state, %{type: :urgent_decision}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks allow for a baseline expression of hastiness, with minimal impact on state
     state
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can decrease impulse control as the trait reacts impulsively to criticism
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :urgent_decision}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.ResistanceToChange do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_change_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_change_experience}) do
     # Positive change experiences slightly reduce resistance by increasing openness
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Social.ResistanceToChange do
     }
   end
 
-  def handle_event(state, %{type: :negative_change_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_change_experience}) do
     # Negative change experiences reinforce resistance, decreasing openness and adaptability
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Social.ResistanceToChange do
     }
   end
 
-  def handle_event(state, %{type: :stable_period}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stable_period}) do
     # Stable periods increase routine preference, reinforcing resistance to change
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Social.ResistanceToChange do
     }
   end
 
-  def handle_event(state, %{type: :dynamic_period}) do
+  def handle_event(%__MODULE__{} = state, %{type: :dynamic_period}) do
     # Dynamic periods challenge resistance, encouraging adaptability
     %__MODULE__{
       state
@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Social.ResistanceToChange do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Behavioral.Methodical do
     ]
 
   @impl true
-  def handle_event(state, %{type: :routine_task_completed}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task_completed}) do
     # Successfully completing a routine task reinforces methodical tendencies
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Behavioral.Methodical do
     }
   end
 
-  def handle_event(state, %{type: :chaotic_environment_exposure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment_exposure}) do
     # Exposure to chaotic environments challenges methodical tendencies, causing stress
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Behavioral.Methodical do
     }
   end
 
-  def handle_event(state, %{type: :complex_problem_encountered}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_problem_encountered}) do
     # Encountering complex problems enhances problem-solving as the methodical trait seeks solutions
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Behavioral.Methodical do
     }
   end
 
-  def handle_event(state, %{type: :supportive_feedback_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback_received}) do
     # Receiving supportive feedback boosts confidence in methodical processes
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Behavioral.Methodical do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

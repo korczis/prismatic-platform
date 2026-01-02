@@ -115,7 +115,7 @@ Handles the received_positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :received_positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :received_positive_feedback}) do
 
     # Positive feedback boosts confidence in open communication, enhancing active listening and engagement.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :received_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :experienced_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experienced_conflict}) do
     # Experiencing conflict can temporarily reduce openness and increase defensiveness.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :received_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :engaged_in_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :engaged_in_collaboration}) do
     # Collaborative environments enhance open communication, boosting clarity and empathy.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :received_positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

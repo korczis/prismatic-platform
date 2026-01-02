@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Interpersonal.Empathy do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance empathy by strengthening emotional bonds and understanding.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ defmodule PrismaticTraits.Interpersonal.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts can challenge empathy, leading to a decrease as a protective measure.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ defmodule PrismaticTraits.Interpersonal.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :emotional_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_support}) do
     # Providing emotional support can reinforce empathy by enhancing compassionate communication.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ defmodule PrismaticTraits.Interpersonal.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Receiving negative feedback may reduce empathy temporarily as a defense mechanism.
     %__MODULE__{
       state
@@ -159,7 +159,7 @@ defmodule PrismaticTraits.Interpersonal.Empathy do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

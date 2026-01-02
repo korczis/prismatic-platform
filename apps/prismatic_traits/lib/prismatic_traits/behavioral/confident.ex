@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.Confident do
     ]
 
   @impl true
-  def handle_event(state, %{type: :received_praise}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_praise}) do
     # Receiving praise boosts self-assurance and resilience, reinforcing positive self-perception.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.Confident do
     }
   end
 
-  def handle_event(state, %{type: :faced_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :faced_criticism}) do
     # Facing criticism challenges self-assurance but can enhance resilience if managed constructively.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.Confident do
     }
   end
 
-  def handle_event(state, %{type: :led_a_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :led_a_project}) do
     # Leading a project enhances assertiveness and adaptability through active engagement and decision-making.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Confident do
     }
   end
 
-  def handle_event(state, %{type: :encountered_failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encountered_failure}) do
     # Encountering failure tests resilience and adaptability, potentially reducing self-assurance temporarily.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Behavioral.Confident do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

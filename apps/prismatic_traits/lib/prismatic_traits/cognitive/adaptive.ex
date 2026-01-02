@@ -113,7 +113,7 @@ Handles the learn_new_info event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :learn_new_info}) do
+def handle_event(%__MODULE__{} = state, %{type: :learn_new_info}) do
 
     # Learning new information enhances adaptability by increasing flexibility and open-mindedness.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :learn_new_info}) do
     }
   end
 
-  def handle_event(state, %{type: :encounter_resistance}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_resistance}) do
     # Encountering resistance can reduce adaptability by challenging one's resilience and flexibility.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :learn_new_info}) do
     }
   end
 
-  def handle_event(state, %{type: :face_complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_complex_task}) do
     # Facing complex tasks may slightly decrease adaptability as it requires more effort to adjust.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :learn_new_info}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

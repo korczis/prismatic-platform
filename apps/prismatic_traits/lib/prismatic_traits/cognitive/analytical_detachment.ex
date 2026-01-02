@@ -115,7 +115,7 @@ Handles the complex_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
 
     # Complex tasks engage analytical processes, enhancing logical reasoning and systematic evaluation.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :complex_task}) do
     }
   end
 
-  def handle_event(state, %{type: :emotional_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_challenge}) do
     # Emotional challenges can disrupt objective analysis, decreasing bias detection and critical thinking.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :complex_task}) do
     }
   end
 
-  def handle_event(state, %{type: :group_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_discussion}) do
     # Group discussions may challenge detachment, slightly reducing systematic evaluation.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :complex_task}) do
     }
   end
 
-  def handle_event(state, %{type: :solitary_reflection}) do
+  def handle_event(%__MODULE__{} = state, %{type: :solitary_reflection}) do
     # Solitary reflection enhances logical reasoning and objective analysis.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :complex_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

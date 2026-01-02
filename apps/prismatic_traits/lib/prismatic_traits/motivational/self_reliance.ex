@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback enhances self-reliance by boosting confidence in one's abilities.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
     }
   end
 
-  def handle_event(state, %{type: :constructive_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :constructive_criticism}) do
     # Constructive criticism can slightly lower self-reliance as it introduces doubt in personal judgment.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High stress can reduce self-reliance by overwhelming one's ability to self-manage.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
     }
   end
 
-  def handle_event(state, %{type: :successful_project_completion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_project_completion}) do
     # Successfully completing a project reinforces self-reliance by affirming capability.
     %__MODULE__{
       state
@@ -159,7 +159,7 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

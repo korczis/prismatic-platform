@@ -116,7 +116,7 @@ Handles the increase_positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :increase_positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :increase_positive_interaction}) do
 
     # Positive interactions lower anxiety by providing reassurance, thus increasing stress tolerance.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :increase_positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :encounter_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_conflict}) do
     # Conflict heightens anxiety, reducing stress tolerance and increasing emotional sensitivity.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :increase_positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :experience_uncertainty}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_uncertainty}) do
     # Uncertainty increases the need for reassurance and vigilance.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :increase_positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_environment}) do
     # High stress environments drastically increase caution and reduce stress tolerance.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :increase_positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

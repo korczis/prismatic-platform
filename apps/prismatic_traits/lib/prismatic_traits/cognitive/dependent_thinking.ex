@@ -116,7 +116,7 @@ Handles the feedback_received event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :feedback_received}) do
+def handle_event(%__MODULE__{} = state, %{type: :feedback_received}) do
 
     # Positive feedback boosts confidence and decision-making, enhancing reliance on trusted sources
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :feedback_received}) do
     }
   end
 
-  def handle_event(state, %{type: :challenge_encountered}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenge_encountered}) do
     # Challenges without immediate support decrease confidence and increase dependence on external input
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :feedback_received}) do
     }
   end
 
-  def handle_event(state, %{type: :support_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
     # Receiving support enhances problem-solving abilities and emotional resilience
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :feedback_received}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback impacts confidence and decision-making negatively
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :feedback_received}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

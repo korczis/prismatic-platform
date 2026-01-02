@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Affective.Empathy do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance emotional resonance and interpersonal sensitivity by validating the trait's natural tendencies.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Affective.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge empathy, requiring emotional regulation which may temporarily reduce supportive responsiveness.
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Affective.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :high_emotional_intensity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_emotional_intensity}) do
     # High emotional intensity can overwhelm empathetic accuracy but may also increase emotional resonance due to heightened emotional engagement.
     %__MODULE__{
       state
@@ -139,12 +139,12 @@ defmodule PrismaticTraits.Affective.Empathy do
     }
   end
 
-  def handle_event(state, %{type: :neutral_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :neutral_interaction}) do
     # Neutral interactions serve as a baseline, maintaining current empathetic state without significant changes.
     state
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -74,7 +74,7 @@ defmodule PrismaticTraits.Social.Extroverted do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_social_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_social_interaction}) do
     # Positive social interactions boost the extroverted trait, enhancing social engagement and energy.
     %__MODULE__{
       state
@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Social.Extroverted do
     }
   end
 
-  def handle_event(state, %{type: :negative_social_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_social_interaction}) do
     # Negative interactions can slightly dampen the extroverted traits, reducing engagement and energy.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Social.Extroverted do
     }
   end
 
-  def handle_event(state, %{type: :large_group_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :large_group_event}) do
     # Large group events are invigorating, increasing social engagement and communication style.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Social.Extroverted do
     }
   end
 
-  def handle_event(state, %{type: :solitude}) do
+  def handle_event(%__MODULE__{} = state, %{type: :solitude}) do
     # Solitude can decrease energy levels, as extroverts thrive on interaction.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Social.Extroverted do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

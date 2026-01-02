@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Social.Gregarious do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_social_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_social_event}) do
     # Positive social events enhance the gregarious trait, encouraging increased social interaction and communication.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Social.Gregarious do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback slightly reduces the expression of the gregarious trait, particularly affecting emotional expression.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Social.Gregarious do
     }
   end
 
-  def handle_event(state, %{type: :large_group_setting}) do
+  def handle_event(%__MODULE__{} = state, %{type: :large_group_setting}) do
     # Large group settings can be overwhelming, slightly reducing the gregarious trait's effectiveness.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Social.Gregarious do
     }
   end
 
-  def handle_event(state, %{type: :familiar_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
     # Familiar environments boost all aspects of the gregarious trait, enhancing overall expression.
     %__MODULE__{
       state
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Social.Gregarious do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

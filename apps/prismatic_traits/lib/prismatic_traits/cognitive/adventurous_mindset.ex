@@ -117,7 +117,7 @@ Handles the new_experience event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_experience}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_experience}) do
 
     # Experiencing something new boosts the adventurous mindset, enhancing curiosity and willingness to explore.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :new_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_decision}) do
     # High-pressure decisions temporarily reduce risk-taking to focus on more cautious and pragmatic approaches.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :new_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks slightly decrease novelty-seeking as they provide less stimulation and exploration.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :new_experience}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # In conflict, adaptability decreases slightly as focus shifts to finding solutions rather than exploring.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :new_experience}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

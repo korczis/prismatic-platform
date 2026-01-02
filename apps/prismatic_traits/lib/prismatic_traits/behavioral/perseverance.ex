@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.Perseverance do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_met}) do
+  def handle_event(%__MODULE__{} = state, %{type: :goal_met}) do
     # Achieving a goal reinforces perseverance, boosting confidence and motivation for future tasks.
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Behavioral.Perseverance do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Experiencing a setback can initially decrease perseverance, but often leads to strategic recalibration.
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Behavioral.Perseverance do
     }
   end
 
-  def handle_event(state, %{type: :encouragement_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encouragement_received}) do
     # Receiving encouragement boosts perseverance by enhancing morale and motivation.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.Perseverance do
     }
   end
 
-  def handle_event(state, %{type: :high_pressure_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
     # High-pressure situations test perseverance, often leading to increased problem-solving activity.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Behavioral.Perseverance do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -113,7 +113,7 @@ Handles the high_stakes_decision event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :high_stakes_decision}) do
+def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
 
     # High-stakes decisions amplify risk-taking as the potential for significant gain or loss is evident.
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :high_stakes_decision}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback reduces risk-taking as it highlights potential downsides and failures.
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :high_stakes_decision}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment encourages risk-taking by providing reassurance and a perceived safety net.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :high_stakes_decision}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
     # Time pressure increases the urgency of decision-making, leading to heightened risk-taking.
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :high_stakes_decision}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

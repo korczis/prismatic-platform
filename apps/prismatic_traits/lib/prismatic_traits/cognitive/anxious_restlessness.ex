@@ -115,7 +115,7 @@ Handles the sudden_change event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :sudden_change}) do
+def handle_event(%__MODULE__{} = state, %{type: :sudden_change}) do
 
     # Sudden changes can increase anxiety, leading to heightened restlessness and impulsivity.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :sudden_change}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can temporarily calm anxious restlessness, improving decision-making and impulse control.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :sudden_change}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflicts typically exacerbate anxious restlessness, leading to reduced impulse control and heightened stress.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :sudden_change}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_challenge}) do
     # Complex challenges can help focus the mind, potentially reducing restlessness by engaging cognitive resources.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :sudden_change}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

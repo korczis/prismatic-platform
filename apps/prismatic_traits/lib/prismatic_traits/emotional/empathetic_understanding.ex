@@ -75,7 +75,7 @@ defmodule PrismaticTraits.Emotional.EmpatheticUnderstanding do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances empathetic understanding by reinforcing emotional resonance and social bonding.
     %__MODULE__{
       state
@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.EmpatheticUnderstanding do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback challenges empathetic understanding, reducing emotional resonance and requiring conscious effort to maintain empathy.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.EmpatheticUnderstanding do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations test the trait's ability to resolve differences empathetically, slightly reducing some aspects.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.EmpatheticUnderstanding do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions bolster all aspects of empathetic understanding, enhancing its positive effects.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Emotional.EmpatheticUnderstanding do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

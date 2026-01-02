@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Social.Competition do
     ]
 
   @impl true
-  def handle_event(state, %{type: :goal_achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
     # Achieving a goal boosts competitive traits by reinforcing the effectiveness of strategies and efforts.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Social.Competition do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Experiencing a setback may temporarily reduce competitive drive but can also increase resilience over time.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Social.Competition do
     }
   end
 
-  def handle_event(state, %{type: :receive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_feedback}) do
     # Receiving feedback can modify competitive traits depending on its nature.
     # Positive feedback tends to increase assertiveness and confidence.
     %__MODULE__{
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Social.Competition do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Engaging in conflict situations can either sharpen competitive skills or lead to strategic withdrawal.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Social.Competition do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

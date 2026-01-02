@@ -116,7 +116,7 @@ Handles the simple_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :simple_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :simple_task}) do
 
     # Simple tasks enhance the trait's effectiveness, boosting quick judgment and efficiency.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :simple_task}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_challenge}) do
     # Complex challenges can overwhelm this trait, reducing effectiveness in quick judgment and increasing detail avoidance.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :simple_task}) do
     }
   end
 
-  def handle_event(state, %{type: :urgent_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
     # Urgent decisions increase reliance on superficial thinking, boosting impulsive responses.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :simple_task}) do
     }
   end
 
-  def handle_event(state, %{type: :reflective_moment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :reflective_moment}) do
     # Reflective moments encourage deeper thinking, reducing impulsive responses and increasing surface analysis.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :simple_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

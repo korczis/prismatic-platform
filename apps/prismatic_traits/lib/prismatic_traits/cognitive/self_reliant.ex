@@ -116,7 +116,7 @@ Handles the receive_positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :receive_positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
 
     # Positive feedback reinforces confidence and validates self-reliance.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :face_failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :face_failure}) do
     # Facing failure can temporarily diminish confidence but often strengthens long-term resilience.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :deal_with_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deal_with_conflict}) do
     # Conflict situations test self-reliance, potentially affecting decision-making and problem-solving abilities.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :encounter_complex_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_complex_task}) do
     # Encountering a complex task challenges problem-solving but can enhance initiative if overcome.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :receive_positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

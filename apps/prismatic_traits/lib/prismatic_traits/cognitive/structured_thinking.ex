@@ -116,7 +116,7 @@ Handles the complex_problem event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_problem}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
 
     # When faced with a complex problem, structured thinkers thrive, enhancing their critical thinking and systematic analysis.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :ambiguous_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_task}) do
     # Ambiguity challenges structured thinkers, reducing their ability to recognize patterns and sequence logically.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_effort}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_effort}) do
     # Collaboration enhances the ability to prioritize tasks and fosters logical sequencing through shared understanding.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :chaotic_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
     # A chaotic environment disrupts structured thinking, decreasing systematic analysis and prioritization.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -54,7 +54,7 @@ defmodule PrismaticTraits.Emotional.Apathetic do
     ]
 
   @impl true
-  def handle_event(state, %{type: :exciting_news}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exciting_news}) do
     %__MODULE__{
       state
       | detachment: max(0.5, state.detachment - 0.1),
@@ -62,7 +62,7 @@ defmodule PrismaticTraits.Emotional.Apathetic do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     %__MODULE__{
       state
       | detachment: min(1.0, state.detachment + 0.1),
@@ -70,5 +70,5 @@ defmodule PrismaticTraits.Emotional.Apathetic do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

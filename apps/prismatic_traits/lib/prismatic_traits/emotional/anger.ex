@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.Anger do
     ]
 
   @impl true
-  def handle_event(state, %{type: :perceived_injustice}) do
+  def handle_event(%__MODULE__{} = state, %{type: :perceived_injustice}) do
     # When faced with perceived injustice, anger can heighten, leading to more assertive communication.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.Anger do
     }
   end
 
-  def handle_event(state, %{type: :stress_increase}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stress_increase}) do
     # Increased stress lowers the ability to manage anger, leading to more frequent outbursts.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Anger do
     }
   end
 
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions can slightly mitigate the intensity of anger.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.Anger do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations might heighten anger but also provide an opportunity to practice resolution skills.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.Anger do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

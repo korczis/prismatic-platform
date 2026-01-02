@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
 
 
   @impl true
-  def handle_event(state, %{type: :validation_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :validation_experience}) do
     # When experiencing validation, a dogmatic person feels their beliefs are justified, increasing belief rigidity.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_diversity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_diversity}) do
     # Exposure to diverse perspectives can challenge dogmatic beliefs, potentially reducing rigidity and increasing openness.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
     }
   end
 
-  def handle_event(state, %{type: :stress_increase}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stress_increase}) do
     # Increased stress can reduce openness and increase rigidity as a defense mechanism.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # In conflict, dogmatism can manifest more strongly, reducing adaptability and increasing assertiveness.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

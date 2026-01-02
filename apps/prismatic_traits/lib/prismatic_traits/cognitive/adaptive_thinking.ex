@@ -107,7 +107,7 @@ Handles the new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
 
     # Receiving new information enhances adaptive thinking by encouraging reassessment and integration of ideas.
     %__MODULE__{
@@ -117,7 +117,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks might slightly decrease adaptive thinking as there's less need for flexibility.
     %__MODULE__{
       state
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes push adaptive thinking to respond with increased flexibility and problem-solving.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts can challenge adaptive thinking, making it necessary to manage cognitive flexibility carefully.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

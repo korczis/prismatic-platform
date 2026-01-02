@@ -54,7 +54,7 @@ defmodule PrismaticTraits.Emotional.Relieved do
     ]
 
   @impl true
-  def handle_event(state, %{type: :stress_resolved}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stress_resolved}) do
     %__MODULE__{
       state
       | relaxation: min(1.0, state.relaxation + 0.2),
@@ -62,7 +62,7 @@ defmodule PrismaticTraits.Emotional.Relieved do
     }
   end
 
-  def handle_event(state, %{type: :new_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :new_stress}) do
     %__MODULE__{
       state
       | relaxation: max(0.3, state.relaxation - 0.2),
@@ -70,5 +70,5 @@ defmodule PrismaticTraits.Emotional.Relieved do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

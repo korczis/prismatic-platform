@@ -80,7 +80,7 @@ defmodule PrismaticTraits.Social.CollaborativeTeamwork do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
     # Successful collaboration strengthens teamwork dynamics, enhancing active listening and problem-solving abilities.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Social.CollaborativeTeamwork do
     }
   end
 
-  def handle_event(state, %{type: :team_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_conflict}) do
     # Team conflict challenges the trait, potentially reducing empathy and conflict resolution skills due to stress and tension.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Social.CollaborativeTeamwork do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback boosts morale and enhances communication effectiveness and empathy.
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Social.CollaborativeTeamwork do
     }
   end
 
-  def handle_event(state, %{type: :deadline_pressure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deadline_pressure}) do
     # Pressure from deadlines can strain collaboration, slightly reducing active listening and problem-solving abilities.
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Social.CollaborativeTeamwork do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

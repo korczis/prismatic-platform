@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Affective.Independence do
 
 
   @impl true
-  def handle_event(state, %{type: :received_positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_positive_feedback}) do
     # Positive feedback reinforces the trait of independence, enhancing confidence in decision-making and problem-solving.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Affective.Independence do
     }
   end
 
-  def handle_event(state, %{type: :faced_with_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :faced_with_conflict}) do
     # Conflict may cause a slight decrease in independent behaviors as it might require collaboration to resolve.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Affective.Independence do
     }
   end
 
-  def handle_event(state, %{type: :assigned_creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :assigned_creative_task}) do
     # A creative task boosts independence traits, encouraging innovative problem-solving and personal goal setting.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Affective.Independence do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

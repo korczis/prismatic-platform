@@ -115,7 +115,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions reinforce the trait, enhancing skills like communication and relationship management
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :direct_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :direct_conflict}) do
     # Direct conflicts strain the trait, reducing effectiveness in decision-making and emotional regulation
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :group_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_discussion}) do
     # Group discussions can be challenging, slightly reducing social dynamics but improving communication under pressure
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

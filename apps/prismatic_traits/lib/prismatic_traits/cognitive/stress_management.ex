@@ -116,7 +116,7 @@ Handles the stressful_situation event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :stressful_situation}) do
+def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
 
     # A stressful situation challenges stress management, potentially enhancing emotional regulation and problem-solving if handled well
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :stressful_situation}) do
     }
   end
 
-  def handle_event(state, %{type: :supportive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
     # Supportive interactions strengthen stress management traits by boosting emotional regulation and communication
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :stressful_situation}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
     # Unexpected challenges test adaptability and decision-making, potentially decreasing these if overwhelming
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :stressful_situation}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

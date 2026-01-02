@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Motivational.Apathetic do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback has minimal impact on an apathetic individual, leading to a slight increase in task involvement.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ defmodule PrismaticTraits.Motivational.Apathetic do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may decrease emotional engagement further due to reinforced indifference.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ defmodule PrismaticTraits.Motivational.Apathetic do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks might slightly increase task involvement due to predictability.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ defmodule PrismaticTraits.Motivational.Apathetic do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations often lead to withdrawal, reducing social interaction.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ defmodule PrismaticTraits.Motivational.Apathetic do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

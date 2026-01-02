@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Personality.SelfConfidence do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances self-confidence, reinforcing the belief in one's capabilities.
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Personality.SelfConfidence do
     }
   end
 
-  def handle_event(state, %{type: :negative_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_criticism}) do
     # Negative criticism can lead to self-doubt, affecting self-confidence adversely.
     %__MODULE__{
       state
@@ -126,7 +126,7 @@ defmodule PrismaticTraits.Personality.SelfConfidence do
     }
   end
 
-  def handle_event(state, %{type: :complex_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_challenge}) do
     # Facing a complex challenge can test self-confidence, requiring resilience.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ defmodule PrismaticTraits.Personality.SelfConfidence do
     }
   end
 
-  def handle_event(state, %{type: :achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
     # Achieving a goal boosts self-confidence, enhancing self-perception.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ defmodule PrismaticTraits.Personality.SelfConfidence do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

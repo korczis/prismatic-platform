@@ -116,7 +116,7 @@ Handles the receive_new_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :receive_new_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :receive_new_information}) do
 
     # New information prompts a reevaluation, slightly increasing skepticism and analytical depth
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :receive_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :encounter_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_conflict}) do
     # Conflict situations heighten skepticism and decision hesitation due to the need for careful evaluation
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :receive_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :validate_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :validate_information}) do
     # Validating information reduces skepticism as confidence in conclusions increases
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :receive_new_information}) do
     }
   end
 
-  def handle_event(state, %{type: :make_decision}) do
+  def handle_event(%__MODULE__{} = state, %{type: :make_decision}) do
     # Decision-making can reduce decision hesitation but may increase uncertainty tolerance
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :receive_new_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

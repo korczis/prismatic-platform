@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Communicative.Passivity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the trait, boosting confidence in current behaviors.
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Communicative.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
     # Criticism increases passivity as the individual might withdraw to avoid further negative interactions.
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Communicative.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :group_meeting}) do
+  def handle_event(%__MODULE__{} = state, %{type: :group_meeting}) do
     # During group meetings, individuals may show increased passivity, particularly if the group is assertive.
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Communicative.Passivity do
     }
   end
 
-  def handle_event(state, %{type: :leadership_opportunity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :leadership_opportunity}) do
     # Being offered a leadership opportunity might temporarily reduce passivity as the individual adjusts to new expectations.
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Communicative.Passivity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

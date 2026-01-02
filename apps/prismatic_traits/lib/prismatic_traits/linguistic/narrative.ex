@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Linguistic.Narrative do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts storytelling ability and audience connection by validating the narrative's impact.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Linguistic.Narrative do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can decrease emotional engagement and creative expression, leading to more reserved storytelling.
     %__MODULE__{
       state
@@ -138,12 +138,12 @@ defmodule PrismaticTraits.Linguistic.Narrative do
     }
   end
 
-  def handle_event(state, %{type: :neutral_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :neutral_environment}) do
     # A neutral environment maintains baseline levels, having little effect on storytelling aspects.
     state
   end
 
-  def handle_event(state, %{type: :supportive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
     # A supportive environment enhances idea coherence and emotional engagement, reinforcing narrative depth.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ defmodule PrismaticTraits.Linguistic.Narrative do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can challenge narrative flow, reducing storytelling ability and audience connection.
     %__MODULE__{
       state
@@ -161,7 +161,7 @@ defmodule PrismaticTraits.Linguistic.Narrative do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

@@ -80,7 +80,7 @@ defmodule PrismaticTraits.Social.CollaborativeMindset do
     ]
 
   @impl true
-  def handle_event(state, %{type: :successful_collaboration}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
     # A successful collaboration boosts team cohesion and shared decision-making as confidence in collective efforts increases.
     %__MODULE__{
       state
@@ -89,7 +89,7 @@ defmodule PrismaticTraits.Social.CollaborativeMindset do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations can initially decrease team cohesion and conflict resolution abilities if not managed effectively.
     %__MODULE__{
       state
@@ -98,7 +98,7 @@ defmodule PrismaticTraits.Social.CollaborativeMindset do
     }
   end
 
-  def handle_event(state, %{type: :leadership_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :leadership_change}) do
     # A change in leadership may affect interpersonal trust and how decisions are made, depending on the new leadership style.
     %__MODULE__{
       state
@@ -107,7 +107,7 @@ defmodule PrismaticTraits.Social.CollaborativeMindset do
     }
   end
 
-  def handle_event(state, %{type: :team_building_activity}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_building_activity}) do
     # Team building activities are likely to enhance team cohesion and empathetic communication.
     %__MODULE__{
       state
@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Social.CollaborativeMindset do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

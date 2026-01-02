@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Communicative.Aggression do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback boosts confidence and dominance, enhancing aggressive tendencies.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Communicative.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can slightly reduce aggression, prompting a more reserved approach.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Communicative.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :encounter_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_conflict}) do
     # Conflict situations can elevate aggression, increasing competitiveness and persistence.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Communicative.Aggression do
     }
   end
 
-  def handle_event(state, %{type: :anxiety_trigger}) do
+  def handle_event(%__MODULE__{} = state, %{type: :anxiety_trigger}) do
     # An anxiety trigger might dampen aggressive tendencies, leading to reduced assertiveness.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Communicative.Aggression do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

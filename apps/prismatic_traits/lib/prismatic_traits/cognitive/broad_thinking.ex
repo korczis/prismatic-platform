@@ -114,7 +114,7 @@ Handles the complex_problem event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_problem}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
 
     # Complex problems enhance broad thinking, increasing engagement in strategic planning and abstract reasoning.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may reduce engagement in broad thinking, decreasing creative problem-solving and pattern recognition.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :innovative_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :innovative_challenge}) do
     # Innovative challenges stimulate broad thinking, boosting conceptual frameworks and creative problem-solving.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
     # Structured environments may constrain broad thinking, reducing abstract reasoning and strategic planning.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

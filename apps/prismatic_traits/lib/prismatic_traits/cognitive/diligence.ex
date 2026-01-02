@@ -107,7 +107,7 @@ Handles the successful_completion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_completion}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_completion}) do
 
     # A successful completion of a task boosts the confidence and reinforces the diligent approach.
     %__MODULE__{
@@ -117,7 +117,7 @@ def handle_event(state, %{type: :successful_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :ambiguous_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_task}) do
     # Ambiguity challenges diligence and may temporarily lower focus and problem-solving efficacy.
     %__MODULE__{
       state
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :successful_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback enhances motivation and reinforces quality control aspects.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :successful_completion}) do
     }
   end
 
-  def handle_event(state, %{type: :tight_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :tight_deadline}) do
     # Tight deadlines may stress the importance of completion over meticulousness, affecting quality control.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :successful_completion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

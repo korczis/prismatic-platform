@@ -110,7 +110,7 @@ Handles the creative_challenge event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :creative_challenge}) do
+def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
 
     # A creative challenge stimulates innovative thinking, boosting creative ideation and problem-solving abilities.
     %__MODULE__{
@@ -120,7 +120,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can lead to cognitive stagnation, reducing creative ideation and adaptive thinking.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_interaction}) do
     # Collaborative interactions enhance pattern recognition and adaptive thinking through shared insights.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, %{type: :restrictive_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
     # A restrictive environment limits cognitive flexibility, decreasing adaptive thinking and pattern recognition.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :creative_challenge}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

@@ -112,7 +112,7 @@ Handles the successful_planning_session event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :successful_planning_session}) do
+def handle_event(%__MODULE__{} = state, %{type: :successful_planning_session}) do
 
     # A successful planning session enhances the ability to set goals and manage tasks
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :successful_planning_session}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_obstacle}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
     # Encountering an unexpected obstacle can temporarily reduce planning efficiency
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :successful_planning_session}) do
     }
   end
 
-  def handle_event(state, %{type: :time_pressure_increase}) do
+  def handle_event(%__MODULE__{} = state, %{type: :time_pressure_increase}) do
     # Increased time pressure can hinder the ability to allocate time effectively
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :successful_planning_session}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_brainstorming}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_brainstorming}) do
     # Collaborative brainstorming can enhance resource optimization and task management
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :successful_planning_session}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

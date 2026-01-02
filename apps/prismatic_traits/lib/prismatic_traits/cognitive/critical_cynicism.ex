@@ -114,7 +114,7 @@ Handles the information_received event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :information_received}) do
+def handle_event(%__MODULE__{} = state, %{type: :information_received}) do
 
     # Receiving new information typically triggers an increase in skepticism and doubt as the trait encourages analyzing the validity and sources of this information.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_ensued}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_ensued}) do
     # Conflict situations enhance the trait's natural tendencies to question motives and scrutinize others' actions, leading to increased assumption challenging.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :reassurance_provided}) do
+  def handle_event(%__MODULE__{} = state, %{type: :reassurance_provided}) do
     # When reassured, the trait's intensity slightly decreases as the individual might momentarily lower their guard.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks generally reduce the need for intense skepticism, allowing for a more relaxed approach.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :information_received}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

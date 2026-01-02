@@ -117,7 +117,7 @@ Handles the complex_decision event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_decision}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
 
     # Complex decisions increase indecisiveness, requiring more time and effort to resolve.
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :complex_decision}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can boost confidence, slightly reducing indecision.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :complex_decision}) do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback increases doubt, leading to more indecision.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :complex_decision}) do
     }
   end
 
-  def handle_event(state, %{type: :deadline_approaching}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
     # An approaching deadline can force decision-making but increases stress and indecision.
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :complex_decision}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

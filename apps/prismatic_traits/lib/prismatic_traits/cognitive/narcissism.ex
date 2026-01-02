@@ -115,7 +115,7 @@ Handles the receive_praise event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :receive_praise}) do
+def handle_event(%__MODULE__{} = state, %{type: :receive_praise}) do
 
     # Receiving praise enhances self-perception and reinforces goal orientation due to validation.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :receive_praise}) do
     }
   end
 
-  def handle_event(state, %{type: :receive_criticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_criticism}) do
     # Receiving criticism can challenge self-perception and reduce emotional regulation due to defense mechanisms.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :receive_praise}) do
     }
   end
 
-  def handle_event(state, %{type: :achieve_goal}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achieve_goal}) do
     # Achieving a goal boosts self-perception and communication style due to a sense of accomplishment.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :receive_praise}) do
     }
   end
 
-  def handle_event(state, %{type: :experience_failure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_failure}) do
     # Experiencing failure can diminish self-perception and affect social interaction due to perceived inadequacy.
     %__MODULE__{
       state
@@ -152,7 +152,7 @@ def handle_event(state, %{type: :receive_praise}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

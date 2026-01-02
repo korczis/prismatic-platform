@@ -116,7 +116,7 @@ Handles the complex_problem_solving event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_problem_solving}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_problem_solving}) do
 
     # Complex problem-solving challenges the analytical reasoning trait, enhancing critical thinking and logical reasoning.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :complex_problem_solving}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks do not fully utilize the analytical reasoning trait, slightly diminishing its engagement.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :complex_problem_solving}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_interaction}) do
     # Conflict interactions can cause stress, reducing the clarity and effectiveness of analytical processes.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :complex_problem_solving}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces analytical abilities, boosting confidence in decision-making and communication.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :complex_problem_solving}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

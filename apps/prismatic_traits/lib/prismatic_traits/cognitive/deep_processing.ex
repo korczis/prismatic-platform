@@ -106,7 +106,7 @@ Handles the insightful_discussion event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :insightful_discussion}) do
+def handle_event(%__MODULE__{} = state, %{type: :insightful_discussion}) do
 
     # Insightful discussions provide new perspectives and stimulate deeper analytical processes.
     %__MODULE__{
@@ -116,7 +116,7 @@ def handle_event(state, %{type: :insightful_discussion}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks may not engage the full potential of deep processing, leading to a slight decrease in active engagement.
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :insightful_discussion}) do
     }
   end
 
-  def handle_event(state, %{type: :complex_problem}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
     # Tackling a complex problem invigorates the deep processing trait, enhancing problem-solving and information synthesis.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :insightful_discussion}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

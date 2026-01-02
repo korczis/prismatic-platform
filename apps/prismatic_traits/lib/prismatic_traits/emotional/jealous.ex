@@ -54,7 +54,7 @@ defmodule PrismaticTraits.Emotional.Jealous do
     ]
 
   @impl true
-  def handle_event(state, %{type: :perceived_rival}) do
+  def handle_event(%__MODULE__{} = state, %{type: :perceived_rival}) do
     %__MODULE__{
       state
       | possessiveness: min(1.0, state.possessiveness + 0.2),
@@ -62,7 +62,7 @@ defmodule PrismaticTraits.Emotional.Jealous do
     }
   end
 
-  def handle_event(state, %{type: :reassurance_received}) do
+  def handle_event(%__MODULE__{} = state, %{type: :reassurance_received}) do
     %__MODULE__{
       state
       | possessiveness: max(0.4, state.possessiveness - 0.2),
@@ -70,5 +70,5 @@ defmodule PrismaticTraits.Emotional.Jealous do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

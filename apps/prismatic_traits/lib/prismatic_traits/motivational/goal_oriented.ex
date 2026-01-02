@@ -116,7 +116,7 @@ defmodule PrismaticTraits.Motivational.GoalOriented do
 
 
   @impl true
-  def handle_event(state, %{type: :achievement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
     # Positive achievements increase motivation and focus on goals
     %__MODULE__{
       state
@@ -125,7 +125,7 @@ defmodule PrismaticTraits.Motivational.GoalOriented do
     }
   end
 
-  def handle_event(state, %{type: :setback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
     # Setbacks can reduce motivation but may increase adaptability
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ defmodule PrismaticTraits.Motivational.GoalOriented do
     }
   end
 
-  def handle_event(state, %{type: :resource_gain}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_gain}) do
     # Gaining resources enhances resource management and goal focus
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ defmodule PrismaticTraits.Motivational.GoalOriented do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

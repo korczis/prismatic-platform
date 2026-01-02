@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Interpersonal.Cooperation do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
     # Positive reinforcement can boost aspects of cooperation by enhancing morale and motivation.
     %__MODULE__{
       state
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Interpersonal.Cooperation do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback might reduce cooperative engagement by creating defensive attitudes.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ defmodule PrismaticTraits.Interpersonal.Cooperation do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations test cooperation by challenging communication and empathy.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Interpersonal.Cooperation do
     }
   end
 
-  def handle_event(state, %{type: :team_success}) do
+  def handle_event(%__MODULE__{} = state, %{type: :team_success}) do
     # Team success reinforces cooperation, validating collaborative approaches and bolstering group morale.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Interpersonal.Cooperation do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

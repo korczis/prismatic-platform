@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Behavioral.Apathy do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_social_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_social_interaction}) do
     # Positive social interactions slightly increase emotional responsiveness and social engagement.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Behavioral.Apathy do
     }
   end
 
-  def handle_event(state, %{type: :prolonged_isolation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :prolonged_isolation}) do
     # Prolonged isolation decreases social engagement and interpersonal connection.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Behavioral.Apathy do
     }
   end
 
-  def handle_event(state, %{type: :creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
     # Engaging in a creative task can boost task motivation and reduce apathy's grip.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Behavioral.Apathy do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can reinforce apathy by providing predictability and lack of challenge.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Behavioral.Apathy do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

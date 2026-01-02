@@ -54,7 +54,7 @@ defmodule PrismaticTraits.Emotional.Loving do
     ]
 
   @impl true
-  def handle_event(state, %{type: :received_love}) do
+  def handle_event(%__MODULE__{} = state, %{type: :received_love}) do
     %__MODULE__{
       state
       | warmth: min(1.0, state.warmth + 0.2),
@@ -62,7 +62,7 @@ defmodule PrismaticTraits.Emotional.Loving do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     %__MODULE__{
       state
       | warmth: max(0.3, state.warmth - 0.2),
@@ -70,5 +70,5 @@ defmodule PrismaticTraits.Emotional.Loving do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 end

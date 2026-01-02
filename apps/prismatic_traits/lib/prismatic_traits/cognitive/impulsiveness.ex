@@ -114,7 +114,7 @@ Handles the opportunity_presented event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :opportunity_presented}) do
+def handle_event(%__MODULE__{} = state, %{type: :opportunity_presented}) do
 
     # An opportunity presented can increase impulsiveness as the individual may feel compelled to act quickly to seize the chance.
     %__MODULE__{
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :opportunity_presented}) do
     }
   end
 
-  def handle_event(state, %{type: :high_stress_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
     # High-stress situations might reduce impulsiveness due to the need for cautious decision-making.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :opportunity_presented}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks can slightly lower impulsiveness as they require regular, predictable actions.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :opportunity_presented}) do
     }
   end
 
-  def handle_event(state, %{type: :exciting_news}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exciting_news}) do
     # Exciting news can increase impulsiveness due to heightened emotional reactivity.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ def handle_event(state, %{type: :opportunity_presented}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

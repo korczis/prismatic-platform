@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
 
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions enhance open-mindedness by reinforcing adaptability and curiosity.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions introduce skepticism, reducing curiosity and adaptability.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict situations challenge open-mindedness, reducing perspective taking and flexibility in thought.
     %__MODULE__{
       state
@@ -151,7 +151,7 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
     }
   end
 
-  def handle_event(state, %{type: :constructive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :constructive_feedback}) do
     # Constructive feedback enhances open-mindedness by improving acceptance of ambiguity and adaptability.
     %__MODULE__{
       state
@@ -160,7 +160,7 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

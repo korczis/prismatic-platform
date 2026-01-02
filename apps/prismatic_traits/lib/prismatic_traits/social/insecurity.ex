@@ -74,7 +74,7 @@ defmodule PrismaticTraits.Social.Insecurity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback can temporarily boost self-esteem and reduce anxiety levels.
     %__MODULE__{
       state
@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Social.Insecurity do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback increases self-doubt and fear of rejection, leading to heightened insecurity.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Social.Insecurity do
     }
   end
 
-  def handle_event(state, %{type: :social_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_encounter}) do
     # Social encounters can be stressful, increasing anxiety and the need for reassurance.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Social.Insecurity do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflicts sharply increase fear of rejection and self-doubt.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Social.Insecurity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

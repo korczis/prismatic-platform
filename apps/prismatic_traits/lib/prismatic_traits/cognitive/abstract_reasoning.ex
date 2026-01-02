@@ -115,7 +115,7 @@ Handles the complex_scenario event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_scenario}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_scenario}) do
 
     # Encountering a complex scenario enhances the need for abstract reasoning, increasing proficiency in related areas.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :complex_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
     # Routine tasks do not require extensive abstract reasoning, leading to a decrease in activation of these cognitive processes.
     %__MODULE__{
       state
@@ -134,7 +134,7 @@ def handle_event(state, %{type: :complex_scenario}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_challenge}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
     # Creative challenges stimulate abstract reasoning by requiring innovative solutions and pattern recognition.
     %__MODULE__{
       state
@@ -143,7 +143,7 @@ def handle_event(state, %{type: :complex_scenario}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

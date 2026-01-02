@@ -117,7 +117,7 @@ Handles the exposure_to_unreliable_information event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :exposure_to_unreliable_information}) do
+def handle_event(%__MODULE__{} = state, %{type: :exposure_to_unreliable_information}) do
 
     # Exposure to unreliable information heightens skepticism, increasing the focus on critical analysis
     %__MODULE__{
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :exposure_to_unreliable_information}) do
     }
   end
 
-  def handle_event(state, %{type: :interaction_with_trusted_source}) do
+  def handle_event(%__MODULE__{} = state, %{type: :interaction_with_trusted_source}) do
     # Interacting with a trusted source can slightly reduce the level of skepticism and questioning
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :exposure_to_unreliable_information}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations generally increase cynical attitudes, enhancing ironic communication
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :exposure_to_unreliable_information}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_outcome}) do
     # Experiencing a positive outcome may reduce skepticism temporarily, especially in questioning motives
     %__MODULE__{
       state
@@ -154,7 +154,7 @@ def handle_event(state, %{type: :exposure_to_unreliable_information}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

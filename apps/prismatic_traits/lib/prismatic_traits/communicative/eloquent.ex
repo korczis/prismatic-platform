@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Communicative.Eloquent do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback reinforces eloquence by boosting confidence and verbal fluency.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Communicative.Eloquent do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback may slightly dampen eloquence, affecting fluency and engagement.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Communicative.Eloquent do
     }
   end
 
-  def handle_event(state, %{type: :public_speaking_engagement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :public_speaking_engagement}) do
     # Public speaking engagements enhance eloquence, enriching storytelling and engagement.
     %__MODULE__{
       state
@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Communicative.Eloquent do
     }
   end
 
-  def handle_event(state, %{type: :challenging_topic}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenging_topic}) do
     # Engaging with challenging topics can initially reduce eloquence but may also lead to growth.
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Communicative.Eloquent do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

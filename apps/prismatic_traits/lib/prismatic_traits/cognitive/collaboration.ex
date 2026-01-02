@@ -116,7 +116,7 @@ Handles the positive_feedback_received event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback_received}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback_received}) do
 
     # Receiving positive feedback boosts the collaboration trait by reinforcing teamwork and communication.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :positive_feedback_received}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_encountered}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_encountered}) do
     # Encountering conflict can temporarily reduce collaborative efficiency as focus shifts to conflict resolution.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :positive_feedback_received}) do
     }
   end
 
-  def handle_event(state, %{type: :successful_team_project}) do
+  def handle_event(%__MODULE__{} = state, %{type: :successful_team_project}) do
     # Successfully completing a team project enhances collaboration by reinforcing positive team dynamics.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :positive_feedback_received}) do
     }
   end
 
-  def handle_event(state, %{type: :communication_breakdown}) do
+  def handle_event(%__MODULE__{} = state, %{type: :communication_breakdown}) do
     # A communication breakdown can decrease the clarity and effectiveness of collaboration efforts.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :positive_feedback_received}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

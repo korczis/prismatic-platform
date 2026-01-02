@@ -105,7 +105,7 @@ Handles the new_information_received event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :new_information_received}) do
+def handle_event(%__MODULE__{} = state, %{type: :new_information_received}) do
 
     # When new information is received, analytical skepticism increases as the trait evaluates the reliability of the data.
     %__MODULE__{
@@ -115,7 +115,7 @@ def handle_event(state, %{type: :new_information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :trusted_source_confirmation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :trusted_source_confirmation}) do
     # Confirmation from a trusted source slightly reduces skepticism as it strengthens trust and acceptance.
     %__MODULE__{
       state
@@ -124,7 +124,7 @@ def handle_event(state, %{type: :new_information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :contradictory_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :contradictory_information}) do
     # Encountering contradictory information significantly heightens skepticism, boosting critical evaluation and problem-solving.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :new_information_received}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback_on_skepticism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback_on_skepticism}) do
     # Positive feedback on skepticism reinforces the trait, enhancing critical thinking and trust assessment.
     %__MODULE__{
       state
@@ -142,7 +142,7 @@ def handle_event(state, %{type: :new_information_received}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

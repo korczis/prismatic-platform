@@ -108,7 +108,7 @@ Handles the positive_interaction event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_interaction}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
 
     # Positive interactions reinforce the comfort in established norms, increasing rigidity and routine preference.
     %__MODULE__{
@@ -118,7 +118,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_change}) do
     # Exposure to change challenges rigidity and increases adaptability slightly.
     %__MODULE__{
       state
@@ -127,7 +127,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :absence_of_authority}) do
+  def handle_event(%__MODULE__{} = state, %{type: :absence_of_authority}) do
     # Without authority, reliance on conformity decreases as there are fewer rules to follow.
     %__MODULE__{
       state
@@ -136,7 +136,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # During conflict, rigidity may increase as a defensive mechanism.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

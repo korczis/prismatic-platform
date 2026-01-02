@@ -85,7 +85,7 @@ defmodule PrismaticTraits.Behavioral.IndependentWork do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Receiving positive feedback boosts confidence and reinforces the value of independent work.
     %__MODULE__{
       state
@@ -94,7 +94,7 @@ defmodule PrismaticTraits.Behavioral.IndependentWork do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback might slightly lower initiative due to self-doubt.
     %__MODULE__{
       state
@@ -103,7 +103,7 @@ defmodule PrismaticTraits.Behavioral.IndependentWork do
     }
   end
 
-  def handle_event(state, %{type: :complex_task_assigned}) do
+  def handle_event(%__MODULE__{} = state, %{type: :complex_task_assigned}) do
     # Being assigned a complex task increases problem-solving ability as it engages independent thought.
     %__MODULE__{
       state
@@ -112,7 +112,7 @@ defmodule PrismaticTraits.Behavioral.IndependentWork do
     }
   end
 
-  def handle_event(state, %{type: :conflict_occurred}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_occurred}) do
     # Conflict can disrupt focus and task management, as it creates emotional turbulence.
     %__MODULE__{
       state
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Behavioral.IndependentWork do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

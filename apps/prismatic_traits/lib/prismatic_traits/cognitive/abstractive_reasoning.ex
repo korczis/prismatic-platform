@@ -115,7 +115,7 @@ Handles the complex_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
 
     # Complex tasks enhance the ability to think abstractly, boosting conceptual thinking and innovative connections.
     %__MODULE__{
@@ -125,7 +125,7 @@ def handle_event(state, %{type: :complex_task}) do
     }
   end
 
-  def handle_event(state, %{type: :simple_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :simple_task}) do
     # Simple tasks might reduce engagement with abstract concepts, slightly decreasing theoretical analysis.
     %__MODULE__{
       state
@@ -133,7 +133,7 @@ def handle_event(state, %{type: :complex_task}) do
     }
   end
 
-  def handle_event(state, %{type: :collaborative_setting}) do
+  def handle_event(%__MODULE__{} = state, %{type: :collaborative_setting}) do
     # Collaborative settings promote sharing and development of abstract ideas, increasing abstract communication.
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :complex_task}) do
     }
   end
 
-  def handle_event(state, %{type: :competitive_setting}) do
+  def handle_event(%__MODULE__{} = state, %{type: :competitive_setting}) do
     # Competitive settings might focus on concrete outcomes, potentially reducing innovative connections.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :complex_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

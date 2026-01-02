@@ -81,7 +81,7 @@ defmodule PrismaticTraits.Emotional.Rigidity do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions reinforce the existing emotional patterns, slightly increasing rigidity
     %__MODULE__{
       state
@@ -90,7 +90,7 @@ defmodule PrismaticTraits.Emotional.Rigidity do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions challenge emotional patterns, leading to a slight decrease in rigidity
     %__MODULE__{
       state
@@ -99,7 +99,7 @@ defmodule PrismaticTraits.Emotional.Rigidity do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations significantly challenge emotional rigidity, reducing flexibility
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Emotional.Rigidity do
     }
   end
 
-  def handle_event(state, %{type: :familiar_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
     # Familiar environments reinforce rigidity as comfort and predictability are assured
     %__MODULE__{
       state
@@ -117,7 +117,7 @@ defmodule PrismaticTraits.Emotional.Rigidity do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

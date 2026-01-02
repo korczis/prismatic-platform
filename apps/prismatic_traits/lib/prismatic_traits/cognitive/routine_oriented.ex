@@ -112,7 +112,7 @@ Handles the schedule_change event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :schedule_change}) do
+def handle_event(%__MODULE__{} = state, %{type: :schedule_change}) do
 
     # A sudden change in schedule can disrupt the routine, leading to decreased task management and planning accuracy.
     %__MODULE__{
@@ -122,7 +122,7 @@ def handle_event(state, %{type: :schedule_change}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_reinforcement}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
     # Positive reinforcement strengthens routine adherence, boosting habit formulation and time organization.
     %__MODULE__{
       state
@@ -131,7 +131,7 @@ def handle_event(state, %{type: :schedule_change}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_task}) do
     # An unexpected task challenges routine adherence, impacting task management and stress handling.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ def handle_event(state, %{type: :schedule_change}) do
     }
   end
 
-  def handle_event(state, %{type: :routine_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :routine_support}) do
     # Support for routine bolsters planning accuracy and time organization, enhancing performance.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ def handle_event(state, %{type: :schedule_change}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

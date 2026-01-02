@@ -86,7 +86,7 @@ defmodule PrismaticTraits.Emotional.Cynicism do
     ]
 
   @impl true
-  def handle_event(state, %{type: :encounter_new_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_new_information}) do
     # New information can trigger an increase in critical thinking and skepticism
     %__MODULE__{
       state
@@ -97,7 +97,7 @@ defmodule PrismaticTraits.Emotional.Cynicism do
     }
   end
 
-  def handle_event(state, %{type: :positive_social_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_social_interaction}) do
     # Positive interactions may reduce social skepticism slightly if they appear genuine
     %__MODULE__{
       state
@@ -108,7 +108,7 @@ defmodule PrismaticTraits.Emotional.Cynicism do
     }
   end
 
-  def handle_event(state, %{type: :conflict_encounter}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
     # Conflict increases skepticism and critical thinking due to distrust
     %__MODULE__{
       state
@@ -119,7 +119,7 @@ defmodule PrismaticTraits.Emotional.Cynicism do
     }
   end
 
-  def handle_event(state, %{type: :exposure_to_optimism}) do
+  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_optimism}) do
     # Exposure to optimism may decrease cynicism but increase critical evaluation
     %__MODULE__{
       state
@@ -130,7 +130,7 @@ defmodule PrismaticTraits.Emotional.Cynicism do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

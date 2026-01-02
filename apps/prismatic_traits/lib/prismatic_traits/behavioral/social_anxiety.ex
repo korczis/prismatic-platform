@@ -83,7 +83,7 @@ defmodule PrismaticTraits.Behavioral.SocialAnxiety do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions slightly ease social anxiety, boosting verbal expression and self-perception.
     %__MODULE__{
       state
@@ -92,7 +92,7 @@ defmodule PrismaticTraits.Behavioral.SocialAnxiety do
     }
   end
 
-  def handle_event(state, %{type: :negative_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
     # Negative interactions intensify social anxiety, reducing engagement and emotional regulation.
     %__MODULE__{
       state
@@ -101,7 +101,7 @@ defmodule PrismaticTraits.Behavioral.SocialAnxiety do
     }
   end
 
-  def handle_event(state, %{type: :familiar_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
     # Familiar environments provide comfort, slightly enhancing nonverbal communication.
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.SocialAnxiety do
     }
   end
 
-  def handle_event(state, %{type: :unfamiliar_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unfamiliar_environment}) do
     # Unfamiliar environments increase anxiety, decreasing verbal expression and engagement.
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Behavioral.SocialAnxiety do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

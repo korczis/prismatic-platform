@@ -113,7 +113,7 @@ Handles the exposure_to_misinformation event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :exposure_to_misinformation}) do
+def handle_event(%__MODULE__{} = state, %{type: :exposure_to_misinformation}) do
 
     # Exposure to misinformation increases skepticism and the need for thorough evidence assessment
     %__MODULE__{
@@ -123,7 +123,7 @@ def handle_event(state, %{type: :exposure_to_misinformation}) do
     }
   end
 
-  def handle_event(state, %{type: :confirmation_of_biases}) do
+  def handle_event(%__MODULE__{} = state, %{type: :confirmation_of_biases}) do
     # Confirmation of biases reduces the need for questioning motives and critical evaluation
     %__MODULE__{
       state
@@ -132,7 +132,7 @@ def handle_event(state, %{type: :exposure_to_misinformation}) do
     }
   end
 
-  def handle_event(state, %{type: :trusted_source_information}) do
+  def handle_event(%__MODULE__{} = state, %{type: :trusted_source_information}) do
     # Information from a trusted source slightly decreases skepticism and increases logical analysis
     %__MODULE__{
       state
@@ -141,7 +141,7 @@ def handle_event(state, %{type: :exposure_to_misinformation}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_outcome}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
     # An unexpected outcome might lead to increased questioning motives and skeptical inquiry
     %__MODULE__{
       state
@@ -150,7 +150,7 @@ def handle_event(state, %{type: :exposure_to_misinformation}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

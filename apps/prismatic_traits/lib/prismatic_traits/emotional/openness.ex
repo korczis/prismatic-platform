@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.Openness do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions boost creative expression and emotional awareness by fostering a supportive and engaging atmosphere.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.Openness do
     }
   end
 
-  def handle_event(state, %{type: :negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
     # Negative feedback can dampen emotional awareness and intellectual curiosity, as individuals may become more self-critical.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Openness do
     }
   end
 
-  def handle_event(state, %{type: :novel_experience}) do
+  def handle_event(%__MODULE__{} = state, %{type: :novel_experience}) do
     # Novel experiences enhance adaptability and divergent thinking by exposing individuals to new perspectives.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.Openness do
     }
   end
 
-  def handle_event(state, %{type: :overwhelming_event}) do
+  def handle_event(%__MODULE__{} = state, %{type: :overwhelming_event}) do
     # Overwhelming events can suppress creative expression and adaptability, leading to a withdrawal from new experiences.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.Openness do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -82,7 +82,7 @@ defmodule PrismaticTraits.Behavioral.ActionOrientation do
     ]
 
   @impl true
-  def handle_event(state, %{type: :deadline_approaching}) do
+  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
     # As a deadline approaches, action_orientation traits are typically heightened
     %__MODULE__{
       state
@@ -91,7 +91,7 @@ defmodule PrismaticTraits.Behavioral.ActionOrientation do
     }
   end
 
-  def handle_event(state, %{type: :resource_constraints}) do
+  def handle_event(%__MODULE__{} = state, %{type: :resource_constraints}) do
     # Resource constraints can reduce action orientation by introducing limitations
     %__MODULE__{
       state
@@ -100,7 +100,7 @@ defmodule PrismaticTraits.Behavioral.ActionOrientation do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence and encourages continued action
     %__MODULE__{
       state
@@ -109,7 +109,7 @@ defmodule PrismaticTraits.Behavioral.ActionOrientation do
     }
   end
 
-  def handle_event(state, %{type: :conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
     # Conflict may create hesitation, impacting decision-making and initiative
     %__MODULE__{
       state
@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Behavioral.ActionOrientation do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

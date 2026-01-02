@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Affective.Compassion do
 
 
   @impl true
-  def handle_event(state, %{type: :witness_suffering}) do
+  def handle_event(%__MODULE__{} = state, %{type: :witness_suffering}) do
     # Witnessing suffering directly increases emotional sensitivity and empathetic responsiveness,
     # as the trait seeks to understand and mitigate the distress observed.
     %__MODULE__{
@@ -131,7 +131,7 @@ defmodule PrismaticTraits.Affective.Compassion do
     }
   end
 
-  def handle_event(state, %{type: :experience_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :experience_conflict}) do
     # Experiencing conflict can challenge compassion, slightly reducing patience but increasing the drive to mediate.
     %__MODULE__{
       state
@@ -140,7 +140,7 @@ defmodule PrismaticTraits.Affective.Compassion do
     }
   end
 
-  def handle_event(state, %{type: :provide_support}) do
+  def handle_event(%__MODULE__{} = state, %{type: :provide_support}) do
     # Providing support reinforces compassionate behaviors, boosting empathetic responsiveness and patience.
     %__MODULE__{
       state
@@ -149,7 +149,7 @@ defmodule PrismaticTraits.Affective.Compassion do
     }
   end
 
-  def handle_event(state, %{type: :receive_negative_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_negative_feedback}) do
     # Receiving negative feedback can slightly reduce emotional sensitivity but can also increase conflict mediation efforts.
     %__MODULE__{
       state
@@ -158,7 +158,7 @@ defmodule PrismaticTraits.Affective.Compassion do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

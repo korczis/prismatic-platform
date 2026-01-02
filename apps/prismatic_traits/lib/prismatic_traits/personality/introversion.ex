@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Personality.Introversion do
 
 
   @impl true
-  def handle_event(state, %{type: :quiet_time}) do
+  def handle_event(%__MODULE__{} = state, %{type: :quiet_time}) do
     # Quiet time enhances the ability to think reflectively and increases creative problem-solving.
     %__MODULE__{
       state
@@ -129,7 +129,7 @@ defmodule PrismaticTraits.Personality.Introversion do
     }
   end
 
-  def handle_event(state, %{type: :social_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :social_interaction}) do
     # Social interactions may decrease focus and emotional self-awareness if they are overwhelming.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ defmodule PrismaticTraits.Personality.Introversion do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations typically reduce depth of relationships due to withdrawal.
     %__MODULE__{
       state
@@ -146,7 +146,7 @@ defmodule PrismaticTraits.Personality.Introversion do
     }
   end
 
-  def handle_event(state, %{type: :creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
     # Creative tasks bolster reflective thinking and enhance emotional self-awareness.
     %__MODULE__{
       state
@@ -155,7 +155,7 @@ defmodule PrismaticTraits.Personality.Introversion do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @doc """
 

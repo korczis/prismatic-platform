@@ -116,7 +116,7 @@ Handles the start_new_task event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :start_new_task}) do
+def handle_event(%__MODULE__{} = state, %{type: :start_new_task}) do
 
     # Starting a new task can temporarily heighten focus due to novelty, increasing multitasking ability and attention span.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :start_new_task}) do
     }
   end
 
-  def handle_event(state, %{type: :encounter_stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :encounter_stress}) do
     # Stressful situations can fragment focus, reducing both attention span and task completion rate.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :start_new_task}) do
     }
   end
 
-  def handle_event(state, %{type: :receive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :receive_feedback}) do
     # Receiving feedback, especially positive, can stabilize engagement and slightly improve focus drift.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :start_new_task}) do
     }
   end
 
-  def handle_event(state, %{type: :change_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :change_environment}) do
     # Changing environments, especially to a quiet or stable one, can improve attention span and engagement style.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :start_new_task}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

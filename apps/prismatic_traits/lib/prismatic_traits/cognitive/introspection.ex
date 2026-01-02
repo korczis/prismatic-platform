@@ -116,7 +116,7 @@ Handles the self_reflection event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :self_reflection}) do
+def handle_event(%__MODULE__{} = state, %{type: :self_reflection}) do
 
     # Self-reflection events enhance introspection, increasing self-awareness and emotional processing.
     %__MODULE__{
@@ -126,7 +126,7 @@ def handle_event(state, %{type: :self_reflection}) do
     }
   end
 
-  def handle_event(state, %{type: :stress}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stress}) do
     # Stressful events can hinder introspection by overwhelming the cognitive process, decreasing decision-making efficiency.
     %__MODULE__{
       state
@@ -135,7 +135,7 @@ def handle_event(state, %{type: :self_reflection}) do
     }
   end
 
-  def handle_event(state, %{type: :creative_task}) do
+  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
     # Creative tasks slightly enhance introspection by encouraging abstract thinking and emotional processing.
     %__MODULE__{
       state
@@ -144,7 +144,7 @@ def handle_event(state, %{type: :self_reflection}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

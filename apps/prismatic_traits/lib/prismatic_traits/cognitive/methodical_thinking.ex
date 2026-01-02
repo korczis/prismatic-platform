@@ -119,7 +119,7 @@ Handles the task_completed event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :task_completed}) do
+def handle_event(%__MODULE__{} = state, %{type: :task_completed}) do
 
     # Successfully completing a task reinforces methodical thinking, enhancing confidence in structured approaches.
     %__MODULE__{
@@ -129,7 +129,7 @@ def handle_event(state, %{type: :task_completed}) do
     }
   end
 
-  def handle_event(state, %{type: :unexpected_change}) do
+  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
     # Unexpected changes can challenge methodical thinkers, requiring adaptation and flexibility, temporarily reducing effectiveness.
     %__MODULE__{
       state
@@ -138,7 +138,7 @@ def handle_event(state, %{type: :task_completed}) do
     }
   end
 
-  def handle_event(state, %{type: :positive_feedback}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence in methodical approaches, reinforcing structured communication and planning.
     %__MODULE__{
       state
@@ -147,7 +147,7 @@ def handle_event(state, %{type: :task_completed}) do
     }
   end
 
-  def handle_event(state, %{type: :tight_deadline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :tight_deadline}) do
     # Tight deadlines stress methodical thinkers, forcing quicker decision-making, which may reduce planning effectiveness.
     %__MODULE__{
       state
@@ -156,7 +156,7 @@ def handle_event(state, %{type: :task_completed}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

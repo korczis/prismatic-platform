@@ -84,7 +84,7 @@ defmodule PrismaticTraits.Emotional.Stability do
     ]
 
   @impl true
-  def handle_event(state, %{type: :positive_interaction}) do
+  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     # Positive interactions reinforce aspects of emotional stability, enhancing resilience and calmness.
     %__MODULE__{
       state
@@ -93,7 +93,7 @@ defmodule PrismaticTraits.Emotional.Stability do
     }
   end
 
-  def handle_event(state, %{type: :conflict_situation}) do
+  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
     # Conflict situations challenge emotional stability, potentially reducing composure and regulation.
     %__MODULE__{
       state
@@ -102,7 +102,7 @@ defmodule PrismaticTraits.Emotional.Stability do
     }
   end
 
-  def handle_event(state, %{type: :health_decline}) do
+  def handle_event(%__MODULE__{} = state, %{type: :health_decline}) do
     # A decline in health can undermine emotional stability, impacting resilience and recovery.
     %__MODULE__{
       state
@@ -111,7 +111,7 @@ defmodule PrismaticTraits.Emotional.Stability do
     }
   end
 
-  def handle_event(state, %{type: :stressful_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :stressful_environment}) do
     # Stressful environments put a strain on emotional regulation and stress management capabilities.
     %__MODULE__{
       state
@@ -120,7 +120,7 @@ defmodule PrismaticTraits.Emotional.Stability do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

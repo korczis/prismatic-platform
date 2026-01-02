@@ -118,7 +118,7 @@ Handles the positive_feedback event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :positive_feedback}) do
+def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
 
     # Positive feedback enhances the adaptive mindset by reinforcing flexible and open behaviors.
     %__MODULE__{
@@ -128,7 +128,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :challenge_faced}) do
+  def handle_event(%__MODULE__{} = state, %{type: :challenge_faced}) do
     # Facing a challenge can stimulate innovative thinking and problem-solving, despite initial stress.
     %__MODULE__{
       state
@@ -137,7 +137,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :cultural_exposure}) do
+  def handle_event(%__MODULE__{} = state, %{type: :cultural_exposure}) do
     # Exposure to new cultures enhances cultural adaptability and broadens perspectives.
     %__MODULE__{
       state
@@ -145,7 +145,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, %{type: :setback_experienced}) do
+  def handle_event(%__MODULE__{} = state, %{type: :setback_experienced}) do
     # Experiencing a setback might initially decrease resilience but can be a learning opportunity.
     %__MODULE__{
       state
@@ -153,7 +153,7 @@ def handle_event(state, %{type: :positive_feedback}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """

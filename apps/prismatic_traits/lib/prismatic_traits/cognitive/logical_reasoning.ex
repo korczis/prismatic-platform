@@ -120,7 +120,7 @@ Handles the complex_problem event and updates trait state.
 
 """
 @spec handle_event(t(), map()) :: t()
-def handle_event(state, %{type: :complex_problem}) do
+def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
 
     # Handling complex problems can enhance logical reasoning by stimulating critical thinking and pattern recognition.
     %__MODULE__{
@@ -130,7 +130,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :emotional_conflict}) do
+  def handle_event(%__MODULE__{} = state, %{type: :emotional_conflict}) do
     # Emotional conflicts can decrease logical reasoning abilities by introducing bias and emotional distractions.
     %__MODULE__{
       state
@@ -139,7 +139,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :structured_discussion}) do
+  def handle_event(%__MODULE__{} = state, %{type: :structured_discussion}) do
     # Participating in structured discussions can enhance systematic analysis and decision-making.
     %__MODULE__{
       state
@@ -148,7 +148,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, %{type: :disordered_environment}) do
+  def handle_event(%__MODULE__{} = state, %{type: :disordered_environment}) do
     # A disordered environment can impair logical reasoning by causing distractions and reducing focus.
     %__MODULE__{
       state
@@ -157,7 +157,7 @@ def handle_event(state, %{type: :complex_problem}) do
     }
   end
 
-  def handle_event(state, _), do: state
+  def handle_event(%__MODULE__{} = state, _), do: state
 
   @impl true
 @doc """
