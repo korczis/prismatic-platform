@@ -61,7 +61,7 @@ defmodule Mix.Tasks.Quality.Doctests.Reporter do
     end
 
     # Top modules needing work
-    if length(successful) > 0 do
+    if match?([_ | _], successful) do
       Mix.shell().info("\n📋 Top Modules Needing Work:")
 
       successful

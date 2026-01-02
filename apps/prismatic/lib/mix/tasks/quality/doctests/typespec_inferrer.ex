@@ -117,7 +117,7 @@ defmodule Mix.Tasks.Quality.Doctests.TypespecInferrer do
       {:list, _} -> "list()"
       {:tuple, 2} -> "{atom(), term()}"
       {:tuple, 3} -> "{atom(), term(), term()}"
-      {:tuple, n} -> "tuple()"
+      {:tuple, _n} -> "tuple()"
       {:literal, :string} -> "String.t()"
       {:literal, :integer} -> "integer()"
       {:literal, :float} -> "float()"

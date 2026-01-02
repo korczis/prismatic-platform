@@ -345,6 +345,6 @@ defmodule Mix.Tasks.Quality.Doctests.AstAnalyzer do
         needs: needs
       }
     end)
-    |> Enum.filter(fn %{needs: needs} -> length(needs) > 0 end)
+    |> Enum.filter(fn %{needs: needs} -> match?([_ | _], needs) end)
   end
 end

@@ -229,7 +229,7 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
     |> String.trim()
   end
 
-  defp generate_edge_case_examples(func, module, remaining) when remaining <= 0, do: []
+  defp generate_edge_case_examples(_func, _module, remaining) when remaining <= 0, do: []
   defp generate_edge_case_examples(func, module, remaining) do
     edge_cases = [
       :empty,

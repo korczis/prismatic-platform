@@ -31,7 +31,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
   }
 
   @spec generate(AstAnalyzer.analysis(), map()) :: {:ok, [property_test()]} | {:error, term()}
-  def generate(analysis, config) do
+  def generate(analysis, _config) do
     tests =
       analysis.public_functions
       |> Enum.reject(fn func ->
@@ -44,7 +44,7 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
       |> Enum.map(fn func ->
         generate_property_tests(func, analysis.module)
       end)
-      |> Enum.filter(fn test -> length(test.properties) > 0 end)
+      |> Enum.filter(fn test -> match?([_ | _], test.properties) end)
 
     {:ok, tests}
   rescue
