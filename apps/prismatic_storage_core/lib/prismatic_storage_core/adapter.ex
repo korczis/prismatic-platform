@@ -148,7 +148,6 @@ defmodule PrismaticStorageCore.Adapter do
     end
   end
 
-  @doc false
   @spec verify_implementation(Macro.Env.t(), binary()) :: :ok
   @doc """
   Verifies implementation given env and given  bytecode.

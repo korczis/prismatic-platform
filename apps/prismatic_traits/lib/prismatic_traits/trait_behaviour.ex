@@ -354,8 +354,13 @@ defmodule PrismaticTraits.TraitBehaviour do
           iex> is_map(new_state) or is_struct(new_state)
           true
       """
-      @impl true
-      def handle_event(%__MODULE__{} = state, _event), do: state
+      if @state_fields != [] do
+        @impl true
+        def handle_event(%__MODULE__{} = state, _event), do: state
+      else
+        @impl true
+        def handle_event(state, _event) when is_map(state), do: state
+      end
 
       @doc """
       Calculates the context-sensitive weight of this trait.

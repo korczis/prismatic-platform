@@ -29,8 +29,8 @@ defmodule PrismaticHawkeye.MultiTenantPropertyTest do
 
   # Setup Ecto sandbox for database access
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, {:shared, self()})
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(PrismaticHawkeye.Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(PrismaticHawkeye.Repo, {:shared, self()})
     :ok
   end
 

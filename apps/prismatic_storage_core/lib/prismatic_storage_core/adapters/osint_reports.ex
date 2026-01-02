@@ -67,9 +67,6 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
           telemetry_config: map()
         }
 
-  @doc """
-  Creates a new OSINT reports adapter with multi-backend configuration.
-  """
   @spec new(keyword()) :: t()
   @doc """
   Executes new.
@@ -481,9 +478,6 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
 
   ## Report-Specific Operations
 
-  @doc """
-  Creates a new report with validation and indexing.
-  """
   @spec create_report(t(), OsintReport.t()) :: {:ok, OsintReport.t()} | {:error, term()}
   @doc """
   Creates report.

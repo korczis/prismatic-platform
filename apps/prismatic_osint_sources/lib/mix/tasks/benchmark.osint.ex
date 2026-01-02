@@ -118,25 +118,25 @@ defmodule Mix.Tasks.Benchmark.Osint do
       )
 
     cond do
-      opts[:help] ->
+      Keyword.get(opts, :help) ->
         print_help()
 
-      opts[:list] ->
+      Keyword.get(opts, :list) ->
         list_categories()
 
-      opts[:adapters] ->
+      Keyword.get(opts, :adapters) ->
         run_all_adapters(build_opts(opts))
 
-      opts[:adapter_category] ->
-        run_adapter_category(opts[:adapter_category], build_opts(opts))
+      Keyword.get(opts, :adapter_category) ->
+        run_adapter_category(Keyword.get(opts, :adapter_category), build_opts(opts))
 
-      opts[:category] ->
-        run_category(opts[:category], build_opts(opts))
+      Keyword.get(opts, :category) ->
+        run_category(Keyword.get(opts, :category), build_opts(opts))
 
-      opts[:quick] ->
+      Keyword.get(opts, :quick) ->
         run_quick(build_opts(opts))
 
-      opts[:comprehensive] ->
+      Keyword.get(opts, :comprehensive) ->
         run_comprehensive(build_opts(opts))
 
       true ->
@@ -325,9 +325,9 @@ defmodule Mix.Tasks.Benchmark.Osint do
 
   defp build_opts(parsed) do
     opts = []
-    opts = if parsed[:warmup], do: [{:warmup, parsed[:warmup]} | opts], else: opts
-    opts = if parsed[:time], do: [{:time, parsed[:time]} | opts], else: opts
-    opts = if parsed[:report], do: [{:report, parsed[:report]} | opts], else: opts
+    opts = if Keyword.get(parsed, :warmup), do: [{:warmup, Keyword.get(parsed, :warmup)} | opts], else: opts
+    opts = if Keyword.get(parsed, :time), do: [{:time, Keyword.get(parsed, :time)} | opts], else: opts
+    opts = if Keyword.get(parsed, :report), do: [{:report, Keyword.get(parsed, :report)} | opts], else: opts
     opts
   end
 

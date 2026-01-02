@@ -1042,8 +1042,8 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   @spec prepare_training_data(map(), map()) :: {Nx.t(), Nx.t(), Nx.t(), Nx.t()}
   defp prepare_training_data(dataset, opts) do
     # Dataset is expected to be %{features: [[...]], labels: [...]}
-    features_list = dataset[:features] || dataset["features"] || []
-    labels_list = dataset[:labels] || dataset["labels"] || []
+    features_list = Map.get(dataset, :features) || Map.get(dataset, "features") || []
+    labels_list = Map.get(dataset, :labels) || Map.get(dataset, "labels") || []
 
     total_samples = length(features_list)
     validation_split = Map.get(opts, :validation_split, 0.2)
@@ -1138,12 +1138,12 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   defp samples_to_tensors(samples) do
     features =
       Enum.map(samples, fn sample ->
-        sample[:features] || sample["features"] || List.duplicate(0.0, @total_features)
+        Map.get(sample, :features) || Map.get(sample, "features") || List.duplicate(0.0, @total_features)
       end)
 
     labels =
       Enum.map(samples, fn sample ->
-        sample[:label] || sample["label"] || :other
+        Map.get(sample, :label) || Map.get(sample, "label") || :other
       end)
 
     features_tensor = Nx.tensor(features, type: :f32)

@@ -443,7 +443,7 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
 
   defp build_edges(root_id, evidence_list, nodes) do
     # Group evidence by type (for future use)
-    _grouped = Enum.group_by(evidence_list, & &1[:source])
+    _grouped = Enum.group_by(evidence_list, &Map.get(&1, :source))
 
     edges = []
 
@@ -492,7 +492,7 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
             to: Map.get(b, :id),
             type: :corroborates,
             weight: 0.8,
-            metadata: %{sources: [a[:source], b[:source]]}
+            metadata: %{sources: [Map.get(a, :source), Map.get(b, :source)]}
           }
         end)
       else
@@ -504,9 +504,9 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
 
   defp build_causal_edges(evidence_list, _nodes) do
     # Connect vulnerabilities to their consequences
-    vulns = Enum.filter(evidence_list, fn e -> e[:type] == :vulnerability end)
-    iocs = Enum.filter(evidence_list, fn e -> e[:type] == :ioc_match end)
-    gaps = Enum.filter(evidence_list, fn e -> e[:source] == :compliance_assessment end)
+    vulns = Enum.filter(evidence_list, fn e -> Map.get(e, :type) == :vulnerability end)
+    iocs = Enum.filter(evidence_list, fn e -> Map.get(e, :type) == :ioc_match end)
+    gaps = Enum.filter(evidence_list, fn e -> Map.get(e, :source) == :compliance_assessment end)
 
     vuln_edges =
       Enum.flat_map(vulns, fn vuln ->
@@ -533,7 +533,7 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
         # IOCs indicate threat activity
         %{
           from: Map.get(ioc, :id),
-          to: "synthetic-threat-#{ioc[:id]}",
+          to: "synthetic-threat-#{Map.get(ioc, :id)}",
           type: :implies,
           weight: 0.9,
           metadata: %{relationship: :ioc_to_threat}
@@ -549,13 +549,13 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
     sorted =
       evidence_list
       |> Enum.filter(fn e -> Map.has_key?(e, :timestamp) end)
-      |> Enum.sort_by(fn e -> e[:timestamp] end, DateTime)
+      |> Enum.sort_by(fn e -> Map.get(e, :timestamp) end, DateTime)
 
     sorted
     |> Enum.chunk_every(2, 1, :discard)
     |> Enum.filter(fn [a, b] ->
       # Only create temporal edge if within 24 hours
-      diff = DateTime.diff(b[:timestamp], a[:timestamp], :hour)
+      diff = DateTime.diff(Map.get(b, :timestamp), Map.get(a, :timestamp), :hour)
       diff > 0 and diff < 24
     end)
     |> Enum.map(fn [a, b] ->
@@ -564,7 +564,7 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
         to: Map.get(b, :id),
         type: :temporal,
         weight: 0.5,
-        metadata: %{time_diff_hours: DateTime.diff(b[:timestamp], a[:timestamp], :hour)}
+        metadata: %{time_diff_hours: DateTime.diff(Map.get(b, :timestamp), Map.get(a, :timestamp), :hour)}
       }
     end)
     |> Enum.reject(fn e -> is_nil(Map.get(e, :from)) or is_nil(Map.get(e, :to)) end)
