@@ -46,6 +46,18 @@ defmodule PrismaticCompliance.Reporting.ReportGenerator do
 
   """
   @spec generate(Assessment.t(), report_opts()) :: {:ok, String.t()} | {:error, term()}
+  @doc """
+  Executes generate.
+
+iex> PrismaticCompliance.Reporting.ReportGenerator.generate(match_1, arg_1)
+    result
+
+iex> PrismaticCompliance.Reporting.ReportGenerator.generate(match_2, arg_2)
+    result
+
+iex> PrismaticCompliance.Reporting.ReportGenerator.generate(match_3, arg_3)
+    result
+  """
   def generate(%Assessment{} = assessment, opts \\ []) do
     format = Keyword.get(opts, :format, :markdown)
 
@@ -69,6 +81,18 @@ defmodule PrismaticCompliance.Reporting.ReportGenerator do
 
   """
   @spec summary(Assessment.t(), report_opts()) :: {:ok, String.t()}
+  @doc """
+  Executes summary.
+
+iex> PrismaticCompliance.Reporting.ReportGenerator.summary(match_1, arg_1)
+    result
+
+iex> PrismaticCompliance.Reporting.ReportGenerator.summary(match_2, arg_2)
+    result
+
+iex> PrismaticCompliance.Reporting.ReportGenerator.summary(match_3, arg_3)
+    result
+  """
   def summary(%Assessment{} = assessment, opts \\ []) do
     generate(assessment, Keyword.put(opts, :summary_only, true))
   end

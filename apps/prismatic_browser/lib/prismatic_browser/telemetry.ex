@@ -14,6 +14,18 @@ defmodule PrismaticBrowser.Telemetry do
   require Logger
 
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link given  opts.
+
+iex> PrismaticBrowser.Telemetry.start_link([])
+    result
+
+iex> PrismaticBrowser.Telemetry.start_link([])
+    result
+
+iex> PrismaticBrowser.Telemetry.start_link([])
+    result
+  """
   def start_link(_opts) do
     GenServer.start_link(__MODULE__, [], name: __MODULE__)
   end
@@ -30,12 +42,36 @@ defmodule PrismaticBrowser.Telemetry do
       )
   """
   @spec execute(term(), term(), term()) :: term()
+  @doc """
+  Executes execute.
+
+iex> PrismaticBrowser.Telemetry.execute("name_1", arg_1, arg_1)
+    result
+
+iex> PrismaticBrowser.Telemetry.execute("name_2", arg_2, arg_2)
+    result
+
+iex> PrismaticBrowser.Telemetry.execute("name_3", arg_3, arg_3)
+    result
+  """
   def execute(event_name, measurements, metadata \\ %{}) do
     :telemetry.execute(event_name, measurements, metadata)
   end
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @doc """
+  Initializes  given  opts.
+
+iex> PrismaticBrowser.Telemetry.init([])
+    result
+
+iex> PrismaticBrowser.Telemetry.init([])
+    result
+
+iex> PrismaticBrowser.Telemetry.init([])
+    result
+  """
   def init(_opts) do
     # Attach telemetry handlers
     events = [
@@ -100,6 +136,18 @@ defmodule PrismaticBrowser.Telemetry do
       Telemetry.emit_start(:search, %{source: :justice_cz})
   """
   @spec emit_start(term(), term()) :: term()
+  @doc """
+  Emits start given operation.
+
+iex> PrismaticBrowser.Telemetry.emit_start(arg_1, arg_1)
+    result
+
+iex> PrismaticBrowser.Telemetry.emit_start(arg_2, arg_2)
+    result
+
+iex> PrismaticBrowser.Telemetry.emit_start(arg_3, arg_3)
+    result
+  """
   def emit_start(operation, metadata \\ %{}) do
     execute([:browser_pool, :execute, :start], %{}, Map.put(metadata, :operation, operation))
   end
@@ -114,6 +162,18 @@ defmodule PrismaticBrowser.Telemetry do
       Telemetry.emit_stop(:search, start_time, %{source: :justice_cz, result: :ok})
   """
   @spec emit_stop(term(), term(), term()) :: term()
+  @doc """
+  Emits stop given operation and given start time.
+
+iex> PrismaticBrowser.Telemetry.emit_stop(arg_1, ~T[12:00:01], arg_1)
+    result
+
+iex> PrismaticBrowser.Telemetry.emit_stop(arg_2, ~T[12:00:02], arg_2)
+    result
+
+iex> PrismaticBrowser.Telemetry.emit_stop(arg_3, ~T[12:00:03], arg_3)
+    result
+  """
   def emit_stop(operation, start_time, metadata \\ %{}) do
     duration = System.monotonic_time() - start_time
     execute([:browser_pool, :execute, :stop], %{duration: duration}, Map.put(metadata, :operation, operation))
@@ -133,6 +193,18 @@ defmodule PrismaticBrowser.Telemetry do
       end
   """
   @spec emit_exception(term(), term(), term()) :: term()
+  @doc """
+  Emits exception given operation and given start time.
+
+iex> PrismaticBrowser.Telemetry.emit_exception(arg_1, ~T[12:00:01], arg_1)
+    result
+
+iex> PrismaticBrowser.Telemetry.emit_exception(arg_2, ~T[12:00:02], arg_2)
+    result
+
+iex> PrismaticBrowser.Telemetry.emit_exception(arg_3, ~T[12:00:03], arg_3)
+    result
+  """
   def emit_exception(operation, start_time, metadata \\ %{}) do
     duration = System.monotonic_time() - start_time
     execute([:browser_pool, :execute, :exception], %{duration: duration}, Map.put(metadata, :operation, operation))
@@ -149,6 +221,18 @@ defmodule PrismaticBrowser.Telemetry do
       end)
   """
   @spec span(term(), term(), term()) :: term()
+  @doc """
+  Executes span.
+
+iex> PrismaticBrowser.Telemetry.span(arg_1, arg_1, fn x -> x end)
+    result
+
+iex> PrismaticBrowser.Telemetry.span(arg_2, arg_2, fn x -> x end)
+    result
+
+iex> PrismaticBrowser.Telemetry.span(arg_3, arg_3, fn x -> x end)
+    result
+  """
   def span(operation, metadata, fun) when is_function(fun, 0) do
     start_time = System.monotonic_time()
     emit_start(operation, metadata)

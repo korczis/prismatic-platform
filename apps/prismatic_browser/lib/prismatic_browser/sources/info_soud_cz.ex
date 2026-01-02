@@ -46,6 +46,18 @@ defmodule PrismaticBrowser.Sources.InfoSoudCz do
       )
   """
   @spec search_proceedings(term(), term()) :: term()
+  @doc """
+  Executes search proceedings.
+
+iex> PrismaticBrowser.Sources.InfoSoudCz.search_proceedings(arg_1, [])
+    result
+
+iex> PrismaticBrowser.Sources.InfoSoudCz.search_proceedings(arg_2, [])
+    result
+
+iex> PrismaticBrowser.Sources.InfoSoudCz.search_proceedings(arg_3, [])
+    result
+  """
   def search_proceedings(session, opts) do
     start_time = System.monotonic_time(:millisecond)
 

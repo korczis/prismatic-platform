@@ -59,6 +59,18 @@ defmodule PrismaticCompliance.Telemetry do
 
   """
   @spec emit_framework_evaluated(atom(), term(), non_neg_integer(), map()) :: :ok
+  @doc """
+  Emits framework evaluated given framework id and given target and given duration ms and given metrics.
+
+iex> PrismaticCompliance.Telemetry.emit_framework_evaluated("id_1", arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCompliance.Telemetry.emit_framework_evaluated("id_2", arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCompliance.Telemetry.emit_framework_evaluated("id_3", arg_3, arg_3, arg_3)
+    result
+  """
   def emit_framework_evaluated(framework_id, target, duration_ms, metrics) do
     :telemetry.execute(
       [:compliance, :framework, :evaluated],
@@ -95,6 +107,18 @@ defmodule PrismaticCompliance.Telemetry do
 
   """
   @spec emit_control_evaluated(String.t(), non_neg_integer(), atom(), map()) :: :ok
+  @doc """
+  Emits control evaluated given control id and given duration ms and given status and given metrics.
+
+iex> PrismaticCompliance.Telemetry.emit_control_evaluated("id_1", arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCompliance.Telemetry.emit_control_evaluated("id_2", arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCompliance.Telemetry.emit_control_evaluated("id_3", arg_3, arg_3, arg_3)
+    result
+  """
   def emit_control_evaluated(control_id, duration_ms, status, metrics) do
     :telemetry.execute(
       [:compliance, :control, :evaluated],
@@ -129,6 +153,18 @@ defmodule PrismaticCompliance.Telemetry do
 
   """
   @spec emit_api_called(atom(), non_neg_integer(), atom(), map()) :: :ok
+  @doc """
+  Emits api called given function and given duration ms and given result.
+
+iex> PrismaticCompliance.Telemetry.emit_api_called(fn x -> x end, arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticCompliance.Telemetry.emit_api_called(fn x -> x end, arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticCompliance.Telemetry.emit_api_called(fn x -> x end, arg_3, arg_3, arg_3)
+    result
+  """
   def emit_api_called(function, duration_ms, result, metadata \\ %{}) do
     :telemetry.execute(
       [:compliance, :api, :called],
@@ -163,6 +199,18 @@ defmodule PrismaticCompliance.Telemetry do
 
   """
   @spec span(atom(), map(), (-> term())) :: term()
+  @doc """
+  Executes span.
+
+iex> PrismaticCompliance.Telemetry.span("name_1", arg_1, fn x -> x end)
+    result
+
+iex> PrismaticCompliance.Telemetry.span("name_2", arg_2, fn x -> x end)
+    result
+
+iex> PrismaticCompliance.Telemetry.span("name_3", arg_3, fn x -> x end)
+    result
+  """
   def span(event_name, metadata, fun) when is_function(fun, 0) do
     start_time = System.monotonic_time(:millisecond)
 

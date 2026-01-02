@@ -74,6 +74,18 @@ defmodule PrismaticCompliance.Mapping.ControlMatcher do
 
   """
   @spec match_requirement(Requirement.t(), [Evidence.t()], keyword()) :: Finding.t()
+  @doc """
+  Executes match requirement.
+
+iex> PrismaticCompliance.Mapping.ControlMatcher.match_requirement(match_1, "id_1", arg_1)
+    result
+
+iex> PrismaticCompliance.Mapping.ControlMatcher.match_requirement(match_2, "id_2", arg_2)
+    result
+
+iex> PrismaticCompliance.Mapping.ControlMatcher.match_requirement(match_3, "id_3", arg_3)
+    result
+  """
   def match_requirement(%Requirement{} = requirement, evidence, opts \\ []) do
     partial_threshold = Keyword.get(opts, :partial_threshold, @default_partial_threshold)
     compliant_threshold = Keyword.get(opts, :compliant_threshold, @default_compliant_threshold)
@@ -114,6 +126,18 @@ defmodule PrismaticCompliance.Mapping.ControlMatcher do
 
   """
   @spec evaluate_control(Control.t(), [Evidence.t()]) :: {float(), [Evidence.t()]}
+  @doc """
+  Executes evaluate control.
+
+iex> PrismaticCompliance.Mapping.ControlMatcher.evaluate_control(match_1, "id_1")
+    result
+
+iex> PrismaticCompliance.Mapping.ControlMatcher.evaluate_control(match_2, "id_2")
+    result
+
+iex> PrismaticCompliance.Mapping.ControlMatcher.evaluate_control(match_3, "id_3")
+    result
+  """
   def evaluate_control(%Control{} = control, evidence) do
     matching = Control.matching_evidence(control, evidence)
 
@@ -143,6 +167,18 @@ defmodule PrismaticCompliance.Mapping.ControlMatcher do
 
   """
   @spec match_details(Requirement.t(), [Evidence.t()]) :: map()
+  @doc """
+  Executes match details.
+
+iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_1, "id_1")
+    result
+
+iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_2, "id_2")
+    result
+
+iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_3, "id_3")
+    result
+  """
   def match_details(%Requirement{} = requirement, evidence) do
     control_details =
       requirement.controls

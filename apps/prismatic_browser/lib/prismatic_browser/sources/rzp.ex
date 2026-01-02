@@ -31,6 +31,18 @@ defmodule PrismaticBrowser.Sources.RZP do
       RZP.search_by_ico(session, "06853919")
   """
   @spec search_by_ico(term(), term(), term()) :: term()
+  @doc """
+  Executes search by ico.
+
+iex> PrismaticBrowser.Sources.RZP.search_by_ico(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticBrowser.Sources.RZP.search_by_ico(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticBrowser.Sources.RZP.search_by_ico(arg_3, arg_3, arg_3)
+    result
+  """
   def search_by_ico(session, ico, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 

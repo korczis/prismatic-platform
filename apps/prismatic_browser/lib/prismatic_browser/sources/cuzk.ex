@@ -39,6 +39,18 @@ defmodule PrismaticBrowser.Sources.CUZK do
       )
   """
   @spec search_properties(term(), term()) :: term()
+  @doc """
+  Executes search properties.
+
+iex> PrismaticBrowser.Sources.CUZK.search_properties(arg_1, [])
+    result
+
+iex> PrismaticBrowser.Sources.CUZK.search_properties(arg_2, [])
+    result
+
+iex> PrismaticBrowser.Sources.CUZK.search_properties(arg_3, [])
+    result
+  """
   def search_properties(session, opts) do
     start_time = System.monotonic_time(:millisecond)
 

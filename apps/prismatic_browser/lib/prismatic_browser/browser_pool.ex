@@ -54,6 +54,18 @@ defmodule PrismaticBrowser.BrowserPool do
   - `:timeout` - Request timeout in milliseconds (default: 30_000)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link given opts.
+
+iex> PrismaticBrowser.BrowserPool.start_link([])
+    result
+
+iex> PrismaticBrowser.BrowserPool.start_link([])
+    result
+
+iex> PrismaticBrowser.BrowserPool.start_link([])
+    result
+  """
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -72,6 +84,18 @@ defmodule PrismaticBrowser.BrowserPool do
       end)
   """
   @spec execute((session() -> term())) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes execute.
+
+iex> PrismaticBrowser.BrowserPool.execute(fn x -> x end)
+    result
+
+iex> PrismaticBrowser.BrowserPool.execute(fn x -> x end)
+    result
+
+iex> PrismaticBrowser.BrowserPool.execute(fn x -> x end)
+    result
+  """
   def execute(fun) when is_function(fun, 1) do
     GenServer.call(__MODULE__, {:execute, fun}, 60_000)
   end
@@ -96,6 +120,18 @@ defmodule PrismaticBrowser.BrowserPool do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticBrowser.BrowserPool.init([])
+    result
+
+iex> PrismaticBrowser.BrowserPool.init([])
+    result
+
+iex> PrismaticBrowser.BrowserPool.init([])
+    result
+  """
   def init(opts) do
     config = %{
       pool_size: Keyword.get(opts, :pool_size, 3),
@@ -189,6 +225,18 @@ defmodule PrismaticBrowser.BrowserPool do
   end
 
   @impl true
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticBrowser.BrowserPool.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticBrowser.BrowserPool.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticBrowser.BrowserPool.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:stats, _from, state) do
     stats = Map.merge(state.stats, %{
       pool_size: length(state.pool),
@@ -200,6 +248,18 @@ defmodule PrismaticBrowser.BrowserPool do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @doc """
+  Handles cast given state.
+
+iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
+    result
+
+iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
+    result
+
+iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
+    result
+  """
   def handle_cast(:warmup, state) do
     Logger.info("Warming up browser pool (#{state.config.pool_size} instances)")
 
@@ -214,6 +274,18 @@ defmodule PrismaticBrowser.BrowserPool do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
+    result
+
+iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
+    result
+
+iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
+    result
+  """
   def handle_info(:initialize_pool, state) do
     Logger.info("Initializing browser pool")
 

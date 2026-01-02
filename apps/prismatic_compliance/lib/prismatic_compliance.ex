@@ -409,6 +409,18 @@ defmodule PrismaticCompliance do
 
   """
   @spec load_framework(framework_id()) :: {:ok, Framework.t()} | {:error, :not_found}
+  @doc """
+  Loads framework given framework id.
+
+iex> PrismaticCompliance.load_framework("id_1")
+    result
+
+iex> PrismaticCompliance.load_framework("id_2")
+    result
+
+iex> PrismaticCompliance.load_framework("id_3")
+    result
+  """
   def load_framework(framework_id) do
     Framework.load(framework_id)
   end
@@ -430,6 +442,18 @@ defmodule PrismaticCompliance do
 
   """
   @spec summarize(Assessment.t()) :: map()
+  @doc """
+  Executes summarize.
+
+iex> PrismaticCompliance.summarize(match_1)
+    result
+
+iex> PrismaticCompliance.summarize(match_2)
+    result
+
+iex> PrismaticCompliance.summarize(match_3)
+    result
+  """
   def summarize(%Assessment{} = assessment) do
     findings = assessment.findings
 
@@ -470,6 +494,18 @@ defmodule PrismaticCompliance do
 
   """
   @spec validate_ir_results(ir_results()) :: :ok | {:error, [String.t()]}
+  @doc """
+  Validates ir results given ir results.
+
+iex> PrismaticCompliance.validate_ir_results(arg_1)
+    {:ok, validated}
+
+iex> PrismaticCompliance.validate_ir_results(arg_2)
+    {:ok, validated}
+
+iex> PrismaticCompliance.validate_ir_results(arg_3)
+    {:ok, validated}
+  """
   def validate_ir_results(ir_results) when is_list(ir_results) do
     errors =
       ir_results

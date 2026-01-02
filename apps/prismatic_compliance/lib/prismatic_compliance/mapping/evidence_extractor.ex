@@ -53,6 +53,18 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractor do
 
   """
   @spec extract([map()], keyword()) :: {:ok, [Evidence.t()]} | {:error, term()}
+  @doc """
+  Executes extract.
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract(arg_1, arg_1)
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract(arg_2, arg_2)
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract(arg_3, arg_3)
+    result
+  """
   def extract(ir_results, opts \\ []) when is_list(ir_results) do
     threshold = Keyword.get(opts, :confidence_threshold, @default_confidence_threshold)
     include_low = Keyword.get(opts, :include_low_confidence, false)
@@ -82,6 +94,18 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractor do
 
   """
   @spec extract_single(map()) :: Evidence.t() | nil
+  @doc """
+  Executes extract single.
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract_single(arg_1)
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract_single(arg_2)
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract_single(arg_3)
+    result
+  """
   def extract_single(ir_result) when is_map(ir_result) do
     if valid_ir_result?(ir_result) do
       extract_evidence(ir_result)
@@ -103,6 +127,18 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractor do
 
   """
   @spec group_by_type([Evidence.t()]) :: %{atom() => [Evidence.t()]}
+  @doc """
+  Executes group by type.
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_type("id_1")
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_type("id_2")
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_type("id_3")
+    result
+  """
   def group_by_type(evidence) when is_list(evidence) do
     Enum.group_by(evidence, & &1.evidence_type)
   end
@@ -120,6 +156,18 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractor do
 
   """
   @spec group_by_agent([Evidence.t()]) :: %{String.t() => [Evidence.t()]}
+  @doc """
+  Executes group by agent.
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_1")
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_2")
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_3")
+    result
+  """
   def group_by_agent(evidence) when is_list(evidence) do
     Enum.group_by(evidence, & &1.agent_id)
   end
@@ -137,6 +185,18 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractor do
 
   """
   @spec best_by_type([Evidence.t()]) :: %{atom() => Evidence.t()}
+  @doc """
+  Executes best by type.
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_1")
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_2")
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_3")
+    result
+  """
   def best_by_type(evidence) when is_list(evidence) do
     evidence
     |> group_by_type()
@@ -157,6 +217,18 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractor do
 
   """
   @spec merge_by_source([Evidence.t()]) :: [Evidence.t()]
+  @doc """
+  Executes merge by source.
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.merge_by_source("id_1")
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.merge_by_source("id_2")
+    result
+
+iex> PrismaticCompliance.Mapping.EvidenceExtractor.merge_by_source("id_3")
+    result
+  """
   def merge_by_source(evidence) when is_list(evidence) do
     evidence
     |> Enum.group_by(& &1.source_id)

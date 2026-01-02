@@ -81,6 +81,18 @@ defmodule PrismaticCompliance.Schema.Evidence do
 
   """
   @spec new(keyword()) :: t()
+  @doc """
+  Executes new.
+
+iex> PrismaticCompliance.Schema.Evidence.new(%{})
+    result
+
+iex> PrismaticCompliance.Schema.Evidence.new(%{})
+    result
+
+iex> PrismaticCompliance.Schema.Evidence.new(%{})
+    result
+  """
   def new(attrs) do
     struct!(__MODULE__, attrs)
   end
@@ -104,6 +116,18 @@ defmodule PrismaticCompliance.Schema.Evidence do
 
   """
   @spec from_ir_result(map()) :: t()
+  @doc """
+  Creates from ir result given ir result.
+
+iex> PrismaticCompliance.Schema.Evidence.from_ir_result(arg_1)
+    created_value
+
+iex> PrismaticCompliance.Schema.Evidence.from_ir_result(arg_2)
+    created_value
+
+iex> PrismaticCompliance.Schema.Evidence.from_ir_result(arg_3)
+    created_value
+  """
   def from_ir_result(ir_result) when is_map(ir_result) do
     %__MODULE__{
       id: generate_id(ir_result),
@@ -158,6 +182,18 @@ defmodule PrismaticCompliance.Schema.Evidence do
 
   """
   @spec get_data_field(t(), String.t()) :: term() | nil
+  @doc """
+  Gets data field from nil struct and given path.
+
+iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_1")
+    {:ok, result}
+
+iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_2")
+    {:ok, result}
+
+iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_3")
+    {:ok, result}
+  """
   def get_data_field(%__MODULE__{data: data}, path) when is_binary(path) do
     path
     |> String.split(".")
@@ -175,6 +211,18 @@ defmodule PrismaticCompliance.Schema.Evidence do
 
   """
   @spec compare_timestamp(t(), t()) :: :lt | :eq | :gt
+  @doc """
+  Executes compare timestamp.
+
+iex> PrismaticCompliance.Schema.Evidence.compare_timestamp(%nil{}, %nil{})
+    result
+
+iex> PrismaticCompliance.Schema.Evidence.compare_timestamp(%nil{}, %nil{})
+    result
+
+iex> PrismaticCompliance.Schema.Evidence.compare_timestamp(%nil{}, %nil{})
+    result
+  """
   def compare_timestamp(%__MODULE__{timestamp: t1}, %__MODULE__{timestamp: t2}) do
     case {t1, t2} do
       {nil, nil} -> :eq

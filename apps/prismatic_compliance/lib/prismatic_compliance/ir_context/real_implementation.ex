@@ -24,6 +24,19 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
   alias Prismatic.Investigations
 
   @impl true
+  @spec get_investigation(String.t() | integer()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets investigation given investigation id.
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_1")
+    {:ok, result}
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_2")
+    {:ok, result}
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_3")
+    {:ok, result}
+  """
   def get_investigation(investigation_id) do
     Logger.debug("IRContext.RealImplementation: Fetching investigation #{investigation_id}")
 
@@ -46,6 +59,19 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
   end
 
   @impl true
+  @spec list_investigations(term()) :: list()
+  @doc """
+  Lists investigations given criteria.
+
+iex> PrismaticCompliance.IRContext.RealImplementation.list_investigations(arg_1)
+    [...]
+
+iex> PrismaticCompliance.IRContext.RealImplementation.list_investigations(arg_2)
+    [...]
+
+iex> PrismaticCompliance.IRContext.RealImplementation.list_investigations(arg_3)
+    [...]
+  """
   def list_investigations(criteria) do
     Logger.debug("IRContext.RealImplementation: Listing investigations with criteria: #{inspect(criteria)}")
 
@@ -63,6 +89,19 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
   end
 
   @impl true
+  @spec get_investigation_artifacts(String.t() | integer()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets investigation artifacts given investigation id.
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_1")
+    {:ok, result}
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_2")
+    {:ok, result}
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_3")
+    {:ok, result}
+  """
   def get_investigation_artifacts(investigation_id) do
     Logger.debug("IRContext.RealImplementation: Fetching artifacts for #{investigation_id}")
 
@@ -88,6 +127,19 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
   end
 
   @impl true
+  @spec get_pvm_execution_data(String.t() | integer()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets pvm execution data given investigation id.
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_1")
+    {:ok, result}
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_2")
+    {:ok, result}
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_3")
+    {:ok, result}
+  """
   def get_pvm_execution_data(investigation_id) do
     Logger.debug("IRContext.RealImplementation: Fetching PVM data for #{investigation_id}")
 
@@ -113,6 +165,19 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
   end
 
   @impl true
+  @spec get_system_health() :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets system health.
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
+    {:ok, result}
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
+    {:ok, result}
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
+    {:ok, result}
+  """
   def get_system_health() do
     Logger.debug("IRContext.RealImplementation: Checking system health")
 
@@ -134,6 +199,19 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
   end
 
   @impl true
+  @spec get_compliance_events(term(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets compliance events given since and given filters.
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_compliance_events(arg_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_compliance_events(arg_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticCompliance.IRContext.RealImplementation.get_compliance_events(arg_3, arg_3)
+    {:ok, result}
+  """
   def get_compliance_events(since, filters) do
     Logger.debug("IRContext.RealImplementation: Fetching compliance events since #{since}")
 
@@ -168,6 +246,19 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
   end
 
   @impl true
+  @spec search_investigations(Ecto.Query.t(), list()) :: term()
+  @doc """
+  Executes search investigations.
+
+iex> PrismaticCompliance.IRContext.RealImplementation.search_investigations(arg_1, [])
+    result
+
+iex> PrismaticCompliance.IRContext.RealImplementation.search_investigations(arg_2, [])
+    result
+
+iex> PrismaticCompliance.IRContext.RealImplementation.search_investigations(arg_3, [])
+    result
+  """
   def search_investigations(query, opts) do
     Logger.debug("IRContext.RealImplementation: Searching investigations with query: #{inspect(query)}")
 

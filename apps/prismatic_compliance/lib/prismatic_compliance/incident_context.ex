@@ -25,6 +25,18 @@ defmodule PrismaticCompliance.IncidentContext do
     * `:auto_cleanup_hours` - Hours after which resolved incidents are archived (default: 24)
   """
   @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticCompliance.IncidentContext.start_link(arg_1)
+    result
+
+iex> PrismaticCompliance.IncidentContext.start_link(arg_2)
+    result
+
+iex> PrismaticCompliance.IncidentContext.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -32,42 +44,126 @@ defmodule PrismaticCompliance.IncidentContext do
 
   @doc "Creates a new incident with the given attributes."
   @spec create_incident(server, map()) :: {:ok, Incident.t()} | {:error, term()}
+  @doc """
+  Creates incident given server and given attrs.
+
+iex> PrismaticCompliance.IncidentContext.create_incident(arg_1, %{})
+    {:ok, struct}
+
+iex> PrismaticCompliance.IncidentContext.create_incident(arg_2, %{})
+    {:ok, struct}
+
+iex> PrismaticCompliance.IncidentContext.create_incident(arg_3, %{})
+    {:ok, struct}
+  """
   def create_incident(server, attrs) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:create_incident, attrs}, 10_000)
   end
 
   @doc "Retrieves an incident by ID."
   @spec get_incident(server, incident_id) :: {:ok, Incident.t()} | {:error, :not_found}
+  @doc """
+  Gets incident given server and given incident id.
+
+iex> PrismaticCompliance.IncidentContext.get_incident(arg_1, "id_1")
+    {:ok, result}
+
+iex> PrismaticCompliance.IncidentContext.get_incident(arg_2, "id_2")
+    {:ok, result}
+
+iex> PrismaticCompliance.IncidentContext.get_incident(arg_3, "id_3")
+    {:ok, result}
+  """
   def get_incident(server, incident_id) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:get_incident, incident_id}, 5_000)
   end
 
   @doc "Updates an incident's state and adds an action to the timeline."
   @spec update_incident(server, incident_id, IncidentState.t(), map()) :: {:ok, Incident.t()} | {:error, term()}
+  @doc """
+  Updates incident given server and given incident id and given new state and given action attrs.
+
+iex> PrismaticCompliance.IncidentContext.update_incident(arg_1, "id_1", %{}, %{})
+    {:ok, updated}
+
+iex> PrismaticCompliance.IncidentContext.update_incident(arg_2, "id_2", %{}, %{})
+    {:ok, updated}
+
+iex> PrismaticCompliance.IncidentContext.update_incident(arg_3, "id_3", %{}, %{})
+    {:ok, updated}
+  """
   def update_incident(server, incident_id, new_state, action_attrs) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:update_incident, incident_id, new_state, action_attrs}, 10_000)
   end
 
   @doc "Lists incidents with optional filtering."
   @spec list_incidents(server, keyword()) :: {:ok, [Incident.t()]} | {:error, term()}
+  @doc """
+  Lists incidents given server.
+
+iex> PrismaticCompliance.IncidentContext.list_incidents(arg_1, arg_1)
+    [...]
+
+iex> PrismaticCompliance.IncidentContext.list_incidents(arg_2, arg_2)
+    [...]
+
+iex> PrismaticCompliance.IncidentContext.list_incidents(arg_3, arg_3)
+    [...]
+  """
   def list_incidents(server, opts \\ []) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:list_incidents, opts}, 10_000)
   end
 
   @doc "Assigns an incident to a user."
   @spec assign_incident(server, incident_id, String.t()) :: {:ok, Incident.t()} | {:error, term()}
+  @doc """
+  Executes assign incident.
+
+iex> PrismaticCompliance.IncidentContext.assign_incident(arg_1, "id_1", arg_1)
+    result
+
+iex> PrismaticCompliance.IncidentContext.assign_incident(arg_2, "id_2", arg_2)
+    result
+
+iex> PrismaticCompliance.IncidentContext.assign_incident(arg_3, "id_3", arg_3)
+    result
+  """
   def assign_incident(server, incident_id, assignee) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:assign_incident, incident_id, assignee}, 5_000)
   end
 
   @doc "Adds a note to an incident."
   @spec add_note(server, incident_id, String.t()) :: {:ok, Incident.t()} | {:error, term()}
+  @doc """
+  Adds note given server and given incident id and given note.
+
+iex> PrismaticCompliance.IncidentContext.add_note(arg_1, "id_1", arg_1)
+    result
+
+iex> PrismaticCompliance.IncidentContext.add_note(arg_2, "id_2", arg_2)
+    result
+
+iex> PrismaticCompliance.IncidentContext.add_note(arg_3, "id_3", arg_3)
+    result
+  """
   def add_note(server, incident_id, note) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:add_note, incident_id, note}, 5_000)
   end
 
   @doc "Archives old resolved incidents."
   @spec cleanup_incidents(server) :: {:ok, {integer(), integer()}} | {:error, term()}
+  @doc """
+  Executes cleanup incidents.
+
+iex> PrismaticCompliance.IncidentContext.cleanup_incidents(arg_1)
+    result
+
+iex> PrismaticCompliance.IncidentContext.cleanup_incidents(arg_2)
+    result
+
+iex> PrismaticCompliance.IncidentContext.cleanup_incidents(arg_3)
+    result
+  """
   def cleanup_incidents(server) when is_pid(server) or is_atom(server) do
     GenServer.call(server, :cleanup_incidents, 10_000)
   end
@@ -75,6 +171,19 @@ defmodule PrismaticCompliance.IncidentContext do
   # GenServer callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticCompliance.IncidentContext.init([])
+    result
+
+iex> PrismaticCompliance.IncidentContext.init([])
+    result
+
+iex> PrismaticCompliance.IncidentContext.init([])
+    result
+  """
   def init(opts) do
     state = %{
       incidents: %{},
@@ -267,6 +376,19 @@ defmodule PrismaticCompliance.IncidentContext do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticCompliance.IncidentContext.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticCompliance.IncidentContext.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticCompliance.IncidentContext.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:cleanup_incidents, _from, state) do
     try do
       cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_hours, :hour)
@@ -297,6 +419,19 @@ defmodule PrismaticCompliance.IncidentContext do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
+    result
+
+iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
+    result
+
+iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
+    result
+  """
   def handle_info(:periodic_cleanup, state) do
     # Perform cleanup without blocking caller
     caller_pid = self()

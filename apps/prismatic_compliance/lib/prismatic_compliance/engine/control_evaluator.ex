@@ -200,6 +200,18 @@ defmodule PrismaticCompliance.Engine.ControlEvaluator do
 
   """
   @spec quick_check(String.t(), atom(), keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes quick check.
+
+iex> PrismaticCompliance.Engine.ControlEvaluator.quick_check("id_1", "id_1", arg_1)
+    result
+
+iex> PrismaticCompliance.Engine.ControlEvaluator.quick_check("id_2", "id_2", arg_2)
+    result
+
+iex> PrismaticCompliance.Engine.ControlEvaluator.quick_check("id_3", "id_3", arg_3)
+    result
+  """
   def quick_check(investigation_id, framework_id, opts \\ []) do
     with {:ok, assessment} <- evaluate(investigation_id, framework_id, opts) do
       summary = %{

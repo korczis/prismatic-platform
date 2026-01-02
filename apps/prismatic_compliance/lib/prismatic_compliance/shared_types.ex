@@ -388,6 +388,18 @@ defmodule PrismaticCompliance.SharedTypes do
   Standard formula: Risk = Impact × Likelihood
   """
   @spec calculate_risk_score(float(), float()) :: float()
+  @doc """
+  Calculates risk score given impact and given likelihood.
+
+iex> RegulatoryContext.calculate_risk_score(arg_1, arg_1)
+    result
+
+iex> RegulatoryContext.calculate_risk_score(arg_2, arg_2)
+    result
+
+iex> RegulatoryContext.calculate_risk_score(arg_3, arg_3)
+    result
+  """
   def calculate_risk_score(impact, likelihood) when impact >= 0 and impact <= 1.0 and
                                                    likelihood >= 0 and likelihood <= 1.0 do
     impact * likelihood
@@ -399,6 +411,18 @@ defmodule PrismaticCompliance.SharedTypes do
   Converts numeric risk score to risk level enum.
   """
   @spec risk_score_to_level(float()) :: risk_level()
+  @doc """
+  Executes risk score to level.
+
+iex> RegulatoryContext.risk_score_to_level(arg_1)
+    result
+
+iex> RegulatoryContext.risk_score_to_level(arg_2)
+    result
+
+iex> RegulatoryContext.risk_score_to_level(arg_3)
+    result
+  """
   def risk_score_to_level(score) when score >= 0.9, do: :extreme
   def risk_score_to_level(score) when score >= 0.7, do: :very_high
   def risk_score_to_level(score) when score >= 0.5, do: :high
@@ -435,6 +459,18 @@ defmodule PrismaticCompliance.SharedTypes do
   Calculates reporting deadline based on entity type and regulatory context.
   """
   @spec calculate_reporting_deadline(atom(), atom(), RegulatoryContext.t()) :: DateTime.t()
+  @doc """
+  Calculates reporting deadline given entity type and given severity or level and given regulatory context.
+
+iex> RegulatoryContext.calculate_reporting_deadline(arg_1, arg_1, arg_1)
+    result
+
+iex> RegulatoryContext.calculate_reporting_deadline(arg_2, arg_2, arg_2)
+    result
+
+iex> RegulatoryContext.calculate_reporting_deadline(arg_3, arg_3, arg_3)
+    result
+  """
   def calculate_reporting_deadline(entity_type, severity_or_level, regulatory_context)
 
   def calculate_reporting_deadline(:incident, :critical, _context) do

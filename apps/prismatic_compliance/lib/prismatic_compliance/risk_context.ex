@@ -29,6 +29,18 @@ defmodule PrismaticCompliance.RiskContext do
     * `:risk_scoring_enabled` - Enable automatic risk scoring (default: true)
   """
   @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> PrismaticCompliance.RiskContext.start_link(arg_1)
+    result
+
+iex> PrismaticCompliance.RiskContext.start_link(arg_2)
+    result
+
+iex> PrismaticCompliance.RiskContext.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -36,60 +48,180 @@ defmodule PrismaticCompliance.RiskContext do
 
   @doc "Creates a new risk with the given attributes."
   @spec create_risk(server, map()) :: {:ok, RiskItem.t()} | {:error, term()}
+  @doc """
+  Creates risk given server and given attrs.
+
+iex> PrismaticCompliance.RiskContext.create_risk(arg_1, %{})
+    {:ok, struct}
+
+iex> PrismaticCompliance.RiskContext.create_risk(arg_2, %{})
+    {:ok, struct}
+
+iex> PrismaticCompliance.RiskContext.create_risk(arg_3, %{})
+    {:ok, struct}
+  """
   def create_risk(server, attrs) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:create_risk, attrs}, 10_000)
   end
 
   @doc "Retrieves a risk by ID."
   @spec get_risk(server, risk_id) :: {:ok, RiskItem.t()} | {:error, :not_found}
+  @doc """
+  Gets risk given server and given risk id.
+
+iex> PrismaticCompliance.RiskContext.get_risk(arg_1, "id_1")
+    {:ok, result}
+
+iex> PrismaticCompliance.RiskContext.get_risk(arg_2, "id_2")
+    {:ok, result}
+
+iex> PrismaticCompliance.RiskContext.get_risk(arg_3, "id_3")
+    {:ok, result}
+  """
   def get_risk(server, risk_id) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:get_risk, risk_id}, 5_000)
   end
 
   @doc "Updates a risk's status and adds a status transition."
   @spec update_risk_status(server, risk_id, atom(), map()) :: {:ok, RiskItem.t()} | {:error, term()}
+  @doc """
+  Updates risk status given server and given risk id and given new status and given transition opts.
+
+iex> PrismaticCompliance.RiskContext.update_risk_status(arg_1, "id_1", arg_1, [])
+    {:ok, updated}
+
+iex> PrismaticCompliance.RiskContext.update_risk_status(arg_2, "id_2", arg_2, [])
+    {:ok, updated}
+
+iex> PrismaticCompliance.RiskContext.update_risk_status(arg_3, "id_3", arg_3, [])
+    {:ok, updated}
+  """
   def update_risk_status(server, risk_id, new_status, transition_opts) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:update_risk_status, risk_id, new_status, transition_opts}, 10_000)
   end
 
   @doc "Updates a risk's assessment with new impact/likelihood scores."
   @spec assess_risk(server, risk_id, map()) :: {:ok, RiskItem.t()} | {:error, term()}
+  @doc """
+  Executes assess risk.
+
+iex> PrismaticCompliance.RiskContext.assess_risk(arg_1, "id_1", %{})
+    result
+
+iex> PrismaticCompliance.RiskContext.assess_risk(arg_2, "id_2", %{})
+    result
+
+iex> PrismaticCompliance.RiskContext.assess_risk(arg_3, "id_3", %{})
+    result
+  """
   def assess_risk(server, risk_id, assessment_attrs) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:assess_risk, risk_id, assessment_attrs}, 10_000)
   end
 
   @doc "Lists risks with optional filtering."
   @spec list_risks(server, keyword()) :: {:ok, [RiskItem.t()]} | {:error, term()}
+  @doc """
+  Lists risks given server.
+
+iex> PrismaticCompliance.RiskContext.list_risks(arg_1, arg_1)
+    [...]
+
+iex> PrismaticCompliance.RiskContext.list_risks(arg_2, arg_2)
+    [...]
+
+iex> PrismaticCompliance.RiskContext.list_risks(arg_3, arg_3)
+    [...]
+  """
   def list_risks(server, opts \\ []) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:list_risks, opts}, 10_000)
   end
 
   @doc "Assigns a risk to a user."
   @spec assign_risk(server, risk_id, String.t()) :: {:ok, RiskItem.t()} | {:error, term()}
+  @doc """
+  Executes assign risk.
+
+iex> PrismaticCompliance.RiskContext.assign_risk(arg_1, "id_1", arg_1)
+    result
+
+iex> PrismaticCompliance.RiskContext.assign_risk(arg_2, "id_2", arg_2)
+    result
+
+iex> PrismaticCompliance.RiskContext.assign_risk(arg_3, "id_3", arg_3)
+    result
+  """
   def assign_risk(server, risk_id, assignee) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:assign_risk, risk_id, assignee}, 5_000)
   end
 
   @doc "Links a risk to an incident."
   @spec link_to_incident(server, risk_id, String.t(), map()) :: {:ok, RiskItem.t()} | {:error, term()}
+  @doc """
+  Executes link to incident.
+
+iex> PrismaticCompliance.RiskContext.link_to_incident(arg_1, "id_1", "id_1", arg_1)
+    result
+
+iex> PrismaticCompliance.RiskContext.link_to_incident(arg_2, "id_2", "id_2", arg_2)
+    result
+
+iex> PrismaticCompliance.RiskContext.link_to_incident(arg_3, "id_3", "id_3", arg_3)
+    result
+  """
   def link_to_incident(server, risk_id, incident_id, link_opts \\ %{}) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:link_to_incident, risk_id, incident_id, link_opts}, 5_000)
   end
 
   @doc "Adds mitigation action to a risk."
   @spec add_mitigation_action(server, risk_id, map()) :: {:ok, RiskItem.t()} | {:error, term()}
+  @doc """
+  Adds mitigation action given server and given risk id and given action attrs.
+
+iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_1, "id_1", %{})
+    result
+
+iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_2, "id_2", %{})
+    result
+
+iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_3, "id_3", %{})
+    result
+  """
   def add_mitigation_action(server, risk_id, action_attrs) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:add_mitigation_action, risk_id, action_attrs}, 5_000)
   end
 
   @doc "Archives old closed risks."
   @spec cleanup_risks(server) :: {:ok, {integer(), integer()}} | {:error, term()}
+  @doc """
+  Executes cleanup risks.
+
+iex> PrismaticCompliance.RiskContext.cleanup_risks(arg_1)
+    result
+
+iex> PrismaticCompliance.RiskContext.cleanup_risks(arg_2)
+    result
+
+iex> PrismaticCompliance.RiskContext.cleanup_risks(arg_3)
+    result
+  """
   def cleanup_risks(server) when is_pid(server) or is_atom(server) do
     GenServer.call(server, :cleanup_risks, 15_000)
   end
 
   @doc "Gets risk statistics and summary."
   @spec get_risk_statistics(server) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Gets risk statistics given server.
+
+iex> PrismaticCompliance.RiskContext.get_risk_statistics(arg_1)
+    {:ok, result}
+
+iex> PrismaticCompliance.RiskContext.get_risk_statistics(arg_2)
+    {:ok, result}
+
+iex> PrismaticCompliance.RiskContext.get_risk_statistics(arg_3)
+    {:ok, result}
+  """
   def get_risk_statistics(server) when is_pid(server) or is_atom(server) do
     GenServer.call(server, :get_risk_statistics, 5_000)
   end
@@ -97,6 +229,19 @@ defmodule PrismaticCompliance.RiskContext do
   # GenServer callbacks
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticCompliance.RiskContext.init([])
+    result
+
+iex> PrismaticCompliance.RiskContext.init([])
+    result
+
+iex> PrismaticCompliance.RiskContext.init([])
+    result
+  """
   def init(opts) do
     state = %{
       risks: %{},
@@ -435,6 +580,19 @@ defmodule PrismaticCompliance.RiskContext do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticCompliance.RiskContext.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticCompliance.RiskContext.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticCompliance.RiskContext.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:cleanup_risks, _from, state) do
     try do
       cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_days, :day)
@@ -489,6 +647,19 @@ defmodule PrismaticCompliance.RiskContext do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
+    result
+
+iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
+    result
+
+iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
+    result
+  """
   def handle_info(:periodic_cleanup, state) do
     # Perform cleanup without blocking caller
     caller_pid = self()

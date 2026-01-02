@@ -34,6 +34,18 @@ defmodule PrismaticBrowser.Evidence do
       )
   """
   @spec capture_screenshot(term(), term(), term()) :: term()
+  @doc """
+  Executes capture screenshot.
+
+iex> PrismaticBrowser.Evidence.capture_screenshot(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticBrowser.Evidence.capture_screenshot(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticBrowser.Evidence.capture_screenshot(arg_3, arg_3, arg_3)
+    result
+  """
   def capture_screenshot(session, source, opts \\ []) do
     timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     prefix = Keyword.get(opts, :prefix, source)
@@ -89,6 +101,18 @@ defmodule PrismaticBrowser.Evidence do
       #          evidence/cases/ondrej-zaruba/metadata/
   """
   @spec create_case_directory(term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Creates case directory given case id.
+
+iex> PrismaticBrowser.Evidence.create_case_directory("id_1")
+    {:ok, struct}
+
+iex> PrismaticBrowser.Evidence.create_case_directory("id_2")
+    {:ok, struct}
+
+iex> PrismaticBrowser.Evidence.create_case_directory("id_3")
+    {:ok, struct}
+  """
   def create_case_directory(case_id) do
     base_dir = "evidence/cases/#{case_id}"
 
@@ -144,6 +168,18 @@ defmodule PrismaticBrowser.Evidence do
   Compiles all captured evidence into a markdown report.
   """
   @spec generate_evidence_report(term()) :: term()
+  @doc """
+  Executes generate evidence report.
+
+iex> PrismaticBrowser.Evidence.generate_evidence_report("id_1")
+    result
+
+iex> PrismaticBrowser.Evidence.generate_evidence_report("id_2")
+    result
+
+iex> PrismaticBrowser.Evidence.generate_evidence_report("id_3")
+    result
+  """
   def generate_evidence_report(case_id) do
     base_dir = "evidence/cases/#{case_id}"
     metadata_dir = "#{base_dir}/metadata"

@@ -31,6 +31,19 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Mock do
   @behaviour PrismaticCompliance.Behaviours.IRContext
 
   @impl true
+  @spec fetch_investigation_results(String.t() | integer()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Fetches investigation results given investigation id.
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_investigation_results("id_1")
+    {:ok, result}
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_investigation_results("id_2")
+    {:ok, result}
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_investigation_results("id_3")
+    {:ok, result}
+  """
   def fetch_investigation_results(investigation_id) do
     results =
       case investigation_id do
@@ -45,6 +58,19 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Mock do
   end
 
   @impl true
+  @spec fetch_case(String.t() | integer()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Fetches case given case id.
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_case("id_1")
+    {:ok, result}
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_case("id_2")
+    {:ok, result}
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_case("id_3")
+    {:ok, result}
+  """
   def fetch_case(case_id) do
     {:ok,
      %{
@@ -63,6 +89,19 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Mock do
   end
 
   @impl true
+  @spec fetch_run(String.t() | integer()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Fetches run given run id.
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_run("id_1")
+    {:ok, result}
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_run("id_2")
+    {:ok, result}
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_run("id_3")
+    {:ok, result}
+  """
   def fetch_run(run_id) do
     {:ok,
      %{
@@ -83,6 +122,19 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Mock do
   end
 
   @impl true
+  @spec fetch_results_by_type(String.t() | integer(), atom()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Fetches results by type given investigation id and given artifact type.
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_results_by_type("id_1", arg_1)
+    {:ok, result}
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_results_by_type("id_2", arg_2)
+    {:ok, result}
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_results_by_type("id_3", arg_3)
+    {:ok, result}
+  """
   def fetch_results_by_type(investigation_id, artifact_type) do
     with {:ok, all_results} <- fetch_investigation_results(investigation_id) do
       filtered = Enum.filter(all_results, &(&1.artifact_type == artifact_type))
@@ -91,6 +143,19 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Mock do
   end
 
   @impl true
+  @spec fetch_results_by_agent(String.t() | integer(), String.t() | integer()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Fetches results by agent given investigation id and given agent id.
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_results_by_agent("id_1", "id_1")
+    {:ok, result}
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_results_by_agent("id_2", "id_2")
+    {:ok, result}
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_results_by_agent("id_3", "id_3")
+    {:ok, result}
+  """
   def fetch_results_by_agent(investigation_id, agent_id) do
     with {:ok, all_results} <- fetch_investigation_results(investigation_id) do
       filtered = Enum.filter(all_results, &(&1.agent_id == agent_id))
@@ -99,6 +164,19 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Mock do
   end
 
   @impl true
+  @spec list_investigations(list()) :: list()
+  @doc """
+  Lists investigations.
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.list_investigations(arg_1)
+    [...]
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.list_investigations(arg_2)
+    [...]
+
+iex> PrismaticCompliance.Behaviours.IRContext.Mock.list_investigations(arg_3)
+    [...]
+  """
   def list_investigations(_opts \\ []) do
     {:ok,
      [

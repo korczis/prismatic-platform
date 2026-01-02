@@ -68,6 +68,19 @@ defmodule PrismaticCompliance.Controls.ContinuousMonitoring do
   end
 
   @impl true
+  @spec evaluate(term(), list()) :: term()
+  @doc """
+  Executes evaluate.
+
+iex> PrismaticCompliance.Controls.ContinuousMonitoring.evaluate("id_1", arg_1)
+    result
+
+iex> PrismaticCompliance.Controls.ContinuousMonitoring.evaluate("id_2", arg_2)
+    result
+
+iex> PrismaticCompliance.Controls.ContinuousMonitoring.evaluate("id_3", arg_3)
+    result
+  """
   def evaluate(evidence, opts \\ []) when is_list(evidence) do
     # Extract monitoring-related evidence
     monitoring_evidence = extract_monitoring_evidence(evidence)

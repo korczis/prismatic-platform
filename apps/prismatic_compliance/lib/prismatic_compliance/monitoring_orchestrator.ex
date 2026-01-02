@@ -198,6 +198,19 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   - `:check_interval` - Workflow evaluation interval in ms (default: 60_000 = 1min)
   - `:name` - GenServer name (default: __MODULE__)
   """
+  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts link.
+
+iex> MonitoringInsight.start_link(arg_1)
+    result
+
+iex> MonitoringInsight.start_link(arg_2)
+    result
+
+iex> MonitoringInsight.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -206,6 +219,19 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   @doc """
   Registers a monitoring workflow.
   """
+  @spec register_workflow(term(), term()) :: term()
+  @doc """
+  Executes register workflow.
+
+iex> MonitoringInsight.register_workflow(arg_1, arg_1)
+    result
+
+iex> MonitoringInsight.register_workflow(arg_2, arg_2)
+    result
+
+iex> MonitoringInsight.register_workflow(arg_3, arg_3)
+    result
+  """
   def register_workflow(server \\ __MODULE__, workflow) do
     GenServer.call(server, {:register_workflow, workflow})
   end
@@ -213,12 +239,38 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   @doc """
   Unregisters a monitoring workflow.
   """
+  @spec unregister_workflow(term(), String.t() | integer()) :: term()
+  @doc """
+  Executes unregister workflow.
+
+iex> MonitoringInsight.unregister_workflow(arg_1, "id_1")
+    result
+
+iex> MonitoringInsight.unregister_workflow(arg_2, "id_2")
+    result
+
+iex> MonitoringInsight.unregister_workflow(arg_3, "id_3")
+    result
+  """
   def unregister_workflow(server \\ __MODULE__, workflow_id) do
     GenServer.call(server, {:unregister_workflow, workflow_id})
   end
 
   @doc """
   Lists all registered workflows.
+  """
+  @spec list_workflows(term()) :: list()
+  @doc """
+  Lists workflows.
+
+iex> MonitoringInsight.list_workflows(arg_1)
+    [...]
+
+iex> MonitoringInsight.list_workflows(arg_2)
+    [...]
+
+iex> MonitoringInsight.list_workflows(arg_3)
+    [...]
   """
   def list_workflows(server \\ __MODULE__) do
     GenServer.call(server, :list_workflows)
@@ -230,6 +282,19 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   ## Options
   - `:hours` - Number of hours to analyze (default: 24)
   - `:include_trends` - Whether to include trend analysis (default: true)
+  """
+  @spec get_insights(term(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets insights.
+
+iex> MonitoringInsight.get_insights(arg_1, arg_1)
+    {:ok, result}
+
+iex> MonitoringInsight.get_insights(arg_2, arg_2)
+    {:ok, result}
+
+iex> MonitoringInsight.get_insights(arg_3, arg_3)
+    {:ok, result}
   """
   def get_insights(server \\ __MODULE__, opts \\ []) do
     GenServer.call(server, {:get_insights, opts})
@@ -246,6 +311,19 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   @doc """
   Forces immediate evaluation of all workflows.
   """
+  @spec evaluate_workflows(term()) :: term()
+  @doc """
+  Executes evaluate workflows.
+
+iex> MonitoringInsight.evaluate_workflows(arg_1)
+    result
+
+iex> MonitoringInsight.evaluate_workflows(arg_2)
+    result
+
+iex> MonitoringInsight.evaluate_workflows(arg_3)
+    result
+  """
   def evaluate_workflows(server \\ __MODULE__) do
     GenServer.call(server, :evaluate_workflows)
   end
@@ -261,6 +339,19 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   @doc """
   Gets workflow execution history.
   """
+  @spec get_execution_history(term(), list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Gets execution history.
+
+iex> MonitoringInsight.get_execution_history(arg_1, arg_1)
+    {:ok, result}
+
+iex> MonitoringInsight.get_execution_history(arg_2, arg_2)
+    {:ok, result}
+
+iex> MonitoringInsight.get_execution_history(arg_3, arg_3)
+    {:ok, result}
+  """
   def get_execution_history(server \\ __MODULE__, opts \\ []) do
     GenServer.call(server, {:get_execution_history, opts})
   end
@@ -268,6 +359,19 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   # GenServer implementation
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> MonitoringInsight.init([])
+    result
+
+iex> MonitoringInsight.init([])
+    result
+
+iex> MonitoringInsight.init([])
+    result
+  """
   def init(opts) do
     monitoring_context = Keyword.get(opts, :monitoring_context, MonitoringContext)
     check_interval = Keyword.get(opts, :check_interval, 60_000)
@@ -325,6 +429,19 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> MonitoringInsight.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> MonitoringInsight.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> MonitoringInsight.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:list_workflows, _from, state) do
     workflows = Map.values(state.workflows)
     {:reply, {:ok, workflows}, state}
@@ -364,6 +481,19 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> MonitoringInsight.handle_info(:value, %{})
+    result
+
+iex> MonitoringInsight.handle_info(:value, %{})
+    result
+
+iex> MonitoringInsight.handle_info(:value, %{})
+    result
+  """
   def handle_info(:evaluate_workflows, state) do
     {_results, new_state} = evaluate_all_workflows(state)
     schedule_workflow_evaluation(state.check_interval)

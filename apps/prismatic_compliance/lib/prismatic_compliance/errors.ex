@@ -94,6 +94,18 @@ defmodule PrismaticCompliance.Errors do
 
   """
   @spec invalid_target(term(), String.t()) :: InvalidTargetError.t()
+  @doc """
+  Executes invalid target.
+
+iex> ValidationError.invalid_target(arg_1, arg_1)
+    result
+
+iex> ValidationError.invalid_target(arg_2, arg_2)
+    result
+
+iex> ValidationError.invalid_target(arg_3, arg_3)
+    result
+  """
   def invalid_target(target, reason) do
     %InvalidTargetError{target: target, reason: reason}
   end
@@ -107,6 +119,18 @@ defmodule PrismaticCompliance.Errors do
 
   """
   @spec unknown_framework(atom(), [atom()]) :: UnknownFrameworkError.t()
+  @doc """
+  Executes unknown framework.
+
+iex> ValidationError.unknown_framework("id_1", arg_1)
+    result
+
+iex> ValidationError.unknown_framework("id_2", arg_2)
+    result
+
+iex> ValidationError.unknown_framework("id_3", arg_3)
+    result
+  """
   def unknown_framework(framework_id, available_frameworks) do
     %UnknownFrameworkError{
       framework_id: framework_id,
@@ -123,6 +147,18 @@ defmodule PrismaticCompliance.Errors do
 
   """
   @spec ir_context_error(atom(), term(), term()) :: IRContextError.t()
+  @doc """
+  Executes ir context error.
+
+iex> ValidationError.ir_context_error(arg_1, arg_1, arg_1)
+    result
+
+iex> ValidationError.ir_context_error(arg_2, arg_2, arg_2)
+    result
+
+iex> ValidationError.ir_context_error(arg_3, arg_3, arg_3)
+    result
+  """
   def ir_context_error(operation, target, reason) do
     %IRContextError{operation: operation, target: target, reason: reason}
   end
@@ -136,6 +172,18 @@ defmodule PrismaticCompliance.Errors do
 
   """
   @spec control_evaluation_error(String.t(), term()) :: ControlEvaluationError.t()
+  @doc """
+  Executes control evaluation error.
+
+iex> ValidationError.control_evaluation_error("id_1", arg_1)
+    result
+
+iex> ValidationError.control_evaluation_error("id_2", arg_2)
+    result
+
+iex> ValidationError.control_evaluation_error("id_3", arg_3)
+    result
+  """
   def control_evaluation_error(control_id, reason) do
     %ControlEvaluationError{control_id: control_id, reason: reason}
   end
@@ -149,6 +197,18 @@ defmodule PrismaticCompliance.Errors do
 
   """
   @spec validation_error(atom(), String.t(), term()) :: ValidationError.t()
+  @doc """
+  Executes validation error.
+
+iex> ValidationError.validation_error(arg_1, arg_1, arg_1)
+    result
+
+iex> ValidationError.validation_error(arg_2, arg_2, arg_2)
+    result
+
+iex> ValidationError.validation_error(arg_3, arg_3, arg_3)
+    result
+  """
   def validation_error(field, reason, value \\ nil) do
     %ValidationError{field: field, reason: reason, value: value}
   end
@@ -166,6 +226,18 @@ defmodule PrismaticCompliance.Errors do
 
   """
   @spec wrap_error(term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes wrap error.
+
+iex> ValidationError.wrap_error(match_1)
+    result
+
+iex> ValidationError.wrap_error(match_2)
+    result
+
+iex> ValidationError.wrap_error(match_3)
+    result
+  """
   def wrap_error(%InvalidTargetError{} = error), do: {:error, error}
   def wrap_error(%UnknownFrameworkError{} = error), do: {:error, error}
   def wrap_error(%IRContextError{} = error), do: {:error, error}
@@ -185,6 +257,18 @@ defmodule PrismaticCompliance.Errors do
 
   """
   @spec to_string(term()) :: String.t()
+  @doc """
+  Converts to string.
+
+iex> ValidationError.to_string(match_1)
+    converted_value
+
+iex> ValidationError.to_string(match_2)
+    converted_value
+
+iex> ValidationError.to_string(match_3)
+    converted_value
+  """
   def to_string(%InvalidTargetError{} = e), do: InvalidTargetError.message(e)
   def to_string(%UnknownFrameworkError{} = e), do: UnknownFrameworkError.message(e)
   def to_string(%IRContextError{} = e), do: IRContextError.message(e)

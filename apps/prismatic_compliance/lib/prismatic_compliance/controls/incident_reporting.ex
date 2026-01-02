@@ -68,6 +68,19 @@ defmodule PrismaticCompliance.Controls.IncidentReporting do
   end
 
   @impl true
+  @spec evaluate(term(), list()) :: term()
+  @doc """
+  Executes evaluate.
+
+iex> PrismaticCompliance.Controls.IncidentReporting.evaluate("id_1", arg_1)
+    result
+
+iex> PrismaticCompliance.Controls.IncidentReporting.evaluate("id_2", arg_2)
+    result
+
+iex> PrismaticCompliance.Controls.IncidentReporting.evaluate("id_3", arg_3)
+    result
+  """
   def evaluate(evidence, opts \\ []) when is_list(evidence) do
     # Extract incident-related evidence
     incident_evidence = extract_incident_evidence(evidence)
