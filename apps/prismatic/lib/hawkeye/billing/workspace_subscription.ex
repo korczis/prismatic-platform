@@ -506,13 +506,27 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
     end
   end
 
+  # Safe plan atom conversion - only allow known plan atoms (memory safety)
+  @valid_plan_atoms ~w(starter pro business enterprise)a
+  defp safe_plan_to_atom("starter"), do: {:ok, :starter}
+  defp safe_plan_to_atom("pro"), do: {:ok, :pro}
+  defp safe_plan_to_atom("business"), do: {:ok, :business}
+  defp safe_plan_to_atom("enterprise"), do: {:ok, :enterprise}
+  defp safe_plan_to_atom(_invalid), do: {:error, :invalid_plan}
+
   defp create_upgrade_checkout(workspace_id, new_plan, opts) do
     # Use existing Hawkeye.Billing API with explicit provider selection (TASK F.1)
     checkout_opts = Keyword.merge(opts, provider: :dodo)
 
-    case Hawkeye.Billing.create_checkout(workspace_id, String.to_atom(new_plan), checkout_opts) do
-      {:ok, checkout_result} -> {:ok, checkout_result}
-      {:error, reason} -> {:error, reason}
+    case safe_plan_to_atom(new_plan) do
+      {:ok, plan_atom} ->
+        case Hawkeye.Billing.create_checkout(workspace_id, plan_atom, checkout_opts) do
+          {:ok, checkout_result} -> {:ok, checkout_result}
+          {:error, reason} -> {:error, reason}
+        end
+
+      {:error, :invalid_plan} ->
+        {:error, :invalid_plan}
     end
   end
 

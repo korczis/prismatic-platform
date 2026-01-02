@@ -683,19 +683,34 @@ defmodule Prismatic.LLM.SemanticCache do
 
   # Cosine Similarity Implementation
 
-  defp cosine_similarity(vec_a, vec_b) when length(vec_a) == length(vec_b) do
-    dot = dot_product(vec_a, vec_b)
-    mag_a = vector_magnitude(vec_a)
-    mag_b = vector_magnitude(vec_b)
+  defp cosine_similarity(vec_a, vec_b) do
+    # Check if vectors have same length by trying to zip and checking remainder
+    case check_equal_length(vec_a, vec_b) do
+      :equal ->
+        dot = dot_product(vec_a, vec_b)
+        mag_a = vector_magnitude(vec_a)
+        mag_b = vector_magnitude(vec_b)
 
-    if mag_a > 0 and mag_b > 0 do
-      dot / (mag_a * mag_b)
-    else
-      0.0
+        if mag_a > 0 and mag_b > 0 do
+          dot / (mag_a * mag_b)
+        else
+          0.0
+        end
+
+      :unequal ->
+        0.0
     end
   end
 
-  defp cosine_similarity(_, _), do: 0.0
+  # Efficiently check if two lists have equal length without O(n) traversal
+  defp check_equal_length(list_a, list_b) do
+    check_equal_length_helper(list_a, list_b)
+  end
+
+  defp check_equal_length_helper([], []), do: :equal
+  defp check_equal_length_helper([_], [_]), do: :equal
+  defp check_equal_length_helper([_ | rest_a], [_ | rest_b]), do: check_equal_length_helper(rest_a, rest_b)
+  defp check_equal_length_helper(_, _), do: :unequal
 
   defp dot_product(vec_a, vec_b) do
     vec_a

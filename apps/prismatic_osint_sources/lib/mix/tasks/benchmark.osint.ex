@@ -212,9 +212,9 @@ defmodule Mix.Tasks.Benchmark.Osint do
     ╔══════════════════════════════════════════════════════════════════════════╗
     ║   ADAPTER BENCHMARK COVERAGE                                             ║
     ╠══════════════════════════════════════════════════════════════════════════╣
-    ║   Total Adapters:     #{String.pad_leading("#{coverage.totals.adapters}", 10)}                                   ║
-    ║   Suites per Adapter: #{String.pad_leading("#{coverage.totals.suites_per_adapter}", 10)}                                   ║
-    ║   Total Benchmarks:   #{String.pad_leading("#{coverage.totals.total_benchmarks}", 10)}                                   ║
+    ║   Total Adapters:     #{String.pad_leading("#{Map.get(Map.get(coverage, :totals), :adapters)}", 10)}                                   ║
+    ║   Suites per Adapter: #{String.pad_leading("#{Map.get(Map.get(coverage, :totals), :suites_per_adapter)}", 10)}                                   ║
+    ║   Total Benchmarks:   #{String.pad_leading("#{Map.get(Map.get(coverage, :totals), :total_benchmarks)}", 10)}                                   ║
     ╚══════════════════════════════════════════════════════════════════════════╝
     #{IO.ANSI.reset()}
     """)
@@ -314,10 +314,10 @@ defmodule Mix.Tasks.Benchmark.Osint do
     ╔══════════════════════════════════════════════════════════════════════════╗
     ║   BENCHMARK SUMMARY                                                      ║
     ╠══════════════════════════════════════════════════════════════════════════╣
-    ║   Categories Run:     #{String.pad_leading("#{summary.successful_categories}/#{summary.total_categories}", 10)}                                   ║
-    ║   Total Benchmarks:   #{String.pad_leading("#{summary.total_benchmarks}", 10)}                                   ║
-    ║   Duration:           #{String.pad_leading("#{summary.duration_ms}ms", 10)}                                   ║
-    ║   Report Directory:   #{String.pad_trailing(summary.report_directory, 20)}                        ║
+    ║   Categories Run:     #{String.pad_leading("#{Map.get(summary, :successful_categories)}/#{Map.get(summary, :total_categories)}", 10)}                                   ║
+    ║   Total Benchmarks:   #{String.pad_leading("#{Map.get(summary, :total_benchmarks)}", 10)}                                   ║
+    ║   Duration:           #{String.pad_leading("#{Map.get(summary, :duration_ms)}ms", 10)}                                   ║
+    ║   Report Directory:   #{String.pad_trailing(Map.get(summary, :report_directory), 20)}                        ║
     ╚══════════════════════════════════════════════════════════════════════════╝
     #{IO.ANSI.reset()}
     """)

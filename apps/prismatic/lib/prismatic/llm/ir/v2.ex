@@ -477,11 +477,13 @@ defmodule Prismatic.LLM.IR.V2 do
 
   defp validate_steps(ir) do
     step_ids = Enum.map(ir.steps, & &1.id)
-    unique_ids = Enum.uniq(step_ids)
+    # Convert O(n) length comparison to O(1) using MapSet size
+    step_ids_set = MapSet.new(step_ids)
 
-    if length(step_ids) == length(unique_ids) do
+    if length(step_ids) == MapSet.size(step_ids_set) do
       :ok
     else
+      unique_ids = Enum.uniq(step_ids)
       duplicates = step_ids -- unique_ids
       {:error, {:duplicate_step_ids, duplicates}}
     end

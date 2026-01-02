@@ -336,13 +336,13 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   def handle_call({:connected_nodes, graph, node_id}, _from, state) do
     incoming =
       graph.edges
-      |> Enum.filter(fn e -> e.to == node_id end)
-      |> Enum.map(fn e -> %{node_id: e.from, type: e.type, node: Map.get(graph.nodes, e.from)} end)
+      |> Enum.filter(fn e -> Map.get(e, :to) == node_id end)
+      |> Enum.map(fn e -> %{node_id: Map.get(e, :from), type: Map.get(e, :type), node: Map.get(graph.nodes, Map.get(e, :from))} end)
 
     outgoing =
       graph.edges
-      |> Enum.filter(fn e -> e.from == node_id end)
-      |> Enum.map(fn e -> %{node_id: e.to, type: e.type, node: Map.get(graph.nodes, e.to)} end)
+      |> Enum.filter(fn e -> Map.get(e, :from) == node_id end)
+      |> Enum.map(fn e -> %{node_id: Map.get(e, :to), type: Map.get(e, :type), node: Map.get(graph.nodes, Map.get(e, :to))} end)
 
     {:reply, {:ok, %{incoming: incoming, outgoing: outgoing}}, state}
   end
@@ -361,23 +361,23 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
           %{
             id: id,
             label: node_label(node),
-            type: node.type,
-            severity: node.severity,
-            confidence: node.confidence
+            type: Map.get(node, :type),
+            severity: Map.get(node, :severity),
+            confidence: Map.get(node, :confidence)
           }
         end),
       edges:
         Enum.map(graph.edges, fn edge ->
           %{
-            source: edge.from,
-            target: edge.to,
-            type: edge.type,
-            weight: edge.weight
+            source: Map.get(edge, :from),
+            target: Map.get(edge, :to),
+            type: Map.get(edge, :type),
+            weight: Map.get(edge, :weight)
           }
         end),
       metadata: %{
-        domain: graph.domain,
-        created_at: graph.created_at,
+        domain: Map.get(graph, :domain),
+        created_at: Map.get(graph, :created_at),
         node_count: map_size(graph.nodes),
         edge_count: length(graph.edges)
       }
@@ -450,7 +450,7 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
     # Connect root to top-level evidence
     edges =
       Enum.reduce(nodes, edges, fn {id, node}, acc ->
-        if id != root_id and node.type in [:service, :asset, :scan] do
+        if id != root_id and Map.get(node, :type) in [:service, :asset, :scan] do
           edge = %{
             from: root_id,
             to: id,
@@ -499,7 +499,7 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
         []
       end
     end)
-    |> Enum.reject(fn e -> is_nil(e.from) or is_nil(e.to) end)
+    |> Enum.reject(fn e -> is_nil(Map.get(e, :from)) or is_nil(Map.get(e, :to)) end)
   end
 
   defp build_causal_edges(evidence_list, _nodes) do
@@ -539,7 +539,7 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
           metadata: %{relationship: :ioc_to_threat}
         }
       end)
-      |> Enum.reject(fn e -> is_nil(e.from) end)
+      |> Enum.reject(fn e -> is_nil(Map.get(e, :from)) end)
 
     vuln_edges ++ ioc_edges
   end
@@ -567,7 +567,7 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
         metadata: %{time_diff_hours: DateTime.diff(b[:timestamp], a[:timestamp], :hour)}
       }
     end)
-    |> Enum.reject(fn e -> is_nil(e.from) or is_nil(e.to) end)
+    |> Enum.reject(fn e -> is_nil(Map.get(e, :from)) or is_nil(Map.get(e, :to)) end)
   end
 
   defp related?(_vuln, _gap), do: false
@@ -585,10 +585,10 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
     if current in visited do
       []
     else
-      outgoing_edges = Enum.filter(graph.edges, fn e -> e.from == current end)
+      outgoing_edges = Enum.filter(graph.edges, fn e -> Map.get(e, :from) == current end)
 
       Enum.flat_map(outgoing_edges, fn edge ->
-        find_all_paths(graph, edge.to, target, [current | visited])
+        find_all_paths(graph, Map.get(edge, :to), target, [current | visited])
       end)
     end
   end
@@ -598,23 +598,23 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   # =============================================================================
 
   defp build_explanation_chain(graph, node_id, chain) do
-    incoming_edges = Enum.filter(graph.edges, fn e -> e.to == node_id end)
+    incoming_edges = Enum.filter(graph.edges, fn e -> Map.get(e, :to) == node_id end)
 
     case incoming_edges do
       [] ->
         chain
 
       [edge | _rest] ->
-        parent_node = Map.get(graph.nodes, edge.from)
+        parent_node = Map.get(graph.nodes, Map.get(edge, :from))
 
         if parent_node do
           step = %{
             node: parent_node,
-            relationship: edge.type,
-            weight: edge.weight
+            relationship: Map.get(edge, :type),
+            weight: Map.get(edge, :weight)
           }
 
-          build_explanation_chain(graph, edge.from, [step | chain])
+          build_explanation_chain(graph, Map.get(edge, :from), [step | chain])
         else
           chain
         end
@@ -629,14 +629,14 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
     # Find all nodes that corroborate this finding
     corroborating_edges =
       Enum.filter(graph.edges, fn e ->
-        e.to == finding_id and e.type == :corroborates
+        Map.get(e, :to) == finding_id and Map.get(e, :type) == :corroborates
       end)
 
     confidences =
       [Map.get(graph.nodes, finding_id)] ++
-        Enum.map(corroborating_edges, fn e -> Map.get(graph.nodes, e.from) end)
+        Enum.map(corroborating_edges, fn e -> Map.get(graph.nodes, Map.get(e, :from)) end)
       |> Enum.reject(&is_nil/1)
-      |> Enum.map(& &1.confidence)
+      |> Enum.map(& Map.get(&1, :confidence))
 
     case confidences do
       [] -> 0.5
@@ -667,15 +667,15 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
     node_scores =
       graph.nodes
       |> Enum.map(fn {_id, node} ->
-        base_score = Map.get(severity_weights, node.severity, 0.3)
+        base_score = Map.get(severity_weights, Map.get(node, :severity), 0.3)
         # Weight by confidence
-        base_score * node.confidence
+        base_score * Map.get(node, :confidence)
       end)
 
     # Calculate connectivity boost
     edge_boost =
       graph.edges
-      |> Enum.count(fn e -> e.type in [:corroborates, :causes] end)
+      |> Enum.count(fn e -> Map.get(e, :type) in [:corroborates, :causes] end)
       |> then(fn count -> min(1.5, 1.0 + count * 0.05) end)
 
     avg_score =

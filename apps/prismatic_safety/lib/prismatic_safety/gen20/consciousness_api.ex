@@ -54,8 +54,8 @@ defmodule Prismatic.Safety.Gen20.ConsciousnessAPI do
 
   require Logger
 
+  # Note: FederationNode reserved for future cross-platform synchronization integration
   alias Prismatic.Safety.Gen20.{
-    FederationNode,
     TrinityGate,
     EvolutionSafetyBoundaries
   }
@@ -215,7 +215,7 @@ defmodule Prismatic.Safety.Gen20.ConsciousnessAPI do
   """
   @spec collapse_superposition(consciousness_id(), String.t(), atom()) ::
           {:ok, consciousness_state()} | {:error, term()}
-  def collapse_superposition(consciousness_id, superposition_id, mode \\ :fitness_weighted) do
+  def collapse_superposition(_consciousness_id, superposition_id, mode \\ :fitness_weighted) do
     Logger.info("[Gen20.ConsciousnessAPI] Collapsing superposition #{superposition_id}")
 
     with {:ok, :authenticated} <- verify_authentication([]),

@@ -397,6 +397,15 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
     end
   end
 
+  # Safe atom conversion for theorem names - uses bounded hash for memory safety
+  # Atoms are never garbage collected, so we must bound the atom space
+  defp safe_theorem_atom(name) when is_binary(name) do
+    # Use first 16 chars of MD5 hash for bounded, deterministic atom names
+    hash = :crypto.hash(:md5, name) |> Base.encode16(case: :lower) |> binary_part(0, 16)
+    # credo:disable-for-next-line Prismatic.Credo.Check.MemorySafety
+    String.to_atom("thm_#{hash}")
+  end
+
   defp translate_parsed_theorem(parsed, opts) do
     include_axioms = Keyword.get(opts, :include_axioms, true)
     normalize = Keyword.get(opts, :normalize, true)
@@ -406,11 +415,11 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
     # Translate proposition to Prolog rules
     rules = rules ++ translate_proposition_to_rules(parsed.proposition)
 
-    # Add theorem fact
+    # Add theorem fact (use safe atom conversion)
     theorem_fact =
       {:compound, :theorem,
        [
-         {:atom, String.to_atom(parsed.name)},
+         {:atom, safe_theorem_atom(parsed.name)},
          {:atom, parsed.type}
        ]}
 
@@ -497,7 +506,7 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
       |> Enum.map(&String.trim/1)
       |> Enum.map(&extract_predicate_name/1)
 
-    combined_name = Enum.join(predicates, "_and_") |> String.to_atom()
+    combined_name = safe_predicate_atom(Enum.join(Enum.map(predicates, &Atom.to_string/1), "_and_"))
 
     [
       {:rule, {:compound, combined_name, []},
@@ -514,7 +523,7 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
       |> Enum.map(&String.trim/1)
       |> Enum.map(&extract_predicate_name/1)
 
-    combined_name = Enum.join(predicates, "_or_") |> String.to_atom()
+    combined_name = safe_predicate_atom(Enum.join(Enum.map(predicates, &Atom.to_string/1), "_or_"))
 
     Enum.map(predicates, fn p ->
       {:rule, {:compound, combined_name, []}, [{:compound, p, []}]}
@@ -526,9 +535,10 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
     case Regex.run(~r/∃\s*(\w+)\s*(?::\s*\w+)?,\s*(.+)/s, prop) do
       [_, _var, body] ->
         pred_name = extract_predicate_name(body)
+        exists_name = safe_predicate_atom("exists_#{pred_name}")
 
         [
-          {:rule, {:compound, String.to_atom("exists_#{pred_name}"), []},
+          {:rule, {:compound, exists_name, []},
            [{:compound, pred_name, [{:atom, :witness}]}]}
         ]
 
@@ -542,13 +552,24 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
     [{:compound, pred_name, []}]
   end
 
+  # Safe predicate atom conversion - uses bounded hash for memory safety
+  defp safe_predicate_atom(name) when is_binary(name) do
+    hash = :crypto.hash(:md5, name) |> Base.encode16(case: :lower) |> binary_part(0, 16)
+    # credo:disable-for-next-line Prismatic.Credo.Check.MemorySafety
+    String.to_atom("pred_#{hash}")
+  end
+
+  defp safe_predicate_atom(name) when is_atom(name), do: name
+
   defp extract_predicate_name(prop) do
-    # Extract a valid predicate name from proposition
-    prop
-    |> String.trim()
-    |> String.replace(~r/[^a-zA-Z0-9_]/, "_")
-    |> String.downcase()
-    |> String.to_atom()
+    # Extract a valid predicate name from proposition using safe bounded hash
+    normalized =
+      prop
+      |> String.trim()
+      |> String.replace(~r/[^a-zA-Z0-9_]/, "_")
+      |> String.downcase()
+
+    safe_predicate_atom(normalized)
   end
 
   defp translate_body_to_goals(body, var) do

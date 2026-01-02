@@ -411,18 +411,20 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
 
   defp predict_next_patterns(history) do
     # Simple prediction based on frequency
-    if length(history) > 10 do
-      recent = Enum.take(history, 10)
+    case history do
+      [_, _, _, _, _, _, _, _, _, _, _ | _] ->
+        recent = Enum.take(history, 10)
 
-      most_common =
-        recent
-        |> Enum.group_by(& &1.type)
-        |> Enum.max_by(fn {_type, items} -> length(items) end, fn -> {:unknown, []} end)
-        |> elem(0)
+        most_common =
+          recent
+          |> Enum.group_by(& &1.type)
+          |> Enum.max_by(fn {_type, items} -> length(items) end, fn -> {:unknown, []} end)
+          |> elem(0)
 
-      %{predicted_next_type: most_common, confidence: 0.7}
-    else
-      %{predicted_next_type: :unknown, confidence: 0.0}
+        %{predicted_next_type: most_common, confidence: 0.7}
+
+      _ ->
+        %{predicted_next_type: :unknown, confidence: 0.0}
     end
   end
 
@@ -436,37 +438,41 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
 
   defp detect_anomalies(history) do
     # Detect unusual patterns
-    if length(history) > 20 do
-      avg_per_hour = length(history) / 24
-      current_hour = DateTime.utc_now().hour
-      current_hour_count = Enum.count(history, fn item -> item.timestamp.hour == current_hour end)
+    case history do
+      [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ | _] ->
+        avg_per_hour = length(history) / 24
+        current_hour = DateTime.utc_now().hour
+        current_hour_count = Enum.count(history, fn item -> item.timestamp.hour == current_hour end)
 
-      if current_hour_count > avg_per_hour * 3 do
-        [%{type: :high_activity, hour: current_hour, count: current_hour_count}]
-      else
+        if current_hour_count > avg_per_hour * 3 do
+          [%{type: :high_activity, hour: current_hour, count: current_hour_count}]
+        else
+          []
+        end
+
+      _ ->
         []
-      end
-    else
-      []
     end
   end
 
   defp analyze_trends(history) do
     # Analyze trends over time
-    if length(history) > 10 do
-      recent = Enum.take(history, 5)
-      older = Enum.slice(history, 5, 5)
+    case history do
+      [_, _, _, _, _, _, _, _, _, _, _ | _] ->
+        recent = Enum.take(history, 5)
+        older = Enum.slice(history, 5, 5)
 
-      recent_rate = length(recent)
-      older_rate = length(older)
+        recent_rate = length(recent)
+        older_rate = length(older)
 
-      cond do
-        recent_rate > older_rate * 1.5 -> :increasing
-        recent_rate < older_rate * 0.5 -> :decreasing
-        true -> :stable
-      end
-    else
-      :insufficient_data
+        cond do
+          recent_rate > older_rate * 1.5 -> :increasing
+          recent_rate < older_rate * 0.5 -> :decreasing
+          true -> :stable
+        end
+
+      _ ->
+        :insufficient_data
     end
   end
 
@@ -489,7 +495,8 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
   defp maybe_add_tenant_diversity_suggestion(suggestions, history) do
     tenant_count = history |> Enum.map(& &1.tenant_id) |> Enum.uniq() |> length()
 
-    if tenant_count == 1 and length(history) > 50 do
+    # Check if history has at least 50 entries and only one tenant
+    if tenant_count == 1 and length(history) >= 50 do
       ["Single tenant detected - ensure multi-tenant testing" | suggestions]
     else
       suggestions

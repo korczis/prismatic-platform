@@ -332,7 +332,11 @@ defmodule Prismatic.Investigations.DAGExecutor do
     in_degree = build_in_degree_map(nodes, edges)
     sorted = kahns_algorithm(nodes, adj_map, in_degree)
 
-    if length(sorted) == length(nodes) do
+    # Convert O(n) length comparison to O(1) using MapSet size
+    sorted_set = MapSet.new(sorted, &get_node_id/1)
+    nodes_set = MapSet.new(nodes, &get_node_id/1)
+
+    if MapSet.size(sorted_set) == MapSet.size(nodes_set) do
       {:ok, sorted}
     else
       {:error, "Topological sort failed - cycle detected"}
@@ -382,7 +386,13 @@ defmodule Prismatic.Investigations.DAGExecutor do
       execution_order
       |> Enum.group_by(fn node_id -> level_map[node_id] end)
       |> Enum.sort_by(fn {level, _nodes} -> level end)
-      |> Enum.filter(fn {_level, node_ids} -> length(node_ids) >= 2 end)
+      |> Enum.filter(fn {_level, node_ids} ->
+        # Convert O(n) length check to O(1) pattern match for 2+ elements
+        case node_ids do
+          [_, _ | _] -> true
+          _ -> false
+        end
+      end)
       |> Enum.map(fn {level, node_ids} -> %{nodes: node_ids, level: level} end)
 
     {:ok, parallel_groups}

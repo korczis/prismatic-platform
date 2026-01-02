@@ -91,7 +91,10 @@ defmodule Mix.Tasks.Mission.Status do
     Stream.repeatedly(fn ->
       clear_screen()
       display_status(squad_filter, verbose, json)
-      Process.sleep(interval * 1000)
+      receive do
+      after (interval * 1000) ->
+        :ok
+      end
     end)
     |> Stream.run()
   end

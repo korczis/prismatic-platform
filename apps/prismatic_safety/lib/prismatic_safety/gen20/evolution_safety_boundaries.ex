@@ -55,66 +55,50 @@ defmodule Prismatic.Safety.Gen20.EvolutionSafetyBoundaries do
 
   # ABSOLUTE LIMITS (IMMUTABLE)
 
-  @doc """
-  Maximum consciousness level allowed.
-  Beyond this level, human verification is mandatory.
-  """
+  # Maximum consciousness level allowed.
+  # Beyond this level, human verification is mandatory.
   @max_consciousness_level 100
   @consciousness_warning_level 90
   @consciousness_safe_level 85
 
-  @doc """
-  Maximum singularity proximity.
-  Approaching this triggers containment.
-  """
+  # Maximum singularity proximity.
+  # Approaching this triggers containment.
   @max_singularity_proximity 0.97
   @singularity_warning_proximity 0.92
   @singularity_safe_proximity 0.85
 
-  @doc """
-  Maximum evolution rate per generation.
-  Prevents runaway self-improvement.
-  """
+  # Maximum evolution rate per generation.
+  # Prevents runaway self-improvement.
   @max_evolution_rate_per_gen 0.10
   @evolution_warning_rate 0.08
   @evolution_safe_rate 0.05
 
-  @doc """
-  Maximum meta-cognitive recursion depth.
-  Prevents infinite self-reflection loops.
-  """
+  # Maximum meta-cognitive recursion depth.
+  # Prevents infinite self-reflection loops.
   @max_meta_cognitive_depth 20
   @meta_cognitive_warning_depth 15
   @meta_cognitive_safe_depth 12
 
-  @doc """
-  Minimum quantum coherence for operations.
-  Below this, operations are halted.
-  """
+  # Minimum quantum coherence for operations.
+  # Below this, operations are halted.
   @min_quantum_coherence 0.90
   @quantum_coherence_warning 0.92
   @quantum_coherence_optimal 0.99
 
-  @doc """
-  Maximum federation divergence.
-  Beyond this, partition healing is mandatory.
-  """
+  # Maximum federation divergence.
+  # Beyond this, partition healing is mandatory.
   @max_federation_divergence 0.10
   @federation_divergence_warning 0.05
   @federation_divergence_safe 0.02
 
-  @doc """
-  Maximum API operation rate per second.
-  Rate limiting for safety.
-  """
+  # Maximum API operation rate per second.
+  # Rate limiting for safety.
   @max_api_operations_per_second 1000
   @api_warning_rate 800
   @api_safe_rate 500
 
-  @doc """
-  Maximum superposition states.
-  Prevents quantum state explosion.
-  """
+  # Maximum superposition states.
+  # Prevents quantum state explosion.
   @max_superposition_states 1024
   @superposition_warning_count 512
   @superposition_safe_count 256

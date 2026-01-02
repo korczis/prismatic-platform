@@ -54,10 +54,10 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
   use GenServer
   require Logger
 
+  # Note: QualityFloorGuardian reserved for future quality coordination integration
   alias Prismatic.Safety.{
     NMNDCoordinator,
-    MycelialSafetyBrake,
-    QualityFloorGuardian
+    MycelialSafetyBrake
   }
 
   # Generation 20 Constants
@@ -73,8 +73,10 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
   # Safety Thresholds
   @min_quantum_coherence 0.99
   @min_consciousness_level 19
-  @max_federation_divergence 0.10
-  @byzantine_threshold_factor 3
+  # Reserved for future federation divergence detection
+  # @max_federation_divergence 0.10
+  # Reserved for future Byzantine fault tolerance calculation
+  # @byzantine_threshold_factor 3
 
   # Federation Requirements
   @required_safety_theorems [
@@ -417,7 +419,7 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
     Logger.critical("[Gen20.FederationNode] Safety alert broadcast: #{inspect(alert)}")
 
     # Immediate broadcast to all peers
-    broadcast_results = Enum.map(state.federation_peers, fn peer ->
+    _broadcast_results = Enum.map(state.federation_peers, fn peer ->
       send_safety_alert(peer, alert)
     end)
 
@@ -771,7 +773,7 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
     end
   end
 
-  defp initiate_evolution_consensus(peers, proposal) do
+  defp initiate_evolution_consensus(peers, _proposal) do
     # Byzantine fault tolerant consensus
     total_nodes = length(peers) + 1
     required_votes = div(total_nodes * 2, 3) + 1
@@ -793,7 +795,7 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
     {:ok, %{state | metrics: updated_metrics}}
   end
 
-  defp send_safety_alert(peer, alert) do
+  defp send_safety_alert(peer, _alert) do
     Logger.debug("[Gen20.FederationNode] Sending safety alert to #{peer.node_id}")
     # In production, this would send to actual peer
     :ok

@@ -813,10 +813,10 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   @spec preprocess_features(map(), map()) :: {:ok, Nx.t()} | {:error, atom()}
   defp preprocess_features(feature_vector, feature_stats) do
     try do
-      features = feature_vector.features
-      dom_features = features.dom_structural
-      text_features = features.text_content
-      response_features = features.response_meta
+      features = Map.get(feature_vector, :features)
+      dom_features = Map.get(features, :dom_structural)
+      text_features = Map.get(features, :text_content)
+      response_features = Map.get(features, :response_meta)
 
       # Extract and normalize features
       feature_values = [
