@@ -21,9 +21,9 @@ evolution:autoevolve:
     - mix deps.get
   script:
     - echo "🧬 Starting Autonomous Evolution (MEGA-EVOLVE)..."
-    - echo "📊 Phase 1: Gathering metrics..."
+    - 'echo "📊 Phase 1: Gathering metrics..."'
     - mix autoevolve status
-    - echo "🔬 Phase 2: Running evolution cycle..."
+    - 'echo "🔬 Phase 2: Running evolution cycle..."'
     - mix autoevolve mega --force
     - echo "✅ Evolution complete"
   rules:
@@ -73,9 +73,9 @@ healing:autoheal:
     - mix deps.get
   script:
     - echo "🩺 Starting Autonomous Healing (L5 Autonomous)..."
-    - echo "🔍 Phase 1: Scanning for issues..."
+    - 'echo "🔍 Phase 1: Scanning for issues..."'
     - mix autoheal scan --verbose
-    - echo "🔧 Phase 2: Applying autonomous fixes..."
+    - 'echo "🔧 Phase 2: Applying autonomous fixes..."'
     - mix autoheal fix --level=autonomous --force
     - echo "✅ Healing complete"
   rules:
@@ -187,18 +187,18 @@ evolution:full_cycle:
   script:
     - echo "🚀 Starting Full Evolution & Healing Cycle..."
     - echo ""
-    - echo "=== PHASE 1: HEALING ==="
+    - 'echo "=== PHASE 1: HEALING ==="'
     - mix autoheal scan
     - mix autoheal fix --level=autonomous --force || true
     - echo ""
-    - echo "=== PHASE 2: EVOLUTION ==="
+    - 'echo "=== PHASE 2: EVOLUTION ==="'
     - mix autoevolve mega --force
     - echo ""
-    - echo "=== PHASE 3: VERIFICATION ==="
+    - 'echo "=== PHASE 3: VERIFICATION ==="'
     - mix autoheal status
     - mix autoevolve status
     - echo ""
-    - echo "=== PHASE 4: REPORTING ==="
+    - 'echo "=== PHASE 4: REPORTING ==="'
     - mix autoheal report
     - echo ""
     - echo "✅ Full cycle complete"
