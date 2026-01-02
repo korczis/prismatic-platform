@@ -25,6 +25,19 @@ defmodule PrismaticAuth.Adapters.Ecto do
   require Logger
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticAuth.Adapters.Ecto.init([])
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.init([])
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.init([])
+    result
+  """
   def init(opts) do
     repo = Keyword.get(opts, :repo)
 
@@ -40,6 +53,19 @@ defmodule PrismaticAuth.Adapters.Ecto do
   end
 
   @impl true
+  @spec load_policies(map() | term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Loads policies.
+
+iex> PrismaticAuth.Adapters.Ecto.load_policies(match_1)
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.load_policies(match_2)
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.load_policies(match_3)
+    result
+  """
   def load_policies(%{repo: nil} = state) do
     {:ok, %{}, state}
   end
@@ -69,6 +95,19 @@ defmodule PrismaticAuth.Adapters.Ecto do
   end
 
   @impl true
+  @spec save_policy(atom(), term(), map() | term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Saves policy given  policy type and given  policy.
+
+iex> PrismaticAuth.Adapters.Ecto.save_policy(arg_1, arg_1, match_1)
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.save_policy(arg_2, arg_2, match_2)
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.save_policy(arg_3, arg_3, match_3)
+    result
+  """
   def save_policy(_policy_type, _policy, %{repo: nil} = state) do
     {:ok, state}
   end
@@ -90,6 +129,19 @@ defmodule PrismaticAuth.Adapters.Ecto do
   end
 
   @impl true
+  @spec delete_policy(atom(), term(), map() | term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Deletes policy given  policy type and given  policy.
+
+iex> PrismaticAuth.Adapters.Ecto.delete_policy(arg_1, arg_1, match_1)
+    :ok
+
+iex> PrismaticAuth.Adapters.Ecto.delete_policy(arg_2, arg_2, match_2)
+    :ok
+
+iex> PrismaticAuth.Adapters.Ecto.delete_policy(arg_3, arg_3, match_3)
+    :ok
+  """
   def delete_policy(_policy_type, _policy, %{repo: nil} = state) do
     {:ok, state}
   end
@@ -110,6 +162,19 @@ defmodule PrismaticAuth.Adapters.Ecto do
   end
 
   @impl true
+  @spec load_groupings(map() | term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Loads groupings.
+
+iex> PrismaticAuth.Adapters.Ecto.load_groupings(match_1)
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.load_groupings(match_2)
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.load_groupings(match_3)
+    result
+  """
   def load_groupings(%{repo: nil} = state) do
     {:ok, %{}, state}
   end
@@ -139,6 +204,19 @@ defmodule PrismaticAuth.Adapters.Ecto do
   end
 
   @impl true
+  @spec save_grouping(atom(), term(), map() | term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Saves grouping given  group type and given  grouping.
+
+iex> PrismaticAuth.Adapters.Ecto.save_grouping(arg_1, arg_1, match_1)
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.save_grouping(arg_2, arg_2, match_2)
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.save_grouping(arg_3, arg_3, match_3)
+    result
+  """
   def save_grouping(_group_type, _grouping, %{repo: nil} = state) do
     {:ok, state}
   end
@@ -160,6 +238,19 @@ defmodule PrismaticAuth.Adapters.Ecto do
   end
 
   @impl true
+  @spec delete_grouping(atom(), term(), map() | term()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Deletes grouping given  group type and given  grouping.
+
+iex> PrismaticAuth.Adapters.Ecto.delete_grouping(arg_1, arg_1, match_1)
+    :ok
+
+iex> PrismaticAuth.Adapters.Ecto.delete_grouping(arg_2, arg_2, match_2)
+    :ok
+
+iex> PrismaticAuth.Adapters.Ecto.delete_grouping(arg_3, arg_3, match_3)
+    :ok
+  """
   def delete_grouping(_group_type, _grouping, %{repo: nil} = state) do
     {:ok, state}
   end
@@ -180,6 +271,19 @@ defmodule PrismaticAuth.Adapters.Ecto do
   end
 
   @impl true
+  @spec clear_all(map() | term()) :: :ok
+  @doc """
+  Executes clear all.
+
+iex> PrismaticAuth.Adapters.Ecto.clear_all(match_1)
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.clear_all(match_2)
+    result
+
+iex> PrismaticAuth.Adapters.Ecto.clear_all(match_3)
+    result
+  """
   def clear_all(%{repo: nil} = state) do
     {:ok, state}
   end

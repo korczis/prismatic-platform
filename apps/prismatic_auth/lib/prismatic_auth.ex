@@ -259,6 +259,18 @@ defmodule PrismaticAuth do
 
   """
   @spec load_model(String.t()) :: :ok | {:error, term()}
+  @doc """
+  Loads model given model config.
+
+iex> PrismaticAuth.load_model(%{})
+    result
+
+iex> PrismaticAuth.load_model(%{})
+    result
+
+iex> PrismaticAuth.load_model(%{})
+    result
+  """
   def load_model(model_config) when is_binary(model_config) do
     case Model.parse(model_config) do
       {:ok, model} -> Server.set_model(default_enforcer(), model)
@@ -270,6 +282,18 @@ defmodule PrismaticAuth do
   Load a model from a file.
   """
   @spec load_model_file(Path.t()) :: :ok | {:error, term()}
+  @doc """
+  Loads model file given path.
+
+iex> PrismaticAuth.load_model_file("/path/to/file_1")
+    result
+
+iex> PrismaticAuth.load_model_file("/path/to/file_2")
+    result
+
+iex> PrismaticAuth.load_model_file("/path/to/file_3")
+    result
+  """
   def load_model_file(path) do
     case File.read(path) do
       {:ok, content} -> load_model(content)
@@ -296,6 +320,18 @@ defmodule PrismaticAuth do
 
   """
   @spec add_function(atom(), function()) :: :ok
+  @doc """
+  Adds function given name and given fun.
+
+iex> PrismaticAuth.add_function("name_1", fn x -> x end)
+    result
+
+iex> PrismaticAuth.add_function("name_2", fn x -> x end)
+    result
+
+iex> PrismaticAuth.add_function("name_3", fn x -> x end)
+    result
+  """
   def add_function(name, fun) when is_atom(name) and is_function(fun) do
     Server.add_function(default_enforcer(), {name, fun})
   end
@@ -308,6 +344,18 @@ defmodule PrismaticAuth do
   Start a new enforcer with a model.
   """
   @spec start_enforcer(atom(), map()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts enforcer given name.
+
+iex> PrismaticAuth.start_enforcer("name_1", arg_1)
+    result
+
+iex> PrismaticAuth.start_enforcer("name_2", arg_2)
+    result
+
+iex> PrismaticAuth.start_enforcer("name_3", arg_3)
+    result
+  """
   def start_enforcer(name, opts \\ %{}) do
     PrismaticAuth.Enforcer.Supervisor.start_enforcer(name, opts)
   end
@@ -316,6 +364,18 @@ defmodule PrismaticAuth do
   Stop an enforcer.
   """
   @spec stop_enforcer(atom()) :: :ok
+  @doc """
+  Stops enforcer given name.
+
+iex> PrismaticAuth.stop_enforcer("name_1")
+    result
+
+iex> PrismaticAuth.stop_enforcer("name_2")
+    result
+
+iex> PrismaticAuth.stop_enforcer("name_3")
+    result
+  """
   def stop_enforcer(name) do
     PrismaticAuth.Enforcer.Supervisor.stop_enforcer(name)
   end

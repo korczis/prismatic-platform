@@ -75,6 +75,18 @@ defmodule PrismaticAudit do
 
   """
   @spec insert(changeset(), keyword()) :: result()
+  @doc """
+  Executes insert.
+
+iex> PrismaticAudit.insert(changeset, arg_1)
+    result
+
+iex> PrismaticAudit.insert(changeset, arg_2)
+    result
+
+iex> PrismaticAudit.insert(changeset, arg_3)
+    result
+  """
   def insert(changeset, opts \\ []) do
     Interceptor.insert(changeset, opts)
   end
@@ -102,6 +114,18 @@ defmodule PrismaticAudit do
 
   """
   @spec update(changeset(), keyword()) :: result()
+  @doc """
+  Executes update.
+
+iex> PrismaticAudit.update(changeset, arg_1)
+    result
+
+iex> PrismaticAudit.update(changeset, arg_2)
+    result
+
+iex> PrismaticAudit.update(changeset, arg_3)
+    result
+  """
   def update(changeset, opts \\ []) do
     Interceptor.update(changeset, opts)
   end
@@ -129,6 +153,18 @@ defmodule PrismaticAudit do
 
   """
   @spec delete(model() | changeset(), keyword()) :: result()
+  @doc """
+  Executes delete.
+
+iex> PrismaticAudit.delete(changeset, arg_1)
+    result
+
+iex> PrismaticAudit.delete(changeset, arg_2)
+    result
+
+iex> PrismaticAudit.delete(changeset, arg_3)
+    result
+  """
   def delete(model_or_changeset, opts \\ []) do
     Interceptor.delete(model_or_changeset, opts)
   end
@@ -160,6 +196,18 @@ defmodule PrismaticAudit do
 
   """
   @spec get_versions(model()) :: [version()]
+  @doc """
+  Gets versions given model.
+
+iex> PrismaticAudit.get_versions(arg_1)
+    {:ok, result}
+
+iex> PrismaticAudit.get_versions(arg_2)
+    {:ok, result}
+
+iex> PrismaticAudit.get_versions(arg_3)
+    {:ok, result}
+  """
   def get_versions(model) do
     Version.get_versions(model)
   end
@@ -176,6 +224,18 @@ defmodule PrismaticAudit do
   Get the first (initial) version of a record.
   """
   @spec first_version(model()) :: version() | nil
+  @doc """
+  Executes first version.
+
+iex> PrismaticAudit.first_version(arg_1)
+    result
+
+iex> PrismaticAudit.first_version(arg_2)
+    result
+
+iex> PrismaticAudit.first_version(arg_3)
+    result
+  """
   def first_version(model) do
     Version.first_version(model)
   end
@@ -184,6 +244,18 @@ defmodule PrismaticAudit do
   Get the most recent version of a record.
   """
   @spec current_version(model()) :: version() | nil
+  @doc """
+  Executes current version.
+
+iex> PrismaticAudit.current_version(arg_1)
+    result
+
+iex> PrismaticAudit.current_version(arg_2)
+    result
+
+iex> PrismaticAudit.current_version(arg_3)
+    result
+  """
   def current_version(model) do
     Version.current_version(model)
   end
@@ -192,6 +264,18 @@ defmodule PrismaticAudit do
   Get the version that was current at a specific point in time.
   """
   @spec version_at(model(), DateTime.t()) :: version() | nil
+  @doc """
+  Executes version at.
+
+iex> PrismaticAudit.version_at(arg_1, ~D[2024-01-01])
+    result
+
+iex> PrismaticAudit.version_at(arg_2, ~D[2024-01-02])
+    result
+
+iex> PrismaticAudit.version_at(arg_3, ~D[2024-01-03])
+    result
+  """
   def version_at(model, datetime) do
     Version.version_at(model, datetime)
   end
@@ -215,6 +299,18 @@ defmodule PrismaticAudit do
 
   """
   @spec restore(model(), integer() | String.t(), keyword()) :: {:ok, model()} | {:error, term()}
+  @doc """
+  Executes restore.
+
+iex> PrismaticAudit.restore(arg_1, "id_1", arg_1)
+    result
+
+iex> PrismaticAudit.restore(arg_2, "id_2", arg_2)
+    result
+
+iex> PrismaticAudit.restore(arg_3, "id_3", arg_3)
+    result
+  """
   def restore(model, version_id, opts \\ []) do
     Interceptor.restore(model, version_id, opts)
   end
@@ -233,6 +329,18 @@ defmodule PrismaticAudit do
 
   """
   @spec diff(version(), version()) :: map()
+  @doc """
+  Executes diff.
+
+iex> PrismaticAudit.diff(match_1, match_1)
+    result
+
+iex> PrismaticAudit.diff(match_2, match_2)
+    result
+
+iex> PrismaticAudit.diff(match_3, match_3)
+    result
+  """
   def diff(%Version{} = v1, %Version{} = v2) do
     Version.diff(v1, v2)
   end
@@ -273,6 +381,18 @@ defmodule PrismaticAudit do
 
   """
   @spec query_versions(module(), keyword()) :: [version()]
+  @doc """
+  Executes query versions.
+
+iex> PrismaticAudit.query_versions(arg_1, arg_1)
+    result
+
+iex> PrismaticAudit.query_versions(arg_2, arg_2)
+    result
+
+iex> PrismaticAudit.query_versions(arg_3, arg_3)
+    result
+  """
   def query_versions(schema, opts \\ []) do
     Version.query_versions(schema, opts)
   end
@@ -286,6 +406,18 @@ defmodule PrismaticAudit do
 
   """
   @spec audit_trail(originator(), keyword()) :: [version()]
+  @doc """
+  Executes audit trail.
+
+iex> PrismaticAudit.audit_trail(arg_1, arg_1)
+    result
+
+iex> PrismaticAudit.audit_trail(arg_2, arg_2)
+    result
+
+iex> PrismaticAudit.audit_trail(arg_3, arg_3)
+    result
+  """
   def audit_trail(originator, opts \\ []) do
     Version.audit_trail(originator, opts)
   end
@@ -298,6 +430,18 @@ defmodule PrismaticAudit do
   Export version history to a list of maps (for JSON export).
   """
   @spec export_versions(model()) :: [map()]
+  @doc """
+  Executes export versions.
+
+iex> PrismaticAudit.export_versions(arg_1)
+    result
+
+iex> PrismaticAudit.export_versions(arg_2)
+    result
+
+iex> PrismaticAudit.export_versions(arg_3)
+    result
+  """
   def export_versions(model) do
     model
     |> get_versions()

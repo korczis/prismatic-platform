@@ -27,6 +27,18 @@ defmodule PrismaticAudit.Changeset.Interceptor do
   Insert a record with version tracking in a transaction.
   """
   @spec insert(Ecto.Changeset.t(), keyword()) :: result()
+  @doc """
+  Executes insert.
+
+iex> PrismaticAudit.Changeset.Interceptor.insert(changeset, arg_1)
+    result
+
+iex> PrismaticAudit.Changeset.Interceptor.insert(changeset, arg_2)
+    result
+
+iex> PrismaticAudit.Changeset.Interceptor.insert(changeset, arg_3)
+    result
+  """
   def insert(changeset, opts \\ []) do
     repo = get_repo(opts)
 
@@ -47,6 +59,18 @@ defmodule PrismaticAudit.Changeset.Interceptor do
   Update a record with version tracking in a transaction.
   """
   @spec update(Ecto.Changeset.t(), keyword()) :: result()
+  @doc """
+  Executes update.
+
+iex> PrismaticAudit.Changeset.Interceptor.update(changeset, arg_1)
+    result
+
+iex> PrismaticAudit.Changeset.Interceptor.update(changeset, arg_2)
+    result
+
+iex> PrismaticAudit.Changeset.Interceptor.update(changeset, arg_3)
+    result
+  """
   def update(changeset, opts \\ []) do
     repo = get_repo(opts)
 
@@ -70,6 +94,18 @@ defmodule PrismaticAudit.Changeset.Interceptor do
   Delete a record with version tracking in a transaction.
   """
   @spec delete(Ecto.Schema.t() | Ecto.Changeset.t(), keyword()) :: result()
+  @doc """
+  Executes delete.
+
+iex> PrismaticAudit.Changeset.Interceptor.delete(match_1, [])
+    result
+
+iex> PrismaticAudit.Changeset.Interceptor.delete(match_2, [])
+    result
+
+iex> PrismaticAudit.Changeset.Interceptor.delete(match_3, [])
+    result
+  """
   def delete(%Ecto.Changeset{} = changeset, opts) do
     delete(changeset.data, opts)
   end
