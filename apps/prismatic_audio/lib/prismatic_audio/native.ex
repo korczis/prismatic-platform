@@ -17,17 +17,5 @@ defmodule PrismaticAudio.Native do
 
   # Placeholder function - actual audio processing NIFs in Phase 5-6
   @spec add(term(), term()) :: term()
-  @doc """
-  Executes add.
-
-iex> PrismaticAudio.Native.add(arg_1, arg_1)
-    result
-
-iex> PrismaticAudio.Native.add(arg_2, arg_2)
-    result
-
-iex> PrismaticAudio.Native.add(arg_3, arg_3)
-    result
-  """
   def add(a, b), do: a + b
 end

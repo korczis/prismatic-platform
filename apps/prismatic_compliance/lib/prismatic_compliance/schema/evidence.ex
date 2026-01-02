@@ -116,18 +116,6 @@ iex> PrismaticCompliance.Schema.Evidence.new(%{})
 
   """
   @spec from_ir_result(map()) :: t()
-  @doc """
-  Creates from ir result given ir result.
-
-iex> PrismaticCompliance.Schema.Evidence.from_ir_result(arg_1)
-    created_value
-
-iex> PrismaticCompliance.Schema.Evidence.from_ir_result(arg_2)
-    created_value
-
-iex> PrismaticCompliance.Schema.Evidence.from_ir_result(arg_3)
-    created_value
-  """
   def from_ir_result(ir_result) when is_map(ir_result) do
     %__MODULE__{
       id: generate_id(ir_result),
@@ -200,17 +188,6 @@ iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_3
     |> get_nested(data)
   end
 
-  @doc """
-  Compares evidence by timestamp.
-
-  Returns `:lt`, `:eq`, or `:gt` for use with Enum.sort/2.
-
-  ## Examples
-
-      Enum.sort(evidence_list, &Evidence.compare_timestamp/2)
-
-  """
-  @spec compare_timestamp(t(), t()) :: :lt | :eq | :gt
   @doc """
   Executes compare timestamp.
 

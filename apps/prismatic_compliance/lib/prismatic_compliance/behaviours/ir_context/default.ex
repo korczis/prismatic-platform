@@ -162,18 +162,6 @@ iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_run("id_3")
 
   @impl true
   @spec fetch_results_by_type(String.t() | integer(), atom()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Fetches results by type given investigation id and given artifact type.
-
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_type("id_1", arg_1)
-    {:ok, result}
-
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_type("id_2", arg_2)
-    {:ok, result}
-
-iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_type("id_3", arg_3)
-    {:ok, result}
-  """
   def fetch_results_by_type(investigation_id, artifact_type) do
     with {:ok, all_results} <- fetch_investigation_results(investigation_id) do
       filtered =
@@ -210,18 +198,6 @@ iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_agent("id
 
   @impl true
   @spec list_investigations(list()) :: list()
-  @doc """
-  Lists investigations.
-
-iex> PrismaticCompliance.Behaviours.IRContext.Default.list_investigations(arg_1)
-    [...]
-
-iex> PrismaticCompliance.Behaviours.IRContext.Default.list_investigations(arg_2)
-    [...]
-
-iex> PrismaticCompliance.Behaviours.IRContext.Default.list_investigations(arg_3)
-    [...]
-  """
   def list_investigations(opts \\ []) do
     # This would integrate with the actual Investigations context
     # For now, return empty list - to be implemented when integrated
@@ -381,18 +357,6 @@ iex> PrismaticCompliance.Behaviours.IRContext.Default.list_investigations(arg_3)
 
   """
   @spec clear_cache(String.t() | nil) :: :ok
-  @doc """
-  Executes clear cache.
-
-iex> PrismaticCompliance.Behaviours.IRContext.Default.clear_cache(arg_1)
-    result
-
-iex> PrismaticCompliance.Behaviours.IRContext.Default.clear_cache(arg_2)
-    result
-
-iex> PrismaticCompliance.Behaviours.IRContext.Default.clear_cache(arg_3)
-    result
-  """
   def clear_cache(investigation_id \\ nil) do
     ensure_cache_table()
 

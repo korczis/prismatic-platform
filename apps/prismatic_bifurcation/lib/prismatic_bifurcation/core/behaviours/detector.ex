@@ -111,18 +111,6 @@ defmodule PrismaticBifurcation.Core.Behaviours.Detector do
   Checks basic detector structure and required fields.
   """
   @spec default_validate(t()) :: :ok | {:error, term()}
-  @doc """
-  Executes default validate.
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.default_validate(arg_1)
-    result
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.default_validate(arg_2)
-    result
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.default_validate(arg_3)
-    result
-  """
   def default_validate(detector) when is_struct(detector) do
     if function_exported?(detector.__struct__, :detect, 3) do
       :ok
@@ -138,18 +126,6 @@ iex> PrismaticBifurcation.Core.Behaviours.Detector.default_validate(arg_3)
   Provides basic stability analysis using statistical measures.
   """
   @spec default_analyze_stability(t(), time_series()) :: {:ok, stability_result()} | {:error, term()}
-  @doc """
-  Executes default analyze stability.
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.default_analyze_stability(arg_1, ~T[12:00:01])
-    result
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.default_analyze_stability(arg_2, ~T[12:00:02])
-    result
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.default_analyze_stability(arg_3, ~T[12:00:03])
-    result
-  """
   def default_analyze_stability(_detector, time_series) when is_list(time_series) and length(time_series) > 10 do
     try do
       stability_measure = compute_stability_measure(time_series)
@@ -164,12 +140,6 @@ iex> PrismaticBifurcation.Core.Behaviours.Detector.default_analyze_stability(arg
     {:error, :insufficient_data}
   end
 
-  @doc """
-  Compute a simple stability measure from time series.
-
-  Uses variance and trend analysis to assess system stability.
-  """
-  @spec compute_stability_measure(time_series()) :: float()
   @doc """
   Computes stability measure given time series.
 
@@ -201,18 +171,6 @@ iex> PrismaticBifurcation.Core.Behaviours.Detector.compute_stability_measure(~T[
   Infer potential bifurcation type from stability measure.
   """
   @spec infer_bifurcation_from_stability(float()) :: Types.bifurcation_type()
-  @doc """
-  Executes infer bifurcation from stability.
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.infer_bifurcation_from_stability(arg_1)
-    result
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.infer_bifurcation_from_stability(arg_2)
-    result
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.infer_bifurcation_from_stability(arg_3)
-    result
-  """
   def infer_bifurcation_from_stability(stability) when stability < 0.2, do: :crisis
   def infer_bifurcation_from_stability(stability) when stability < 0.4, do: :hopf
   def infer_bifurcation_from_stability(stability) when stability < 0.6, do: :saddle_node
@@ -224,18 +182,6 @@ iex> PrismaticBifurcation.Core.Behaviours.Detector.infer_bifurcation_from_stabil
   Common preprocessing steps used by detectors.
   """
   @spec preprocess_time_series(time_series(), keyword()) :: time_series()
-  @doc """
-  Executes preprocess time series.
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.preprocess_time_series(~T[12:00:01], arg_1)
-    result
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.preprocess_time_series(~T[12:00:02], arg_2)
-    result
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.preprocess_time_series(~T[12:00:03], arg_3)
-    result
-  """
   def preprocess_time_series(time_series, opts \\ []) do
     detrend = Keyword.get(opts, :detrend, true)
     normalize = Keyword.get(opts, :normalize, true)
@@ -247,10 +193,6 @@ iex> PrismaticBifurcation.Core.Behaviours.Detector.preprocess_time_series(~T[12:
     |> maybe_smooth(smooth)
   end
 
-  @doc """
-  Validate time series data quality.
-  """
-  @spec validate_time_series(time_series()) :: :ok | {:error, term()}
   @doc """
   Validates time series given time series.
 
@@ -283,22 +225,6 @@ iex> PrismaticBifurcation.Core.Behaviours.Detector.validate_time_series(~T[12:00
   end
   def validate_time_series(_), do: {:error, :invalid_time_series_format}
 
-  @doc """
-  Compute confidence score from detection evidence.
-  """
-  @spec compute_confidence(map(), keyword()) :: float()
-  @doc """
-  Computes confidence given evidence.
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.compute_confidence("id_1", arg_1)
-    result
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.compute_confidence("id_2", arg_2)
-    result
-
-iex> PrismaticBifurcation.Core.Behaviours.Detector.compute_confidence("id_3", arg_3)
-    result
-  """
   def compute_confidence(evidence, opts \\ []) do
     base_confidence = Keyword.get(opts, :base_confidence, 0.5)
     evidence_weight = Keyword.get(opts, :evidence_weight, 0.4)

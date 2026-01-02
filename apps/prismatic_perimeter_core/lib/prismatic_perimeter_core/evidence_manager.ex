@@ -87,18 +87,6 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
   Start the EvidenceManager GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-iex> PrismaticPerimeterCore.EvidenceManager.start_link(arg_1)
-    result
-
-iex> PrismaticPerimeterCore.EvidenceManager.start_link(arg_2)
-    result
-
-iex> PrismaticPerimeterCore.EvidenceManager.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: @name)
   end
@@ -116,18 +104,6 @@ iex> PrismaticPerimeterCore.EvidenceManager.start_link(arg_3)
 
   """
   @spec init_chain(workspace_id(), map()) :: {:ok, evidence_id()} | {:error, term()}
-  @doc """
-  Initializes chain given workspace id and given metadata.
-
-iex> PrismaticPerimeterCore.EvidenceManager.init_chain("id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.EvidenceManager.init_chain("id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.EvidenceManager.init_chain("id_3", arg_3)
-    result
-  """
   def init_chain(workspace_id, metadata) when is_binary(workspace_id) and is_map(metadata) do
     GenServer.call(@name, {:init_chain, workspace_id, metadata})
   end
@@ -145,30 +121,11 @@ iex> PrismaticPerimeterCore.EvidenceManager.init_chain("id_3", arg_3)
 
   """
   @spec add_evidence(evidence_id(), any(), map()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Adds evidence given evidence id and given data.
-
-iex> PrismaticPerimeterCore.EvidenceManager.add_evidence("id_1", arg_1, arg_1)
-    result
-
-iex> PrismaticPerimeterCore.EvidenceManager.add_evidence("id_2", arg_2, arg_2)
-    result
-
-iex> PrismaticPerimeterCore.EvidenceManager.add_evidence("id_3", arg_3, arg_3)
-    result
-  """
   def add_evidence(evidence_id, data, metadata \\ %{})
       when is_binary(evidence_id) and is_map(metadata) do
     GenServer.call(@name, {:add_evidence, evidence_id, data, metadata})
   end
 
-  @doc """
-  Validate the integrity of an entire evidence chain.
-
-  Returns `:valid` if all cryptographic links are intact, `:invalid` if
-  tampering is detected, or `:corrupted` if the chain structure is damaged.
-  """
-  @spec validate_chain(evidence_id()) :: {:ok, :valid} | {:error, :invalid | :corrupted | term()}
   @doc """
   Validates chain given evidence id.
 
@@ -186,10 +143,6 @@ iex> PrismaticPerimeterCore.EvidenceManager.validate_chain("id_3")
   end
 
   @doc """
-  Get the complete evidence chain with all entries and validation proofs.
-  """
-  @spec get_chain(evidence_id()) :: {:ok, evidence_chain()} | {:error, :not_found | term()}
-  @doc """
   Gets chain given evidence id.
 
 iex> PrismaticPerimeterCore.EvidenceManager.get_chain("id_1")
@@ -205,10 +158,6 @@ iex> PrismaticPerimeterCore.EvidenceManager.get_chain("id_3")
     GenServer.call(@name, {:get_chain, evidence_id})
   end
 
-  @doc """
-  Get a specific evidence entry by its ID.
-  """
-  @spec get_entry(evidence_id(), String.t()) :: {:ok, evidence_entry()} | {:error, :not_found}
   @doc """
   Gets entry given evidence id and given entry id.
 
@@ -226,10 +175,6 @@ iex> PrismaticPerimeterCore.EvidenceManager.get_entry("id_3", "id_3")
   end
 
   @doc """
-  Seal an evidence chain to prevent further modifications.
-  """
-  @spec seal_chain(evidence_id()) :: :ok | {:error, :not_found | :already_sealed}
-  @doc """
   Executes seal chain.
 
 iex> PrismaticPerimeterCore.EvidenceManager.seal_chain("id_1")
@@ -245,10 +190,6 @@ iex> PrismaticPerimeterCore.EvidenceManager.seal_chain("id_3")
     GenServer.call(@name, {:seal_chain, evidence_id})
   end
 
-  @doc """
-  List all evidence chains for a workspace.
-  """
-  @spec list_workspace_chains(workspace_id()) :: {:ok, [evidence_chain()]}
   @doc """
   Lists workspace chains given workspace id.
 
@@ -454,18 +395,6 @@ iex> PrismaticPerimeterCore.EvidenceManager.list_workspace_chains("id_3")
 
   @impl GenServer
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-iex> PrismaticPerimeterCore.EvidenceManager.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-iex> PrismaticPerimeterCore.EvidenceManager.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-iex> PrismaticPerimeterCore.EvidenceManager.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:get_system_status, _from, state) do
     system_status = %{
       total_chains: map_size(state.evidence_chains),

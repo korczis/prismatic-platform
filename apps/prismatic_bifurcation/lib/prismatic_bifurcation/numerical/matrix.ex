@@ -36,18 +36,6 @@ defmodule PrismaticBifurcation.Numerical.Matrix do
   Create an identity matrix of size n x n.
   """
   @spec identity(pos_integer()) :: matrix()
-  @doc """
-  Executes identity.
-
-iex> PrismaticBifurcation.Numerical.Matrix.identity(arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.identity(arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.identity(arg_3)
-    result
-  """
   def identity(n) when n > 0 do
     for i <- 0..(n - 1) do
       for j <- 0..(n - 1) do
@@ -60,18 +48,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.identity(arg_3)
   Create a zero matrix of size m x n.
   """
   @spec zeros(pos_integer(), pos_integer()) :: matrix()
-  @doc """
-  Executes zeros.
-
-iex> PrismaticBifurcation.Numerical.Matrix.zeros(arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.zeros(arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.zeros(arg_3, arg_3)
-    result
-  """
   def zeros(m, n) when m > 0 and n > 0 do
     for _ <- 1..m, do: List.duplicate(0.0, n)
   end
@@ -80,18 +56,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.zeros(arg_3, arg_3)
   Get the dimensions of a matrix.
   """
   @spec dimensions(matrix()) :: {non_neg_integer(), non_neg_integer()}
-  @doc """
-  Executes dimensions.
-
-iex> PrismaticBifurcation.Numerical.Matrix.dimensions(arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.dimensions(arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.dimensions(arg_3)
-    result
-  """
   def dimensions([]), do: {0, 0}
   def dimensions([first_row | _] = matrix) do
     {length(matrix), length(first_row)}
@@ -101,18 +65,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.dimensions(arg_3)
   Transpose a matrix.
   """
   @spec transpose(matrix()) :: matrix()
-  @doc """
-  Executes transpose.
-
-iex> PrismaticBifurcation.Numerical.Matrix.transpose(arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.transpose(arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.transpose(arg_3)
-    result
-  """
   def transpose([]), do: []
   def transpose([[] | _]), do: []
   def transpose(matrix) do
@@ -125,18 +77,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.transpose(arg_3)
   Matrix multiplication: A * B.
   """
   @spec multiply(matrix(), matrix()) :: {:ok, matrix()} | {:error, :incompatible_dimensions}
-  @doc """
-  Executes multiply.
-
-iex> PrismaticBifurcation.Numerical.Matrix.multiply(arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.multiply(arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.multiply(arg_3, arg_3)
-    result
-  """
   def multiply(a, b) do
     {_m, n} = dimensions(a)
     {p, _q} = dimensions(b)
@@ -158,18 +98,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.multiply(arg_3, arg_3)
   Matrix-vector multiplication: A * v.
   """
   @spec multiply_vector(matrix(), vector()) :: {:ok, vector()} | {:error, :incompatible_dimensions}
-  @doc """
-  Executes multiply vector.
-
-iex> PrismaticBifurcation.Numerical.Matrix.multiply_vector(arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.multiply_vector(arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.multiply_vector(arg_3, arg_3)
-    result
-  """
   def multiply_vector(matrix, vector) do
     {_m, n} = dimensions(matrix)
 
@@ -185,18 +113,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.multiply_vector(arg_3, arg_3)
   Compute the dot product of two vectors.
   """
   @spec dot_product(vector(), vector()) :: float()
-  @doc """
-  Executes dot product.
-
-iex> PrismaticBifurcation.Numerical.Matrix.dot_product(arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.dot_product(arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.dot_product(arg_3, arg_3)
-    result
-  """
   def dot_product(v1, v2) do
     Enum.zip(v1, v2)
     |> Enum.reduce(0.0, fn {a, b}, acc -> acc + a * b end)
@@ -206,18 +122,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.dot_product(arg_3, arg_3)
   Compute the Euclidean norm of a vector.
   """
   @spec norm(vector()) :: float()
-  @doc """
-  Executes norm.
-
-iex> PrismaticBifurcation.Numerical.Matrix.norm(arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.norm(arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.norm(arg_3)
-    result
-  """
   def norm(vector) do
     vector
     |> Enum.map(&(&1 * &1))
@@ -229,18 +133,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.norm(arg_3)
   Normalize a vector to unit length.
   """
   @spec normalize(vector()) :: vector()
-  @doc """
-  Executes normalize.
-
-iex> PrismaticBifurcation.Numerical.Matrix.normalize(arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.normalize(arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.normalize(arg_3)
-    result
-  """
   def normalize(vector) do
     n = norm(vector)
     if n < @epsilon do
@@ -254,18 +146,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.normalize(arg_3)
   Add two matrices.
   """
   @spec add(matrix(), matrix()) :: {:ok, matrix()} | {:error, :incompatible_dimensions}
-  @doc """
-  Executes add.
-
-iex> PrismaticBifurcation.Numerical.Matrix.add(arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.add(arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.add(arg_3, arg_3)
-    result
-  """
   def add(a, b) do
     {m1, n1} = dimensions(a)
     {m2, n2} = dimensions(b)
@@ -286,18 +166,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.add(arg_3, arg_3)
   Subtract matrix B from matrix A.
   """
   @spec subtract(matrix(), matrix()) :: {:ok, matrix()} | {:error, :incompatible_dimensions}
-  @doc """
-  Executes subtract.
-
-iex> PrismaticBifurcation.Numerical.Matrix.subtract(arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.subtract(arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.subtract(arg_3, arg_3)
-    result
-  """
   def subtract(a, b) do
     {m1, n1} = dimensions(a)
     {m2, n2} = dimensions(b)
@@ -318,18 +186,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.subtract(arg_3, arg_3)
   Scale a matrix by a scalar.
   """
   @spec scale(matrix(), float()) :: matrix()
-  @doc """
-  Executes scale.
-
-iex> PrismaticBifurcation.Numerical.Matrix.scale(arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.scale(arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.scale(arg_3, arg_3)
-    result
-  """
   def scale(matrix, scalar) do
     Enum.map(matrix, fn row ->
       Enum.map(row, &(&1 * scalar))
@@ -597,18 +453,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.scale(arg_3, arg_3)
   Returns {Q, R} where A = Q * R, Q is orthogonal, R is upper triangular.
   """
   @spec qr_decomposition(matrix()) :: {matrix(), matrix()}
-  @doc """
-  Executes qr decomposition.
-
-iex> PrismaticBifurcation.Numerical.Matrix.qr_decomposition(arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.qr_decomposition(arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.qr_decomposition(arg_3)
-    result
-  """
   def qr_decomposition(matrix) do
     {m, n} = dimensions(matrix)
     columns = transpose(matrix)
@@ -686,18 +530,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.qr_decomposition(arg_3)
   Compute the trace (sum of diagonal elements) of a matrix.
   """
   @spec trace(matrix()) :: float()
-  @doc """
-  Executes trace.
-
-iex> PrismaticBifurcation.Numerical.Matrix.trace(arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.trace(arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.trace(arg_3)
-    result
-  """
   def trace(matrix) do
     matrix
     |> Enum.with_index()
@@ -710,18 +542,6 @@ iex> PrismaticBifurcation.Numerical.Matrix.trace(arg_3)
   Compute the Frobenius norm of a matrix.
   """
   @spec frobenius_norm(matrix()) :: float()
-  @doc """
-  Executes frobenius norm.
-
-iex> PrismaticBifurcation.Numerical.Matrix.frobenius_norm(arg_1)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.frobenius_norm(arg_2)
-    result
-
-iex> PrismaticBifurcation.Numerical.Matrix.frobenius_norm(arg_3)
-    result
-  """
   def frobenius_norm(matrix) do
     matrix
     |> Enum.flat_map(& &1)

@@ -55,18 +55,6 @@ iex> PrismaticAudio.STT.Router.start_link([])
   Routes transcription request to best available provider.
   """
   @spec transcribe(term(), term(), term()) :: term()
-  @doc """
-  Executes transcribe.
-
-iex> PrismaticAudio.STT.Router.transcribe(arg_1, %{}, arg_1)
-    result
-
-iex> PrismaticAudio.STT.Router.transcribe(arg_2, %{}, arg_2)
-    result
-
-iex> PrismaticAudio.STT.Router.transcribe(arg_3, %{}, arg_3)
-    result
-  """
   def transcribe(audio_data, config, opts \\ []) do
     GenServer.call(__MODULE__, {:transcribe, audio_data, config, opts}, 15_000)
   end
@@ -83,18 +71,6 @@ iex> PrismaticAudio.STT.Router.transcribe(arg_3, %{}, arg_3)
   Changes routing policy.
   """
   @spec set_policy(term()) :: term()
-  @doc """
-  Sets policy given policy.
-
-iex> PrismaticAudio.STT.Router.set_policy(arg_1)
-    result
-
-iex> PrismaticAudio.STT.Router.set_policy(arg_2)
-    result
-
-iex> PrismaticAudio.STT.Router.set_policy(arg_3)
-    result
-  """
   def set_policy(policy) when policy in [:latency, :cost, :privacy, :accuracy] do
     GenServer.call(__MODULE__, {:set_policy, policy}, 30_000)
   end
@@ -160,18 +136,6 @@ iex> PrismaticAudio.STT.Router.handle_continue(:value, %{})
   end
 
   @impl true
-  @doc """
-  Handles call from 4-element tuple and given  from and given state.
-
-iex> PrismaticAudio.STT.Router.handle_call({1, 1, 1, 1}, arg_1, %{})
-    result
-
-iex> PrismaticAudio.STT.Router.handle_call({2, 2, 2, 2}, arg_2, %{})
-    result
-
-iex> PrismaticAudio.STT.Router.handle_call({3, 3, 3, 3}, arg_3, %{})
-    result
-  """
   def handle_call(:health_status, _from, state) do
     {:reply, state.health_status, state}
   end

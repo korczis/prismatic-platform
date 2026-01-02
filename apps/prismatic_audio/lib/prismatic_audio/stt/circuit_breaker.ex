@@ -139,18 +139,6 @@ iex> PrismaticAudio.STT.CircuitBreaker.reset("id_3")
   end
 
   @impl true
-  @doc """
-  Handles call given  from.
-
-iex> PrismaticAudio.STT.CircuitBreaker.handle_call(arg_1, arg_1, match_1)
-    result
-
-iex> PrismaticAudio.STT.CircuitBreaker.handle_call(arg_2, arg_2, match_2)
-    result
-
-iex> PrismaticAudio.STT.CircuitBreaker.handle_call(arg_3, arg_3, match_3)
-    result
-  """
   def handle_call(:status, _from, state) do
     {:reply, circuit_status(state), state}
   end

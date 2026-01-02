@@ -95,18 +95,6 @@ defmodule PrismaticBlackboard.Query.Optimizer do
       {:ok, optimized} = Optimizer.optimize(query, prefer_hot_tier: true)
   """
   @spec optimize(map(), optimization_options()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes optimize.
-
-iex> PrismaticBlackboard.Query.Optimizer.optimize(arg_1, arg_1)
-    result
-
-iex> PrismaticBlackboard.Query.Optimizer.optimize(arg_2, arg_2)
-    result
-
-iex> PrismaticBlackboard.Query.Optimizer.optimize(arg_3, arg_3)
-    result
-  """
   def optimize(query, opts \\ []) when is_map(query) do
     optimization_start = System.monotonic_time(:nanosecond)
 
@@ -148,18 +136,6 @@ iex> PrismaticBlackboard.Query.Optimizer.optimize(arg_3, arg_3)
       IO.inspect(plan.estimated_cost)
   """
   @spec create_execution_plan(map()) :: {:ok, execution_plan()}
-  @doc """
-  Creates execution plan given query.
-
-iex> PrismaticBlackboard.Query.Optimizer.create_execution_plan(arg_1)
-    {:ok, struct}
-
-iex> PrismaticBlackboard.Query.Optimizer.create_execution_plan(arg_2)
-    {:ok, struct}
-
-iex> PrismaticBlackboard.Query.Optimizer.create_execution_plan(arg_3)
-    {:ok, struct}
-  """
   def create_execution_plan(query) when is_map(query) do
     memory_tiers = Map.get(query, :memory_tiers) || [:hot, :warm, :cold]
     tier_scan_order = determine_scan_order(query, memory_tiers)
@@ -204,18 +180,6 @@ iex> PrismaticBlackboard.Query.Optimizer.create_execution_plan(arg_3)
       IO.puts(explanation.summary)
   """
   @spec explain_optimizations(map(), map()) :: {:ok, map()}
-  @doc """
-  Executes explain optimizations.
-
-iex> PrismaticBlackboard.Query.Optimizer.explain_optimizations(arg_1, arg_1)
-    result
-
-iex> PrismaticBlackboard.Query.Optimizer.explain_optimizations(arg_2, arg_2)
-    result
-
-iex> PrismaticBlackboard.Query.Optimizer.explain_optimizations(arg_3, arg_3)
-    result
-  """
   def explain_optimizations(original_query, optimized_query) do
     explanation = %{
       summary: generate_optimization_summary(original_query, optimized_query),

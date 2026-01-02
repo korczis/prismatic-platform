@@ -60,18 +60,6 @@ iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_3")
 
   @impl true
   @spec list_investigations(term()) :: list()
-  @doc """
-  Lists investigations given criteria.
-
-iex> PrismaticCompliance.IRContext.RealImplementation.list_investigations(arg_1)
-    [...]
-
-iex> PrismaticCompliance.IRContext.RealImplementation.list_investigations(arg_2)
-    [...]
-
-iex> PrismaticCompliance.IRContext.RealImplementation.list_investigations(arg_3)
-    [...]
-  """
   def list_investigations(criteria) do
     Logger.debug("IRContext.RealImplementation: Listing investigations with criteria: #{inspect(criteria)}")
 
@@ -200,18 +188,6 @@ iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
 
   @impl true
   @spec get_compliance_events(term(), list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets compliance events given since and given filters.
-
-iex> PrismaticCompliance.IRContext.RealImplementation.get_compliance_events(arg_1, arg_1)
-    {:ok, result}
-
-iex> PrismaticCompliance.IRContext.RealImplementation.get_compliance_events(arg_2, arg_2)
-    {:ok, result}
-
-iex> PrismaticCompliance.IRContext.RealImplementation.get_compliance_events(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_compliance_events(since, filters) do
     Logger.debug("IRContext.RealImplementation: Fetching compliance events since #{since}")
 
@@ -247,18 +223,6 @@ iex> PrismaticCompliance.IRContext.RealImplementation.get_compliance_events(arg_
 
   @impl true
   @spec search_investigations(Ecto.Query.t(), list()) :: term()
-  @doc """
-  Executes search investigations.
-
-iex> PrismaticCompliance.IRContext.RealImplementation.search_investigations(arg_1, [])
-    result
-
-iex> PrismaticCompliance.IRContext.RealImplementation.search_investigations(arg_2, [])
-    result
-
-iex> PrismaticCompliance.IRContext.RealImplementation.search_investigations(arg_3, [])
-    result
-  """
   def search_investigations(query, opts) do
     Logger.debug("IRContext.RealImplementation: Searching investigations with query: #{inspect(query)}")
 

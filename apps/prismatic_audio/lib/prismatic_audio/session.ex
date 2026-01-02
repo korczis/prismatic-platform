@@ -54,30 +54,10 @@ iex> PrismaticAudio.Session.start_link([])
     GenServer.start_link(__MODULE__, opts, name: via_tuple(session_id))
   end
 
-  @doc """
-  Processes incoming audio chunk.
-  """
-  @spec process_audio(term(), term()) :: term()
-  @doc """
-  Processes audio given session id and given audio data.
-
-iex> PrismaticAudio.Session.process_audio("id_1", arg_1)
-    result
-
-iex> PrismaticAudio.Session.process_audio("id_2", arg_2)
-    result
-
-iex> PrismaticAudio.Session.process_audio("id_3", arg_3)
-    result
-  """
   def process_audio(session_id, audio_data) do
     GenServer.cast(via_tuple(session_id), {:process_audio, audio_data})
   end
 
-  @doc """
-  Updates session configuration.
-  """
-  @spec update_config(term(), term()) :: {:ok, term()} | {:error, term()}
   @doc """
   Updates config given session id and given config.
 
@@ -95,10 +75,6 @@ iex> PrismaticAudio.Session.update_config("id_3", %{})
   end
 
   @doc """
-  Gets session statistics.
-  """
-  @spec get_stats(term()) :: {:ok, term()} | {:error, term()}
-  @doc """
   Gets stats given session id.
 
 iex> PrismaticAudio.Session.get_stats("id_1")
@@ -114,10 +90,6 @@ iex> PrismaticAudio.Session.get_stats("id_3")
     GenServer.call(via_tuple(session_id), :get_stats)
   end
 
-  @doc """
-  Stops the session.
-  """
-  @spec stop(term()) :: term()
   @doc """
   Executes stop.
 
@@ -215,18 +187,6 @@ iex> PrismaticAudio.Session.stop("id_3")
   end
 
   @impl true
-  @doc """
-  Handles call given  from and given state.
-
-iex> PrismaticAudio.Session.handle_call(arg_1, arg_1, %{})
-    result
-
-iex> PrismaticAudio.Session.handle_call(arg_2, arg_2, %{})
-    result
-
-iex> PrismaticAudio.Session.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:get_stats, _from, state) do
     uptime_ms = System.monotonic_time(:millisecond) - state.started_at
     idle_ms = System.monotonic_time(:millisecond) - state.last_activity
@@ -273,18 +233,6 @@ iex> PrismaticAudio.Session.handle_info(:value, %{})
 
   @impl true
   @spec terminate(term(), term()) :: term()
-  @doc """
-  Executes terminate.
-
-iex> PrismaticAudio.Session.terminate(arg_1, %{})
-    result
-
-iex> PrismaticAudio.Session.terminate(arg_2, %{})
-    result
-
-iex> PrismaticAudio.Session.terminate(arg_3, %{})
-    result
-  """
   def terminate(reason, state) do
     Logger.info("Audio session stopped: #{state.session_id}, reason: #{inspect(reason)}")
 

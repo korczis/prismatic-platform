@@ -74,18 +74,6 @@ defmodule PrismaticStorage.DuckDB.Telemetry do
       end)
   """
   @spec instrument_query(String.t(), list(), function()) :: term()
-  @doc """
-  Executes instrument query.
-
-iex> PrismaticStorage.DuckDB.Telemetry.instrument_query(arg_1, %{}, fn x -> x end)
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.instrument_query(arg_2, %{}, fn x -> x end)
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.instrument_query(arg_3, %{}, fn x -> x end)
-    result
-  """
   def instrument_query(sql, params, fun) do
     metadata = %{
       sql: truncate_sql(sql),
@@ -168,18 +156,6 @@ iex> PrismaticStorage.DuckDB.Telemetry.instrument_query(arg_3, %{}, fn x -> x en
       end)
   """
   @spec instrument_api_operation(atom(), term(), function()) :: term()
-  @doc """
-  Executes instrument api operation.
-
-iex> PrismaticStorage.DuckDB.Telemetry.instrument_api_operation(arg_1, arg_1, fn x -> x end)
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.instrument_api_operation(arg_2, arg_2, fn x -> x end)
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.instrument_api_operation(arg_3, arg_3, fn x -> x end)
-    result
-  """
   def instrument_api_operation(operation, key, fun) do
     metadata = %{
       operation: operation,
@@ -252,18 +228,6 @@ iex> PrismaticStorage.DuckDB.Telemetry.instrument_api_operation(arg_3, arg_3, fn
       end)
   """
   @spec instrument_search(String.t(), function()) :: term()
-  @doc """
-  Executes instrument search.
-
-iex> PrismaticStorage.DuckDB.Telemetry.instrument_search(arg_1, fn x -> x end)
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.instrument_search(arg_2, fn x -> x end)
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.instrument_search(arg_3, fn x -> x end)
-    result
-  """
   def instrument_search(query_string, fun) do
     metadata = %{
       query_string: query_string,
@@ -343,18 +307,6 @@ iex> PrismaticStorage.DuckDB.Telemetry.instrument_search(arg_3, fn x -> x end)
       })
   """
   @spec emit_health_check(atom(), map()) :: :ok
-  @doc """
-  Emits health check given status and given details.
-
-iex> PrismaticStorage.DuckDB.Telemetry.emit_health_check(arg_1, arg_1)
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.emit_health_check(arg_2, arg_2)
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.emit_health_check(arg_3, arg_3)
-    result
-  """
   def emit_health_check(status, details) do
     measurements = %{
       healthy: status == :healthy,
@@ -395,18 +347,6 @@ iex> PrismaticStorage.DuckDB.Telemetry.emit_health_check(arg_3, arg_3)
       })
   """
   @spec emit_pool_stats(map()) :: :ok
-  @doc """
-  Emits pool stats given stats.
-
-iex> PrismaticStorage.DuckDB.Telemetry.emit_pool_stats(arg_1)
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.emit_pool_stats(arg_2)
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.emit_pool_stats(arg_3)
-    result
-  """
   def emit_pool_stats(stats) do
     measurements = %{
       query_count: Map.get(stats, :query_count, 0),
@@ -649,18 +589,6 @@ iex> PrismaticStorage.DuckDB.Telemetry.emit_pool_stats(arg_3)
   ## Handler Functions
 
   @spec handle_query_stop(atom() | term(), list(), list() | map(), keyword() | map()) :: term()
-  @doc """
-  Handles query stop given  event and given measurements and given metadata and given  config.
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_query_stop(arg_1, arg_1, arg_1, %{})
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_query_stop(arg_2, arg_2, arg_2, %{})
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_query_stop(arg_3, arg_3, arg_3, %{})
-    result
-  """
   def handle_query_stop(_event, measurements, metadata, _config) do
     if metadata.success do
       Logger.debug(
@@ -670,18 +598,6 @@ iex> PrismaticStorage.DuckDB.Telemetry.handle_query_stop(arg_3, arg_3, arg_3, %{
   end
 
   @spec handle_query_exception(atom() | term(), list(), list() | map(), keyword() | map()) :: term()
-  @doc """
-  Handles query exception given  event and given measurements and given metadata and given  config.
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_query_exception(arg_1, arg_1, arg_1, %{})
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_query_exception(arg_2, arg_2, arg_2, %{})
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_query_exception(arg_3, arg_3, arg_3, %{})
-    result
-  """
   def handle_query_exception(_event, measurements, metadata, _config) do
     Logger.error(
       "Query failed: #{metadata.sql} after #{measurements.duration}μs - #{inspect(metadata.error)}"
@@ -689,36 +605,12 @@ iex> PrismaticStorage.DuckDB.Telemetry.handle_query_exception(arg_3, arg_3, arg_
   end
 
   @spec handle_health_check(atom() | term(), list(), list() | map(), keyword() | map()) :: term()
-  @doc """
-  Handles health check given  event and given measurements and given metadata and given  config.
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_health_check(arg_1, arg_1, arg_1, %{})
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_health_check(arg_2, arg_2, arg_2, %{})
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_health_check(arg_3, arg_3, arg_3, %{})
-    result
-  """
   def handle_health_check(_event, measurements, metadata, _config) do
     status = if measurements.healthy, do: "HEALTHY", else: "UNHEALTHY"
     Logger.info("Health check: #{status} - #{inspect(metadata)}")
   end
 
   @spec handle_performance_degradation(atom() | term(), list(), list() | map(), keyword() | map()) :: term()
-  @doc """
-  Handles performance degradation given  event and given measurements and given metadata and given  config.
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_performance_degradation(arg_1, arg_1, arg_1, %{})
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_performance_degradation(arg_2, arg_2, arg_2, %{})
-    result
-
-iex> PrismaticStorage.DuckDB.Telemetry.handle_performance_degradation(arg_3, arg_3, arg_3, %{})
-    result
-  """
   def handle_performance_degradation(_event, measurements, metadata, _config) do
     Logger.warning("Performance degradation: #{metadata.type} - #{inspect(measurements)}")
   end

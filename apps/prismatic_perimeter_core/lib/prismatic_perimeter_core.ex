@@ -127,10 +127,6 @@ iex> PrismaticPerimeterCore.create_workspace(%{})
   end
 
   @doc """
-  Destroy a workspace and clean up all associated resources.
-  """
-  @spec destroy_workspace(workspace_id()) :: :ok | {:error, term()}
-  @doc """
   Executes destroy workspace.
 
 iex> PrismaticPerimeterCore.destroy_workspace("id_1")
@@ -202,22 +198,6 @@ iex> PrismaticPerimeterCore.destroy_workspace("id_3")
     end
   end
 
-  @doc """
-  Add evidence to an existing chain with cryptographic validation.
-  """
-  @spec add_evidence(evidence_id(), any(), map()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Adds evidence given evidence id and given data.
-
-iex> PrismaticPerimeterCore.add_evidence("id_1", arg_1, arg_1)
-    result
-
-iex> PrismaticPerimeterCore.add_evidence("id_2", arg_2, arg_2)
-    result
-
-iex> PrismaticPerimeterCore.add_evidence("id_3", arg_3, arg_3)
-    result
-  """
   def add_evidence(evidence_id, data, metadata \\ %{})
       when is_binary(evidence_id) and is_map(metadata) do
     EvidenceManager.add_evidence(evidence_id, data, metadata)
@@ -232,10 +212,6 @@ iex> PrismaticPerimeterCore.add_evidence("id_3", arg_3, arg_3)
     EvidenceManager.validate_chain(evidence_id)
   end
 
-  @doc """
-  Get the complete evidence chain with validation proofs.
-  """
-  @spec get_evidence_chain(evidence_id()) :: {:ok, [map()]} | {:error, term()}
   @doc """
   Gets evidence chain given evidence id.
 
@@ -356,10 +332,6 @@ iex> PrismaticPerimeterCore.get_evidence_chain("id_3")
   ## Deterministic Replay API
 
   @doc """
-  Start recording operations for deterministic replay.
-  """
-  @spec start_replay_recording(workspace_id()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
   Starts replay recording given workspace id.
 
 iex> PrismaticPerimeterCore.start_replay_recording("id_1")
@@ -377,10 +349,6 @@ iex> PrismaticPerimeterCore.start_replay_recording("id_3")
   end
 
   @doc """
-  Stop recording and finalize replay log.
-  """
-  @spec stop_replay_recording(workspace_id()) :: {:ok, map()} | {:error, term()}
-  @doc """
   Stops replay recording given workspace id.
 
 iex> PrismaticPerimeterCore.stop_replay_recording("id_1")
@@ -396,22 +364,6 @@ iex> PrismaticPerimeterCore.stop_replay_recording("id_3")
     WorkspaceManager.stop_replay_recording(workspace_id)
   end
 
-  @doc """
-  Replay a previously recorded session deterministically.
-  """
-  @spec replay_session(String.t(), map()) :: {:ok, any()} | {:error, term()}
-  @doc """
-  Executes replay session.
-
-iex> PrismaticPerimeterCore.replay_session("id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.replay_session("id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.replay_session("id_3", arg_3)
-    result
-  """
   def replay_session(replay_id, opts \\ %{}) when is_binary(replay_id) do
     WorkspaceManager.replay_session(replay_id, opts)
   end

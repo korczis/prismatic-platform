@@ -127,18 +127,6 @@ defmodule PrismaticBifurcation.Alerting do
 
   """
   @spec assess_risk(Detection.result(), keyword()) :: risk_assessment()
-  @doc """
-  Executes assess risk.
-
-iex> PrismaticBifurcation.Alerting.assess_risk(arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Alerting.assess_risk(arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Alerting.assess_risk(arg_3, arg_3)
-    result
-  """
   def assess_risk(detection_result, opts \\ []) do
     system_context = Keyword.get(opts, :system_context, %{})
     _risk_weights = Keyword.get(opts, :risk_weights, %{})
@@ -197,18 +185,6 @@ iex> PrismaticBifurcation.Alerting.assess_risk(arg_3, arg_3)
 
   """
   @spec recommend_interventions(Detection.result(), map(), keyword()) :: [intervention()]
-  @doc """
-  Executes recommend interventions.
-
-iex> PrismaticBifurcation.Alerting.recommend_interventions(arg_1, arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Alerting.recommend_interventions(arg_2, arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Alerting.recommend_interventions(arg_3, arg_3, arg_3)
-    result
-  """
   def recommend_interventions(detection_result, system_context, opts \\ []) do
     intervention_types = Keyword.get(opts, :intervention_types, :all)
     complexity_limit = Keyword.get(opts, :complexity_limit, :high)
@@ -254,18 +230,6 @@ iex> PrismaticBifurcation.Alerting.recommend_interventions(arg_3, arg_3, arg_3)
 
   """
   @spec time_to_bifurcation(Detection.result(), keyword()) :: pos_integer() | :imminent | :unknown
-  @doc """
-  Executes time to bifurcation.
-
-iex> PrismaticBifurcation.Alerting.time_to_bifurcation(arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Alerting.time_to_bifurcation(arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Alerting.time_to_bifurcation(arg_3, arg_3)
-    result
-  """
   def time_to_bifurcation(detection_result, opts \\ []) do
     confidence_threshold = Keyword.get(opts, :confidence_threshold, 0.8)
     signal_weight = Keyword.get(opts, :signal_weight, 0.3)
@@ -299,18 +263,6 @@ iex> PrismaticBifurcation.Alerting.time_to_bifurcation(arg_3, arg_3)
 
   """
   @spec create_alert(Detection.result(), risk_assessment(), alert_config()) :: alert()
-  @doc """
-  Creates alert given detection result and given risk assessment and given alert config.
-
-iex> PrismaticBifurcation.Alerting.create_alert(arg_1, arg_1, %{})
-    {:ok, struct}
-
-iex> PrismaticBifurcation.Alerting.create_alert(arg_2, arg_2, %{})
-    {:ok, struct}
-
-iex> PrismaticBifurcation.Alerting.create_alert(arg_3, arg_3, %{})
-    {:ok, struct}
-  """
   def create_alert(detection_result, risk_assessment, alert_config) do
     # Generate recommendations
     recommendations = recommend_interventions(detection_result, %{})
@@ -358,18 +310,6 @@ iex> PrismaticBifurcation.Alerting.create_alert(arg_3, arg_3, %{})
 
   """
   @spec format_alert_summary(alert()) :: String.t()
-  @doc """
-  Executes format alert summary.
-
-iex> PrismaticBifurcation.Alerting.format_alert_summary(arg_1)
-    result
-
-iex> PrismaticBifurcation.Alerting.format_alert_summary(arg_2)
-    result
-
-iex> PrismaticBifurcation.Alerting.format_alert_summary(arg_3)
-    result
-  """
   def format_alert_summary(alert) do
     time_str = DateTime.to_string(alert.timestamp)
     confidence = alert.source_detection.confidence

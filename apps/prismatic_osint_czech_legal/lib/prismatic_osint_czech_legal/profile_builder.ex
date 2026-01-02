@@ -17,18 +17,6 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilder do
   - Timeline of events
   """
   @spec build_comprehensive_profile(list() | map()) :: map() | struct()
-  @doc """
-  Builds comprehensive profile given data.
-
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(arg_1)
-    %{...}
-
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(arg_2)
-    %{...}
-
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(arg_3)
-    %{...}
-  """
   def build_comprehensive_profile(data) when is_map(data) do
     commercial = extract_commercial_data(data)
     isir = extract_list(data, :isir)
@@ -60,18 +48,6 @@ iex> PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(arg_3)
   Similar to comprehensive profile but for already correlated data.
   """
   @spec build_company_profile(list() | map()) :: map() | struct()
-  @doc """
-  Builds company profile given correlated data.
-
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_company_profile(arg_1)
-    %{...}
-
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_company_profile(arg_2)
-    %{...}
-
-iex> PrismaticOsintCzechLegal.ProfileBuilder.build_company_profile(arg_3)
-    %{...}
-  """
   def build_company_profile(correlated_data) when is_map(correlated_data) do
     {:ok,
      %{

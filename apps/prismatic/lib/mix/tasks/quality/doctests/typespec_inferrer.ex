@@ -402,7 +402,7 @@ defmodule Mix.Tasks.Quality.Doctests.TypespecInferrer do
     base = 0.5
 
     # Boost for guard types (high confidence)
-    guard_boost = if length(func.guard_types) > 0, do: 0.2, else: 0.0
+    guard_boost = if match?([_ | _], func.guard_types), do: 0.2, else: 0.0
 
     # Boost for pattern matches
     pattern_boost = func.patterns

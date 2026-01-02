@@ -112,18 +112,6 @@ iex> PrismaticCompliance.Schema.Finding.new(%{})
 
   """
   @spec compliant(String.t(), [Evidence.t()], keyword()) :: t()
-  @doc """
-  Executes compliant.
-
-iex> PrismaticCompliance.Schema.Finding.compliant("id_1", "id_1", arg_1)
-    result
-
-iex> PrismaticCompliance.Schema.Finding.compliant("id_2", "id_2", arg_2)
-    result
-
-iex> PrismaticCompliance.Schema.Finding.compliant("id_3", "id_3", arg_3)
-    result
-  """
   def compliant(requirement_id, evidence, opts \\ []) do
     new(
       id: generate_id(requirement_id, :compliant),
@@ -148,18 +136,6 @@ iex> PrismaticCompliance.Schema.Finding.compliant("id_3", "id_3", arg_3)
 
   """
   @spec non_compliant(String.t(), keyword()) :: t()
-  @doc """
-  Executes non compliant.
-
-iex> PrismaticCompliance.Schema.Finding.non_compliant("id_1", arg_1)
-    result
-
-iex> PrismaticCompliance.Schema.Finding.non_compliant("id_2", arg_2)
-    result
-
-iex> PrismaticCompliance.Schema.Finding.non_compliant("id_3", arg_3)
-    result
-  """
   def non_compliant(requirement_id, opts \\ []) do
     new(
       id: generate_id(requirement_id, :non_compliant),
@@ -185,18 +161,6 @@ iex> PrismaticCompliance.Schema.Finding.non_compliant("id_3", arg_3)
 
   """
   @spec partial(String.t(), [Evidence.t()], keyword()) :: t()
-  @doc """
-  Executes partial.
-
-iex> PrismaticCompliance.Schema.Finding.partial("id_1", "id_1", arg_1)
-    result
-
-iex> PrismaticCompliance.Schema.Finding.partial("id_2", "id_2", arg_2)
-    result
-
-iex> PrismaticCompliance.Schema.Finding.partial("id_3", "id_3", arg_3)
-    result
-  """
   def partial(requirement_id, evidence, opts \\ []) do
     new(
       id: generate_id(requirement_id, :partial),
@@ -222,18 +186,6 @@ iex> PrismaticCompliance.Schema.Finding.partial("id_3", "id_3", arg_3)
 
   """
   @spec not_assessed(String.t(), keyword()) :: t()
-  @doc """
-  Executes not assessed.
-
-iex> PrismaticCompliance.Schema.Finding.not_assessed("id_1", arg_1)
-    result
-
-iex> PrismaticCompliance.Schema.Finding.not_assessed("id_2", arg_2)
-    result
-
-iex> PrismaticCompliance.Schema.Finding.not_assessed("id_3", arg_3)
-    result
-  """
   def not_assessed(requirement_id, opts \\ []) do
     reason = Keyword.get(opts, :reason, "Insufficient evidence for assessment")
 
@@ -276,16 +228,6 @@ iex> PrismaticCompliance.Schema.Finding.not_assessed("id_3", arg_3)
   def non_compliant?(_), do: false
 
   @doc """
-  Returns the number of supporting evidence items.
-
-  ## Examples
-
-      Finding.evidence_count(finding)
-      3
-
-  """
-  @spec evidence_count(t()) :: non_neg_integer()
-  @doc """
   Executes evidence count.
 
 iex> PrismaticCompliance.Schema.Finding.evidence_count(%nil{})
@@ -301,16 +243,6 @@ iex> PrismaticCompliance.Schema.Finding.evidence_count(%nil{})
     length(evidence)
   end
 
-  @doc """
-  Returns the number of identified gaps.
-
-  ## Examples
-
-      Finding.gap_count(finding)
-      2
-
-  """
-  @spec gap_count(t()) :: non_neg_integer()
   @doc """
   Executes gap count.
 

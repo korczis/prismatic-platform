@@ -102,18 +102,6 @@ defmodule PrismaticPerimeterCore.AuditTrail do
   Start the AuditTrail GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-iex> PrismaticPerimeterCore.AuditTrail.start_link(arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.start_link(arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: @name)
   end
@@ -177,44 +165,12 @@ iex> PrismaticPerimeterCore.AuditTrail.log_workspace_destruction("id_3")
     }})
   end
 
-  @doc """
-  Log workspace suspension event.
-  """
-  @spec log_workspace_suspension(String.t(), map()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log workspace suspension.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_suspension("id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_suspension("id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_suspension("id_3", arg_3)
-    result
-  """
   def log_workspace_suspension(workspace_id, metadata \\ %{}) when is_binary(workspace_id) do
     GenServer.call(@name, {:log_event, :workspace_suspension, workspace_id, "workspace.suspend", Map.merge(%{
       workspace_id: workspace_id
     }, metadata)})
   end
 
-  @doc """
-  Log workspace resume event.
-  """
-  @spec log_workspace_resume(String.t(), map()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log workspace resume.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_resume("id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_resume("id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_workspace_resume("id_3", arg_3)
-    result
-  """
   def log_workspace_resume(workspace_id, metadata \\ %{}) when is_binary(workspace_id) do
     GenServer.call(@name, {:log_event, :workspace_resume, workspace_id, "workspace.resume", Map.merge(%{
       workspace_id: workspace_id
@@ -233,18 +189,6 @@ iex> PrismaticPerimeterCore.AuditTrail.log_workspace_resume("id_3", arg_3)
 
   """
   @spec log_evidence_init(String.t(), String.t(), map()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log evidence init.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_evidence_init("id_1", "id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_evidence_init("id_2", "id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_evidence_init("id_3", "id_3", arg_3)
-    result
-  """
   def log_evidence_init(workspace_id, evidence_id, metadata)
       when is_binary(workspace_id) and is_binary(evidence_id) and is_map(metadata) do
     GenServer.call(@name, {:log_event, :evidence_init, evidence_id, "evidence.init", Map.merge(%{
@@ -253,44 +197,12 @@ iex> PrismaticPerimeterCore.AuditTrail.log_evidence_init("id_3", "id_3", arg_3)
     }, metadata)})
   end
 
-  @doc """
-  Log evidence addition event.
-  """
-  @spec log_evidence_addition(String.t(), map()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log evidence addition.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_evidence_addition("id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_evidence_addition("id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_evidence_addition("id_3", arg_3)
-    result
-  """
   def log_evidence_addition(evidence_id, metadata) when is_binary(evidence_id) and is_map(metadata) do
     GenServer.call(@name, {:log_event, :evidence_addition, evidence_id, "evidence.add", Map.merge(%{
       evidence_id: evidence_id
     }, metadata)})
   end
 
-  @doc """
-  Log evidence sealing event.
-  """
-  @spec log_evidence_sealing(String.t(), map()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log evidence sealing.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_evidence_sealing("id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_evidence_sealing("id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_evidence_sealing("id_3", arg_3)
-    result
-  """
   def log_evidence_sealing(evidence_id, metadata) when is_binary(evidence_id) and is_map(metadata) do
     GenServer.call(@name, {:log_event, :evidence_sealing, evidence_id, "evidence.seal", Map.merge(%{
       evidence_id: evidence_id
@@ -310,18 +222,6 @@ iex> PrismaticPerimeterCore.AuditTrail.log_evidence_sealing("id_3", arg_3)
 
   """
   @spec log_trust_boundary_execution(String.t(), map()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log trust boundary execution.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_trust_boundary_execution("id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_trust_boundary_execution("id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_trust_boundary_execution("id_3", arg_3)
-    result
-  """
   def log_trust_boundary_execution(workspace_id, execution_data)
       when is_binary(workspace_id) and is_map(execution_data) do
     GenServer.call(@name, {:log_event, :trust_boundary_execution, workspace_id, "trust_boundary.execute", Map.merge(%{
@@ -329,22 +229,6 @@ iex> PrismaticPerimeterCore.AuditTrail.log_trust_boundary_execution("id_3", arg_
     }, execution_data)})
   end
 
-  @doc """
-  Log sandbox creation event.
-  """
-  @spec log_sandbox_creation(String.t(), String.t(), atom(), keyword()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log sandbox creation.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_sandbox_creation("id_1", "id_1", arg_1, [])
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_sandbox_creation("id_2", "id_2", arg_2, [])
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_sandbox_creation("id_3", "id_3", arg_3, [])
-    result
-  """
   def log_sandbox_creation(sandbox_id, workspace_id, trust_level, opts)
       when is_binary(sandbox_id) and is_binary(workspace_id) and is_atom(trust_level) do
     GenServer.call(@name, {:log_event, :sandbox_creation, sandbox_id, "sandbox.create", %{
@@ -355,66 +239,18 @@ iex> PrismaticPerimeterCore.AuditTrail.log_sandbox_creation("id_3", "id_3", arg_
     }})
   end
 
-  @doc """
-  Log sandbox execution event.
-  """
-  @spec log_sandbox_execution(String.t(), map()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log sandbox execution.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_sandbox_execution("id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_sandbox_execution("id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_sandbox_execution("id_3", arg_3)
-    result
-  """
   def log_sandbox_execution(sandbox_id, execution_data) when is_binary(sandbox_id) and is_map(execution_data) do
     GenServer.call(@name, {:log_event, :trust_boundary_execution, sandbox_id, "sandbox.execute", Map.merge(%{
       sandbox_id: sandbox_id
     }, execution_data)})
   end
 
-  @doc """
-  Log sandbox destruction event.
-  """
-  @spec log_sandbox_destruction(String.t(), map()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log sandbox destruction.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_sandbox_destruction("id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_sandbox_destruction("id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_sandbox_destruction("id_3", arg_3)
-    result
-  """
   def log_sandbox_destruction(sandbox_id, metadata) when is_binary(sandbox_id) and is_map(metadata) do
     GenServer.call(@name, {:log_event, :sandbox_destruction, sandbox_id, "sandbox.destroy", Map.merge(%{
       sandbox_id: sandbox_id
     }, metadata)})
   end
 
-  @doc """
-  Log emergency shutdown event.
-  """
-  @spec log_emergency_shutdown(String.t(), String.t()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log emergency shutdown.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_emergency_shutdown("id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_emergency_shutdown("id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_emergency_shutdown("id_3", arg_3)
-    result
-  """
   def log_emergency_shutdown(sandbox_id, reason) when is_binary(sandbox_id) and is_binary(reason) do
     GenServer.call(@name, {:log_event, :emergency_shutdown, sandbox_id, "system.emergency_shutdown", %{
       sandbox_id: sandbox_id,
@@ -423,22 +259,6 @@ iex> PrismaticPerimeterCore.AuditTrail.log_emergency_shutdown("id_3", arg_3)
     }})
   end
 
-  @doc """
-  Log security violation event.
-  """
-  @spec log_security_violation(String.t(), String.t(), map()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log security violation.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_security_violation("id_1", arg_1, arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_security_violation("id_2", arg_2, arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_security_violation("id_3", arg_3, arg_3)
-    result
-  """
   def log_security_violation(resource_id, violation_type, details)
       when is_binary(resource_id) and is_binary(violation_type) and is_map(details) do
     GenServer.call(@name, {:log_event, :security_violation, resource_id, "security.violation", Map.merge(%{
@@ -452,18 +272,6 @@ iex> PrismaticPerimeterCore.AuditTrail.log_security_violation("id_3", arg_3, arg
   Log configuration change event.
   """
   @spec log_config_change(String.t(), map(), map()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log config change.
-
-iex> PrismaticPerimeterCore.AuditTrail.log_config_change(arg_1, %{}, %{})
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_config_change(arg_2, %{}, %{})
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.log_config_change(arg_3, %{}, %{})
-    result
-  """
   def log_config_change(component, old_config, new_config)
       when is_binary(component) and is_map(old_config) and is_map(new_config) do
     GenServer.call(@name, {:log_event, :config_change, component, "config.update", %{
@@ -498,18 +306,6 @@ iex> PrismaticPerimeterCore.AuditTrail.log_config_change(arg_3, %{}, %{})
 
   """
   @spec query(keyword()) :: {:ok, [audit_entry()]} | {:error, term()}
-  @doc """
-  Executes query.
-
-iex> PrismaticPerimeterCore.AuditTrail.query(arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.query(arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.query(arg_3)
-    result
-  """
   def query(filters \\ []) do
     GenServer.call(@name, {:query, filters})
   end
@@ -573,18 +369,6 @@ iex> PrismaticPerimeterCore.AuditTrail.get_entry("id_3")
 
   """
   @spec export_compliance(keyword()) :: {:ok, binary()} | {:error, term()}
-  @doc """
-  Executes export compliance.
-
-iex> PrismaticPerimeterCore.AuditTrail.export_compliance(arg_1)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.export_compliance(arg_2)
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.export_compliance(arg_3)
-    result
-  """
   def export_compliance(opts \\ []) do
     GenServer.call(@name, {:export_compliance, opts})
   end
@@ -628,15 +412,6 @@ iex> PrismaticPerimeterCore.AuditTrail.export_compliance(arg_3)
     GenServer.call(@name, :get_config)
   end
 
-  @doc """
-  Update audit trail configuration.
-
-  ## Examples
-
-      :ok = AuditTrail.update_config(%{retention_days: 3650})
-
-  """
-  @spec update_config(map()) :: :ok | {:error, term()}
   @doc """
   Updates config given new config.
 
@@ -823,18 +598,6 @@ iex> PrismaticPerimeterCore.AuditTrail.update_config(%{})
 
   @impl GenServer
   @spec handle_call(tuple(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 5-element tuple and given  from and given state.
-
-iex> PrismaticPerimeterCore.AuditTrail.handle_call({1, 1, 1, 1, 1}, arg_1, %{})
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.handle_call({2, 2, 2, 2, 2}, arg_2, %{})
-    result
-
-iex> PrismaticPerimeterCore.AuditTrail.handle_call({3, 3, 3, 3, 3}, arg_3, %{})
-    result
-  """
   def handle_call(:verify_integrity, _from, state) do
     Logger.debug("[AuditTrail] Verifying audit trail integrity")
 

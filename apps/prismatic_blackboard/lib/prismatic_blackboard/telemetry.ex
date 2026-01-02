@@ -86,18 +86,6 @@ defmodule PrismaticBlackboard.Telemetry do
   - `:enable_statsd` - Enable StatsD export (default: false)
   """
   @spec start_link(keyword()) :: {:ok, pid()}
-  @doc """
-  Starts link.
-
-iex> PrismaticBlackboard.Telemetry.start_link(arg_1)
-    result
-
-iex> PrismaticBlackboard.Telemetry.start_link(arg_2)
-    result
-
-iex> PrismaticBlackboard.Telemetry.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -116,18 +104,6 @@ iex> PrismaticBlackboard.Telemetry.start_link(arg_3)
       Telemetry.execute([:blackboard, :error], %{}, %{type: :timeout})
   """
   @spec execute(event(), measurements(), metadata()) :: :ok
-  @doc """
-  Executes execute.
-
-iex> PrismaticBlackboard.Telemetry.execute(arg_1, arg_1, arg_1)
-    result
-
-iex> PrismaticBlackboard.Telemetry.execute(arg_2, arg_2, arg_2)
-    result
-
-iex> PrismaticBlackboard.Telemetry.execute(arg_3, arg_3, arg_3)
-    result
-  """
   def execute(event, measurements \\ %{}, metadata \\ %{}) do
     if should_sample?() do
       :telemetry.execute(event, measurements, metadata)
@@ -155,18 +131,6 @@ iex> PrismaticBlackboard.Telemetry.execute(arg_3, arg_3, arg_3)
       end)
   """
   @spec measure(event(), (-> term()), metadata()) :: term()
-  @doc """
-  Executes measure.
-
-iex> PrismaticBlackboard.Telemetry.measure(arg_1, fn x -> x end, arg_1)
-    result
-
-iex> PrismaticBlackboard.Telemetry.measure(arg_2, fn x -> x end, arg_2)
-    result
-
-iex> PrismaticBlackboard.Telemetry.measure(arg_3, fn x -> x end, arg_3)
-    result
-  """
   def measure(event, fun, metadata \\ %{}) do
     start_time = System.monotonic_time(:nanosecond)
 
@@ -208,17 +172,6 @@ iex> PrismaticBlackboard.Telemetry.measure(arg_3, fn x -> x end, arg_3)
     :telemetry.attach_many(handler_id, events, handler, config)
   end
 
-  @doc """
-  Detach a telemetry handler.
-
-  ## Parameters
-  - `handler_id` - Handler identifier to detach
-
-  ## Examples
-
-      Telemetry.detach_handler(:logger)
-  """
-  @spec detach_handler(handler_id()) :: :ok | {:error, term()}
   @doc """
   Executes detach handler.
 
@@ -465,18 +418,6 @@ iex> PrismaticBlackboard.Telemetry.init([])
 
   @impl true
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_1, %{})
-    result
-
-iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_2, %{})
-    result
-
-iex> PrismaticBlackboard.Telemetry.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:get_sampling_rate, _from, state) do
     {:reply, state.sampling_rate, state}
   end

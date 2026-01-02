@@ -286,49 +286,15 @@ defmodule PrismaticCompliance.MonitoringContext do
   - `:name` - GenServer name (default: __MODULE__)
   """
   @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-iex> ApplicationAdapter.start_link(arg_1)
-    result
-
-iex> ApplicationAdapter.start_link(arg_2)
-    result
-
-iex> ApplicationAdapter.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
   end
 
-  @doc """
-  Registers a health check adapter.
-
-  The adapter must implement the HealthAdapter behavior.
-  """
-  @spec register_adapter(term(), String.t() | integer(), term()) :: term()
-  @doc """
-  Executes register adapter.
-
-iex> ApplicationAdapter.register_adapter(arg_1, "id_1", arg_1)
-    result
-
-iex> ApplicationAdapter.register_adapter(arg_2, "id_2", arg_2)
-    result
-
-iex> ApplicationAdapter.register_adapter(arg_3, "id_3", arg_3)
-    result
-  """
   def register_adapter(server \\ __MODULE__, adapter_id, adapter_module) when is_atom(adapter_id) do
     GenServer.call(server, {:register_adapter, adapter_id, adapter_module})
   end
 
-  @doc """
-  Unregisters a health check adapter.
-  """
-  @spec unregister_adapter(term(), String.t() | integer()) :: term()
   @doc """
   Executes unregister adapter.
 
@@ -349,18 +315,6 @@ iex> ApplicationAdapter.unregister_adapter(arg_3, "id_3")
   Gets the current system health status by running all registered adapters.
   """
   @spec get_health(term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets health.
-
-iex> ApplicationAdapter.get_health(arg_1)
-    {:ok, result}
-
-iex> ApplicationAdapter.get_health(arg_2)
-    {:ok, result}
-
-iex> ApplicationAdapter.get_health(arg_3)
-    {:ok, result}
-  """
   def get_health(server \\ __MODULE__) do
     GenServer.call(server, :get_health)
   end
@@ -373,18 +327,6 @@ iex> ApplicationAdapter.get_health(arg_3)
   - `:limit` - Maximum number of entries to return (default: 100)
   """
   @spec get_health_history(term(), list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets health history.
-
-iex> ApplicationAdapter.get_health_history(arg_1, arg_1)
-    {:ok, result}
-
-iex> ApplicationAdapter.get_health_history(arg_2, arg_2)
-    {:ok, result}
-
-iex> ApplicationAdapter.get_health_history(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_health_history(server \\ __MODULE__, opts \\ []) do
     GenServer.call(server, {:get_health_history, opts})
   end
@@ -393,18 +335,6 @@ iex> ApplicationAdapter.get_health_history(arg_3, arg_3)
   Forces an immediate health check of all adapters.
   """
   @spec force_health_check(term()) :: term()
-  @doc """
-  Executes force health check.
-
-iex> ApplicationAdapter.force_health_check(arg_1)
-    result
-
-iex> ApplicationAdapter.force_health_check(arg_2)
-    result
-
-iex> ApplicationAdapter.force_health_check(arg_3)
-    result
-  """
   def force_health_check(server \\ __MODULE__) do
     GenServer.call(server, :force_health_check)
   end
@@ -413,18 +343,6 @@ iex> ApplicationAdapter.force_health_check(arg_3)
   Gets the list of registered adapters.
   """
   @spec list_adapters(term()) :: list()
-  @doc """
-  Lists adapters.
-
-iex> ApplicationAdapter.list_adapters(arg_1)
-    [...]
-
-iex> ApplicationAdapter.list_adapters(arg_2)
-    [...]
-
-iex> ApplicationAdapter.list_adapters(arg_3)
-    [...]
-  """
   def list_adapters(server \\ __MODULE__) do
     GenServer.call(server, :list_adapters)
   end
@@ -504,18 +422,6 @@ iex> ApplicationAdapter.init([])
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-iex> ApplicationAdapter.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-iex> ApplicationAdapter.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-iex> ApplicationAdapter.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:get_health, _from, state) do
     {health_status, new_state} = perform_health_check(state)
     {:reply, {:ok, health_status}, new_state}

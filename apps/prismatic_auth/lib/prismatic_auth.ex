@@ -279,10 +279,6 @@ iex> PrismaticAuth.load_model(%{})
   end
 
   @doc """
-  Load a model from a file.
-  """
-  @spec load_model_file(Path.t()) :: :ok | {:error, term()}
-  @doc """
   Loads model file given path.
 
 iex> PrismaticAuth.load_model_file("/path/to/file_1")
@@ -306,21 +302,6 @@ iex> PrismaticAuth.load_model_file("/path/to/file_3")
   # ============================================================================
 
   @doc """
-  Register a custom matcher function.
-
-  ## Examples
-
-      # Register regex matcher
-      PrismaticAuth.add_function(:regex_match?, fn pattern, str ->
-        Regex.match?(~r/\#{pattern}/, str)
-      end)
-
-      # Use in model matchers:
-      # m = regex_match?(r.obj, p.obj) && r.act == p.act
-
-  """
-  @spec add_function(atom(), function()) :: :ok
-  @doc """
   Adds function given name and given fun.
 
 iex> PrismaticAuth.add_function("name_1", fn x -> x end)
@@ -340,30 +321,10 @@ iex> PrismaticAuth.add_function("name_3", fn x -> x end)
   # Enforcer Management
   # ============================================================================
 
-  @doc """
-  Start a new enforcer with a model.
-  """
-  @spec start_enforcer(atom(), map()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts enforcer given name.
-
-iex> PrismaticAuth.start_enforcer("name_1", arg_1)
-    result
-
-iex> PrismaticAuth.start_enforcer("name_2", arg_2)
-    result
-
-iex> PrismaticAuth.start_enforcer("name_3", arg_3)
-    result
-  """
   def start_enforcer(name, opts \\ %{}) do
     PrismaticAuth.Enforcer.Supervisor.start_enforcer(name, opts)
   end
 
-  @doc """
-  Stop an enforcer.
-  """
-  @spec stop_enforcer(atom()) :: :ok
   @doc """
   Stops enforcer given name.
 

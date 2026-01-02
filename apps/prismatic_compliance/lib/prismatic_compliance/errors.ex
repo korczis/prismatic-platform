@@ -94,43 +94,10 @@ defmodule PrismaticCompliance.Errors do
 
   """
   @spec invalid_target(term(), String.t()) :: InvalidTargetError.t()
-  @doc """
-  Executes invalid target.
-
-iex> ValidationError.invalid_target(arg_1, arg_1)
-    result
-
-iex> ValidationError.invalid_target(arg_2, arg_2)
-    result
-
-iex> ValidationError.invalid_target(arg_3, arg_3)
-    result
-  """
   def invalid_target(target, reason) do
     %InvalidTargetError{target: target, reason: reason}
   end
 
-  @doc """
-  Creates an UnknownFrameworkError.
-
-  ## Examples
-
-      Errors.unknown_framework(:invalid, [:nis2, :zkb])
-
-  """
-  @spec unknown_framework(atom(), [atom()]) :: UnknownFrameworkError.t()
-  @doc """
-  Executes unknown framework.
-
-iex> ValidationError.unknown_framework("id_1", arg_1)
-    result
-
-iex> ValidationError.unknown_framework("id_2", arg_2)
-    result
-
-iex> ValidationError.unknown_framework("id_3", arg_3)
-    result
-  """
   def unknown_framework(framework_id, available_frameworks) do
     %UnknownFrameworkError{
       framework_id: framework_id,
@@ -147,18 +114,6 @@ iex> ValidationError.unknown_framework("id_3", arg_3)
 
   """
   @spec ir_context_error(atom(), term(), term()) :: IRContextError.t()
-  @doc """
-  Executes ir context error.
-
-iex> ValidationError.ir_context_error(arg_1, arg_1, arg_1)
-    result
-
-iex> ValidationError.ir_context_error(arg_2, arg_2, arg_2)
-    result
-
-iex> ValidationError.ir_context_error(arg_3, arg_3, arg_3)
-    result
-  """
   def ir_context_error(operation, target, reason) do
     %IRContextError{operation: operation, target: target, reason: reason}
   end
@@ -172,18 +127,6 @@ iex> ValidationError.ir_context_error(arg_3, arg_3, arg_3)
 
   """
   @spec control_evaluation_error(String.t(), term()) :: ControlEvaluationError.t()
-  @doc """
-  Executes control evaluation error.
-
-iex> ValidationError.control_evaluation_error("id_1", arg_1)
-    result
-
-iex> ValidationError.control_evaluation_error("id_2", arg_2)
-    result
-
-iex> ValidationError.control_evaluation_error("id_3", arg_3)
-    result
-  """
   def control_evaluation_error(control_id, reason) do
     %ControlEvaluationError{control_id: control_id, reason: reason}
   end
@@ -197,35 +140,10 @@ iex> ValidationError.control_evaluation_error("id_3", arg_3)
 
   """
   @spec validation_error(atom(), String.t(), term()) :: ValidationError.t()
-  @doc """
-  Executes validation error.
-
-iex> ValidationError.validation_error(arg_1, arg_1, arg_1)
-    result
-
-iex> ValidationError.validation_error(arg_2, arg_2, arg_2)
-    result
-
-iex> ValidationError.validation_error(arg_3, arg_3, arg_3)
-    result
-  """
   def validation_error(field, reason, value \\ nil) do
     %ValidationError{field: field, reason: reason, value: value}
   end
 
-  @doc """
-  Wraps a result in an error tuple if it's an error struct.
-
-  ## Examples
-
-      Errors.wrap_error(%UnknownFrameworkError{...})
-      {:error, %UnknownFrameworkError{...}}
-
-      Errors.wrap_error({:ok, result})
-      {:ok, result}
-
-  """
-  @spec wrap_error(term()) :: {:ok, term()} | {:error, term()}
   @doc """
   Executes wrap error.
 

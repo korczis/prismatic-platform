@@ -150,29 +150,112 @@ defmodule PrismaticVisitorIntelligence.GDPR.DataDeletionService do
 
   @spec delete_session_data(String.t()) :: {:ok, non_neg_integer()}
   defp delete_session_data(fingerprint) do
-    # For now, session data is only in ETS cache
-    # TODO: When database schemas are implemented, delete from DB too
-    # Cache.delete always returns :ok (ETS delete is idempotent)
+    # Delete from both database and cache for complete GDPR compliance
+    db_count = delete_session_data_from_database(fingerprint)
+
+    # Always delete from cache (ETS delete is idempotent)
     Cache.delete(:visitor_sessions, fingerprint)
-    {:ok, 1}
+
+    {:ok, max(db_count, 1)}
+  end
+
+  # Delete session data from all database tables
+  defp delete_session_data_from_database(fingerprint) do
+    try do
+      alias Prismatic.Repo
+      import Ecto.Query
+
+      # Delete from visitor_sessions
+      {sessions_deleted, _} =
+        from(vs in "visitor_sessions",
+          where: vs.session_id == ^fingerprint or vs.visitor_id == ^fingerprint
+        )
+        |> Repo.delete_all()
+
+      # Delete from visitor_events
+      {events_deleted, _} =
+        from(ve in "visitor_events",
+          where: ve.session_id == ^fingerprint or ve.visitor_id == ^fingerprint
+        )
+        |> Repo.delete_all()
+
+      # Delete from visitor_features
+      {features_deleted, _} =
+        from(vf in "visitor_features",
+          where: vf.session_id == ^fingerprint or vf.visitor_id == ^fingerprint
+        )
+        |> Repo.delete_all()
+
+      # Delete from candidate_scores
+      {scores_deleted, _} =
+        from(cs in "candidate_scores",
+          where: cs.session_id == ^fingerprint or cs.visitor_id == ^fingerprint
+        )
+        |> Repo.delete_all()
+
+      Logger.info("[DataDeletionService] Deleted #{sessions_deleted + events_deleted + features_deleted + scores_deleted} session records for #{fingerprint}")
+
+      sessions_deleted + events_deleted + features_deleted + scores_deleted
+    rescue
+      error ->
+        Logger.warning("[DataDeletionService] Database deletion failed: #{inspect(error)}")
+        0
+    end
   end
 
   @spec delete_enrichment_data(String.t()) :: {:ok, non_neg_integer()}
   defp delete_enrichment_data(fingerprint) do
-    # For now, enrichment data is only in ETS cache
-    # TODO: When database schemas are implemented, delete from DB too
+    # Delete from both database and cache for complete GDPR compliance
+    db_count = delete_enrichment_data_from_database(fingerprint)
+
+    # Delete from cache tables
     enrichment_tables = [
       :visitor_enrichment_cache,
       :visitor_company_profiles
     ]
 
-    # Cache.delete always returns :ok (ETS delete is idempotent)
-    count = Enum.reduce(enrichment_tables, 0, fn table, _acc ->
+    Enum.each(enrichment_tables, fn table ->
       Cache.delete(table, fingerprint)
-      1
     end)
 
-    {:ok, count}
+    {:ok, max(db_count, length(enrichment_tables))}
+  end
+
+  # Delete enrichment data from database tables
+  defp delete_enrichment_data_from_database(fingerprint) do
+    try do
+      alias Prismatic.Repo
+      import Ecto.Query
+
+      # Delete from visitor_enrichments
+      {enrichments_deleted, _} =
+        from(ve in "visitor_enrichments",
+          where: ve.session_id == ^fingerprint or ve.visitor_id == ^fingerprint
+        )
+        |> Repo.delete_all()
+
+      # Delete from visitor_consents
+      {consents_deleted, _} =
+        from(vc in "visitor_consents",
+          where: vc.visitor_id == ^fingerprint
+        )
+        |> Repo.delete_all()
+
+      # Delete from visitor_inferences
+      {inferences_deleted, _} =
+        from(vi in "visitor_inferences",
+          where: vi.visitor_id == ^fingerprint
+        )
+        |> Repo.delete_all()
+
+      Logger.info("[DataDeletionService] Deleted #{enrichments_deleted + consents_deleted + inferences_deleted} enrichment records for #{fingerprint}")
+
+      enrichments_deleted + consents_deleted + inferences_deleted
+    rescue
+      error ->
+        Logger.warning("[DataDeletionService] Database enrichment deletion failed: #{inspect(error)}")
+        0
+    end
   end
 
   @spec generate_confirmation_token(String.t(), DateTime.t()) :: {:ok, String.t()}

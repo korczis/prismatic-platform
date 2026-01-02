@@ -13,10 +13,6 @@ defmodule PrismaticLean4.TheoremLoader do
   # Client API
 
   @doc """
-  Starts the TheoremLoader GenServer.
-  """
-  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
-  @doc """
   Starts link given opts.
 
 iex> PrismaticLean4.TheoremLoader.start_link([])
@@ -48,10 +44,6 @@ iex> PrismaticLean4.TheoremLoader.start_link([])
     GenServer.call(__MODULE__, :list_files)
   end
 
-  @doc """
-  Gets a specific theorem by file name.
-  """
-  @spec get_theorem(String.t()) :: {:ok, String.t()} | {:error, String.t()}
   @doc """
   Gets theorem given file name.
 
@@ -109,18 +101,6 @@ iex> PrismaticLean4.TheoremLoader.init([])
 
   @impl true
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-iex> PrismaticLean4.TheoremLoader.handle_call(:value, arg_1, %{})
-    result
-
-iex> PrismaticLean4.TheoremLoader.handle_call(:value, arg_2, %{})
-    result
-
-iex> PrismaticLean4.TheoremLoader.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:load_theorems, _from, state) do
     case load_all_theorems() do
       {:ok, theorems, file_paths} ->

@@ -103,7 +103,7 @@ defmodule Mix.Tasks.Quality.Doctests.Reporter do
     elapsed_sec = elapsed_ms / 1000
     files_per_sec = if elapsed_sec > 0, do: Float.round(length(results) / elapsed_sec, 1), else: 0.0
 
-    status = if length(failed) == 0, do: "✅ SUCCESS", else: "⚠️  PARTIAL"
+    status = if Enum.empty?(failed), do: "✅ SUCCESS", else: "⚠️  PARTIAL"
 
     Mix.shell().info("""
 
@@ -135,7 +135,8 @@ defmodule Mix.Tasks.Quality.Doctests.Reporter do
       """)
     end
 
-    if length(failed) > 0 and length(failed) <= 20 do
+    failed_count = length(failed)
+    if failed_count > 0 and failed_count <= 20 do
       Mix.shell().info("\n❌ Failed Files:")
       Enum.each(failed, fn
         {:error, file, reason} ->

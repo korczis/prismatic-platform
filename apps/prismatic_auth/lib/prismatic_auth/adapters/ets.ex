@@ -75,18 +75,6 @@ iex> PrismaticAuth.Adapters.Ets.load_policies(%{})
 
   @impl true
   @spec save_policy(atom(), term(), map() | term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Saves policy given policy type and given policy and given state.
-
-iex> PrismaticAuth.Adapters.Ets.save_policy(arg_1, arg_1, %{})
-    result
-
-iex> PrismaticAuth.Adapters.Ets.save_policy(arg_2, arg_2, %{})
-    result
-
-iex> PrismaticAuth.Adapters.Ets.save_policy(arg_3, arg_3, %{})
-    result
-  """
   def save_policy(policy_type, policy, state) do
     key = {:policy, policy_type}
 
@@ -105,18 +93,6 @@ iex> PrismaticAuth.Adapters.Ets.save_policy(arg_3, arg_3, %{})
 
   @impl true
   @spec delete_policy(atom(), term(), map() | term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Deletes policy given policy type and given policy and given state.
-
-iex> PrismaticAuth.Adapters.Ets.delete_policy(arg_1, arg_1, %{})
-    :ok
-
-iex> PrismaticAuth.Adapters.Ets.delete_policy(arg_2, arg_2, %{})
-    :ok
-
-iex> PrismaticAuth.Adapters.Ets.delete_policy(arg_3, arg_3, %{})
-    :ok
-  """
   def delete_policy(policy_type, policy, state) do
     key = {:policy, policy_type}
 
@@ -159,18 +135,6 @@ iex> PrismaticAuth.Adapters.Ets.load_groupings(%{})
 
   @impl true
   @spec save_grouping(atom(), term(), map() | term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Saves grouping given group type and given grouping and given state.
-
-iex> PrismaticAuth.Adapters.Ets.save_grouping(arg_1, arg_1, %{})
-    result
-
-iex> PrismaticAuth.Adapters.Ets.save_grouping(arg_2, arg_2, %{})
-    result
-
-iex> PrismaticAuth.Adapters.Ets.save_grouping(arg_3, arg_3, %{})
-    result
-  """
   def save_grouping(group_type, grouping, state) do
     key = {:grouping, group_type}
 
@@ -189,18 +153,6 @@ iex> PrismaticAuth.Adapters.Ets.save_grouping(arg_3, arg_3, %{})
 
   @impl true
   @spec delete_grouping(atom(), term(), map() | term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Deletes grouping given group type and given grouping and given state.
-
-iex> PrismaticAuth.Adapters.Ets.delete_grouping(arg_1, arg_1, %{})
-    :ok
-
-iex> PrismaticAuth.Adapters.Ets.delete_grouping(arg_2, arg_2, %{})
-    :ok
-
-iex> PrismaticAuth.Adapters.Ets.delete_grouping(arg_3, arg_3, %{})
-    :ok
-  """
   def delete_grouping(group_type, grouping, state) do
     key = {:grouping, group_type}
 

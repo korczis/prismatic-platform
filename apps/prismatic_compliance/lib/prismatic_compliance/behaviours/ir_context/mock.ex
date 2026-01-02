@@ -123,18 +123,6 @@ iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_run("id_3")
 
   @impl true
   @spec fetch_results_by_type(String.t() | integer(), atom()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Fetches results by type given investigation id and given artifact type.
-
-iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_results_by_type("id_1", arg_1)
-    {:ok, result}
-
-iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_results_by_type("id_2", arg_2)
-    {:ok, result}
-
-iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_results_by_type("id_3", arg_3)
-    {:ok, result}
-  """
   def fetch_results_by_type(investigation_id, artifact_type) do
     with {:ok, all_results} <- fetch_investigation_results(investigation_id) do
       filtered = Enum.filter(all_results, &(&1.artifact_type == artifact_type))
@@ -165,18 +153,6 @@ iex> PrismaticCompliance.Behaviours.IRContext.Mock.fetch_results_by_agent("id_3"
 
   @impl true
   @spec list_investigations(list()) :: list()
-  @doc """
-  Lists investigations.
-
-iex> PrismaticCompliance.Behaviours.IRContext.Mock.list_investigations(arg_1)
-    [...]
-
-iex> PrismaticCompliance.Behaviours.IRContext.Mock.list_investigations(arg_2)
-    [...]
-
-iex> PrismaticCompliance.Behaviours.IRContext.Mock.list_investigations(arg_3)
-    [...]
-  """
   def list_investigations(_opts \\ []) do
     {:ok,
      [

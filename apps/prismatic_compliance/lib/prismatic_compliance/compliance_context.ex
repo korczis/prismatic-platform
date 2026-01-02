@@ -42,18 +42,6 @@ defmodule PrismaticCompliance.ComplianceContext do
     * `:regulatory_deadline_tracking` - Enable deadline tracking (default: true)
   """
   @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-iex> PrismaticCompliance.ComplianceContext.start_link(arg_1)
-    result
-
-iex> PrismaticCompliance.ComplianceContext.start_link(arg_2)
-    result
-
-iex> PrismaticCompliance.ComplianceContext.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -61,18 +49,6 @@ iex> PrismaticCompliance.ComplianceContext.start_link(arg_3)
 
   @doc "Creates a new compliance assessment."
   @spec create_assessment(server, map()) :: {:ok, ComplianceAssessment.t()} | {:error, term()}
-  @doc """
-  Creates assessment given server and given attrs.
-
-iex> PrismaticCompliance.ComplianceContext.create_assessment(arg_1, %{})
-    {:ok, struct}
-
-iex> PrismaticCompliance.ComplianceContext.create_assessment(arg_2, %{})
-    {:ok, struct}
-
-iex> PrismaticCompliance.ComplianceContext.create_assessment(arg_3, %{})
-    {:ok, struct}
-  """
   def create_assessment(server, attrs) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:create_assessment, attrs}, 15_000)
   end
@@ -112,36 +88,12 @@ iex> PrismaticCompliance.ComplianceContext.get_assessment(arg_3, "id_3")
 
   @doc "Lists assessments with optional filtering."
   @spec list_assessments(server, keyword()) :: {:ok, [ComplianceAssessment.t()]} | {:error, term()}
-  @doc """
-  Lists assessments given server.
-
-iex> PrismaticCompliance.ComplianceContext.list_assessments(arg_1, arg_1)
-    [...]
-
-iex> PrismaticCompliance.ComplianceContext.list_assessments(arg_2, arg_2)
-    [...]
-
-iex> PrismaticCompliance.ComplianceContext.list_assessments(arg_3, arg_3)
-    [...]
-  """
   def list_assessments(server, opts \\ []) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:list_assessments, opts}, 10_000)
   end
 
   @doc "Gets compliance findings for an assessment."
   @spec get_findings(server, assessment_id, keyword()) :: {:ok, [ComplianceFinding.t()]} | {:error, term()}
-  @doc """
-  Gets findings given server and given assessment id.
-
-iex> PrismaticCompliance.ComplianceContext.get_findings(arg_1, "id_1", arg_1)
-    {:ok, result}
-
-iex> PrismaticCompliance.ComplianceContext.get_findings(arg_2, "id_2", arg_2)
-    {:ok, result}
-
-iex> PrismaticCompliance.ComplianceContext.get_findings(arg_3, "id_3", arg_3)
-    {:ok, result}
-  """
   def get_findings(server, assessment_id, opts \\ []) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:get_findings, assessment_id, opts}, 5_000)
   end
@@ -166,18 +118,6 @@ iex> PrismaticCompliance.ComplianceContext.update_finding(arg_3, "id_3", "id_3",
 
   @doc "Links an assessment to a risk."
   @spec link_to_risk(server, assessment_id, String.t(), map()) :: {:ok, ComplianceAssessment.t()} | {:error, term()}
-  @doc """
-  Executes link to risk.
-
-iex> PrismaticCompliance.ComplianceContext.link_to_risk(arg_1, "id_1", "id_1", arg_1)
-    result
-
-iex> PrismaticCompliance.ComplianceContext.link_to_risk(arg_2, "id_2", "id_2", arg_2)
-    result
-
-iex> PrismaticCompliance.ComplianceContext.link_to_risk(arg_3, "id_3", "id_3", arg_3)
-    result
-  """
   def link_to_risk(server, assessment_id, risk_id, link_opts \\ %{}) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:link_to_risk, assessment_id, risk_id, link_opts}, 5_000)
   end
@@ -192,72 +132,24 @@ iex> PrismaticCompliance.ComplianceContext.link_to_risk(arg_3, "id_3", "id_3", a
 
   @doc "Generates compliance dashboard data."
   @spec get_compliance_dashboard(server, keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets compliance dashboard given server.
-
-iex> PrismaticCompliance.ComplianceContext.get_compliance_dashboard(arg_1, arg_1)
-    {:ok, result}
-
-iex> PrismaticCompliance.ComplianceContext.get_compliance_dashboard(arg_2, arg_2)
-    {:ok, result}
-
-iex> PrismaticCompliance.ComplianceContext.get_compliance_dashboard(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_compliance_dashboard(server, opts \\ []) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:get_compliance_dashboard, opts}, 10_000)
   end
 
   @doc "Gets regulatory deadlines and upcoming reviews."
   @spec get_regulatory_deadlines(server, keyword()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets regulatory deadlines given server.
-
-iex> PrismaticCompliance.ComplianceContext.get_regulatory_deadlines(arg_1, arg_1)
-    {:ok, result}
-
-iex> PrismaticCompliance.ComplianceContext.get_regulatory_deadlines(arg_2, arg_2)
-    {:ok, result}
-
-iex> PrismaticCompliance.ComplianceContext.get_regulatory_deadlines(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_regulatory_deadlines(server, opts \\ []) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:get_regulatory_deadlines, opts}, 5_000)
   end
 
   @doc "Archives old completed assessments."
   @spec cleanup_assessments(server) :: {:ok, {integer(), integer()}} | {:error, term()}
-  @doc """
-  Executes cleanup assessments.
-
-iex> PrismaticCompliance.ComplianceContext.cleanup_assessments(arg_1)
-    result
-
-iex> PrismaticCompliance.ComplianceContext.cleanup_assessments(arg_2)
-    result
-
-iex> PrismaticCompliance.ComplianceContext.cleanup_assessments(arg_3)
-    result
-  """
   def cleanup_assessments(server) when is_pid(server) or is_atom(server) do
     GenServer.call(server, :cleanup_assessments, 20_000)
   end
 
   @doc "Gets compliance statistics and metrics."
   @spec get_compliance_statistics(server) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets compliance statistics given server.
-
-iex> PrismaticCompliance.ComplianceContext.get_compliance_statistics(arg_1)
-    {:ok, result}
-
-iex> PrismaticCompliance.ComplianceContext.get_compliance_statistics(arg_2)
-    {:ok, result}
-
-iex> PrismaticCompliance.ComplianceContext.get_compliance_statistics(arg_3)
-    {:ok, result}
-  """
   def get_compliance_statistics(server) when is_pid(server) or is_atom(server) do
     GenServer.call(server, :get_compliance_statistics, 10_000)
   end
@@ -711,18 +603,6 @@ iex> PrismaticCompliance.ComplianceContext.init([])
 
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-iex> PrismaticCompliance.ComplianceContext.handle_call(arg_1, arg_1, %{})
-    result
-
-iex> PrismaticCompliance.ComplianceContext.handle_call(arg_2, arg_2, %{})
-    result
-
-iex> PrismaticCompliance.ComplianceContext.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:cleanup_assessments, _from, state) do
     try do
       cutoff_time = DateTime.add(DateTime.utc_now(), -state.auto_cleanup_days, :day)

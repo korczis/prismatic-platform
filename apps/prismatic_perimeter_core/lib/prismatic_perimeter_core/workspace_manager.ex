@@ -85,18 +85,6 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
   Start the WorkspaceManager GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-iex> PrismaticPerimeterCore.WorkspaceManager.start_link(arg_1)
-    result
-
-iex> PrismaticPerimeterCore.WorkspaceManager.start_link(arg_2)
-    result
-
-iex> PrismaticPerimeterCore.WorkspaceManager.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: @name)
   end
@@ -133,10 +121,6 @@ iex> PrismaticPerimeterCore.WorkspaceManager.create(%{})
   end
 
   @doc """
-  Get the status and resource utilization of a workspace.
-  """
-  @spec get_status(workspace_id()) :: {:ok, workspace_status()} | {:error, :not_found}
-  @doc """
   Gets status given workspace id.
 
 iex> PrismaticPerimeterCore.WorkspaceManager.get_status("id_1")
@@ -161,10 +145,6 @@ iex> PrismaticPerimeterCore.WorkspaceManager.get_status("id_3")
   end
 
   @doc """
-  Suspend a workspace (pause all processes, preserve state).
-  """
-  @spec suspend(workspace_id()) :: :ok | {:error, :not_found}
-  @doc """
   Executes suspend.
 
 iex> PrismaticPerimeterCore.WorkspaceManager.suspend("id_1")
@@ -181,10 +161,6 @@ iex> PrismaticPerimeterCore.WorkspaceManager.suspend("id_3")
   end
 
   @doc """
-  Resume a suspended workspace.
-  """
-  @spec resume(workspace_id()) :: :ok | {:error, :not_found | :not_suspended}
-  @doc """
   Executes resume.
 
 iex> PrismaticPerimeterCore.WorkspaceManager.resume("id_1")
@@ -200,10 +176,6 @@ iex> PrismaticPerimeterCore.WorkspaceManager.resume("id_3")
     GenServer.call(@name, {:resume_workspace, workspace_id})
   end
 
-  @doc """
-  Destroy a workspace and clean up all resources.
-  """
-  @spec destroy(workspace_id()) :: :ok | {:error, :not_found}
   @doc """
   Executes destroy.
 
@@ -237,10 +209,6 @@ iex> PrismaticPerimeterCore.WorkspaceManager.destroy("id_3")
   end
 
   @doc """
-  Start recording operations for deterministic replay.
-  """
-  @spec start_replay_recording(workspace_id()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
   Starts replay recording given workspace id.
 
 iex> PrismaticPerimeterCore.WorkspaceManager.start_replay_recording("id_1")
@@ -257,10 +225,6 @@ iex> PrismaticPerimeterCore.WorkspaceManager.start_replay_recording("id_3")
   end
 
   @doc """
-  Stop replay recording and return the replay log.
-  """
-  @spec stop_replay_recording(workspace_id()) :: {:ok, map()} | {:error, term()}
-  @doc """
   Stops replay recording given workspace id.
 
 iex> PrismaticPerimeterCore.WorkspaceManager.stop_replay_recording("id_1")
@@ -276,22 +240,6 @@ iex> PrismaticPerimeterCore.WorkspaceManager.stop_replay_recording("id_3")
     GenServer.call(@name, {:stop_replay_recording, workspace_id})
   end
 
-  @doc """
-  Replay a previously recorded session.
-  """
-  @spec replay_session(String.t(), map()) :: {:ok, any()} | {:error, term()}
-  @doc """
-  Executes replay session.
-
-iex> PrismaticPerimeterCore.WorkspaceManager.replay_session("id_1", arg_1)
-    result
-
-iex> PrismaticPerimeterCore.WorkspaceManager.replay_session("id_2", arg_2)
-    result
-
-iex> PrismaticPerimeterCore.WorkspaceManager.replay_session("id_3", arg_3)
-    result
-  """
   def replay_session(replay_id, opts \\ %{}) when is_binary(replay_id) do
     GenServer.call(@name, {:replay_session, replay_id, opts})
   end
@@ -380,18 +328,6 @@ iex> PrismaticPerimeterCore.WorkspaceManager.init([])
 
   @impl GenServer
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-iex> PrismaticPerimeterCore.WorkspaceManager.handle_call(arg_1, arg_1, %{})
-    result
-
-iex> PrismaticPerimeterCore.WorkspaceManager.handle_call(arg_2, arg_2, %{})
-    result
-
-iex> PrismaticPerimeterCore.WorkspaceManager.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:list_active, _from, state) do
     active_workspaces =
       state.workspaces

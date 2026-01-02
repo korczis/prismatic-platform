@@ -83,18 +83,6 @@ defmodule PrismaticBlackboard.Query.Executor do
       {:ok, results} = Executor.execute(blackboard_pid, plan)
   """
   @spec plan(map()) :: {:ok, map()}
-  @doc """
-  Executes plan.
-
-iex> PrismaticBlackboard.Query.Executor.plan(arg_1)
-    result
-
-iex> PrismaticBlackboard.Query.Executor.plan(arg_2)
-    result
-
-iex> PrismaticBlackboard.Query.Executor.plan(arg_3)
-    result
-  """
   def plan(query) when is_map(query) do
     plan = %{
       memory_tiers: Map.get(query, :memory_tiers) || [:hot, :warm, :cold],
@@ -114,35 +102,6 @@ iex> PrismaticBlackboard.Query.Executor.plan(arg_3)
     {:ok, plan}
   end
 
-  @doc """
-  Execute a query plan against the Blackboard.
-
-  ## Parameters
-  - `blackboard_pid` - PID of Blackboard GenServer
-  - `execution_plan` - Execution plan from plan/1 or optimizer
-  - `opts` - Execution options
-
-  ## Returns
-  - `{:ok, query_result}` - Query results with metadata and stats
-  - `{:error, reason}` - Execution failed
-
-  ## Examples
-
-      {:ok, results} = Executor.execute(blackboard_pid, plan, timeout: 10_000)
-  """
-  @spec execute(pid(), map(), execution_options()) :: {:ok, query_result()} | {:error, term()}
-  @doc """
-  Executes execute.
-
-iex> PrismaticBlackboard.Query.Executor.execute("id_1", arg_1, arg_1)
-    result
-
-iex> PrismaticBlackboard.Query.Executor.execute("id_2", arg_2, arg_2)
-    result
-
-iex> PrismaticBlackboard.Query.Executor.execute("id_3", arg_3, arg_3)
-    result
-  """
   def execute(blackboard_pid, execution_plan, opts \\ []) do
     execution_start = System.monotonic_time(:nanosecond)
 

@@ -170,18 +170,6 @@ defmodule PrismaticBifurcation.Decision do
 
   """
   @spec branching_scenarios(decision_state(), keyword()) :: [scenario()]
-  @doc """
-  Executes branching scenarios.
-
-iex> PrismaticBifurcation.Decision.branching_scenarios(%{}, arg_1)
-    result
-
-iex> PrismaticBifurcation.Decision.branching_scenarios(%{}, arg_2)
-    result
-
-iex> PrismaticBifurcation.Decision.branching_scenarios(%{}, arg_3)
-    result
-  """
   def branching_scenarios(decision_state, opts \\ []) do
     scenario_count = Keyword.get(opts, :scenario_count, 5)
     monte_carlo_samples = Keyword.get(opts, :monte_carlo_samples, 1000)
@@ -305,18 +293,6 @@ iex> PrismaticBifurcation.Decision.branching_scenarios(%{}, arg_3)
 
   """
   @spec complexity_metrics(decision_state(), map()) :: map()
-  @doc """
-  Executes complexity metrics.
-
-iex> PrismaticBifurcation.Decision.complexity_metrics(%{}, arg_1)
-    result
-
-iex> PrismaticBifurcation.Decision.complexity_metrics(%{}, arg_2)
-    result
-
-iex> PrismaticBifurcation.Decision.complexity_metrics(%{}, arg_3)
-    result
-  """
   def complexity_metrics(decision_state, context \\ %{}) do
     %{
       option_count: length(decision_state.current_options),

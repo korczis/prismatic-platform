@@ -69,18 +69,6 @@ defmodule PrismaticBifurcation.Engine do
 
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-iex> PrismaticBifurcation.Engine.Supervisor.start_link(arg_1)
-    result
-
-iex> PrismaticBifurcation.Engine.Supervisor.start_link(arg_2)
-    result
-
-iex> PrismaticBifurcation.Engine.Supervisor.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -109,31 +97,10 @@ iex> PrismaticBifurcation.Engine.Supervisor.start_link(arg_3)
 
   """
   @spec start_monitor(struct(), term(), keyword()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts monitor given detector and given data source.
-
-iex> PrismaticBifurcation.Engine.Supervisor.start_monitor(arg_1, arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Engine.Supervisor.start_monitor(arg_2, arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Engine.Supervisor.start_monitor(arg_3, arg_3, arg_3)
-    result
-  """
   def start_monitor(detector, data_source, opts \\ []) do
     GenServer.call(__MODULE__, {:start_monitor, detector, data_source, opts})
   end
 
-  @doc """
-  Stop a bifurcation monitor.
-
-  ## Examples
-
-      :ok = PrismaticBifurcation.Engine.stop_monitor(monitor_pid)
-
-  """
-  @spec stop_monitor(pid()) :: :ok | {:error, term()}
   @doc """
   Stops monitor given monitor pid.
 
@@ -178,18 +145,6 @@ iex> PrismaticBifurcation.Engine.Supervisor.stop_monitor("id_3")
     GenServer.call(__MODULE__, :list_monitors)
   end
 
-  @doc """
-  Update engine configuration.
-
-  ## Examples
-
-      :ok = PrismaticBifurcation.Engine.configure(
-        max_monitors: 200,
-        resource_limits: %{memory: 1_000_000_000}
-      )
-
-  """
-  @spec configure(keyword()) :: :ok | {:error, term()}
   @doc """
   Executes configure.
 
@@ -271,18 +226,6 @@ iex> PrismaticBifurcation.Engine.Supervisor.init([])
 
   @impl true
   @spec handle_call(tuple(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 4-element tuple and given  from and given state.
-
-iex> PrismaticBifurcation.Engine.Supervisor.handle_call({1, 1, 1, 1}, arg_1, %{})
-    result
-
-iex> PrismaticBifurcation.Engine.Supervisor.handle_call({2, 2, 2, 2}, arg_2, %{})
-    result
-
-iex> PrismaticBifurcation.Engine.Supervisor.handle_call({3, 3, 3, 3}, arg_3, %{})
-    result
-  """
   def handle_call(:status, _from, state) do
     status = %{
       active_monitors: map_size(state.monitors),

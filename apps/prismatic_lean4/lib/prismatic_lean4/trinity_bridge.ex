@@ -16,10 +16,6 @@ defmodule PrismaticLean4.TrinityBridge do
   # Client API
 
   @doc """
-  Starts the Trinity Bridge coordinator.
-  """
-  @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
-  @doc """
   Starts link given opts.
 
 iex> PrismaticLean4.TrinityBridge.start_link([])
@@ -90,18 +86,6 @@ iex> PrismaticLean4.TrinityBridge.start_link([])
 
   @impl true
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-iex> PrismaticLean4.TrinityBridge.handle_call(:value, arg_1, %{})
-    result
-
-iex> PrismaticLean4.TrinityBridge.handle_call(:value, arg_2, %{})
-    result
-
-iex> PrismaticLean4.TrinityBridge.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:get_status, _from, state) do
     status_report = %{
       status: state.status,

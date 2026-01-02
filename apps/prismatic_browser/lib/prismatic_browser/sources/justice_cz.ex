@@ -40,18 +40,6 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
       JusticeCz.search_company(session, "Finsider.cz, s.r.o.")
   """
   @spec search_company(term(), term(), term()) :: term()
-  @doc """
-  Executes search company.
-
-iex> PrismaticBrowser.Sources.JusticeCz.search_company(arg_1, "name_1", arg_1)
-    result
-
-iex> PrismaticBrowser.Sources.JusticeCz.search_company(arg_2, "name_2", arg_2)
-    result
-
-iex> PrismaticBrowser.Sources.JusticeCz.search_company(arg_3, "name_3", arg_3)
-    result
-  """
   def search_company(session, company_name, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -108,18 +96,6 @@ iex> PrismaticBrowser.Sources.JusticeCz.search_company(arg_3, "name_3", arg_3)
       JusticeCz.search_person(session, "Ondřej", "Žáruba", dob: "1986-04-30")
   """
   @spec search_person(term(), term(), term(), term()) :: term()
-  @doc """
-  Executes search person.
-
-iex> PrismaticBrowser.Sources.JusticeCz.search_person(arg_1, "name_1", "name_1", arg_1)
-    result
-
-iex> PrismaticBrowser.Sources.JusticeCz.search_person(arg_2, "name_2", "name_2", arg_2)
-    result
-
-iex> PrismaticBrowser.Sources.JusticeCz.search_person(arg_3, "name_3", "name_3", arg_3)
-    result
-  """
   def search_person(session, first_name, last_name, opts \\ []) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -173,18 +149,6 @@ iex> PrismaticBrowser.Sources.JusticeCz.search_person(arg_3, "name_3", "name_3",
       JusticeCz.download_financial_statements(session, "06853919", years: 3)
   """
   @spec download_financial_statements(term(), term(), term()) :: term()
-  @doc """
-  Executes download financial statements.
-
-iex> PrismaticBrowser.Sources.JusticeCz.download_financial_statements(arg_1, arg_1, arg_1)
-    result
-
-iex> PrismaticBrowser.Sources.JusticeCz.download_financial_statements(arg_2, arg_2, arg_2)
-    result
-
-iex> PrismaticBrowser.Sources.JusticeCz.download_financial_statements(arg_3, arg_3, arg_3)
-    result
-  """
   def download_financial_statements(_session, ico, opts \\ []) do
     years = Keyword.get(opts, :years, 3)
 

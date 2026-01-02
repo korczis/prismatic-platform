@@ -52,27 +52,6 @@ defmodule PrismaticCompliance.Assessment do
           metadata: map()
         }
 
-  @doc """
-  Creates a new Assessment struct.
-
-  ## Examples
-
-      Assessment.new(framework, findings, evidence, opts)
-
-  """
-  @spec new(Framework.t(), [Finding.t()], [Evidence.t()], keyword()) :: t()
-  @doc """
-  Executes new.
-
-iex> PrismaticCompliance.Assessment.new(match_1, arg_1, "id_1", arg_1)
-    result
-
-iex> PrismaticCompliance.Assessment.new(match_2, arg_2, "id_2", arg_2)
-    result
-
-iex> PrismaticCompliance.Assessment.new(match_3, arg_3, "id_3", arg_3)
-    result
-  """
   def new(%Framework{} = framework, findings, evidence, opts \\ []) do
     %__MODULE__{
       id: generate_id(framework),
@@ -95,37 +74,10 @@ iex> PrismaticCompliance.Assessment.new(match_3, arg_3, "id_3", arg_3)
 
   """
   @spec findings_by_status(t(), Finding.status()) :: [Finding.t()]
-  @doc """
-  Executes findings by status.
-
-iex> PrismaticCompliance.Assessment.findings_by_status(%nil{}, arg_1)
-    result
-
-iex> PrismaticCompliance.Assessment.findings_by_status(%nil{}, arg_2)
-    result
-
-iex> PrismaticCompliance.Assessment.findings_by_status(%nil{}, arg_3)
-    result
-  """
   def findings_by_status(%__MODULE__{findings: findings}, status) do
     Enum.filter(findings, &(&1.status == status))
   end
 
-  @doc """
-  Returns the overall compliance status for the assessment.
-
-  - `:compliant` - All requirements are compliant
-  - `:partial` - Some requirements are non-compliant or partial
-  - `:non_compliant` - Critical requirements are non-compliant
-  - `:not_assessed` - No findings could be made
-
-  ## Examples
-
-      Assessment.overall_status(assessment)
-      :partial
-
-  """
-  @spec overall_status(t()) :: Finding.status()
   @doc """
   Executes overall status.
 
@@ -157,19 +109,6 @@ iex> PrismaticCompliance.Assessment.overall_status(%nil{})
     end
   end
 
-  @doc """
-  Calculates the overall compliance score.
-
-  Score is between 0.0 (fully non-compliant) and 1.0 (fully compliant).
-  Partial compliance counts as 0.5.
-
-  ## Examples
-
-      Assessment.compliance_score(assessment)
-      0.72
-
-  """
-  @spec compliance_score(t()) :: float()
   @doc """
   Executes compliance score.
 
@@ -259,16 +198,6 @@ iex> PrismaticCompliance.Assessment.all_recommendations(%nil{})
   end
 
   @doc """
-  Returns evidence items used in compliant findings.
-
-  ## Examples
-
-      Assessment.evidence_for_compliance(assessment)
-      [%Evidence{...}]
-
-  """
-  @spec evidence_for_compliance(t()) :: [Evidence.t()]
-  @doc """
   Executes evidence for compliance.
 
 iex> PrismaticCompliance.Assessment.evidence_for_compliance(%nil{})
@@ -312,16 +241,6 @@ iex> PrismaticCompliance.Assessment.evidence_for_compliance(%nil{})
   end
 
   @doc """
-  Returns findings sorted by severity (most severe first).
-
-  ## Examples
-
-      Assessment.findings_by_severity(assessment)
-      [%Finding{status: :non_compliant, ...}, %Finding{status: :partial, ...}, ...]
-
-  """
-  @spec findings_by_severity(t()) :: [Finding.t()]
-  @doc """
   Executes findings by severity.
 
 iex> PrismaticCompliance.Assessment.findings_by_severity(%nil{})
@@ -337,26 +256,6 @@ iex> PrismaticCompliance.Assessment.findings_by_severity(%nil{})
     Enum.sort_by(findings, &Finding.severity_score/1, :desc)
   end
 
-  @doc """
-  Returns a summary map of the assessment.
-
-  ## Examples
-
-      Assessment.summary(assessment)
-      %{
-        framework: :nis2,
-        total_requirements: 25,
-        compliant: 18,
-        non_compliant: 4,
-        partial: 2,
-        not_assessed: 1,
-        compliance_score: 0.72,
-        gaps_count: 6,
-        recommendations_count: 8
-      }
-
-  """
-  @spec summary(t()) :: map()
   @doc """
   Executes summary.
 

@@ -53,18 +53,6 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractor do
 
   """
   @spec extract([map()], keyword()) :: {:ok, [Evidence.t()]} | {:error, term()}
-  @doc """
-  Executes extract.
-
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract(arg_1, arg_1)
-    result
-
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract(arg_2, arg_2)
-    result
-
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract(arg_3, arg_3)
-    result
-  """
   def extract(ir_results, opts \\ []) when is_list(ir_results) do
     threshold = Keyword.get(opts, :confidence_threshold, @default_confidence_threshold)
     include_low = Keyword.get(opts, :include_low_confidence, false)
@@ -94,18 +82,6 @@ iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract(arg_3, arg_3)
 
   """
   @spec extract_single(map()) :: Evidence.t() | nil
-  @doc """
-  Executes extract single.
-
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract_single(arg_1)
-    result
-
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract_single(arg_2)
-    result
-
-iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract_single(arg_3)
-    result
-  """
   def extract_single(ir_result) when is_map(ir_result) do
     if valid_ir_result?(ir_result) do
       extract_evidence(ir_result)
@@ -114,19 +90,6 @@ iex> PrismaticCompliance.Mapping.EvidenceExtractor.extract_single(arg_3)
     end
   end
 
-  @doc """
-  Groups evidence by type.
-
-  ## Examples
-
-      EvidenceExtractor.group_by_type(evidence_list)
-      %{
-        osint_data: [%Evidence{...}],
-        analysis: [%Evidence{...}]
-      }
-
-  """
-  @spec group_by_type([Evidence.t()]) :: %{atom() => [Evidence.t()]}
   @doc """
   Executes group by type.
 
@@ -173,19 +136,6 @@ iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_3")
   end
 
   @doc """
-  Returns the highest confidence evidence for each type.
-
-  ## Examples
-
-      EvidenceExtractor.best_by_type(evidence_list)
-      %{
-        osint_data: %Evidence{confidence: 0.95, ...},
-        analysis: %Evidence{confidence: 0.87, ...}
-      }
-
-  """
-  @spec best_by_type([Evidence.t()]) :: %{atom() => Evidence.t()}
-  @doc """
   Executes best by type.
 
 iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_1")
@@ -207,16 +157,6 @@ iex> PrismaticCompliance.Mapping.EvidenceExtractor.best_by_type("id_3")
     |> Map.new()
   end
 
-  @doc """
-  Merges evidence from the same source into a combined evidence item.
-
-  ## Examples
-
-      EvidenceExtractor.merge_by_source(evidence_list)
-      [%Evidence{data: %{combined: true}, ...}]
-
-  """
-  @spec merge_by_source([Evidence.t()]) :: [Evidence.t()]
   @doc """
   Executes merge by source.
 

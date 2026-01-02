@@ -65,27 +65,6 @@ defmodule PrismaticCompliance.Mapping.ControlMatcher do
     {:ok, findings}
   end
 
-  @doc """
-  Matches evidence against a single requirement.
-
-  ## Examples
-
-      finding = ControlMatcher.match_requirement(requirement, evidence)
-
-  """
-  @spec match_requirement(Requirement.t(), [Evidence.t()], keyword()) :: Finding.t()
-  @doc """
-  Executes match requirement.
-
-iex> PrismaticCompliance.Mapping.ControlMatcher.match_requirement(match_1, "id_1", arg_1)
-    result
-
-iex> PrismaticCompliance.Mapping.ControlMatcher.match_requirement(match_2, "id_2", arg_2)
-    result
-
-iex> PrismaticCompliance.Mapping.ControlMatcher.match_requirement(match_3, "id_3", arg_3)
-    result
-  """
   def match_requirement(%Requirement{} = requirement, evidence, opts \\ []) do
     partial_threshold = Keyword.get(opts, :partial_threshold, @default_partial_threshold)
     compliant_threshold = Keyword.get(opts, :compliant_threshold, @default_compliant_threshold)
@@ -115,17 +94,6 @@ iex> PrismaticCompliance.Mapping.ControlMatcher.match_requirement(match_3, "id_3
     create_finding(requirement, overall_score, supporting_evidence, partial_threshold, compliant_threshold)
   end
 
-  @doc """
-  Evaluates a single control against evidence.
-
-  Returns the match score and matching evidence items.
-
-  ## Examples
-
-      {score, evidence} = ControlMatcher.evaluate_control(control, evidence)
-
-  """
-  @spec evaluate_control(Control.t(), [Evidence.t()]) :: {float(), [Evidence.t()]}
   @doc """
   Executes evaluate control.
 

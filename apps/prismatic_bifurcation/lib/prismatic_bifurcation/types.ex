@@ -317,46 +317,12 @@ defmodule PrismaticBifurcation.Types do
 
   """
   @spec by_codimension(pos_integer()) :: [bifurcation_type()]
-  @doc """
-  Executes by codimension.
-
-iex> PrismaticBifurcation.Types.by_codimension(arg_1)
-    result
-
-iex> PrismaticBifurcation.Types.by_codimension(arg_2)
-    result
-
-iex> PrismaticBifurcation.Types.by_codimension(arg_3)
-    result
-  """
   def by_codimension(codim) when is_integer(codim) and codim > 0 do
     @bifurcation_registry
     |> Enum.filter(fn {_type, props} -> props.codimension == codim end)
     |> Enum.map(fn {type, _props} -> type end)
   end
 
-  @doc """
-  Classify bifurcation type from analysis context.
-
-  Uses eigenvalue analysis, parameter structure, and system properties
-  to suggest the most likely bifurcation type.
-
-  ## Examples
-
-      context = %{
-        eigenvalues: [Complex.new(0.0, 1.2), Complex.new(0.0, -1.2)],
-        parameters: %{mu: 0.01},
-        system_dimension: 2
-      }
-
-      case PrismaticBifurcation.Types.classify(context) do
-        {:ok, :hopf, confidence} -> handle_hopf_bifurcation()
-        {:ok, :none, _} -> continue_monitoring()
-        {:error, reason} -> handle_classification_error(reason)
-      end
-
-  """
-  @spec classify(classification_context()) :: {:ok, bifurcation_type(), float()} | {:error, term()}
   @doc """
   Executes classify.
 
@@ -403,18 +369,6 @@ iex> PrismaticBifurcation.Types.classify(match_3)
 
   """
   @spec validate_detection(bifurcation_type(), map()) :: {:valid, float()} | {:invalid, [atom()]}
-  @doc """
-  Validates detection given type and given detection data.
-
-iex> PrismaticBifurcation.Types.validate_detection(arg_1, arg_1)
-    {:ok, validated}
-
-iex> PrismaticBifurcation.Types.validate_detection(arg_2, arg_2)
-    {:ok, validated}
-
-iex> PrismaticBifurcation.Types.validate_detection(arg_3, arg_3)
-    {:ok, validated}
-  """
   def validate_detection(type, detection_data) when is_atom(type) and is_map(detection_data) do
     case properties(type) do
       {:ok, props} ->
@@ -472,18 +426,6 @@ iex> PrismaticBifurcation.Types.validate_detection(arg_3, arg_3)
 
   """
   @spec detection_criteria(bifurcation_type()) :: {:ok, [String.t()]} | {:error, term()}
-  @doc """
-  Executes detection criteria.
-
-iex> PrismaticBifurcation.Types.detection_criteria(arg_1)
-    result
-
-iex> PrismaticBifurcation.Types.detection_criteria(arg_2)
-    result
-
-iex> PrismaticBifurcation.Types.detection_criteria(arg_3)
-    result
-  """
   def detection_criteria(type) do
     case properties(type) do
       {:ok, props} -> {:ok, props.detection_criteria}

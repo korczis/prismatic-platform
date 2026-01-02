@@ -87,18 +87,6 @@ defmodule PrismaticBifurcation.Attractor do
 
   """
   @spec analyze(trajectory(), keyword()) :: {:ok, t()} | {:error, term()}
-  @doc """
-  Executes analyze.
-
-iex> PrismaticBifurcation.Attractor.analyze(arg_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Attractor.analyze(arg_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Attractor.analyze(arg_3, arg_3)
-    result
-  """
   def analyze(trajectory, opts \\ []) do
     with :ok <- validate_trajectory(trajectory, opts),
          {:ok, embedded} <- embed_trajectory(trajectory, opts),
@@ -116,18 +104,6 @@ iex> PrismaticBifurcation.Attractor.analyze(arg_3, arg_3)
     end
   end
 
-  @doc """
-  Classify attractor type from embedded trajectory.
-
-  Returns the type of attractor (fixed point, limit cycle, etc.) along
-  with confidence metrics.
-
-  ## Examples
-
-      {:ok, type} = PrismaticBifurcation.Attractor.classify_type(attractor)
-
-  """
-  @spec classify_type(t()) :: {:ok, attractor_type()} | {:error, term()}
   @doc """
   Executes classify type.
 
@@ -163,34 +139,10 @@ iex> PrismaticBifurcation.Attractor.classify_type(%nil{})
 
   """
   @spec basin_size(t(), keyword()) :: float()
-  @doc """
-  Executes basin size.
-
-iex> PrismaticBifurcation.Attractor.basin_size(match_1, arg_1)
-    result
-
-iex> PrismaticBifurcation.Attractor.basin_size(match_2, arg_2)
-    result
-
-iex> PrismaticBifurcation.Attractor.basin_size(match_3, arg_3)
-    result
-  """
   def basin_size(%__MODULE__{} = attractor, _opts \\ []) do
     attractor.info.basin_metrics.estimated_size
   end
 
-  @doc """
-  Compute robustness metrics for the attractor.
-
-  Measures how sensitive the attractor is to parameter changes and
-  initial condition variations.
-
-  ## Examples
-
-      robustness = PrismaticBifurcation.Attractor.robustness(attractor)
-
-  """
-  @spec robustness(t()) :: float()
   @doc """
   Executes robustness.
 
@@ -205,21 +157,6 @@ iex> PrismaticBifurcation.Attractor.robustness(%nil{})
   """
   def robustness(%__MODULE__{info: %{basin_metrics: %{robustness: r}}}), do: r
 
-  @doc """
-  Detect changes in attractor structure between two analyses.
-
-  Compares two attractor analyses to identify qualitative changes
-  that might indicate bifurcations.
-
-  ## Examples
-
-      case PrismaticBifurcation.Attractor.compare(old_attractor, new_attractor) do
-        {:changed, changes} -> handle_attractor_change(changes)
-        {:unchanged, _} -> continue_monitoring()
-      end
-
-  """
-  @spec compare(t(), t()) :: {:changed, map()} | {:unchanged, map()}
   @doc """
   Executes compare.
 
@@ -254,18 +191,6 @@ iex> PrismaticBifurcation.Attractor.compare(match_3, match_3)
     end
   end
 
-  @doc """
-  Compute correlation dimension of the attractor.
-
-  Uses the Grassberger-Procaccia algorithm to estimate the correlation
-  dimension, which helps distinguish between different attractor types.
-
-  ## Examples
-
-      dimension = PrismaticBifurcation.Attractor.correlation_dimension(attractor)
-
-  """
-  @spec correlation_dimension(t()) :: float() | nil
   @doc """
   Executes correlation dimension.
 

@@ -50,18 +50,6 @@ defmodule PrismaticBrowser do
   @spec search_company(String.t(), keyword()) ::
           {:ok, map()} | {:error, term()}
   @spec search_company(term(), term()) :: term()
-  @doc """
-  Executes search company.
-
-iex> PrismaticBrowser.search_company("name_1", arg_1)
-    result
-
-iex> PrismaticBrowser.search_company("name_2", arg_2)
-    result
-
-iex> PrismaticBrowser.search_company("name_3", arg_3)
-    result
-  """
   def search_company(company_name, opts \\ []) do
     BrowserPool.execute(fn session ->
       JusticeCz.search_company(session, company_name, opts)
@@ -82,18 +70,6 @@ iex> PrismaticBrowser.search_company("name_3", arg_3)
   @spec search_person(String.t(), String.t(), keyword()) ::
           {:ok, list(map())} | {:error, term()}
   @spec search_person(term(), term(), term()) :: term()
-  @doc """
-  Executes search person.
-
-iex> PrismaticBrowser.search_person("name_1", "name_1", arg_1)
-    result
-
-iex> PrismaticBrowser.search_person("name_2", "name_2", arg_2)
-    result
-
-iex> PrismaticBrowser.search_person("name_3", "name_3", arg_3)
-    result
-  """
   def search_person(first_name, last_name, opts \\ []) do
     BrowserPool.execute(fn session ->
       JusticeCz.search_person(session, first_name, last_name, opts)
@@ -179,18 +155,6 @@ iex> PrismaticBrowser.search_properties([])
   @spec search_trade_register(String.t(), keyword()) ::
           {:ok, map()} | {:error, term()}
   @spec search_trade_register(term(), term()) :: term()
-  @doc """
-  Executes search trade register.
-
-iex> PrismaticBrowser.search_trade_register(arg_1, arg_1)
-    result
-
-iex> PrismaticBrowser.search_trade_register(arg_2, arg_2)
-    result
-
-iex> PrismaticBrowser.search_trade_register(arg_3, arg_3)
-    result
-  """
   def search_trade_register(ico, opts \\ []) do
     BrowserPool.execute(fn session ->
       RZP.search_by_ico(session, ico, opts)
@@ -210,18 +174,6 @@ iex> PrismaticBrowser.search_trade_register(arg_3, arg_3)
   @spec download_financial_statements(String.t(), keyword()) ::
           {:ok, list(map())} | {:error, term()}
   @spec download_financial_statements(term(), term()) :: term()
-  @doc """
-  Executes download financial statements.
-
-iex> PrismaticBrowser.download_financial_statements(arg_1, arg_1)
-    result
-
-iex> PrismaticBrowser.download_financial_statements(arg_2, arg_2)
-    result
-
-iex> PrismaticBrowser.download_financial_statements(arg_3, arg_3)
-    result
-  """
   def download_financial_statements(ico, opts \\ []) do
     BrowserPool.execute(fn session ->
       JusticeCz.download_financial_statements(session, ico, opts)

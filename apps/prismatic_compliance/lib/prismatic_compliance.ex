@@ -426,23 +426,6 @@ iex> PrismaticCompliance.load_framework("id_3")
   end
 
   @doc """
-  Returns summary statistics for an assessment.
-
-  ## Examples
-
-      summary = PrismaticCompliance.summarize(assessment)
-      %{
-        framework: :nis2,
-        total_requirements: 25,
-        compliant: 18,
-        non_compliant: 4,
-        partial: 3,
-        compliance_score: 0.72
-      }
-
-  """
-  @spec summarize(Assessment.t()) :: map()
-  @doc """
   Executes summarize.
 
 iex> PrismaticCompliance.summarize(match_1)
@@ -494,18 +477,6 @@ iex> PrismaticCompliance.summarize(match_3)
 
   """
   @spec validate_ir_results(ir_results()) :: :ok | {:error, [String.t()]}
-  @doc """
-  Validates ir results given ir results.
-
-iex> PrismaticCompliance.validate_ir_results(arg_1)
-    {:ok, validated}
-
-iex> PrismaticCompliance.validate_ir_results(arg_2)
-    {:ok, validated}
-
-iex> PrismaticCompliance.validate_ir_results(arg_3)
-    {:ok, validated}
-  """
   def validate_ir_results(ir_results) when is_list(ir_results) do
     errors =
       ir_results

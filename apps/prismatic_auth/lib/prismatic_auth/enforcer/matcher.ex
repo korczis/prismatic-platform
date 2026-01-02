@@ -41,18 +41,6 @@ defmodule PrismaticAuth.Enforcer.Matcher do
   Returns `true` if any policy matches the request.
   """
   @spec evaluate(String.t(), request(), [policy()], groupings(), functions(), context()) :: boolean()
-  @doc """
-  Executes evaluate.
-
-iex> PrismaticAuth.Enforcer.Matcher.evaluate(arg_1, arg_1, arg_1, arg_1, fn x -> x end, arg_1)
-    result
-
-iex> PrismaticAuth.Enforcer.Matcher.evaluate(arg_2, arg_2, arg_2, arg_2, fn x -> x end, arg_2)
-    result
-
-iex> PrismaticAuth.Enforcer.Matcher.evaluate(arg_3, arg_3, arg_3, arg_3, fn x -> x end, arg_3)
-    result
-  """
   def evaluate(matcher, request, policies, groupings, functions, context) do
     # For each policy, check if the matcher expression is satisfied
     Enum.any?(policies, fn policy ->
@@ -64,18 +52,6 @@ iex> PrismaticAuth.Enforcer.Matcher.evaluate(arg_3, arg_3, arg_3, arg_3, fn x ->
   Evaluate a matcher expression against a single policy.
   """
   @spec evaluate_single(String.t(), request(), policy(), groupings(), functions(), context()) :: boolean()
-  @doc """
-  Executes evaluate single.
-
-iex> PrismaticAuth.Enforcer.Matcher.evaluate_single(arg_1, arg_1, arg_1, arg_1, fn x -> x end, arg_1)
-    result
-
-iex> PrismaticAuth.Enforcer.Matcher.evaluate_single(arg_2, arg_2, arg_2, arg_2, fn x -> x end, arg_2)
-    result
-
-iex> PrismaticAuth.Enforcer.Matcher.evaluate_single(arg_3, arg_3, arg_3, arg_3, fn x -> x end, arg_3)
-    result
-  """
   def evaluate_single(matcher, request, policy, groupings, functions, context) do
     # Build the evaluation context
     bindings = build_bindings(request, policy, groupings, functions, context)

@@ -53,18 +53,6 @@ defmodule PrismaticAudit.Version do
   Create a changeset for a new version.
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-iex> PrismaticAudit.Version.changeset(arg_1, %{})
-    result
-
-iex> PrismaticAudit.Version.changeset(arg_2, %{})
-    result
-
-iex> PrismaticAudit.Version.changeset(arg_3, %{})
-    result
-  """
   def changeset(version, attrs) do
     version
     |> cast(attrs, @required_fields ++ @optional_fields)
@@ -76,18 +64,6 @@ iex> PrismaticAudit.Version.changeset(arg_3, %{})
   Build a version struct from a model changeset.
   """
   @spec build(Ecto.Changeset.t(), String.t(), keyword()) :: map()
-  @doc """
-  Executes build.
-
-iex> PrismaticAudit.Version.build(changeset, arg_1, arg_1)
-    result
-
-iex> PrismaticAudit.Version.build(changeset, arg_2, arg_2)
-    result
-
-iex> PrismaticAudit.Version.build(changeset, arg_3, arg_3)
-    result
-  """
   def build(changeset, event, opts \\ []) do
     model = changeset.data
     schema = model.__struct__
@@ -107,18 +83,6 @@ iex> PrismaticAudit.Version.build(changeset, arg_3, arg_3)
   Build a version struct for a delete operation.
   """
   @spec build_delete(Ecto.Schema.t(), keyword()) :: map()
-  @doc """
-  Builds delete given model.
-
-iex> PrismaticAudit.Version.build_delete(arg_1, arg_1)
-    %{...}
-
-iex> PrismaticAudit.Version.build_delete(arg_2, arg_2)
-    %{...}
-
-iex> PrismaticAudit.Version.build_delete(arg_3, arg_3)
-    %{...}
-  """
   def build_delete(model, opts \\ []) do
     schema = model.__struct__
 
@@ -141,18 +105,6 @@ iex> PrismaticAudit.Version.build_delete(arg_3, arg_3)
   Get all versions for a model instance.
   """
   @spec get_versions(Ecto.Schema.t()) :: [t()]
-  @doc """
-  Gets versions given model.
-
-iex> PrismaticAudit.Version.get_versions(arg_1)
-    {:ok, result}
-
-iex> PrismaticAudit.Version.get_versions(arg_2)
-    {:ok, result}
-
-iex> PrismaticAudit.Version.get_versions(arg_3)
-    {:ok, result}
-  """
   def get_versions(model) do
     repo = get_repo()
     schema = model.__struct__
@@ -177,18 +129,6 @@ iex> PrismaticAudit.Version.get_versions(arg_3)
   Get the first version of a model.
   """
   @spec first_version(Ecto.Schema.t()) :: t() | nil
-  @doc """
-  Executes first version.
-
-iex> PrismaticAudit.Version.first_version(arg_1)
-    result
-
-iex> PrismaticAudit.Version.first_version(arg_2)
-    result
-
-iex> PrismaticAudit.Version.first_version(arg_3)
-    result
-  """
   def first_version(model) do
     repo = get_repo()
     schema = model.__struct__
@@ -207,18 +147,6 @@ iex> PrismaticAudit.Version.first_version(arg_3)
   Get the most recent version of a model.
   """
   @spec current_version(Ecto.Schema.t()) :: t() | nil
-  @doc """
-  Executes current version.
-
-iex> PrismaticAudit.Version.current_version(arg_1)
-    result
-
-iex> PrismaticAudit.Version.current_version(arg_2)
-    result
-
-iex> PrismaticAudit.Version.current_version(arg_3)
-    result
-  """
   def current_version(model) do
     repo = get_repo()
     schema = model.__struct__
@@ -236,18 +164,6 @@ iex> PrismaticAudit.Version.current_version(arg_3)
   Get the version at a specific point in time.
   """
   @spec version_at(Ecto.Schema.t(), DateTime.t()) :: t() | nil
-  @doc """
-  Executes version at.
-
-iex> PrismaticAudit.Version.version_at(arg_1, ~D[2024-01-01])
-    result
-
-iex> PrismaticAudit.Version.version_at(arg_2, ~D[2024-01-02])
-    result
-
-iex> PrismaticAudit.Version.version_at(arg_3, ~D[2024-01-03])
-    result
-  """
   def version_at(model, datetime) do
     repo = get_repo()
     schema = model.__struct__
@@ -266,18 +182,6 @@ iex> PrismaticAudit.Version.version_at(arg_3, ~D[2024-01-03])
   Query versions with filters.
   """
   @spec query_versions(module(), keyword()) :: [t()]
-  @doc """
-  Executes query versions.
-
-iex> PrismaticAudit.Version.query_versions(arg_1, arg_1)
-    result
-
-iex> PrismaticAudit.Version.query_versions(arg_2, arg_2)
-    result
-
-iex> PrismaticAudit.Version.query_versions(arg_3, arg_3)
-    result
-  """
   def query_versions(schema, opts \\ []) do
     repo = get_repo()
 
@@ -303,18 +207,6 @@ iex> PrismaticAudit.Version.query_versions(arg_3, arg_3)
   Get audit trail for a specific originator.
   """
   @spec audit_trail(map(), keyword()) :: [t()]
-  @doc """
-  Executes audit trail.
-
-iex> PrismaticAudit.Version.audit_trail(arg_1, arg_1)
-    result
-
-iex> PrismaticAudit.Version.audit_trail(arg_2, arg_2)
-    result
-
-iex> PrismaticAudit.Version.audit_trail(arg_3, arg_3)
-    result
-  """
   def audit_trail(originator, opts \\ []) do
     repo = get_repo()
     originator_id = get_originator_id(originator: originator)
@@ -332,10 +224,6 @@ iex> PrismaticAudit.Version.audit_trail(arg_3, arg_3)
   # Diff Functions
   # ============================================================================
 
-  @doc """
-  Calculate diff between two versions.
-  """
-  @spec diff(t(), t()) :: map()
   @doc """
   Executes diff.
 
@@ -369,10 +257,6 @@ iex> PrismaticAudit.Version.diff(match_3, match_3)
     end)
   end
 
-  @doc """
-  Convert version to a plain map for export.
-  """
-  @spec to_map(t()) :: map()
   @doc """
   Converts to map.
 

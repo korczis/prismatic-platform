@@ -22,53 +22,17 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
   # Client API
 
   @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.start_link(arg_1)
-    result
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.start_link(arg_2)
-    result
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
   end
 
   @spec seed_test_data(term(), list() | map()) :: term()
-  @doc """
-  Executes seed test data.
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.seed_test_data(arg_1, arg_1)
-    result
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.seed_test_data(arg_2, arg_2)
-    result
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.seed_test_data(arg_3, arg_3)
-    result
-  """
   def seed_test_data(server \\ __MODULE__, data) do
     GenServer.call(server, {:seed_test_data, data})
   end
 
   @spec reset(term()) :: term()
-  @doc """
-  Executes reset.
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.reset(arg_1)
-    result
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.reset(arg_2)
-    result
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.reset(arg_3)
-    result
-  """
   def reset(server \\ __MODULE__) do
     GenServer.call(server, :reset)
   end
@@ -99,18 +63,6 @@ iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation("id_
 
   @impl true
   @spec list_investigations(term()) :: list()
-  @doc """
-  Lists investigations given criteria.
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.list_investigations(arg_1)
-    [...]
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.list_investigations(arg_2)
-    [...]
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.list_investigations(arg_3)
-    [...]
-  """
   def list_investigations(criteria) do
     list_investigations(__MODULE__, criteria)
   end
@@ -187,18 +139,6 @@ iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
 
   @impl true
   @spec get_compliance_events(term(), list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets compliance events given since and given filters.
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_compliance_events(arg_1, arg_1)
-    {:ok, result}
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_compliance_events(arg_2, arg_2)
-    {:ok, result}
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_compliance_events(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_compliance_events(since, filters) do
     get_compliance_events(__MODULE__, since, filters)
   end
@@ -209,18 +149,6 @@ iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_compliance_events(
 
   @impl true
   @spec search_investigations(Ecto.Query.t(), list()) :: term()
-  @doc """
-  Executes search investigations.
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.search_investigations(arg_1, [])
-    result
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.search_investigations(arg_2, [])
-    result
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.search_investigations(arg_3, [])
-    result
-  """
   def search_investigations(query, opts) do
     search_investigations(__MODULE__, query, opts)
   end
@@ -309,18 +237,6 @@ iex> PrismaticCompliance.IRContext.InMemoryImplementation.init([])
 
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.handle_call(arg_1, arg_1, %{})
-    result
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.handle_call(arg_2, arg_2, %{})
-    result
-
-iex> PrismaticCompliance.IRContext.InMemoryImplementation.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:get_system_health, _from, state) do
     # Simulate realistic system health
     health_data = %{

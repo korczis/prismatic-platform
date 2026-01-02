@@ -45,16 +45,6 @@ defmodule PrismaticBrowser.BrowserPool do
   # Client API
 
   @doc """
-  Start the browser pool.
-
-  ## Options
-
-  - `:pool_size` - Number of browser instances (default: 3)
-  - `:headless` - Run browsers in headless mode (default: true)
-  - `:timeout` - Request timeout in milliseconds (default: 30_000)
-  """
-  @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
   Starts link given opts.
 
 iex> PrismaticBrowser.BrowserPool.start_link([])
@@ -225,18 +215,6 @@ iex> PrismaticBrowser.BrowserPool.init([])
   end
 
   @impl true
-  @doc """
-  Handles call given  from and given state.
-
-iex> PrismaticBrowser.BrowserPool.handle_call(arg_1, arg_1, %{})
-    result
-
-iex> PrismaticBrowser.BrowserPool.handle_call(arg_2, arg_2, %{})
-    result
-
-iex> PrismaticBrowser.BrowserPool.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:stats, _from, state) do
     stats = Map.merge(state.stats, %{
       pool_size: length(state.pool),

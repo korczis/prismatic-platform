@@ -34,18 +34,6 @@ defmodule PrismaticBrowser.Evidence do
       )
   """
   @spec capture_screenshot(term(), term(), term()) :: term()
-  @doc """
-  Executes capture screenshot.
-
-iex> PrismaticBrowser.Evidence.capture_screenshot(arg_1, arg_1, arg_1)
-    result
-
-iex> PrismaticBrowser.Evidence.capture_screenshot(arg_2, arg_2, arg_2)
-    result
-
-iex> PrismaticBrowser.Evidence.capture_screenshot(arg_3, arg_3, arg_3)
-    result
-  """
   def capture_screenshot(session, source, opts \\ []) do
     timestamp = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_unix()
     prefix = Keyword.get(opts, :prefix, source)
@@ -162,12 +150,6 @@ iex> PrismaticBrowser.Evidence.create_case_directory("id_3")
     {:ok, base_dir}
   end
 
-  @doc """
-  Generate evidence report for investigation case.
-
-  Compiles all captured evidence into a markdown report.
-  """
-  @spec generate_evidence_report(term()) :: term()
   @doc """
   Executes generate evidence report.
 

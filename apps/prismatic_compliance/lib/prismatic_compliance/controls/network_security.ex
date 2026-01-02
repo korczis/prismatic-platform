@@ -69,18 +69,6 @@ defmodule PrismaticCompliance.Controls.NetworkSecurity do
 
   @impl true
   @spec evaluate(term(), list()) :: term()
-  @doc """
-  Executes evaluate.
-
-iex> PrismaticCompliance.Controls.NetworkSecurity.evaluate("id_1", arg_1)
-    result
-
-iex> PrismaticCompliance.Controls.NetworkSecurity.evaluate("id_2", arg_2)
-    result
-
-iex> PrismaticCompliance.Controls.NetworkSecurity.evaluate("id_3", arg_3)
-    result
-  """
   def evaluate(evidence, opts \\ []) when is_list(evidence) do
     # Extract network security evidence
     network_evidence = extract_network_evidence(evidence)
