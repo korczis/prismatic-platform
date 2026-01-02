@@ -1,0 +1,40 @@
+{
+  "version": "3.0.0",
+  "generator": "pack-sources-v3",
+  "created": "2026-01-02T03:20:18Z",
+  "platform": "prismatic-platform",
+  "archive": {
+    "name": "prismatic-platform-20260102-042008.tar.gz",
+    "format": "tar.gz",
+    "size_bytes": 35646310,
+    "size_human": "33.9MB",
+    "file_count":    14898,
+    "checksum_sha256": "0c8132b1f1f65fdc05e29b998c312f456b7bac75cd5b03d6402e641fac118fd8",
+    "compression_level": 6
+  },
+  "git": {
+    "branch": "main",
+    "commit": "484c2c2fe",
+    "included": false,
+    "depth": 100
+  },
+  "options": {
+    "brutal_mode": false,
+    "llm_mode": false,
+    "include_tests": true,
+    "include_docs": true,
+    "include_aiad": true,
+    "parallel_jobs": 8
+  },
+  "performance": {
+    "pigz_available": false,
+    "zstd_available": true,
+    "cpu_cores": 12
+  },
+  "ai_compatibility": {
+    "chatgpt": true,
+    "claude": true,
+    "gemini": true,
+    "max_size_mb": 512
+  }
+}
