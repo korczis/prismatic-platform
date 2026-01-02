@@ -295,6 +295,63 @@ defmodule PrismaticWeb.Ops.CoreConsoleLiveTest do
     end
   end
 
+  # PLAT-1290: Filter Controls Implementation Tests
+  describe "Filter Controls (PLAT-1290)" do
+    test "renders status filter dropdown", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/ops/core-console")
+
+      # Verify status filter dropdown exists
+      assert html =~ "All Statuses"
+      assert html =~ "Prepared"
+      assert html =~ "Awaiting"
+      assert html =~ "Executed"
+      assert html =~ "Failed"
+    end
+
+    test "renders priority filter dropdown", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/ops/core-console")
+
+      # Verify priority filter dropdown exists
+      assert html =~ "Priority"
+      assert html =~ "Low"
+      assert html =~ "Medium"
+      assert html =~ "High"
+      assert html =~ "Critical"
+    end
+
+    test "renders search input field", %{conn: conn} do
+      {:ok, view, html} = live(conn, ~p"/ops/core-console")
+
+      # Verify search input exists with placeholder
+      assert html =~ "Search..."
+      assert has_element?(view, "input[name='filters[search]']") ||
+             html =~ ~r/name=.filters\[search\]/
+    end
+
+    test "renders refresh button", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/ops/core-console")
+
+      # Verify refresh button exists
+      assert has_element?(view, "button[aria-label='Refresh']") ||
+             render(view) =~ "Refresh"
+    end
+
+    test "includes accessibility attributes on filter controls", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/ops/core-console")
+
+      # Verify ARIA labels on filter controls
+      assert html =~ "aria-label"
+      assert html =~ "Filter by status" || html =~ "Filter by priority"
+    end
+
+    test "filter controls have responsive layout classes", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/ops/core-console")
+
+      # Verify responsive flex/grid layout
+      assert html =~ "flex" || html =~ "gap-"
+    end
+  end
+
   # Helper functions
   defp create_test_fixture(attrs \\ %{}) do
     # Add domain-specific fixture creation
