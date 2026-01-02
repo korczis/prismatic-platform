@@ -96,11 +96,6 @@ defmodule PrismaticStorage.Core.DeterministicIds do
     |> DateTime.truncate(:second)
   end
 
-  @doc """
-  Generate a deterministic session ID based on content.
-
-  For web sessions that need reproducible IDs for testing.
-  """
   @spec session_id(term()) :: String.t()
   @doc """
   Executes session id.
@@ -119,11 +114,6 @@ defmodule PrismaticStorage.Core.DeterministicIds do
     "session-#{String.slice(hash, 0, 16)}"
   end
 
-  @doc """
-  Generate a deterministic unique identifier based on content.
-
-  Replacement for `:erlang.unique_integer([:positive])` with deterministic behavior.
-  """
   @spec unique_integer(term()) :: pos_integer()
   @doc """
   Executes unique integer.

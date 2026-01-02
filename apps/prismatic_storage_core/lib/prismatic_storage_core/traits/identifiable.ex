@@ -121,15 +121,6 @@ defmodule PrismaticStorageCore.Traits.Identifiable do
 
   @optional_callbacks generate_key: 0
 
-  @doc """
-  Returns the associated types for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Identifiable.associated_types(MyAdapter)
-      %{key: :term}
-
-  """
   @spec associated_types(module()) :: map()
   @doc """
   Executes associated types.
@@ -147,15 +138,6 @@ defmodule PrismaticStorageCore.Traits.Identifiable do
     %{key: :term}
   end
 
-  @doc """
-  Returns the associated constants for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Identifiable.associated_constants(MyAdapter)
-      %{key_format: :string, case_sensitive: false}
-
-  """
   @spec associated_constants(module()) :: map()
   @doc """
   Executes associated constants.

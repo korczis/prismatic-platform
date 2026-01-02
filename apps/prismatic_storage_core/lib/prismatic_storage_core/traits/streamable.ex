@@ -115,15 +115,6 @@ defmodule PrismaticStorageCore.Traits.Streamable do
 
   @optional_callbacks stream_into: 3
 
-  @doc """
-  Returns the associated types for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Streamable.associated_types(MyAdapter)
-      %{stream_item: :term, stream_opts: :keyword}
-
-  """
   @spec associated_types(module()) :: map()
   @doc """
   Executes associated types.
@@ -144,15 +135,6 @@ defmodule PrismaticStorageCore.Traits.Streamable do
     }
   end
 
-  @doc """
-  Returns the associated constants for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Streamable.associated_constants(MyAdapter)
-      %{default_batch_size: 1000, max_batch_size: 10000, supports_backpressure: true}
-
-  """
   @spec associated_constants(module()) :: map()
   @doc """
   Executes associated constants.

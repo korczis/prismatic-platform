@@ -145,18 +145,6 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContract do
 
   def validate(_), do: {:error, [{:invalid_input, "artifact must be a map"}]}
 
-  @doc """
-  Validates an artifact and returns detailed validation result.
-
-  ## Parameters
-
-  - `artifact` - Map containing artifact fields
-
-  ## Returns
-
-  - `{:ok, validated_artifact}` - Artifact is valid, returns normalized artifact
-  - `{:error, errors}` - Validation failed with list of errors
-  """
   @spec validate_and_normalize(map()) :: {:ok, artifact()} | {:error, [validation_error()]}
   @doc """
   Validates and normalize given artifact.
@@ -206,17 +194,6 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContract do
 
   def verify_integrity(_), do: false
 
-  @doc """
-  Computes SHA-256 hash of binary data.
-
-  ## Parameters
-
-  - `data` - Binary data to hash
-
-  ## Returns
-
-  - 64-character lowercase hex string
-  """
   @spec compute_hash(binary()) :: String.t()
   @doc """
   Computes hash given data.
@@ -234,19 +211,6 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContract do
     :crypto.hash(:sha256, data) |> Base.encode16(case: :lower)
   end
 
-  @doc """
-  Computes request fingerprint for deduplication.
-
-  ## Parameters
-
-  - `source_id` - Source identifier
-  - `entity_ref` - Entity reference
-  - `opts` - Additional request options
-
-  ## Returns
-
-  - 16-character fingerprint string
-  """
   @spec compute_request_fingerprint(atom(), map(), keyword()) :: String.t()
   @doc """
   Computes request fingerprint given source id and given entity ref.

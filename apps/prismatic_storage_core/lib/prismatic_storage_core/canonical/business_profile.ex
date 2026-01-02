@@ -189,9 +189,6 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
     end
   end
 
-  @doc """
-  Updates an existing business profile with new data.
-  """
   @spec update(t(), map()) :: {:ok, t()} | {:error, String.t()}
   @doc """
   Executes update.
@@ -211,9 +208,6 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
     end
   end
 
-  @doc """
-  Calculates the intelligence score based on data completeness and quality.
-  """
   @spec calculate_intelligence_score(t()) :: float()
   @doc """
   Calculates intelligence score.
@@ -236,9 +230,6 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
     |> Float.round(3)
   end
 
-  @doc """
-  Extracts searchable content for full-text indexing.
-  """
   @spec extract_searchable_content(t()) :: String.t()
   @doc """
   Executes extract searchable content.

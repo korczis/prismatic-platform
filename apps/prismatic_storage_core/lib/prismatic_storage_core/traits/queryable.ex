@@ -151,15 +151,6 @@ defmodule PrismaticStorageCore.Traits.Queryable do
   """
   @callback count(adapter(), filter()) :: {:ok, non_neg_integer()} | {:error, error()}
 
-  @doc """
-  Returns the associated types for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Queryable.associated_types(MyAdapter)
-      %{query_spec: :term, filter: :term, result: :term}
-
-  """
   @spec associated_types(module()) :: map()
   @doc """
   Executes associated types.
@@ -181,15 +172,6 @@ defmodule PrismaticStorageCore.Traits.Queryable do
     }
   end
 
-  @doc """
-  Returns the associated constants for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Queryable.associated_constants(MyAdapter)
-      %{max_query_size: 10000, supports_pagination: true, supports_sorting: true}
-
-  """
   @spec associated_constants(module()) :: map()
   @doc """
   Executes associated constants.

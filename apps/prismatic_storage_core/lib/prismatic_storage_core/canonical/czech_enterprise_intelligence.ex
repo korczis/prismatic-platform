@@ -337,9 +337,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
     end
   end
 
-  @doc """
-  Updates an existing enterprise intelligence profile with new consolidated data.
-  """
   @spec update(t(), map()) :: {:ok, t()} | {:error, String.t()}
   @doc """
   Executes update.
@@ -359,9 +356,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
     end
   end
 
-  @doc """
-  Integrates Czech government registry data into the intelligence profile.
-  """
   @spec integrate_czech_government_data(t(), map()) :: {:ok, t()} | {:error, String.t()}
   @doc """
   Executes integrate czech government data.
@@ -392,9 +386,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
     {:ok, updated_profile}
   end
 
-  @doc """
-  Consolidates financial intelligence from multiple sources.
-  """
   @spec consolidate_financial_intelligence(t(), map()) :: {:ok, t()} | {:error, String.t()}
   @doc """
   Executes consolidate financial intelligence.
@@ -423,9 +414,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
     {:ok, updated_profile}
   end
 
-  @doc """
-  Maps business dependencies and relationships for strategic analysis.
-  """
   @spec map_business_dependencies(t(), map()) :: {:ok, t()} | {:error, String.t()}
   @doc """
   Maps business dependencies given dependency data.
@@ -454,9 +442,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
     {:ok, updated_profile}
   end
 
-  @doc """
-  Calculates overall consolidation score based on data completeness and quality.
-  """
   @spec calculate_consolidation_score(t()) :: float()
   @doc """
   Calculates consolidation score.
@@ -484,9 +469,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
     |> Float.round(3)
   end
 
-  @doc """
-  Generates comprehensive intelligence report for decision support.
-  """
   @spec generate_intelligence_report(t()) :: map()
   @doc """
   Executes generate intelligence report.
@@ -516,9 +498,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
     }
   end
 
-  @doc """
-  Sets up automated monitoring and alert system for the target entity.
-  """
   @spec setup_automated_monitoring(t(), map()) :: {:ok, t()} | {:error, String.t()}
   @doc """
   Executes setup automated monitoring.

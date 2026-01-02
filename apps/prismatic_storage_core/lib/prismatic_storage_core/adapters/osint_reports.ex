@@ -521,9 +521,6 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
-  @doc """
-  Archives a report (soft delete with retention).
-  """
   @spec archive_report(t(), String.t(), String.t()) :: {:ok, OsintReport.t()} | {:error, term()}
   @doc """
   Executes archive report.
@@ -576,9 +573,6 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
-  @doc """
-  Searches reports with advanced criteria and ranking.
-  """
   @spec advanced_search(t(), map()) :: {:ok, [OsintReport.t()]} | {:error, term()}
   @doc """
   Executes advanced search.
@@ -1342,10 +1336,6 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
 
   defp check_condition(_report, _field, _value), do: true
   # Health check for all configured backends
-  @doc """
-  Performs a health check for all configured backends (primary, cache, search, archive).
-  Returns a map with health status for each backend.
-  """
   @spec health_check(t()) :: {:ok, map()} | {:error, term()}
   @doc """
   Executes health check.
@@ -1412,9 +1402,6 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   # Adapter stats (stub)
-  @doc """
-  Returns statistics for all configured backends.
-  """
   @spec stats(t()) :: map()
   @doc """
   Executes stats.

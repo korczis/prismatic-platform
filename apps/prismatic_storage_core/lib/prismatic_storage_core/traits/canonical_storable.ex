@@ -225,10 +225,6 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
 
   # Default implementations for common functionality
 
-  @doc """
-  Default implementation for cache optimization.
-  This can be overridden by specific adapters for better performance.
-  """
   @spec default_optimize_cache(term(), String.t() | integer()) :: term()
   @doc """
   Executes default optimize cache.
@@ -248,10 +244,6 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
     end
   end
 
-  @doc """
-  Default implementation for semantic refresh.
-  Updates semantic tags based on current content.
-  """
   @spec default_refresh_semantics(term(), String.t() | integer()) :: term()
   @doc """
   Executes default refresh semantics.
@@ -273,10 +265,6 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
     end
   end
 
-  @doc """
-  Default implementation for integrity validation.
-  Checks semantic consistency and relationship validity.
-  """
   @spec default_validate_integrity(term(), term()) :: term()
   @doc """
   Executes default validate integrity.
@@ -321,15 +309,6 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
     {:ok, %{valid: true, issues: []}}
   end
 
-  @doc """
-  Utility function to build semantic query from simple parameters.
-
-  ## Examples
-
-      query = CanonicalStorable.build_semantic_query("business intelligence", [:business])
-      query.text
-      "business intelligence"
-  """
   @spec build_semantic_query(String.t(), [String.t()], keyword()) :: semantic_query()
   @doc """
   Builds semantic query given text.
@@ -362,9 +341,6 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
     }
   end
 
-  @doc """
-  Utility function to build relationship query.
-  """
   @spec build_relationship_query(String.t(), keyword()) :: relationship_query()
   @doc """
   Builds relationship query given source id.

@@ -167,15 +167,6 @@ defmodule PrismaticStorageCore.Traits.Observable do
 
   @optional_callbacks unsubscribe: 2
 
-  @doc """
-  Returns the associated types for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Observable.associated_types(MyAdapter)
-      %{event_type: :atom, event_metadata: :map, callback: :function, subscription: :term}
-
-  """
   @spec associated_types(module()) :: map()
   @doc """
   Executes associated types.
@@ -198,15 +189,6 @@ defmodule PrismaticStorageCore.Traits.Observable do
     }
   end
 
-  @doc """
-  Returns the associated constants for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Observable.associated_constants(MyAdapter)
-      %{supported_events: [:put, :get, :delete, :query, :transaction], async_events: true, event_buffer_size: 1000}
-
-  """
   @spec associated_constants(module()) :: map()
   @doc """
   Executes associated constants.

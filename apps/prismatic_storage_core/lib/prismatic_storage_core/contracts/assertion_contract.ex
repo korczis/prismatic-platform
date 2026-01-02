@@ -187,18 +187,6 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
 
   def validate(_), do: {:error, [{:invalid_input, "assertion must be a map"}]}
 
-  @doc """
-  Validates an assertion and returns detailed validation result.
-
-  ## Parameters
-
-  - `assertion` - Map containing assertion fields
-
-  ## Returns
-
-  - `{:ok, validated_assertion}` - Assertion is valid, returns normalized assertion
-  - `{:error, errors}` - Validation failed with list of errors
-  """
   @spec validate_and_normalize(map()) :: {:ok, assertion()} | {:error, [validation_error()]}
   @doc """
   Validates and normalize given assertion.
@@ -250,17 +238,6 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
 
   def conflicts?(_, _), do: false
 
-  @doc """
-  Detects conflicts in a list of assertions.
-
-  ## Parameters
-
-  - `assertions` - List of assertions to check
-
-  ## Returns
-
-  List of conflict tuples: `{assertion1, assertion2, :conflict}`
-  """
   @spec detect_conflicts([assertion()]) :: [{assertion(), assertion(), :conflict}]
   @doc """
   Executes detect conflicts.
@@ -301,17 +278,6 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
   def authoritative?(%{confidence: confidence}) when confidence >= 0.8, do: true
   def authoritative?(_), do: false
 
-  @doc """
-  Groups assertions by claim type.
-
-  ## Parameters
-
-  - `assertions` - List of assertions
-
-  ## Returns
-
-  Map of claim types to assertion lists
-  """
   @spec group_by_claim([assertion()]) :: %{claim_type() => [assertion()]}
   @doc """
   Executes group by claim.
@@ -329,17 +295,6 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
     Enum.group_by(assertions, & &1.claim)
   end
 
-  @doc """
-  Groups assertions by subject.
-
-  ## Parameters
-
-  - `assertions` - List of assertions
-
-  ## Returns
-
-  Map of subjects to assertion lists
-  """
   @spec group_by_subject([assertion()]) :: %{map() => [assertion()]}
   @doc """
   Executes group by subject.
@@ -357,19 +312,6 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
     Enum.group_by(assertions, & &1.subject)
   end
 
-  @doc """
-  Calculates combined confidence from multiple assertions about the same claim.
-
-  Uses formula: 1 - Π(1 - confidence_i) for corroborating assertions.
-
-  ## Parameters
-
-  - `assertions` - List of assertions with same claim/subject
-
-  ## Returns
-
-  Combined confidence score (0.0-1.0)
-  """
   @spec combined_confidence([assertion()]) :: float()
   @doc """
   Executes combined confidence.

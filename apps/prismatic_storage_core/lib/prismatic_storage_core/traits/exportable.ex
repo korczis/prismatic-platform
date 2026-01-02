@@ -410,15 +410,6 @@ defmodule PrismaticStorageCore.Traits.Exportable do
                       validate_import: 4,
                       export_metadata: 3
 
-  @doc """
-  Returns the associated types for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Exportable.associated_types(MyAdapter)
-      %{format: :atom, export_data: :binary, import_count: :non_neg_integer}
-
-  """
   @spec associated_types(module()) :: map()
   @doc """
   Executes associated types.
@@ -440,15 +431,6 @@ defmodule PrismaticStorageCore.Traits.Exportable do
     }
   end
 
-  @doc """
-  Returns the associated constants for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Exportable.associated_constants(MyAdapter)
-      %{default_batch_size: 1000, default_timeout: 60000, ...}
-
-  """
   @spec associated_constants(module()) :: map()
   @doc """
   Executes associated constants.

@@ -148,9 +148,6 @@ defmodule PrismaticStorageCore.Canonical do
     "canonical:#{entity_type}:#{hash}"
   end
 
-  @doc """
-  Creates a new timestamp with current UTC time.
-  """
   @spec new_timestamp(atom()) :: timestamp()
   @doc """
   Creates new timestamp.
@@ -188,9 +185,6 @@ defmodule PrismaticStorageCore.Canonical do
     }
   end
 
-  @doc """
-  Creates semantic tags from raw content.
-  """
   @spec generate_semantic_tags(String.t(), [String.t()]) :: semantic_tags()
   @doc """
   Executes generate semantic tags.

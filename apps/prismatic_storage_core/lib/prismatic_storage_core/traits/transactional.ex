@@ -167,15 +167,6 @@ defmodule PrismaticStorageCore.Traits.Transactional do
 
   @optional_callbacks begin_transaction: 2, commit_transaction: 1, rollback_transaction: 1
 
-  @doc """
-  Returns the associated types for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Transactional.associated_types(MyAdapter)
-      %{transaction: :term, transaction_fun: :function, transaction_opts: :keyword}
-
-  """
   @spec associated_types(module()) :: map()
   @doc """
   Executes associated types.
@@ -197,15 +188,6 @@ defmodule PrismaticStorageCore.Traits.Transactional do
     }
   end
 
-  @doc """
-  Returns the associated constants for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Transactional.associated_constants(MyAdapter)
-      %{isolation_level: :read_committed, timeout: 30000, supports_nested: false}
-
-  """
   @spec associated_constants(module()) :: map()
   @doc """
   Executes associated constants.

@@ -144,15 +144,6 @@ defmodule PrismaticStorageCore.CanonicalMigration do
 
   # Public API
 
-  @doc """
-  Creates a new migration configuration.
-
-  ## Examples
-
-      config = CanonicalMigration.new(:ets_adapter, :postgres_adapter, [:business_profile])
-      config.source_adapter
-      :ets_adapter
-  """
   @spec new(atom(), atom(), [String.t()] | :all, keyword()) :: migration_config()
   @doc """
   Executes new.
@@ -184,9 +175,6 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     }
   end
 
-  @doc """
-  Executes a migration configuration.
-  """
   # Migrations can take significant time; 30 minutes is generous but bounded
   @migration_timeout 1_800_000
 
@@ -213,9 +201,6 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     end
   end
 
-  @doc """
-  Executes a migration asynchronously and returns immediately.
-  """
   @spec execute_async(migration_config()) :: {:ok, pid()} | {:error, String.t()}
   @doc """
   Executes async.
@@ -233,9 +218,6 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     start_migration_worker(config)
   end
 
-  @doc """
-  Monitors the progress of a running migration.
-  """
   @spec monitor_progress(String.t()) :: {:ok, migration_progress()} | {:error, String.t()}
   @doc """
   Executes monitor progress.
@@ -259,9 +241,6 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     end
   end
 
-  @doc """
-  Pauses a running migration.
-  """
   @spec pause(String.t()) :: :ok | {:error, String.t()}
   @doc """
   Executes pause.
@@ -285,9 +264,6 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     end
   end
 
-  @doc """
-  Resumes a paused migration.
-  """
   @spec resume(String.t()) :: :ok | {:error, String.t()}
   @doc """
   Executes resume.
@@ -311,9 +287,6 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     end
   end
 
-  @doc """
-  Cancels a running migration.
-  """
   @spec cancel(String.t()) :: :ok | {:error, String.t()}
   @doc """
   Executes cancel.
@@ -337,9 +310,6 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     end
   end
 
-  @doc """
-  Validates migration readiness before execution.
-  """
   @spec validate(migration_config()) :: {:ok, [String.t()]} | {:error, String.t()}
   @doc """
   Executes validate.

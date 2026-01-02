@@ -92,24 +92,6 @@ defmodule PrismaticBlackboard do
           circuit_breaker_config: map()
         ]
 
-  @doc """
-  Start a Blackboard instance.
-
-  ## Parameters
-  - `opts` - Configuration options
-
-  ## Returns
-  - `{:ok, pid}` - Successfully started
-  - `{:error, reason}` - Failed to start
-
-  ## Examples
-
-      {:ok, pid} = PrismaticBlackboard.start_link(
-        name: :investigations_blackboard,
-        memory_config: %{hot_limit: 50_000},
-        telemetry_enabled: true
-      )
-  """
   @spec start_link(start_options()) :: {:ok, pid()} | {:error, term()}
   @doc """
   Starts link.
@@ -150,28 +132,6 @@ defmodule PrismaticBlackboard do
     }
   end
 
-  @doc """
-  Store a memory frame in the blackboard.
-
-  ## Parameters
-  - `blackboard` - Blackboard PID or name
-  - `frame` - Memory frame to store
-
-  ## Returns
-  - `:ok` - Successfully stored
-  - `{:error, reason}` - Storage failed
-
-  ## Examples
-
-      frame = %{
-        id: "inv-123",
-        type: "investigation",
-        content: %{target: "example.com", status: "active"},
-        metadata: %{priority: "high", created_at: DateTime.utc_now() |> DateTime.truncate(:second)}
-      }
-
-      :ok = PrismaticBlackboard.put(blackboard, frame)
-  """
   @spec put(blackboard_pid(), memory_frame()) :: :ok | {:error, term()}
   @doc """
   Executes put.
@@ -191,22 +151,6 @@ defmodule PrismaticBlackboard do
     end)
   end
 
-  @doc """
-  Retrieve a memory frame by ID.
-
-  ## Parameters
-  - `blackboard` - Blackboard PID or name
-  - `frame_id` - ID of the frame to retrieve
-
-  ## Returns
-  - `{:ok, frame}` - Frame found
-  - `{:error, :not_found}` - Frame not found
-  - `{:error, reason}` - Retrieval failed
-
-  ## Examples
-
-      {:ok, frame} = PrismaticBlackboard.get(blackboard, "inv-123")
-  """
   @spec get(blackboard_pid(), String.t()) :: {:ok, memory_frame()} | {:error, term()}
   @doc """
   Executes get.
@@ -295,26 +239,6 @@ defmodule PrismaticBlackboard do
     HealthCheck.comprehensive_health_check(blackboard)
   end
 
-  @doc """
-  Get memory statistics and usage metrics.
-
-  ## Parameters
-  - `blackboard` - Blackboard PID or name
-
-  ## Returns
-  - Memory statistics map
-
-  ## Examples
-
-      stats = PrismaticBlackboard.memory_stats(blackboard)
-      # %{
-      #   total_frames: 965000,
-      #   memory_tiers: %{hot: 45000, warm: 120000, cold: 800000},
-      #   memory_usage_bytes: 456789012,
-      #   breathing_cycles_completed: 145,
-      #   last_cleanup_at: ~U[2024-11-16 10:30:00Z]
-      # }
-  """
   @spec memory_stats(blackboard_pid()) :: map()
   @doc """
   Executes memory stats.
@@ -332,20 +256,6 @@ defmodule PrismaticBlackboard do
     Memory.get_statistics(blackboard)
   end
 
-  @doc """
-  Trigger manual memory breathing cycle (tier transitions).
-
-  ## Parameters
-  - `blackboard` - Blackboard PID or name
-
-  ## Returns
-  - `:ok` - Breathing cycle completed
-  - `{:error, reason}` - Breathing cycle failed
-
-  ## Examples
-
-      :ok = PrismaticBlackboard.breathe(blackboard)
-  """
   @spec breathe(blackboard_pid()) :: :ok | {:error, term()}
   @doc """
   Executes breathe.
@@ -363,17 +273,6 @@ defmodule PrismaticBlackboard do
     Memory.trigger_breathing_cycle(blackboard)
   end
 
-  @doc """
-  Enable degraded mode for the blackboard (reduced functionality).
-
-  ## Parameters
-  - `blackboard` - Blackboard PID or name
-  - `reason` - Reason for degradation
-
-  ## Examples
-
-      PrismaticBlackboard.enable_degraded_mode(blackboard, "High memory usage detected")
-  """
   @spec enable_degraded_mode(blackboard_pid(), String.t()) :: :ok
   @doc """
   Executes enable degraded mode.
@@ -391,16 +290,6 @@ defmodule PrismaticBlackboard do
     ProductionErrorHandling.enable_degraded_mode(blackboard, reason)
   end
 
-  @doc """
-  Disable degraded mode and return to normal operation.
-
-  ## Parameters
-  - `blackboard` - Blackboard PID or name
-
-  ## Examples
-
-      PrismaticBlackboard.disable_degraded_mode(blackboard)
-  """
   @spec disable_degraded_mode(blackboard_pid()) :: :ok
   @doc """
   Executes disable degraded mode.
@@ -418,26 +307,6 @@ defmodule PrismaticBlackboard do
     ProductionErrorHandling.disable_degraded_mode(blackboard)
   end
 
-  @doc """
-  Get comprehensive system metrics and telemetry data.
-
-  ## Parameters
-  - `blackboard` - Blackboard PID or name
-
-  ## Returns
-  - Comprehensive metrics map
-
-  ## Examples
-
-      metrics = PrismaticBlackboard.metrics(blackboard)
-      # %{
-      #   memory: %{...},
-      #   query: %{...},
-      #   errors: %{...},
-      #   performance: %{...},
-      #   telemetry: %{...}
-      # }
-  """
   @spec metrics(blackboard_pid()) :: map()
   @doc """
   Executes metrics.

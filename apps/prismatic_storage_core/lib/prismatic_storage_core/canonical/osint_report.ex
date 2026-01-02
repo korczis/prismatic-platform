@@ -293,9 +293,6 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
     }
   end
 
-  @doc """
-  Adds a new finding to the report.
-  """
   @spec add_finding(t(), String.t(), String.t(), String.t(), keyword()) :: t()
   @doc """
   Adds finding given report and given category and given title and given description.
@@ -353,9 +350,6 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
     }
   end
 
-  @doc """
-  Updates the report status.
-  """
   @spec update_status(t(), atom(), String.t()) :: t()
   @doc """
   Updates status given report and given new status and given modified by.
@@ -380,9 +374,6 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
     }
   end
 
-  @doc """
-  Creates a new version of the report.
-  """
   @spec create_version(t(), String.t(), String.t(), String.t()) :: t()
   @doc """
   Creates version given report and given new version and given change summary and given changed by.

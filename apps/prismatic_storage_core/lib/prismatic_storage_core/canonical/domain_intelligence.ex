@@ -327,9 +327,6 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
     end
   end
 
-  @doc """
-  Performs comprehensive domain analysis and updates the intelligence profile.
-  """
   @spec analyze(t()) :: {:ok, t()} | {:error, String.t()}
   @doc """
   Executes analyze.
@@ -369,9 +366,6 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
     end
   end
 
-  @doc """
-  Calculates the overall risk score based on all analysis components.
-  """
   @spec calculate_risk_score(t()) :: float()
   @doc """
   Calculates risk score.
@@ -395,9 +389,6 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
     |> Float.round(3)
   end
 
-  @doc """
-  Extracts all subdomains discovered during analysis.
-  """
   @spec extract_subdomains(t()) :: [String.t()]
   @doc """
   Executes extract subdomains.
@@ -422,9 +413,6 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
     |> Enum.filter(&is_binary/1)
   end
 
-  @doc """
-  Extracts searchable content for full-text indexing.
-  """
   @spec extract_searchable_content(t()) :: String.t()
   @doc """
   Executes extract searchable content.

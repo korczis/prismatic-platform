@@ -406,15 +406,6 @@ defmodule PrismaticStorageCore.Traits.Storable do
                       list_keys: 2,
                       clear: 2
 
-  @doc """
-  Returns the associated types for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Storable.associated_types(MyAdapter)
-      %{adapter: :term, key: :term, value: :term, options: :keyword}
-
-  """
   @spec associated_types(module()) :: map()
   @doc """
   Executes associated types.
@@ -437,15 +428,6 @@ defmodule PrismaticStorageCore.Traits.Storable do
     }
   end
 
-  @doc """
-  Returns the associated constants for this trait.
-
-  ## Examples
-
-      PrismaticStorageCore.Traits.Storable.associated_constants(MyAdapter)
-      %{max_key_size: 255, max_value_size: 16777216, default_batch_size: 1000}
-
-  """
   @spec associated_constants(module()) :: map()
   @doc """
   Executes associated constants.

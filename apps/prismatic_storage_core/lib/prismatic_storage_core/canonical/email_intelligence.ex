@@ -228,9 +228,6 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
     end
   end
 
-  @doc """
-  Updates email intelligence with new OSINT data.
-  """
   @spec enrich(t(), map()) :: {:ok, t()} | {:error, String.t()}
   @doc """
   Executes enrich.
@@ -250,9 +247,6 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
     end
   end
 
-  @doc """
-  Validates an email address and returns validation metrics.
-  """
   @spec validate_email(String.t()) :: {:ok, validation_info()} | {:error, String.t()}
   @doc """
   Validates email given email address.
@@ -287,9 +281,6 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
     end
   end
 
-  @doc """
-  Calculates the overall risk score for an email address.
-  """
   @spec calculate_risk_score(t()) :: float()
   @doc """
   Calculates risk score.
@@ -313,9 +304,6 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
     |> Float.round(3)
   end
 
-  @doc """
-  Extracts searchable content for full-text indexing.
-  """
   @spec extract_searchable_content(t()) :: String.t()
   @doc """
   Executes extract searchable content.
