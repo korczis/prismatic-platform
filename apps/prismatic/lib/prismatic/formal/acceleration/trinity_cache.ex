@@ -458,6 +458,20 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   defp warm_cache_async(_requests), do: :ok
   defp compact_l4_cache, do: :ok
 
+  # L4 database availability check (stub until database integration ready)
+  defp check_l4_availability do
+    # TODO: Implement database availability check
+    # For now, return true to enable L4 cache
+    @l4_enabled
+  end
+
+  # L4 hit count tracking (stub until database integration ready)
+  defp increment_l4_hit_count(_key) do
+    # TODO: Implement database hit count increment
+    # For now, no-op
+    :ok
+  end
+
   # Telemetry helper (suppresses undefined module warning)
   if Code.ensure_loaded?(:telemetry) do
     defp emit_telemetry(result, lookup_time) do

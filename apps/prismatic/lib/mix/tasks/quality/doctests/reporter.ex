@@ -101,7 +101,7 @@ defmodule Mix.Tasks.Quality.Doctests.Reporter do
     end)
 
     elapsed_sec = elapsed_ms / 1000
-    files_per_sec = if elapsed_sec > 0, do: Float.round(length(results) / elapsed_sec, 1), else: 0
+    files_per_sec = if elapsed_sec > 0, do: Float.round(length(results) / elapsed_sec, 1), else: 0.0
 
     status = if length(failed) == 0, do: "✅ SUCCESS", else: "⚠️  PARTIAL"
 
