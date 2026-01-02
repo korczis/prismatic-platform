@@ -60,6 +60,18 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   - `:timeout_ms` - Operation timeout (default: 10_000)
   """
   @spec start_circuit_breaker(atom(), keyword()) :: {:ok, pid()}
+  @doc """
+  Starts circuit breaker given name.
+
+iex> CircuitBreaker.start_circuit_breaker("name_1", arg_1)
+    result
+
+iex> CircuitBreaker.start_circuit_breaker("name_2", arg_2)
+    result
+
+iex> CircuitBreaker.start_circuit_breaker("name_3", arg_3)
+    result
+  """
   def start_circuit_breaker(name, opts \\ []) do
     GenServer.start_link(__MODULE__, {name, opts})
   end
@@ -89,6 +101,18 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   - `:jitter` - Add jitter (default: true)
   """
   @spec retry_with_backoff(function(), keyword()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Executes retry with backoff.
+
+iex> CircuitBreaker.retry_with_backoff(fn x -> x end, arg_1)
+    result
+
+iex> CircuitBreaker.retry_with_backoff(fn x -> x end, arg_2)
+    result
+
+iex> CircuitBreaker.retry_with_backoff(fn x -> x end, arg_3)
+    result
+  """
   def retry_with_backoff(fun, opts \\ []) do
     max_retries = Keyword.get(opts, :max_retries, 3)
     base_delay = Keyword.get(opts, :base_delay, 100)
@@ -102,6 +126,18 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   Enable degraded mode.
   """
   @spec enable_degraded_mode(atom(), atom()) :: :ok
+  @doc """
+  Executes enable degraded mode.
+
+iex> CircuitBreaker.enable_degraded_mode(arg_1, arg_1)
+    result
+
+iex> CircuitBreaker.enable_degraded_mode(arg_2, arg_2)
+    result
+
+iex> CircuitBreaker.enable_degraded_mode(arg_3, arg_3)
+    result
+  """
   def enable_degraded_mode(subsystem, reason) do
     Logger.warning("Degraded mode enabled",
       subsystem: subsystem,
@@ -121,6 +157,18 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   Disable degraded mode.
   """
   @spec disable_degraded_mode(atom()) :: :ok
+  @doc """
+  Executes disable degraded mode.
+
+iex> CircuitBreaker.disable_degraded_mode(arg_1)
+    result
+
+iex> CircuitBreaker.disable_degraded_mode(arg_2)
+    result
+
+iex> CircuitBreaker.disable_degraded_mode(arg_3)
+    result
+  """
   def disable_degraded_mode(subsystem) do
     Logger.info("Degraded mode disabled", subsystem: subsystem)
     :ok
@@ -158,6 +206,19 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   end
 
   @impl true
+  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> CircuitBreaker.handle_call(:value, arg_1, %{})
+    result
+
+iex> CircuitBreaker.handle_call(:value, arg_2, %{})
+    result
+
+iex> CircuitBreaker.handle_call(:value, arg_3, %{})
+    result
+  """
   def handle_call(:check_state, _from, state) do
     new_state = maybe_half_open(state)
     {:reply, new_state.state, new_state}
