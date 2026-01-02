@@ -395,16 +395,16 @@ integration:full-report:
     - echo "📊 FULL INTEGRATION REPORT"
     - echo "========================="
     - echo ""
-    - echo "🔍 Phase 1: Ontology Validation"
+    - echo "🔍 Phase 1 - Ontology Validation"
     - ./.aiad/bin/load-ontology.sh validate
     - echo ""
-    - echo "📈 Phase 2: Ontology Statistics"
+    - echo "📈 Phase 2 - Ontology Statistics"
     - ./.aiad/bin/load-ontology.sh stats
     - echo ""
-    - echo "🧪 Phase 3: Integration Tests"
+    - echo "🧪 Phase 3 - Integration Tests"
     - mix test apps/prismatic/test/integration/full_circle_3nl_aiad_gitlab_integration_test.exs --trace --cover
     - echo ""
-    - echo "📋 Phase 4: Coverage Report"
+    - echo "📋 Phase 4 - Coverage Report"
     - mix coveralls.html || true
     - echo ""
     - echo "✅ Full integration report complete"
