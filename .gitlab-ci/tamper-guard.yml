@@ -144,7 +144,7 @@ tamper_guard:audit:
       mix aiad.tamper_guard --list >> .aiad/reports/tamper-guard/audit-report.txt 2>&1 || true
 
       echo ""
-      echo "Audit report generated:"
+      echo "Audit report generated -"
       cat .aiad/reports/tamper-guard/audit-report.txt
   artifacts:
     paths:
@@ -171,7 +171,7 @@ tamper_guard:scheduled:
     - echo "Scheduled Tamper Verification"
     - echo "========================================"
     - echo ""
-    - echo "Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    - 'echo "Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"'
     - echo ""
     - mix deps.get
     - mkdir -p .aiad/reports/tamper-guard
@@ -185,7 +185,7 @@ tamper_guard:scheduled:
       if [ "$STATUS" != "clean" ]; then
         echo ""
         echo "========================================"
-        echo "ALERT: TAMPERING DETECTED"
+        echo "ALERT - TAMPERING DETECTED"
         echo "========================================"
         cat .aiad/reports/tamper-guard/scheduled-$(date +%Y%m%d).json
         exit 2

@@ -36,8 +36,8 @@ no-verify-environment-check:
     - echo "🔒 AIAD SIX SIGMA PSYCHO MODE - Environment Bypass Detection"
     - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     - echo ""
-    - echo "Authority: ARCHER SUPREME ABSOLUTE"
-    - echo "Doctrine: NO MERCY, NO DOUBTS"
+    - 'echo "Authority: ARCHER SUPREME ABSOLUTE"'
+    - 'echo "Doctrine: NO MERCY, NO DOUBTS"'
     - echo ""
     - |
       BANNED_VARS="SKIP_QUALITY_GATES SKIP_PRE_COMMIT SKIP_QUALITY SKIP_SIX_SIGMA NO_VERIFY ALLOW_QUALITY_BYPASS BYPASS_QUALITY SKIP_HOOKS SKIP_ALL_CHECKS NO_QUALITY_CHECK DISABLE_QUALITY_GATES SKIP_CREDO SKIP_DIALYZER SKIP_TESTS GIT_SKIP_HOOKS HUSKY_SKIP_HOOKS PRE_COMMIT_ALLOW_NO_CONFIG"
@@ -142,9 +142,9 @@ no-verify-final-gate:
     - echo "✅ AIAD SIX SIGMA PSYCHO MODE - All Bypass Checks PASSED"
     - echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     - echo ""
-    - echo "Authority: ARCHER SUPREME ABSOLUTE"
-    - echo "Doctrine: NO MERCY, NO DOUBTS"
+    - 'echo "Authority: ARCHER SUPREME ABSOLUTE"'
+    - 'echo "Doctrine: NO MERCY, NO DOUBTS"'
     - echo ""
-    - echo "Quality gate bypass prohibition: ENFORCED"
+    - 'echo "Quality gate bypass prohibition: ENFORCED"'
     - echo "Pipeline authorized to proceed."
     - echo ""

@@ -27,7 +27,7 @@
   before_script:
     - !reference [.elixir_base, before_script]
     # Verify contract integrity (graceful failure for missing files)
-    - echo "🔒 PSYCHO MODE: Verifying contract integrity..."
+    - 'echo "🔒 PSYCHO MODE: Verifying contract integrity..."'
     - |
       if [ -f .aiad/contract.sha256 ]; then
         if sha256sum -c .aiad/contract.sha256 2>/dev/null || shasum -a 256 -c .aiad/contract.sha256 2>/dev/null; then
@@ -47,7 +47,7 @@
     - |
       if [ -n "$SKIP_SIX_SIGMA" ] || [ -n "$NO_VERIFY" ] || [ -n "$FORCE_BYPASS" ]; then
         echo "🚨 BYPASS ATTEMPT DETECTED - PSYCHO MODE VIOLATION"
-        echo "Environment variables that violate PSYCHO MODE:"
+        echo "Environment variables that violate PSYCHO MODE"
         env | grep -E "(SKIP_SIX_SIGMA|NO_VERIFY|FORCE_BYPASS)" || true
         exit 6
       fi
@@ -55,7 +55,7 @@
     # Create incident if job failed
     - |
       if [ "$CI_JOB_STATUS" != "success" ]; then
-        echo "🚨 Creating incident for failed quality gate: $CI_JOB_NAME"
+        echo "🚨 Creating incident for failed quality gate - $CI_JOB_NAME"
         mix aiad.incidents.create \
           --type "ci_gate_failure" \
           --job "$CI_JOB_NAME" \
@@ -108,7 +108,7 @@ six_sigma:detect:precommit:
     - .elixir_base
     - .cache_deps
   script:
-    - echo "🎯 PSYCHO MODE PHASE 1: DETECT (Precommit)"
+    - 'echo "🎯 PSYCHO MODE PHASE 1: DETECT (Precommit)"'
     - echo "=========================================="
     - echo ""
     - echo "📋 Environment Attestation..."
@@ -144,7 +144,7 @@ six_sigma:verify:precommit:
       artifacts: true
       optional: true
   script:
-    - echo "🔍 PSYCHO MODE PHASE 2: VERIFY (Precommit)"
+    - 'echo "🔍 PSYCHO MODE PHASE 2: VERIFY (Precommit)"'
     - echo "=========================================="
     - echo ""
     - echo "🔗 Verifying Evidence Chain..."
@@ -212,7 +212,7 @@ six_sigma:detect:ci:
     - mix ecto.create || true
     - mix ecto.migrate || true
   script:
-    - echo "🎯 PSYCHO MODE PHASE 1: DETECT (CI)"
+    - 'echo "🎯 PSYCHO MODE PHASE 1: DETECT (CI)"'
     - echo "==================================="
     - echo ""
     - mkdir -p .aiad/evidence
@@ -264,7 +264,7 @@ six_sigma:verify:ci:
     - mix local.rebar --force --if-missing
     - mix deps.get
   script:
-    - echo "🔍 PSYCHO MODE PHASE 2: VERIFY (CI)"
+    - 'echo "🔍 PSYCHO MODE PHASE 2: VERIFY (CI)"'
     - echo "==================================="
     - echo ""
     - mkdir -p .aiad/reports
@@ -319,7 +319,7 @@ six_sigma:release:
     - echo "AIAD SIX SIGMA | RELEASE MODE"
     - echo "========================================"
     - echo ""
-    - echo "Release: $CI_COMMIT_TAG"
+    - 'echo "Release: $CI_COMMIT_TAG"'
     - echo ""
     - mkdir -p .aiad/reports
     - mkdir -p .aiad/incidents
@@ -327,10 +327,10 @@ six_sigma:release:
     - mix aiad.six_sigma --mode full --output markdown --file .aiad/reports/six-sigma-release.md
     - echo ""
     - echo "========================================"
-    - echo "Release Quality Gate: ALL GATES MUST PASS"
+    - 'echo "Release Quality Gate: ALL GATES MUST PASS"'
     - echo "========================================"
     - echo ""
-    - echo "Incidents recorded:"
+    - 'echo "Incidents recorded:"'
     - ls -la .aiad/incidents/ 2>/dev/null || echo "No incidents recorded."
   artifacts:
     reports:
@@ -369,7 +369,7 @@ six_sigma:scheduled:
     - echo "AIAD SIX SIGMA | SCHEDULED VERIFICATION"
     - echo "========================================"
     - echo ""
-    - echo "Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    - 'echo "Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"'
     - echo ""
     - mkdir -p .aiad/reports
     - mix aiad.six_sigma --mode full --output json --file .aiad/reports/six-sigma-scheduled-$(date +%Y%m%d).json --audit --verbose

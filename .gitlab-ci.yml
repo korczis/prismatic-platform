@@ -98,9 +98,9 @@ hawkeye_snapshot:
 
   before_script:
     - echo "🎯 HAWKEYE Snapshot Generator - CI Mode"
-    - echo "Commit: ${CI_COMMIT_SHORT_SHA}"
-    - echo "Branch: ${CI_COMMIT_REF_NAME}"
-    - echo "Pipeline: ${CI_PIPELINE_ID}"
+    - 'echo "Commit: ${CI_COMMIT_SHORT_SHA}"'
+    - 'echo "Branch: ${CI_COMMIT_REF_NAME}"'
+    - 'echo "Pipeline: ${CI_PIPELINE_ID}"'
 
   script:
     - mix deps.get --only prod

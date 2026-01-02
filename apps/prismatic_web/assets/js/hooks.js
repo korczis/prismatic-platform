@@ -96,6 +96,14 @@ import {
   AIADPerformanceChart,
   EvoStatsStatus
 } from './hooks/evo-stats-charts.js';
+// Generation 18 Safety Proofs Dashboard Charts
+import {
+  SafetyTrendChart,
+  ConsensusChart,
+  EvolutionFitnessChart,
+  SafetyGauge,
+  TheoremTimelineChart
+} from './hooks/safety-proofs-charts.js';
 
 const {
   ChatInterface,
@@ -1269,6 +1277,15 @@ Object.assign(Hooks, {
   AIADPerformanceChart,
   EvoStatsStatus,
   VisitorTimelineChart
+});
+
+// Import and assign Generation 18 Safety Proofs chart hooks
+Object.assign(Hooks, {
+  SafetyTrendChart,
+  ConsensusChart,
+  EvolutionFitnessChart,
+  SafetyGauge,
+  TheoremTimelineChart
 });
 
 // Import and assign cognitive hooks
