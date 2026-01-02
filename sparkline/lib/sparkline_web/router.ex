@@ -140,7 +140,14 @@ defmodule SparklineWeb.Router do
     pipe_through [:api, :api_spec]
 
     get "/openapi", OpenApiSpex.Plug.RenderSpec, []
-    get "/swaggerui", OpenApiSpex.Plug.SwaggerUI, path: "/api/openapi"
+    get "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
+      path: "/api/openapi",
+      swagger_ui_opts: %{
+        "persistAuthorization" => true,
+        "displayOperationId" => true,
+        "showExtensions" => true,
+        "showCommonExtensions" => true
+      }
   end
 
   # =========================================================================
