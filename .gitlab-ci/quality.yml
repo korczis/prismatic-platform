@@ -1,9 +1,12 @@
 # =============================================================================
-# Quality Stage - GitLab CI/CD
+# Quality Stage - GitLab CI/CD (ARCHER SUPREME Optimization)
 # =============================================================================
 # Uses canonical mix commands to match local developer workflow
 # Local: just precommit → mix check.precommit
 # CI:    This stage runs the same commands
+#
+# OPTIMIZATION: Uses warmup:build artifacts to skip redundant deps.get
+# Target savings: 2-3 min per quality job (4 jobs = 8-12 min total)
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -14,10 +17,19 @@ quality:check:
   stage: quality
   extends:
     - .elixir_base
-    - .cache_deps
+    - .cache_deps_readonly
     - .rules_mr_and_main
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    # Only fetch if artifacts not available
+    - test -d deps || mix deps.get
   script:
-    - echo "🔍 Running quality checks (same as 'just precommit')..."
+    - echo "=== QUALITY CHECK (precommit) ==="
     - mix check.precommit
   allow_failure: false
 
@@ -28,33 +40,56 @@ quality:ci:
   stage: quality
   extends:
     - .elixir_base
-    - .cache_deps
+    - .cache_deps_readonly
     - .services_database
     - .rules_main_only
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
   before_script:
     - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
-    - mix deps.get
+    - test -d deps || mix deps.get
     - mix ecto.create
     - mix ecto.migrate
   script:
-    - echo "🏗️ Running full CI checks (same as 'just ci')..."
+    - echo "=== QUALITY CI (full checks) ==="
     - mix check.ci
   allow_failure: false
 
 # -----------------------------------------------------------------------------
-# Dialyzer (optional, non-blocking)
+# Dialyzer (uses PLT artifacts from warmup:plt)
 # -----------------------------------------------------------------------------
 quality:dialyzer:
   stage: quality
   extends:
     - .elixir_base
-    - .cache_deps
-    - .cache_plt
+    - .cache_all_readonly
     - .rules_mr_and_main
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+    - job: "warmup:plt"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
   script:
+    - echo "=== DIALYZER CHECK ==="
     - mkdir -p priv/plts
+    # Use existing PLT or build if missing
+    - |
+      if [ -f "priv/plts/dialyzer.plt" ]; then
+        echo "Using cached PLT"
+      else
+        echo "Building PLT (no cache available)..."
+        mix dialyzer --plt
+      fi
     - mix dialyzer --format dialyxir
   allow_failure: true  # Don't block merge on Dialyzer warnings
 
@@ -67,10 +102,18 @@ quality:epistemic:
   stage: quality
   extends:
     - .elixir_base
-    - .cache_deps
+    - .cache_deps_readonly
     - .rules_mr_and_main
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
   script:
-    - echo "🔍 HAWKEYE Epistemic Gate - Checking for violations..."
+    - echo "=== HAWKEYE EPISTEMIC GATE ==="
     - mix epistemic.gate --strict
   allow_failure: false  # Block merge on epistemic violations
   # Fast execution: < 5 seconds for 7,343 Elixir files

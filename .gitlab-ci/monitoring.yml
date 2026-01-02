@@ -1,9 +1,10 @@
 # =============================================================================
-# Monitoring & Observability Stage - GitLab CI/CD
+# Monitoring & Observability Stage - GitLab CI/CD (ARCHER SUPREME Optimization)
 # =============================================================================
 # Comprehensive monitoring, alerting, and performance tracking
 #
 # UNIVERSE ECHO ENHANCEMENT - Production Infrastructure Excellence
+# Updated: 2026-01-02 (Multi-tier caching optimization)
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -15,17 +16,21 @@ performance:benchmark:
   stage: quality
   extends:
     - .elixir_base
-    - .cache_deps
+    - .cache_deps_readonly
     - .services_database
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
   before_script:
     - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client curl
     - mix local.hex --force --if-missing
     - mix local.rebar --force --if-missing
-    - mix deps.get
+    - test -d deps || mix deps.get
     - mix ecto.create
     - mix ecto.migrate
   script:
-    - echo "Running performance benchmarks..."
+    - echo "=== PERFORMANCE BENCHMARKS ==="
     - |
       # Run benchmark suite with JSON output
       mix run --no-start -e '
@@ -77,9 +82,17 @@ quality:memory-analysis:
   stage: quality
   extends:
     - .elixir_base
-    - .cache_deps
+    - .cache_deps_readonly
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
   script:
-    - echo "Running memory analysis..."
+    - echo "=== MEMORY ANALYSIS ==="
     - |
       # Static analysis for memory safety
       mix quality.memory_safety || true
@@ -114,9 +127,17 @@ security:audit:
   stage: quality
   extends:
     - .elixir_base
-    - .cache_deps
+    - .cache_deps_readonly
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
   script:
-    - echo "Running security audit..."
+    - echo "=== SECURITY AUDIT ==="
     - |
       # Check for outdated dependencies with known vulnerabilities
       mix hex.audit || echo "Some dependencies may have vulnerabilities"
@@ -151,10 +172,10 @@ security:audit:
 coverage:track:
   stage: test
   extends:
-    - .test_base
+    - .test_fast
     - .rules_mr_and_main
   script:
-    - echo "Running coverage analysis..."
+    - echo "=== COVERAGE ANALYSIS ==="
     - mix test --cover --export-coverage default
     - mix test.coverage
     - |
@@ -190,7 +211,7 @@ verify:production-health:
   before_script:
     - apk add --no-cache curl jq bash
   script:
-    - echo "Verifying production health..."
+    - echo "=== PRODUCTION HEALTH VERIFICATION ==="
     - |
       FAILED=0
 
@@ -241,7 +262,7 @@ metrics:export:
   before_script:
     - apk add --no-cache curl jq
   script:
-    - echo "Exporting deployment metrics..."
+    - echo "=== METRICS EXPORT ==="
     - |
       # Collect pipeline metrics
       METRICS=$(cat <<EOF

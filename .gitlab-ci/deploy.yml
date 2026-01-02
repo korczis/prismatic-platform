@@ -14,7 +14,14 @@
 # =============================================================================
 
 # -----------------------------------------------------------------------------
-# Build Docker Image
+# Build Docker Image (ARCHER SUPREME Multi-Cache Strategy)
+# -----------------------------------------------------------------------------
+# Multi-tier Docker cache strategy:
+# 1. Branch-specific cache (fastest for same branch)
+# 2. Main branch cache (fallback for feature branches)
+# 3. Latest image cache (fallback for layer reuse)
+# 4. Inline cache (embedded in image for external pulls)
+# Target: 3-5 min reduction per build
 # -----------------------------------------------------------------------------
 build:docker:
   stage: build
@@ -23,24 +30,71 @@ build:docker:
     - docker:24-dind
   variables:
     DOCKER_BUILDKIT: "1"
+    DOCKER_CLI_EXPERIMENTAL: "enabled"
+    BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
   before_script:
     - docker info
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
+    - echo "=== DOCKER BUILD WITH MULTI-CACHE STRATEGY ==="
+    - echo "Branch: ${CI_COMMIT_REF_NAME}"
+    - echo "SHA: ${CI_COMMIT_SHORT_SHA}"
+    - echo ""
     - |
-      docker buildx create --use
-      docker buildx build \
-        --cache-from type=registry,ref=${CI_REGISTRY_IMAGE}:latest \
-        --cache-to type=registry,ref=${CI_REGISTRY_IMAGE}:cache,mode=max \
-        --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA \
-        --tag $CI_REGISTRY_IMAGE:latest \
+      # Create buildx builder with optimal settings
+      docker buildx create --name prismatic-builder --use --driver docker-container \
+        --driver-opt network=host \
+        --driver-opt env.BUILDKIT_STEP_LOG_MAX_SIZE=10485760 || \
+        docker buildx use prismatic-builder
+
+      # Multi-tier cache strategy
+      CACHE_SOURCES=""
+
+      # Tier 1: Branch-specific cache (highest priority)
+      CACHE_SOURCES="--cache-from type=registry,ref=${CI_REGISTRY_IMAGE}:cache-${CI_COMMIT_REF_SLUG}"
+
+      # Tier 2: Main branch cache (fallback for feature branches)
+      if [ "${CI_COMMIT_REF_NAME}" != "${CI_DEFAULT_BRANCH}" ]; then
+        CACHE_SOURCES="${CACHE_SOURCES} --cache-from type=registry,ref=${CI_REGISTRY_IMAGE}:cache-main"
+        CACHE_SOURCES="${CACHE_SOURCES} --cache-from type=registry,ref=${CI_REGISTRY_IMAGE}:cache-${CI_DEFAULT_BRANCH}"
+      fi
+
+      # Tier 3: Latest image cache (layer reuse)
+      CACHE_SOURCES="${CACHE_SOURCES} --cache-from type=registry,ref=${CI_REGISTRY_IMAGE}:latest"
+
+      # Build tags
+      TAGS="--tag ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
+      TAGS="${TAGS} --tag ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}"
+
+      # Add latest tag only on main branch
+      if [ "${CI_COMMIT_REF_NAME}" = "${CI_DEFAULT_BRANCH}" ]; then
+        TAGS="${TAGS} --tag ${CI_REGISTRY_IMAGE}:latest"
+      fi
+
+      echo "Cache sources: ${CACHE_SOURCES}"
+      echo "Tags: ${TAGS}"
+      echo ""
+
+      # Execute build with multi-cache
+      time docker buildx build \
+        ${CACHE_SOURCES} \
+        --cache-to type=registry,ref=${CI_REGISTRY_IMAGE}:cache-${CI_COMMIT_REF_SLUG},mode=max \
+        ${TAGS} \
         --push \
+        --progress=plain \
+        --build-arg BUILDKIT_INLINE_CACHE=1 \
         .
+
+      echo ""
+      echo "=== BUILD COMPLETE ==="
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: manual
   needs:
+    - job: "warmup:build"
+      artifacts: false
+      optional: true
     - job: "quality:check"
     - job: "quality:ci"
       optional: true

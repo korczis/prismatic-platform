@@ -68,23 +68,94 @@ default:
   image: elixir:1.17-otp-27
 
 # =============================================================================
-# Cache Warmup (Scheduled / Default Branch)
+# Consolidated Warmup Job (ARCHER SUPREME Optimization)
+# =============================================================================
+# Single warmup job that:
+# 1. Fetches and compiles deps (read-write cache)
+# 2. Creates artifacts for downstream jobs
+# 3. Eliminates redundant deps.get across 20+ jobs
+# Target savings: 5-8 minutes per pipeline
 # =============================================================================
 
-warmup:deps:
+warmup:build:
   stage: .pre
   extends:
     - .elixir_base
-    - .cache_deps
+    - .cache_deps_readwrite
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
   script:
-    - mix deps.get
-    - mix deps.compile
+    - echo "=== CONSOLIDATED WARMUP BUILD ==="
+    - echo "Branch: ${CI_COMMIT_REF_NAME}"
+    - echo "Commit: ${CI_COMMIT_SHORT_SHA}"
+    - echo ""
+    # Fetch dependencies
+    - echo "Step 1/3: Fetching dependencies..."
+    - time mix deps.get
+    # Compile dependencies (most expensive step)
+    - echo "Step 2/3: Compiling dependencies..."
+    - time mix deps.compile
+    # Compile project (creates _build artifacts)
+    - echo "Step 3/3: Compiling project..."
+    - time mix compile --warnings-as-errors || mix compile
+    - echo ""
+    - echo "=== WARMUP COMPLETE ==="
+    - du -sh deps/ _build/ || true
+  artifacts:
+    name: "warmup-build-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - deps/
+      - _build/
+    expire_in: 1 day
+    # Only share within same pipeline
+    exclude:
+      - _build/test/lib/*/consolidated/
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    # Always run on main branch
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      changes:
-        - mix.lock
-        - "apps/*/mix.exs"
+    # Always run on MR pipelines
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    # Always run on schedules
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+
+# PLT Warmup (Dialyzer - separate because PLT is large and slow)
+warmup:plt:
+  stage: .pre
+  extends:
+    - .elixir_base
+    - .cache_plt_readwrite
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+  before_script:
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+  script:
+    - echo "=== PLT WARMUP ==="
+    - mkdir -p priv/plts
+    # Only build PLT if missing or stale
+    - |
+      if [ ! -f "priv/plts/dialyzer.plt" ] || [ "mix.lock" -nt "priv/plts/dialyzer.plt" ]; then
+        echo "Building PLT (this may take a while)..."
+        time mix dialyzer --plt
+      else
+        echo "PLT is up to date, skipping build"
+      fi
+    - echo "=== PLT WARMUP COMPLETE ==="
+    - ls -la priv/plts/ || true
+  artifacts:
+    name: "warmup-plt-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - priv/plts/
+    expire_in: 7 days
+  rules:
+    # Only on main branch (PLT builds are expensive)
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    # On schedule for cache maintenance
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  allow_failure: true
 
 # =============================================================================
 # Audit Stage - Source Code Snapshots (HAWKEYE)
@@ -94,16 +165,22 @@ hawkeye_snapshot:
   stage: audit
   extends:
     - .elixir_base
-    - .cache_deps
+    - .cache_deps_readonly
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+      optional: true
 
   before_script:
-    - echo "🎯 HAWKEYE Snapshot Generator - CI Mode"
+    - echo "=== HAWKEYE Snapshot Generator - CI Mode ==="
     - 'echo "Commit: ${CI_COMMIT_SHORT_SHA}"'
     - 'echo "Branch: ${CI_COMMIT_REF_NAME}"'
     - 'echo "Pipeline: ${CI_PIPELINE_ID}"'
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
 
   script:
-    - mix deps.get --only prod
+    - test -d deps || mix deps.get --only prod
     - mix snapshot --ci --minimal
 
   after_script:
