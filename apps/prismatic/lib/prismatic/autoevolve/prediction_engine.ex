@@ -1077,7 +1077,7 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
         pred.score >= state.config.evolution_trigger_threshold
       end)
 
-    if length(high_score_predictions) > 0 do
+    if high_score_predictions != [] do
       # Get highest scoring prediction
       top_prediction = Enum.max_by(high_score_predictions, & &1.score)
 

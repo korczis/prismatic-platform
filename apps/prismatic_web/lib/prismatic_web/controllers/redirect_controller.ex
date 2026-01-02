@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.RedirectController do
+defmodule PrismaticWeb.API.RedirectController do
   @moduledoc """
   Controller for handling redirects across the application.
 

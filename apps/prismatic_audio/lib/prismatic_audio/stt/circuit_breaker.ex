@@ -37,14 +37,14 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
   @doc """
   Starts link given opts.
 
-iex> PrismaticAudio.STT.CircuitBreaker.start_link([])
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.start_link([])
+      result
 
-iex> PrismaticAudio.STT.CircuitBreaker.start_link([])
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.start_link([])
+      result
 
-iex> PrismaticAudio.STT.CircuitBreaker.start_link([])
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.start_link([])
+      result
   """
   def start_link(opts) do
     provider = Keyword.fetch!(opts, :provider)
@@ -55,14 +55,14 @@ iex> PrismaticAudio.STT.CircuitBreaker.start_link([])
   @doc """
   Executes call.
 
-iex> PrismaticAudio.STT.CircuitBreaker.call("id_1", fn x -> x end)
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.call("id_1", fn x -> x end)
+      result
 
-iex> PrismaticAudio.STT.CircuitBreaker.call("id_2", fn x -> x end)
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.call("id_2", fn x -> x end)
+      result
 
-iex> PrismaticAudio.STT.CircuitBreaker.call("id_3", fn x -> x end)
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.call("id_3", fn x -> x end)
+      result
   """
   def call(provider, fun) when is_function(fun, 0) do
     GenServer.call(via_tuple(provider), {:call, fun})
@@ -72,14 +72,14 @@ iex> PrismaticAudio.STT.CircuitBreaker.call("id_3", fn x -> x end)
   @doc """
   Executes status.
 
-iex> PrismaticAudio.STT.CircuitBreaker.status("id_1")
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.status("id_1")
+      result
 
-iex> PrismaticAudio.STT.CircuitBreaker.status("id_2")
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.status("id_2")
+      result
 
-iex> PrismaticAudio.STT.CircuitBreaker.status("id_3")
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.status("id_3")
+      result
   """
   def status(provider) do
     GenServer.call(via_tuple(provider), :status)
@@ -89,14 +89,14 @@ iex> PrismaticAudio.STT.CircuitBreaker.status("id_3")
   @doc """
   Executes reset.
 
-iex> PrismaticAudio.STT.CircuitBreaker.reset("id_1")
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.reset("id_1")
+      result
 
-iex> PrismaticAudio.STT.CircuitBreaker.reset("id_2")
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.reset("id_2")
+      result
 
-iex> PrismaticAudio.STT.CircuitBreaker.reset("id_3")
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.reset("id_3")
+      result
   """
   def reset(provider) do
     GenServer.cast(via_tuple(provider), :reset)
@@ -148,14 +148,14 @@ iex> PrismaticAudio.STT.CircuitBreaker.reset("id_3")
   @doc """
   Handles cast given state.
 
-iex> PrismaticAudio.STT.CircuitBreaker.handle_cast(:value, %{})
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.handle_cast(:value, %{})
+      result
 
-iex> PrismaticAudio.STT.CircuitBreaker.handle_cast(:value, %{})
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.handle_cast(:value, %{})
+      result
 
-iex> PrismaticAudio.STT.CircuitBreaker.handle_cast(:value, %{})
-    result
+      iex> PrismaticAudio.STT.CircuitBreaker.handle_cast(:value, %{})
+      result
   """
   def handle_cast(:reset, state) do
     {:noreply, %{state | state: :closed, failures: [], consecutive_successes: 0}}

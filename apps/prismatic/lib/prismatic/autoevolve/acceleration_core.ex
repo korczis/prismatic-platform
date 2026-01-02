@@ -717,7 +717,7 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
     }
   end
 
-  defp calculate_population_stats(population) when length(population) > 0 do
+  defp calculate_population_stats([_ | _] = population) do
     fitnesses = Enum.map(population, & &1.fitness)
 
     %{
@@ -761,7 +761,7 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
           gene_distance(g1, g2)
         end
 
-      if length(pairs) > 0 do
+      if pairs != [] do
         Enum.sum(pairs) / length(pairs)
       else
         0.0

@@ -40,14 +40,14 @@ defmodule PrismaticAudio.Session do
   @doc """
   Starts link given opts.
 
-iex> PrismaticAudio.Session.start_link([])
-    result
+      iex> PrismaticAudio.Session.start_link([])
+      result
 
-iex> PrismaticAudio.Session.start_link([])
-    result
+      iex> PrismaticAudio.Session.start_link([])
+      result
 
-iex> PrismaticAudio.Session.start_link([])
-    result
+      iex> PrismaticAudio.Session.start_link([])
+      result
   """
   def start_link(opts) do
     session_id = Keyword.fetch!(opts, :session_id)
@@ -61,14 +61,14 @@ iex> PrismaticAudio.Session.start_link([])
   @doc """
   Updates config given session id and given config.
 
-iex> PrismaticAudio.Session.update_config("id_1", %{})
-    {:ok, updated}
+      iex> PrismaticAudio.Session.update_config("id_1", %{})
+      {:ok, updated}
 
-iex> PrismaticAudio.Session.update_config("id_2", %{})
-    {:ok, updated}
+      iex> PrismaticAudio.Session.update_config("id_2", %{})
+      {:ok, updated}
 
-iex> PrismaticAudio.Session.update_config("id_3", %{})
-    {:ok, updated}
+      iex> PrismaticAudio.Session.update_config("id_3", %{})
+      {:ok, updated}
   """
   def update_config(session_id, config) do
     GenServer.call(via_tuple(session_id), {:update_config, config})
@@ -77,14 +77,14 @@ iex> PrismaticAudio.Session.update_config("id_3", %{})
   @doc """
   Gets stats given session id.
 
-iex> PrismaticAudio.Session.get_stats("id_1")
-    {:ok, result}
+      iex> PrismaticAudio.Session.get_stats("id_1")
+      {:ok, result}
 
-iex> PrismaticAudio.Session.get_stats("id_2")
-    {:ok, result}
+      iex> PrismaticAudio.Session.get_stats("id_2")
+      {:ok, result}
 
-iex> PrismaticAudio.Session.get_stats("id_3")
-    {:ok, result}
+      iex> PrismaticAudio.Session.get_stats("id_3")
+      {:ok, result}
   """
   def get_stats(session_id) do
     GenServer.call(via_tuple(session_id), :get_stats)
@@ -93,14 +93,14 @@ iex> PrismaticAudio.Session.get_stats("id_3")
   @doc """
   Executes stop.
 
-iex> PrismaticAudio.Session.stop("id_1")
-    result
+      iex> PrismaticAudio.Session.stop("id_1")
+      result
 
-iex> PrismaticAudio.Session.stop("id_2")
-    result
+      iex> PrismaticAudio.Session.stop("id_2")
+      result
 
-iex> PrismaticAudio.Session.stop("id_3")
-    result
+      iex> PrismaticAudio.Session.stop("id_3")
+      result
   """
   def stop(session_id) do
     GenServer.stop(via_tuple(session_id))

@@ -15,16 +15,16 @@ defmodule PrismaticBrowser.Telemetry do
 
   @spec start_link(keyword()) :: GenServer.on_start()
   @doc """
-  Starts link given  opts.
+  Starts link given opts.
 
-iex> PrismaticBrowser.Telemetry.start_link([])
-    result
+      iex> PrismaticBrowser.Telemetry.start_link([])
+      result
 
-iex> PrismaticBrowser.Telemetry.start_link([])
-    result
+      iex> PrismaticBrowser.Telemetry.start_link([])
+      result
 
-iex> PrismaticBrowser.Telemetry.start_link([])
-    result
+      iex> PrismaticBrowser.Telemetry.start_link([])
+      result
   """
   def start_link(_opts) do
     GenServer.start_link(__MODULE__, [], name: __MODULE__)
@@ -49,16 +49,16 @@ iex> PrismaticBrowser.Telemetry.start_link([])
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   @doc """
-  Initializes  given  opts.
+  Initializes given opts.
 
-iex> PrismaticBrowser.Telemetry.init([])
-    result
+      iex> PrismaticBrowser.Telemetry.init([])
+      result
 
-iex> PrismaticBrowser.Telemetry.init([])
-    result
+      iex> PrismaticBrowser.Telemetry.init([])
+      result
 
-iex> PrismaticBrowser.Telemetry.init([])
-    result
+      iex> PrismaticBrowser.Telemetry.init([])
+      result
   """
   def init(_opts) do
     # Attach telemetry handlers

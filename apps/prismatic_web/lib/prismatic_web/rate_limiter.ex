@@ -185,7 +185,7 @@ defmodule PrismaticWeb.RateLimiter do
 
     Enum.each(expired, &:ets.delete(@table_name, &1))
 
-    if length(expired) > 0 do
+    if expired != [] do
       Logger.debug("[RateLimiter] Cleaned up #{length(expired)} expired entries")
     end
   rescue

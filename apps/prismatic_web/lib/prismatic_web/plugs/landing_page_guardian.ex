@@ -36,10 +36,18 @@ defmodule PrismaticWeb.Plugs.LandingPageGuardian do
   require Logger
 
   # Expected checksums for landing page templates (prevents tampering)
+  # Used for future enhanced checksum validation
   @landing_checksums %{
     hawkeye_controller: "***REMOVED***",
     home_live: "c157a79031e1c40f85931829bc5fc552"
   }
+
+  @doc """
+  Returns the expected checksums for landing page templates.
+  Used for validation and integrity checking.
+  """
+  @spec checksums() :: map()
+  def checksums, do: @landing_checksums
 
   @default_config [
     enabled: true,

@@ -201,7 +201,7 @@ defmodule PrismaticWeb.SparklineAnalyzeController do
     }
   end
 
-  defp format_response(core_result, request_params) do
+  defp format_response(core_result, _request_params) do
     %{
       meta: %{
         request_id: core_result.request_id,

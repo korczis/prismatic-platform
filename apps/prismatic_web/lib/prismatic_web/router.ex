@@ -1029,7 +1029,7 @@ defmodule PrismaticWeb.Router do
     live "/multi-agent-chat", MultiAgentChatLive, :index
 
     # API DOCUMENTATION routes (redirect to SwaggerUI)
-    get "/docs/api", RedirectController, :api_docs
+    get "/docs/api", PrismaticWeb.API.RedirectController, :api_docs
 
     # =====================================================================
     # HAWKEYE - HEADLESS BACKEND SERVICE (NO UI)
@@ -1142,7 +1142,7 @@ defmodule PrismaticWeb.Router do
 
     # REDIRECT: Beacon endpoint moved to /api/v1/visitor-intelligence/beacon
     # Using 307 to preserve POST method and request body
-    post "/beacon", RedirectController, :beacon_redirect
+    post "/beacon", PrismaticWeb.API.RedirectController, :beacon_redirect
     options "/beacon", BeaconController, :options
 
     # 1x1 pixel tracking fallback
@@ -1240,7 +1240,7 @@ defmodule PrismaticWeb.Router do
 
     # REDIRECT: Main beacon endpoint moved to /api/v1/visitor-intelligence/beacon
     # Using 307 to preserve POST method and request body
-    post "/", RedirectController, :beacon_redirect
+    post "/", PrismaticWeb.API.RedirectController, :beacon_redirect
 
     # Batch processing for high volume
     post "/batch", BeaconApiController, :batch
