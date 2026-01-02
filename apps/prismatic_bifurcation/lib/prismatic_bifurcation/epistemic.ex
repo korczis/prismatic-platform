@@ -202,6 +202,18 @@ defmodule PrismaticBifurcation.Epistemic do
 
   """
   @spec identify_frameworks(State.t(), list(), [atom()]) :: [interpretation()]
+  @doc """
+  Executes identify frameworks.
+
+iex> PrismaticBifurcation.Epistemic.identify_frameworks(match_1, arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Epistemic.identify_frameworks(match_2, arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Epistemic.identify_frameworks(match_3, arg_3, arg_3)
+    result
+  """
   def identify_frameworks(%State{} = state, behavior_data, available_models) do
     available_models
     |> Enum.map(fn model_type ->
@@ -224,6 +236,18 @@ defmodule PrismaticBifurcation.Epistemic do
 
   """
   @spec narrative_coherence(narrative(), list(), list()) :: float()
+  @doc """
+  Executes narrative coherence.
+
+iex> PrismaticBifurcation.Epistemic.narrative_coherence(match_1, arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Epistemic.narrative_coherence(match_2, arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Epistemic.narrative_coherence(match_3, arg_3, arg_3)
+    result
+  """
   def narrative_coherence(%{} = narrative, observed_data, bifurcation_history) do
     # Evaluate explanatory power
     explanatory_score = evaluate_explanatory_power(narrative, observed_data)
@@ -252,6 +276,18 @@ defmodule PrismaticBifurcation.Epistemic do
 
   """
   @spec uncertainty_propagation(map(), map(), [interpretation()]) :: map()
+  @doc """
+  Executes uncertainty propagation.
+
+iex> PrismaticBifurcation.Epistemic.uncertainty_propagation(arg_1, conn, arg_1)
+    result
+
+iex> PrismaticBifurcation.Epistemic.uncertainty_propagation(arg_2, conn, arg_2)
+    result
+
+iex> PrismaticBifurcation.Epistemic.uncertainty_propagation(arg_3, conn, arg_3)
+    result
+  """
   def uncertainty_propagation(source_uncertainty, domain_connections, interpretations) do
     # Calculate direct propagation effects
     direct_effects = compute_direct_propagation(source_uncertainty, domain_connections)

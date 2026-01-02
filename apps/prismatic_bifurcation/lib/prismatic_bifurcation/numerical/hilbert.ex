@@ -51,6 +51,18 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
   The Hilbert transform of the input signal (same length).
   """
   @spec transform(signal()) :: {:ok, signal()} | {:error, term()}
+  @doc """
+  Executes transform.
+
+iex> PrismaticBifurcation.Numerical.Hilbert.transform(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.transform(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.transform(arg_3)
+    result
+  """
   def transform(signal) when is_list(signal) do
     n = length(signal)
 
@@ -105,6 +117,18 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
   amplitude and phase can be extracted.
   """
   @spec analytic_signal(signal()) :: {:ok, analytic_signal()} | {:error, term()}
+  @doc """
+  Executes analytic signal.
+
+iex> PrismaticBifurcation.Numerical.Hilbert.analytic_signal(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.analytic_signal(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.analytic_signal(arg_3)
+    result
+  """
   def analytic_signal(signal) do
     case transform(signal) do
       {:ok, hilbert} ->
@@ -129,6 +153,18 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
   The amplitude is the magnitude of the complex analytic signal.
   """
   @spec instantaneous_amplitude(analytic_signal()) :: signal()
+  @doc """
+  Executes instantaneous amplitude.
+
+iex> PrismaticBifurcation.Numerical.Hilbert.instantaneous_amplitude(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.instantaneous_amplitude(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.instantaneous_amplitude(arg_3)
+    result
+  """
   def instantaneous_amplitude(analytic) do
     Enum.map(analytic, fn %{real: r, imaginary: i} ->
       :math.sqrt(r * r + i * i)
@@ -142,6 +178,18 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
   returned in radians in the range [-π, π].
   """
   @spec instantaneous_phase(analytic_signal()) :: signal()
+  @doc """
+  Executes instantaneous phase.
+
+iex> PrismaticBifurcation.Numerical.Hilbert.instantaneous_phase(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.instantaneous_phase(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.instantaneous_phase(arg_3)
+    result
+  """
   def instantaneous_phase(analytic) do
     Enum.map(analytic, fn %{real: r, imaginary: i} ->
       :math.atan2(i, r)
@@ -155,6 +203,18 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
   at each discontinuity.
   """
   @spec unwrap_phase(signal()) :: signal()
+  @doc """
+  Executes unwrap phase.
+
+iex> PrismaticBifurcation.Numerical.Hilbert.unwrap_phase(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.unwrap_phase(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.unwrap_phase(arg_3)
+    result
+  """
   def unwrap_phase(phase) do
     phase
     |> Enum.reduce({[], nil}, fn current, {acc, prev} ->
@@ -198,6 +258,18 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
   Instantaneous frequency signal (one sample shorter than input).
   """
   @spec instantaneous_frequency(analytic_signal(), float()) :: signal()
+  @doc """
+  Executes instantaneous frequency.
+
+iex> PrismaticBifurcation.Numerical.Hilbert.instantaneous_frequency(arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.instantaneous_frequency(arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.instantaneous_frequency(arg_3, arg_3)
+    result
+  """
   def instantaneous_frequency(analytic, sample_rate \\ 1.0) do
     phase = instantaneous_phase(analytic)
     unwrapped = unwrap_phase(phase)
@@ -224,6 +296,18 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
   A value between 0 (no coherence) and 1 (perfect coherence).
   """
   @spec phase_coherence(signal(), signal()) :: {:ok, float()} | {:error, term()}
+  @doc """
+  Executes phase coherence.
+
+iex> PrismaticBifurcation.Numerical.Hilbert.phase_coherence(arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.phase_coherence(arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.phase_coherence(arg_3, arg_3)
+    result
+  """
   def phase_coherence(signal1, signal2) do
     with {:ok, analytic1} <- analytic_signal(signal1),
          {:ok, analytic2} <- analytic_signal(signal2) do
@@ -258,6 +342,18 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
   two signals, useful for detecting synchronization.
   """
   @spec phase_locking_value(signal(), signal()) :: {:ok, float()} | {:error, term()}
+  @doc """
+  Executes phase locking value.
+
+iex> PrismaticBifurcation.Numerical.Hilbert.phase_locking_value(arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.phase_locking_value(arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.phase_locking_value(arg_3, arg_3)
+    result
+  """
   def phase_locking_value(signal1, signal2) do
     phase_coherence(signal1, signal2)
   end
@@ -268,6 +364,18 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
   Returns indices and magnitudes of detected phase slips.
   """
   @spec detect_phase_slips(signal(), float()) :: [%{index: non_neg_integer(), magnitude: float(), direction: atom()}]
+  @doc """
+  Executes detect phase slips.
+
+iex> PrismaticBifurcation.Numerical.Hilbert.detect_phase_slips(arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.detect_phase_slips(arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.detect_phase_slips(arg_3, arg_3)
+    result
+  """
   def detect_phase_slips(signal, threshold \\ @pi / 2) do
     case analytic_signal(signal) do
       {:ok, analytic} ->
@@ -300,6 +408,18 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
   Returns circular mean, variance, and other phase statistics.
   """
   @spec phase_statistics(signal()) :: map()
+  @doc """
+  Executes phase statistics.
+
+iex> PrismaticBifurcation.Numerical.Hilbert.phase_statistics(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.phase_statistics(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.phase_statistics(arg_3)
+    result
+  """
   def phase_statistics(phase_signal) do
     n = length(phase_signal)
 
@@ -356,6 +476,18 @@ defmodule PrismaticBifurcation.Numerical.Hilbert do
   Returns the modulation envelope and modulation index.
   """
   @spec amplitude_modulation(signal()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes amplitude modulation.
+
+iex> PrismaticBifurcation.Numerical.Hilbert.amplitude_modulation(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.amplitude_modulation(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Hilbert.amplitude_modulation(arg_3)
+    result
+  """
   def amplitude_modulation(signal) do
     case analytic_signal(signal) do
       {:ok, analytic} ->

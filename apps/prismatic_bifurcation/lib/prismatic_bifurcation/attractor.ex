@@ -87,6 +87,18 @@ defmodule PrismaticBifurcation.Attractor do
 
   """
   @spec analyze(trajectory(), keyword()) :: {:ok, t()} | {:error, term()}
+  @doc """
+  Executes analyze.
+
+iex> PrismaticBifurcation.Attractor.analyze(arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Attractor.analyze(arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Attractor.analyze(arg_3, arg_3)
+    result
+  """
   def analyze(trajectory, opts \\ []) do
     with :ok <- validate_trajectory(trajectory, opts),
          {:ok, embedded} <- embed_trajectory(trajectory, opts),
@@ -116,6 +128,18 @@ defmodule PrismaticBifurcation.Attractor do
 
   """
   @spec classify_type(t()) :: {:ok, attractor_type()} | {:error, term()}
+  @doc """
+  Executes classify type.
+
+iex> PrismaticBifurcation.Attractor.classify_type(%nil{})
+    result
+
+iex> PrismaticBifurcation.Attractor.classify_type(%nil{})
+    result
+
+iex> PrismaticBifurcation.Attractor.classify_type(%nil{})
+    result
+  """
   def classify_type(%__MODULE__{info: %{type: type}}), do: {:ok, type}
 
   @doc """
@@ -139,6 +163,18 @@ defmodule PrismaticBifurcation.Attractor do
 
   """
   @spec basin_size(t(), keyword()) :: float()
+  @doc """
+  Executes basin size.
+
+iex> PrismaticBifurcation.Attractor.basin_size(match_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Attractor.basin_size(match_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Attractor.basin_size(match_3, arg_3)
+    result
+  """
   def basin_size(%__MODULE__{} = attractor, _opts \\ []) do
     attractor.info.basin_metrics.estimated_size
   end
@@ -155,6 +191,18 @@ defmodule PrismaticBifurcation.Attractor do
 
   """
   @spec robustness(t()) :: float()
+  @doc """
+  Executes robustness.
+
+iex> PrismaticBifurcation.Attractor.robustness(%nil{})
+    result
+
+iex> PrismaticBifurcation.Attractor.robustness(%nil{})
+    result
+
+iex> PrismaticBifurcation.Attractor.robustness(%nil{})
+    result
+  """
   def robustness(%__MODULE__{info: %{basin_metrics: %{robustness: r}}}), do: r
 
   @doc """
@@ -172,6 +220,18 @@ defmodule PrismaticBifurcation.Attractor do
 
   """
   @spec compare(t(), t()) :: {:changed, map()} | {:unchanged, map()}
+  @doc """
+  Executes compare.
+
+iex> PrismaticBifurcation.Attractor.compare(match_1, match_1)
+    result
+
+iex> PrismaticBifurcation.Attractor.compare(match_2, match_2)
+    result
+
+iex> PrismaticBifurcation.Attractor.compare(match_3, match_3)
+    result
+  """
   def compare(%__MODULE__{} = old, %__MODULE__{} = new) do
     changes = %{
       type_changed: old.info.type != new.info.type,
@@ -206,6 +266,18 @@ defmodule PrismaticBifurcation.Attractor do
 
   """
   @spec correlation_dimension(t()) :: float() | nil
+  @doc """
+  Executes correlation dimension.
+
+iex> PrismaticBifurcation.Attractor.correlation_dimension(%nil{})
+    result
+
+iex> PrismaticBifurcation.Attractor.correlation_dimension(%nil{})
+    result
+
+iex> PrismaticBifurcation.Attractor.correlation_dimension(%nil{})
+    result
+  """
   def correlation_dimension(%__MODULE__{info: %{correlation_dimension: dim}}), do: dim
 
   @doc """

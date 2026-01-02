@@ -23,6 +23,18 @@ defmodule PrismaticBifurcation.Detectors.Crisis do
 
   @impl true
   @spec new(keyword()) :: t()
+  @doc """
+  Executes new.
+
+iex> PrismaticBifurcation.Detectors.Crisis.new(arg_1)
+    result
+
+iex> PrismaticBifurcation.Detectors.Crisis.new(arg_2)
+    result
+
+iex> PrismaticBifurcation.Detectors.Crisis.new(arg_3)
+    result
+  """
   def new(opts \\ []) do
     %__MODULE__{
       expansion_threshold: Keyword.get(opts, :expansion_threshold, 0.5),
@@ -34,6 +46,18 @@ defmodule PrismaticBifurcation.Detectors.Crisis do
 
   @impl true
   @spec detect(t(), [number()], keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes detect.
+
+iex> PrismaticBifurcation.Detectors.Crisis.detect(match_1, ~T[12:00:01], arg_1)
+    result
+
+iex> PrismaticBifurcation.Detectors.Crisis.detect(match_2, ~T[12:00:02], arg_2)
+    result
+
+iex> PrismaticBifurcation.Detectors.Crisis.detect(match_3, ~T[12:00:03], arg_3)
+    result
+  """
   def detect(%__MODULE__{} = detector, time_series, _opts \\ []) do
     with :ok <- validate_time_series(time_series) do
       result = analyze_crisis(time_series, detector)
@@ -43,6 +67,18 @@ defmodule PrismaticBifurcation.Detectors.Crisis do
 
   @impl true
   @spec supported_bifurcations(t()) :: [atom()]
+  @doc """
+  Executes supported bifurcations.
+
+iex> PrismaticBifurcation.Detectors.Crisis.supported_bifurcations(arg_1)
+    result
+
+iex> PrismaticBifurcation.Detectors.Crisis.supported_bifurcations(arg_2)
+    result
+
+iex> PrismaticBifurcation.Detectors.Crisis.supported_bifurcations(arg_3)
+    result
+  """
   def supported_bifurcations(_detector), do: [:interior_crisis, :boundary_crisis]
 
   @spec analyze_crisis([number()], t()) :: map()

@@ -78,6 +78,18 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticBifurcation.BlackboardAdapter.start_link(arg_1)
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.start_link(arg_2)
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -100,6 +112,18 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   """
   @spec publish_detection(Detection.result()) :: :ok | {:error, term()}
+  @doc """
+  Publishes detection given detection result.
+
+iex> PrismaticBifurcation.BlackboardAdapter.publish_detection(arg_1)
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.publish_detection(arg_2)
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.publish_detection(arg_3)
+    result
+  """
   def publish_detection(detection_result) do
     if blackboard_available?() do
       GenServer.call(__MODULE__, {:publish_detection, detection_result})
@@ -123,6 +147,18 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   """
   @spec publish_weak_signal(Detection.weak_signal()) :: :ok | {:error, term()}
+  @doc """
+  Publishes weak signal given weak signal.
+
+iex> PrismaticBifurcation.BlackboardAdapter.publish_weak_signal(arg_1)
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.publish_weak_signal(arg_2)
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.publish_weak_signal(arg_3)
+    result
+  """
   def publish_weak_signal(weak_signal) do
     if blackboard_available?() do
       GenServer.call(__MODULE__, {:publish_weak_signal, weak_signal})
@@ -151,6 +187,18 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   """
   @spec read_system_states(keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Reads system states.
+
+iex> PrismaticBifurcation.BlackboardAdapter.read_system_states(arg_1)
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.read_system_states(arg_2)
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.read_system_states(arg_3)
+    result
+  """
   def read_system_states(opts \\ []) do
     if blackboard_available?() do
       GenServer.call(__MODULE__, {:read_system_states, opts})
@@ -197,6 +245,18 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   """
   @spec audit_trail(keyword()) :: {:ok, [map()]} | {:error, term()}
+  @doc """
+  Executes audit trail.
+
+iex> PrismaticBifurcation.BlackboardAdapter.audit_trail(arg_1)
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.audit_trail(arg_2)
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.audit_trail(arg_3)
+    result
+  """
   def audit_trail(opts \\ []) do
     GenServer.call(__MODULE__, {:audit_trail, opts})
   end
@@ -222,6 +282,19 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
   # GenServer implementation
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticBifurcation.BlackboardAdapter.init([])
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.init([])
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.init([])
+    result
+  """
   def init(opts) do
     state = %{
       blackboard_available: blackboard_available?(),
@@ -291,6 +364,19 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
   end
 
   @impl true
+  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call given  from and given state.
+
+iex> PrismaticBifurcation.BlackboardAdapter.handle_call(arg_1, arg_1, %{})
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.handle_call(arg_2, arg_2, %{})
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.handle_call(arg_3, arg_3, %{})
+    result
+  """
   def handle_call(:subscribe_to_states, _from, state) do
     case setup_subscriptions() do
       {:ok, subscriptions} ->
@@ -309,6 +395,19 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
+    result
+
+iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
+    result
+  """
   def handle_info(:auto_subscribe, state) do
     if state.blackboard_available do
       case setup_subscriptions() do

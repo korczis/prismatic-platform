@@ -108,6 +108,18 @@ defmodule PrismaticBifurcation.Detection do
 
   """
   @spec analyze(struct(), [number()], keyword()) :: {:ok, result()} | {:error, term()}
+  @doc """
+  Executes analyze.
+
+iex> PrismaticBifurcation.Detection.analyze(arg_1, ~T[12:00:01], arg_1)
+    result
+
+iex> PrismaticBifurcation.Detection.analyze(arg_2, ~T[12:00:02], arg_2)
+    result
+
+iex> PrismaticBifurcation.Detection.analyze(arg_3, ~T[12:00:03], arg_3)
+    result
+  """
   def analyze(detector, time_series, opts \\ []) do
     config = Keyword.get(opts, :config, default_config())
 
@@ -141,6 +153,18 @@ defmodule PrismaticBifurcation.Detection do
 
   """
   @spec multi_detect([struct()], [number()], keyword()) :: {:ok, multi_result()} | {:error, term()}
+  @doc """
+  Executes multi detect.
+
+iex> PrismaticBifurcation.Detection.multi_detect(match_1, ~T[12:00:01], arg_1)
+    result
+
+iex> PrismaticBifurcation.Detection.multi_detect(match_2, ~T[12:00:02], arg_2)
+    result
+
+iex> PrismaticBifurcation.Detection.multi_detect(match_3, ~T[12:00:03], arg_3)
+    result
+  """
   def multi_detect([_ | _] = detectors, time_series, opts \\ []) do
     config = Keyword.get(opts, :config, default_config())
 
@@ -176,6 +200,18 @@ defmodule PrismaticBifurcation.Detection do
 
   """
   @spec weak_signals([number()], keyword()) :: {:ok, [weak_signal()]} | {:error, term()}
+  @doc """
+  Executes weak signals.
+
+iex> PrismaticBifurcation.Detection.weak_signals(~T[12:00:01], arg_1)
+    result
+
+iex> PrismaticBifurcation.Detection.weak_signals(~T[12:00:02], arg_2)
+    result
+
+iex> PrismaticBifurcation.Detection.weak_signals(~T[12:00:03], arg_3)
+    result
+  """
   def weak_signals(time_series, opts \\ []) do
     sensitivity = Keyword.get(opts, :sensitivity, :medium)
     signal_types = Keyword.get(opts, :signal_types, all_weak_signal_types())
@@ -202,6 +238,18 @@ defmodule PrismaticBifurcation.Detection do
 
   """
   @spec adaptive_thresholds([number()], float(), keyword()) :: map()
+  @doc """
+  Executes adaptive thresholds.
+
+iex> PrismaticBifurcation.Detection.adaptive_thresholds(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Detection.adaptive_thresholds(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Detection.adaptive_thresholds(arg_3, arg_3, arg_3)
+    result
+  """
   def adaptive_thresholds(historical_data, noise_level, opts \\ []) do
     hysteresis_factor = Keyword.get(opts, :hysteresis_factor, 0.1)
     adaptation_rate = Keyword.get(opts, :adaptation_rate, 0.05)
@@ -254,6 +302,18 @@ defmodule PrismaticBifurcation.Detection do
 
   """
   @spec validate_result(result()) :: {:valid, float()} | {:invalid, [atom()]}
+  @doc """
+  Validates result.
+
+iex> PrismaticBifurcation.Detection.validate_result(match_1)
+    {:ok, validated}
+
+iex> PrismaticBifurcation.Detection.validate_result(match_2)
+    {:ok, validated}
+
+iex> PrismaticBifurcation.Detection.validate_result(match_3)
+    {:ok, validated}
+  """
   def validate_result(%{bifurcation_type: type} = result) do
     validations = [
       validate_confidence_range(result),

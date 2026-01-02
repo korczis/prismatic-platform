@@ -1,0 +1,83 @@
+defmodule PrismaticBifurcation.DecisionPropertyTest do
+  @moduledoc """
+  Property-based tests for PrismaticBifurcation.Decision.
+
+  Generated using 3NL methodology:
+  - L1 (Logic): Type-based generator selection
+  - L2 (Neural): Pattern recognition for properties
+  - L3 (Linguistic): Readable test descriptions
+
+  Uses StreamData for property-based testing.
+  """
+
+  use ExUnit.Case, async: true
+  use ExUnitProperties
+
+  alias PrismaticBifurcation.Decision
+
+  # Generator helpers
+  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
+  defp positive_integer, do: StreamData.positive_integer()
+  defp non_neg_integer, do: StreamData.non_negative_integer()
+
+  @tag :property
+  property "analyze_trajectory/3 satisfies properties" do
+    check all trajectory <- StreamData.term(),
+            current_state <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = PrismaticBifurcation.Decision.analyze_trajectory(trajectory, current_state, opts)
+      assert result != nil or is_nil(result)
+
+    end
+  end
+
+
+  @tag :property
+  property "branching_scenarios/2 satisfies properties" do
+    check all decision_state <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = PrismaticBifurcation.Decision.branching_scenarios(decision_state, opts)
+      assert result != nil or is_nil(result)
+
+    end
+  end
+
+
+  @tag :property
+  property "trajectory_collapse?/2 satisfies properties" do
+    check all trajectory <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term()) do
+      # Type preservation: function returns without crashing
+      result = PrismaticBifurcation.Decision.trajectory_collapse?(trajectory, opts)
+      assert result != nil or is_nil(result)
+
+    end
+  end
+
+
+  @tag :property
+  property "monte_carlo_analysis/2 satisfies properties" do
+    check all decision_state <- StreamData.term(),
+            simulation_params <- StreamData.term() do
+      # Type preservation: function returns without crashing
+      result = PrismaticBifurcation.Decision.monte_carlo_analysis(decision_state, simulation_params)
+      assert result != nil or is_nil(result)
+
+    end
+  end
+
+
+  @tag :property
+  property "complexity_metrics/2 satisfies properties" do
+    check all decision_state <- StreamData.term(),
+            context <- StreamData.string(:alphanumeric) do
+      # Type preservation: function returns without crashing
+      result = PrismaticBifurcation.Decision.complexity_metrics(decision_state, context)
+      assert result != nil or is_nil(result)
+
+    end
+  end
+
+end

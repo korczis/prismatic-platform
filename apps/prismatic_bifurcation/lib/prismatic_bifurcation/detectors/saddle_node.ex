@@ -22,6 +22,18 @@ defmodule PrismaticBifurcation.Detectors.SaddleNode do
 
   @impl true
   @spec new(keyword()) :: t()
+  @doc """
+  Executes new.
+
+iex> PrismaticBifurcation.Detectors.SaddleNode.new(arg_1)
+    result
+
+iex> PrismaticBifurcation.Detectors.SaddleNode.new(arg_2)
+    result
+
+iex> PrismaticBifurcation.Detectors.SaddleNode.new(arg_3)
+    result
+  """
   def new(opts \\ []) do
     %__MODULE__{
       threshold: Keyword.get(opts, :threshold, 0.1),
@@ -32,6 +44,18 @@ defmodule PrismaticBifurcation.Detectors.SaddleNode do
 
   @impl true
   @spec detect(t(), [number()], keyword()) :: {:ok, map()} | {:error, term()}
+  @doc """
+  Executes detect.
+
+iex> PrismaticBifurcation.Detectors.SaddleNode.detect(match_1, ~T[12:00:01], arg_1)
+    result
+
+iex> PrismaticBifurcation.Detectors.SaddleNode.detect(match_2, ~T[12:00:02], arg_2)
+    result
+
+iex> PrismaticBifurcation.Detectors.SaddleNode.detect(match_3, ~T[12:00:03], arg_3)
+    result
+  """
   def detect(%__MODULE__{} = detector, time_series, _opts \\ []) do
     with :ok <- validate_time_series(time_series) do
       # Detect sudden transitions characteristic of saddle-node bifurcations
@@ -42,6 +66,18 @@ defmodule PrismaticBifurcation.Detectors.SaddleNode do
 
   @impl true
   @spec supported_bifurcations(t()) :: [atom()]
+  @doc """
+  Executes supported bifurcations.
+
+iex> PrismaticBifurcation.Detectors.SaddleNode.supported_bifurcations(arg_1)
+    result
+
+iex> PrismaticBifurcation.Detectors.SaddleNode.supported_bifurcations(arg_2)
+    result
+
+iex> PrismaticBifurcation.Detectors.SaddleNode.supported_bifurcations(arg_3)
+    result
+  """
   def supported_bifurcations(_detector), do: [:saddle_node]
 
   @spec analyze_saddle_node([number()], t()) :: map()

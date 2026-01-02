@@ -52,6 +52,18 @@ defmodule PrismaticBifurcation.Numerical.Lyapunov do
 
   """
   @spec estimate(signal(), keyword()) :: {:ok, float()} | {:error, term()}
+  @doc """
+  Executes estimate.
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.estimate(arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.estimate(arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.estimate(arg_3, arg_3)
+    result
+  """
   def estimate(signal, opts \\ []) do
     n = length(signal)
 
@@ -83,6 +95,18 @@ defmodule PrismaticBifurcation.Numerical.Lyapunov do
   Uses the algorithm of Eckmann & Ruelle for computing the full spectrum.
   """
   @spec spectrum(signal(), pos_integer(), keyword()) :: {:ok, [float()]} | {:error, term()}
+  @doc """
+  Executes spectrum.
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.spectrum(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.spectrum(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.spectrum(arg_3, arg_3, arg_3)
+    result
+  """
   def spectrum(signal, dimension, opts \\ []) do
     n = length(signal)
 
@@ -320,6 +344,18 @@ defmodule PrismaticBifurcation.Numerical.Lyapunov do
   List of state vectors in reconstructed phase space.
   """
   @spec time_delay_embedding(signal(), pos_integer(), pos_integer()) :: [[float()]]
+  @doc """
+  Executes time delay embedding.
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.time_delay_embedding(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.time_delay_embedding(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.time_delay_embedding(arg_3, arg_3, arg_3)
+    result
+  """
   def time_delay_embedding(signal, dimension, delay) do
     n = length(signal)
     max_idx = n - (dimension - 1) * delay
@@ -341,6 +377,18 @@ defmodule PrismaticBifurcation.Numerical.Lyapunov do
   Estimate optimal embedding dimension using false nearest neighbors method.
   """
   @spec estimate_embedding_dimension(signal()) :: pos_integer()
+  @doc """
+  Executes estimate embedding dimension.
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.estimate_embedding_dimension(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.estimate_embedding_dimension(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.estimate_embedding_dimension(arg_3)
+    result
+  """
   def estimate_embedding_dimension(signal) do
     delay = estimate_delay(signal)
 
@@ -394,6 +442,18 @@ defmodule PrismaticBifurcation.Numerical.Lyapunov do
   Estimate optimal time delay using first minimum of mutual information.
   """
   @spec estimate_delay(signal()) :: pos_integer()
+  @doc """
+  Executes estimate delay.
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.estimate_delay(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.estimate_delay(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.Lyapunov.estimate_delay(arg_3)
+    result
+  """
   def estimate_delay(signal) do
     n = length(signal)
     max_delay = min(50, div(n, 4))

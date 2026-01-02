@@ -76,6 +76,18 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   Converts frequency domain spectrum back to time domain signal.
   """
   @spec ifft(spectrum()) :: {:ok, signal()} | {:error, term()}
+  @doc """
+  Executes ifft.
+
+iex> PrismaticBifurcation.Numerical.FFT.ifft(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.ifft(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.ifft(arg_3)
+    result
+  """
   def ifft([]), do: {:ok, []}
   def ifft(spectrum) when is_list(spectrum) do
     try do
@@ -159,6 +171,18 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   Returns the squared magnitude of each frequency component.
   """
   @spec power_spectrum(signal()) :: {:ok, [float()]} | {:error, term()}
+  @doc """
+  Executes power spectrum.
+
+iex> PrismaticBifurcation.Numerical.FFT.power_spectrum(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.power_spectrum(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.power_spectrum(arg_3)
+    result
+  """
   def power_spectrum(signal) do
     case fft(signal) do
       {:ok, spectrum} ->
@@ -186,6 +210,18 @@ defmodule PrismaticBifurcation.Numerical.FFT do
 
   """
   @spec welch(signal(), keyword()) :: {:ok, [float()]} | {:error, term()}
+  @doc """
+  Executes welch.
+
+iex> PrismaticBifurcation.Numerical.FFT.welch(arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.welch(arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.welch(arg_3, arg_3)
+    result
+  """
   def welch(signal, opts \\ []) do
     window_size = Keyword.get(opts, :window_size, 256)
     overlap = Keyword.get(opts, :overlap, 0.5)
@@ -265,6 +301,18 @@ defmodule PrismaticBifurcation.Numerical.FFT do
 
   """
   @spec apply_window(signal(), atom(), pos_integer()) :: signal()
+  @doc """
+  Executes apply window.
+
+iex> PrismaticBifurcation.Numerical.FFT.apply_window(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.apply_window(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.apply_window(arg_3, arg_3, arg_3)
+    result
+  """
   def apply_window(signal, window_type, n) do
     window = generate_window(window_type, n)
 
@@ -276,6 +324,18 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   Generate a window function of specified type and length.
   """
   @spec generate_window(atom(), pos_integer()) :: [float()]
+  @doc """
+  Executes generate window.
+
+iex> PrismaticBifurcation.Numerical.FFT.generate_window(:value, arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.generate_window(:value, arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.generate_window(:value, arg_3)
+    result
+  """
   def generate_window(:rectangular, n), do: List.duplicate(1.0, n)
 
   def generate_window(:hanning, n) do
@@ -309,6 +369,18 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   Returns frequencies sorted by power, above the given threshold.
   """
   @spec find_peaks(signal(), float()) :: [{non_neg_integer(), float()}]
+  @doc """
+  Finds peaks given power spectrum.
+
+iex> PrismaticBifurcation.Numerical.FFT.find_peaks(arg_1, arg_1)
+    {:ok, result}
+
+iex> PrismaticBifurcation.Numerical.FFT.find_peaks(arg_2, arg_2)
+    {:ok, result}
+
+iex> PrismaticBifurcation.Numerical.FFT.find_peaks(arg_3, arg_3)
+    {:ok, result}
+  """
   def find_peaks(power_spectrum, threshold \\ 0.1) do
     max_power = Enum.max(power_spectrum)
     threshold_power = max_power * threshold
@@ -331,6 +403,18 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   Convert bin index to frequency in Hz.
   """
   @spec bin_to_frequency(non_neg_integer(), pos_integer(), float()) :: float()
+  @doc """
+  Executes bin to frequency.
+
+iex> PrismaticBifurcation.Numerical.FFT.bin_to_frequency(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.bin_to_frequency(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.bin_to_frequency(arg_3, arg_3, arg_3)
+    result
+  """
   def bin_to_frequency(bin, fft_size, sample_rate) do
     bin * sample_rate / fft_size
   end
@@ -339,6 +423,18 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   Compute the spectral centroid (center of mass of spectrum).
   """
   @spec spectral_centroid([float()]) :: float()
+  @doc """
+  Executes spectral centroid.
+
+iex> PrismaticBifurcation.Numerical.FFT.spectral_centroid(arg_1)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.spectral_centroid(arg_2)
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.spectral_centroid(arg_3)
+    result
+  """
   def spectral_centroid(power_spectrum) do
     total = Enum.sum(power_spectrum)
 
@@ -358,6 +454,18 @@ defmodule PrismaticBifurcation.Numerical.FFT do
   Compute spectral spread (standard deviation around centroid).
   """
   @spec spectral_spread([float()], float()) :: float()
+  @doc """
+  Executes spectral spread.
+
+iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_1, "id_1")
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_2, "id_2")
+    result
+
+iex> PrismaticBifurcation.Numerical.FFT.spectral_spread(arg_3, "id_3")
+    result
+  """
   def spectral_spread(power_spectrum, centroid) do
     total = Enum.sum(power_spectrum)
     n = length(power_spectrum)

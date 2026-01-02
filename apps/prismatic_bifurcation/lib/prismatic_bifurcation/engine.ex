@@ -69,6 +69,18 @@ defmodule PrismaticBifurcation.Engine do
 
   """
   @spec start_link(keyword()) :: GenServer.on_start()
+  @doc """
+  Starts link.
+
+iex> PrismaticBifurcation.Engine.Supervisor.start_link(arg_1)
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.start_link(arg_2)
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.start_link(arg_3)
+    result
+  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -97,6 +109,18 @@ defmodule PrismaticBifurcation.Engine do
 
   """
   @spec start_monitor(struct(), term(), keyword()) :: {:ok, pid()} | {:error, term()}
+  @doc """
+  Starts monitor given detector and given data source.
+
+iex> PrismaticBifurcation.Engine.Supervisor.start_monitor(arg_1, arg_1, arg_1)
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.start_monitor(arg_2, arg_2, arg_2)
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.start_monitor(arg_3, arg_3, arg_3)
+    result
+  """
   def start_monitor(detector, data_source, opts \\ []) do
     GenServer.call(__MODULE__, {:start_monitor, detector, data_source, opts})
   end
@@ -110,6 +134,18 @@ defmodule PrismaticBifurcation.Engine do
 
   """
   @spec stop_monitor(pid()) :: :ok | {:error, term()}
+  @doc """
+  Stops monitor given monitor pid.
+
+iex> PrismaticBifurcation.Engine.Supervisor.stop_monitor("id_1")
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.stop_monitor("id_2")
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.stop_monitor("id_3")
+    result
+  """
   def stop_monitor(monitor_pid) do
     GenServer.call(__MODULE__, {:stop_monitor, monitor_pid})
   end
@@ -154,6 +190,18 @@ defmodule PrismaticBifurcation.Engine do
 
   """
   @spec configure(keyword()) :: :ok | {:error, term()}
+  @doc """
+  Executes configure.
+
+iex> PrismaticBifurcation.Engine.Supervisor.configure(%{})
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.configure(%{})
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.configure(%{})
+    result
+  """
   def configure(new_config) do
     GenServer.call(__MODULE__, {:configure, new_config})
   end
@@ -161,6 +209,19 @@ defmodule PrismaticBifurcation.Engine do
   # GenServer implementation
 
   @impl true
+  @spec init(list()) :: {:ok, term()} | {:error, term()}
+  @doc """
+  Initializes  given opts.
+
+iex> PrismaticBifurcation.Engine.Supervisor.init([])
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.init([])
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.init([])
+    result
+  """
   def init(opts) do
     state = %{
       monitors: %{},
@@ -209,6 +270,19 @@ defmodule PrismaticBifurcation.Engine do
   end
 
   @impl true
+  @spec handle_call(tuple(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @doc """
+  Handles call from 4-element tuple and given  from and given state.
+
+iex> PrismaticBifurcation.Engine.Supervisor.handle_call({1, 1, 1, 1}, arg_1, %{})
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.handle_call({2, 2, 2, 2}, arg_2, %{})
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.handle_call({3, 3, 3, 3}, arg_3, %{})
+    result
+  """
   def handle_call(:status, _from, state) do
     status = %{
       active_monitors: map_size(state.monitors),
@@ -246,6 +320,19 @@ defmodule PrismaticBifurcation.Engine do
   end
 
   @impl true
+  @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
+  @doc """
+  Handles info given state.
+
+iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
+    result
+
+iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
+    result
+  """
   def handle_info(:maintenance, state) do
     # Periodic maintenance tasks
     new_state = state

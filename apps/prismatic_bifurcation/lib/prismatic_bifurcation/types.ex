@@ -317,6 +317,18 @@ defmodule PrismaticBifurcation.Types do
 
   """
   @spec by_codimension(pos_integer()) :: [bifurcation_type()]
+  @doc """
+  Executes by codimension.
+
+iex> PrismaticBifurcation.Types.by_codimension(arg_1)
+    result
+
+iex> PrismaticBifurcation.Types.by_codimension(arg_2)
+    result
+
+iex> PrismaticBifurcation.Types.by_codimension(arg_3)
+    result
+  """
   def by_codimension(codim) when is_integer(codim) and codim > 0 do
     @bifurcation_registry
     |> Enum.filter(fn {_type, props} -> props.codimension == codim end)
@@ -345,6 +357,18 @@ defmodule PrismaticBifurcation.Types do
 
   """
   @spec classify(classification_context()) :: {:ok, bifurcation_type(), float()} | {:error, term()}
+  @doc """
+  Executes classify.
+
+iex> PrismaticBifurcation.Types.classify(match_1)
+    result
+
+iex> PrismaticBifurcation.Types.classify(match_2)
+    result
+
+iex> PrismaticBifurcation.Types.classify(match_3)
+    result
+  """
   def classify(%{eigenvalues: eigenvals} = context) when is_list(eigenvals) do
     try do
       # Analyze eigenvalue patterns
@@ -379,6 +403,18 @@ defmodule PrismaticBifurcation.Types do
 
   """
   @spec validate_detection(bifurcation_type(), map()) :: {:valid, float()} | {:invalid, [atom()]}
+  @doc """
+  Validates detection given type and given detection data.
+
+iex> PrismaticBifurcation.Types.validate_detection(arg_1, arg_1)
+    {:ok, validated}
+
+iex> PrismaticBifurcation.Types.validate_detection(arg_2, arg_2)
+    {:ok, validated}
+
+iex> PrismaticBifurcation.Types.validate_detection(arg_3, arg_3)
+    {:ok, validated}
+  """
   def validate_detection(type, detection_data) when is_atom(type) and is_map(detection_data) do
     case properties(type) do
       {:ok, props} ->
@@ -436,6 +472,18 @@ defmodule PrismaticBifurcation.Types do
 
   """
   @spec detection_criteria(bifurcation_type()) :: {:ok, [String.t()]} | {:error, term()}
+  @doc """
+  Executes detection criteria.
+
+iex> PrismaticBifurcation.Types.detection_criteria(arg_1)
+    result
+
+iex> PrismaticBifurcation.Types.detection_criteria(arg_2)
+    result
+
+iex> PrismaticBifurcation.Types.detection_criteria(arg_3)
+    result
+  """
   def detection_criteria(type) do
     case properties(type) do
       {:ok, props} -> {:ok, props.detection_criteria}
