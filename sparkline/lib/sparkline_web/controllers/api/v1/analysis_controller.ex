@@ -26,12 +26,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     summary: "Create content analysis",
     description: "Analyze text, image, or combined content with AI-powered insights",
     request_body: {"Analysis request", "application/json", AnalysisCreateRequest},
-    responses: [
-      accepted: {"Analysis started", "application/json", AnalysisResponse},
-      bad_request: {"Invalid request", "application/json", ErrorResponse},
-      unauthorized: {"Not authenticated", "application/json", ErrorResponse},
+    responses: %{ 202 => {"Analysis started", "application/json", AnalysisResponse}, 400 => {"Invalid request", "application/json", ErrorResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse},
       too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
-    ],
+    },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
 
@@ -72,11 +69,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         required: true
       ]
     ],
-    responses: [
-      ok: {"Analysis retrieved", "application/json", AnalysisResponse},
-      not_found: {"Analysis not found", "application/json", ErrorResponse},
-      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
-    ],
+    responses: %{ 200 => {"Analysis retrieved", "application/json", AnalysisResponse}, 404 => {"Analysis not found", "application/json", ErrorResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
 
@@ -114,10 +108,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         required: false
       ]
     ],
-    responses: [
-      ok: {"Analyses list", "application/json", AnalysisListResponse},
-      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
-    ],
+    responses: %{ 200 => {"Analyses list", "application/json", AnalysisListResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
 
@@ -155,11 +147,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         required: true
       ]
     ],
-    responses: [
-      no_content: "Analysis deleted",
-      not_found: {"Analysis not found", "application/json", ErrorResponse},
-      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
-    ],
+    responses: %{ 204 => "Analysis deleted", 404 => {"Analysis not found", "application/json", ErrorResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
 
@@ -192,13 +181,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         required: true
       ]
     ],
-    responses: [
-      accepted: {"Retry started", "application/json", AnalysisResponse},
-      not_found: {"Analysis not found", "application/json", ErrorResponse},
-      bad_request: {"Cannot retry", "application/json", ErrorResponse},
-      unauthorized: {"Not authenticated", "application/json", ErrorResponse},
+    responses: %{ 202 => {"Retry started", "application/json", AnalysisResponse}, 404 => {"Analysis not found", "application/json", ErrorResponse}, 400 => {"Cannot retry", "application/json", ErrorResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse},
       too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
-    ],
+    },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
 
@@ -234,10 +219,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   operation :stats,
     summary: "Get analysis statistics",
     description: "Retrieve workspace analysis statistics",
-    responses: [
-      ok: {"Statistics retrieved", "application/json", AnalysisStatsResponse},
-      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
-    ],
+    responses: %{ 200 => {"Statistics retrieved", "application/json", AnalysisStatsResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
 

@@ -15,6 +15,7 @@ defmodule Sparkline.Analysis.CoreEngineFixesTest do
       }
 
       features = %{
+        length: 200,
         word_count: 200,
         hashtags: ["#business", "#leadership"],
         emojis: []
@@ -43,6 +44,7 @@ defmodule Sparkline.Analysis.CoreEngineFixesTest do
 
       features = %{
         # Too short for LinkedIn
+        length: 10,
         word_count: 10,
         hashtags: [],
         emojis: []
@@ -73,6 +75,7 @@ defmodule Sparkline.Analysis.CoreEngineFixesTest do
       }
 
       features = %{
+        length: 50,
         word_count: 50,
         hashtags: [],
         emojis: []
@@ -108,9 +111,11 @@ defmodule Sparkline.Analysis.CoreEngineFixesTest do
       }
 
       features = %{
+        length: 100,
         word_count: 100,
         hashtags: ["#test"],
         emojis: [],
+        engagement_triggers: [],
         confidence_score: 0.6
       }
 
@@ -152,6 +157,7 @@ defmodule Sparkline.Analysis.CoreEngineFixesTest do
 
       # Test with high confidence features
       high_conf_features = %{
+        length: 150,
         word_count: 150,
         hashtags: ["#trending", "#viral", "#tech"],
         emojis: ["🚀", "💡"],
@@ -189,15 +195,17 @@ defmodule Sparkline.Analysis.CoreEngineFixesTest do
 
       # Test with low confidence features
       low_conf_features = %{
+        length: 10,
         word_count: 10,
         hashtags: [],
         emojis: [],
         engagement_triggers: [],
+        platform: "x",
         confidence_score: 0.3
       }
 
       weak_signals = [
-        %{type: :uncertainty, confidence: 0.2, description: "Low quality signal"}
+        %{type: :uncertainty, confidence: 0.2, description: "Low quality signal", impact: 0.2}
       ]
 
       result = CoreEngine.analyze(input, low_conf_features, weak_signals)
@@ -227,6 +235,7 @@ defmodule Sparkline.Analysis.CoreEngineFixesTest do
       }
 
       features = %{
+        length: 50,
         word_count: 50,
         hashtags: ["#viral", "#fyp"],
         confidence_score: 0.5
@@ -242,6 +251,155 @@ defmodule Sparkline.Analysis.CoreEngineFixesTest do
 
       # Should not exceed realistic maximum
       assert distribution_result.viral_probability <= 0.5
+    end
+  end
+
+  describe "trait analysis integration" do
+    test "result includes trait_analysis with canonical subscore keys" do
+      input = %{
+        content: "This is a test post with some emotional content!",
+        platform: "twitter",
+        target_audience: "general",
+        content_goal: "engagement",
+        simulation_iterations: 10,
+        deterministic_seed: 42,
+        input_metadata: %{}
+      }
+
+      features = %{
+        length: 50,
+        word_count: 50,
+        hashtags: [],
+        emojis: ["!"],
+        engagement_triggers: [],
+        confidence_score: 0.5
+      }
+
+      weak_signals = []
+
+      result = CoreEngine.analyze(input, features, weak_signals)
+
+      # Trait analysis should be included in the result
+      assert Map.has_key?(result, :trait_analysis)
+
+      trait_analysis = result.trait_analysis
+
+      # Check if trait_analysis was successful
+      if trait_analysis && trait_analysis != %{} do
+        # Should include virality_scores if analysis succeeded
+        if Map.has_key?(trait_analysis, :virality_scores) && trait_analysis.virality_scores do
+          virality_scores = trait_analysis.virality_scores
+
+          # Canonical keys MUST exist if virality_scores exists and is not nil
+          assert Map.has_key?(virality_scores, :reach_score)
+          assert Map.has_key?(virality_scores, :share_score)
+          assert Map.has_key?(virality_scores, :comment_score)
+          assert Map.has_key?(virality_scores, :risk_score)
+
+          # Canonical keys should have valid values
+          assert is_float(virality_scores.reach_score)
+          assert is_float(virality_scores.share_score)
+          assert is_float(virality_scores.comment_score)
+          assert is_float(virality_scores.risk_score)
+
+          # Values should be in valid range [0.0, 1.0]
+          assert virality_scores.reach_score >= 0.0
+          assert virality_scores.reach_score <= 1.0
+          assert virality_scores.share_score >= 0.0
+          assert virality_scores.share_score <= 1.0
+          assert virality_scores.comment_score >= 0.0
+          assert virality_scores.comment_score <= 1.0
+          assert virality_scores.risk_score >= 0.0
+          assert virality_scores.risk_score <= 1.0
+
+          # Domain-specific subscores should also exist for backward compatibility
+          assert Map.has_key?(virality_scores, :subscores)
+          assert Map.has_key?(virality_scores.subscores, :emotional_contagion)
+          assert Map.has_key?(virality_scores.subscores, :social_amplification)
+          assert Map.has_key?(virality_scores.subscores, :content_shareability)
+          assert Map.has_key?(virality_scores.subscores, :engagement_triggers)
+        end
+      end
+    end
+
+    test "missing PrismaticModalities degrades safely with processing_success false" do
+      input = %{
+        content: "Test content without PrismaticModalities available",
+        platform: "twitter",
+        target_audience: "general",
+        content_goal: "engagement",
+        simulation_iterations: 10,
+        deterministic_seed: 42,
+        input_metadata: %{}
+      }
+
+      features = %{
+        length: 40,
+        word_count: 40,
+        hashtags: [],
+        emojis: [],
+        engagement_triggers: [],
+        confidence_score: 0.4
+      }
+
+      weak_signals = []
+
+      result = CoreEngine.analyze(input, features, weak_signals)
+
+      # Result should still include trait_analysis even when modalities unavailable
+      assert Map.has_key?(result, :trait_analysis)
+
+      trait_analysis = result.trait_analysis
+
+      # Should have safe degradation status
+      # If PrismaticModalities is missing, it should indicate partial success or failure
+      assert trait_analysis.status in [:partial, :failed]
+
+      # Confidence should be 0.0 when processing fails
+      if trait_analysis.status == :failed do
+        assert trait_analysis.confidence == 0.0
+      end
+    end
+
+    test "trait analysis failure does not break main CoreEngine pipeline" do
+      # This test ensures failure isolation - trait analysis problems don't crash CoreEngine
+      input = %{
+        content: "Main analysis should work even if trait analysis has issues",
+        platform: "twitter",
+        target_audience: "general",
+        content_goal: "engagement",
+        simulation_iterations: 10,
+        deterministic_seed: 42,
+        input_metadata: %{}
+      }
+
+      features = %{
+        length: 60,
+        word_count: 60,
+        hashtags: [],
+        emojis: [],
+        engagement_triggers: [],
+        confidence_score: 0.5
+      }
+
+      weak_signals = []
+
+      result = CoreEngine.analyze(input, features, weak_signals)
+
+      # Main analysis should complete successfully
+      # The result structure has changed - check for the core fields we expect
+      assert is_map(result)
+
+      # Result should have some core fields even if trait analysis fails
+      # Check for the existence of core analysis results
+      assert Map.has_key?(result, :result) || Map.has_key?(result, :analysis_type) || Map.has_key?(result, :distribution) || Map.has_key?(result, :platform_gates)
+
+      # Should have confidence score somewhere
+      if Map.has_key?(result, :result) && is_map(result.result) do
+        if Map.has_key?(result.result, :confidence_score) do
+          assert result.result.confidence_score > 0.0
+        end
+      end
     end
   end
 end

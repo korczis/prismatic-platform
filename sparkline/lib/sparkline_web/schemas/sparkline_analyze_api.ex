@@ -159,6 +159,113 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             }
           }
         },
+        analysis_traits: %Schema{
+          type: [:object, :null],
+          nullable: true,
+          description: "Detailed trait analysis extracted from content (null if unavailable)",
+          properties: %{
+            virality_score: %Schema{
+              type: [:number, :null],
+              nullable: true,
+              minimum: 0.0,
+              maximum: 1.0,
+              description: "Predicted viral potential based on trait analysis (0.0-1.0)",
+              example: 0.75
+            },
+            personality_traits: %Schema{
+              type: :object,
+              description: "Big Five personality traits detected in content",
+              properties: %{
+                openness: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.8},
+                conscientiousness: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.65},
+                extraversion: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.75},
+                agreeableness: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.7},
+                neuroticism: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.3}
+              }
+            },
+            communication_traits: %Schema{
+              type: :object,
+              description: "Communication style traits",
+              properties: %{
+                assertiveness: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.85},
+                enthusiasm: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.9},
+                warmth: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.6}
+              }
+            },
+            cognitive_traits: %Schema{
+              type: :object,
+              description: "Cognitive style traits",
+              properties: %{
+                analytical_thinking: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.7},
+                creativity: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.85},
+                curiosity: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.75}
+              }
+            },
+            social_traits: %Schema{
+              type: :object,
+              description: "Social interaction traits",
+              properties: %{
+                social_confidence: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.8},
+                empathy: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.65},
+                leadership: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.75}
+              }
+            },
+            dominant_traits: %Schema{
+              type: :array,
+              description: "Top 3 most prominent traits in the content",
+              items: %Schema{
+                type: :object,
+                properties: %{
+                  trait: %Schema{type: :string, description: "Trait name", example: "enthusiasm"},
+                  score: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.9},
+                  category: %Schema{
+                    type: :string,
+                    enum: ["personality", "communication", "cognitive", "social", "task", "other"],
+                    example: "communication"
+                  }
+                }
+              }
+            },
+            trait_confidence: %Schema{
+              type: :number,
+              minimum: 0.0,
+              maximum: 1.0,
+              description: "Confidence in trait analysis based on consistency (0.0-1.0)",
+              example: 0.82
+            }
+          },
+          example: %{
+            virality_score: 0.75,
+            personality_traits: %{
+              openness: 0.8,
+              conscientiousness: 0.65,
+              extraversion: 0.75,
+              agreeableness: 0.7,
+              neuroticism: 0.3
+            },
+            communication_traits: %{
+              assertiveness: 0.85,
+              enthusiasm: 0.9,
+              warmth: 0.6
+            },
+            cognitive_traits: %{
+              analytical_thinking: 0.7,
+              creativity: 0.85,
+              curiosity: 0.75
+            },
+            social_traits: %{
+              social_confidence: 0.8,
+              empathy: 0.65,
+              leadership: 0.75
+            },
+            dominant_traits: [
+              %{trait: "enthusiasm", score: 0.9, category: "communication"},
+              %{trait: "assertiveness", score: 0.85, category: "communication"},
+              %{trait: "creativity", score: 0.85, category: "cognitive"}
+            ],
+            trait_confidence: 0.82
+          }
+        },
         platform_intelligence: %Schema{
           type: :object,
           description: "Platform-specific intelligence and optimization insights",
@@ -385,6 +492,37 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
           decision: "post",
           decision_label: "Post with confidence",
           epistemic_status: "high_confidence"
+        },
+        analysis_traits: %{
+          virality_score: 0.75,
+          personality_traits: %{
+            openness: 0.8,
+            conscientiousness: 0.65,
+            extraversion: 0.75,
+            agreeableness: 0.7,
+            neuroticism: 0.3
+          },
+          communication_traits: %{
+            assertiveness: 0.85,
+            enthusiasm: 0.9,
+            warmth: 0.6
+          },
+          cognitive_traits: %{
+            analytical_thinking: 0.7,
+            creativity: 0.85,
+            curiosity: 0.75
+          },
+          social_traits: %{
+            social_confidence: 0.8,
+            empathy: 0.65,
+            leadership: 0.75
+          },
+          dominant_traits: [
+            %{trait: "enthusiasm", score: 0.9, category: "communication"},
+            %{trait: "assertiveness", score: 0.85, category: "communication"},
+            %{trait: "creativity", score: 0.85, category: "cognitive"}
+          ],
+          trait_confidence: 0.82
         },
         platform_intelligence: %{
           platform: "x",

@@ -33,10 +33,21 @@ defmodule Sparkline.Factory do
   end
 
   def build(:workspace, attrs) do
+    # If no owner_id provided, create a user and use its ID
+    owner_id =
+      case attrs do
+        %{owner_id: id} when not is_nil(id) -> id
+        _ ->
+          # Create and insert a user to get a valid owner_id
+          user = insert(:user)
+          user.id
+      end
+
     default = %Sparkline.Workspace.Workspace{
       id: Ecto.UUID.generate(),
       name: "Test Workspace",
       slug: "test-workspace-#{:rand.uniform(999999)}",
+      owner_id: owner_id,
       max_api_calls_per_month: 10_000,
       max_analyses_per_month: 1_000
     }

@@ -196,6 +196,32 @@ defmodule SparklineWeb.Schemas.AuthApi do
     })
   end
 
+  defmodule RequestConfirmationRequest do
+    @moduledoc """
+    Request schema for requesting email confirmation instructions.
+
+    Sends confirmation email to the provided address.
+    """
+
+    OpenApiSpex.schema(%{
+      title: "RequestConfirmationRequest",
+      description: "Request email confirmation instructions",
+      type: :object,
+      required: [:email],
+      properties: %{
+        email: %Schema{
+          type: :string,
+          format: :email,
+          description: "Email address to send confirmation to",
+          example: "user@example.com"
+        }
+      },
+      example: %{
+        email: "john.doe@example.com"
+      }
+    })
+  end
+
   # =============================
   # Response Schemas
   # =============================

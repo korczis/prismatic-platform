@@ -32,7 +32,13 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   alias Sparkline.PlatformIntelligence.Builder, as: PlatformIntelligenceBuilder
 
   alias Sparkline.Analysis.{Analysis, Analyzer, Decision}
+  # Used in OpenApiSpex operation specs
+  # credo:disable-for-next-line Credo.Check.Warning.UnusedAliases
   alias SparklineWeb.Schemas.SparklineAnalyzeApi
+
+  # Mark alias as used for OpenApiSpex references
+  @doc false
+  def __used_openapi_schemas__, do: [SparklineAnalyzeApi]
 
   require Logger
 
@@ -68,14 +74,18 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     """,
     parameters: [],
     request_body:
-      {"Content analysis request", "application/json", SparklineAnalyzeApi.AnalyzeRequest},
+      {"Content analysis request", "application/json",
+       %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineAnalyzeRequest"}},
     responses: %{
       200 =>
         {"Analysis completed successfully", "application/json",
-         SparklineAnalyzeApi.AnalyzeResponse},
-      400 => {"Invalid request", "application/json", SparklineAnalyzeApi.ErrorResponse},
-      422 => {"Validation error", "application/json", SparklineAnalyzeApi.ErrorResponse},
-      500 => {"Analysis failed", "application/json", SparklineAnalyzeApi.ErrorResponse}
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineAnalyzeResponse"}},
+      400 => {"Invalid request", "application/json",
+              %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineErrorResponse"}},
+      422 => {"Validation error", "application/json",
+              %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineErrorResponse"}},
+      500 => {"Analysis failed", "application/json",
+              %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineErrorResponse"}}
     }
   )
 
@@ -256,6 +266,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         decision_label: decision_label,
         epistemic_status: get_epistemic_status(analysis_result)
       },
+      analysis_traits: extract_analysis_traits(analysis_result),
       platform_intelligence: build_platform_intelligence(analysis_result, request_params),
       counterfactuals: format_counterfactuals(analysis_result),
       explanations: %{
@@ -507,6 +518,141 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       _ -> "moderate_confidence"
     end
   end
+
+  defp extract_analysis_traits(analysis_result) do
+    # Extract trait analysis from the result
+    trait_data = Map.get(analysis_result, :trait_analysis) || Map.get(analysis_result, :trait_profile)
+
+    if trait_data && is_map(trait_data) do
+      # Get virality score if available
+      virality_score = get_in(trait_data, [:virality_score]) ||
+                      get_in(trait_data, [:viral_potential]) ||
+                      get_in(analysis_result, [:trait_virality_score])
+
+      # Build trait categories from raw trait scores
+      personality_traits = extract_personality_traits(trait_data)
+      communication_traits = extract_communication_traits(trait_data)
+      cognitive_traits = extract_cognitive_traits(trait_data)
+      social_traits = extract_social_traits(trait_data)
+
+      %{
+        virality_score: normalize_score(virality_score),
+        personality_traits: personality_traits,
+        communication_traits: communication_traits,
+        cognitive_traits: cognitive_traits,
+        social_traits: social_traits,
+        dominant_traits: extract_dominant_traits(trait_data),
+        trait_confidence: calculate_trait_confidence(trait_data)
+      }
+    else
+      # Return null for backward compatibility if no trait data
+      nil
+    end
+  end
+
+  defp extract_personality_traits(trait_data) do
+    %{
+      openness: normalize_score(Map.get(trait_data, :openness)),
+      conscientiousness: normalize_score(Map.get(trait_data, :conscientiousness)),
+      extraversion: normalize_score(Map.get(trait_data, :extraversion)),
+      agreeableness: normalize_score(Map.get(trait_data, :agreeableness)),
+      neuroticism: normalize_score(Map.get(trait_data, :neuroticism))
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp extract_communication_traits(trait_data) do
+    %{
+      assertiveness: normalize_score(Map.get(trait_data, :assertiveness)),
+      enthusiasm: normalize_score(Map.get(trait_data, :enthusiasm)),
+      warmth: normalize_score(Map.get(trait_data, :warmth))
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp extract_cognitive_traits(trait_data) do
+    %{
+      analytical_thinking: normalize_score(Map.get(trait_data, :analytical_thinking)),
+      creativity: normalize_score(Map.get(trait_data, :creativity)),
+      curiosity: normalize_score(Map.get(trait_data, :curiosity))
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp extract_social_traits(trait_data) do
+    %{
+      social_confidence: normalize_score(Map.get(trait_data, :social_confidence)),
+      empathy: normalize_score(Map.get(trait_data, :empathy)),
+      leadership: normalize_score(Map.get(trait_data, :leadership))
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp extract_dominant_traits(trait_data) do
+    # Extract the top 3 traits with highest scores
+    trait_data
+    |> Map.to_list()
+    |> Enum.filter(fn {k, v} ->
+      is_atom(k) and not String.starts_with?(to_string(k), "_") and is_number(v)
+    end)
+    |> Enum.sort_by(fn {_k, v} -> v end, :desc)
+    |> Enum.take(3)
+    |> Enum.map(fn {k, v} ->
+      %{
+        trait: to_string(k),
+        score: Float.round(v, 2),
+        category: categorize_trait(k)
+      }
+    end)
+  end
+
+  defp categorize_trait(trait) when is_atom(trait) do
+    trait_str = to_string(trait)
+
+    cond do
+      trait_str in ["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"] ->
+        "personality"
+      trait_str in ["assertiveness", "enthusiasm", "warmth"] ->
+        "communication"
+      trait_str in ["analytical_thinking", "creativity", "curiosity"] ->
+        "cognitive"
+      trait_str in ["social_confidence", "empathy", "leadership"] ->
+        "social"
+      trait_str in ["achievement_orientation", "persistence", "risk_taking"] ->
+        "task"
+      true ->
+        "other"
+    end
+  end
+
+  defp calculate_trait_confidence(trait_data) do
+    # Calculate confidence based on trait score consistency
+    values = trait_data
+    |> Map.values()
+    |> Enum.filter(&is_number/1)
+
+    if length(values) > 0 do
+      mean = Enum.sum(values) / length(values)
+      variance = Enum.reduce(values, 0, fn v, acc ->
+        acc + :math.pow(v - mean, 2)
+      end) / length(values)
+
+      # Lower variance = higher confidence (more consistent traits)
+      # Max variance is ~0.25 (when values are 0 and 1), normalize to 0-1 scale
+      confidence = 1.0 - min(variance * 4, 1.0)
+      Float.round(confidence, 2)
+    else
+      0.5
+    end
+  end
+
+  defp normalize_score(nil), do: nil
+  defp normalize_score(score) when is_number(score), do: Float.round(score, 2)
+  defp normalize_score(_), do: nil
 
   # Removed unused helper functions (extract_warnings, extract_top_scenario, extract_platform_gate)
   # as they are replaced by the new product-grade response formatters

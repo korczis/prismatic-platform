@@ -31,8 +31,6 @@ defmodule Sparkline.Vision.Providers.Mock do
   - `:expensive` - High cost near budget limits
   """
 
-  @behaviour Sparkline.Vision.Provider
-
   require Logger
   alias Sparkline.Util.Coerce
 

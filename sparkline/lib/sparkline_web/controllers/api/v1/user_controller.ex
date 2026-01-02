@@ -28,10 +28,8 @@ defmodule SparklineWeb.Api.V1.UserController do
   operation :me,
     summary: "Get current user profile",
     description: "Retrieve the authenticated user's profile and workspaces",
-    responses: [
-      ok: {"User profile", "application/json", UserProfileResponse},
-      unauthorized: {"Not authenticated", "application/json", ErrorResponse}
-    ],
+    responses: %{ 200 => {"User profile", "application/json", UserProfileResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    },
     security: [%{"JwtAuth" => []}],
     tags: ["User Management"]
 
@@ -52,11 +50,8 @@ defmodule SparklineWeb.Api.V1.UserController do
     summary: "Update user profile",
     description: "Update the authenticated user's profile information",
     request_body: {"Profile update data", "application/json", UpdateProfileRequest},
-    responses: [
-      ok: {"Profile updated", "application/json", UpdateProfileResponse},
-      unauthorized: {"Not authenticated", "application/json", ErrorResponse},
-      unprocessable_entity: {"Validation failed", "application/json", ErrorResponse}
-    ],
+    responses: %{ 200 => {"Profile updated", "application/json", UpdateProfileResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}, 422 => {"Validation failed", "application/json", ErrorResponse}
+    },
     security: [%{"JwtAuth" => []}],
     tags: ["User Management"]
 
@@ -81,11 +76,8 @@ defmodule SparklineWeb.Api.V1.UserController do
     summary: "Change password",
     description: "Change the authenticated user's password",
     request_body: {"Password change data", "application/json", ChangePasswordRequest},
-    responses: [
-      ok: {"Password changed", "application/json", PasswordChangedResponse},
-      unauthorized: {"Invalid current password", "application/json", ErrorResponse},
-      unprocessable_entity: {"Validation failed", "application/json", ErrorResponse}
-    ],
+    responses: %{ 200 => {"Password changed", "application/json", PasswordChangedResponse}, 401 => {"Invalid current password", "application/json", ErrorResponse}, 422 => {"Validation failed", "application/json", ErrorResponse}
+    },
     security: [%{"JwtAuth" => []}],
     tags: ["User Management"]
 
@@ -114,10 +106,8 @@ defmodule SparklineWeb.Api.V1.UserController do
     summary: "Delete user account",
     description: "Permanently delete the authenticated user's account",
     request_body: {"Account deletion confirmation", "application/json", DeleteAccountRequest},
-    responses: [
-      ok: {"Account deleted", "application/json", MessageResponse},
-      unauthorized: {"Invalid password", "application/json", ErrorResponse}
-    ],
+    responses: %{ 200 => {"Account deleted", "application/json", MessageResponse}, 401 => {"Invalid password", "application/json", ErrorResponse}
+    },
     security: [%{"JwtAuth" => []}],
     tags: ["User Management"]
 

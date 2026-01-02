@@ -105,14 +105,28 @@ defmodule Sparkline.Analysis.ViralityScorer do
       engagement_triggers: engagement_score
     })
 
+    # Calculate risk_score: 0.0 when no engagement modalities present (missing vs zero distinction)
+    # Risk should only be high when engagement modalities are explicitly scored high
+    risk_score = if has_engagement_modalities?(normalized) do
+      Float.round(1.0 - engagement_score, 3)
+    else
+      0.0
+    end
+
     %{
       viral_potential: Float.round(overall_score, 3),
+      # Domain-specific subscores (current naming)
       subscores: %{
         emotional_contagion: Float.round(emotional_score, 3),
         social_amplification: Float.round(social_score, 3),
         content_shareability: Float.round(shareability_score, 3),
         engagement_triggers: Float.round(engagement_score, 3)
       },
+      # Canonical subscore keys for API contract consistency
+      reach_score: Float.round(social_score, 3),
+      share_score: Float.round(shareability_score, 3),
+      comment_score: Float.round(emotional_score, 3),
+      risk_score: risk_score,
       modality_scores: normalized,
       active_modalities: count_active_modalities(normalized),
       dominant_category: find_dominant_category(%{
@@ -123,7 +137,21 @@ defmodule Sparkline.Analysis.ViralityScorer do
       }),
       weights_applied: weights_used,
       confidence: calculate_confidence(normalized),
-      _version: "1.0.0"
+      # Semantic documentation for canonical keys (API clarity metadata)
+      semantics: %{
+        reach_score: "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
+        share_score: "Content shareability score based on narrative structure and presentation quality",
+        comment_score: "Emotional engagement potential - not all comments are emotionally driven",
+        risk_score: "Inverse engagement score - may not reflect actual content risk, controversy, or brand safety"
+      },
+      version: "virality_v1",
+      limitations: [
+        "Canonical scores are semantic approximations mapped from domain-specific subscores",
+        "Risk score uses inverted engagement logic (high engagement = low numeric score)",
+        "Modality-based scoring depends on psychological trait detection accuracy",
+        "Zero scores indicate measured absence of trait expression, not missing measurement data"
+      ],
+      _version: "1.0.0"  # Legacy field for backward compatibility
     }
   end
 
@@ -198,11 +226,16 @@ defmodule Sparkline.Analysis.ViralityScorer do
     if Enum.empty?(category_modalities) do
       0.0
     else
-      # Calculate weighted average, adjusting for missing modalities
+      # Calculate weighted average, only including weights for present modalities
       {weighted_sum, total_weight} = category_modalities
       |> Enum.reduce({0.0, 0.0}, fn {modality_atom, config}, {sum, weight} ->
-        score = Map.get(modality_scores, modality_atom, 0.0)
-        {sum + score * config.weight, weight + config.weight}
+        # Only include weight if modality is actually measured (key exists)
+        if Map.has_key?(modality_scores, modality_atom) do
+          score = Map.get(modality_scores, modality_atom, 0.0)
+          {sum + score * config.weight, weight + config.weight}
+        else
+          {sum, weight}
+        end
       end)
 
       if total_weight > 0 do
@@ -317,19 +350,30 @@ defmodule Sparkline.Analysis.ViralityScorer do
   end
 
   defp calculate_confidence(modality_scores) do
-    # Confidence based on number and strength of active modalities
-    active_count = count_active_modalities(modality_scores)
-    avg_strength = if map_size(modality_scores) > 0 do
-      Map.values(modality_scores) |> Enum.sum() |> Kernel./(map_size(modality_scores))
+    # Confidence based on coverage and strength of modalities
+    total_modalities = map_size(modality_scores)
+
+    # Base confidence from coverage (having data is valuable even if zeros)
+    coverage_factor = if total_modalities > 0 do
+      min(total_modalities / 15, 1.0) * 0.4  # 40% weight for coverage
     else
       0.0
     end
 
-    # More active modalities = higher confidence
-    count_factor = min(active_count / 10, 1.0) * 0.5
-    strength_factor = avg_strength * 0.5
+    # Additional confidence from active (high-scoring) modalities
+    active_count = count_active_modalities(modality_scores)
+    activity_factor = min(active_count / 10, 1.0) * 0.3  # 30% weight for activity
 
-    Float.round(count_factor + strength_factor, 3)
+    # Average strength contributes to confidence
+    avg_strength = if total_modalities > 0 do
+      Map.values(modality_scores) |> Enum.sum() |> Kernel./(total_modalities)
+    else
+      0.0
+    end
+    strength_factor = avg_strength * 0.3  # 30% weight for strength
+
+    # Combined confidence score
+    Float.round(coverage_factor + activity_factor + strength_factor, 3)
   end
 
   defp find_weak_categories(subscores) do
@@ -388,5 +432,14 @@ defmodule Sparkline.Analysis.ViralityScorer do
     atom
     |> Atom.to_string()
     |> String.replace("_", " ")
+  end
+
+  defp has_engagement_modalities?(modality_scores) do
+    # Check if any engagement trigger modalities are present
+    engagement_modalities = @modality_categories
+    |> Enum.filter(fn {_k, v} -> v.category == :engagement_triggers end)
+    |> Enum.map(fn {k, _v} -> k end)
+
+    Enum.any?(engagement_modalities, &Map.has_key?(modality_scores, &1))
   end
 end

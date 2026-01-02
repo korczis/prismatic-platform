@@ -76,6 +76,9 @@ defmodule Sparkline.MixProject do
       # JSON Schema Validation
       {:ex_json_schema, "~> 0.10"},
 
+      # Network types for Ecto
+      {:ecto_network, "~> 1.6"},
+
       # Testing & Benchmarking
       {:ex_machina, "~> 2.7", only: :test},
       {:faker, "~> 0.18", only: :test},
