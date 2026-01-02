@@ -19,6 +19,21 @@ user =
 
 IO.puts("✅ Test user created/found: #{user.email}")
 
+# Ensure we have a guest user for unauthenticated sessions
+guest_user =
+  Repo.get_by(User, email: "guest@prismatic.local") ||
+    Repo.insert!(%User{
+      id: "00000000-0000-0000-0000-000000000001",  # Stable UUID for guest
+      email: "guest@prismatic.local",
+      hashed_password: nil,  # No password - cannot login directly
+      password_reset_required: false,
+      confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second),
+      inserted_at: DateTime.utc_now(),
+      updated_at: DateTime.utc_now()
+    })
+
+IO.puts("✅ Guest user created/found: #{guest_user.email} (ID: #{guest_user.id})")
+
 # Sample Operations for Testing (10 operations across categories)
 sample_operations = [
   # Navigation Operations

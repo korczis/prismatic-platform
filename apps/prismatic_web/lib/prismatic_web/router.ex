@@ -94,6 +94,8 @@ defmodule PrismaticWeb.Router do
     plug RateLimiter, rate_limit: 100, window_size: 60
     plug InputValidator
     plug :accepts, ["json"]
+    plug :fetch_session
+    plug PrismaticWeb.Plugs.Auth
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
@@ -1276,6 +1278,13 @@ defmodule PrismaticWeb.Router do
 
     get "/health", ApiController, :health
     get "/metrics", ApiController, :metrics
+
+    # Session API - Guest user management
+    scope "/session", API do
+      get "/", SessionController, :show
+      post "/guest", SessionController, :create_guest
+      delete "/", SessionController, :delete
+    end
 
     # Sparkline LITE ↔ CORE Analysis API (Issue #1230)
     scope "/sparkline" do
