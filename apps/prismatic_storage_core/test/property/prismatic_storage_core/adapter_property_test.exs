@@ -1,6 +1,6 @@
-defmodule PrismaticStorageCore.AdapterPropertyTest do
+defmodule PrismaticStorageCore.Adapter.VerifyImplementationPropertyTest do
   @moduledoc """
-  Property-based tests for PrismaticStorageCore.Adapter.
+  Property-based tests for PrismaticStorageCore.Adapter.verify_implementation/2.
 
   Generated using 3NL methodology:
   - L1 (Logic): Type-based generator selection
@@ -15,19 +15,14 @@ defmodule PrismaticStorageCore.AdapterPropertyTest do
 
   alias PrismaticStorageCore.Adapter
 
-  # Generator helpers
-  defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
-  defp positive_integer, do: StreamData.positive_integer()
-  defp non_neg_integer, do: StreamData.non_negative_integer()
-
   @tag :property
-  property "verify_implementation/2 satisfies properties" do
+  property "verify_implementation/2 handles any term without crashing" do
     check all(
             env <- StreamData.term(),
-            _bytecode <- StreamData.term()
+            bytecode <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Adapter.verify_implementation(env, _bytecode)
+      result = Adapter.verify_implementation(env, bytecode)
       assert result != nil or is_nil(result)
     end
   end

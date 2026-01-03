@@ -25,7 +25,7 @@
     EVIDENCE_CHAIN_REQUIRED: "true"
     TAMPER_DETECTION_ENABLED: "true"
   before_script:
-    - !reference [.elixir_base, before_script]
+    - !reference [.elixir_minimal_before_script, before_script]
     # Verify contract integrity (graceful failure for missing files)
     - 'echo "🔒 PSYCHO MODE: Verifying contract integrity..."'
     - |
