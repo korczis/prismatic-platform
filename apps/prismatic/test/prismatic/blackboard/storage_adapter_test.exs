@@ -93,7 +93,11 @@ defmodule Prismatic.Blackboard.StorageAdapterTest do
         %{adapter: adapter} = context
 
         assert {:error, :not_found} =
-                 StorageAdapter.get(adapter, "blackboard:frame:nonexistent-#{System.unique_integer()}", [])
+                 StorageAdapter.get(
+                   adapter,
+                   "blackboard:frame:nonexistent-#{System.unique_integer()}",
+                   []
+                 )
       end
     end
 
@@ -136,7 +140,8 @@ defmodule Prismatic.Blackboard.StorageAdapterTest do
 
         case StorageAdapter.health_check(adapter) do
           :ok -> assert true
-          {:error, _} -> assert true  # May fail if DB not available
+          # May fail if DB not available
+          {:error, _} -> assert true
         end
       end
     end

@@ -403,9 +403,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
       detect_byzantine_faults(new_server_health, state)
 
     if byzantine_detected > 0 do
-      Logger.warning(
-        "[DistributedCoordinator] Byzantine faults detected: #{byzantine_detected}"
-      )
+      Logger.warning("[DistributedCoordinator] Byzantine faults detected: #{byzantine_detected}")
 
       broadcast_to_subscribers(
         {:byzantine_fault_detected, %{count: byzantine_detected}},
@@ -505,9 +503,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second)
     }
 
-    Logger.info(
-      "[DistributedCoordinator] Starting consensus round #{round} for topic #{topic}"
-    )
+    Logger.info("[DistributedCoordinator] Starting consensus round #{round} for topic #{topic}")
 
     # Phase 1: Pre-prepare - broadcast proposal to all servers
     pre_prepare_results = broadcast_pre_prepare(proposal, state)
@@ -873,8 +869,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
 
     new_metrics = %{
       state.metrics
-      | byzantine_faults_detected:
-          state.metrics.byzantine_faults_detected + new_failures
+      | byzantine_faults_detected: state.metrics.byzantine_faults_detected + new_failures
     }
 
     {%{state | metrics: new_metrics}, new_failures}
@@ -894,9 +889,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
         )
       rescue
         e ->
-          Logger.warning(
-            "[DistributedCoordinator] Mycelial propagation failed: #{inspect(e)}"
-          )
+          Logger.warning("[DistributedCoordinator] Mycelial propagation failed: #{inspect(e)}")
       end
     end)
   end

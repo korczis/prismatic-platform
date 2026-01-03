@@ -37,6 +37,7 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinatorTest do
       if Process.alive?(pid) do
         GenServer.stop(pid, :normal, 5000)
       end
+
       Application.put_env(:prismatic, :mcp_coordinator_test_mode, false)
     end)
 
