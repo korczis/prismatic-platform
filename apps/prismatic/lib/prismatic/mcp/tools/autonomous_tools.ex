@@ -1103,7 +1103,17 @@ defmodule Prismatic.MCP.Tools.AutonomousTools do
 
   defp handle_3nl_analyze(args) do
     input = Map.get(args, "input", %{})
-    strategy = Map.get(args, "strategy", "weighted") |> String.to_atom()
+
+    strategy =
+      case Map.get(args, "strategy", "weighted") do
+        "simple" -> :simple
+        "neural" -> :neural
+        "linguistic" -> :linguistic
+        "weighted" -> :weighted
+        # default fallback
+        _ -> :weighted
+      end
+
     context = Map.get(args, "context", %{})
 
     case ThreeNLFusionEngine.full_analysis(input, strategy: strategy, context: context) do
