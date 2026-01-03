@@ -313,7 +313,9 @@ defmodule Prismatic.SafetyTheorems.RegressionPrevention do
             | current_tests: test_results,
               verification_count: state.verification_count + 1,
               regression_count: state.regression_count + details.count,
-              regressions: [regression_record | Enum.take(state.regressions, @max_history_size - 1)]
+              regressions: [
+                regression_record | Enum.take(state.regressions, @max_history_size - 1)
+              ]
           }
       end
 
@@ -327,9 +329,7 @@ defmodule Prismatic.SafetyTheorems.RegressionPrevention do
 
   @impl true
   def handle_cast({:set_baseline, test_results}, state) do
-    Logger.info(
-      "[RegressionPrevention] Baseline set with #{map_size(test_results)} tests"
-    )
+    Logger.info("[RegressionPrevention] Baseline set with #{map_size(test_results)} tests")
 
     {:noreply, %{state | baseline_tests: test_results}}
   end

@@ -146,10 +146,16 @@ defmodule Prismatic.SafetyTheorems.SafetyBoundedness do
             acc
 
           value < lower ->
-            [%{metric: metric_name, value: value, bound: {lower, upper}, violation: :below_lower} | acc]
+            [
+              %{metric: metric_name, value: value, bound: {lower, upper}, violation: :below_lower}
+              | acc
+            ]
 
           value > upper ->
-            [%{metric: metric_name, value: value, bound: {lower, upper}, violation: :above_upper} | acc]
+            [
+              %{metric: metric_name, value: value, bound: {lower, upper}, violation: :above_upper}
+              | acc
+            ]
 
           true ->
             acc
@@ -189,6 +195,7 @@ defmodule Prismatic.SafetyTheorems.SafetyBoundedness do
   @spec validate_runtime(map()) :: {:ok, :valid} | {:error, term()}
   def validate_runtime(runtime_state) do
     bounds = Map.get(runtime_state, :bounds, @default_bounds)
+
     verify(runtime_state, bounds)
     |> case do
       {:ok, :within_bounds} -> {:ok, :valid}
@@ -228,10 +235,12 @@ defmodule Prismatic.SafetyTheorems.SafetyBoundedness do
       {lower, upper} ->
         cond do
           value < lower ->
-            {:error, :bound_violated, %{metric: metric_name, value: value, violation: :below_lower}}
+            {:error, :bound_violated,
+             %{metric: metric_name, value: value, violation: :below_lower}}
 
           value > upper ->
-            {:error, :bound_violated, %{metric: metric_name, value: value, violation: :above_upper}}
+            {:error, :bound_violated,
+             %{metric: metric_name, value: value, violation: :above_upper}}
 
           true ->
             {:ok, :within_bounds}

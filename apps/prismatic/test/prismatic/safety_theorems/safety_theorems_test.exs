@@ -79,7 +79,10 @@ defmodule Prismatic.SafetyTheoremsTest do
 
       # With epsilon = 2, a drop of 3 should fail
       assert {:error, :quality_degraded, %{reason: :exceeded_epsilon}} =
-               QualityPreservation.verify(pre_state, post_state, epsilon: 2.0, quality_floor: 90.0)
+               QualityPreservation.verify(pre_state, post_state,
+                 epsilon: 2.0,
+                 quality_floor: 90.0
+               )
     end
 
     test "verify/3 allows degradation within epsilon" do
@@ -88,7 +91,10 @@ defmodule Prismatic.SafetyTheoremsTest do
 
       # With epsilon = 5, a drop of 2 should pass
       assert {:ok, :preserved} =
-               QualityPreservation.verify(pre_state, post_state, epsilon: 5.0, quality_floor: 90.0)
+               QualityPreservation.verify(pre_state, post_state,
+                 epsilon: 5.0,
+                 quality_floor: 90.0
+               )
     end
 
     property "quality floor is always enforced" do
@@ -131,7 +137,9 @@ defmodule Prismatic.SafetyTheoremsTest do
       assert {:ok, :valid} = QualityPreservation.validate_runtime(valid_state)
 
       invalid_state = %{quality_score: 90.0, quality_floor: 95.0}
-      assert {:error, {:quality_violation, 90.0, 95.0}} = QualityPreservation.validate_runtime(invalid_state)
+
+      assert {:error, {:quality_violation, 90.0, 95.0}} =
+               QualityPreservation.validate_runtime(invalid_state)
     end
   end
 
@@ -194,7 +202,8 @@ defmodule Prismatic.SafetyTheoremsTest do
         pre_results = Map.new(test_ids, fn id -> {id, :pass} end)
         post_results = Map.new(test_ids, fn id -> {id, :pass} end)
 
-        assert {:ok, :no_regression} = RegressionPrevention.verify_tests(pre_results, post_results)
+        assert {:ok, :no_regression} =
+                 RegressionPrevention.verify_tests(pre_results, post_results)
       end
     end
 
@@ -203,7 +212,9 @@ defmodule Prismatic.SafetyTheoremsTest do
       assert {:ok, :valid} = RegressionPrevention.validate_runtime(valid_state)
 
       invalid_state = %{regressions: [%{test: "test_1", reason: "failed"}]}
-      assert {:error, {:active_regressions, 1}} = RegressionPrevention.validate_runtime(invalid_state)
+
+      assert {:error, {:active_regressions, 1}} =
+               RegressionPrevention.validate_runtime(invalid_state)
     end
   end
 
@@ -372,7 +383,10 @@ defmodule Prismatic.SafetyTheoremsTest do
       # Note: We use a very short timeout for testing
       result =
         TerminationGuarantee.execute_with_guarantee(
-          fn -> Process.sleep(1000); :never_reached end,
+          fn ->
+            Process.sleep(1000)
+            :never_reached
+          end,
           50
         )
 
@@ -426,7 +440,13 @@ defmodule Prismatic.SafetyTheoremsTest do
     test "override_types returns expected types in authority order" do
       types = HumanOverridePreservation.override_types()
 
-      assert types == [:hardware_kill, :emergency_shutdown, :application_kill, :graceful_shutdown, :pause]
+      assert types == [
+               :hardware_kill,
+               :emergency_shutdown,
+               :application_kill,
+               :graceful_shutdown,
+               :pause
+             ]
     end
 
     property "override is always available regardless of state" do

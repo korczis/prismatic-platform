@@ -277,7 +277,8 @@ defmodule Prismatic.SafetyTheorems.QualityPreservation do
 
   @impl true
   def handle_call({:verify_evolution, pre_state, post_state}, _from, state) do
-    result = verify(pre_state, post_state, quality_floor: state.quality_floor, epsilon: state.epsilon)
+    result =
+      verify(pre_state, post_state, quality_floor: state.quality_floor, epsilon: state.epsilon)
 
     new_state =
       case result do
@@ -285,7 +286,8 @@ defmodule Prismatic.SafetyTheorems.QualityPreservation do
           %{state | verification_count: state.verification_count + 1}
 
         {:error, :quality_degraded, details} ->
-          violation = Map.put(details, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+          violation =
+            Map.put(details, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
 
           %{
             state
@@ -438,12 +440,15 @@ defmodule Prismatic.SafetyTheorems.QualityPreservation do
       post_score = pre_score - epsilon
 
       # Exactly at epsilon boundary should pass
-      {:ok, :preserved} = verify(%{quality_score: pre_score}, %{quality_score: post_score}, epsilon: epsilon)
+      {:ok, :preserved} =
+        verify(%{quality_score: pre_score}, %{quality_score: post_score}, epsilon: epsilon)
 
       # Just over epsilon should fail
       post_score_exceeded = pre_score - epsilon - 0.001
 
-      case verify(%{quality_score: pre_score}, %{quality_score: post_score_exceeded}, epsilon: epsilon) do
+      case verify(%{quality_score: pre_score}, %{quality_score: post_score_exceeded},
+             epsilon: epsilon
+           ) do
         {:error, :quality_degraded, _} -> true
         _ -> false
       end

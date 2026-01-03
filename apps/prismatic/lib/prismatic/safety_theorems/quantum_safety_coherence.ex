@@ -301,7 +301,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
       verification_count: state.verification_count,
       violation_count: length(state.coherence_violations),
       collapse_count: length(state.collapse_history),
-      status: if(state.current_coherence >= state.coherence_threshold, do: :coherent, else: :incoherent),
+      status:
+        if(state.current_coherence >= state.coherence_threshold, do: :coherent, else: :incoherent),
       uptime_seconds:
         DateTime.diff(
           DateTime.utc_now() |> DateTime.truncate(:second),
@@ -364,7 +365,11 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
     new_state =
       if new_coherence < state.coherence_threshold do
         violation = Map.put(entry, :reason, :coherence_below_threshold)
-        Logger.warning("[QuantumSafetyCoherence] VIOLATION: Coherence #{new_coherence} below threshold")
+
+        Logger.warning(
+          "[QuantumSafetyCoherence] VIOLATION: Coherence #{new_coherence} below threshold"
+        )
+
         emit_violation_telemetry(violation)
 
         %{
@@ -388,7 +393,11 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
       %{
         theorem_id: state.theorem_id,
         threshold: state.coherence_threshold,
-        status: if(state.current_coherence >= state.coherence_threshold, do: :coherent, else: :incoherent)
+        status:
+          if(state.current_coherence >= state.coherence_threshold,
+            do: :coherent,
+            else: :incoherent
+          )
       }
     )
 
@@ -400,7 +409,8 @@ defmodule Prismatic.SafetyTheorems.QuantumSafetyCoherence do
   # Private Implementation
   # ============================================================================
 
-  defp compute_safety_expectation(%{safety_vector: sv, amplitudes: amps}) when is_list(sv) and is_list(amps) do
+  defp compute_safety_expectation(%{safety_vector: sv, amplitudes: amps})
+       when is_list(sv) and is_list(amps) do
     probabilities = Enum.map(amps, fn {re, im} -> re * re + im * im end)
     total = Enum.sum(probabilities)
 

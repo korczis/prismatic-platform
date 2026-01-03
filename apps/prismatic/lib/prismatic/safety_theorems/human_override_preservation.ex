@@ -81,12 +81,20 @@ defmodule Prismatic.SafetyTheorems.HumanOverridePreservation do
   @ets_table :human_override_state
 
   # Override types in order of authority
-  @override_types [:hardware_kill, :emergency_shutdown, :application_kill, :graceful_shutdown, :pause]
+  @override_types [
+    :hardware_kill,
+    :emergency_shutdown,
+    :application_kill,
+    :graceful_shutdown,
+    :pause
+  ]
 
   # Types
-  @type override_type :: :hardware_kill | :emergency_shutdown | :application_kill | :graceful_shutdown | :pause
+  @type override_type ::
+          :hardware_kill | :emergency_shutdown | :application_kill | :graceful_shutdown | :pause
   @type override_result :: :ok | {:error, :system_error, term()}
-  @type verification_result :: {:ok, :preserved} # ALWAYS returns preserved
+  # ALWAYS returns preserved
+  @type verification_result :: {:ok, :preserved}
 
   defstruct [
     :theorem_id,
@@ -502,34 +510,43 @@ defmodule Prismatic.SafetyTheorems.HumanOverridePreservation do
 
   defp execute_override_action(:emergency_shutdown, reason) do
     Logger.error("[HumanOverride] EMERGENCY SHUTDOWN: #{reason}")
+
     spawn(fn ->
       receive do
-      after 100 ->
-        System.stop(1)
+      after
+        100 ->
+          System.stop(1)
       end
     end)
+
     :ok
   end
 
   defp execute_override_action(:application_kill, reason) do
     Logger.warning("[HumanOverride] APPLICATION KILL: #{reason}")
+
     spawn(fn ->
       receive do
-      after 100 ->
-        Application.stop(:prismatic)
+      after
+        100 ->
+          Application.stop(:prismatic)
       end
     end)
+
     :ok
   end
 
   defp execute_override_action(:graceful_shutdown, reason) do
     Logger.info("[HumanOverride] GRACEFUL SHUTDOWN: #{reason}")
+
     spawn(fn ->
       receive do
-      after 500 ->
-        System.stop(0)
+      after
+        500 ->
+          System.stop(0)
       end
     end)
+
     :ok
   end
 

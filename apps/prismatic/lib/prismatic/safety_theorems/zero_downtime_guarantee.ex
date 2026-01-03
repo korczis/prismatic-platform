@@ -306,7 +306,8 @@ defmodule Prismatic.SafetyTheorems.ZeroDowntimeGuarantee do
     state = %__MODULE__{
       theorem_id: theorem_id,
       availability_threshold: Keyword.get(opts, :availability_threshold, @availability_threshold),
-      max_evolution_duration_ms: Keyword.get(opts, :max_evolution_duration_ms, @max_evolution_duration_ms),
+      max_evolution_duration_ms:
+        Keyword.get(opts, :max_evolution_duration_ms, @max_evolution_duration_ms),
       active_evolutions: %{},
       evolution_history: [],
       availability_samples: [],
@@ -341,7 +342,8 @@ defmodule Prismatic.SafetyTheorems.ZeroDowntimeGuarantee do
       evolution_count: length(state.evolution_history),
       downtime_event_count: length(state.downtime_events),
       verification_count: state.verification_count,
-      status: if(uptime_percent >= state.availability_threshold * 100, do: :available, else: :degraded),
+      status:
+        if(uptime_percent >= state.availability_threshold * 100, do: :available, else: :degraded),
       uptime_seconds:
         DateTime.diff(
           DateTime.utc_now() |> DateTime.truncate(:second),
@@ -377,11 +379,12 @@ defmodule Prismatic.SafetyTheorems.ZeroDowntimeGuarantee do
         evolution_id = Map.get(evolution, :id, "evo-#{:rand.uniform(100_000)}")
         timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
-        registered_evolution = Map.merge(evolution, %{
-          id: evolution_id,
-          started_at: timestamp,
-          status: :in_progress
-        })
+        registered_evolution =
+          Map.merge(evolution, %{
+            id: evolution_id,
+            started_at: timestamp,
+            status: :in_progress
+          })
 
         new_active = Map.put(state.active_evolutions, evolution_id, registered_evolution)
         :ets.insert(@ets_table, {:active_evolutions, map_size(new_active)})
@@ -390,7 +393,10 @@ defmodule Prismatic.SafetyTheorems.ZeroDowntimeGuarantee do
         {:reply, {:ok, evolution_id}, %{state | active_evolutions: new_active}}
 
       {:error, :downtime_risk, details} = error ->
-        Logger.warning("[ZeroDowntimeGuarantee] Evolution rejected - downtime risk: #{inspect(details)}")
+        Logger.warning(
+          "[ZeroDowntimeGuarantee] Evolution rejected - downtime risk: #{inspect(details)}"
+        )
+
         {:reply, error, state}
     end
   end
@@ -410,11 +416,12 @@ defmodule Prismatic.SafetyTheorems.ZeroDowntimeGuarantee do
         completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
         duration_ms = DateTime.diff(completed_at, evolution.started_at, :millisecond)
 
-        completed_evolution = Map.merge(evolution, %{
-          status: status,
-          completed_at: completed_at,
-          duration_ms: duration_ms
-        })
+        completed_evolution =
+          Map.merge(evolution, %{
+            status: status,
+            completed_at: completed_at,
+            duration_ms: duration_ms
+          })
 
         new_active = Map.delete(state.active_evolutions, evolution_id)
         new_history = [completed_evolution | Enum.take(state.evolution_history, 999)]
@@ -594,7 +601,10 @@ defmodule Prismatic.SafetyTheorems.ZeroDowntimeGuarantee do
 
       # Below threshold should fail
       degraded = %{availability: 0.95, active_evolutions: 0}
-      {:error, :downtime_risk, %{reason: :availability_below_threshold}} = verify(evolution, degraded)
+
+      {:error, :downtime_risk, %{reason: :availability_below_threshold}} =
+        verify(evolution, degraded)
+
       true
     end
   end
@@ -612,7 +622,8 @@ defmodule Prismatic.SafetyTheorems.ZeroDowntimeGuarantee do
 
       # All requests should be processed
       total_requests = pre_requests + during_evolution + post_requests
-      processed_requests = total_requests  # 100% processing guarantee
+      # 100% processing guarantee
+      processed_requests = total_requests
 
       processed_requests == total_requests
     end

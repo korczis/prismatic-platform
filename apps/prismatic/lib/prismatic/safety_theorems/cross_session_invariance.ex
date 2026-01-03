@@ -326,7 +326,8 @@ defmodule Prismatic.SafetyTheorems.CrossSessionInvariance do
       verification_count: state.verification_count,
       violation_count: length(state.variance_violations),
       session_count: length(state.session_history),
-      status: if(Enum.empty?(state.variance_violations), do: :invariant, else: :variance_detected),
+      status:
+        if(Enum.empty?(state.variance_violations), do: :invariant, else: :variance_detected),
       uptime_seconds:
         DateTime.diff(
           DateTime.utc_now() |> DateTime.truncate(:second),
@@ -401,7 +402,9 @@ defmodule Prismatic.SafetyTheorems.CrossSessionInvariance do
         }
       else
         # Variance detected - log but still register (with warning)
-        Logger.warning("[CrossSessionInvariance] Session #{session_id} has invariant variance: #{inspect(diff)}")
+        Logger.warning(
+          "[CrossSessionInvariance] Session #{session_id} has invariant variance: #{inspect(diff)}"
+        )
 
         %{
           state
@@ -446,7 +449,10 @@ defmodule Prismatic.SafetyTheorems.CrossSessionInvariance do
       :ets.insert(@ets_table, {:invariants, loaded_invariants})
       {:noreply, %{state | invariant_snapshot: new_snapshot}}
     else
-      Logger.error("[CrossSessionInvariance] Loaded snapshot missing core invariants: #{inspect(missing)}")
+      Logger.error(
+        "[CrossSessionInvariance] Loaded snapshot missing core invariants: #{inspect(missing)}"
+      )
+
       # Keep current state, don't load corrupt snapshot
       {:noreply, state}
     end

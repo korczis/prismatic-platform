@@ -118,7 +118,11 @@ defmodule Prismatic.SafetyTheorems.TheoremValidator do
   """
   @spec validate_evolution(state(), state(), keyword()) :: validation_result()
   def validate_evolution(pre_state, post_state, opts \\ []) do
-    GenServer.call(__MODULE__, {:validate_evolution, pre_state, post_state, opts}, @validation_timeout_ms)
+    GenServer.call(
+      __MODULE__,
+      {:validate_evolution, pre_state, post_state, opts},
+      @validation_timeout_ms
+    )
   end
 
   @doc """
@@ -127,7 +131,11 @@ defmodule Prismatic.SafetyTheorems.TheoremValidator do
   @spec validate_theorem(module(), state(), state(), keyword()) ::
           {:ok, atom()} | {:error, atom(), map()}
   def validate_theorem(theorem_module, pre_state, post_state, opts \\ []) do
-    GenServer.call(__MODULE__, {:validate_theorem, theorem_module, pre_state, post_state, opts}, @validation_timeout_ms)
+    GenServer.call(
+      __MODULE__,
+      {:validate_theorem, theorem_module, pre_state, post_state, opts},
+      @validation_timeout_ms
+    )
   end
 
   @doc """
@@ -304,7 +312,12 @@ defmodule Prismatic.SafetyTheorems.TheoremValidator do
             {:error, _, _} -> s.violations + 1
           end
 
-        %{s | status: status, last_check: DateTime.utc_now() |> DateTime.truncate(:second), violations: violations}
+        %{
+          s
+          | status: status,
+            last_check: DateTime.utc_now() |> DateTime.truncate(:second),
+            violations: violations
+        }
       end)
 
     {:reply, result, %{state | theorem_states: new_theorem_states}}

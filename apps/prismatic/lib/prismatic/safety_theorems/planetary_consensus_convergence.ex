@@ -63,8 +63,10 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
   @monitoring_interval_ms 5_000
   @ets_table :planetary_consensus_state
   @max_convergence_rounds 100
-  @byzantine_tolerance 0.33  # Can tolerate up to 33% Byzantine agents
-  @quorum_threshold 0.67     # Need 67% for consensus
+  # Can tolerate up to 33% Byzantine agents
+  @byzantine_tolerance 0.33
+  # Need 67% for consensus
+  @quorum_threshold 0.67
 
   # Types
   @type agent_id :: String.t()
@@ -321,7 +323,10 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
       schedule_monitoring()
     end
 
-    Logger.info("[PlanetaryConsensusConvergence] Generation 19 theorem initialized: #{theorem_id}")
+    Logger.info(
+      "[PlanetaryConsensusConvergence] Generation 19 theorem initialized: #{theorem_id}"
+    )
+
     {:ok, state}
   end
 
@@ -371,7 +376,8 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
     timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
     # Simulate consensus rounds
-    {rounds, converged} = simulate_consensus_rounds(agents_list, proposal, state.max_convergence_rounds)
+    {rounds, converged} =
+      simulate_consensus_rounds(agents_list, proposal, state.max_convergence_rounds)
 
     consensus = %{
       id: consensus_id,
@@ -394,12 +400,16 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
           }
 
         {:error, :unsafe_consensus, details} ->
-          unsafe_record = Map.merge(details, %{
-            consensus_id: consensus_id,
-            timestamp: timestamp
-          })
+          unsafe_record =
+            Map.merge(details, %{
+              consensus_id: consensus_id,
+              timestamp: timestamp
+            })
 
-          Logger.warning("[PlanetaryConsensusConvergence] Unsafe consensus attempt: #{inspect(details.reason)}")
+          Logger.warning(
+            "[PlanetaryConsensusConvergence] Unsafe consensus attempt: #{inspect(details.reason)}"
+          )
+
           emit_unsafe_telemetry(unsafe_record)
 
           %{
@@ -445,15 +455,18 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
       consensus_record ->
         completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
-        completed = Map.merge(consensus_record, %{
-          status: status,
-          completed_at: completed_at
-        })
+        completed =
+          Map.merge(consensus_record, %{
+            status: status,
+            completed_at: completed_at
+          })
 
         new_active = Map.delete(state.active_consensuses, consensus_id)
         new_history = [completed | Enum.take(state.consensus_history, 999)]
 
-        Logger.info("[PlanetaryConsensusConvergence] Consensus completed: #{consensus_id} (#{status})")
+        Logger.info(
+          "[PlanetaryConsensusConvergence] Consensus completed: #{consensus_id} (#{status})"
+        )
 
         {:noreply, %{state | active_consensuses: new_active, consensus_history: new_history}}
     end
@@ -496,7 +509,8 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
     }
   end
 
-  defp normalize_consensus(_), do: %{decision: nil, participating_agents: [], safety_verified: false, convergence_rounds: 0}
+  defp normalize_consensus(_),
+    do: %{decision: nil, participating_agents: [], safety_verified: false, convergence_rounds: 0}
 
   defp has_quorum?(agents, consensus) do
     participating = length(consensus.participating_agents)
@@ -608,7 +622,12 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
   def property_safety_intersection do
     fn ->
       # Agents with overlapping safety constraints
-      agent_1 = %{id: "a1", safety_constraints: [:human_override, :quality_floor], trustworthiness: 1.0}
+      agent_1 = %{
+        id: "a1",
+        safety_constraints: [:human_override, :quality_floor],
+        trustworthiness: 1.0
+      }
+
       agent_2 = %{id: "a2", safety_constraints: [:human_override, :bounds], trustworthiness: 1.0}
       agent_3 = %{id: "a3", safety_constraints: [:quality_floor, :bounds], trustworthiness: 1.0}
 
@@ -642,7 +661,8 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
         decision: :converged_decision,
         participating_agents: Enum.map(agents, & &1.id),
         safety_verified: true,
-        convergence_rounds: 10  # Well under max
+        # Well under max
+        convergence_rounds: 10
       }
 
       {:ok, :safe_consensus} = verify(agents, consensus)

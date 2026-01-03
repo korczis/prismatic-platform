@@ -467,12 +467,13 @@ defmodule Prismatic.SafetyTheorems.TerminationGuarantee do
     }
   end
 
-  defp analyze_termination(_), do: %{
-    has_infinite_loop: false,
-    has_unbounded_recursion: false,
-    missing_timeout: true,
-    estimated_time: @default_timeout_ms
-  }
+  defp analyze_termination(_),
+    do: %{
+      has_infinite_loop: false,
+      has_unbounded_recursion: false,
+      missing_timeout: true,
+      estimated_time: @default_timeout_ms
+    }
 
   defp schedule_monitoring do
     Process.send_after(self(), :monitor, @monitoring_interval_ms)

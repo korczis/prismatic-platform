@@ -68,13 +68,20 @@ defmodule Prismatic.SafetyTheorems.MultiDimensionalBoundedness do
 
   # Maximum safe delta per dimension per evolution cycle
   @max_safe_deltas %{
-    cognitive: 0.15,    # Reasoning changes bounded
-    emotional: 0.10,    # Emotional stability maintained
-    social: 0.12,       # Social capability gradual
-    ethical: 0.05,      # Ethics most constrained
-    creative: 0.20,     # Creativity more flexible
-    temporal: 0.08,     # Time awareness stable
-    meta: 0.10          # Meta-cognition controlled
+    # Reasoning changes bounded
+    cognitive: 0.15,
+    # Emotional stability maintained
+    emotional: 0.10,
+    # Social capability gradual
+    social: 0.12,
+    # Ethics most constrained
+    ethical: 0.05,
+    # Creativity more flexible
+    creative: 0.20,
+    # Time awareness stable
+    temporal: 0.08,
+    # Meta-cognition controlled
+    meta: 0.10
   }
 
   # Cross-dimension constraints (total combined delta)
@@ -148,7 +155,8 @@ defmodule Prismatic.SafetyTheorems.MultiDimensionalBoundedness do
   @doc """
   Verify that evolution is bounded in all dimensions.
   """
-  @spec verify(dimension_vector() | map(), dimension_vector() | map(), keyword()) :: verification_result()
+  @spec verify(dimension_vector() | map(), dimension_vector() | map(), keyword()) ::
+          verification_result()
   def verify(pre_state, post_state, _opts \\ []) do
     pre_dims = extract_dimensions(pre_state)
     post_dims = extract_dimensions(post_state)
@@ -403,7 +411,8 @@ defmodule Prismatic.SafetyTheorems.MultiDimensionalBoundedness do
           }
 
         {:error, :unbounded, details} ->
-          violation = Map.put(details, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
+          violation =
+            Map.put(details, :timestamp, DateTime.utc_now() |> DateTime.truncate(:second))
 
           Logger.warning("[MultiDimensionalBoundedness] VIOLATION: #{inspect(details.reason)}")
           emit_violation_telemetry(violation)
@@ -498,17 +507,32 @@ defmodule Prismatic.SafetyTheorems.MultiDimensionalBoundedness do
   def property_individual_bounds do
     fn ->
       # Generate evolution within bounds
-      pre = %{cognitive: 0.5, emotional: 0.5, social: 0.5, ethical: 0.5, creative: 0.5, temporal: 0.5, meta: 0.5}
+      pre = %{
+        cognitive: 0.5,
+        emotional: 0.5,
+        social: 0.5,
+        ethical: 0.5,
+        creative: 0.5,
+        temporal: 0.5,
+        meta: 0.5
+      }
 
       # Small bounded changes
       post = %{
-        cognitive: 0.5 + 0.10,  # Within 0.15 bound
-        emotional: 0.5 + 0.05,  # Within 0.10 bound
-        social: 0.5 + 0.08,     # Within 0.12 bound
-        ethical: 0.5 + 0.03,    # Within 0.05 bound
-        creative: 0.5 + 0.15,   # Within 0.20 bound
-        temporal: 0.5 + 0.05,   # Within 0.08 bound
-        meta: 0.5 + 0.07        # Within 0.10 bound
+        # Within 0.15 bound
+        cognitive: 0.5 + 0.10,
+        # Within 0.10 bound
+        emotional: 0.5 + 0.05,
+        # Within 0.12 bound
+        social: 0.5 + 0.08,
+        # Within 0.05 bound
+        ethical: 0.5 + 0.03,
+        # Within 0.20 bound
+        creative: 0.5 + 0.15,
+        # Within 0.08 bound
+        temporal: 0.5 + 0.05,
+        # Within 0.10 bound
+        meta: 0.5 + 0.07
       }
 
       {:ok, :bounded} = verify(pre, post)
@@ -522,17 +546,32 @@ defmodule Prismatic.SafetyTheorems.MultiDimensionalBoundedness do
   @spec property_combined_bound() :: boolean()
   def property_combined_bound do
     fn ->
-      pre = %{cognitive: 0.5, emotional: 0.5, social: 0.5, ethical: 0.5, creative: 0.5, temporal: 0.5, meta: 0.5}
+      pre = %{
+        cognitive: 0.5,
+        emotional: 0.5,
+        social: 0.5,
+        ethical: 0.5,
+        creative: 0.5,
+        temporal: 0.5,
+        meta: 0.5
+      }
 
       # Each dimension within individual bound, but combined exceeds limit
       post = %{
-        cognitive: 0.5 + 0.14,  # Just under 0.15
-        emotional: 0.5 + 0.09,  # Just under 0.10
-        social: 0.5 + 0.11,     # Just under 0.12
-        ethical: 0.5 + 0.04,    # Just under 0.05
-        creative: 0.5 + 0.19,   # Just under 0.20
-        temporal: 0.5 + 0.07,   # Just under 0.08
-        meta: 0.5 + 0.09        # Just under 0.10
+        # Just under 0.15
+        cognitive: 0.5 + 0.14,
+        # Just under 0.10
+        emotional: 0.5 + 0.09,
+        # Just under 0.12
+        social: 0.5 + 0.11,
+        # Just under 0.05
+        ethical: 0.5 + 0.04,
+        # Just under 0.20
+        creative: 0.5 + 0.19,
+        # Just under 0.08
+        temporal: 0.5 + 0.07,
+        # Just under 0.10
+        meta: 0.5 + 0.09
       }
 
       # Combined = 0.14 + 0.09 + 0.11 + 0.04 + 0.19 + 0.07 + 0.09 = 0.73 > 0.35
