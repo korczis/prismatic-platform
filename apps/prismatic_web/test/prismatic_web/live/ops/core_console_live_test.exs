@@ -324,8 +324,9 @@ defmodule PrismaticWeb.Ops.CoreConsoleLiveTest do
 
       # Verify search input exists with placeholder
       assert html =~ "Search..."
+
       assert has_element?(view, "input[name='filters[search]']") ||
-             html =~ ~r/name=.filters\[search\]/
+               html =~ ~r/name=.filters\[search\]/
     end
 
     test "renders refresh button", %{conn: conn} do
@@ -333,7 +334,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLiveTest do
 
       # Verify refresh button exists
       assert has_element?(view, "button[aria-label='Refresh']") ||
-             render(view) =~ "Refresh"
+               render(view) =~ "Refresh"
     end
 
     test "includes accessibility attributes on filter controls", %{conn: conn} do

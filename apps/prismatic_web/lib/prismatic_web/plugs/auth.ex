@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Plugs.Auth do
       nil ->
         # Assign guest user when no authentication present
         guest_user = get_guest_user()
+
         conn
         |> assign(:current_user, guest_user)
         |> assign(:guest?, true)
@@ -24,6 +25,7 @@ defmodule PrismaticWeb.Plugs.Auth do
           nil ->
             # Invalid token - assign guest user
             guest_user = get_guest_user()
+
             conn
             |> delete_session(:user_token)
             |> assign(:current_user, guest_user)
@@ -31,6 +33,7 @@ defmodule PrismaticWeb.Plugs.Auth do
 
           user ->
             user = PrismaticWeb.Repo.preload(user, role_bindings: :role)
+
             conn
             |> assign(:current_user, user)
             |> assign(:guest?, false)

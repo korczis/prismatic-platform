@@ -4,8 +4,8 @@ defmodule PrismaticWeb.Plugs.AuthTest do
   """
   use PrismaticWeb.ConnCase, async: true
 
-  alias PrismaticWeb.Plugs.Auth
   alias PrismaticWeb.Accounts
+  alias PrismaticWeb.Plugs.Auth
 
   describe "guest user assignment" do
     test "assigns guest user when no session token", %{conn: conn} do

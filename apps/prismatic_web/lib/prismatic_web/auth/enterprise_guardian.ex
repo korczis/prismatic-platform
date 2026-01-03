@@ -36,7 +36,8 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
 
   @impl Guardian
   def resource_from_claims(%{"sub" => user_id}) do
-    Accounts.get_user!(user_id)
+    user_id
+    |> Accounts.get_user!()
     |> case do
       user -> {:ok, user}
     end

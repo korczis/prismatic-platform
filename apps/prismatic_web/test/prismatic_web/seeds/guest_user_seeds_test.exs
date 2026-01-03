@@ -61,13 +61,14 @@ defmodule PrismaticWeb.Seeds.GuestUserSeedsTest do
       assert guest_user_1 == guest_user_2
 
       # Ensure only one guest user exists
-      guest_users = Repo.all(from u in Accounts.User, where: u.email == "guest@prismatic.local")
+      guest_users = Repo.all(from(u in Accounts.User, where: u.email == "guest@prismatic.local"))
       assert length(guest_users) == 1
     end
 
     test "guest user has stable UUID" do
-      guest_user = Accounts.get_user_by_email("guest@prismatic.local") ||
-                   create_guest_user()
+      guest_user =
+        Accounts.get_user_by_email("guest@prismatic.local") ||
+          create_guest_user()
 
       assert guest_user.id == "00000000-0000-0000-0000-000000000001"
 
@@ -77,17 +78,19 @@ defmodule PrismaticWeb.Seeds.GuestUserSeedsTest do
     end
 
     test "guest user cannot have password set" do
-      guest_user = Accounts.get_user_by_email("guest@prismatic.local") ||
-                   create_guest_user()
+      guest_user =
+        Accounts.get_user_by_email("guest@prismatic.local") ||
+          create_guest_user()
 
       assert guest_user.hashed_password == nil
     end
 
     test "guest user is confirmed by default" do
-      guest_user = Accounts.get_user_by_email("guest@prismatic.local") ||
-                   create_guest_user()
+      guest_user =
+        Accounts.get_user_by_email("guest@prismatic.local") ||
+          create_guest_user()
 
-      assert guest_user.confirmed_at != nil
+      assert guest_user.confirmed_at
       assert guest_user.password_reset_required == false
     end
   end
@@ -99,7 +102,7 @@ defmodule PrismaticWeb.Seeds.GuestUserSeedsTest do
 
       retrieved_user = Accounts.get_user_by_email("guest@prismatic.local")
 
-      assert retrieved_user != nil
+      assert retrieved_user
       assert retrieved_user.email == "guest@prismatic.local"
       assert retrieved_user.id == "00000000-0000-0000-0000-000000000001"
     end
@@ -110,7 +113,7 @@ defmodule PrismaticWeb.Seeds.GuestUserSeedsTest do
 
       retrieved_user = Accounts.get_user("00000000-0000-0000-0000-000000000001")
 
-      assert retrieved_user != nil
+      assert retrieved_user
       assert retrieved_user.email == "guest@prismatic.local"
       assert retrieved_user.id == "00000000-0000-0000-0000-000000000001"
     end

@@ -36,22 +36,26 @@ defmodule PrismaticWeb.API.SessionController do
     Logger.info("API guest session creation requested")
 
     # Get the guest user from the database
-    guest_user = case Accounts.get_user_by_email("guest@prismatic.local") do
-      nil ->
-        Logger.warning("Guest user not found in database - using fallback")
-        %PrismaticWeb.Accounts.User{
-          id: "00000000-0000-0000-0000-000000000001",
-          email: "guest@prismatic.local",
-          hashed_password: nil
-        }
-      user ->
-        user
-    end
+    guest_user =
+      case Accounts.get_user_by_email("guest@prismatic.local") do
+        nil ->
+          Logger.warning("Guest user not found in database - using fallback")
+
+          %PrismaticWeb.Accounts.User{
+            id: "00000000-0000-0000-0000-000000000001",
+            email: "guest@prismatic.local",
+            hashed_password: nil
+          }
+
+        user ->
+          user
+      end
 
     # Update connection assigns
-    conn = conn
-    |> assign(:current_user, guest_user)
-    |> assign(:guest?, true)
+    conn =
+      conn
+      |> assign(:current_user, guest_user)
+      |> assign(:guest?, true)
 
     render(conn, :guest_created, %{
       user: guest_user,
@@ -69,9 +73,10 @@ defmodule PrismaticWeb.API.SessionController do
     Logger.info("API session destruction requested")
 
     # Clear any authentication tokens from session
-    conn = conn
-    |> clear_session()
-    |> configure_session(renew: true)
+    conn =
+      conn
+      |> clear_session()
+      |> configure_session(renew: true)
 
     render(conn, :destroyed, %{
       message: "Session destroyed successfully",

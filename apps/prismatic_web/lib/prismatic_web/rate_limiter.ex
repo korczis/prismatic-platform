@@ -22,11 +22,12 @@ defmodule PrismaticWeb.RateLimiter do
   """
 
   use GenServer
+
   require Logger
 
   @table_name :rate_limiter_table
-  @cleanup_interval :timer.minutes(5)
-  @default_window_ms :timer.hours(1)
+  @cleanup_interval to_timeout(minute: 5)
+  @default_window_ms to_timeout(hour: 1)
 
   # Client API
 

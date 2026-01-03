@@ -7,6 +7,8 @@ defmodule PrismaticWeb.Schemas.SessionSchemas do
 
   defmodule UserSchema do
     @moduledoc false
+    require OpenApiSpex
+
     OpenApiSpex.schema(%{
       title: "User",
       description: "User information",
@@ -23,6 +25,8 @@ defmodule PrismaticWeb.Schemas.SessionSchemas do
 
   defmodule SessionResponse do
     @moduledoc false
+    require OpenApiSpex
+
     OpenApiSpex.schema(%{
       title: "Session Response",
       description: "Current session information",
@@ -30,7 +34,11 @@ defmodule PrismaticWeb.Schemas.SessionSchemas do
       properties: %{
         user: UserSchema,
         guest: %Schema{type: :boolean, description: "Whether this is a guest session", example: true},
-        session_active: %Schema{type: :boolean, description: "Whether there is an active authenticated session", example: false},
+        session_active: %Schema{
+          type: :boolean,
+          description: "Whether there is an active authenticated session",
+          example: false
+        },
         timestamp: %Schema{type: :string, format: :"date-time", description: "Response timestamp"}
       },
       required: [:user, :guest, :session_active, :timestamp]
@@ -39,6 +47,8 @@ defmodule PrismaticWeb.Schemas.SessionSchemas do
 
   defmodule GuestSessionResponse do
     @moduledoc false
+    require OpenApiSpex
+
     OpenApiSpex.schema(%{
       title: "Guest Session Response",
       description: "Response after creating a guest session",
@@ -55,6 +65,8 @@ defmodule PrismaticWeb.Schemas.SessionSchemas do
 
   defmodule SessionDestroyedResponse do
     @moduledoc false
+    require OpenApiSpex
+
     OpenApiSpex.schema(%{
       title: "Session Destroyed Response",
       description: "Response after destroying a session",

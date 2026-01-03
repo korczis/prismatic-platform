@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Integration.GuestUserFlowTest do
 
     test "concurrent guest sessions work independently", %{conn: _conn} do
       # Simulate multiple concurrent guest sessions
-      sessions = 1..3 |> Enum.map(fn _i -> build_conn() end)
+      sessions = Enum.map(1..3, fn _i -> build_conn() end)
 
       # All should get guest user independently
       responses =
@@ -186,11 +186,12 @@ defmodule PrismaticWeb.Integration.GuestUserFlowTest do
 
     test "guest user ID is consistent across requests", %{conn: conn} do
       # Make multiple requests and verify same guest user ID
-      responses = 1..5 |> Enum.map(fn _i ->
-        build_conn()
-        |> get(~p"/api/session")
-        |> json_response(200)
-      end)
+      responses =
+        Enum.map(1..5, fn _i ->
+          build_conn()
+          |> get(~p"/api/session")
+          |> json_response(200)
+        end)
 
       user_ids = Enum.map(responses, fn response -> response["user"]["id"] end)
 
