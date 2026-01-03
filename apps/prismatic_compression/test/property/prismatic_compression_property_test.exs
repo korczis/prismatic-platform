@@ -22,102 +22,98 @@ defmodule PrismaticCompressionPropertyTest do
 
   @tag :property
   property "compress/3 satisfies properties" do
-    check all document <- StreamData.term(),
+    check all(
+            document <- StreamData.term(),
             level <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCompression.compress(document, level, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "compress/3 satisfies properties" do
-    check all document <- StreamData.term(),
+    check all(
+            document <- StreamData.term(),
             level <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCompression.compress(document, level, opts)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "compress/3 satisfies properties" do
-    check all _document <- StreamData.term(),
+    check all(
+            _document <- StreamData.term(),
             _level <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCompression.compress(_document, _level, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "compress_self/2 satisfies properties" do
-    check all level <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            level <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCompression.compress_self(level, opts)
       assert result != nil or is_nil(result)
-
-
     end
   end
-
 
   @tag :property
   property "compress_batch/3 satisfies properties" do
-    check all documents <- StreamData.term(),
+    check all(
+            documents <- StreamData.term(),
             level <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCompression.compress_batch(documents, level, opts)
       assert result != nil or is_nil(result)
-
-
     end
   end
-
 
   @tag :property
   property "level_info/1 satisfies properties" do
-    check all level <- StreamData.term() do
+    check all(level <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCompression.level_info(level)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "estimate/2 satisfies properties" do
-    check all document <- StreamData.term(),
-            level <- StreamData.term() do
+    check all(
+            document <- StreamData.term(),
+            level <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCompression.estimate(document, level)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "estimate/2 satisfies properties" do
-    check all _document <- StreamData.term(),
-            _level <- StreamData.term() do
+    check all(
+            _document <- StreamData.term(),
+            _level <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCompression.estimate(_document, _level)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

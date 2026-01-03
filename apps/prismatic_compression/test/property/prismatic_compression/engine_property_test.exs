@@ -22,14 +22,14 @@ defmodule PrismaticCompression.EnginePropertyTest do
 
   @tag :property
   property "compress/3 satisfies properties" do
-    check all document <- StreamData.term(),
+    check all(
+            document <- StreamData.term(),
             level <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCompression.Engine.compress(document, level, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end
