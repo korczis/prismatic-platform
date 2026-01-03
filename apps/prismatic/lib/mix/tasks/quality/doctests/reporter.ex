@@ -11,10 +11,11 @@ defmodule Mix.Tasks.Quality.Doctests.Reporter do
 
   @spec generate_report([tuple()], map()) :: :ok
   def generate_report(results, config) do
-    {successful, failed} = Enum.split_with(results, fn
-      {:ok, _, _} -> true
-      _ -> false
-    end)
+    {successful, failed} =
+      Enum.split_with(results, fn
+        {:ok, _, _} -> true
+        _ -> false
+      end)
 
     total_files = length(results)
     successful_count = length(successful)
@@ -49,6 +50,7 @@ defmodule Mix.Tasks.Quality.Doctests.Reporter do
 
     if failed_count > 0 do
       Mix.shell().info("\n⚠️  Failed Files:")
+
       failed
       |> Enum.take(10)
       |> Enum.each(fn {:error, file, reason} ->
@@ -66,8 +68,10 @@ defmodule Mix.Tasks.Quality.Doctests.Reporter do
 
       successful
       |> Enum.map(fn {:ok, file, analysis} ->
-        needs_work = analysis.public_functions
-        |> Enum.count(fn f -> not f.has_doc or not f.has_spec end)
+        needs_work =
+          analysis.public_functions
+          |> Enum.count(fn f -> not f.has_doc or not f.has_spec end)
+
         {file, needs_work, length(analysis.public_functions)}
       end)
       |> Enum.filter(fn {_, needs, _} -> needs > 0 end)
@@ -75,7 +79,10 @@ defmodule Mix.Tasks.Quality.Doctests.Reporter do
       |> Enum.take(20)
       |> Enum.each(fn {file, needs, total} ->
         short_file = String.replace(file, ~r{^apps/[^/]+/lib/}, "")
-        Mix.shell().info("   #{String.pad_trailing(short_file, 60)} #{needs}/#{total} functions need work")
+
+        Mix.shell().info(
+          "   #{String.pad_trailing(short_file, 60)} #{needs}/#{total} functions need work"
+        )
       end)
     end
 
@@ -84,24 +91,28 @@ defmodule Mix.Tasks.Quality.Doctests.Reporter do
 
   @spec print_summary([tuple()], integer(), map()) :: :ok
   def print_summary(results, elapsed_ms, config) do
-    {successful, failed} = Enum.split_with(results, fn
-      {:ok, _, _} -> true
-      _ -> false
-    end)
+    {successful, failed} =
+      Enum.split_with(results, fn
+        {:ok, _, _} -> true
+        _ -> false
+      end)
 
-    stats = successful
-    |> Enum.reduce(%{doctests: 0, specs: 0, property_tests: 0, functions: 0}, fn
-      {:ok, _file, info}, acc ->
-        %{
-          doctests: acc.doctests + Map.get(info, :doctests, 0),
-          specs: acc.specs + Map.get(info, :specs, 0),
-          property_tests: acc.property_tests + Map.get(info, :property_tests, 0),
-          functions: acc.functions + Map.get(info, :functions, 0)
-        }
-    end)
+    stats =
+      successful
+      |> Enum.reduce(%{doctests: 0, specs: 0, property_tests: 0, functions: 0}, fn
+        {:ok, _file, info}, acc ->
+          %{
+            doctests: acc.doctests + Map.get(info, :doctests, 0),
+            specs: acc.specs + Map.get(info, :specs, 0),
+            property_tests: acc.property_tests + Map.get(info, :property_tests, 0),
+            functions: acc.functions + Map.get(info, :functions, 0)
+          }
+      end)
 
     elapsed_sec = elapsed_ms / 1000
-    files_per_sec = if elapsed_sec > 0, do: Float.round(length(results) / elapsed_sec, 1), else: 0.0
+
+    files_per_sec =
+      if elapsed_sec > 0, do: Float.round(length(results) / elapsed_sec, 1), else: 0.0
 
     status = if Enum.empty?(failed), do: "✅ SUCCESS", else: "⚠️  PARTIAL"
 
@@ -136,13 +147,17 @@ defmodule Mix.Tasks.Quality.Doctests.Reporter do
     end
 
     failed_count = length(failed)
+
     if failed_count > 0 and failed_count <= 20 do
       Mix.shell().info("\n❌ Failed Files:")
+
       Enum.each(failed, fn
         {:error, file, reason} ->
           short_file = String.replace(file, ~r{^apps/[^/]+/lib/}, "")
           Mix.shell().info("   #{short_file}: #{inspect(reason)}")
-        _ -> :ok
+
+        _ ->
+          :ok
       end)
     end
 
@@ -150,41 +165,48 @@ defmodule Mix.Tasks.Quality.Doctests.Reporter do
   end
 
   defp aggregate_stats(successful) do
-    Enum.reduce(successful, %{
-      total_functions: 0,
-      with_docs: 0,
-      with_specs: 0,
-      needs_work: 0,
-      doctests_needed: 0,
-      specs_needed: 0,
-      property_tests_needed: 0
-    }, fn {:ok, _file, analysis}, acc ->
-      funcs = analysis.public_functions
-      with_docs = Enum.count(funcs, & &1.has_doc)
-      with_specs = Enum.count(funcs, & &1.has_spec)
-      total = length(funcs)
-
+    Enum.reduce(
+      successful,
       %{
-        total_functions: acc.total_functions + total,
-        with_docs: acc.with_docs + with_docs,
-        with_specs: acc.with_specs + with_specs,
-        needs_work: acc.needs_work + (total - min(with_docs, with_specs)),
-        doctests_needed: acc.doctests_needed + (total - with_docs),
-        specs_needed: acc.specs_needed + (total - with_specs),
-        property_tests_needed: acc.property_tests_needed + total
-      }
-    end)
+        total_functions: 0,
+        with_docs: 0,
+        with_specs: 0,
+        needs_work: 0,
+        doctests_needed: 0,
+        specs_needed: 0,
+        property_tests_needed: 0
+      },
+      fn {:ok, _file, analysis}, acc ->
+        funcs = analysis.public_functions
+        with_docs = Enum.count(funcs, & &1.has_doc)
+        with_specs = Enum.count(funcs, & &1.has_spec)
+        total = length(funcs)
+
+        %{
+          total_functions: acc.total_functions + total,
+          with_docs: acc.with_docs + with_docs,
+          with_specs: acc.with_specs + with_specs,
+          needs_work: acc.needs_work + (total - min(with_docs, with_specs)),
+          doctests_needed: acc.doctests_needed + (total - with_docs),
+          specs_needed: acc.specs_needed + (total - with_specs),
+          property_tests_needed: acc.property_tests_needed + total
+        }
+      end
+    )
   end
 
   defp format_percent(0, 0), do: "100.0"
+
   defp format_percent(part, total) do
     Float.to_string(Float.round(part / total * 100, 1))
   end
 
   defp format_duration(ms) when ms < 1000, do: "#{ms}ms"
+
   defp format_duration(ms) when ms < 60_000 do
     "#{Float.round(ms / 1000, 1)}s"
   end
+
   defp format_duration(ms) do
     minutes = div(ms, 60_000)
     seconds = rem(ms, 60_000) |> div(1000)

@@ -75,31 +75,32 @@ defmodule Mix.Tasks.Quality.Doctests do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [
-        app: :string,
-        file: :string,
-        doctests: :integer,
-        specs: :boolean,
-        property_tests: :boolean,
-        dry_run: :boolean,
-        report_only: :boolean,
-        parallel: :integer,
-        output: :string,
-        skip_existing: :boolean,
-        verbose: :boolean
-      ],
-      aliases: [
-        a: :app,
-        f: :file,
-        d: :doctests,
-        s: :specs,
-        p: :property_tests,
-        n: :dry_run,
-        r: :report_only,
-        v: :verbose
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [
+          app: :string,
+          file: :string,
+          doctests: :integer,
+          specs: :boolean,
+          property_tests: :boolean,
+          dry_run: :boolean,
+          report_only: :boolean,
+          parallel: :integer,
+          output: :string,
+          skip_existing: :boolean,
+          verbose: :boolean
+        ],
+        aliases: [
+          a: :app,
+          f: :file,
+          d: :doctests,
+          s: :specs,
+          p: :property_tests,
+          n: :dry_run,
+          r: :report_only,
+          v: :verbose
+        ]
+      )
 
     config = build_config(opts)
 
@@ -222,12 +223,13 @@ defmodule Mix.Tasks.Quality.Doctests do
          {:ok, specs} <- TypespecInferrer.generate(analysis, config),
          {:ok, property_tests} <- PropertyTestGenerator.generate(analysis, config) do
       if config.dry_run do
-        {:ok, file, %{
-          doctests: length(doctests),
-          specs: length(specs),
-          property_tests: length(property_tests),
-          functions: length(analysis.public_functions)
-        }}
+        {:ok, file,
+         %{
+           doctests: length(doctests),
+           specs: length(specs),
+           property_tests: length(property_tests),
+           functions: length(analysis.public_functions)
+         }}
       else
         apply_changes(file, analysis, doctests, specs, property_tests, config)
       end
@@ -245,12 +247,13 @@ defmodule Mix.Tasks.Quality.Doctests do
           PropertyTestGenerator.write_test_file(file, property_tests, config)
         end
 
-        {:ok, file, %{
-          doctests: length(doctests),
-          specs: length(specs),
-          property_tests: length(property_tests),
-          functions: length(analysis.public_functions)
-        }}
+        {:ok, file,
+         %{
+           doctests: length(doctests),
+           specs: length(specs),
+           property_tests: length(property_tests),
+           functions: length(analysis.public_functions)
+         }}
 
       {:error, reason} ->
         {:error, file, reason}
@@ -318,8 +321,8 @@ defmodule Mix.Tasks.Quality.Doctests do
     pattern = ~r/^\s*def\s+#{Regex.escape(to_string(function))}\s*\(/
 
     case Enum.find_index(lines, fn line ->
-      Regex.match?(pattern, line) and count_args(line) == arity
-    end) do
+           Regex.match?(pattern, line) and count_args(line) == arity
+         end) do
       nil -> :not_found
       index -> {:ok, index + 1}
     end
@@ -382,11 +385,12 @@ defmodule Mix.Tasks.Quality.Doctests do
 
   defp find_existing_doc(reversed_lines) do
     case Enum.split_while(reversed_lines, fn line ->
-      trimmed = String.trim(line)
-      trimmed == "" or String.starts_with?(trimmed, "@doc") or
-        String.starts_with?(trimmed, "\"\"\"") or
-        (not String.starts_with?(trimmed, "def") and not String.starts_with?(trimmed, "@"))
-    end) do
+           trimmed = String.trim(line)
+
+           trimmed == "" or String.starts_with?(trimmed, "@doc") or
+             String.starts_with?(trimmed, "\"\"\"") or
+             (not String.starts_with?(trimmed, "def") and not String.starts_with?(trimmed, "@"))
+         end) do
       {doc_lines, rest} -> {Enum.reverse(doc_lines), rest}
     end
   end

@@ -22,11 +22,11 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
   alias Mix.Tasks.Quality.Doctests.AstAnalyzer
 
   @type doctest :: %{
-    function: atom(),
-    arity: non_neg_integer(),
-    doctest_string: String.t(),
-    examples: [String.t()]
-  }
+          function: atom(),
+          arity: non_neg_integer(),
+          doctest_string: String.t(),
+          examples: [String.t()]
+        }
 
   @spec generate(AstAnalyzer.analysis(), map()) :: {:ok, [doctest()]} | {:error, term()}
   def generate(analysis, config) do
@@ -71,12 +71,16 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
     case {verb, noun, args_desc} do
       {nil, nil, _} ->
         "Executes #{humanize(func.name)}."
+
       {verb, nil, ""} ->
         "#{String.capitalize(verb)}."
+
       {verb, noun, ""} ->
         "#{String.capitalize(verb)} #{noun}."
+
       {verb, noun, args} ->
         "#{String.capitalize(verb)} #{noun} #{args}."
+
       {nil, noun, args} ->
         "Processes #{noun} #{args}."
     end
@@ -156,9 +160,13 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
     name_str = to_string(name)
 
     # Remove common prefixes to get the noun
-    noun = name_str
-    |> String.replace(~r/^(get_|fetch_|find_|list_|create_|build_|new_|update_|delete_|remove_|add_|insert_|put_|set_|validate_|check_|verify_|parse_|encode_|decode_|serialize_|deserialize_|transform_|convert_|map_|filter_|reduce_|sort_|count_|calculate_|compute_|is_|has_|can_|should_|to_|from_|with_|without_|handle_|process_|run_|execute_|start_|stop_|init_|load_|save_|read_|write_|open_|close_|connect_|disconnect_|send_|receive_|publish_|subscribe_|emit_|notify_)/, "")
-    |> String.replace(~r/[!?]$/, "")
+    noun =
+      name_str
+      |> String.replace(
+        ~r/^(get_|fetch_|find_|list_|create_|build_|new_|update_|delete_|remove_|add_|insert_|put_|set_|validate_|check_|verify_|parse_|encode_|decode_|serialize_|deserialize_|transform_|convert_|map_|filter_|reduce_|sort_|count_|calculate_|compute_|is_|has_|can_|should_|to_|from_|with_|without_|handle_|process_|run_|execute_|start_|stop_|init_|load_|save_|read_|write_|open_|close_|connect_|disconnect_|send_|receive_|publish_|subscribe_|emit_|notify_)/,
+        ""
+      )
+      |> String.replace(~r/[!?]$/, "")
 
     if noun == name_str or noun == "" do
       nil
@@ -168,27 +176,30 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
   end
 
   defp describe_args([], _patterns), do: ""
+
   defp describe_args(arg_names, patterns) do
-    args = Enum.zip(arg_names, patterns)
-    |> Enum.map(fn {name, pattern} ->
-      case pattern do
-        {:var, _} -> "given #{humanize(name)}"
-        {:map, _} -> "from the map"
-        {:struct, mod} -> "from #{inspect(mod)} struct"
-        {:list, _} -> "from the list"
-        {:tuple, n} -> "from #{n}-element tuple"
-        {:literal, :string} -> "for the string"
-        {:literal, :integer} -> "for the number"
-        _ -> ""
-      end
-    end)
-    |> Enum.reject(&(&1 == ""))
-    |> Enum.join(" and ")
+    args =
+      Enum.zip(arg_names, patterns)
+      |> Enum.map(fn {name, pattern} ->
+        case pattern do
+          {:var, _} -> "given #{humanize(name)}"
+          {:map, _} -> "from the map"
+          {:struct, mod} -> "from #{inspect(mod)} struct"
+          {:list, _} -> "from the list"
+          {:tuple, n} -> "from #{n}-element tuple"
+          {:literal, :string} -> "for the string"
+          {:literal, :integer} -> "for the number"
+          _ -> ""
+        end
+      end)
+      |> Enum.reject(&(&1 == ""))
+      |> Enum.join(" and ")
 
     if args == "", do: "", else: args
   end
 
   defp humanize(name) when is_atom(name), do: humanize(to_string(name))
+
   defp humanize(name) when is_binary(name) do
     name
     |> String.replace("_", " ")
@@ -197,9 +208,10 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
 
   defp generate_examples(func, module, count) do
     # Generate diverse examples including edge cases
-    base_examples = for i <- 1..min(count, 10) do
-      generate_example(func, module, i)
-    end
+    base_examples =
+      for i <- 1..min(count, 10) do
+        generate_example(func, module, i)
+      end
 
     # Add edge case examples if count allows
     edge_cases = generate_edge_case_examples(func, module, count - length(base_examples))
@@ -214,11 +226,12 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
     args = generate_args(func.patterns, func.guard_types, variant)
     args_str = Enum.join(args, ", ")
 
-    module_prefix = if module do
-      "#{inspect(module)}."
-    else
-      ""
-    end
+    module_prefix =
+      if module do
+        "#{inspect(module)}."
+      else
+        ""
+      end
 
     expected = infer_expected_output(func, variant)
 
@@ -230,10 +243,11 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
   end
 
   defp generate_edge_case_examples(_func, _module, remaining) when remaining <= 0, do: []
+
   defp generate_edge_case_examples(func, module, remaining) do
     edge_cases = [
       :empty,
-      :nil,
+      nil,
       :negative,
       :zero,
       :large
@@ -286,6 +300,7 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
 
   defp generate_arg_from_pattern({:var, name}, variant) do
     name_str = to_string(name)
+
     cond do
       String.contains?(name_str, "id") -> "\"id_#{variant}\""
       String.contains?(name_str, "name") -> "\"name_#{variant}\""
@@ -323,7 +338,10 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
   defp generate_arg_from_pattern({:list, n}, variant), do: inspect(Enum.to_list(1..n))
   defp generate_arg_from_pattern({:tuple, 2}, variant), do: "{:ok, #{variant}}"
   defp generate_arg_from_pattern({:tuple, 3}, variant), do: "{:ok, #{variant}, []}"
-  defp generate_arg_from_pattern({:tuple, n}, variant), do: "{#{Enum.map_join(1..n, ", ", fn _ -> variant end)}}"
+
+  defp generate_arg_from_pattern({:tuple, n}, variant),
+    do: "{#{Enum.map_join(1..n, ", ", fn _ -> variant end)}}"
+
   defp generate_arg_from_pattern({:literal, :string}, variant), do: "\"literal_#{variant}\""
   defp generate_arg_from_pattern({:literal, :integer}, _variant), do: "42"
   defp generate_arg_from_pattern({:literal, :float}, _variant), do: "3.14"
@@ -332,18 +350,19 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
   defp generate_arg_from_pattern(:unknown, variant), do: "arg_#{variant}"
 
   defp generate_edge_case_args(patterns, edge_type) do
-    args = Enum.map(patterns, fn pattern ->
-      case {pattern, edge_type} do
-        {{:list, _}, :empty} -> "[]"
-        {{:map, _}, :empty} -> "%{}"
-        {{:var, name}, :empty} when name in [:list, :items, :elements] -> "[]"
-        {{:var, name}, :nil} -> "nil"
-        {{:var, name}, :zero} when name in [:count, :number, :n, :size] -> "0"
-        {{:var, name}, :negative} when name in [:count, :number, :n] -> "-1"
-        {{:var, name}, :large} when name in [:count, :number, :n] -> "1_000_000"
-        _ -> nil
-      end
-    end)
+    args =
+      Enum.map(patterns, fn pattern ->
+        case {pattern, edge_type} do
+          {{:list, _}, :empty} -> "[]"
+          {{:map, _}, :empty} -> "%{}"
+          {{:var, name}, :empty} when name in [:list, :items, :elements] -> "[]"
+          {{:var, name}, nil} -> "nil"
+          {{:var, name}, :zero} when name in [:count, :number, :n, :size] -> "0"
+          {{:var, name}, :negative} when name in [:count, :number, :n] -> "-1"
+          {{:var, name}, :large} when name in [:count, :number, :n] -> "1_000_000"
+          _ -> nil
+        end
+      end)
 
     if Enum.all?(args, &is_nil/1), do: nil, else: args
   end
@@ -378,7 +397,7 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
   defp infer_edge_case_output(_func, edge_type) do
     case edge_type do
       :empty -> "[]"
-      :nil -> "{:error, :nil_input}"
+      nil -> "{:error, :nil_input}"
       :zero -> "0"
       :negative -> "{:error, :negative_value}"
       :large -> "{:ok, result}"

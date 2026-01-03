@@ -253,9 +253,7 @@ defmodule Mix.Tasks.Cascade.Apply do
 
       safe_label = if data.safe, do: " (auto-fixable)", else: ""
 
-      Mix.shell().info(
-        "#{severity_icon} #{pattern_id}: #{data.count} violations#{safe_label}"
-      )
+      Mix.shell().info("#{severity_icon} #{pattern_id}: #{data.count} violations#{safe_label}")
 
       Mix.shell().info("    #{data.description}")
 
@@ -288,8 +286,15 @@ defmodule Mix.Tasks.Cascade.Apply do
         |> Enum.sum()
 
       Mix.shell().info("Recommended Actions:")
-      Mix.shell().info("  mix cascade.apply --all --safe     # Fix #{safe_count} auto-fixable QDP")
-      Mix.shell().info("  mix cascade.apply --nuclear        # Clear cache if phantom Dialyzer issues")
+
+      Mix.shell().info(
+        "  mix cascade.apply --all --safe     # Fix #{safe_count} auto-fixable QDP"
+      )
+
+      Mix.shell().info(
+        "  mix cascade.apply --nuclear        # Clear cache if phantom Dialyzer issues"
+      )
+
       Mix.shell().info("  mix quality.gates                  # Verify quality score")
     else
       Mix.shell().info("No quality debt detected - Platform at OPTIMAL state")
@@ -354,7 +359,10 @@ defmodule Mix.Tasks.Cascade.Apply do
           {pattern_id, 0}
         else
           if opts[:dry_run] do
-            Mix.shell().info("[DRY RUN] #{pattern_id}: Would fix #{length(violations)} violations")
+            Mix.shell().info(
+              "[DRY RUN] #{pattern_id}: Would fix #{length(violations)} violations"
+            )
+
             {pattern_id, length(violations)}
           else
             fixed_count = apply_pattern_fixes(violations, pattern_id, config, opts)
@@ -421,6 +429,7 @@ defmodule Mix.Tasks.Cascade.Apply do
   def fix_timer_deprecated(violation, _opts) do
     case File.read(violation.file) do
       {:ok, content} ->
+        # Replaces :timer.sleep with Process.sleep in target files
         updated = String.replace(content, ~r/:timer\.sleep\((\d+)\)/, "Process.sleep(\\1)")
         File.write(violation.file, updated)
         :ok

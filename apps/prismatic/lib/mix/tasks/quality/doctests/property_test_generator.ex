@@ -23,12 +23,12 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
   alias Mix.Tasks.Quality.Doctests.AstAnalyzer
 
   @type property_test :: %{
-    function: atom(),
-    arity: non_neg_integer(),
-    test_name: String.t(),
-    test_code: String.t(),
-    properties: [atom()]
-  }
+          function: atom(),
+          arity: non_neg_integer(),
+          test_name: String.t(),
+          test_code: String.t(),
+          properties: [atom()]
+        }
 
   @spec generate(AstAnalyzer.analysis(), map()) :: {:ok, [property_test()]} | {:error, term()}
   def generate(analysis, _config) do
@@ -69,13 +69,16 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
   defp generate_test_file_path(source_file, config) do
     # Convert lib/module/file.ex to test/property/module/file_property_test.exs
     base_name = Path.basename(source_file, ".ex")
-    relative_path = source_file
-    |> String.replace(~r{^apps/[^/]+/lib/}, "")
-    |> Path.dirname()
 
-    app_name = source_file
-    |> String.split("/")
-    |> Enum.at(1)
+    relative_path =
+      source_file
+      |> String.replace(~r{^apps/[^/]+/lib/}, "")
+      |> Path.dirname()
+
+    app_name =
+      source_file
+      |> String.split("/")
+      |> Enum.at(1)
 
     Path.join([
       "apps",
@@ -90,9 +93,10 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
     module_name = infer_test_module_name(source_file)
     source_module = infer_source_module(source_file)
 
-    test_cases = tests
-    |> Enum.map(&format_test_case/1)
-    |> Enum.join("\n\n")
+    test_cases =
+      tests
+      |> Enum.map(&format_test_case/1)
+      |> Enum.join("\n\n")
 
     """
     defmodule #{module_name} do
@@ -165,46 +169,52 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
     properties = [:type_preservation | properties]
 
     # Idempotency for certain operations
-    properties = if is_idempotent_candidate?(name_str) do
-      [:idempotency | properties]
-    else
-      properties
-    end
+    properties =
+      if is_idempotent_candidate?(name_str) do
+        [:idempotency | properties]
+      else
+        properties
+      end
 
     # Inverse properties for encode/decode, to/from
-    properties = if has_inverse?(name_str) do
-      [:inverse | properties]
-    else
-      properties
-    end
+    properties =
+      if has_inverse?(name_str) do
+        [:inverse | properties]
+      else
+        properties
+      end
 
     # Associativity for reduce-like operations
-    properties = if is_associative_candidate?(name_str) do
-      [:associativity | properties]
-    else
-      properties
-    end
+    properties =
+      if is_associative_candidate?(name_str) do
+        [:associativity | properties]
+      else
+        properties
+      end
 
     # Identity/empty input handling
-    properties = if handles_empty?(func) do
-      [:identity | properties]
-    else
-      properties
-    end
+    properties =
+      if handles_empty?(func) do
+        [:identity | properties]
+      else
+        properties
+      end
 
     # Ordering properties
-    properties = if is_ordering_operation?(name_str) do
-      [:ordering | properties]
-    else
-      properties
-    end
+    properties =
+      if is_ordering_operation?(name_str) do
+        [:ordering | properties]
+      else
+        properties
+      end
 
     # Commutativity
-    properties = if is_commutative_candidate?(name_str, func.arity) do
-      [:commutativity | properties]
-    else
-      properties
-    end
+    properties =
+      if is_commutative_candidate?(name_str, func.arity) do
+        [:commutativity | properties]
+      else
+        properties
+      end
 
     Enum.reverse(properties)
   end
@@ -243,9 +253,9 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
     Enum.any?(func.patterns, fn p ->
       p in [{:list, 0}, {:map, []}, :empty]
     end) or
-    Enum.any?(func.arg_names, fn name ->
-      name in [:list, :items, :elements, :collection]
-    end)
+      Enum.any?(func.arg_names, fn name ->
+        name in [:list, :items, :elements, :collection]
+      end)
   end
 
   defp is_ordering_operation?(name) do
@@ -258,14 +268,13 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
   end
 
   defp is_commutative_candidate?(name, arity) do
-    arity >= 2 and (
-      String.starts_with?(name, "add_") or
-      String.starts_with?(name, "sum_") or
-      String.starts_with?(name, "merge_") or
-      String.starts_with?(name, "combine_") or
-      String.starts_with?(name, "union_") or
-      String.starts_with?(name, "intersect_")
-    )
+    arity >= 2 and
+      (String.starts_with?(name, "add_") or
+         String.starts_with?(name, "sum_") or
+         String.starts_with?(name, "merge_") or
+         String.starts_with?(name, "combine_") or
+         String.starts_with?(name, "union_") or
+         String.starts_with?(name, "intersect_"))
   end
 
   defp is_effectful_function?(name) do
@@ -301,32 +310,66 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
     name_str = to_string(name)
 
     # First check guard types
-    guard_gen = cond do
-      is_list(guard_types) and :binary in guard_types -> "StreamData.string(:alphanumeric)"
-      is_list(guard_types) and :integer in guard_types -> "StreamData.integer()"
-      is_list(guard_types) and :float in guard_types -> "StreamData.float()"
-      is_list(guard_types) and :number in guard_types -> "StreamData.one_of([StreamData.integer(), StreamData.float()])"
-      is_list(guard_types) and :boolean in guard_types -> "StreamData.boolean()"
-      is_list(guard_types) and :atom in guard_types -> "StreamData.atom(:alphanumeric)"
-      is_list(guard_types) and :list in guard_types -> "StreamData.list_of(StreamData.term())"
-      is_list(guard_types) and :map in guard_types -> "StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term())"
-      true -> nil
-    end
+    guard_gen =
+      cond do
+        is_list(guard_types) and :binary in guard_types ->
+          "StreamData.string(:alphanumeric)"
+
+        is_list(guard_types) and :integer in guard_types ->
+          "StreamData.integer()"
+
+        is_list(guard_types) and :float in guard_types ->
+          "StreamData.float()"
+
+        is_list(guard_types) and :number in guard_types ->
+          "StreamData.one_of([StreamData.integer(), StreamData.float()])"
+
+        is_list(guard_types) and :boolean in guard_types ->
+          "StreamData.boolean()"
+
+        is_list(guard_types) and :atom in guard_types ->
+          "StreamData.atom(:alphanumeric)"
+
+        is_list(guard_types) and :list in guard_types ->
+          "StreamData.list_of(StreamData.term())"
+
+        is_list(guard_types) and :map in guard_types ->
+          "StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term())"
+
+        true ->
+          nil
+      end
 
     if guard_gen do
       {name, guard_gen}
     else
       # Pattern-based generation
-      gen = case pattern do
-        {:map, _} -> "StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term())"
-        {:list, _} -> "StreamData.list_of(StreamData.term())"
-        {:tuple, 2} -> "StreamData.tuple({StreamData.atom(:alphanumeric), StreamData.term()})"
-        {:tuple, n} -> "StreamData.tuple({#{Enum.map_join(1..n, ", ", fn _ -> "StreamData.term()" end)}})"
-        {:literal, :string} -> "StreamData.string(:alphanumeric)"
-        {:literal, :integer} -> "StreamData.integer()"
-        {:literal, :atom} -> "StreamData.atom(:alphanumeric)"
-        _ -> infer_generator_from_name(name_str)
-      end
+      gen =
+        case pattern do
+          {:map, _} ->
+            "StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term())"
+
+          {:list, _} ->
+            "StreamData.list_of(StreamData.term())"
+
+          {:tuple, 2} ->
+            "StreamData.tuple({StreamData.atom(:alphanumeric), StreamData.term()})"
+
+          {:tuple, n} ->
+            "StreamData.tuple({#{Enum.map_join(1..n, ", ", fn _ -> "StreamData.term()" end)}})"
+
+          {:literal, :string} ->
+            "StreamData.string(:alphanumeric)"
+
+          {:literal, :integer} ->
+            "StreamData.integer()"
+
+          {:literal, :atom} ->
+            "StreamData.atom(:alphanumeric)"
+
+          _ ->
+            infer_generator_from_name(name_str)
+        end
 
       {name, gen}
     end
@@ -334,34 +377,89 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
 
   defp infer_generator_from_name(name) do
     cond do
-      String.contains?(name, "id") -> "non_empty_string()"
-      String.contains?(name, "name") -> "non_empty_string()"
-      String.contains?(name, "email") -> "StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> \"@example.com\" end)"
-      String.contains?(name, "count") -> "non_neg_integer()"
-      String.contains?(name, "number") -> "StreamData.integer()"
-      String.contains?(name, "size") -> "non_neg_integer()"
-      String.contains?(name, "index") -> "non_neg_integer()"
-      String.contains?(name, "limit") -> "positive_integer()"
-      String.contains?(name, "offset") -> "non_neg_integer()"
-      String.contains?(name, "list") -> "StreamData.list_of(StreamData.term())"
-      String.contains?(name, "items") -> "StreamData.list_of(StreamData.term())"
-      String.contains?(name, "map") -> "StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term())"
-      String.contains?(name, "opts") -> "StreamData.keyword_of(StreamData.term())"
-      String.contains?(name, "options") -> "StreamData.keyword_of(StreamData.term())"
-      String.contains?(name, "string") -> "StreamData.string(:alphanumeric)"
-      String.contains?(name, "text") -> "StreamData.string(:alphanumeric)"
-      String.contains?(name, "path") -> "non_empty_string()"
-      String.contains?(name, "url") -> "StreamData.constant(\"https://example.com\")"
-      String.contains?(name, "flag") -> "StreamData.boolean()"
-      String.contains?(name, "enabled") -> "StreamData.boolean()"
-      String.contains?(name, "active") -> "StreamData.boolean()"
-      String.contains?(name, "amount") -> "StreamData.float(min: 0.0)"
-      String.contains?(name, "price") -> "StreamData.float(min: 0.0)"
-      String.contains?(name, "percentage") -> "StreamData.float(min: 0.0, max: 100.0)"
-      String.contains?(name, "ratio") -> "StreamData.float(min: 0.0, max: 1.0)"
-      name == "acc" -> "StreamData.list_of(StreamData.term())"
-      name == "_" -> "StreamData.term()"
-      true -> "StreamData.term()"
+      String.contains?(name, "id") ->
+        "non_empty_string()"
+
+      String.contains?(name, "name") ->
+        "non_empty_string()"
+
+      String.contains?(name, "email") ->
+        "StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> \"@example.com\" end)"
+
+      String.contains?(name, "count") ->
+        "non_neg_integer()"
+
+      String.contains?(name, "number") ->
+        "StreamData.integer()"
+
+      String.contains?(name, "size") ->
+        "non_neg_integer()"
+
+      String.contains?(name, "index") ->
+        "non_neg_integer()"
+
+      String.contains?(name, "limit") ->
+        "positive_integer()"
+
+      String.contains?(name, "offset") ->
+        "non_neg_integer()"
+
+      String.contains?(name, "list") ->
+        "StreamData.list_of(StreamData.term())"
+
+      String.contains?(name, "items") ->
+        "StreamData.list_of(StreamData.term())"
+
+      String.contains?(name, "map") ->
+        "StreamData.map_of(StreamData.atom(:alphanumeric), StreamData.term())"
+
+      String.contains?(name, "opts") ->
+        "StreamData.keyword_of(StreamData.term())"
+
+      String.contains?(name, "options") ->
+        "StreamData.keyword_of(StreamData.term())"
+
+      String.contains?(name, "string") ->
+        "StreamData.string(:alphanumeric)"
+
+      String.contains?(name, "text") ->
+        "StreamData.string(:alphanumeric)"
+
+      String.contains?(name, "path") ->
+        "non_empty_string()"
+
+      String.contains?(name, "url") ->
+        "StreamData.constant(\"https://example.com\")"
+
+      String.contains?(name, "flag") ->
+        "StreamData.boolean()"
+
+      String.contains?(name, "enabled") ->
+        "StreamData.boolean()"
+
+      String.contains?(name, "active") ->
+        "StreamData.boolean()"
+
+      String.contains?(name, "amount") ->
+        "StreamData.float(min: 0.0)"
+
+      String.contains?(name, "price") ->
+        "StreamData.float(min: 0.0)"
+
+      String.contains?(name, "percentage") ->
+        "StreamData.float(min: 0.0, max: 100.0)"
+
+      String.contains?(name, "ratio") ->
+        "StreamData.float(min: 0.0, max: 1.0)"
+
+      name == "acc" ->
+        "StreamData.list_of(StreamData.term())"
+
+      name == "_" ->
+        "StreamData.term()"
+
+      true ->
+        "StreamData.term()"
     end
   end
 
@@ -433,8 +531,10 @@ defmodule Mix.Tasks.Quality.Doctests.PropertyTestGenerator do
 
   defp format_property(:commutativity, func, module_ref, _args) do
     [first_arg | rest] = String.split(module_ref, ",") |> Enum.map(&String.trim/1)
+
     if length(rest) >= 1 do
       second_arg = hd(rest)
+
       """
             # Commutativity: f(a, b) == f(b, a)
             result1 = #{module_ref}#{func.name}(#{first_arg}, #{second_arg})

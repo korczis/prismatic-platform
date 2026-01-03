@@ -91,9 +91,11 @@ defmodule Mix.Tasks.Mission.Status do
     Stream.repeatedly(fn ->
       clear_screen()
       display_status(squad_filter, verbose, json)
+
       receive do
-      after (interval * 1000) ->
-        :ok
+      after
+        interval * 1000 ->
+          :ok
       end
     end)
     |> Stream.run()
@@ -129,7 +131,9 @@ defmodule Mix.Tasks.Mission.Status do
 
   defp check_compilation_status do
     case System.cmd("mix", ["compile", "--warnings-as-errors"], stderr_to_stdout: true) do
-      {_output, 0} -> %{status: :success, warnings: 0, errors: 0}
+      {_output, 0} ->
+        %{status: :success, warnings: 0, errors: 0}
+
       {output, _} ->
         warnings = count_matches(output, ~r/warning:/)
         errors = count_matches(output, ~r/error:/)
@@ -177,10 +181,16 @@ defmodule Mix.Tasks.Mission.Status do
     }
   end
 
-  defp squad_mission(:alpha), do: {"ML/Axon Integration", "Neural improvements and pattern detection"}
-  defp squad_mission(:bravo), do: {"Evolution Acceleration", "Genetic algorithms and mycelial network"}
+  defp squad_mission(:alpha),
+    do: {"ML/Axon Integration", "Neural improvements and pattern detection"}
+
+  defp squad_mission(:bravo),
+    do: {"Evolution Acceleration", "Genetic algorithms and mycelial network"}
+
   defp squad_mission(:charlie), do: {"Quality Preservation", "100/100 score maintenance"}
-  defp squad_mission(:delta), do: {"Integration & Coordination", "Cross-squad integration and mission control"}
+
+  defp squad_mission(:delta),
+    do: {"Integration & Coordination", "Cross-squad integration and mission control"}
 
   defp estimate_squad_progress(:alpha), do: 75
   defp estimate_squad_progress(:bravo), do: 80

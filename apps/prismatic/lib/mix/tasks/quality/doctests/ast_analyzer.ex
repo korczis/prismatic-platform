@@ -21,29 +21,29 @@ defmodule Mix.Tasks.Quality.Doctests.AstAnalyzer do
   """
 
   @type function_info :: %{
-    name: atom(),
-    arity: non_neg_integer(),
-    args: [term()],
-    guards: [term()],
-    body: term(),
-    line: pos_integer(),
-    has_doc: boolean(),
-    has_spec: boolean(),
-    is_callback: boolean(),
-    patterns: [term()]
-  }
+          name: atom(),
+          arity: non_neg_integer(),
+          args: [term()],
+          guards: [term()],
+          body: term(),
+          line: pos_integer(),
+          has_doc: boolean(),
+          has_spec: boolean(),
+          is_callback: boolean(),
+          patterns: [term()]
+        }
 
   @type analysis :: %{
-    file: String.t(),
-    module: atom() | nil,
-    public_functions: [function_info()],
-    private_functions: [function_info()],
-    existing_docs: MapSet.t(),
-    existing_specs: MapSet.t(),
-    behaviours: [atom()],
-    callbacks: [atom()],
-    module_doc: boolean()
-  }
+          file: String.t(),
+          module: atom() | nil,
+          public_functions: [function_info()],
+          private_functions: [function_info()],
+          existing_docs: MapSet.t(),
+          existing_specs: MapSet.t(),
+          behaviours: [atom()],
+          callbacks: [atom()],
+          module_doc: boolean()
+        }
 
   @spec analyze(String.t()) :: {:ok, analysis()} | {:error, term()}
   def analyze(file_path) do
@@ -118,15 +118,17 @@ defmodule Mix.Tasks.Quality.Doctests.AstAnalyzer do
 
   # @doc false
   defp traverse({:@, _meta, [{:doc, _, [false]}]}, state) do
-    %{state | current_doc: :false}
+    %{state | current_doc: false}
   end
 
   # @spec
   defp traverse({:@, _meta, [{:spec, _, [{:"::", _, [{name, _, args}, _return]}]}]}, state) do
     arity = if is_list(args), do: length(args), else: 0
-    %{state |
-      current_spec: {name, arity},
-      existing_specs: MapSet.put(state.existing_specs, {name, arity})
+
+    %{
+      state
+      | current_spec: {name, arity},
+        existing_specs: MapSet.put(state.existing_specs, {name, arity})
     }
   end
 
@@ -194,7 +196,7 @@ defmodule Mix.Tasks.Quality.Doctests.AstAnalyzer do
       guards: List.wrap(guards),
       body: body,
       line: line,
-      has_doc: state.current_doc != nil and state.current_doc != :false,
+      has_doc: state.current_doc != nil and state.current_doc != false,
       has_spec: MapSet.member?(state.existing_specs, {name, arity}),
       is_callback: state.impl_for != nil,
       patterns: extract_patterns(args),
@@ -202,20 +204,25 @@ defmodule Mix.Tasks.Quality.Doctests.AstAnalyzer do
       guard_types: extract_guard_types(guards)
     }
 
-    new_state = case visibility do
-      :public ->
-        existing_docs = if func_info.has_doc do
-          MapSet.put(state.existing_docs, {name, arity})
-        else
-          state.existing_docs
-        end
-        %{state |
-          public_functions: [func_info | state.public_functions],
-          existing_docs: existing_docs
-        }
-      :private ->
-        %{state | private_functions: [func_info | state.private_functions]}
-    end
+    new_state =
+      case visibility do
+        :public ->
+          existing_docs =
+            if func_info.has_doc do
+              MapSet.put(state.existing_docs, {name, arity})
+            else
+              state.existing_docs
+            end
+
+          %{
+            state
+            | public_functions: [func_info | state.public_functions],
+              existing_docs: existing_docs
+          }
+
+        :private ->
+          %{state | private_functions: [func_info | state.private_functions]}
+      end
 
     # Reset doc/spec/impl tracking for next function
     %{new_state | current_doc: nil, current_spec: nil, impl_for: nil}
@@ -278,14 +285,19 @@ defmodule Mix.Tasks.Quality.Doctests.AstAnalyzer do
   defp extract_guard_type({:is_list, _, _}), do: [:list]
   defp extract_guard_type({:is_map, _, _}), do: [:map]
   defp extract_guard_type({:is_tuple, _, _}), do: [:tuple]
-  defp extract_guard_type({:is_nil, _, _}), do: [:nil]
+  defp extract_guard_type({:is_nil, _, _}), do: [nil]
   defp extract_guard_type({:is_pid, _, _}), do: [:pid]
   defp extract_guard_type({:is_port, _, _}), do: [:port]
   defp extract_guard_type({:is_reference, _, _}), do: [:reference]
   defp extract_guard_type({:is_function, _, _}), do: [:function]
   defp extract_guard_type({:is_struct, _, _}), do: [:struct]
-  defp extract_guard_type({:and, _, [left, right]}), do: extract_guard_type(left) ++ extract_guard_type(right)
-  defp extract_guard_type({:or, _, [left, right]}), do: extract_guard_type(left) ++ extract_guard_type(right)
+
+  defp extract_guard_type({:and, _, [left, right]}),
+    do: extract_guard_type(left) ++ extract_guard_type(right)
+
+  defp extract_guard_type({:or, _, [left, right]}),
+    do: extract_guard_type(left) ++ extract_guard_type(right)
+
   defp extract_guard_type(_), do: []
 
   @doc """
@@ -315,8 +327,10 @@ defmodule Mix.Tasks.Quality.Doctests.AstAnalyzer do
       with_docs: with_docs,
       with_specs: with_specs,
       coverage: %{
-        docs: if(public_count > 0, do: Float.round(with_docs / public_count * 100, 1), else: 100.0),
-        specs: if(public_count > 0, do: Float.round(with_specs / public_count * 100, 1), else: 100.0)
+        docs:
+          if(public_count > 0, do: Float.round(with_docs / public_count * 100, 1), else: 100.0),
+        specs:
+          if(public_count > 0, do: Float.round(with_specs / public_count * 100, 1), else: 100.0)
       }
     }
   end
