@@ -455,7 +455,8 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligenceRateLimited 
     end
 
     @impl GenServer
-    @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+    @spec handle_call(atom(), term(), map() | term()) ::
+            {:reply, term(), term()} | {:noreply, term()}
     @doc """
     Handles call given  from and given state.
 

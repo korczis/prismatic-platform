@@ -415,7 +415,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Justice do
   @doc """
   Get ownership structure with detailed shareholding information.
   """
-  @spec get_ownership_structure(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
+  @spec get_ownership_structure(String.t() | integer(), list()) ::
+          {:ok, term()} | {:error, term()}
   @doc """
   Gets ownership structure given company id.
 

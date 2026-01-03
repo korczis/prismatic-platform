@@ -325,9 +325,20 @@ defmodule Mix.Tasks.Benchmark.Osint do
 
   defp build_opts(parsed) do
     opts = []
-    opts = if Keyword.get(parsed, :warmup), do: [{:warmup, Keyword.get(parsed, :warmup)} | opts], else: opts
-    opts = if Keyword.get(parsed, :time), do: [{:time, Keyword.get(parsed, :time)} | opts], else: opts
-    opts = if Keyword.get(parsed, :report), do: [{:report, Keyword.get(parsed, :report)} | opts], else: opts
+
+    opts =
+      if Keyword.get(parsed, :warmup),
+        do: [{:warmup, Keyword.get(parsed, :warmup)} | opts],
+        else: opts
+
+    opts =
+      if Keyword.get(parsed, :time), do: [{:time, Keyword.get(parsed, :time)} | opts], else: opts
+
+    opts =
+      if Keyword.get(parsed, :report),
+        do: [{:report, Keyword.get(parsed, :report)} | opts],
+        else: opts
+
     opts
   end
 
