@@ -22,14 +22,14 @@ defmodule PrismaticAudio.Stt.Providers.AssemblyAiPropertyTest do
 
   @tag :property
   property "transcribe/3 satisfies properties" do
-    check all audio_data <- StreamData.term(),
+    check all(
+            audio_data <- StreamData.term(),
             config <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticAudio.STT.Providers.AssemblyAI.transcribe(audio_data, config, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

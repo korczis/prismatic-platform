@@ -22,35 +22,31 @@ defmodule PrismaticAudio.SessionPropertyTest do
 
   @tag :property
   property "process_audio/2 satisfies properties" do
-    check all session_id <- non_empty_string(),
-            audio_data <- StreamData.term() do
+    check all(
+            session_id <- non_empty_string(),
+            audio_data <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticAudio.Session.process_audio(session_id, audio_data)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do
-    check all session_id <- non_empty_string() do
+    check all(session_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticAudio.Session.get_stats(session_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do
-    check all session_id <- non_empty_string() do
+    check all(session_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticAudio.Session.stop(session_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

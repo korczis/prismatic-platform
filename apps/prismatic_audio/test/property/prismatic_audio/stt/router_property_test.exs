@@ -22,25 +22,23 @@ defmodule PrismaticAudio.Stt.RouterPropertyTest do
 
   @tag :property
   property "transcribe/3 satisfies properties" do
-    check all audio_data <- StreamData.term(),
+    check all(
+            audio_data <- StreamData.term(),
             config <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticAudio.STT.Router.transcribe(audio_data, config, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "set_policy/1 satisfies properties" do
-    check all policy <- StreamData.term() do
+    check all(policy <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticAudio.STT.Router.set_policy(policy)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

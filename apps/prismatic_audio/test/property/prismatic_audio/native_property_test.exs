@@ -22,13 +22,13 @@ defmodule PrismaticAudio.NativePropertyTest do
 
   @tag :property
   property "add/2 satisfies properties" do
-    check all a <- StreamData.term(),
-            b <- StreamData.term() do
+    check all(
+            a <- StreamData.term(),
+            b <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticAudio.Native.add(a, b)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

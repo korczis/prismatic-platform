@@ -22,35 +22,31 @@ defmodule PrismaticAudio.Stt.CircuitBreakerPropertyTest do
 
   @tag :property
   property "call/2 satisfies properties" do
-    check all provider <- non_empty_string(),
-            fun <- StreamData.term() do
+    check all(
+            provider <- non_empty_string(),
+            fun <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticAudio.STT.CircuitBreaker.call(provider, fun)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "status/1 satisfies properties" do
-    check all provider <- non_empty_string() do
+    check all(provider <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticAudio.STT.CircuitBreaker.status(provider)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reset/1 satisfies properties" do
-    check all provider <- non_empty_string() do
+    check all(provider <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticAudio.STT.CircuitBreaker.reset(provider)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end
