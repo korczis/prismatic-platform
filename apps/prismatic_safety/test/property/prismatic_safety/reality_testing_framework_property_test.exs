@@ -30,10 +30,10 @@ defmodule PrismaticSafety.RealityTestingFrameworkPropertyTest do
   end
 
   @tag :property
-  property "register_anchor/1 satisfies properties" do
-    check all(_invalid_data <- gen_non_empty_string()) do
+  property "register_anchor/1 handles string input" do
+    check all(string_data <- gen_non_empty_string()) do
       # Type preservation: function returns without crashing
-      result = VerificationResult.register_anchor(_invalid_data)
+      result = VerificationResult.register_anchor(string_data)
       assert result != nil or is_nil(result)
     end
   end
