@@ -30,10 +30,10 @@ defmodule PrismaticSafety.WeaponizationIncidentResponsePropertyTest do
   end
 
   @tag :property
-  property "report_incident/1 satisfies properties" do
-    check all(_invalid_data <- gen_non_empty_string()) do
+  property "report_incident/1 handles string data" do
+    check all(string_data <- gen_non_empty_string()) do
       # Type preservation: function returns without crashing
-      result = ContainmentAction.report_incident(_invalid_data)
+      result = ContainmentAction.report_incident(string_data)
       assert result != nil or is_nil(result)
     end
   end
