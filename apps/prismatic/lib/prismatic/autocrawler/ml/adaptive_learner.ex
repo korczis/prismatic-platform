@@ -764,8 +764,7 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
         new_metrics = %{
           state.learning_metrics
           | last_loss: (pattern_loss + fitness_loss) / 2.0,
-            loss_history:
-              Enum.take([pattern_loss | state.learning_metrics.loss_history], 100),
+            loss_history: Enum.take([pattern_loss | state.learning_metrics.loss_history], 100),
             drift_detected: drift_detected,
             adaptation_count:
               if(drift_detected,
@@ -1118,7 +1117,9 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
 
     confidence =
       case Map.get(state.domain_stats, domain) do
-        nil -> 0.3
+        nil ->
+          0.3
+
         stats ->
           total = stats.success_count + stats.failure_count
           min(0.9, 0.3 + total / 100.0)
@@ -1244,8 +1245,19 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
   @spec genome_to_features(genome()) :: Nx.t()
   defp genome_to_features(genome) do
     weight_features = genome.url_priority_weights
-    depth_features = [genome.depth_limits.default / 10.0, genome.depth_limits.high_value / 15.0, genome.depth_limits.low_value / 5.0]
-    rate_features = [genome.rate_limits.default / 3.0, genome.rate_limits.known_fast / 5.0, genome.rate_limits.known_slow]
+
+    depth_features = [
+      genome.depth_limits.default / 10.0,
+      genome.depth_limits.high_value / 15.0,
+      genome.depth_limits.low_value / 5.0
+    ]
+
+    rate_features = [
+      genome.rate_limits.default / 3.0,
+      genome.rate_limits.known_fast / 5.0,
+      genome.rate_limits.known_slow
+    ]
+
     fitness_feature = [genome.fitness]
 
     (weight_features ++ depth_features ++ rate_features ++ fitness_feature)

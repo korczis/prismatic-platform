@@ -1138,7 +1138,8 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   defp samples_to_tensors(samples) do
     features =
       Enum.map(samples, fn sample ->
-        Map.get(sample, :features) || Map.get(sample, "features") || List.duplicate(0.0, @total_features)
+        Map.get(sample, :features) || Map.get(sample, "features") ||
+          List.duplicate(0.0, @total_features)
       end)
 
     labels =

@@ -272,7 +272,9 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
       }
     }
 
-    Logger.info("[NeuralPrioritizer] Started with #{@total_features}-dim features, model v#{config.model_version}")
+    Logger.info(
+      "[NeuralPrioritizer] Started with #{@total_features}-dim features, model v#{config.model_version}"
+    )
 
     {:ok, state}
   end
@@ -319,7 +321,10 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
         | scores_computed: state.stats.scores_computed + length(urls)
       }
 
-      Logger.debug("[NeuralPrioritizer] Scored #{length(urls)} URLs in #{end_time - start_time}ms")
+      Logger.debug(
+        "[NeuralPrioritizer] Scored #{length(urls)} URLs in #{end_time - start_time}ms"
+      )
+
       {:reply, {:ok, results}, %{state | stats: updated_stats}}
     rescue
       e ->
@@ -503,7 +508,8 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
       updated_stats = %{
         state.stats
         | scores_computed: state.stats.scores_computed + 1,
-          avg_score: update_running_avg(state.stats.avg_score, state.stats.scores_computed, priority_score)
+          avg_score:
+            update_running_avg(state.stats.avg_score, state.stats.scores_computed, priority_score)
       }
 
       {:reply, {:ok, result}, %{state | stats: updated_stats}}
@@ -639,9 +645,14 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
       underscore_count: count_char(url, "_"),
       dot_count: count_char(url, "."),
       entropy: calculate_entropy(url),
-      has_uuid: if(String.match?(url, ~r/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/i), do: 1.0, else: 0.0),
+      has_uuid:
+        if(String.match?(url, ~r/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/i),
+          do: 1.0,
+          else: 0.0
+        ),
       has_hash: if(String.match?(url, ~r/[a-f0-9]{32,}/i), do: 1.0, else: 0.0),
-      has_date_pattern: if(String.match?(path, ~r/\d{4}[\/\-]\d{2}[\/\-]\d{2}/), do: 1.0, else: 0.0),
+      has_date_pattern:
+        if(String.match?(path, ~r/\d{4}[\/\-]\d{2}[\/\-]\d{2}/), do: 1.0, else: 0.0),
       high_value_pattern: high_value_pattern_score(url),
       low_value_pattern: low_value_pattern_score(url)
     }
@@ -680,7 +691,9 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
 
     freshness =
       case last_modified do
-        nil -> 0.5
+        nil ->
+          0.5
+
         dt ->
           hours_ago = DateTime.diff(now, dt, :hour)
           max(0.0, 1.0 - hours_ago / (24.0 * 30))
@@ -688,7 +701,9 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
 
     recency =
       case last_seen do
-        nil -> 0.0
+        nil ->
+          0.0
+
         dt ->
           hours_ago = DateTime.diff(now, dt, :hour)
           max(0.0, 1.0 - hours_ago / (24.0 * 7))
@@ -833,9 +848,9 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
 
         # Target: weighted combination of success and value
         target =
-          (if(outcome.success, do: 0.5, else: 0.0)) +
-            (Map.get(outcome, :value, 0.0) * 0.3) +
-            (min(Map.get(outcome, :discovery_count, 0), 10) / 10.0 * 0.2)
+          if(outcome.success, do: 0.5, else: 0.0) +
+            Map.get(outcome, :value, 0.0) * 0.3 +
+            min(Map.get(outcome, :discovery_count, 0), 10) / 10.0 * 0.2
 
         target = min(1.0, max(0.0, target))
 
@@ -883,7 +898,7 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
   @spec calculate_confidence(map(), float()) :: float()
   defp calculate_confidence(features, priority_score) do
     # Confidence based on feature completeness and score extremity
-    feature_completeness = 1.0 - (count_nil_features(features) / 10.0)
+    feature_completeness = 1.0 - count_nil_features(features) / 10.0
     score_extremity = abs(priority_score - 0.5) * 2
 
     min(1.0, feature_completeness * 0.7 + score_extremity * 0.3)
@@ -928,11 +943,17 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
 
   # Helper functions for feature extraction
   defp has_id_in_query?(params) do
-    Enum.any?(Map.keys(params), &(String.downcase(&1) in ["id", "item_id", "product_id", "page_id"]))
+    Enum.any?(
+      Map.keys(params),
+      &(String.downcase(&1) in ["id", "item_id", "product_id", "page_id"])
+    )
   end
 
   defp has_pagination_param?(params) do
-    Enum.any?(Map.keys(params), &(String.downcase(&1) in ["page", "p", "offset", "limit", "start"]))
+    Enum.any?(
+      Map.keys(params),
+      &(String.downcase(&1) in ["page", "p", "offset", "limit", "start"])
+    )
   end
 
   defp extension_score(extension) do

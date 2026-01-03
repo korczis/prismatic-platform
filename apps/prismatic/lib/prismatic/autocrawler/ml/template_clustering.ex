@@ -223,13 +223,14 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
 
     case analyze_page(clustering, feature_vector, url) do
       {:ok, result} ->
-        {:ok, %{
-          is_duplicate: result.is_duplicate,
-          similarity: result.similarity,
-          template_id: result.template_id,
-          cluster_size: result.cluster_size,
-          confidence: result.confidence
-        }}
+        {:ok,
+         %{
+           is_duplicate: result.is_duplicate,
+           similarity: result.similarity,
+           template_id: result.template_id,
+           cluster_size: result.cluster_size,
+           confidence: result.confidence
+         }}
 
       {:error, reason} ->
         {:error, reason}
@@ -254,7 +255,8 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
     meta_count = count_pattern(html, ~r/<meta\s/i)
 
     # Approximate unique tags
-    unique_tags = html
+    unique_tags =
+      html
       |> String.downcase()
       |> then(&Regex.scan(~r/<([a-z][a-z0-9]*)\s/i, &1))
       |> Enum.map(fn [_, tag] -> tag end)
@@ -266,7 +268,9 @@ defmodule Prismatic.AutoCrawler.ML.TemplateClustering do
 
     # Text to HTML ratio
     text_length = html |> String.replace(~r/<[^>]+>/, "") |> String.length()
-    text_to_html_ratio = if String.length(html) > 0, do: text_length / String.length(html), else: 0.0
+
+    text_to_html_ratio =
+      if String.length(html) > 0, do: text_length / String.length(html), else: 0.0
 
     # ID and class attribute counts
     id_count = count_pattern(html, ~r/\sid\s*=/i)

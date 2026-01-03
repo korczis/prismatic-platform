@@ -453,8 +453,7 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
         |> Enum.map(&String.downcase/1)
         |> MapSet.new(),
       # Common Czech words for language detection
-      common_words:
-        MapSet.new(~w(
+      common_words: MapSet.new(~w(
           a aby ale ani az bez bude byl byla bylo by co jak jako je jeho
           jsou jsem jste k kde kdo kdyz ma me mi mne mezi mohou moje muze
           na ne nebo nez nic nove od po pod podle pro protoze pres pri
@@ -681,17 +680,19 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
       czech_confidence: czech_confidence,
       business_keyword_density:
         if(word_count > 0, do: business_keywords / word_count * 100, else: 0.0),
-      legal_keyword_density:
-        if(word_count > 0, do: legal_keywords / word_count * 100, else: 0.0),
+      legal_keyword_density: if(word_count > 0, do: legal_keywords / word_count * 100, else: 0.0),
       gov_keyword_density: if(word_count > 0, do: gov_keywords / word_count * 100, else: 0.0),
       has_email: if(String.match?(text, ~r/[\w.+-]+@[\w.-]+\.\w+/), do: 1.0, else: 0.0),
       has_phone: if(String.match?(text, ~r/\+?\d[\d\s\-]{8,}/), do: 1.0, else: 0.0),
       has_price:
         if(String.match?(text, ~r/\d+[\s,.]?\d*\s*(Kč|CZK|EUR|USD|\$|€)/i), do: 1.0, else: 0.0),
-      has_date: if(String.match?(text, ~r/\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4}/), do: 1.0, else: 0.0),
+      has_date:
+        if(String.match?(text, ~r/\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4}/), do: 1.0, else: 0.0),
       has_ico: if(String.match?(text, ~r/IČO?[:\s]*\d{8}/i), do: 1.0, else: 0.0),
       has_address:
-        if(String.match?(text, ~r/\d{3}\s?\d{2}/) and String.contains?(text_lower, ["ulice", "náměstí", "třída"]),
+        if(
+          String.match?(text, ~r/\d{3}\s?\d{2}/) and
+            String.contains?(text_lower, ["ulice", "náměstí", "třída"]),
           do: 1.0,
           else: 0.0
         ),
@@ -777,7 +778,8 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
       keyword_count: count_keywords(Map.get(metadata, :keywords, "")),
       has_author: if(Map.get(metadata, :author), do: 1.0, else: 0.0),
       has_canonical: if(Map.get(metadata, :canonical), do: 1.0, else: 0.0),
-      has_og_tags: if(Map.get(metadata, :og_title) || Map.get(metadata, :og_description), do: 1.0, else: 0.0),
+      has_og_tags:
+        if(Map.get(metadata, :og_title) || Map.get(metadata, :og_description), do: 1.0, else: 0.0),
       has_twitter_cards: if(Map.get(metadata, :twitter_card), do: 1.0, else: 0.0),
       has_schema_org: if(Map.get(metadata, :schema_org), do: 1.0, else: 0.0),
       has_robots: if(Map.get(metadata, :robots), do: 1.0, else: 0.0),
@@ -791,7 +793,13 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
           do: 1.0,
           else: 0.0
         ),
-      has_charset: if(Map.get(metadata, :charset) || String.contains?(Map.get(headers, "content-type", ""), "charset"), do: 1.0, else: 0.0),
+      has_charset:
+        if(
+          Map.get(metadata, :charset) ||
+            String.contains?(Map.get(headers, "content-type", ""), "charset"),
+          do: 1.0,
+          else: 0.0
+        ),
       content_length: Map.get(headers, "content-length", 0),
       has_cache_control: if(Map.get(headers, "cache-control"), do: 1.0, else: 0.0),
       has_last_modified: if(Map.get(headers, "last-modified"), do: 1.0, else: 0.0)
@@ -812,16 +820,49 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
       has_query: if(uri.query, do: 1.0, else: 0.0),
       is_https: if(uri.scheme == "https", do: 1.0, else: 0.0),
       is_www: if(String.starts_with?(host, "www."), do: 1.0, else: 0.0),
-      is_gov: if(String.ends_with?(host, ".gov.cz") or String.ends_with?(host, ".gov"), do: 1.0, else: 0.0),
-      is_edu: if(String.ends_with?(host, ".edu") or String.ends_with?(host, ".edu.cz"), do: 1.0, else: 0.0),
-      is_or_justice: if(String.contains?(host, "or.justice") or String.contains?(host, "justice.cz"), do: 1.0, else: 0.0),
+      is_gov:
+        if(String.ends_with?(host, ".gov.cz") or String.ends_with?(host, ".gov"),
+          do: 1.0,
+          else: 0.0
+        ),
+      is_edu:
+        if(String.ends_with?(host, ".edu") or String.ends_with?(host, ".edu.cz"),
+          do: 1.0,
+          else: 0.0
+        ),
+      is_or_justice:
+        if(String.contains?(host, "or.justice") or String.contains?(host, "justice.cz"),
+          do: 1.0,
+          else: 0.0
+        ),
       is_czech_domain: if(String.ends_with?(host, ".cz"), do: 1.0, else: 0.0),
-      path_contains_article: if(String.contains?(path, "article") or String.contains?(path, "clanek"), do: 1.0, else: 0.0),
-      path_contains_product: if(String.contains?(path, "product") or String.contains?(path, "produkt"), do: 1.0, else: 0.0),
-      path_contains_category: if(String.contains?(path, "category") or String.contains?(path, "kategorie"), do: 1.0, else: 0.0),
-      path_contains_search: if(String.contains?(path, "search") or String.contains?(path, "hledat"), do: 1.0, else: 0.0),
-      path_contains_contact: if(String.contains?(path, "contact") or String.contains?(path, "kontakt"), do: 1.0, else: 0.0),
-      path_contains_about: if(String.contains?(path, "about") or String.contains?(path, "o-nas"), do: 1.0, else: 0.0),
+      path_contains_article:
+        if(String.contains?(path, "article") or String.contains?(path, "clanek"),
+          do: 1.0,
+          else: 0.0
+        ),
+      path_contains_product:
+        if(String.contains?(path, "product") or String.contains?(path, "produkt"),
+          do: 1.0,
+          else: 0.0
+        ),
+      path_contains_category:
+        if(String.contains?(path, "category") or String.contains?(path, "kategorie"),
+          do: 1.0,
+          else: 0.0
+        ),
+      path_contains_search:
+        if(String.contains?(path, "search") or String.contains?(path, "hledat"),
+          do: 1.0,
+          else: 0.0
+        ),
+      path_contains_contact:
+        if(String.contains?(path, "contact") or String.contains?(path, "kontakt"),
+          do: 1.0,
+          else: 0.0
+        ),
+      path_contains_about:
+        if(String.contains?(path, "about") or String.contains?(path, "o-nas"), do: 1.0, else: 0.0),
       has_business_entity:
         if(String.match?(text, ~r/s\.r\.o\.|a\.s\.|k\.s\.|v\.o\.s\./i), do: 1.0, else: 0.0),
       has_legal_terms:
@@ -834,7 +875,11 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
           do: 1.0,
           else: 0.0
         ),
-      has_structured_data: if(String.contains?(text, "itemtype") or String.contains?(text, "schema.org"), do: 1.0, else: 0.0),
+      has_structured_data:
+        if(String.contains?(text, "itemtype") or String.contains?(text, "schema.org"),
+          do: 1.0,
+          else: 0.0
+        ),
       estimated_age: 0.5,
       domain_authority: 0.5,
       page_rank_estimate: 0.5,
@@ -1060,6 +1105,7 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
   end
 
   defp count_keywords(nil), do: 0
+
   defp count_keywords(keywords) when is_binary(keywords) do
     keywords
     |> String.split(",")
@@ -1083,7 +1129,7 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifier do
     vocabulary_richness = unique_words / word_count
 
     # Simplified readability score
-    base_score = 100 - (avg_sentence_length * 2)
+    base_score = 100 - avg_sentence_length * 2
     adjusted = base_score * (0.5 + vocabulary_richness * 0.5)
     min(1.0, max(0.0, adjusted / 100.0))
   end

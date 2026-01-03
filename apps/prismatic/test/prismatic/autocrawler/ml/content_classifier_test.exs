@@ -162,7 +162,8 @@ defmodule Prismatic.AutoCrawler.ML.ContentClassifierTest do
       }
 
       assert {:ok, result} = ContentClassifier.classify(pid, content)
-      assert result.value_score < 0.5  # Low value for empty content
+      # Low value for empty content
+      assert result.value_score < 0.5
     end
   end
 
