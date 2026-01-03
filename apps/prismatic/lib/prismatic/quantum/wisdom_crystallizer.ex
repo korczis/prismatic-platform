@@ -360,7 +360,8 @@ defmodule Prismatic.Quantum.WisdomCrystallizer do
 
         updated_metrics = %{new_metrics | proposals_accepted: new_metrics.proposals_accepted + 1}
 
-        {:reply, {:ok, :accepted}, %{state | pending_proposals: new_pending, metrics: updated_metrics}}
+        {:reply, {:ok, :accepted},
+         %{state | pending_proposals: new_pending, metrics: updated_metrics}}
 
       true ->
         # Reject low-quality proposals
@@ -696,11 +697,18 @@ defmodule Prismatic.Quantum.WisdomCrystallizer do
                 )
 
               File.write!(@quality_dna_path, Jason.encode!(updated_dna, pretty: true))
-              Logger.debug("[WisdomCrystallizer] Synced #{map_size(state.crystals)} crystals to Quality DNA")
+
+              Logger.debug(
+                "[WisdomCrystallizer] Synced #{map_size(state.crystals)} crystals to Quality DNA"
+              )
+
               :ok
 
             {:error, reason} ->
-              Logger.warning("[WisdomCrystallizer] Failed to parse Quality DNA: #{inspect(reason)}")
+              Logger.warning(
+                "[WisdomCrystallizer] Failed to parse Quality DNA: #{inspect(reason)}"
+              )
+
               {:error, reason}
           end
 

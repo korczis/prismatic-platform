@@ -91,22 +91,22 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
   @type collapse_result :: {:ok, state_variant()} | {:error, term()}
 
   @type validation_result :: %{
-    state_index: non_neg_integer(),
-    state: state_variant(),
-    valid: boolean(),
-    result: term(),
-    duration_ms: non_neg_integer()
-  }
+          state_index: non_neg_integer(),
+          state: state_variant(),
+          valid: boolean(),
+          result: term(),
+          duration_ms: non_neg_integer()
+        }
 
   @type superposition :: %{
-    id: superposition_id(),
-    states: [state_variant()],
-    created_at: DateTime.t(),
-    metadata: map(),
-    validation_results: [validation_result()] | nil,
-    collapsed: boolean(),
-    optimal_state: state_variant() | nil
-  }
+          id: superposition_id(),
+          states: [state_variant()],
+          created_at: DateTime.t(),
+          metadata: map(),
+          validation_results: [validation_result()] | nil,
+          collapsed: boolean(),
+          optimal_state: state_variant() | nil
+        }
 
   defstruct [
     :testing_id,
@@ -143,7 +143,8 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
   - `{:ok, superposition_id}` - Created superposition
   - `{:error, reason}` - Failed to create
   """
-  @spec create_superposition([state_variant()], map()) :: {:ok, superposition_id()} | {:error, term()}
+  @spec create_superposition([state_variant()], map()) ::
+          {:ok, superposition_id()} | {:error, term()}
   def create_superposition(states, metadata \\ %{}) when is_list(states) do
     GenServer.call(__MODULE__, {:create_superposition, states, metadata}, 10_000)
   end
@@ -161,7 +162,8 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
   - `{:ok, [validation_result]}` - Validation results for all states
   - `{:error, reason}` - Validation failed
   """
-  @spec validate_all(superposition_id(), validation_fn()) :: {:ok, [validation_result()]} | {:error, term()}
+  @spec validate_all(superposition_id(), validation_fn()) ::
+          {:ok, [validation_result()]} | {:error, term()}
   def validate_all(superposition_id, validator) when is_function(validator, 1) do
     GenServer.call(__MODULE__, {:validate_all, superposition_id, validator}, @default_timeout_ms)
   end
@@ -180,9 +182,14 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
   - `{:ok, :some_invalid, invalid_indices}` - Some states are invalid
   - `{:error, reason}` - Validation failed
   """
-  @spec assert_all_valid(superposition_id(), validation_fn()) :: {:ok, atom()} | {:ok, atom(), [non_neg_integer()]} | {:error, term()}
+  @spec assert_all_valid(superposition_id(), validation_fn()) ::
+          {:ok, atom()} | {:ok, atom(), [non_neg_integer()]} | {:error, term()}
   def assert_all_valid(superposition_id, condition) when is_function(condition, 1) do
-    GenServer.call(__MODULE__, {:assert_all_valid, superposition_id, condition}, @default_timeout_ms)
+    GenServer.call(
+      __MODULE__,
+      {:assert_all_valid, superposition_id, condition},
+      @default_timeout_ms
+    )
   end
 
   @doc """
@@ -200,7 +207,11 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
   """
   @spec collapse_to_optimal(superposition_id(), fitness_fn()) :: collapse_result()
   def collapse_to_optimal(superposition_id, fitness_fn) when is_function(fitness_fn, 1) do
-    GenServer.call(__MODULE__, {:collapse_to_optimal, superposition_id, fitness_fn}, @default_timeout_ms)
+    GenServer.call(
+      __MODULE__,
+      {:collapse_to_optimal, superposition_id, fitness_fn},
+      @default_timeout_ms
+    )
   end
 
   @doc """
@@ -218,7 +229,11 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
   """
   @spec collapse_to_first_valid(superposition_id(), validation_fn()) :: collapse_result()
   def collapse_to_first_valid(superposition_id, validator) when is_function(validator, 1) do
-    GenServer.call(__MODULE__, {:collapse_to_first_valid, superposition_id, validator}, @default_timeout_ms)
+    GenServer.call(
+      __MODULE__,
+      {:collapse_to_first_valid, superposition_id, validator},
+      @default_timeout_ms
+    )
   end
 
   @doc """
@@ -250,17 +265,19 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
 
   Generates multiple state variants and validates them all.
   """
-  @spec property_test([state_variant()], validation_fn(), fitness_fn()) :: {:ok, map()} | {:error, term()}
+  @spec property_test([state_variant()], validation_fn(), fitness_fn()) ::
+          {:ok, map()} | {:error, term()}
   def property_test(states, validator, fitness_fn) do
     with {:ok, superposition_id} <- create_superposition(states),
          {:ok, validation_results} <- validate_all(superposition_id, validator),
          {:ok, optimal} <- collapse_to_optimal(superposition_id, fitness_fn) do
-      {:ok, %{
-        superposition_id: superposition_id,
-        validation_results: validation_results,
-        optimal_state: optimal,
-        all_valid: Enum.all?(validation_results, & &1.valid)
-      }}
+      {:ok,
+       %{
+         superposition_id: superposition_id,
+         validation_results: validation_results,
+         optimal_state: optimal,
+         all_valid: Enum.all?(validation_results, & &1.valid)
+       }}
     end
   end
 
@@ -322,11 +339,15 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
       # Emit telemetry
       emit_superposition_telemetry(:created, superposition_id, length(states))
 
-      Logger.debug("[SuperpositionTesting] Created superposition #{superposition_id} with #{length(states)} states")
-
-      new_state = maybe_cleanup_old_superpositions(
-        %{state | superposition_count: state.superposition_count + 1}
+      Logger.debug(
+        "[SuperpositionTesting] Created superposition #{superposition_id} with #{length(states)} states"
       )
+
+      new_state =
+        maybe_cleanup_old_superpositions(%{
+          state
+          | superposition_count: state.superposition_count + 1
+        })
 
       {:reply, {:ok, superposition_id}, new_state}
     end
@@ -337,14 +358,28 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
     case :ets.lookup(@ets_table, superposition_id) do
       [{^superposition_id, superposition}] ->
         # Validate all states in parallel
-        results = superposition.states
+        results =
+          superposition.states
           |> Enum.with_index()
-          |> Task.async_stream(fn {variant, index} ->
-            validate_single_state(variant, index, validator)
-          end, max_concurrency: System.schedulers_online() * 2, timeout: 30_000)
+          |> Task.async_stream(
+            fn {variant, index} ->
+              validate_single_state(variant, index, validator)
+            end,
+            max_concurrency: System.schedulers_online() * 2,
+            timeout: 30_000
+          )
           |> Enum.map(fn
-            {:ok, result} -> result
-            {:exit, reason} -> %{state_index: -1, state: nil, valid: false, result: {:error, reason}, duration_ms: 0}
+            {:ok, result} ->
+              result
+
+            {:exit, reason} ->
+              %{
+                state_index: -1,
+                state: nil,
+                valid: false,
+                result: {:error, reason},
+                duration_ms: 0
+              }
           end)
           |> Enum.sort_by(& &1.state_index)
 
@@ -356,7 +391,8 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
         valid_count = Enum.count(results, & &1.valid)
         emit_validation_telemetry(superposition_id, length(results), valid_count)
 
-        {:reply, {:ok, results}, %{state | validations_run: state.validations_run + length(results)}}
+        {:reply, {:ok, results},
+         %{state | validations_run: state.validations_run + length(results)}}
 
       [] ->
         {:reply, {:error, :not_found}, state}
@@ -368,20 +404,23 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
     case :ets.lookup(@ets_table, superposition_id) do
       [{^superposition_id, superposition}] ->
         # Check all states
-        invalid_indices = superposition.states
+        invalid_indices =
+          superposition.states
           |> Enum.with_index()
           |> Enum.filter(fn {variant, _index} ->
             not evaluate_condition(condition, variant)
           end)
           |> Enum.map(fn {_variant, index} -> index end)
 
-        result = if invalid_indices == [] do
-          {:ok, :all_valid}
-        else
-          {:ok, :some_invalid, invalid_indices}
-        end
+        result =
+          if invalid_indices == [] do
+            {:ok, :all_valid}
+          else
+            {:ok, :some_invalid, invalid_indices}
+          end
 
-        {:reply, result, %{state | validations_run: state.validations_run + length(superposition.states)}}
+        {:reply, result,
+         %{state | validations_run: state.validations_run + length(superposition.states)}}
 
       [] ->
         {:reply, {:error, :not_found}, state}
@@ -396,13 +435,15 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
           {:reply, {:ok, superposition.optimal_state}, state}
         else
           # Calculate fitness for all states
-          fitness_results = superposition.states
+          fitness_results =
+            superposition.states
             |> Enum.map(fn variant ->
               {variant, safe_fitness(fitness_fn, variant)}
             end)
 
           # Find optimal (highest fitness)
-          {optimal_state, optimal_fitness} = Enum.max_by(fitness_results, fn {_, fitness} -> fitness end)
+          {optimal_state, optimal_fitness} =
+            Enum.max_by(fitness_results, fn {_, fitness} -> fitness end)
 
           # Update superposition
           updated = %{superposition | collapsed: true, optimal_state: optimal_state}
@@ -411,12 +452,16 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
           # Emit telemetry
           emit_collapse_telemetry(superposition_id, optimal_fitness)
 
-          Logger.debug("[SuperpositionTesting] Collapsed #{superposition_id} to optimal state with fitness #{optimal_fitness}")
+          Logger.debug(
+            "[SuperpositionTesting] Collapsed #{superposition_id} to optimal state with fitness #{optimal_fitness}"
+          )
 
-          {:reply, {:ok, optimal_state}, %{state |
-            collapses_performed: state.collapses_performed + 1,
-            optimal_selections: state.optimal_selections + 1
-          }}
+          {:reply, {:ok, optimal_state},
+           %{
+             state
+             | collapses_performed: state.collapses_performed + 1,
+               optimal_selections: state.optimal_selections + 1
+           }}
         end
 
       [] ->
@@ -429,9 +474,10 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
     case :ets.lookup(@ets_table, superposition_id) do
       [{^superposition_id, superposition}] ->
         # Find first valid state
-        result = Enum.find(superposition.states, fn variant ->
-          evaluate_condition(validator, variant)
-        end)
+        result =
+          Enum.find(superposition.states, fn variant ->
+            evaluate_condition(validator, variant)
+          end)
 
         case result do
           nil ->
@@ -442,7 +488,8 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
             updated = %{superposition | collapsed: true, optimal_state: valid_state}
             :ets.insert(@ets_table, {superposition_id, updated})
 
-            {:reply, {:ok, valid_state}, %{state | collapses_performed: state.collapses_performed + 1}}
+            {:reply, {:ok, valid_state},
+             %{state | collapses_performed: state.collapses_performed + 1}}
         end
 
       [] ->
@@ -452,26 +499,30 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
 
   @impl true
   def handle_call({:get_superposition, superposition_id}, _from, state) do
-    result = case :ets.lookup(@ets_table, superposition_id) do
-      [{^superposition_id, superposition}] -> {:ok, superposition}
-      [] -> {:error, :not_found}
-    end
+    result =
+      case :ets.lookup(@ets_table, superposition_id) do
+        [{^superposition_id, superposition}] -> {:ok, superposition}
+        [] -> {:error, :not_found}
+      end
 
     {:reply, result, state}
   end
 
   @impl true
   def handle_call({:delete_superposition, superposition_id}, _from, state) do
-    result = case :ets.lookup(@ets_table, superposition_id) do
-      [{^superposition_id, _}] ->
-        :ets.delete(@ets_table, superposition_id)
-        :ok
+    result =
+      case :ets.lookup(@ets_table, superposition_id) do
+        [{^superposition_id, _}] ->
+          :ets.delete(@ets_table, superposition_id)
+          :ok
 
-      [] ->
-        {:error, :not_found}
-    end
+        [] ->
+          {:error, :not_found}
+      end
 
-    new_count = if result == :ok, do: max(0, state.superposition_count - 1), else: state.superposition_count
+    new_count =
+      if result == :ok, do: max(0, state.superposition_count - 1), else: state.superposition_count
+
     {:reply, result, %{state | superposition_count: new_count}}
   end
 
@@ -480,11 +531,12 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
     stats = %{
       testing_id: state.testing_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       active_superpositions: state.superposition_count,
       total_validations: state.validations_run,
       total_collapses: state.collapses_performed,
@@ -499,21 +551,23 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
   # Private Implementation
   # ============================================================================
 
-  @spec validate_single_state(state_variant(), non_neg_integer(), validation_fn()) :: validation_result()
+  @spec validate_single_state(state_variant(), non_neg_integer(), validation_fn()) ::
+          validation_result()
   defp validate_single_state(variant, index, validator) do
     start_time = System.monotonic_time(:millisecond)
 
-    {valid, result} = try do
-      case validator.(variant) do
-        true -> {true, :valid}
-        false -> {false, :invalid}
-        {:ok, res} -> {true, res}
-        {:error, reason} -> {false, {:error, reason}}
-        other -> {!!other, other}
+    {valid, result} =
+      try do
+        case validator.(variant) do
+          true -> {true, :valid}
+          false -> {false, :invalid}
+          {:ok, res} -> {true, res}
+          {:error, reason} -> {false, {:error, reason}}
+          other -> {!!other, other}
+        end
+      rescue
+        e -> {false, {:error, Exception.message(e)}}
       end
-    rescue
-      e -> {false, {:error, Exception.message(e)}}
-    end
 
     end_time = System.monotonic_time(:millisecond)
 
@@ -553,7 +607,8 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
   defp maybe_cleanup_old_superpositions(state) do
     if state.superposition_count > state.config.max_superpositions do
       # Remove oldest superpositions
-      superpositions = :ets.tab2list(@ets_table)
+      superpositions =
+        :ets.tab2list(@ets_table)
         |> Enum.sort_by(fn {_id, sp} -> DateTime.to_unix(sp.created_at, :millisecond) end)
 
       to_remove = length(superpositions) - state.config.max_superpositions
@@ -582,6 +637,7 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
       %{state_count: state_count},
       %{action: action, superposition_id: superposition_id}
     )
+
     :ok
   end
 
@@ -592,6 +648,7 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
       %{total_states: total, valid_states: valid, invalid_states: total - valid},
       %{superposition_id: superposition_id}
     )
+
     :ok
   end
 
@@ -602,6 +659,7 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
       %{optimal_fitness: fitness},
       %{superposition_id: superposition_id}
     )
+
     :ok
   end
 end

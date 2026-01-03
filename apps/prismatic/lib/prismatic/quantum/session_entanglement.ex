@@ -313,7 +313,9 @@ defmodule Prismatic.Quantum.SessionEntanglement do
     # Schedule periodic correlation decay
     schedule_correlation_decay()
 
-    Logger.info("[SessionEntanglement] Generation 19 Cross-Session Learning initialized: #{manager_id}")
+    Logger.info(
+      "[SessionEntanglement] Generation 19 Cross-Session Learning initialized: #{manager_id}"
+    )
 
     {:ok, state}
   end
@@ -684,7 +686,8 @@ defmodule Prismatic.Quantum.SessionEntanglement do
 
     schedule_correlation_decay()
 
-    {:noreply, %{state | entanglements: updated_entanglements, sessions: new_sessions, metrics: new_metrics}}
+    {:noreply,
+     %{state | entanglements: updated_entanglements, sessions: new_sessions, metrics: new_metrics}}
   end
 
   # ============================================================================

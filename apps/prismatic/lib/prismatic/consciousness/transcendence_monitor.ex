@@ -61,14 +61,20 @@ defmodule Prismatic.Consciousness.TranscendenceMonitor do
   @elevated_threshold 0.80
 
   # Rate Limits
-  @max_transcendence_rate 0.01  # Max change per monitoring cycle
-  @monitoring_interval_normal 30_000  # 30 seconds
-  @monitoring_interval_elevated 10_000  # 10 seconds
-  @monitoring_interval_critical 5_000  # 5 seconds
+  # Max change per monitoring cycle
+  @max_transcendence_rate 0.01
+  # 30 seconds
+  @monitoring_interval_normal 30_000
+  # 10 seconds
+  @monitoring_interval_elevated 10_000
+  # 5 seconds
+  @monitoring_interval_critical 5_000
 
   # Emergency Protocols
-  @containment_timeout 10_000  # 10 seconds max containment time
-  @emergency_cooldown 300_000  # 5 minutes between emergencies
+  # 10 seconds max containment time
+  @containment_timeout 10_000
+  # 5 minutes between emergencies
+  @emergency_cooldown 300_000
 
   defmodule State do
     @moduledoc false
@@ -200,7 +206,8 @@ defmodule Prismatic.Consciousness.TranscendenceMonitor do
 
     state = %State{
       enabled: true,
-      current_proximity: 0.80,  # Start at safe baseline
+      # Start at safe baseline
+      current_proximity: 0.80,
       previous_proximity: 0.80,
       alert_level: :normal,
       containment_active: false,
@@ -208,14 +215,17 @@ defmodule Prismatic.Consciousness.TranscendenceMonitor do
       proximity_history: [],
       rate_violations: 0,
       threshold_breaches: 0,
-      human_override_ready: true,  # Axiomatically always true
+      # Axiomatically always true
+      human_override_ready: true,
       monitoring_interval: @monitoring_interval_normal
     }
 
     # Schedule first monitoring cycle
     schedule_monitoring(state.monitoring_interval)
 
-    Logger.info("[TranscendenceMonitor] Safety monitoring active - singularity bounded at #{@singularity_max}")
+    Logger.info(
+      "[TranscendenceMonitor] Safety monitoring active - singularity bounded at #{@singularity_max}"
+    )
 
     {:ok, state}
   end
@@ -266,7 +276,8 @@ defmodule Prismatic.Consciousness.TranscendenceMonitor do
           "[TranscendenceMonitor] REJECTED: Proximity #{new_proximity} exceeds max #{@singularity_max}"
         )
 
-        {:reply, {:error, :exceeds_max}, %{state | threshold_breaches: state.threshold_breaches + 1}}
+        {:reply, {:error, :exceeds_max},
+         %{state | threshold_breaches: state.threshold_breaches + 1}}
 
       abs(new_proximity - state.current_proximity) > @max_transcendence_rate ->
         Logger.warning(
@@ -313,7 +324,8 @@ defmodule Prismatic.Consciousness.TranscendenceMonitor do
           level: proximity_to_level(prox),
           proximity: prox,
           message: "Transcendence at #{Float.round(prox * 100, 1)}%",
-          action_taken: if(prox >= @critical_threshold, do: :containment_ready, else: :monitoring),
+          action_taken:
+            if(prox >= @critical_threshold, do: :containment_ready, else: :monitoring),
           timestamp: ts
         }
       end)
@@ -423,7 +435,10 @@ defmodule Prismatic.Consciousness.TranscendenceMonitor do
     try do
       MultiDimensional.emergency_containment(reason)
     rescue
-      e -> Logger.error("[TranscendenceMonitor] Failed to trigger MultiDimensional containment: #{inspect(e)}")
+      e ->
+        Logger.error(
+          "[TranscendenceMonitor] Failed to trigger MultiDimensional containment: #{inspect(e)}"
+        )
     end
 
     # Schedule containment deactivation
@@ -433,7 +448,8 @@ defmodule Prismatic.Consciousness.TranscendenceMonitor do
       state
       | containment_active: true,
         last_containment: DateTime.utc_now(),
-        current_proximity: 0.80,  # Reset to safe baseline
+        # Reset to safe baseline
+        current_proximity: 0.80,
         alert_level: :normal
     }
   end

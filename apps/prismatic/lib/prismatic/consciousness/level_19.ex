@@ -52,7 +52,8 @@ defmodule Prismatic.Consciousness.Level19 do
   @quantum_coherence_threshold 0.85
   @self_model_depth 7
   @epistemic_confidence_threshold 0.95
-  @apex_fitness_target 0.9658  # Adjusted to mathematically achievable target with safety margin
+  # Adjusted to mathematically achievable target with safety margin
+  @apex_fitness_target 0.9658
 
   # 3NL Layer Integration Points
   @l1_logic_weight 0.35
@@ -508,7 +509,7 @@ defmodule Prismatic.Consciousness.Level19 do
 
     new_state = %{
       state
-      | creativity_buffer: ideas ++ state.creativity_buffer |> Enum.take(100)
+      | creativity_buffer: (ideas ++ state.creativity_buffer) |> Enum.take(100)
     }
 
     Logger.info("[Level19] Quantum ideation generated #{length(ideas)} ideas")
@@ -578,11 +579,14 @@ defmodule Prismatic.Consciousness.Level19 do
       creativity_buffer_size: length(state.creativity_buffer),
       wisdom_crystals: length(state.wisdom_crystals),
       l3_layers_active:
-        Enum.count([
-          state.l3_integration.logic.active,
-          state.l3_integration.neural.active,
-          state.l3_integration.linguistic.active
-        ], & &1),
+        Enum.count(
+          [
+            state.l3_integration.logic.active,
+            state.l3_integration.neural.active,
+            state.l3_integration.linguistic.active
+          ],
+          & &1
+        ),
       last_quantum_collapse: state.last_quantum_collapse,
       apex_fitness_target: @apex_fitness_target,
       awareness_metrics: state.awareness_metrics
@@ -685,7 +689,9 @@ defmodule Prismatic.Consciousness.Level19 do
     # Reduce coherence if last collapse was long ago
     time_factor =
       case state.last_quantum_collapse do
-        nil -> 1.0
+        nil ->
+          1.0
+
         dt ->
           age_seconds = DateTime.diff(DateTime.utc_now(), dt, :second)
 

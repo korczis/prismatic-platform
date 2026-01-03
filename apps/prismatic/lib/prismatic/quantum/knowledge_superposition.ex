@@ -294,7 +294,7 @@ defmodule Prismatic.Quantum.KnowledgeSuperposition do
       coherence_threshold = Keyword.get(opts, :coherence_threshold, @coherence_threshold)
 
       # Normalize amplitudes to sum to 1
-      total_weight = Enum.reduce(paths, 0.0, &(&1[:weight] || 1.0) + &2)
+      total_weight = Enum.reduce(paths, 0.0, &((&1[:weight] || 1.0) + &2))
 
       learning_paths =
         Enum.map(paths, fn path ->
@@ -392,7 +392,8 @@ defmodule Prismatic.Quantum.KnowledgeSuperposition do
 
         :ets.insert(@ets_table, {superposition_id, updated_superposition})
 
-        new_superpositions = Map.put(state.superpositions, superposition_id, updated_superposition)
+        new_superpositions =
+          Map.put(state.superpositions, superposition_id, updated_superposition)
 
         new_metrics = %{
           state.metrics
@@ -455,7 +456,8 @@ defmodule Prismatic.Quantum.KnowledgeSuperposition do
 
         :ets.insert(@ets_table, {superposition_id, updated_superposition})
 
-        new_superpositions = Map.put(state.superpositions, superposition_id, updated_superposition)
+        new_superpositions =
+          Map.put(state.superpositions, superposition_id, updated_superposition)
 
         new_metrics = %{
           state.metrics
@@ -606,7 +608,8 @@ defmodule Prismatic.Quantum.KnowledgeSuperposition do
 
         :ets.insert(@ets_table, {superposition_id, updated_superposition})
 
-        new_superpositions = Map.put(state.superpositions, superposition_id, updated_superposition)
+        new_superpositions =
+          Map.put(state.superpositions, superposition_id, updated_superposition)
 
         new_metrics = %{
           state.metrics
@@ -625,9 +628,7 @@ defmodule Prismatic.Quantum.KnowledgeSuperposition do
       Enum.reduce(state.superpositions, {0, %{}}, fn {id, sp}, {v_count, acc} ->
         if sp.coherence < @coherence_threshold do
           # Log violation and apply automatic protection
-          Logger.warning(
-            "[KnowledgeSuperposition] Coherence violation in #{id}: #{sp.coherence}"
-          )
+          Logger.warning("[KnowledgeSuperposition] Coherence violation in #{id}: #{sp.coherence}")
 
           protected_sp = %{sp | coherence: min(1.0, sp.coherence + 0.05)}
           :ets.insert(@ets_table, {id, protected_sp})

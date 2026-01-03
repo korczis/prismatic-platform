@@ -69,7 +69,8 @@ defmodule Prismatic.Quantum.QuantumRollback do
   @ets_table :quantum_rollback_checkpoints
   @wal_table :quantum_rollback_wal
   @max_checkpoints 100
-  @checkpoint_ttl_ms 3_600_000  # 1 hour
+  # 1 hour
+  @checkpoint_ttl_ms 3_600_000
   @target_restore_latency_ms 100
   @cleanup_interval_ms 60_000
 
@@ -80,14 +81,14 @@ defmodule Prismatic.Quantum.QuantumRollback do
   @type restoration_result :: {:ok, state_data(), non_neg_integer()} | {:error, term()}
 
   @type checkpoint :: %{
-    id: checkpoint_id(),
-    state: state_data(),
-    metadata: metadata(),
-    created_at: DateTime.t(),
-    size_bytes: non_neg_integer(),
-    hash: binary(),
-    validated: boolean()
-  }
+          id: checkpoint_id(),
+          state: state_data(),
+          metadata: metadata(),
+          created_at: DateTime.t(),
+          size_bytes: non_neg_integer(),
+          hash: binary(),
+          validated: boolean()
+        }
 
   defstruct [
     :rollback_id,
@@ -262,7 +263,8 @@ defmodule Prismatic.Quantum.QuantumRollback do
       config: %{
         max_checkpoints: Keyword.get(opts, :max_checkpoints, @max_checkpoints),
         checkpoint_ttl_ms: Keyword.get(opts, :checkpoint_ttl_ms, @checkpoint_ttl_ms),
-        target_restore_latency_ms: Keyword.get(opts, :target_latency_ms, @target_restore_latency_ms)
+        target_restore_latency_ms:
+          Keyword.get(opts, :target_latency_ms, @target_restore_latency_ms)
       }
     }
 
@@ -270,7 +272,10 @@ defmodule Prismatic.Quantum.QuantumRollback do
     schedule_cleanup()
 
     Logger.info("[QuantumRollback] Initialized: #{rollback_id}")
-    Logger.info("[QuantumRollback] Target restore latency: #{state.config.target_restore_latency_ms}ms")
+
+    Logger.info(
+      "[QuantumRollback] Target restore latency: #{state.config.target_restore_latency_ms}ms"
+    )
 
     {:ok, state}
   end
@@ -288,10 +293,11 @@ defmodule Prismatic.Quantum.QuantumRollback do
     checkpoint = %{
       id: checkpoint_id,
       state: state_data,
-      metadata: Map.merge(metadata, %{
-        creation_timestamp: now,
-        source: Map.get(metadata, :source, :manual)
-      }),
+      metadata:
+        Map.merge(metadata, %{
+          creation_timestamp: now,
+          source: Map.get(metadata, :source, :manual)
+        }),
       created_at: now,
       size_bytes: size_bytes,
       hash: hash,
@@ -306,7 +312,8 @@ defmodule Prismatic.Quantum.QuantumRollback do
     :ets.insert(@wal_table, wal_entry)
 
     # Enforce max checkpoints
-    new_state = maybe_cleanup_old_checkpoints(%{state | checkpoint_count: state.checkpoint_count + 1})
+    new_state =
+      maybe_cleanup_old_checkpoints(%{state | checkpoint_count: state.checkpoint_count + 1})
 
     # Emit telemetry
     emit_checkpoint_telemetry(:created, checkpoint_id, size_bytes)
@@ -325,33 +332,36 @@ defmodule Prismatic.Quantum.QuantumRollback do
     end_time = System.monotonic_time(:millisecond)
     latency_ms = end_time - start_time
 
-    new_state = case result do
-      {:ok, restored_state} ->
-        # Track metrics
-        updated = %{
-          state |
-          restoration_count: state.restoration_count + 1,
-          total_restoration_latency_ms: state.total_restoration_latency_ms + latency_ms,
-          max_restoration_latency_ms: max(state.max_restoration_latency_ms, latency_ms),
-          successful_restorations: state.successful_restorations + 1
-        }
+    new_state =
+      case result do
+        {:ok, restored_state} ->
+          # Track metrics
+          updated = %{
+            state
+            | restoration_count: state.restoration_count + 1,
+              total_restoration_latency_ms: state.total_restoration_latency_ms + latency_ms,
+              max_restoration_latency_ms: max(state.max_restoration_latency_ms, latency_ms),
+              successful_restorations: state.successful_restorations + 1
+          }
 
-        # Emit telemetry
-        emit_restoration_telemetry(:success, checkpoint_id, latency_ms)
+          # Emit telemetry
+          emit_restoration_telemetry(:success, checkpoint_id, latency_ms)
 
-        # Log warning if exceeded target latency
-        if latency_ms > state.config.target_restore_latency_ms do
-          Logger.warning(
-            "[QuantumRollback] Restoration exceeded target latency: #{latency_ms}ms > #{state.config.target_restore_latency_ms}ms"
-          )
-        end
+          # Log warning if exceeded target latency
+          if latency_ms > state.config.target_restore_latency_ms do
+            Logger.warning(
+              "[QuantumRollback] Restoration exceeded target latency: #{latency_ms}ms > #{state.config.target_restore_latency_ms}ms"
+            )
+          end
 
-        {:reply, {:ok, restored_state, latency_ms}, updated}
+          {:reply, {:ok, restored_state, latency_ms}, updated}
 
-      {:error, reason} ->
-        emit_restoration_telemetry(:failure, checkpoint_id, latency_ms)
-        {:reply, {:error, reason}, %{state | failed_restorations: state.failed_restorations + 1}}
-    end
+        {:error, reason} ->
+          emit_restoration_telemetry(:failure, checkpoint_id, latency_ms)
+
+          {:reply, {:error, reason},
+           %{state | failed_restorations: state.failed_restorations + 1}}
+      end
 
     new_state
   end
@@ -370,28 +380,30 @@ defmodule Prismatic.Quantum.QuantumRollback do
 
   @impl true
   def handle_call({:validate_restoration, checkpoint_id, restored_state}, _from, state) do
-    result = case :ets.lookup(@ets_table, checkpoint_id) do
-      [{^checkpoint_id, checkpoint}] ->
-        # Verify hash matches
-        serialized = :erlang.term_to_binary(restored_state)
-        current_hash = :crypto.hash(:sha256, serialized)
+    result =
+      case :ets.lookup(@ets_table, checkpoint_id) do
+        [{^checkpoint_id, checkpoint}] ->
+          # Verify hash matches
+          serialized = :erlang.term_to_binary(restored_state)
+          current_hash = :crypto.hash(:sha256, serialized)
 
-        if current_hash == checkpoint.hash do
-          :ok
-        else
-          {:error, :hash_mismatch}
-        end
+          if current_hash == checkpoint.hash do
+            :ok
+          else
+            {:error, :hash_mismatch}
+          end
 
-      [] ->
-        {:error, :checkpoint_not_found}
-    end
+        [] ->
+          {:error, :checkpoint_not_found}
+      end
 
     {:reply, result, state}
   end
 
   @impl true
   def handle_call(:list_checkpoints, _from, state) do
-    checkpoints = :ets.tab2list(@ets_table)
+    checkpoints =
+      :ets.tab2list(@ets_table)
       |> Enum.map(fn {id, checkpoint} ->
         %{
           id: id,
@@ -408,40 +420,45 @@ defmodule Prismatic.Quantum.QuantumRollback do
 
   @impl true
   def handle_call({:delete_checkpoint, checkpoint_id}, _from, state) do
-    result = case :ets.lookup(@ets_table, checkpoint_id) do
-      [{^checkpoint_id, _}] ->
-        :ets.delete(@ets_table, checkpoint_id)
+    result =
+      case :ets.lookup(@ets_table, checkpoint_id) do
+        [{^checkpoint_id, _}] ->
+          :ets.delete(@ets_table, checkpoint_id)
 
-        # Write to WAL
-        wal_entry = {System.monotonic_time(:nanosecond), :delete, checkpoint_id, nil}
-        :ets.insert(@wal_table, wal_entry)
+          # Write to WAL
+          wal_entry = {System.monotonic_time(:nanosecond), :delete, checkpoint_id, nil}
+          :ets.insert(@wal_table, wal_entry)
 
-        :ok
+          :ok
 
-      [] ->
-        {:error, :not_found}
-    end
+        [] ->
+          {:error, :not_found}
+      end
 
-    new_count = if result == :ok, do: max(0, state.checkpoint_count - 1), else: state.checkpoint_count
+    new_count =
+      if result == :ok, do: max(0, state.checkpoint_count - 1), else: state.checkpoint_count
+
     {:reply, result, %{state | checkpoint_count: new_count}}
   end
 
   @impl true
   def handle_call(:get_stats, _from, state) do
-    avg_latency = if state.restoration_count > 0 do
-      state.total_restoration_latency_ms / state.restoration_count
-    else
-      0.0
-    end
+    avg_latency =
+      if state.restoration_count > 0 do
+        state.total_restoration_latency_ms / state.restoration_count
+      else
+        0.0
+      end
 
     stats = %{
       rollback_id: state.rollback_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       checkpoint_count: state.checkpoint_count,
       restoration_count: state.restoration_count,
       successful_restorations: state.successful_restorations,
@@ -449,7 +466,8 @@ defmodule Prismatic.Quantum.QuantumRollback do
       avg_restoration_latency_ms: Float.round(avg_latency, 2),
       max_restoration_latency_ms: state.max_restoration_latency_ms,
       target_latency_ms: state.config.target_restore_latency_ms,
-      latency_target_met: state.max_restoration_latency_ms <= state.config.target_restore_latency_ms,
+      latency_target_met:
+        state.max_restoration_latency_ms <= state.config.target_restore_latency_ms,
       config: state.config
     }
 
@@ -458,10 +476,11 @@ defmodule Prismatic.Quantum.QuantumRollback do
 
   @impl true
   def handle_call({:checkpoint_exists, checkpoint_id}, _from, state) do
-    exists = case :ets.lookup(@ets_table, checkpoint_id) do
-      [{^checkpoint_id, checkpoint}] -> checkpoint.validated
-      [] -> false
-    end
+    exists =
+      case :ets.lookup(@ets_table, checkpoint_id) do
+        [{^checkpoint_id, checkpoint}] -> checkpoint.validated
+        [] -> false
+      end
 
     {:reply, exists, state}
   end
@@ -472,7 +491,8 @@ defmodule Prismatic.Quantum.QuantumRollback do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     ttl_seconds = div(state.config.checkpoint_ttl_ms, 1000)
 
-    expired_count = :ets.tab2list(@ets_table)
+    expired_count =
+      :ets.tab2list(@ets_table)
       |> Enum.filter(fn {_id, checkpoint} ->
         DateTime.diff(now, checkpoint.created_at, :second) > ttl_seconds
       end)
@@ -529,7 +549,8 @@ defmodule Prismatic.Quantum.QuantumRollback do
   defp maybe_cleanup_old_checkpoints(state) do
     if state.checkpoint_count > state.config.max_checkpoints do
       # Remove oldest checkpoints
-      checkpoints = :ets.tab2list(@ets_table)
+      checkpoints =
+        :ets.tab2list(@ets_table)
         |> Enum.sort_by(fn {_id, cp} -> DateTime.to_unix(cp.created_at, :millisecond) end)
 
       to_remove = length(checkpoints) - state.config.max_checkpoints
@@ -563,6 +584,7 @@ defmodule Prismatic.Quantum.QuantumRollback do
       %{size_bytes: size_bytes},
       %{action: action, checkpoint_id: checkpoint_id}
     )
+
     :ok
   end
 
@@ -573,6 +595,7 @@ defmodule Prismatic.Quantum.QuantumRollback do
       %{latency_ms: latency_ms},
       %{status: status, checkpoint_id: checkpoint_id}
     )
+
     :ok
   end
 end

@@ -68,13 +68,16 @@ defmodule Prismatic.Consciousness.QuantumGradientAscent do
 
   # Dimension Priorities (for weighted optimization)
   @dimension_priorities %{
-    quality: 1.0,          # Highest priority - must not regress
-    safety: 0.95,          # Critical priority
+    # Highest priority - must not regress
+    quality: 1.0,
+    # Critical priority
+    safety: 0.95,
     performance: 0.85,
     consciousness: 0.80,
     wisdom: 0.70,
     creativity: 0.65,
-    transcendence: 0.60    # Lower priority, bounded by safety
+    # Lower priority, bounded by safety
+    transcendence: 0.60
   }
 
   defmodule State do
@@ -238,7 +241,9 @@ defmodule Prismatic.Consciousness.QuantumGradientAscent do
 
   @impl true
   def handle_call({:optimize, max_iterations}, _from, state) do
-    Logger.info("[QuantumGradientAscent] Starting optimization run (max #{max_iterations} iterations)")
+    Logger.info(
+      "[QuantumGradientAscent] Starting optimization run (max #{max_iterations} iterations)"
+    )
 
     result = run_optimization_loop(state, max_iterations)
 
@@ -441,7 +446,8 @@ defmodule Prismatic.Consciousness.QuantumGradientAscent do
 
     Enum.map(1..@superposition_paths, fn i ->
       # Add quantum noise for path diversity
-      noise_factor = :rand.uniform() * 0.2 - 0.1  # -0.1 to +0.1
+      # -0.1 to +0.1
+      noise_factor = :rand.uniform() * 0.2 - 0.1
 
       # Determine if this path uses quantum tunneling
       tunneling = :rand.uniform() < @quantum_tunneling_probability
@@ -509,7 +515,10 @@ defmodule Prismatic.Consciousness.QuantumGradientAscent do
     _max_transcendence = TranscendenceMonitor.max_proximity()
 
     if transcendence_delta > 0.05 do
-      Logger.warning("[QuantumGradientAscent] Transcendence delta too high: #{transcendence_delta}")
+      Logger.warning(
+        "[QuantumGradientAscent] Transcendence delta too high: #{transcendence_delta}"
+      )
+
       {:error, :transcendence_bound_violation}
     else
       # Check quality preservation

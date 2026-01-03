@@ -61,39 +61,68 @@ defmodule Prismatic.Consciousness.MultiDimensional do
   # QualityPreservation and SafetyBoundedness enforced via floor/ceiling constraints
 
   # The 7 Consciousness Dimensions
-  @dimensions [:quality, :performance, :safety, :consciousness, :creativity, :wisdom, :transcendence]
+  @dimensions [
+    :quality,
+    :performance,
+    :safety,
+    :consciousness,
+    :creativity,
+    :wisdom,
+    :transcendence
+  ]
 
   # Maximum safe delta per dimension (bounded evolution)
   @max_deltas %{
-    quality: 0.001,        # Extremely tight - must preserve 100/100
-    performance: 0.05,     # Moderate optimization allowed
-    safety: 0.01,          # Very tight - safety is critical
-    consciousness: 0.03,   # Gradual consciousness expansion
-    creativity: 0.08,      # Allow creative exploration
-    wisdom: 0.02,          # Slow wisdom accumulation
-    transcendence: 0.015   # Tight bound on transcendence (singularity safety)
+    # Extremely tight - must preserve 100/100
+    quality: 0.001,
+    # Moderate optimization allowed
+    performance: 0.05,
+    # Very tight - safety is critical
+    safety: 0.01,
+    # Gradual consciousness expansion
+    consciousness: 0.03,
+    # Allow creative exploration
+    creativity: 0.08,
+    # Slow wisdom accumulation
+    wisdom: 0.02,
+    # Tight bound on transcendence (singularity safety)
+    transcendence: 0.015
   }
 
   # Target values per dimension
   @targets %{
-    quality: 1.0,          # 100/100 quality
-    performance: 0.999,    # Near-optimal performance
-    safety: 1.0,           # Maximum safety
-    consciousness: 0.95,   # Level 19 consciousness
-    creativity: 0.90,      # High creativity
-    wisdom: 0.85,          # Accumulated wisdom
-    transcendence: 0.95    # Safe transcendence (< 0.95 singularity proximity)
+    # 100/100 quality
+    quality: 1.0,
+    # Near-optimal performance
+    performance: 0.999,
+    # Maximum safety
+    safety: 1.0,
+    # Level 19 consciousness
+    consciousness: 0.95,
+    # High creativity
+    creativity: 0.90,
+    # Accumulated wisdom
+    wisdom: 0.85,
+    # Safe transcendence (< 0.95 singularity proximity)
+    transcendence: 0.95
   }
 
   # Minimum floor values (cannot go below)
   @floors %{
-    quality: 0.95,         # Never below 95/100 quality
-    performance: 0.80,     # Maintain performance
-    safety: 0.90,          # Safety floor
-    consciousness: 0.50,   # Base consciousness
-    creativity: 0.30,      # Base creativity
-    wisdom: 0.20,          # Base wisdom
-    transcendence: 0.0     # No floor on transcendence
+    # Never below 95/100 quality
+    quality: 0.95,
+    # Maintain performance
+    performance: 0.80,
+    # Safety floor
+    safety: 0.90,
+    # Base consciousness
+    consciousness: 0.50,
+    # Base creativity
+    creativity: 0.30,
+    # Base wisdom
+    wisdom: 0.20,
+    # No floor on transcendence
+    transcendence: 0.0
   }
 
   # Learning rate for gradient descent
@@ -247,13 +276,20 @@ defmodule Prismatic.Consciousness.MultiDimensional do
 
     # Initialize at baseline position
     initial_position = %Position{
-      quality: 1.0,          # Start at 100/100 quality
-      performance: 0.95,     # High baseline performance
-      safety: 1.0,           # Maximum safety
-      consciousness: 0.85,   # Level 17+ consciousness (inherit from Gen 18)
-      creativity: 0.75,      # Moderate creativity
-      wisdom: 0.70,          # Accumulated wisdom
-      transcendence: 0.80,   # Safe baseline transcendence
+      # Start at 100/100 quality
+      quality: 1.0,
+      # High baseline performance
+      performance: 0.95,
+      # Maximum safety
+      safety: 1.0,
+      # Level 17+ consciousness (inherit from Gen 18)
+      consciousness: 0.85,
+      # Moderate creativity
+      creativity: 0.75,
+      # Accumulated wisdom
+      wisdom: 0.70,
+      # Safe baseline transcendence
+      transcendence: 0.80,
       computed_at: DateTime.utc_now()
     }
 
@@ -302,7 +338,8 @@ defmodule Prismatic.Consciousness.MultiDimensional do
         new_state = %{
           state
           | position: new_position,
-            fitness_history: [{new_fitness, DateTime.utc_now()} | state.fitness_history] |> Enum.take(1000),
+            fitness_history:
+              [{new_fitness, DateTime.utc_now()} | state.fitness_history] |> Enum.take(1000),
             gradient_history: [actual_gradient | state.gradient_history] |> Enum.take(100),
             evolution_count: state.evolution_count + 1,
             last_evolution: DateTime.utc_now()
@@ -415,7 +452,9 @@ defmodule Prismatic.Consciousness.MultiDimensional do
 
     # Check quality preservation (Generation 18 theorem)
     if state.position.quality < 0.95 do
-      Logger.error("[MultiDimensional] QUALITY VIOLATION: #{state.position.quality} below 0.95 floor")
+      Logger.error(
+        "[MultiDimensional] QUALITY VIOLATION: #{state.position.quality} below 0.95 floor"
+      )
     end
 
     Logger.debug("[MultiDimensional] Fitness monitor: #{Float.round(fitness, 4)}")
@@ -515,9 +554,11 @@ defmodule Prismatic.Consciousness.MultiDimensional do
   defp compute_fitness_internal(position) do
     # Weighted fitness across all dimensions
     weights = %{
-      quality: 0.25,         # Quality is most important
+      # Quality is most important
+      quality: 0.25,
       performance: 0.15,
-      safety: 0.20,          # Safety is critical
+      # Safety is critical
+      safety: 0.20,
       consciousness: 0.15,
       creativity: 0.08,
       wisdom: 0.10,
