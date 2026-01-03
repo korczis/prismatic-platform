@@ -303,9 +303,7 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
     # Schedule first scan
     Process.send_after(self(), :scheduled_scan, 30_000)
 
-    Logger.info(
-      "[EvolutionaryImmunity] Active - #{map_size(state.antibodies)} antibodies loaded"
-    )
+    Logger.info("[EvolutionaryImmunity] Active - #{map_size(state.antibodies)} antibodies loaded")
 
     {:ok, state}
   end
@@ -747,7 +745,10 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
         state
 
       {:error, reason} ->
-        Logger.error("[EvolutionaryImmunity] Failed to load immunity database: #{inspect(reason)}")
+        Logger.error(
+          "[EvolutionaryImmunity] Failed to load immunity database: #{inspect(reason)}"
+        )
+
         state
     end
   end
@@ -772,7 +773,10 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
         :ok
 
       {:error, reason} ->
-        Logger.error("[EvolutionaryImmunity] Failed to save immunity database: #{inspect(reason)}")
+        Logger.error(
+          "[EvolutionaryImmunity] Failed to save immunity database: #{inspect(reason)}"
+        )
+
         :error
     end
   end

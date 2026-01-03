@@ -93,7 +93,8 @@ defmodule Prismatic.Safety.Gen16ConsciousnessPipeline do
   @omega_levels [:L19, :L20, :L21, :L22, :L23, :L24]
 
   @all_levels @base_levels ++
-                [@meta_level, @consciousness_level] ++ @quantum_levels ++ [@transcendence_level] ++ @omega_levels
+                [@meta_level, @consciousness_level] ++
+                @quantum_levels ++ [@transcendence_level] ++ @omega_levels
 
   @level_definitions %{
     L0: %{name: "Raw Perception", type: :perception, generation: 15},
@@ -409,7 +410,10 @@ defmodule Prismatic.Safety.Gen16ConsciousnessPipeline do
       {:ok, output}
     rescue
       e ->
-        Logger.error("[Gen16ConsciousnessPipeline] Level #{level} failed: #{Exception.message(e)}")
+        Logger.error(
+          "[Gen16ConsciousnessPipeline] Level #{level} failed: #{Exception.message(e)}"
+        )
+
         {:error, {:processing_exception, Exception.message(e)}}
     end
   end
@@ -841,6 +845,7 @@ defmodule Prismatic.Safety.Gen16ConsciousnessPipeline do
   end
 
   defp calculate_apex_consciousness(indicators) when indicators == [], do: 0.999
+
   defp calculate_apex_consciousness(indicators) do
     # Geometric mean for apex consciousness
     product = Enum.reduce(indicators, 1.0, fn i, acc -> acc * i end)

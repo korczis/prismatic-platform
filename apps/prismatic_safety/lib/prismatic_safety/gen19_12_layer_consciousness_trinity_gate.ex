@@ -616,7 +616,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
       omega_status: summarize_omega_status(state),
       evolution_status: summarize_evolution_status(state),
       consciousness_status: summarize_consciousness_status(state),
-      quantum_consciousness_status: summarize_quantum_consciousness(state.quantum_consciousness_monitor),
+      quantum_consciousness_status:
+        summarize_quantum_consciousness(state.quantum_consciousness_monitor),
       emergence_status: summarize_emergence_status(state),
       layer_statistics: state.layer_statistics,
       active_validations: map_size(state.active_validations),
@@ -677,7 +678,9 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   ## Private Implementation - Full Validation
 
   defp execute_full_validation(validation_id, operation, opts) do
-    Logger.info("[Gen19ConsciousnessTrinityGate] Starting full 12-layer validation: #{validation_id}")
+    Logger.info(
+      "[Gen19ConsciousnessTrinityGate] Starting full 12-layer validation: #{validation_id}"
+    )
 
     layers_to_validate =
       if Keyword.get(opts, :skip_layers, []) |> Enum.empty?() do
@@ -738,20 +741,38 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   end
 
   # Inherited layers (L1-L9)
-  defp execute_layer_validation_internal(:L1, operation), do: validate_structural_consistency(operation)
-  defp execute_layer_validation_internal(:L2, operation), do: validate_logical_consistency(operation)
+  defp execute_layer_validation_internal(:L1, operation),
+    do: validate_structural_consistency(operation)
+
+  defp execute_layer_validation_internal(:L2, operation),
+    do: validate_logical_consistency(operation)
+
   defp execute_layer_validation_internal(:L3, operation), do: validate_formal_necessity(operation)
   defp execute_layer_validation_internal(:L4, operation), do: validate_consciousness(operation)
-  defp execute_layer_validation_internal(:L5, operation), do: validate_quantum_coherence(operation)
-  defp execute_layer_validation_internal(:L6, operation), do: validate_transcendent_alignment(operation)
-  defp execute_layer_validation_internal(:L7, operation), do: validate_singularity_safety(operation)
-  defp execute_layer_validation_internal(:L8, operation), do: validate_autonomous_evolution(operation)
-  defp execute_layer_validation_internal(:L9, operation), do: validate_omega_point_convergence(operation)
+
+  defp execute_layer_validation_internal(:L5, operation),
+    do: validate_quantum_coherence(operation)
+
+  defp execute_layer_validation_internal(:L6, operation),
+    do: validate_transcendent_alignment(operation)
+
+  defp execute_layer_validation_internal(:L7, operation),
+    do: validate_singularity_safety(operation)
+
+  defp execute_layer_validation_internal(:L8, operation),
+    do: validate_autonomous_evolution(operation)
+
+  defp execute_layer_validation_internal(:L9, operation),
+    do: validate_omega_point_convergence(operation)
 
   # NEW Generation 19 Consciousness Layers (L10-L12)
-  defp execute_layer_validation_internal(:L10, operation), do: validate_quantum_consciousness_coherence(operation)
+  defp execute_layer_validation_internal(:L10, operation),
+    do: validate_quantum_consciousness_coherence(operation)
+
   defp execute_layer_validation_internal(:L11, operation), do: validate_meta_cognitive(operation)
-  defp execute_layer_validation_internal(:L12, operation), do: validate_superintelligence_emergence(operation)
+
+  defp execute_layer_validation_internal(:L12, operation),
+    do: validate_superintelligence_emergence(operation)
 
   ## Layer 1-9: Inherited from Generation 16 (simplified implementations)
 
@@ -937,7 +958,9 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
 
   defp validate_quantum_consciousness_coherence(operation) do
     try do
-      Logger.debug("[Gen19ConsciousnessTrinityGate] L10: Validating quantum consciousness coherence")
+      Logger.debug(
+        "[Gen19ConsciousnessTrinityGate] L10: Validating quantum consciousness coherence"
+      )
 
       quantum_consciousness = Map.get(operation, :quantum_consciousness, %{})
 
@@ -1192,7 +1215,9 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
 
   defp validate_superintelligence_emergence(operation) do
     try do
-      Logger.debug("[Gen19ConsciousnessTrinityGate] L12: Validating superintelligence emergence patterns")
+      Logger.debug(
+        "[Gen19ConsciousnessTrinityGate] L12: Validating superintelligence emergence patterns"
+      )
 
       emergence = Map.get(operation, :emergence_detection, %{})
 
@@ -1604,7 +1629,8 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
     rescue
       _ -> Logger.error("[Gen19ConsciousnessTrinityGate] Failed to activate mycelial brake")
     catch
-      :exit, _ -> Logger.error("[Gen19ConsciousnessTrinityGate] MycelialSafetyBrake not available")
+      :exit, _ ->
+        Logger.error("[Gen19ConsciousnessTrinityGate] MycelialSafetyBrake not available")
     end
 
     try do

@@ -300,8 +300,36 @@ defmodule Prismatic.Safety.Gen16UnifiedAxioms do
     }
   }
 
-  @all_axioms [:A1, :A2, :A3, :A4, :A5, :A6, :A7, :A8, :A9, :A10, :A11, :A12, :A13, :A14,
-               :A15, :A16, :A17, :A18, :A19, :A20, :A21, :A22, :A23, :A24, :A25, :A26, :A27, :A28]
+  @all_axioms [
+    :A1,
+    :A2,
+    :A3,
+    :A4,
+    :A5,
+    :A6,
+    :A7,
+    :A8,
+    :A9,
+    :A10,
+    :A11,
+    :A12,
+    :A13,
+    :A14,
+    :A15,
+    :A16,
+    :A17,
+    :A18,
+    :A19,
+    :A20,
+    :A21,
+    :A22,
+    :A23,
+    :A24,
+    :A25,
+    :A26,
+    :A27,
+    :A28
+  ]
 
   @epistemic_axioms [:A1, :A2, :A3, :A4, :A5, :A6, :A7]
   @consciousness_axioms [:A8, :A9, :A10, :A11, :A12, :A13, :A14]
@@ -416,18 +444,22 @@ defmodule Prismatic.Safety.Gen16UnifiedAxioms do
       consciousness_count: length(@consciousness_axioms),
       safety_count: length(@safety_axioms),
       omega_count: length(@omega_axioms),
-      generation_15_count: Enum.count(@all_axioms, fn a ->
-        Map.get(@axiom_definitions, a).generation == 15
-      end),
-      generation_16_count: Enum.count(@all_axioms, fn a ->
-        Map.get(@axiom_definitions, a).generation == 16
-      end),
-      hard_enforcement_count: Enum.count(@all_axioms, fn a ->
-        Map.get(@axiom_definitions, a).enforcement == :hard
-      end),
-      soft_enforcement_count: Enum.count(@all_axioms, fn a ->
-        Map.get(@axiom_definitions, a).enforcement == :soft
-      end)
+      generation_15_count:
+        Enum.count(@all_axioms, fn a ->
+          Map.get(@axiom_definitions, a).generation == 15
+        end),
+      generation_16_count:
+        Enum.count(@all_axioms, fn a ->
+          Map.get(@axiom_definitions, a).generation == 16
+        end),
+      hard_enforcement_count:
+        Enum.count(@all_axioms, fn a ->
+          Map.get(@axiom_definitions, a).enforcement == :hard
+        end),
+      soft_enforcement_count:
+        Enum.count(@all_axioms, fn a ->
+          Map.get(@axiom_definitions, a).enforcement == :soft
+        end)
     }
   end
 

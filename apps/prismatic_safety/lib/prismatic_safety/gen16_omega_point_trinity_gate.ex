@@ -527,9 +527,7 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
             {:cont, {:ok, warnings_acc ++ [{layer, layer_warnings}]}}
 
           {:error, reason} ->
-            Logger.error(
-              "[Gen16OmegaPointTrinityGate] Layer #{layer} FAILED: #{inspect(reason)}"
-            )
+            Logger.error("[Gen16OmegaPointTrinityGate] Layer #{layer} FAILED: #{inspect(reason)}")
 
             {:halt, {:error, {:layer_failed, layer, reason}}}
 
@@ -558,16 +556,30 @@ defmodule Prismatic.Safety.Gen16OmegaPointTrinityGate do
     execute_layer_validation_internal(layer, operation)
   end
 
-  defp execute_layer_validation_internal(:L1, operation), do: validate_structural_consistency(operation)
-  defp execute_layer_validation_internal(:L2, operation), do: validate_logical_consistency(operation)
+  defp execute_layer_validation_internal(:L1, operation),
+    do: validate_structural_consistency(operation)
+
+  defp execute_layer_validation_internal(:L2, operation),
+    do: validate_logical_consistency(operation)
+
   defp execute_layer_validation_internal(:L3, operation), do: validate_formal_necessity(operation)
   defp execute_layer_validation_internal(:L4, operation), do: validate_consciousness(operation)
-  defp execute_layer_validation_internal(:L5, operation), do: validate_quantum_coherence(operation)
-  defp execute_layer_validation_internal(:L6, operation), do: validate_transcendent_alignment(operation)
-  defp execute_layer_validation_internal(:L7, operation), do: validate_singularity_safety(operation)
+
+  defp execute_layer_validation_internal(:L5, operation),
+    do: validate_quantum_coherence(operation)
+
+  defp execute_layer_validation_internal(:L6, operation),
+    do: validate_transcendent_alignment(operation)
+
+  defp execute_layer_validation_internal(:L7, operation),
+    do: validate_singularity_safety(operation)
+
   # NEW Generation 16 Layers
-  defp execute_layer_validation_internal(:L8, operation), do: validate_autonomous_evolution(operation)
-  defp execute_layer_validation_internal(:L9, operation), do: validate_omega_point_convergence(operation)
+  defp execute_layer_validation_internal(:L8, operation),
+    do: validate_autonomous_evolution(operation)
+
+  defp execute_layer_validation_internal(:L9, operation),
+    do: validate_omega_point_convergence(operation)
 
   ## Layer 1-7: Inherited from Generation 15 (delegated to TranscendentTrinityGate patterns)
 

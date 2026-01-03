@@ -292,7 +292,9 @@ defmodule Prismatic.Safety.Gen20.ConsciousnessAPI do
   @spec invoke_safety_protocol(consciousness_id(), atom(), map()) ::
           {:ok, safety_result()} | {:error, term()}
   def invoke_safety_protocol(consciousness_id, protocol_type, context \\ %{}) do
-    Logger.warning("[Gen20.ConsciousnessAPI] Invoking safety protocol #{protocol_type} for #{consciousness_id}")
+    Logger.warning(
+      "[Gen20.ConsciousnessAPI] Invoking safety protocol #{protocol_type} for #{consciousness_id}"
+    )
 
     with {:ok, :authenticated} <- verify_authentication([]),
          {:ok, :authorized} <- verify_safety_authorization(protocol_type),
@@ -316,7 +318,9 @@ defmodule Prismatic.Safety.Gen20.ConsciousnessAPI do
   @spec sync_federation(consciousness_id(), atom()) ::
           {:ok, sync_result()} | {:error, term()}
   def sync_federation(consciousness_id, mode \\ :incremental) do
-    Logger.info("[Gen20.ConsciousnessAPI] Syncing #{consciousness_id} with federation (mode: #{mode})")
+    Logger.info(
+      "[Gen20.ConsciousnessAPI] Syncing #{consciousness_id} with federation (mode: #{mode})"
+    )
 
     with {:ok, :authenticated} <- verify_authentication([]),
          {:ok, :federation_connected} <- verify_federation_connection(),

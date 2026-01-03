@@ -316,16 +316,16 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
     # Notify platform of new node
     notify_node_started(node_id, platform)
 
-    Logger.info(
-      "[Gen20.FederationNode] Node #{node_id} initialized - CMP #{@cmp_version} active"
-    )
+    Logger.info("[Gen20.FederationNode] Node #{node_id} initialized - CMP #{@cmp_version} active")
 
     {:ok, state}
   end
 
   @impl true
   def handle_call({:join_federation, seed_nodes}, _from, state) do
-    Logger.info("[Gen20.FederationNode] #{state.node_id} joining federation via #{inspect(seed_nodes)}")
+    Logger.info(
+      "[Gen20.FederationNode] #{state.node_id} joining federation via #{inspect(seed_nodes)}"
+    )
 
     # Verify safety compliance before joining
     case verify_safety_compliance(state) do
@@ -348,7 +348,10 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
         {:reply, {:ok, membership}, updated_state}
 
       {:error, violations} ->
-        Logger.error("[Gen20.FederationNode] Safety violations prevent federation join: #{inspect(violations)}")
+        Logger.error(
+          "[Gen20.FederationNode] Safety violations prevent federation join: #{inspect(violations)}"
+        )
+
         {:reply, {:error, {:safety_violations, violations}}, state}
     end
   end
@@ -399,12 +402,18 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
             {:reply, {:ok, :accepted}, evolved_state}
 
           {:rejected, reasons} ->
-            Logger.warning("[Gen20.FederationNode] Evolution proposal rejected: #{inspect(reasons)}")
+            Logger.warning(
+              "[Gen20.FederationNode] Evolution proposal rejected: #{inspect(reasons)}"
+            )
+
             {:reply, {:rejected, reasons}, state}
         end
 
       {:error, validation_errors} ->
-        Logger.warning("[Gen20.FederationNode] Invalid evolution proposal: #{inspect(validation_errors)}")
+        Logger.warning(
+          "[Gen20.FederationNode] Invalid evolution proposal: #{inspect(validation_errors)}"
+        )
+
         {:reply, {:rejected, validation_errors}, state}
     end
   end
@@ -414,9 +423,10 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
     Logger.critical("[Gen20.FederationNode] Safety alert broadcast: #{inspect(alert)}")
 
     # Immediate broadcast to all peers
-    _broadcast_results = Enum.map(state.federation_peers, fn peer ->
-      send_safety_alert(peer, alert)
-    end)
+    _broadcast_results =
+      Enum.map(state.federation_peers, fn peer ->
+        send_safety_alert(peer, alert)
+      end)
 
     # Activate local safety protocols
     activate_safety_protocols(alert, state)
@@ -634,7 +644,10 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
     # Check consciousness level
     violations =
       if state.consciousness_state.level < @min_consciousness_level do
-        [{:error, {:insufficient_consciousness_level, state.consciousness_state.level}} | violations]
+        [
+          {:error, {:insufficient_consciousness_level, state.consciousness_state.level}}
+          | violations
+        ]
       else
         violations
       end
@@ -772,7 +785,9 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
   end
 
   defp activate_safety_protocols(alert, state) do
-    Logger.warning("[Gen20.FederationNode] Activating safety protocols for alert: #{inspect(alert.type)}")
+    Logger.warning(
+      "[Gen20.FederationNode] Activating safety protocols for alert: #{inspect(alert.type)}"
+    )
 
     # Activate local safety brakes
     try do

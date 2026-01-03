@@ -283,8 +283,14 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
         last_healing: DateTime.utc_now()
     }
 
-    {:reply, {:ok, %{duration_ms: duration, target_ms: @instant_healing_target_ms, success: success, result: result}},
-     updated_state}
+    {:reply,
+     {:ok,
+      %{
+        duration_ms: duration,
+        target_ms: @instant_healing_target_ms,
+        success: success,
+        result: result
+      }}, updated_state}
   end
 
   @impl true
@@ -350,11 +356,12 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
 
   @impl true
   def handle_cast({:update_agent_fitness, agent_id, fitness}, state) do
-    updated_map = Map.put(state.agent_fitness_map, agent_id, %{
-      fitness: fitness,
-      generation: 16,
-      updated_at: DateTime.utc_now()
-    })
+    updated_map =
+      Map.put(state.agent_fitness_map, agent_id, %{
+        fitness: fitness,
+        generation: 16,
+        updated_at: DateTime.utc_now()
+      })
 
     {:noreply, %{state | agent_fitness_map: updated_map}}
   end
@@ -479,12 +486,13 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
     agents_upgraded = :rand.uniform(20)
     fitness_improvement = :rand.uniform() * @fitness_improvement_rate
 
-    {:ok, %{
-      patterns_evolved: patterns_evolved,
-      agents_upgraded: agents_upgraded,
-      fitness_improvement: fitness_improvement,
-      new_fitness: min(@target_apex_fitness, state.current_fitness + fitness_improvement)
-    }}
+    {:ok,
+     %{
+       patterns_evolved: patterns_evolved,
+       agents_upgraded: agents_upgraded,
+       fitness_improvement: fitness_improvement,
+       new_fitness: min(@target_apex_fitness, state.current_fitness + fitness_improvement)
+     }}
   end
 
   defp validate_evolution_results(result, state) do
@@ -646,11 +654,12 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
           Logger.debug("[Gen16AutonomousEvolutionEngine] Upgrade progress: #{progress}%")
         end
 
-        {agent_id, %{
-          fitness: target,
-          generation: 16,
-          upgraded_at: DateTime.utc_now()
-        }}
+        {agent_id,
+         %{
+           fitness: target,
+           generation: 16,
+           upgraded_at: DateTime.utc_now()
+         }}
       end)
       |> Enum.into(%{})
 
@@ -682,13 +691,19 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
     should_evolve =
       cond do
         state.current_fitness < @quality_auto_evolve_threshold ->
-          Logger.info("[Gen16AutonomousEvolutionEngine] Fitness below threshold - triggering evolution")
+          Logger.info(
+            "[Gen16AutonomousEvolutionEngine] Fitness below threshold - triggering evolution"
+          )
+
           true
 
         state.last_evolution != nil and
             DateTime.diff(DateTime.utc_now(), state.last_evolution, :hour) >
               @fitness_plateau_hours ->
-          Logger.info("[Gen16AutonomousEvolutionEngine] Fitness plateau detected - triggering evolution")
+          Logger.info(
+            "[Gen16AutonomousEvolutionEngine] Fitness plateau detected - triggering evolution"
+          )
+
           true
 
         true ->
@@ -713,11 +728,12 @@ defmodule Prismatic.Safety.Gen16AutonomousEvolutionEngine do
     |> Enum.map(fn i ->
       agent_id = "agent_#{String.pad_leading(Integer.to_string(i), 3, "0")}"
 
-      {agent_id, %{
-        fitness: 0.998 + :rand.uniform() * 0.001,
-        generation: 15,
-        updated_at: DateTime.utc_now()
-      }}
+      {agent_id,
+       %{
+         fitness: 0.998 + :rand.uniform() * 0.001,
+         generation: 15,
+         updated_at: DateTime.utc_now()
+       }}
     end)
     |> Enum.into(%{})
   end

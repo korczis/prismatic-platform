@@ -148,13 +148,14 @@ defmodule Prismatic.Safety.Gen20.FederationRegistry do
     %{
       generation: 20,
       total_nodes: length(nodes),
-      nodes: Enum.map(nodes, fn {node_id, _pid, metadata} ->
-        %{
-          node_id: node_id,
-          platform: Map.get(metadata, :platform, :unknown),
-          status: Map.get(metadata, :status, :unknown)
-        }
-      end),
+      nodes:
+        Enum.map(nodes, fn {node_id, _pid, metadata} ->
+          %{
+            node_id: node_id,
+            platform: Map.get(metadata, :platform, :unknown),
+            status: Map.get(metadata, :status, :unknown)
+          }
+        end),
       registry_running: running?(),
       timestamp: DateTime.utc_now()
     }

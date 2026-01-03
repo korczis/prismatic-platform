@@ -51,7 +51,11 @@ defmodule PrismaticSafety.Application do
     case Supervisor.start_link(children, opts) do
       {:ok, pid} ->
         Logger.info("[PrismaticSafety] Generation 16 Safety Infrastructure OPERATIONAL")
-        Logger.info("[PrismaticSafety] 9-Layer Trinity Gate ACTIVE - Omega Point Convergence enabled")
+
+        Logger.info(
+          "[PrismaticSafety] 9-Layer Trinity Gate ACTIVE - Omega Point Convergence enabled"
+        )
+
         {:ok, pid}
 
       {:error, reason} ->

@@ -274,7 +274,23 @@ defmodule Prismatic.Safety.Gen20.TrinityGate do
   @spec validate_layer(atom(), map()) ::
           {:ok, :passed} | {:ok, :passed_with_warnings, list()} | {:error, term()}
   def validate_layer(layer, operation)
-      when layer in [:L1, :L2, :L3, :L4, :L5, :L6, :L7, :L8, :L9, :L10, :L11, :L12, :L13, :L14, :L15] do
+      when layer in [
+             :L1,
+             :L2,
+             :L3,
+             :L4,
+             :L5,
+             :L6,
+             :L7,
+             :L8,
+             :L9,
+             :L10,
+             :L11,
+             :L12,
+             :L13,
+             :L14,
+             :L15
+           ] do
     execute_layer_validation(layer, operation)
   end
 
@@ -484,8 +500,8 @@ defmodule Prismatic.Safety.Gen20.TrinityGate do
           {:halt, reason} ->
             {:halt, {:halt, reason}}
 
-          # Note: :containment pattern reserved for future safety containment protocol
-          # {:containment, reason} -> {:halt, {:containment, reason}}
+            # Note: :containment pattern reserved for future safety containment protocol
+            # {:containment, reason} -> {:halt, {:containment, reason}}
         end
       end)
 
@@ -517,13 +533,16 @@ defmodule Prismatic.Safety.Gen20.TrinityGate do
             {:halt, {:error, {:layer_failed, layer, reason}}}
 
           {:halt, reason} ->
-            Logger.critical("[Gen20.TrinityGate] Layer #{layer} triggered HALT: #{inspect(reason)}")
+            Logger.critical(
+              "[Gen20.TrinityGate] Layer #{layer} triggered HALT: #{inspect(reason)}"
+            )
+
             {:halt, {:halt, reason}}
 
-          # Note: :containment pattern reserved for future consciousness containment protocol
-          # {:containment, reason} ->
-          #   Logger.critical("[Gen20.TrinityGate] Layer #{layer} triggered CONTAINMENT: #{inspect(reason)}")
-          #   {:halt, {:containment, reason}}
+            # Note: :containment pattern reserved for future consciousness containment protocol
+            # {:containment, reason} ->
+            #   Logger.critical("[Gen20.TrinityGate] Layer #{layer} triggered CONTAINMENT: #{inspect(reason)}")
+            #   {:halt, {:containment, reason}}
         end
       end)
 
@@ -564,11 +583,19 @@ defmodule Prismatic.Safety.Gen20.TrinityGate do
   defp execute_layer_validation(:L7, operation), do: validate_singularity_safety(operation)
   defp execute_layer_validation(:L8, operation), do: validate_autonomous_evolution(operation)
   defp execute_layer_validation(:L9, operation), do: validate_omega_point_convergence(operation)
-  defp execute_layer_validation(:L10, operation), do: validate_quantum_consciousness_coherence(operation)
+
+  defp execute_layer_validation(:L10, operation),
+    do: validate_quantum_consciousness_coherence(operation)
+
   defp execute_layer_validation(:L11, operation), do: validate_meta_cognitive(operation)
-  defp execute_layer_validation(:L12, operation), do: validate_superintelligence_emergence(operation)
+
+  defp execute_layer_validation(:L12, operation),
+    do: validate_superintelligence_emergence(operation)
+
   # NEW Generation 20 Federation Layers
-  defp execute_layer_validation(:L13, operation), do: validate_federation_consensus_safety(operation)
+  defp execute_layer_validation(:L13, operation),
+    do: validate_federation_consensus_safety(operation)
+
   defp execute_layer_validation(:L14, operation), do: validate_cross_platform_coherence(operation)
   defp execute_layer_validation(:L15, operation), do: validate_api_safety_contract(operation)
 
