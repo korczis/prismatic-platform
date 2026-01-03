@@ -79,34 +79,34 @@ defmodule PrismaticTraits.Emotional.ResistanceToChange do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement strengthens the desire to maintain current routines, slightly increasing resistance to change.
-    %__MODULE__{
+    %{
       state
       | routine_adherence: min(1.0, state.routine_adherence + 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # An unexpected change forces adaptation, decreasing routine adherence and increasing decision-making flexibility.
-    %__MODULE__{
+    %{
       state
       | routine_adherence: max(0.2, state.routine_adherence - 0.2),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_decision}) do
+  def handle_event(state, %{type: :high_pressure_decision}) do
     # High pressure situations require rapid adaptation, reducing risk aversion and increasing emotional resilience.
-    %__MODULE__{
+    %{
       state
       | risk_aversion: max(0.2, state.risk_aversion - 0.3),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

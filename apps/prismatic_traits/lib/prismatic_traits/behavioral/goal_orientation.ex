@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Behavioral.GoalOrientation do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :success_achievement}) do
+  def handle_event(state, %{type: :success_achievement}) do
     # Success in achieving a goal boosts motivation and focus, reinforcing the trait
-    %__MODULE__{
+    %{
       state
       | focus_intensity: min(1.0, state.focus_intensity + 0.1),
         motivation_resilience: min(1.0, state.motivation_resilience + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :goal_failure}) do
+  def handle_event(state, %{type: :goal_failure}) do
     # Failure to achieve a goal may lead to decreased motivation and focus
-    %__MODULE__{
+    %{
       state
       | focus_intensity: max(0.3, state.focus_intensity - 0.2),
         motivation_resilience: max(0.4, state.motivation_resilience - 0.25)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :constructive_feedback}) do
+  def handle_event(state, %{type: :constructive_feedback}) do
     # Constructive feedback provides clarity and enhances strategic thinking
-    %__MODULE__{
+    %{
       state
       | strategic_clarity: min(1.0, state.strategic_clarity + 0.2),
         adaptability: min(1.0, state.adaptability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflicts can reduce focus and adaptability, affecting goal pursuit
-    %__MODULE__{
+    %{
       state
       | focus_intensity: max(0.3, state.focus_intensity - 0.15),
         adaptability: max(0.3, state.adaptability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

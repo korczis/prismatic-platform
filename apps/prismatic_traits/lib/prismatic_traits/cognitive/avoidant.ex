@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Avoidant do
           self_reflection: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can encourage engagement and reduce avoidance tendencies slightly.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Avoidant do
     ]
 
   @impl true
-@doc """
-Handles the social_gathering event and updates trait state.
+  @doc """
+  Handles the social_gathering event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Avoidant{}
     iex> event = %{type: :social_gathering}
@@ -114,67 +113,29 @@ Handles the social_gathering event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Avoidant)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :social_gathering}) do
+  """
 
-    # Social gatherings can increase anxiety and avoidance, leading to a heightened state of avoidance.
-    %__MODULE__{
-      state
-      | avoidance_level: min(1.0, state.avoidance_level + 0.15),
-        social_anxiety: min(1.0, state.social_anxiety + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations trigger a strong avoidant response, increasing conflict aversion.
-    %__MODULE__{
-      state
-      | conflict_aversion: min(1.0, state.conflict_aversion + 0.2),
-        decision_hesitation: min(1.0, state.decision_hesitation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :solitary_activity}) do
-    # Solitary activities provide comfort and reduce avoidance, lowering anxiety levels.
-    %__MODULE__{
-      state
-      | social_anxiety: max(0.3, state.social_anxiety - 0.15),
-        avoidance_level: max(0.4, state.avoidance_level - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
-    # Familiar environments decrease social anxiety and avoidance, promoting engagement.
-    %__MODULE__{
-      state
-      | social_anxiety: max(0.2, state.social_anxiety - 0.2),
-        self_reflection: min(1.0, state.self_reflection + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Avoidant.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Avoidant.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Avoidant.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Avoidant.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     avoidance_level = Map.get(state, :avoidance_level, 0.8)
     social_anxiety = Map.get(state, :social_anxiety, 0.7)
 

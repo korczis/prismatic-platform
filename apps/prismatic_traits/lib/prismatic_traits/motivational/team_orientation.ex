@@ -85,13 +85,13 @@ defmodule PrismaticTraits.Motivational.TeamOrientation do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Motivational.TeamOrientation{}
@@ -109,50 +109,49 @@ defmodule PrismaticTraits.Motivational.TeamOrientation do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts motivation and confidence in team interactions
-    %__MODULE__{
+    %{
       state
       | group_communication: min(1.0, state.group_communication + 0.1),
         team_motivation: min(1.0, state.team_motivation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_conflict}) do
+  def handle_event(state, %{type: :team_conflict}) do
     # Conflict may initially disrupt team dynamics but also presents an opportunity for growth
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.05),
         collaborative_decision_making: max(0.2, state.collaborative_decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
+  def handle_event(state, %{type: :task_completion}) do
     # Completing tasks together strengthens team bonds and reinforces positive team orientation
-    %__MODULE__{
+    %{
       state
       | team_motivation: min(1.0, state.team_motivation + 0.1),
         empathy_expression: min(1.0, state.empathy_expression + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Criticism can challenge team orientation, requiring resilience and adaptive strategies
-    %__MODULE__{
+    %{
       state
       | group_communication: max(0.2, state.group_communication - 0.15),
         empathy_expression: max(0.2, state.empathy_expression - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -160,13 +159,13 @@ defmodule PrismaticTraits.Motivational.TeamOrientation do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -181,7 +180,7 @@ defmodule PrismaticTraits.Motivational.TeamOrientation do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -196,11 +195,10 @@ defmodule PrismaticTraits.Motivational.TeamOrientation do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

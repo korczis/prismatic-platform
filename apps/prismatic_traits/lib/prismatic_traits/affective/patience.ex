@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Affective.Patience do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Patience{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Affective.Patience do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance patience by reinforcing calm and cooperative behaviors
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.1),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can diminish patience, potentially leading to frustration
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.2, state.stress_management - 0.15),
         emotional_resilience: max(0.2, state.emotional_resilience - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_noise_environment}) do
+  def handle_event(state, %{type: :high_noise_environment}) do
     # Loud environments test patience by increasing irritation and cognitive load
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.2, state.stress_management - 0.2),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  def handle_event(state, %{type: :complex_task}) do
     # Complex tasks can strain patience, demanding more cognitive resources
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.1),
         emotional_resilience: max(0.2, state.emotional_resilience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Affective.Patience do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Affective.Patience do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Affective.Patience do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

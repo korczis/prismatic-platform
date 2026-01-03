@@ -82,43 +82,43 @@ defmodule PrismaticTraits.Social.CharismaticCommunication do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances the trait, boosting confidence and expressiveness.
-    %__MODULE__{
+    %{
       state
       | emotional_engagement: min(1.0, state.emotional_engagement + 0.1),
         persuasive_ability: min(1.0, state.persuasive_ability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can cause self-doubt, reducing the trait's effectiveness.
-    %__MODULE__{
+    %{
       state
       | emotional_engagement: max(0.3, state.emotional_engagement - 0.2),
         persuasive_ability: max(0.3, state.persuasive_ability - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :public_speaking_event}) do
+  def handle_event(state, %{type: :public_speaking_event}) do
     # Public speaking events can enhance the trait due to audience engagement and feedback.
-    %__MODULE__{
+    %{
       state
       | public_speaking_proficiency: min(1.0, state.public_speaking_proficiency + 0.2),
         interpersonal_influence: min(1.0, state.interpersonal_influence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge this trait, potentially reducing clarity and influence.
-    %__MODULE__{
+    %{
       state
       | expressive_clarity: max(0.4, state.expressive_clarity - 0.15),
         interpersonal_influence: max(0.4, state.interpersonal_influence - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Diplomacy do
           strategic_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the trait's effectiveness in fostering collaboration.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Diplomacy do
     ]
 
   @impl true
-@doc """
-Handles the successful_negotiation event and updates trait state.
+  @doc """
+  Handles the successful_negotiation event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Diplomacy{}
     iex> event = %{type: :successful_negotiation}
@@ -113,67 +112,29 @@ Handles the successful_negotiation event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Diplomacy)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :successful_negotiation}) do
+  """
 
-    # A successful negotiation enhances diplomatic skills and boosts confidence in conflict resolution.
-    %__MODULE__{
-      state
-      | negotiation_skill: min(1.0, state.negotiation_skill + 0.15),
-        conflict_resolution: min(1.0, state.conflict_resolution + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :cultural_misunderstanding}) do
-    # Cultural misunderstandings can challenge diplomatic adaptability and empathy, requiring adjustment.
-    %__MODULE__{
-      state
-      | empathy: max(0.2, state.empathy - 0.2),
-        strategic_communication: max(0.2, state.strategic_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :aggressive_encounter}) do
-    # Encounters with aggression test the trait's ability to maintain composure and strategic focus.
-    %__MODULE__{
-      state
-      | relationship_building: max(0.2, state.relationship_building - 0.15),
-        conflict_resolution: max(0.2, state.conflict_resolution - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :cross_cultural_collaboration}) do
-    # Successful cross-cultural collaboration enhances understanding and broadens diplomatic perspectives.
-    %__MODULE__{
-      state
-      | empathy: min(1.0, state.empathy + 0.2),
-        relationship_building: min(1.0, state.relationship_building + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Diplomacy.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Diplomacy.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Diplomacy.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Diplomacy.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     conflict_resolution = Map.get(state, :conflict_resolution, 0.8)
     relationship_building = Map.get(state, :relationship_building, 0.7)
     negotiation_skill = Map.get(state, :negotiation_skill, 0.75)

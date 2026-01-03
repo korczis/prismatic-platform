@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Moral.SelfInterest do
   Handles the personal_success event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Moral.SelfInterest{}
@@ -114,16 +114,15 @@ defmodule PrismaticTraits.Moral.SelfInterest do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :personal_success}) do
+  def handle_event(state, %{type: :personal_success}) do
     # Personal success reinforces self-interest by validating the focus on personal goals.
-    %__MODULE__{
+    %{
       state
       | # Success boosts focus on personal gain
         personal_gain_focus: min(1.0, state.personal_gain_focus + 0.1),
@@ -132,9 +131,9 @@ defmodule PrismaticTraits.Moral.SelfInterest do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_failure}) do
+  def handle_event(state, %{type: :team_failure}) do
     # Team failure may lead to a re-evaluation of collaborative efforts, increasing self-interest focus.
-    %__MODULE__{
+    %{
       state
       | # Failure may shift focus toward individual efforts
         personal_gain_focus: min(1.0, state.personal_gain_focus + 0.15),
@@ -143,9 +142,9 @@ defmodule PrismaticTraits.Moral.SelfInterest do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # Resolution of conflict requires compromise, which may temporarily reduce self-interest aspects.
-    %__MODULE__{
+    %{
       state
       | # Compromise reduces aggressiveness
         negotiation_aggressiveness: max(0.2, state.negotiation_aggressiveness - 0.1),
@@ -154,9 +153,9 @@ defmodule PrismaticTraits.Moral.SelfInterest do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :altruistic_action}) do
+  def handle_event(state, %{type: :altruistic_action}) do
     # Engaging in altruistic actions can reduce the focus on self-interest by shifting priorities.
-    %__MODULE__{
+    %{
       state
       | # Altruism shifts focus away from personal gain
         personal_gain_focus: max(0.2, state.personal_gain_focus - 0.2),
@@ -165,7 +164,7 @@ defmodule PrismaticTraits.Moral.SelfInterest do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -173,13 +172,13 @@ defmodule PrismaticTraits.Moral.SelfInterest do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -194,7 +193,7 @@ defmodule PrismaticTraits.Moral.SelfInterest do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -209,11 +208,10 @@ defmodule PrismaticTraits.Moral.SelfInterest do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

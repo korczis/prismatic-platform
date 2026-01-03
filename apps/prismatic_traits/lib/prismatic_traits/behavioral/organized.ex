@@ -74,43 +74,43 @@ defmodule PrismaticTraits.Behavioral.Organized do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
+  def handle_event(state, %{type: :task_completion}) do
     # Completing tasks successfully boosts task efficiency and focus.
-    %__MODULE__{
+    %{
       state
       | task_efficiency: min(1.0, state.task_efficiency + 0.1),
         focus_and_concentration: min(1.0, state.focus_and_concentration + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes challenge adaptability and can reduce focus temporarily.
-    %__MODULE__{
+    %{
       state
       | adaptability_to_change: max(0.3, state.adaptability_to_change - 0.2),
         focus_and_concentration: max(0.5, state.focus_and_concentration - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
+  def handle_event(state, %{type: :structured_environment}) do
     # A structured environment enhances task efficiency and communication clarity.
-    %__MODULE__{
+    %{
       state
       | task_efficiency: min(1.0, state.task_efficiency + 0.15),
         communication_clarity: min(1.0, state.communication_clarity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
+  def handle_event(state, %{type: :chaotic_environment}) do
     # A chaotic environment disrupts organization, leading to decreased efficiency.
-    %__MODULE__{
+    %{
       state
       | environment_management: max(0.2, state.environment_management - 0.25),
         task_efficiency: max(0.4, state.task_efficiency - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

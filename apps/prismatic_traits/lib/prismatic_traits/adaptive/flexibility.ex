@@ -84,8 +84,6 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
       collaborative_efforts: 0.9
     ]
 
-
-
   @doc """
 
 
@@ -94,7 +92,7 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
 
 
 
-  
+
 
 
 
@@ -102,7 +100,7 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
 
 
 
-  
+
 
 
 
@@ -126,18 +124,16 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
 
 
 
-  
+
 
 
 
   """
 
-
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :environment_change}) do
+  def handle_event(state, %{type: :environment_change}) do
     # Environmental changes can enhance or hinder flexibility depending on their nature.
-    %__MODULE__{
+    %{
       state
       | # Dynamic environments enhance adaptive thinking.
         adaptive_thinking: min(1.0, state.adaptive_thinking + 0.1),
@@ -146,9 +142,9 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :interpersonal_conflict}) do
+  def handle_event(state, %{type: :interpersonal_conflict}) do
     # Conflict situations test flexibility, often requiring increased emotional regulation.
-    %__MODULE__{
+    %{
       state
       | # Conflict may hinder open communication.
         open_communication: max(0.5, state.open_communication - 0.2),
@@ -157,9 +153,9 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_collaboration}) do
+  def handle_event(state, %{type: :positive_collaboration}) do
     # Positive collaboration boosts flexibility by enhancing collaborative efforts.
-    %__MODULE__{
+    %{
       state
       | # Positive collaborations enhance teamwork.
         collaborative_efforts: min(1.0, state.collaborative_efforts + 0.15),
@@ -168,9 +164,7 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
-
-
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -180,7 +174,7 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
 
 
 
-  
+
 
 
 
@@ -188,7 +182,7 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
 
 
 
-  
+
 
 
 
@@ -208,7 +202,7 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
 
 
 
-  
+
 
 
 
@@ -228,13 +222,11 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
 
 
 
-  
+
 
 
 
   """
-
-
 
   @impl true
   def prompt_instructions(state) do

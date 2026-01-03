@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Social.ConflictSeeking do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :enter_conflict}) do
+  def handle_event(state, %{type: :enter_conflict}) do
     # This event represents entering a conflict scenario which naturally heightens the conflict-seeking behavior
-    %__MODULE__{
+    %{
       state
       | engagement_in_conflict: min(1.0, state.engagement_in_conflict + 0.2),
         assertive_communication: min(1.0, state.assertive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resolution}) do
+  def handle_event(state, %{type: :resolution}) do
     # Resolution of a conflict can reduce the need for assertiveness, as the conflict's purpose is fulfilled
-    %__MODULE__{
+    %{
       state
       | engagement_in_conflict: max(0.5, state.engagement_in_conflict - 0.15),
         assertive_communication: max(0.5, state.assertive_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_cooperation}) do
+  def handle_event(state, %{type: :group_cooperation}) do
     # Cooperation scenarios may slightly diminish the trait's influence as harmony is prioritized
-    %__MODULE__{
+    %{
       state
       | persistence_in_debate: max(0.5, state.persistence_in_debate - 0.1),
         competitive_edge: max(0.6, state.competitive_edge - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :competitive_challenge}) do
+  def handle_event(state, %{type: :competitive_challenge}) do
     # Competitive challenges enhance the trait by exciting its competitive and assertive elements
-    %__MODULE__{
+    %{
       state
       | competitive_edge: min(1.0, state.competitive_edge + 0.2),
         persistence_in_debate: min(1.0, state.persistence_in_debate + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AdventurousMindset do
           innovative_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction encourages exploration and enthusiasm for new experiences.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.AdventurousMindset do
     ]
 
   @impl true
-@doc """
-Handles the new_experience event and updates trait state.
+  @doc """
+  Handles the new_experience event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AdventurousMindset{}
     iex> event = %{type: :new_experience}
@@ -115,67 +114,29 @@ Handles the new_experience event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AdventurousMindset)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :new_experience}) do
+  """
 
-    # Experiencing something new boosts the adventurous mindset, enhancing curiosity and willingness to explore.
-    %__MODULE__{
-      state
-      | novelty_seeking: min(1.0, state.novelty_seeking + 0.15),
-        creative_problem_solving: min(1.0, state.creative_problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_decision}) do
-    # High-pressure decisions temporarily reduce risk-taking to focus on more cautious and pragmatic approaches.
-    %__MODULE__{
-      state
-      | risk_taking: max(0.2, state.risk_taking - 0.2),
-        adaptability: max(0.2, state.adaptability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks slightly decrease novelty-seeking as they provide less stimulation and exploration.
-    %__MODULE__{
-      state
-      | novelty_seeking: max(0.2, state.novelty_seeking - 0.1),
-        innovative_thinking: max(0.2, state.innovative_thinking - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # In conflict, adaptability decreases slightly as focus shifts to finding solutions rather than exploring.
-    %__MODULE__{
-      state
-      | adaptability: max(0.2, state.adaptability - 0.1),
-        creative_problem_solving: min(1.0, state.creative_problem_solving + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AdventurousMindset.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AdventurousMindset.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AdventurousMindset.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AdventurousMindset.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     risk_taking = Map.get(state, :risk_taking, 0.7)
     _novelty_seeking = Map.get(state, :novelty_seeking, 0.8)
     adaptability = Map.get(state, :adaptability, 0.75)

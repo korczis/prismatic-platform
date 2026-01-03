@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SpontaneousCreativity do
           adaptive_behavior: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fosters inspiration and enhances creative flow.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.SpontaneousCreativity do
     ]
 
   @impl true
-@doc """
-Handles the inspiration_surge event and updates trait state.
+  @doc """
+  Handles the inspiration_surge event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SpontaneousCreativity{}
     iex> event = %{type: :inspiration_surge}
@@ -114,67 +113,29 @@ Handles the inspiration_surge event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SpontaneousCreativity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :inspiration_surge}) do
+  """
 
-    # An inspiration surge boosts creativity aspects significantly, enhancing idea generation and abstract thinking.
-    %__MODULE__{
-      state
-      | idea_generation: min(1.0, state.idea_generation + 0.2),
-        abstract_thinking: min(1.0, state.abstract_thinking + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
-    # Stressful situations can hamper creativity, decreasing idea generation and emotional resilience.
-    %__MODULE__{
-      state
-      | idea_generation: max(0.2, state.idea_generation - 0.2),
-        emotional_resilience: max(0.2, state.emotional_resilience - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks may reduce engagement, slightly decreasing abstract thinking and adaptive behavior.
-    %__MODULE__{
-      state
-      | abstract_thinking: max(0.3, state.abstract_thinking - 0.1),
-        adaptive_behavior: max(0.3, state.adaptive_behavior - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
-    # Creative challenges stimulate growth in problem-solving and adaptive behavior.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.15),
-        adaptive_behavior: min(1.0, state.adaptive_behavior + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SpontaneousCreativity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SpontaneousCreativity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SpontaneousCreativity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SpontaneousCreativity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     idea_generation = Map.get(state, :idea_generation, 0.8)
     abstract_thinking = Map.get(state, :abstract_thinking, 0.7)
 

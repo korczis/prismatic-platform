@@ -87,13 +87,13 @@ defmodule PrismaticTraits.Affective.Pessimism do
   Handles the encounter_negative_scenario event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Pessimism{}
@@ -111,50 +111,49 @@ defmodule PrismaticTraits.Affective.Pessimism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_negative_scenario}) do
+  def handle_event(state, %{type: :encounter_negative_scenario}) do
     # A negative scenario reinforces current pessimistic tendencies
-    %__MODULE__{
+    %{
       state
       | risk_aversion: min(1.0, state.risk_aversion + 0.1),
         negative_bias: min(1.0, state.negative_bias + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
+  def handle_event(state, %{type: :receive_positive_feedback}) do
     # Positive feedback slightly reduces pessimism but doesn't eliminate it
-    %__MODULE__{
+    %{
       state
       | negative_bias: max(0.5, state.negative_bias - 0.1),
         stress_tolerance: min(1.0, state.stress_tolerance + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :enter_conflict}) do
+  def handle_event(state, %{type: :enter_conflict}) do
     # Conflict scenarios heighten pessimistic outlooks significantly
-    %__MODULE__{
+    %{
       state
       | risk_aversion: min(1.0, state.risk_aversion + 0.15),
         stress_tolerance: max(0.4, state.stress_tolerance - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stable_environment}) do
+  def handle_event(state, %{type: :stable_environment}) do
     # A stable environment maintains current pessimistic tendencies
-    %__MODULE__{
+    %{
       state
       | risk_aversion: state.risk_aversion,
         negative_bias: state.negative_bias
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -162,13 +161,13 @@ defmodule PrismaticTraits.Affective.Pessimism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -183,7 +182,7 @@ defmodule PrismaticTraits.Affective.Pessimism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -198,11 +197,10 @@ defmodule PrismaticTraits.Affective.Pessimism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

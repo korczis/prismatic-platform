@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Social.CautiousInteraction do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback boosts confidence in social interactions.
-    %__MODULE__{
+    %{
       state
       | communication_style: min(1.0, state.communication_style + 0.1),
         emotional_self_regulation: min(1.0, state.emotional_self_regulation + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback increases caution, leading to more reserved behavior.
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.1),
         conflict_avoidance: min(1.0, state.conflict_avoidance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict situations heighten the need for conflict avoidance.
-    %__MODULE__{
+    %{
       state
       | conflict_avoidance: min(1.0, state.conflict_avoidance + 0.15),
         emotional_self_regulation: max(0.5, state.emotional_self_regulation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_setting}) do
+  def handle_event(state, %{type: :familiar_setting}) do
     # Being in a familiar setting reduces perceived social risk.
-    %__MODULE__{
+    %{
       state
       | risk_assessment: max(0.6, state.risk_assessment - 0.1),
         communication_style: min(1.0, state.communication_style + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.EmotionalResilience do
           conflict_resolution: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce emotional stability and adaptive coping strategies.
@@ -94,10 +93,10 @@ defmodule PrismaticTraits.Cognitive.EmotionalResilience do
     ]
 
   @impl true
-@doc """
-Handles the positive_experience event and updates trait state.
+  @doc """
+  Handles the positive_experience event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.EmotionalResilience{}
     iex> event = %{type: :positive_experience}
@@ -105,67 +104,29 @@ Handles the positive_experience event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalResilience)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_experience}) do
+  """
 
-    # Positive experiences enhance emotional resilience by reinforcing adaptive coping mechanisms.
-    %__MODULE__{
-      state
-      | stress_management: min(1.0, state.stress_management + 0.1),
-        positive_outlook: min(1.0, state.positive_outlook + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
-    # Conflict can challenge emotional resilience, impacting emotional control and conflict resolution.
-    %__MODULE__{
-      state
-      | emotional_control: max(0.3, state.emotional_control - 0.15),
-        conflict_resolution: max(0.3, state.conflict_resolution - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
-    # Stressful situations test resilience, affecting stress management and adaptability.
-    %__MODULE__{
-      state
-      | stress_management: max(0.4, state.stress_management - 0.2),
-        adaptability: max(0.5, state.adaptability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
-    # Supportive interactions bolster resilience, enhancing emotional control and positive outlook.
-    %__MODULE__{
-      state
-      | emotional_control: min(1.0, state.emotional_control + 0.1),
-        positive_outlook: min(1.0, state.positive_outlook + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.EmotionalResilience.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.EmotionalResilience.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.EmotionalResilience.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.EmotionalResilience.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     stress_management = Map.get(state, :stress_management, 0.7)
     positive_outlook = Map.get(state, :positive_outlook, 0.7)
     _emotional_control = Map.get(state, :emotional_control, 0.7)

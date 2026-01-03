@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ConservativeApproach do
           communication_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence, encouraging adherence to known strategies
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.ConservativeApproach do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ConservativeApproach{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConservativeApproach)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances confidence, supporting a more balanced conservative approach
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.1),
-        communication_style: min(1.0, state.communication_style + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback increases caution, reinforcing risk-averse behavior
-    %__MODULE__{
-      state
-      | risk_assessment: max(0.2, state.risk_assessment - 0.1),
-        decision_making: max(0.2, state.decision_making - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks solidify comfort with familiar processes, enhancing stability
-    %__MODULE__{
-      state
-      | information_processing: min(1.0, state.information_processing + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # Unexpected changes increase stress, heightening conservative tendencies
-    %__MODULE__{
-      state
-      | risk_assessment: max(0.2, state.risk_assessment - 0.15),
-        communication_style: max(0.2, state.communication_style - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ConservativeApproach.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ConservativeApproach.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ConservativeApproach.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ConservativeApproach.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     risk_assessment = Map.get(state, :risk_assessment, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.75)
 

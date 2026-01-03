@@ -3,71 +3,39 @@ defmodule PrismaticTraits.Behavioral.Independent do
   Independent trait implementation representing a strong sense of autonomy and self-reliance.
 
   This trait reflects a tendency toward self-direction, decision-making autonomy, and influences behaviors such as initiative-taking and personal accountability.The Independent trait embodies a strong preference for autonomy, often manifesting in self-reliant decision-making and minimal reliance on external validation. Individuals with this trait tend to prioritize personal goals and exhibit initiative in pursuing objectives without seeking approval.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Emotional.Resilience,
-      PrismaticTraits.Behavioral.Resourceful
-    ],
-    opposing_traits: [
-      PrismaticTraits.Behavioral.Dependent,
-      PrismaticTraits.Social.Conformist,
-      PrismaticTraits.Emotional.Needy
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :decision_making,
-      :initiative,
-      :problem_solving,
-      :self_motivation,
-      :goal_setting
-    ],
-    prompt_instructions: """
-    Express independence by focusing on self-driven narratives and examples.
+  """
 
-    Specifically:
-    - Adopt a confident and assertive tone
-    - Use decisive and empowering language
-    - Frame situations from a personal perspective of control
-    - Convey emotions with strength and clarity
-    - Approach interactions with a focus on personal agency and responsibility
-    """,
-    state: [
-      decision_making: 0.85,
-      initiative: 0.8,
-      self_motivation: 0.9,
-      goal_setting: 0.75
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the independent trait by validating self-reliant actions
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         self_motivation: min(1.0, state.self_motivation + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
+  def handle_event(state, %{type: :high_pressure_situation}) do
     # High-pressure situations might require collaboration, slightly reducing independence
-    %__MODULE__{
+    %{
       state
       | initiative: max(0.2, state.initiative - 0.1),
         goal_setting: max(0.2, state.goal_setting - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict can cause a temporary retreat or reassessment, slightly reducing independence
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.3, state.decision_making - 0.15),
         initiative: max(0.3, state.initiative - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

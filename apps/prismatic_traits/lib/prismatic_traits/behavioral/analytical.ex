@@ -84,42 +84,42 @@ defmodule PrismaticTraits.Behavioral.Analytical do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
+  def handle_event(state, %{type: :complex_problem}) do
     # Complex problems stimulate analytical thinking, enhancing critical thinking and logical reasoning.
-    %__MODULE__{
+    %{
       state
       | critical_thinking: min(1.0, state.critical_thinking + 0.1),
         logical_reasoning: min(1.0, state.logical_reasoning + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks can dull the sharpness of analytical capabilities, slightly decreasing pattern recognition.
-    %__MODULE__{
+    %{
       state
       | pattern_recognition: max(0.5, state.pattern_recognition - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_effort}) do
+  def handle_event(state, %{type: :collaborative_effort}) do
     # Collaborative efforts can introduce new perspectives, enhancing pattern recognition and evidence evaluation.
-    %__MODULE__{
+    %{
       state
       | pattern_recognition: min(1.0, state.pattern_recognition + 0.1),
         evidence_evaluation: min(1.0, state.evidence_evaluation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
+  def handle_event(state, %{type: :unexpected_challenge}) do
     # Unexpected challenges may temporarily unsettle systematic planning and evidence evaluation.
-    %__MODULE__{
+    %{
       state
       | systematic_planning: max(0.5, state.systematic_planning - 0.1),
         evidence_evaluation: max(0.5, state.evidence_evaluation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

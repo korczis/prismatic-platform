@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Moral.Egoism do
   Handles the personal_success event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Moral.Egoism{}
@@ -114,50 +114,49 @@ defmodule PrismaticTraits.Moral.Egoism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :personal_success}) do
+  def handle_event(state, %{type: :personal_success}) do
     # Personal success reinforces egoistic tendencies as it validates self-interest.
-    %__MODULE__{
+    %{
       state
       | self_focus: min(1.0, state.self_focus + 0.1),
         assertiveness: min(1.0, state.assertiveness + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_success}) do
+  def handle_event(state, %{type: :collaborative_success}) do
     # Collaborative success might slightly reduce egoism as it highlights the value of teamwork.
-    %__MODULE__{
+    %{
       state
       | self_focus: max(0.2, state.self_focus - 0.1),
         empathy_suppression: max(0.2, state.empathy_suppression - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # In conflict situations, egoism might decrease to facilitate resolution and understanding.
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.1),
         empathy_suppression: max(0.2, state.empathy_suppression - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :ethical_decision}) do
+  def handle_event(state, %{type: :ethical_decision}) do
     # Making ethical decisions can reduce egoistic tendencies as they require considering others' needs.
-    %__MODULE__{
+    %{
       state
       | self_focus: max(0.2, state.self_focus - 0.2),
         assertiveness: max(0.2, state.assertiveness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -165,13 +164,13 @@ defmodule PrismaticTraits.Moral.Egoism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -186,7 +185,7 @@ defmodule PrismaticTraits.Moral.Egoism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -201,11 +200,10 @@ defmodule PrismaticTraits.Moral.Egoism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

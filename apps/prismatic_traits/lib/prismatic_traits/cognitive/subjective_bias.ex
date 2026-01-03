@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SubjectiveBias do
           conflict_resolution: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In a positive interaction, subjective bias tends to reinforce personal validation and agreement.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.SubjectiveBias do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SubjectiveBias{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SubjectiveBias)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces personal judgment and emotional interpretation, enhancing subjective bias.
-    %__MODULE__{
-      state
-      | personal_judgment: min(1.0, state.personal_judgment + 0.1),
-        emotional_interpretation: min(1.0, state.emotional_interpretation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :critical_discussion}) do
-    # A critical discussion challenges subjective biases, encouraging more objective decision-making.
-    %__MODULE__{
-      state
-      | personal_judgment: max(0.2, state.personal_judgment - 0.2),
-        decision_making_style: max(0.2, state.decision_making_style - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_stress}) do
-    # Emotional stress increases reliance on personal bias, affecting judgment and communication.
-    %__MODULE__{
-      state
-      | emotional_interpretation: min(1.0, state.emotional_interpretation + 0.2),
-        communication_tone: max(0.2, state.communication_tone - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_work}) do
-    # Collaborative work encourages balancing subjective views with group input, reducing personal bias.
-    %__MODULE__{
-      state
-      | conflict_resolution: min(1.0, state.conflict_resolution + 0.15),
-        decision_making_style: min(1.0, state.decision_making_style + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SubjectiveBias.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SubjectiveBias.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SubjectiveBias.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SubjectiveBias.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     personal_judgment = Map.get(state, :personal_judgment, 0.7)
     emotional_interpretation = Map.get(state, :emotional_interpretation, 0.75)
 

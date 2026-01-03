@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Impulsivity do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts impulsivity by reinforcing confidence and reducing hesitation
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.1),
         social_engagement: min(1.0, state.social_engagement + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can slightly reduce impulsivity as it introduces doubt and caution
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.1),
         risk_taking: max(0.2, state.risk_taking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations might decrease impulsivity as focus shifts to managing stress
-    %__MODULE__{
+    %{
       state
       | immediate_gratification: max(0.2, state.immediate_gratification - 0.15),
         decision_making: max(0.2, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :simple_decision}) do
+  def handle_event(state, %{type: :simple_decision}) do
     # Simple decisions can enhance impulsivity due to perceived low risk
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.2),
         risk_taking: min(1.0, state.risk_taking + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

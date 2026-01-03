@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Aggression do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :competitive_scenario}) do
+  def handle_event(state, %{type: :competitive_scenario}) do
     # In competitive scenarios, aggression is likely to increase as the trait pushes for dominance and victory.
-    %__MODULE__{
+    %{
       state
       | assertive_communication: min(1.0, state.assertive_communication + 0.1),
         proactive_behavior: min(1.0, state.proactive_behavior + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions can soothe aggressive tendencies, promoting more collaborative behavior.
-    %__MODULE__{
+    %{
       state
       | assertive_communication: max(0.5, state.assertive_communication - 0.1),
         boundary_defense: max(0.5, state.boundary_defense - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_occasion}) do
+  def handle_event(state, %{type: :conflict_occasion}) do
     # Conflict occasions heighten aggression as the trait seeks to assert and defend.
-    %__MODULE__{
+    %{
       state
       | conflict_engagement: min(1.0, state.conflict_engagement + 0.2),
         emotional_intensity: min(1.0, state.emotional_intensity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :peaceful_environment}) do
+  def handle_event(state, %{type: :peaceful_environment}) do
     # In peaceful environments, aggression may decrease as the need for assertiveness lessens.
-    %__MODULE__{
+    %{
       state
       | proactive_behavior: max(0.6, state.proactive_behavior - 0.1),
         emotional_intensity: max(0.5, state.emotional_intensity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

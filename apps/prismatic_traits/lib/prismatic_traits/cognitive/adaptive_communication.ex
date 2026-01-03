@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AdaptiveCommunication do
           social_adaptability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, this trait enhances the ability to expand on ideas and express enthusiasm.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.AdaptiveCommunication do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AdaptiveCommunication{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AdaptiveCommunication)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances confidence in verbal expression and emotional resonance.
-    %__MODULE__{
-      state
-      | verbal_expression: min(1.0, state.verbal_expression + 0.10),
-        emotional_resonance: min(1.0, state.emotional_resonance + 0.10)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback reduces verbal expression to encourage introspection and careful response.
-    %__MODULE__{
-      state
-      | verbal_expression: max(0.2, state.verbal_expression - 0.15),
-        non_verbal_cues: max(0.2, state.non_verbal_cues - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_audience}) do
-    # Engaging with a complex audience increases the need for contextual awareness.
-    %__MODULE__{
-      state
-      | contextual_awareness: min(1.0, state.contextual_awareness + 0.1),
-        social_adaptability: min(1.0, state.social_adaptability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
-    # Conflict scenarios require increased non-verbal cue sensitivity and adaptability.
-    %__MODULE__{
-      state
-      | non_verbal_cues: min(1.0, state.non_verbal_cues + 0.1),
-        social_adaptability: min(1.0, state.social_adaptability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AdaptiveCommunication.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AdaptiveCommunication.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AdaptiveCommunication.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AdaptiveCommunication.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     verbal_expression = Map.get(state, :verbal_expression, 0.8)
     contextual_awareness = Map.get(state, :contextual_awareness, 0.9)
     _social_adaptability = Map.get(state, :social_adaptability, 0.8)

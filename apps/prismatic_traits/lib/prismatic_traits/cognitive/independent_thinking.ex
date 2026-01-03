@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.IndependentThinking do
           autonomous_learning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage and reinforce self-driven thoughts and learning.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.IndependentThinking do
     ]
 
   @impl true
-@doc """
-Handles the exposure_to_new_ideas event and updates trait state.
+  @doc """
+  Handles the exposure_to_new_ideas event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.IndependentThinking{}
     iex> event = %{type: :exposure_to_new_ideas}
@@ -116,58 +115,29 @@ Handles the exposure_to_new_ideas event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.IndependentThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :exposure_to_new_ideas}) do
+  """
 
-    # Exposure to new ideas stimulates independent thinking, enhancing problem-solving and idea generation
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        idea_generation: min(1.0, state.idea_generation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :criticism_received}) do
-    # Constructive criticism can enhance critical analysis but may decrease temporary self-reflection
-    %__MODULE__{
-      state
-      | critical_analysis: min(1.0, state.critical_analysis + 0.1),
-        self_reflection: max(0.5, state.self_reflection - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
-    # A restrictive environment can stifle independent thinking, reducing self-reflection and autonomous learning
-    %__MODULE__{
-      state
-      | self_reflection: max(0.3, state.self_reflection - 0.2),
-        autonomous_learning: max(0.4, state.autonomous_learning - 0.3)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.IndependentThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.IndependentThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.IndependentThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.IndependentThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     problem_solving = Map.get(state, :problem_solving, 0.75)
     critical_analysis = Map.get(state, :critical_analysis, 0.8)
     idea_generation = Map.get(state, :idea_generation, 0.75)

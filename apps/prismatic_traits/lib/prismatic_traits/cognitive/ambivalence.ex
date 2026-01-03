@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Ambivalence do
           perspective_taking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Ambivalence increases when interactions are positive, due to a heightened awareness of contrasting emotions.
@@ -93,10 +92,10 @@ defmodule PrismaticTraits.Cognitive.Ambivalence do
     ]
 
   @impl true
-@doc """
-Handles the interaction_positive event and updates trait state.
+  @doc """
+  Handles the interaction_positive event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Ambivalence{}
     iex> event = %{type: :interaction_positive}
@@ -104,58 +103,29 @@ Handles the interaction_positive event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Ambivalence)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :interaction_positive}) do
+  """
 
-    # Positive interactions can enhance the state of ambivalence by introducing additional positive emotions that compete with existing doubts.
-    %__MODULE__{
-      state
-      | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
-        perspective_taking: min(1.0, state.perspective_taking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :interaction_conflict}) do
-    # Conflict situations tend to reduce ambivalence by forcing decisions and reducing the luxury of indecision.
-    %__MODULE__{
-      state
-      | decision_making_process: max(0.2, state.decision_making_process - 0.2),
-        conflict_resolution: max(0.2, state.conflict_resolution - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :thoughtful_consideration}) do
-    # Thoughtful consideration increases ambivalence as multiple perspectives are weighed more heavily.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.2),
-        decision_making_process: min(1.0, state.decision_making_process + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Ambivalence.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Ambivalence.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Ambivalence.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Ambivalence.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making_process = Map.get(state, :decision_making_process, 0.7)
     emotional_regulation = Map.get(state, :emotional_regulation, 0.65)
 

@@ -84,42 +84,42 @@ defmodule PrismaticTraits.Behavioral.Responsibility do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :success_event}) do
+  def handle_event(state, %{type: :success_event}) do
     # Successful completion of tasks boosts the confidence in one's responsibility, enhancing task management and reliability.
-    %__MODULE__{
+    %{
       state
       | task_completion: min(1.0, state.task_completion + 0.1),
         reliability: min(1.0, state.reliability + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :deadline_missed}) do
+  def handle_event(state, %{type: :deadline_missed}) do
     # Missing a deadline can negatively affect perceived reliability and time management, necessitating a recalibration.
-    %__MODULE__{
+    %{
       state
       | time_management: max(0.2, state.time_management - 0.2),
         reliability: max(0.2, state.reliability - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_event}) do
+  def handle_event(state, %{type: :conflict_event}) do
     # Conflicts can stress the responsibility trait, leading to temporary reductions in organizational skills.
-    %__MODULE__{
+    %{
       state
       | organizational_skills: max(0.3, state.organizational_skills - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback reinforces reliability and encourages continued goal setting and task completion.
-    %__MODULE__{
+    %{
       state
       | goal_setting: min(1.0, state.goal_setting + 0.1),
         task_completion: min(1.0, state.task_completion + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

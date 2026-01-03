@@ -87,13 +87,13 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Perceptual.PatternRecognition{}
@@ -111,50 +111,49 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances confidence and encourages the exploration of patterns, thus increasing effectiveness.
-    %__MODULE__{
+    %{
       state
       | analytical_thinking: min(1.0, state.analytical_thinking + 0.1),
         creative_problem_solving: min(1.0, state.creative_problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress can distract and diminish the ability to concentrate on identifying patterns, thus reducing effectiveness.
-    %__MODULE__{
+    %{
       state
       | cognitive_flexibility: max(0.2, state.cognitive_flexibility - 0.2),
         abstract_thinking: max(0.2, state.abstract_thinking - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :intellectual_challenge}) do
+  def handle_event(state, %{type: :intellectual_challenge}) do
     # Intellectual challenges stimulate the trait, enhancing its ability to process complex patterns.
-    %__MODULE__{
+    %{
       state
       | analytical_thinking: min(1.0, state.analytical_thinking + 0.15),
         anticipatory_insight: min(1.0, state.anticipatory_insight + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :ambient_noise}) do
+  def handle_event(state, %{type: :ambient_noise}) do
     # Ambient noise can be distracting, slightly reducing the ability to focus on patterns.
-    %__MODULE__{
+    %{
       state
       | abstract_thinking: max(0.2, state.abstract_thinking - 0.1),
         cognitive_flexibility: max(0.2, state.cognitive_flexibility - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -162,13 +161,13 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -183,7 +182,7 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -198,11 +197,10 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

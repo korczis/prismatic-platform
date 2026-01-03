@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.PassiveDecisionMaking do
           communication_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In a supportive environment, this trait tends to flourish, allowing the individual to feel secure in deferring decisions.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.PassiveDecisionMaking do
     ]
 
   @impl true
-@doc """
-Handles the supportive_feedback event and updates trait state.
+  @doc """
+  Handles the supportive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.PassiveDecisionMaking{}
     iex> event = %{type: :supportive_feedback}
@@ -113,58 +112,29 @@ Handles the supportive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.PassiveDecisionMaking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
+  """
 
-    # Supportive feedback increases confidence, leading to improved group dynamics and better communication.
-    %__MODULE__{
-      state
-      | group_dynamics: min(1.0, state.group_dynamics + 0.2),
-        communication_style: min(1.0, state.communication_style + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
-    # High pressure situations decrease emotional resilience and increase decision avoidance.
-    %__MODULE__{
-      state
-      | emotional_resilience: max(0.2, state.emotional_resilience - 0.2),
-        decision_avoidance: min(1.0, state.decision_avoidance + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
-    # Complex decisions can lead to increased decision avoidance and reliance on others.
-    %__MODULE__{
-      state
-      | decision_avoidance: min(1.0, state.decision_avoidance + 0.2),
-        group_dynamics: max(0.2, state.group_dynamics - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.PassiveDecisionMaking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.PassiveDecisionMaking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.PassiveDecisionMaking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.PassiveDecisionMaking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_avoidance = Map.get(state, :decision_avoidance, 0.6)
     group_dynamics = Map.get(state, :group_dynamics, 0.7)
 

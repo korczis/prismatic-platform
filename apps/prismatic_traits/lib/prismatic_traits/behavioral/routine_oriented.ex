@@ -3,81 +3,48 @@ defmodule PrismaticTraits.Behavioral.RoutineOriented do
   Routine_oriented trait implementation representing a structured and predictable approach to tasks and environments.
 
   This trait reflects a tendency toward systematic behaviors and influences how individuals organize their daily activities and respond to changes.The Routine Oriented trait represents individuals who thrive on structure and predictability. They tend to organize their environments and activities systematically, preferring consistency and routine over novelty. This trait influences their approach to problem-solving, decision-making, and communication, often favoring methods that have been tested and proven reliable.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.AnalyticalThinking,
-      PrismaticTraits.Behavioral.Responsibility,
-      PrismaticTraits.Social.Collaborative
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Behavioral.Spontaneity,
-      PrismaticTraits.Social.Adaptability
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :task_management,
-      :decision_making,
-      :problem_solving,
-      :time_management,
-      :communication_style
-    ],
-    prompt_instructions: """
-    Express the Routine Oriented trait by emphasizing structured and predictable communication.
+  """
 
-    Specifically:
-    - Use clear and precise language that conveys reliability
-    - Focus on organized and logical presentation of information
-    - Maintain a calm and steady tone, avoiding emotional highs and lows
-    - Approach interactions with a focus on stability and consistency
-    - Prioritize orderly and sequential thought processes
-    """,
-    state: [
-      task_management: 0.8,
-      decision_making: 0.75,
-      problem_solving: 0.85,
-      time_management: 0.9,
-      communication_style: 0.8
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :routine_disruption}) do
+  def handle_event(state, %{type: :routine_disruption}) do
     # Routine disruptions challenge the trait, requiring adaptation and reducing its effectiveness.
-    %__MODULE__{
+    %{
       state
       | task_management: max(0.5, state.task_management - 0.15),
         communication_style: max(0.6, state.communication_style - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_reinforcement}) do
+  def handle_event(state, %{type: :routine_reinforcement}) do
     # Reinforcement of routines strengthens the trait, enhancing structured behaviors.
-    %__MODULE__{
+    %{
       state
       | task_management: min(1.0, state.task_management + 0.1),
         decision_making: min(1.0, state.decision_making + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes require flexibility, challenging the routine-oriented mindset.
-    %__MODULE__{
+    %{
       state
       | problem_solving: max(0.6, state.problem_solving - 0.2),
         time_management: max(0.7, state.time_management - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_optimization}) do
+  def handle_event(state, %{type: :routine_optimization}) do
     # Optimizing routines enhances efficiency and strengthens the trait's core aspects.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.1),
         time_management: min(1.0, state.time_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

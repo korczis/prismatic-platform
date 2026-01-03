@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Pragmatism do
           efficiency: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction, such as receiving constructive feedback, enhances practicality by boosting confidence in decision-making.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Pragmatism do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Pragmatism{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Pragmatism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances decision-making and efficiency, boosting confidence in pragmatic solutions.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        efficiency: min(1.0, state.efficiency + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can reduce confidence in decision-making and adaptability temporarily.
-    %__MODULE__{
-      state
-      | decision_making: max(0.5, state.decision_making - 0.1),
-        adaptability: max(0.6, state.adaptability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
-    # Achieving goals enhances problem solving and reinforces pragmatic approaches.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.15),
-        goal_setting: min(1.0, state.goal_setting + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict can decrease efficiency and decision-making ability as focus shifts to resolution.
-    %__MODULE__{
-      state
-      | efficiency: max(0.5, state.efficiency - 0.15),
-        decision_making: max(0.5, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Pragmatism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Pragmatism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Pragmatism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Pragmatism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.8)
     problem_solving = Map.get(state, :problem_solving, 0.75)
 

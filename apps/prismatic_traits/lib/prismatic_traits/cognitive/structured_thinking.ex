@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.StructuredThinking do
           prioritization: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, structured thinking thrives, enhancing clarity and organization.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.StructuredThinking do
     ]
 
   @impl true
-@doc """
-Handles the complex_problem event and updates trait state.
+  @doc """
+  Handles the complex_problem event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.StructuredThinking{}
     iex> event = %{type: :complex_problem}
@@ -114,67 +113,29 @@ Handles the complex_problem event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.StructuredThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
+  """
 
-    # When faced with a complex problem, structured thinkers thrive, enhancing their critical thinking and systematic analysis.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.1),
-        systematic_analysis: min(1.0, state.systematic_analysis + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_task}) do
-    # Ambiguity challenges structured thinkers, reducing their ability to recognize patterns and sequence logically.
-    %__MODULE__{
-      state
-      | pattern_recognition: max(0.2, state.pattern_recognition - 0.2),
-        logical_sequencing: max(0.2, state.logical_sequencing - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_effort}) do
-    # Collaboration enhances the ability to prioritize tasks and fosters logical sequencing through shared understanding.
-    %__MODULE__{
-      state
-      | prioritization: min(1.0, state.prioritization + 0.1),
-        logical_sequencing: min(1.0, state.logical_sequencing + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
-    # A chaotic environment disrupts structured thinking, decreasing systematic analysis and prioritization.
-    %__MODULE__{
-      state
-      | systematic_analysis: max(0.2, state.systematic_analysis - 0.15),
-        prioritization: max(0.2, state.prioritization - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.StructuredThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.StructuredThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.StructuredThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.StructuredThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.8)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
 

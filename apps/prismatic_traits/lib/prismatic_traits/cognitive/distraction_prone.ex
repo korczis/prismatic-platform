@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DistractionProne do
           prioritization_ability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide stimulating engagement, enhancing focus temporarily.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.DistractionProne do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DistractionProne{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DistractionProne)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback boosts confidence, enhancing attention control and task management temporarily.
-    %__MODULE__{
-      state
-      | attention_control: min(1.0, state.attention_control + 0.1),
-        task_management: min(1.0, state.task_management + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can increase self-doubt, reducing attention control and focus duration.
-    %__MODULE__{
-      state
-      | attention_control: max(0.2, state.attention_control - 0.1),
-        focus_duration: max(0.2, state.focus_duration - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress levels can exacerbate distraction, reducing task management and prioritization ability.
-    %__MODULE__{
-      state
-      | task_management: max(0.2, state.task_management - 0.2),
-        prioritization_ability: max(0.2, state.prioritization_ability - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
-    # New challenges can engage interest, improving multi-tasking and focus duration initially.
-    %__MODULE__{
-      state
-      | multi_tasking: min(1.0, state.multi_tasking + 0.15),
-        focus_duration: min(1.0, state.focus_duration + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DistractionProne.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DistractionProne.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DistractionProne.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DistractionProne.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     attention_control = Map.get(state, :attention_control, 0.6)
     task_management = Map.get(state, :task_management, 0.5)
 

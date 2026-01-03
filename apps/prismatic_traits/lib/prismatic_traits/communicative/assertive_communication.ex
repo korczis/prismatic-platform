@@ -78,34 +78,34 @@ defmodule PrismaticTraits.Communicative.AssertiveCommunication do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback increases confidence in one's assertiveness, enhancing self-expression and clarity
-    %__MODULE__{
+    %{
       state
       | self_expression: min(1.0, state.self_expression + 0.1),
         clarity_in_communication: min(1.0, state.clarity_in_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may challenge assertiveness, slightly decreasing negotiation skills and self-expression
-    %__MODULE__{
+    %{
       state
       | negotiation_skills: max(0.5, state.negotiation_skills - 0.15),
         self_expression: max(0.6, state.self_expression - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_emotion_context}) do
+  def handle_event(state, %{type: :high_emotion_context}) do
     # High emotional contexts can strain assertiveness, impacting conflict resolution and boundary assertion
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.6, state.conflict_resolution - 0.1),
         assertion_of_boundaries: max(0.7, state.assertion_of_boundaries - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

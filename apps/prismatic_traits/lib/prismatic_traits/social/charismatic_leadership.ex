@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Social.CharismaticLeadership do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_presentation}) do
+  def handle_event(state, %{type: :successful_presentation}) do
     # A successful presentation boosts the leader's influence, enhancing group cohesion and vision communication.
-    %__MODULE__{
+    %{
       state
       | group_cohesion: min(1.0, state.group_cohesion + 0.1),
         vision_communication: min(1.0, state.vision_communication + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution_success}) do
+  def handle_event(state, %{type: :conflict_resolution_success}) do
     # Successfully resolving a conflict strengthens decision influence and conflict resolution capabilities.
-    %__MODULE__{
+    %{
       state
       | decision_influence: min(1.0, state.decision_influence + 0.1),
         conflict_resolution: min(1.0, state.conflict_resolution + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_event}) do
+  def handle_event(state, %{type: :high_stress_event}) do
     # High stress can temporarily impair charisma, reducing motivation and conflict resolution.
-    %__MODULE__{
+    %{
       state
       | motivation: max(0.5, state.motivation - 0.15),
         conflict_resolution: max(0.4, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Receiving negative feedback can impact group cohesion and decision influence.
-    %__MODULE__{
+    %{
       state
       | group_cohesion: max(0.6, state.group_cohesion - 0.2),
         decision_influence: max(0.5, state.decision_influence - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

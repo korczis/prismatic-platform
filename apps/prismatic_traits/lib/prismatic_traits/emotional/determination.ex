@@ -75,42 +75,42 @@ defmodule PrismaticTraits.Emotional.Determination do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement_unlocked}) do
+  def handle_event(state, %{type: :achievement_unlocked}) do
     # Achieving a goal reinforces the goal_focused state and boosts motivation_intensity
-    %__MODULE__{
+    %{
       state
       | goal_focused: min(1.0, state.goal_focused + 0.1),
         motivation_intensity: min(1.0, state.motivation_intensity + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback_encountered}) do
+  def handle_event(state, %{type: :setback_encountered}) do
     # Setbacks challenge resilience but can enhance persistence if approached constructively
-    %__MODULE__{
+    %{
       state
       | resilience_level: max(0.6, state.resilience_level - 0.1),
         persistence_threshold: min(1.0, state.persistence_threshold + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
+  def handle_event(state, %{type: :new_challenge}) do
     # New challenges can increase adaptability and invigorate focus
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.1),
         goal_focused: min(1.0, state.goal_focused + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can decrease motivation intensity but also provide insights for improvement
-    %__MODULE__{
+    %{
       state
       | motivation_intensity: max(0.5, state.motivation_intensity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

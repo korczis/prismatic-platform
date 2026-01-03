@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Impulsiveness do
           attention_span: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions might encourage impulsive actions due to heightened emotions and excitement.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.Impulsiveness do
     ]
 
   @impl true
-@doc """
-Handles the opportunity_presented event and updates trait state.
+  @doc """
+  Handles the opportunity_presented event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Impulsiveness{}
     iex> event = %{type: :opportunity_presented}
@@ -112,67 +111,29 @@ Handles the opportunity_presented event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Impulsiveness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :opportunity_presented}) do
+  """
 
-    # An opportunity presented can increase impulsiveness as the individual may feel compelled to act quickly to seize the chance.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.2),
-        risk_assessment: min(1.0, state.risk_assessment + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High-stress situations might reduce impulsiveness due to the need for cautious decision-making.
-    %__MODULE__{
-      state
-      | decision_making: max(0.3, state.decision_making - 0.2),
-        emotional_reactivity: max(0.3, state.emotional_reactivity - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks can slightly lower impulsiveness as they require regular, predictable actions.
-    %__MODULE__{
-      state
-      | attention_span: min(1.0, state.attention_span + 0.05),
-        spontaneous_speech: max(0.5, state.spontaneous_speech - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exciting_news}) do
-    # Exciting news can increase impulsiveness due to heightened emotional reactivity.
-    %__MODULE__{
-      state
-      | emotional_reactivity: min(1.0, state.emotional_reactivity + 0.2),
-        spontaneous_speech: min(1.0, state.spontaneous_speech + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Impulsiveness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Impulsiveness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Impulsiveness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Impulsiveness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.7)
     emotional_reactivity = Map.get(state, :emotional_reactivity, 0.8)
     _risk_assessment = Map.get(state, :risk_assessment, 0.6)

@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Hesitation do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence, decreasing hesitation slightly.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         communication_style: min(1.0, state.communication_style + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback increases self-doubt, enhancing hesitation.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.15),
         communication_style: max(0.2, state.communication_style - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
+  def handle_event(state, %{type: :high_pressure_scenario}) do
     # High-pressure scenarios amplify caution, increasing hesitation.
-    %__MODULE__{
+    %{
       state
       | risk_assessment: max(0.2, state.risk_assessment - 0.2),
         problem_solving: max(0.2, state.problem_solving - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments increase confidence and reduce hesitation.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.2),
         problem_solving: min(1.0, state.problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

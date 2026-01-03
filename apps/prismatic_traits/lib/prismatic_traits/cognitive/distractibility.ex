@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Distractibility do
           information_processing: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction, such as engaging conversation, can capture attention and enhance focus.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Distractibility do
     ]
 
   @impl true
-@doc """
-Handles the engaging_stimulus event and updates trait state.
+  @doc """
+  Handles the engaging_stimulus event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Distractibility{}
     iex> event = %{type: :engaging_stimulus}
@@ -114,67 +113,29 @@ Handles the engaging_stimulus event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Distractibility)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :engaging_stimulus}) do
+  """
 
-    # Encountering an engaging stimulus increases distractibility by drawing attention away from current tasks.
-    %__MODULE__{
-      state
-      | attention_span: min(1.0, state.attention_span + 0.1),
-        focus_duration: max(0.0, state.focus_duration - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :task_deadline}) do
-    # Imminent deadlines can decrease distractibility by necessitating focus and urgency.
-    %__MODULE__{
-      state
-      | task_completion_rate: min(1.0, state.task_completion_rate + 0.2),
-        focus_duration: min(1.0, state.focus_duration + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :new_task_assignment}) do
-    # Receiving a new task can increase distractibility by splitting attention between tasks.
-    %__MODULE__{
-      state
-      | multitasking_ability: min(1.0, state.multitasking_ability + 0.1),
-        task_completion_rate: max(0.0, state.task_completion_rate - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
-    # A calm environment can decrease distractibility by providing fewer distractions.
-    %__MODULE__{
-      state
-      | attention_span: min(1.0, state.attention_span + 0.1),
-        information_processing: min(1.0, state.information_processing + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Distractibility.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Distractibility.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Distractibility.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Distractibility.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     attention_span = Map.get(state, :attention_span, 0.6)
     _multitasking_ability = Map.get(state, :multitasking_ability, 0.7)
     _task_completion_rate = Map.get(state, :task_completion_rate, 0.5)

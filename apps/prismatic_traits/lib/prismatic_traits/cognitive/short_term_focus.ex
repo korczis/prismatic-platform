@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ShortTermFocus do
           information_processing: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost focus by providing motivational support.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.ShortTermFocus do
     ]
 
   @impl true
-@doc """
-Handles the distraction event and updates trait state.
+  @doc """
+  Handles the distraction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ShortTermFocus{}
     iex> event = %{type: :distraction}
@@ -115,67 +114,29 @@ Handles the distraction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ShortTermFocus)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
+  """
 
-    # Distractions can temporarily lower focus-related states, requiring recovery afterward.
-    %__MODULE__{
-      state
-      | attention_span: max(0.5, state.attention_span - 0.2),
-        task_completion: max(0.6, state.task_completion - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
-    # An approaching deadline can increase urgency and focus, boosting task completion and decision speed.
-    %__MODULE__{
-      state
-      | task_completion: min(1.0, state.task_completion + 0.2),
-        decision_speed: min(1.0, state.decision_speed + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :task_success}) do
-    # Successfully completing a task reinforces focus and problem-solving confidence.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        information_processing: min(1.0, state.information_processing + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
-    # Conflict situations may disrupt focus and reduce decision-making efficiency.
-    %__MODULE__{
-      state
-      | decision_speed: max(0.4, state.decision_speed - 0.25),
-        attention_span: max(0.5, state.attention_span - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ShortTermFocus.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ShortTermFocus.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ShortTermFocus.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ShortTermFocus.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     attention_span = Map.get(state, :attention_span, 0.75)
     task_completion = Map.get(state, :task_completion, 0.8)
     decision_speed = Map.get(state, :decision_speed, 0.7)

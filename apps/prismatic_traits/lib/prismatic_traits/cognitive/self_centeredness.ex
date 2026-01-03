@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SelfCenteredness do
           emotional_expression: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster self-centered tendencies, reinforcing self-view.
@@ -107,10 +106,10 @@ defmodule PrismaticTraits.Cognitive.SelfCenteredness do
     ]
 
   @impl true
-@doc """
-Handles the personal_success event and updates trait state.
+  @doc """
+  Handles the personal_success event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SelfCenteredness{}
     iex> event = %{type: :personal_success}
@@ -118,58 +117,29 @@ Handles the personal_success event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfCenteredness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :personal_success}) do
+  """
 
-    # Personal success reinforces self-centered traits, boosting confidence and assertiveness.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        communication_style: min(1.0, state.communication_style + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :feedback_received}) do
-    # Receiving feedback, especially critical, can decrease self-centered tendencies as it prompts reflection.
-    %__MODULE__{
-      state
-      | relationship_management: max(0.2, state.relationship_management - 0.2),
-        conflict_resolution: max(0.2, state.conflict_resolution - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :group_collaboration}) do
-    # Collaborating in groups can shift focus from self to others, reducing self-centeredness.
-    %__MODULE__{
-      state
-      | decision_making: max(0.3, state.decision_making - 0.1),
-        relationship_management: min(1.0, state.relationship_management + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SelfCenteredness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SelfCenteredness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SelfCenteredness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SelfCenteredness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.8)
     communication_style = Map.get(state, :communication_style, 0.7)
     _relationship_management = Map.get(state, :relationship_management, 0.6)

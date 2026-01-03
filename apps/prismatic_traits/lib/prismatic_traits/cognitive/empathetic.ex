@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Empathetic do
           empathic_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, the empathetic trait enhances emotional connection and understanding.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.Empathetic do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Empathetic{}
     iex> event = %{type: :positive_interaction}
@@ -112,67 +111,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Empathetic)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance empathetic engagement, boosting emotional resonance and active listening.
-    %__MODULE__{
-      state
-      | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
-        active_listening: min(1.0, state.active_listening + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
-    # Negative interactions can challenge empathy, reducing emotional resonance and interpersonal sensitivity.
-    %__MODULE__{
-      state
-      | emotional_resonance: max(0.2, state.emotional_resonance - 0.2),
-        interpersonal_sensitivity: max(0.2, state.interpersonal_sensitivity - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflicts may test empathy, potentially reducing empathic communication but increasing conflict resolution efforts.
-    %__MODULE__{
-      state
-      | empathic_communication: max(0.2, state.empathic_communication - 0.15),
-        conflict_resolution: min(1.0, state.conflict_resolution + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_emotional_intensity}) do
-    # High emotional intensity can overwhelm empathy, decreasing emotional resonance but possibly increasing active listening to cope.
-    %__MODULE__{
-      state
-      | emotional_resonance: max(0.2, state.emotional_resonance - 0.15),
-        active_listening: min(1.0, state.active_listening + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Empathetic.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Empathetic.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Empathetic.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Empathetic.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_resonance = Map.get(state, :emotional_resonance, 0.8)
     active_listening = Map.get(state, :active_listening, 0.85)
 

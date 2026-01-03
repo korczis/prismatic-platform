@@ -88,43 +88,43 @@ defmodule PrismaticTraits.Behavioral.Orderliness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
+  def handle_event(state, %{type: :task_completion}) do
     # Successfully completing tasks boosts confidence in organizational skills and routine adherence
-    %__MODULE__{
+    %{
       state
       | organizational_skill: min(1.0, state.organizational_skill + 0.1),
         routine_following: min(1.0, state.routine_following + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes can disrupt planned routines, challenging task management and increasing stress
-    %__MODULE__{
+    %{
       state
       | task_management: max(0.4, state.task_management - 0.15),
         stress_resilience: max(0.3, state.stress_resilience - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces attention to detail and organizational skills
-    %__MODULE__{
+    %{
       state
       | attention_to_detail: min(1.0, state.attention_to_detail + 0.1),
         organizational_skill: min(1.0, state.organizational_skill + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations can strain stress resilience and disrupt organization
-    %__MODULE__{
+    %{
       state
       | stress_resilience: max(0.2, state.stress_resilience - 0.3),
         organizational_skill: max(0.5, state.organizational_skill - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

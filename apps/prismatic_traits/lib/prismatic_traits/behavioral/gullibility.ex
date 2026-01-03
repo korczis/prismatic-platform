@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Behavioral.Gullibility do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances trust and openness, increasing gullibility.
-    %__MODULE__{
+    %{
       state
       | trust_in_others: min(1.0, state.trust_in_others + 0.1),
         openness_to_new_ideas: min(1.0, state.openness_to_new_ideas + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback introduces doubt and skepticism, reducing gullibility.
-    %__MODULE__{
+    %{
       state
       | trust_in_others: max(0.2, state.trust_in_others - 0.15),
         susceptibility_to_persuasion: max(0.2, state.susceptibility_to_persuasion - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflicts foster skepticism, reducing gullibility significantly.
-    %__MODULE__{
+    %{
       state
       | trust_in_others: max(0.2, state.trust_in_others - 0.2),
         emotional_vulnerability: max(0.2, state.emotional_vulnerability - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
+  def handle_event(state, %{type: :new_information}) do
     # Exposure to new information increases openness but may slightly decrease risk awareness.
-    %__MODULE__{
+    %{
       state
       | openness_to_new_ideas: min(1.0, state.openness_to_new_ideas + 0.1),
         risk_awareness: max(0.2, state.risk_awareness - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -3,80 +3,48 @@ defmodule PrismaticTraits.Behavioral.Confidence do
   Confidence trait implementation representing a robust sense of self-assurance and belief in one's abilities.
 
   This trait reflects a tendency toward assertiveness, decisiveness, and self-reliance, influencing how individuals respond to challenges, take risks, and engage in social interactions.Confidence encapsulates a strong belief in one's abilities and decisions. It influences assertive communication, proactive decision-making, and the willingness to embrace new challenges. Individuals high in confidence often exhibit decisive actions, clear opinions, and resilience in the face of setbacks.
- """,
-    compatible_traits: [
-      PrismaticTraits.Behavioral.Assertiveness,
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Emotional.Resilience
-    ],
-    opposing_traits: [
-      PrismaticTraits.Behavioral.Insecurity,
-      PrismaticTraits.Cognitive.Doubtfulness,
-      PrismaticTraits.Emotional.Sensitivity
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :decision_making,
-      :risk_taking,
-      :social_engagement,
-      :problem_solving,
-      :leadership_skills
-    ],
-    prompt_instructions: """
-    Express confidence by maintaining a steady and assertive tone.
+  """
 
-    Specifically:
-    - Use decisive and clear language
-    - Embrace a positive and encouraging perspective
-    - Convey emotions with sincerity and conviction
-    - Approach interactions with openness and assertiveness
-    """,
-    state: [
-      self_assurance: 0.8,
-      decisiveness: 0.75,
-      social_engagement: 0.7,
-      risk_taking: 0.6,
-      resilience: 0.85
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :received_praise}) do
+  def handle_event(state, %{type: :received_praise}) do
     # Receiving praise boosts self-assurance and resilience, reinforcing confidence in abilities.
-    %__MODULE__{
+    %{
       state
       | self_assurance: min(1.0, state.self_assurance + 0.1),
         resilience: min(1.0, state.resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :faced_setback}) do
+  def handle_event(state, %{type: :faced_setback}) do
     # A setback can challenge confidence, reducing self-assurance and risk-taking slightly.
-    %__MODULE__{
+    %{
       state
       | self_assurance: max(0.5, state.self_assurance - 0.1),
         risk_taking: max(0.4, state.risk_taking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :successful_project}) do
+  def handle_event(state, %{type: :successful_project}) do
     # Successfully completing a project enhances decisiveness and social engagement.
-    %__MODULE__{
+    %{
       state
       | decisiveness: min(1.0, state.decisiveness + 0.15),
         social_engagement: min(1.0, state.social_engagement + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism_received}) do
+  def handle_event(state, %{type: :criticism_received}) do
     # Receiving criticism can decrease decisiveness and social engagement.
-    %__MODULE__{
+    %{
       state
       | decisiveness: max(0.5, state.decisiveness - 0.2),
         social_engagement: max(0.5, state.social_engagement - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

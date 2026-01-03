@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CollaborativeMindset do
           cooperative_problem_solving: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the trait's natural tendency to work harmoniously with others
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.CollaborativeMindset do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CollaborativeMindset{}
     iex> event = %{type: :positive_interaction}
@@ -113,67 +112,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CollaborativeMindset)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance the collaborative mindset, as they reinforce the individual's tendency to engage with others collaboratively
-    %__MODULE__{
-      state
-      | team_cohesion: min(1.0, state.team_cohesion + 0.1),
-        empathic_communication: min(1.0, state.empathic_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations challenge the collaborative mindset, requiring additional effort to maintain harmony and mediate differences
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.5, state.conflict_resolution - 0.2),
-        cooperative_problem_solving: max(0.5, state.cooperative_problem_solving - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :clear_communication}) do
-    # Clear communication supports the collaborative mindset by facilitating mutual understanding
-    %__MODULE__{
-      state
-      | empathic_communication: min(1.0, state.empathic_communication + 0.1),
-        shared_goal_orientation: min(1.0, state.shared_goal_orientation + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :competitive_environment}) do
-    # Competitive environments can undermine collaborative efforts, as they shift focus from collective goals to individual success
-    %__MODULE__{
-      state
-      | team_cohesion: max(0.4, state.team_cohesion - 0.3),
-        shared_goal_orientation: max(0.4, state.shared_goal_orientation - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CollaborativeMindset.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CollaborativeMindset.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CollaborativeMindset.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CollaborativeMindset.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     team_cohesion = Map.get(state, :team_cohesion, 0.8)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
     empathic_communication = Map.get(state, :empathic_communication, 0.85)

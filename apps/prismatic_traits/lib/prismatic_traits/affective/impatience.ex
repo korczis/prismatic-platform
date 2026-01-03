@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Affective.Impatience do
   Handles the quick_resolution_needed event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Impatience{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Affective.Impatience do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :quick_resolution_needed}) do
+  def handle_event(state, %{type: :quick_resolution_needed}) do
     # When a quick resolution is needed, impatience spikes leading to faster decision-making.
-    %__MODULE__{
+    %{
       state
       | decision_making_speed: min(1.0, state.decision_making_speed + 0.2),
         patience_level: max(0.0, state.patience_level - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_delay}) do
+  def handle_event(state, %{type: :unexpected_delay}) do
     # An unexpected delay decreases patience and increases focus on immediate outcomes.
-    %__MODULE__{
+    %{
       state
       | patience_level: max(0.0, state.patience_level - 0.2),
         focus_on_immediate_outcomes: min(1.0, state.focus_on_immediate_outcomes + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # During conflict situations, impatience may result in reduced frustration tolerance.
-    %__MODULE__{
+    %{
       state
       | frustration_tolerance: max(0.0, state.frustration_tolerance - 0.2),
         response_to_delays: max(0.0, state.response_to_delays - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :successful_outcome}) do
+  def handle_event(state, %{type: :successful_outcome}) do
     # A successful outcome can slightly reduce impatience, improving frustration tolerance.
-    %__MODULE__{
+    %{
       state
       | frustration_tolerance: min(1.0, state.frustration_tolerance + 0.1),
         patience_level: min(1.0, state.patience_level + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Affective.Impatience do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Affective.Impatience do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Affective.Impatience do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

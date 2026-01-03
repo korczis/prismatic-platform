@@ -80,43 +80,43 @@ defmodule PrismaticTraits.Emotional.SelfControl do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces self-control, leading to enhanced emotional regulation and decision-making.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         decision_making: min(1.0, state.decision_making + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress challenges self-control, decreasing emotional regulation and impulse control.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.4, state.emotional_regulation - 0.15),
         impulse_control: max(0.4, state.impulse_control - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
+  def handle_event(state, %{type: :conflict_encounter}) do
     # Conflicts test self-control, often reducing patience and stress management capabilities.
-    %__MODULE__{
+    %{
       state
       | patience: max(0.5, state.patience - 0.1),
         stress_management: max(0.5, state.stress_management - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :restorative_break}) do
+  def handle_event(state, %{type: :restorative_break}) do
     # A restorative break enhances self-control aspects like stress management and impulse control.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.2),
         impulse_control: min(1.0, state.impulse_control + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

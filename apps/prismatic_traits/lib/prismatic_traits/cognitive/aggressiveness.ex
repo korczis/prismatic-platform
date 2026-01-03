@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Aggressiveness do
           stress_response: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions fuel confidence and decisiveness, amplifying aggressiveness.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Aggressiveness do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Aggressiveness{}
     iex> event = %{type: :positive_feedback}
@@ -115,67 +114,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Aggressiveness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces confidence, boosting assertiveness and decision-making.
-    %__MODULE__{
-      state
-      | assertiveness: min(1.0, state.assertiveness + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations demand heightened assertiveness and engagement, increasing both aspects.
-    %__MODULE__{
-      state
-      | assertiveness: min(1.0, state.assertiveness + 0.15),
-        conflict_engagement: min(1.0, state.conflict_engagement + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_task}) do
-    # Stressful tasks can amplify competitive drive and stress response, enhancing focus and urgency.
-    %__MODULE__{
-      state
-      | competitive_drive: min(1.0, state.competitive_drive + 0.1),
-        stress_response: min(1.0, state.stress_response + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can temper assertiveness, promoting a more cautious approach temporarily.
-    %__MODULE__{
-      state
-      | assertiveness: max(0.5, state.assertiveness - 0.1),
-        decision_making: max(0.5, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Aggressiveness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Aggressiveness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Aggressiveness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Aggressiveness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     assertiveness = Map.get(state, :assertiveness, 0.75)
     decision_making = Map.get(state, :decision_making, 0.8)
 

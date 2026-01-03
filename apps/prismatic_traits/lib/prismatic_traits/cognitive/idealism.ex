@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Idealism do
           future_orientation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster the idealist's vision, encouraging them to stay optimistic and ambitious.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Idealism do
     ]
 
   @impl true
-@doc """
-Handles the positive_reinforcement event and updates trait state.
+  @doc """
+  Handles the positive_reinforcement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Idealism{}
     iex> event = %{type: :positive_reinforcement}
@@ -114,67 +113,29 @@ Handles the positive_reinforcement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Idealism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  """
 
-    # Positive reinforcement enhances idealistic traits, boosting confidence in visionary thinking and aspirational goals.
-    %__MODULE__{
-      state
-      | visionary_thinking: min(1.0, state.visionary_thinking + 0.1),
-        aspirational_goals: min(1.0, state.aspirational_goals + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can temporarily dampen idealism, leading to a reduction in abstract thinking and creative strategies.
-    %__MODULE__{
-      state
-      | abstract_thinking: max(0.5, state.abstract_thinking - 0.1),
-        creative_strategy: max(0.5, state.creative_strategy - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :innovative_environment}) do
-    # An innovative environment stimulates idealism, enhancing future orientation and abstract thinking.
-    %__MODULE__{
-      state
-      | future_orientation: min(1.0, state.future_orientation + 0.15),
-        abstract_thinking: min(1.0, state.abstract_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
-    # A restrictive environment suppresses idealistic traits, reducing the focus on visionary thinking and aspirational goals.
-    %__MODULE__{
-      state
-      | visionary_thinking: max(0.4, state.visionary_thinking - 0.2),
-        aspirational_goals: max(0.4, state.aspirational_goals - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Idealism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Idealism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Idealism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Idealism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     visionary_thinking = Map.get(state, :visionary_thinking, 0.8)
     aspirational_goals = Map.get(state, :aspirational_goals, 0.85)
     _abstract_thinking = Map.get(state, :abstract_thinking, 0.75)

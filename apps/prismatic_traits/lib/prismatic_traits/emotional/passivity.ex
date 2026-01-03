@@ -80,34 +80,34 @@ defmodule PrismaticTraits.Emotional.Passivity do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions slightly enhance engagement and reduce passivity.
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations increase withdrawal and decrease active engagement.
-    %__MODULE__{
+    %{
       state
       | conflict_management: max(0.2, state.conflict_management - 0.2),
         decision_making: max(0.2, state.decision_making - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_event}) do
+  def handle_event(state, %{type: :high_stress_event}) do
     # High stress events amplify passive behavior and decrease resilience.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: max(0.2, state.emotional_resilience - 0.25),
         interpersonal_communication: max(0.2, state.interpersonal_communication - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

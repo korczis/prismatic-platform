@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Personality.Individualism do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Individualism{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Personality.Individualism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances self-expression and reinforces independent thinking.
-    %__MODULE__{
+    %{
       state
       | self_expression: min(1.0, state.self_expression + 0.1),
         independence: min(1.0, state.independence + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Criticism may lead to decreased assertiveness as self-doubt can emerge.
-    %__MODULE__{
+    %{
       state
       | assertiveness: max(0.2, state.assertiveness - 0.1),
         adaptability: max(0.2, state.adaptability - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
+  def handle_event(state, %{type: :collaborative_task}) do
     # Collaborative tasks challenge independence but can improve adaptability.
-    %__MODULE__{
+    %{
       state
       | independence: max(0.2, state.independence - 0.15),
         adaptability: min(1.0, state.adaptability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :creative_project}) do
+  def handle_event(state, %{type: :creative_project}) do
     # Creative projects boost creativity and self-expression significantly.
-    %__MODULE__{
+    %{
       state
       | creativity: min(1.0, state.creativity + 0.15),
         self_expression: min(1.0, state.self_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Personality.Individualism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Personality.Individualism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Personality.Individualism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

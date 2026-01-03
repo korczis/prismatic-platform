@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.DependenceOnApproval do
           social_sensitivity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost self-esteem and reinforce approval-seeking behavior
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.DependenceOnApproval do
     ]
 
   @impl true
-@doc """
-Handles the receive_praise event and updates trait state.
+  @doc """
+  Handles the receive_praise event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DependenceOnApproval{}
     iex> event = %{type: :receive_praise}
@@ -112,59 +111,29 @@ Handles the receive_praise event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DependenceOnApproval)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :receive_praise}) do
+  """
 
-    # Receiving praise boosts approval-seeking behavior and stabilizes self-esteem.
-    %__MODULE__{
-      state
-      | approval_seeking: min(1.0, state.approval_seeking + 0.15),
-        self_esteem_fluctuation: max(0.0, state.self_esteem_fluctuation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :receive_criticism}) do
-    # Receiving criticism increases anxiety and destabilizes self-esteem.
-    %__MODULE__{
-      state
-      | approval_seeking: min(1.0, state.approval_seeking + 0.1),
-        self_esteem_fluctuation: min(1.0, state.self_esteem_fluctuation + 0.2),
-        anxiety_level: min(1.0, state.anxiety_level + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :experience_conflict}) do
-    # Experiencing conflict increases anxiety and heightens social sensitivity.
-    %__MODULE__{
-      state
-      | anxiety_level: min(1.0, state.anxiety_level + 0.2),
-        social_sensitivity: min(1.0, state.social_sensitivity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DependenceOnApproval.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DependenceOnApproval.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DependenceOnApproval.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DependenceOnApproval.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     approval_seeking = Map.get(state, :approval_seeking, 0.75)
     self_esteem_fluctuation = Map.get(state, :self_esteem_fluctuation, 0.65)
     _anxiety_level = Map.get(state, :anxiety_level, 0.55)

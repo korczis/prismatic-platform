@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Social.Diplomatic do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_negotiation}) do
+  def handle_event(state, %{type: :successful_negotiation}) do
     # A successful negotiation enhances the diplomat's skills, boosting their confidence and effectiveness
-    %__MODULE__{
+    %{
       state
       | negotiation_skill: min(1.0, state.negotiation_skill + 0.1),
         relationship_building: min(1.0, state.relationship_building + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_escalation}) do
+  def handle_event(state, %{type: :conflict_escalation}) do
     # Conflict escalation challenges the diplomat, potentially reducing their effectiveness in resolving issues
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.3, state.conflict_resolution - 0.2),
         tactful_communication: max(0.4, state.tactful_communication - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback bolsters the diplomat's confidence and motivation to maintain harmonious interactions
-    %__MODULE__{
+    %{
       state
       | empathy: min(1.0, state.empathy + 0.1),
         tactful_communication: min(1.0, state.tactful_communication + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :miscommunication}) do
+  def handle_event(state, %{type: :miscommunication}) do
     # Miscommunication can hinder the diplomat's ability to convey ideas effectively, leading to potential setbacks
-    %__MODULE__{
+    %{
       state
       | tactful_communication: max(0.5, state.tactful_communication - 0.1),
         negotiation_skill: max(0.6, state.negotiation_skill - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SocialAwareness do
           perception_of_social_cues: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the trait's ability to empathize and connect with others.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.SocialAwareness do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SocialAwareness{}
     iex> event = %{type: :positive_interaction}
@@ -114,66 +113,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SocialAwareness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance emotional intelligence and interpersonal communication skills.
-    %__MODULE__{
-      state
-      | emotional_intelligence: min(1.0, state.emotional_intelligence + 0.1),
-        interpersonal_communication: min(1.0, state.interpersonal_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations challenge conflict resolution skills and may reduce social cue perception.
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.2, state.conflict_resolution - 0.15),
-        perception_of_social_cues: max(0.2, state.perception_of_social_cues - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :harmonious_environment}) do
-    # Harmonious environments improve group dynamics understanding and emotional intelligence.
-    %__MODULE__{
-      state
-      | group_dynamics: min(1.0, state.group_dynamics + 0.15),
-        emotional_intelligence: min(1.0, state.emotional_intelligence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :large_group_interaction}) do
-    # Large group interactions can challenge the ability to focus on individual dynamics.
-    %__MODULE__{
-      state
-      | group_dynamics: max(0.3, state.group_dynamics - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SocialAwareness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SocialAwareness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SocialAwareness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SocialAwareness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_intelligence = Map.get(state, :emotional_intelligence, 0.7)
     interpersonal_communication = Map.get(state, :interpersonal_communication, 0.7)
 

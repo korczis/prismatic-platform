@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DisorderlyConduct do
           emotional_regulation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide a sense of acceptance, slightly stabilizing this trait
@@ -99,10 +98,10 @@ defmodule PrismaticTraits.Cognitive.DisorderlyConduct do
     ]
 
   @impl true
-@doc """
-Handles the unexpected_outcome event and updates trait state.
+  @doc """
+  Handles the unexpected_outcome event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DisorderlyConduct{}
     iex> event = %{type: :unexpected_outcome}
@@ -110,66 +109,29 @@ Handles the unexpected_outcome event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DisorderlyConduct)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
+  """
 
-    # An unexpected outcome can destabilize decision making and impulse control, increasing disorderly conduct.
-    %__MODULE__{
-      state
-      | impulse_control: max(0.0, state.impulse_control - 0.1),
-        decision_making: max(0.0, state.decision_making - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_challenge}) do
-    # A structured challenge can provide focus, slightly improving impulse control and decision making.
-    %__MODULE__{
-      state
-      | impulse_control: min(1.0, state.impulse_control + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :social_disruption}) do
-    # Social disruptions often lead to heightened emotional reactivity and decreased regulation.
-    %__MODULE__{
-      state
-      | emotional_regulation: max(0.0, state.emotional_regulation - 0.2),
-        social_interaction_styles: max(0.0, state.social_interaction_styles - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :novel_experience}) do
-    # Novel experiences can either stabilize or destabilize depending on their nature, often increasing openness to risk.
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DisorderlyConduct.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DisorderlyConduct.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DisorderlyConduct.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DisorderlyConduct.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     impulse_control = Map.get(state, :impulse_control, 0.3)
     decision_making = Map.get(state, :decision_making, 0.4)
     _risk_assessment = Map.get(state, :risk_assessment, 0.5)

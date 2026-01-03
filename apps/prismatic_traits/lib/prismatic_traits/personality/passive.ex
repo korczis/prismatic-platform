@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Personality.Passive do
   Handles the supportive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Passive{}
@@ -114,50 +114,49 @@ defmodule PrismaticTraits.Personality.Passive do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # A supportive interaction enhances the feeling of safety, reinforcing passive tendencies.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.1),
         emotional_expression: min(1.0, state.emotional_expression + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :hostile_interaction}) do
+  def handle_event(state, %{type: :hostile_interaction}) do
     # Hostile interactions decrease passivity as the individual might shift to self-protective behaviors.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.15),
         stress_management: max(0.2, state.stress_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
+  def handle_event(state, %{type: :new_challenge}) do
     # Facing a new challenge can reduce passive behavior as it requires active engagement.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.1),
         stress_management: max(0.2, state.stress_management - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks reinforce passive tendencies due to their predictable nature.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         stress_management: min(1.0, state.stress_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -165,13 +164,13 @@ defmodule PrismaticTraits.Personality.Passive do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -186,7 +185,7 @@ defmodule PrismaticTraits.Personality.Passive do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -201,11 +200,10 @@ defmodule PrismaticTraits.Personality.Passive do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Pessimism do
           communication_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In a positive interaction, pessimism might slightly decrease as reassurance is received.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Pessimism do
     ]
 
   @impl true
-@doc """
-Handles the negative_feedback event and updates trait state.
+  @doc """
+  Handles the negative_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Pessimism{}
     iex> event = %{type: :negative_feedback}
@@ -115,67 +114,29 @@ Handles the negative_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Pessimism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  """
 
-    # Negative feedback can reinforce pessimistic thinking, increasing the focus on risks and caution.
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.15),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
-    # Positive reinforcement can help reduce pessimistic tendencies, encouraging more balanced decision-making.
-    %__MODULE__{
-      state
-      | risk_assessment: max(0.2, state.risk_assessment - 0.2),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
-    # An unexpected outcome might slightly increase pessimism as it introduces uncertainty and unpredictability.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        emotional_resilience: max(0.2, state.emotional_resilience - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
-    # Successfully resolving conflict could reduce pessimism, enhancing emotional resilience slightly.
-    %__MODULE__{
-      state
-      | emotional_resilience: min(1.0, state.emotional_resilience + 0.2),
-        communication_style: max(0.2, state.communication_style - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Pessimism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Pessimism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Pessimism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Pessimism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     risk_assessment = Map.get(state, :risk_assessment, 0.8)
     decision_making = Map.get(state, :decision_making, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.75)

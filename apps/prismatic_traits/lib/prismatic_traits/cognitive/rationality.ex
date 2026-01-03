@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Rationality do
           problem_solving: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce logical thinking and clear communication.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.Rationality do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Rationality{}
     iex> event = %{type: :positive_interaction}
@@ -116,67 +115,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Rationality)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance logical reasoning by reinforcing confidence in rational approaches.
-    %__MODULE__{
-      state
-      | logical_reasoning: min(1.0, state.logical_reasoning + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
-    # Complex decisions challenge and thus improve the trait's decision-making and structured analysis capabilities.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.2),
-        structured_analysis: min(1.0, state.structured_analysis + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_chaos}) do
-    # Emotional chaos severely disrupts rationality, reducing effectiveness in logical reasoning.
-    %__MODULE__{
-      state
-      | logical_reasoning: max(0.5, state.logical_reasoning - 0.3),
-        evidence_evaluation: max(0.5, state.evidence_evaluation - 0.25)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_scenario}) do
-    # Ambiguity challenges rational thinking, leading to potential over-analysis and decreased effectiveness.
-    %__MODULE__{
-      state
-      | structured_analysis: max(0.5, state.structured_analysis - 0.2),
-        problem_solving: max(0.6, state.problem_solving - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Rationality.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Rationality.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Rationality.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Rationality.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     logical_reasoning = Map.get(state, :logical_reasoning, 0.7)
     evidence_evaluation = Map.get(state, :evidence_evaluation, 0.7)
 

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Laziness do
           motivation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage minimal effort and leveraging others' inputs
@@ -93,10 +92,10 @@ defmodule PrismaticTraits.Cognitive.Laziness do
     ]
 
   @impl true
-@doc """
-Handles the task_assigned event and updates trait state.
+  @doc """
+  Handles the task_assigned event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Laziness{}
     iex> event = %{type: :task_assigned}
@@ -104,58 +103,29 @@ Handles the task_assigned event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Laziness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :task_assigned}) do
+  """
 
-    # Being assigned a new task can slightly increase laziness, as it might be perceived as an additional burden
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        task_prioritization: min(1.0, state.task_prioritization + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
-    # Approaching deadlines can reduce laziness due to the urgency of tasks at hand
-    %__MODULE__{
-      state
-      | time_management: max(0.2, state.time_management - 0.2),
-        motivation: max(0.2, state.motivation - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback can increase laziness slightly as it can create a sense of satisfaction or complacency
-    %__MODULE__{
-      state
-      | motivation: min(1.0, state.motivation + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Laziness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Laziness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Laziness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Laziness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.7)
     # Not used directly
     _task_prioritization = Map.get(state, :task_prioritization, 0.8)

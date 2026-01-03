@@ -14,116 +14,81 @@ defmodule PrismaticTraits.Cognitive.IntuitionDriven do
   - `risk_taking` - Risk taking (0.0 to 1.0)
   - `emotional_intelligence` - Emotional intelligence (0.0 to 1.0)
   - `problem_solving` - Problem solving (0.0 to 1.0)The IntuitionDriven trait embodies a reliance on instinctual understanding and the ability to perceive patterns that are not immediately obvious. It influences behaviors such as innovative problem-solving and a preference for abstract thinking over concrete data. Communication styles might include metaphorical language and an emphasis on conceptual frameworks.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Cognitive.EmpatheticUnderstanding,
-      PrismaticTraits.Cognitive.AdaptiveLearning
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.AnalyticalThinking,
-      PrismaticTraits.Cognitive.DetailOriented,
-      PrismaticTraits.Cognitive.LogicalReasoning
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :pattern_recognition,
-      :abstract_reasoning,
-      :risk_taking,
-      :emotional_intelligence,
-      :problem_solving
-    ],
-    prompt_instructions: """
-    Express the IntuitionDriven trait by emphasizing instinctual and abstract insights.
+  """
 
-    Specifically:
-    - Use an imaginative and metaphorical tone.
-    - Choose language that suggests connections and possibilities.
-    - Frame ideas from an intuitive perspective, focusing on potential rather than certainty.
-    - Convey emotions with subtlety and depth.
-    - Approach interactions with openness to new ideas and an emphasis on understanding underlying motives.
-    """,
-    state: [
-      pattern_recognition: 0.85,
-      abstract_reasoning: 0.9,
-      risk_taking: 0.75,
-      emotional_intelligence: 0.8,
-      problem_solving: 0.8
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the creative_inspiration event and updates trait state.
+  @doc """
+  Handles the creative_inspiration event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.IntuitionDriven{}
-    iex> event = %{type: :creative_inspiration}
-    iex> updated_state = PrismaticTraits.Cognitive.IntuitionDriven.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntuitionDriven)
-    true
+      iex> state = %PrismaticTraits.Cognitive.IntuitionDriven{}
+      iex> event = %{type: :creative_inspiration}
+      iex> updated_state = PrismaticTraits.Cognitive.IntuitionDriven.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntuitionDriven)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :creative_inspiration}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :creative_inspiration}) do
     # A burst of creative inspiration enhances the intuitive ability to recognize patterns and abstract reasoning.
-    %__MODULE__{
+    %{
       state
       | pattern_recognition: min(1.0, state.pattern_recognition + 0.1),
         abstract_reasoning: min(1.0, state.abstract_reasoning + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
+  def handle_event(state, %{type: :stressful_situation}) do
     # Stressful situations may hinder risk-taking and emotional intelligence, impacting intuitive decision-making.
-    %__MODULE__{
+    %{
       state
       | risk_taking: max(0.5, state.risk_taking - 0.15),
         emotional_intelligence: max(0.6, state.emotional_intelligence - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :knowledge_gain}) do
+  def handle_event(state, %{type: :knowledge_gain}) do
     # Gaining new knowledge supports problem-solving and enhances abstract reasoning by adding to the intuitive toolkit.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.1),
         abstract_reasoning: min(1.0, state.abstract_reasoning + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
+  def handle_event(state, %{type: :conflict_encounter}) do
     # Conflict encounters can reduce emotional intelligence and hinder problem-solving by creating distractions.
-    %__MODULE__{
+    %{
       state
       | emotional_intelligence: max(0.5, state.emotional_intelligence - 0.2),
         problem_solving: max(0.6, state.problem_solving - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.IntuitionDriven.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.IntuitionDriven.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.IntuitionDriven.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.IntuitionDriven.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
     _abstract_reasoning = Map.get(state, :abstract_reasoning, 0.8)
     _risk_taking = Map.get(state, :risk_taking, 0.7)

@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Behavioral.Flexible do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances flexible traits, encouraging further adaptability and openness.
-    %__MODULE__{
+    %{
       state
       | adaptive_reasoning: min(1.0, state.adaptive_reasoning + 0.1),
         creative_problem_solving: min(1.0, state.creative_problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can reduce flexibility, making it harder to adapt.
-    %__MODULE__{
+    %{
       state
       | adaptive_reasoning: max(0.2, state.adaptive_reasoning - 0.2),
         dynamic_decision_making: max(0.2, state.dynamic_decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :environmental_change}) do
+  def handle_event(state, %{type: :environmental_change}) do
     # Environmental change can stimulate flexible traits, enhancing adaptability.
-    %__MODULE__{
+    %{
       state
       | versatile_collaboration: min(1.0, state.versatile_collaboration + 0.15),
         dynamic_decision_making: min(1.0, state.dynamic_decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  def handle_event(state, %{type: :complex_task}) do
     # Handling complex tasks can improve problem-solving and reasoning capabilities.
-    %__MODULE__{
+    %{
       state
       | creative_problem_solving: min(1.0, state.creative_problem_solving + 0.2),
         adaptive_reasoning: min(1.0, state.adaptive_reasoning + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

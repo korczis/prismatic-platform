@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Caregiving do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances caregiving by reinforcing supportive behaviors.
-    %__MODULE__{
+    %{
       state
       | emotional_support: min(1.0, state.emotional_support + 0.1),
         nurturing_communication: min(1.0, state.nurturing_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress can reduce the capacity for caregiving as personal resources are stretched.
-    %__MODULE__{
+    %{
       state
       | patience_level: max(0.2, state.patience_level - 0.2),
         attentiveness_to_needs: max(0.2, state.attentiveness_to_needs - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
+  def handle_event(state, %{type: :conflict_scenario}) do
     # During conflict, caregiving may focus on mediation but could also be strained.
-    %__MODULE__{
+    %{
       state
       | conflict_mediation: min(1.0, state.conflict_mediation + 0.05),
         patience_level: max(0.2, state.patience_level - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :support_request}) do
+  def handle_event(state, %{type: :support_request}) do
     # Requests for support boost caregiving by providing purposeful engagement.
-    %__MODULE__{
+    %{
       state
       | emotional_support: min(1.0, state.emotional_support + 0.15),
         attentiveness_to_needs: min(1.0, state.attentiveness_to_needs + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

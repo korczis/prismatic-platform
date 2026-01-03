@@ -85,34 +85,34 @@ defmodule PrismaticTraits.Behavioral.Patient do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces patience, enhancing composure and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | stress_tolerance: min(1.0, state.stress_tolerance + 0.1),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
+  def handle_event(state, %{type: :high_pressure_scenario}) do
     # High-pressure scenarios challenge patience, reducing stress tolerance and thoughtful response.
-    %__MODULE__{
+    %{
       state
       | stress_tolerance: max(0.2, state.stress_tolerance - 0.15),
         thoughtful_response: max(0.2, state.thoughtful_response - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations strain patience, impacting conflict resolution and active listening.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.1),
         active_listening: max(0.2, state.active_listening - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

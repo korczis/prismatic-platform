@@ -92,13 +92,13 @@ defmodule PrismaticTraits.Affective.Altruism do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Altruism{}
@@ -116,50 +116,49 @@ defmodule PrismaticTraits.Affective.Altruism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance the trait's expression by increasing empathetic and supportive behaviors.
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.1),
         supportive_communication: min(1.0, state.supportive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # During conflicts, altruistic tendencies may be challenged, resulting in a reduction of supportive behaviors.
-    %__MODULE__{
+    %{
       state
       | cooperative_behavior: max(0.3, state.cooperative_behavior - 0.2),
         selfless_decision_making: max(0.4, state.selfless_decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :community_support}) do
+  def handle_event(state, %{type: :community_support}) do
     # A supportive community environment boosts all aspects of altruism, encouraging more selfless actions.
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.15),
         cooperative_behavior: min(1.0, state.cooperative_behavior + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :competitive_environment}) do
+  def handle_event(state, %{type: :competitive_environment}) do
     # Competitive environments can suppress altruism, requiring focus on self-interest.
-    %__MODULE__{
+    %{
       state
       | supportive_communication: max(0.3, state.supportive_communication - 0.2),
         empathetic_understanding: max(0.3, state.empathetic_understanding - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -167,13 +166,13 @@ defmodule PrismaticTraits.Affective.Altruism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -188,7 +187,7 @@ defmodule PrismaticTraits.Affective.Altruism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -203,11 +202,10 @@ defmodule PrismaticTraits.Affective.Altruism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

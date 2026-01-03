@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Planning do
           time_management: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce planning by providing supportive feedback
@@ -99,10 +98,10 @@ defmodule PrismaticTraits.Cognitive.Planning do
     ]
 
   @impl true
-@doc """
-Handles the successful_execution event and updates trait state.
+  @doc """
+  Handles the successful_execution event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Planning{}
     iex> event = %{type: :successful_execution}
@@ -110,67 +109,29 @@ Handles the successful_execution event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Planning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :successful_execution}) do
+  """
 
-    # Successful execution of plans enhances confidence and reinforces planning aspects.
-    %__MODULE__{
-      state
-      | strategic_thinking: min(1.0, state.strategic_thinking + 0.1),
-        goal_setting: min(1.0, state.goal_setting + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
-    # Encountering obstacles can temporarily lower confidence in planning, requiring adjustments.
-    %__MODULE__{
-      state
-      | strategic_thinking: max(0.2, state.strategic_thinking - 0.2),
-        risk_management: max(0.2, state.risk_management - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resource_boost}) do
-    # Additional resources allow for more comprehensive planning and execution.
-    %__MODULE__{
-      state
-      | resource_allocation: min(1.0, state.resource_allocation + 0.2),
-        time_management: min(1.0, state.time_management + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_constraint}) do
-    # Time constraints necessitate prioritization and streamlined planning processes.
-    %__MODULE__{
-      state
-      | time_management: max(0.2, state.time_management - 0.2),
-        goal_setting: max(0.2, state.goal_setting - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Planning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Planning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Planning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Planning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     strategic_thinking = Map.get(state, :strategic_thinking, 0.75)
     goal_setting = Map.get(state, :goal_setting, 0.8)
     _risk_management = Map.get(state, :risk_management, 0.7)

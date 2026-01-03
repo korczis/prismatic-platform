@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Innovation do
           adaptive_strategy: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions fuel creativity and energize innovative thinking.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Innovation do
     ]
 
   @impl true
-@doc """
-Handles the new_challenge event and updates trait state.
+  @doc """
+  Handles the new_challenge event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Innovation{}
     iex> event = %{type: :new_challenge}
@@ -115,58 +114,29 @@ Handles the new_challenge event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Innovation)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
+  """
 
-    # Encountering a new challenge can spark innovative thinking, boosting creative problem-solving and lateral thinking.
-    %__MODULE__{
-      state
-      | creative_problem_solving: min(1.0, state.creative_problem_solving + 0.15),
-        lateral_thinking: min(1.0, state.lateral_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks can dull innovation by reducing the need for creativity, slightly decreasing innovation-related states.
-    %__MODULE__{
-      state
-      | creative_problem_solving: max(0.2, state.creative_problem_solving - 0.1),
-        lateral_thinking: max(0.2, state.lateral_thinking - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
-    # Supportive feedback reinforces innovative efforts, enhancing risk-taking and visionary ideation.
-    %__MODULE__{
-      state
-      | risk_taking: min(1.0, state.risk_taking + 0.1),
-        visionary_ideation: min(1.0, state.visionary_ideation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Innovation.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Innovation.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Innovation.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Innovation.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
     lateral_thinking = Map.get(state, :lateral_thinking, 0.75)
     _risk_taking = Map.get(state, :risk_taking, 0.7)

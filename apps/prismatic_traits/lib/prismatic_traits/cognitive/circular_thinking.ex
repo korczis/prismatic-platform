@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.CircularThinking do
           introspective_depth: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, circular thinkers feel encouraged to explore connections.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.CircularThinking do
     ]
 
   @impl true
-@doc """
-Handles the deep_discussion event and updates trait state.
+  @doc """
+  Handles the deep_discussion event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CircularThinking{}
     iex> event = %{type: :deep_discussion}
@@ -112,67 +111,29 @@ Handles the deep_discussion event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CircularThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :deep_discussion}) do
+  """
 
-    # In a deep discussion, circular thinkers find opportunities to explore ideas fully, enhancing recursion and introspection.
-    %__MODULE__{
-      state
-      | recursion_tendency: min(1.0, state.recursion_tendency + 0.1),
-        introspective_depth: min(1.0, state.introspective_depth + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
-    # Urgent decisions challenge circular thinkers, often increasing hesitancy and reducing clarity.
-    %__MODULE__{
-      state
-      | decision_hesitancy: min(1.0, state.decision_hesitancy + 0.2),
-        pattern_recognition: max(0.2, state.pattern_recognition - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_brainstorm}) do
-    # Creative brainstorming encourages circular thinkers to explore patterns and connections freely.
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.15),
-        recursion_tendency: min(1.0, state.recursion_tendency + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
-    # High-pressure scenarios can overwhelm circular thinkers, causing an increase in hesitancy and a decrease in introspection.
-    %__MODULE__{
-      state
-      | decision_hesitancy: min(1.0, state.decision_hesitancy + 0.1),
-        introspective_depth: max(0.2, state.introspective_depth - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CircularThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CircularThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CircularThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CircularThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     recursion_tendency = Map.get(state, :recursion_tendency, 0.75)
     decision_hesitancy = Map.get(state, :decision_hesitancy, 0.85)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.70)

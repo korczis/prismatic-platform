@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Strategic do
           decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance strategic thinking by reinforcing confidence in foresight and planning.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Strategic do
     ]
 
   @impl true
-@doc """
-Handles the successful_plan_execution event and updates trait state.
+  @doc """
+  Handles the successful_plan_execution event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Strategic{}
     iex> event = %{type: :successful_plan_execution}
@@ -113,67 +112,29 @@ Handles the successful_plan_execution event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Strategic)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :successful_plan_execution}) do
+  """
 
-    # Successfully executing a plan reinforces strategic confidence and foresight.
-    %__MODULE__{
-      state
-      | long_term_planning: min(1.0, state.long_term_planning + 0.1),
-        pattern_recognition: min(1.0, state.pattern_recognition + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
-    # Encountering an unexpected obstacle might challenge strategic assumptions, requiring recalibration.
-    %__MODULE__{
-      state
-      | adaptive_problem_solving: max(0.3, state.adaptive_problem_solving - 0.1),
-        risk_assessment: max(0.3, state.risk_assessment - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :team_collaboration}) do
-    # Collaborating with a team often enhances strategic planning through diverse input and shared goals.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        long_term_planning: min(1.0, state.long_term_planning + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
-    # Resource scarcity challenges strategic thinkers to innovate and prioritize effectively.
-    %__MODULE__{
-      state
-      | adaptive_problem_solving: min(1.0, state.adaptive_problem_solving + 0.1),
-        risk_assessment: min(1.0, state.risk_assessment + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Strategic.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Strategic.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Strategic.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Strategic.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     long_term_planning = Map.get(state, :long_term_planning, 0.85)
     _risk_assessment = Map.get(state, :risk_assessment, 0.8)
     _adaptive_problem_solving = Map.get(state, :adaptive_problem_solving, 0.75)

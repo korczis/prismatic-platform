@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Introspection do
           problem_solving: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage deeper reflection and enhance self-awareness.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Introspection do
     ]
 
   @impl true
-@doc """
-Handles the self_reflection event and updates trait state.
+  @doc """
+  Handles the self_reflection event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Introspection{}
     iex> event = %{type: :self_reflection}
@@ -114,58 +113,29 @@ Handles the self_reflection event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Introspection)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :self_reflection}) do
+  """
 
-    # Self-reflection events enhance introspection, increasing self-awareness and emotional processing.
-    %__MODULE__{
-      state
-      | self_awareness: min(1.0, state.self_awareness + 0.1),
-        emotional_processing: min(1.0, state.emotional_processing + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stress}) do
-    # Stressful events can hinder introspection by overwhelming the cognitive process, decreasing decision-making efficiency.
-    %__MODULE__{
-      state
-      | decision_making: max(0.5, state.decision_making - 0.15),
-        communication_style: max(0.5, state.communication_style - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
-    # Creative tasks slightly enhance introspection by encouraging abstract thinking and emotional processing.
-    %__MODULE__{
-      state
-      | emotional_processing: min(1.0, state.emotional_processing + 0.05),
-        problem_solving: min(1.0, state.problem_solving + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Introspection.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Introspection.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Introspection.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Introspection.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     self_awareness = Map.get(state, :self_awareness, 0.7)
     emotional_processing = Map.get(state, :emotional_processing, 0.7)
 

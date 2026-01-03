@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Affective.Anger do
   Handles the provocation event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Anger{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Affective.Anger do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :provocation}) do
+  def handle_event(state, %{type: :provocation}) do
     # A provocation event directly triggers an increase in emotional arousal and conflict engagement.
-    %__MODULE__{
+    %{
       state
       | emotional_arousal: min(1.0, state.emotional_arousal + 0.2),
         conflict_engagement: min(1.0, state.conflict_engagement + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calming_influence}) do
+  def handle_event(state, %{type: :calming_influence}) do
     # A calming influence helps in reducing emotional arousal and improving impulse control.
-    %__MODULE__{
+    %{
       state
       | emotional_arousal: max(0.2, state.emotional_arousal - 0.2),
         impulse_control: min(1.0, state.impulse_control + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
+  def handle_event(state, %{type: :stressful_situation}) do
     # Stressful situations increase emotional arousal and decrease stress tolerance.
-    %__MODULE__{
+    %{
       state
       | emotional_arousal: min(1.0, state.emotional_arousal + 0.15),
         stress_tolerance: max(0.2, state.stress_tolerance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resolution}) do
+  def handle_event(state, %{type: :resolution}) do
     # Successfully resolving conflict can lower emotional arousal and increase stress tolerance.
-    %__MODULE__{
+    %{
       state
       | emotional_arousal: max(0.2, state.emotional_arousal - 0.15),
         stress_tolerance: min(1.0, state.stress_tolerance + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Affective.Anger do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Affective.Anger do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Affective.Anger do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

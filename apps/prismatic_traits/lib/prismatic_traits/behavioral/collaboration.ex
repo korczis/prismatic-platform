@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Behavioral.Collaboration do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_team_project}) do
+  def handle_event(state, %{type: :successful_team_project}) do
     # A successful team project enhances team dynamics and interpersonal communication, demonstrating effective collaboration.
-    %__MODULE__{
+    %{
       state
       | team_dynamics: min(1.0, state.team_dynamics + 0.1),
         interpersonal_communication: min(1.0, state.interpersonal_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution_session}) do
+  def handle_event(state, %{type: :conflict_resolution_session}) do
     # A conflict resolution session can improve conflict resolution skills by providing practice in managing disagreements cooperatively.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.15),
         team_dynamics: min(1.0, state.team_dynamics + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :failed_team_project}) do
+  def handle_event(state, %{type: :failed_team_project}) do
     # A failed team project may decrease group decision-making ability as trust and effectiveness are questioned.
-    %__MODULE__{
+    %{
       state
       | group_decision_making: max(0.2, state.group_decision_making - 0.2),
         creativity_enhancement: max(0.2, state.creativity_enhancement - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_building_activity}) do
+  def handle_event(state, %{type: :team_building_activity}) do
     # Team-building activities enhance interpersonal communication and creativity by fostering a collaborative environment.
-    %__MODULE__{
+    %{
       state
       | interpersonal_communication: min(1.0, state.interpersonal_communication + 0.1),
         creativity_enhancement: min(1.0, state.creativity_enhancement + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

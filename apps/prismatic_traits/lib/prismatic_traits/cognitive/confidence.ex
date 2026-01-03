@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Confidence do
           leadership_ability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost confidence by reinforcing self-esteem and competence.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Confidence do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Confidence{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Confidence)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces self-belief, increasing confidence-related states incrementally.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        self_presentation: min(1.0, state.self_presentation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback challenges self-perception, decreasing confidence-related states slightly.
-    %__MODULE__{
-      state
-      | decision_making: max(0.3, state.decision_making - 0.2),
-        self_presentation: max(0.3, state.self_presentation - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_situation}) do
-    # High-stakes situations test confidence, leading to minor decreases unless well-prepared.
-    %__MODULE__{
-      state
-      | risk_assessment: max(0.4, state.risk_assessment - 0.15),
-        leadership_ability: max(0.5, state.leadership_ability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :successful_outcome}) do
-    # Successful outcomes affirm abilities, enhancing confidence-related states.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.2),
-        leadership_ability: min(1.0, state.leadership_ability + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Confidence.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Confidence.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Confidence.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Confidence.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.8)
     _social_interaction = Map.get(state, :social_interaction, 0.75)
     self_presentation = Map.get(state, :self_presentation, 0.85)

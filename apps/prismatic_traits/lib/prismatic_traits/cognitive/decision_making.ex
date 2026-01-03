@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DecisionMaking do
           adaptability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in decision-making, enhancing clarity and precision.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.DecisionMaking do
     ]
 
   @impl true
-@doc """
-Handles the new_information event and updates trait state.
+  @doc """
+  Handles the new_information event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DecisionMaking{}
     iex> event = %{type: :new_information}
@@ -114,67 +113,29 @@ Handles the new_information event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DecisionMaking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
+  """
 
-    # When new information is introduced, it enhances critical thinking and problem-solving capabilities.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stakeholder_feedback}) do
-    # Stakeholder feedback enhances strategic planning and risk assessment as more perspectives are considered.
-    %__MODULE__{
-      state
-      | strategic_planning: min(1.0, state.strategic_planning + 0.1),
-        risk_assessment: min(1.0, state.risk_assessment + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # Unexpected changes challenge adaptability and can temporarily reduce strategic clarity.
-    %__MODULE__{
-      state
-      | adaptability: min(1.0, state.adaptability + 0.1),
-        strategic_planning: max(0.3, state.strategic_planning - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High-stress situations can impact risk assessment and problem-solving negatively.
-    %__MODULE__{
-      state
-      | risk_assessment: max(0.2, state.risk_assessment - 0.2),
-        problem_solving: max(0.2, state.problem_solving - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DecisionMaking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DecisionMaking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DecisionMaking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DecisionMaking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.75)
     strategic_planning = Map.get(state, :strategic_planning, 0.7)
     adaptability = Map.get(state, :adaptability, 0.65)

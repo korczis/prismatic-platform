@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Decisiveness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces confidence, boosting decision-making and assertive communication.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         assertive_communication: min(1.0, state.assertive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress challenges decision-making abilities, potentially reducing confidence and problem-solving effectiveness.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.5, state.decision_making - 0.2),
         problem_solving: max(0.5, state.problem_solving - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
+  def handle_event(state, %{type: :conflict_scenario}) do
     # Conflict scenarios test leadership skills, which may either enhance or reduce decisiveness depending on resolution.
-    %__MODULE__{
+    %{
       state
       | leadership_skills: max(0.6, state.leadership_skills - 0.2),
         confidence_in_action: max(0.6, state.confidence_in_action - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
+  def handle_event(state, %{type: :time_pressure}) do
     # Time pressure can affect decision-making speed and clarity, necessitating adjustments in decisiveness.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.6, state.decision_making - 0.15),
         problem_solving: min(1.0, state.problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

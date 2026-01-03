@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DeepFocus do
           cognitive_resilience: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance focus, allowing for deeper engagement with tasks.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.DeepFocus do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DeepFocus{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeepFocus)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances deep focus by increasing confidence and clarity.
-    %__MODULE__{
-      state
-      | mental_clarity: min(1.0, state.mental_clarity + 0.1),
-        task_engagement: min(1.0, state.task_engagement + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
-    # Distractions reduce focus by diverting attention away from tasks.
-    %__MODULE__{
-      state
-      | sustained_attention: max(0.2, state.sustained_attention - 0.2),
-        distraction_resistance: max(0.2, state.distraction_resistance - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
-    # Complex tasks enhance focus by fully engaging the cognitive abilities.
-    %__MODULE__{
-      state
-      | task_engagement: min(1.0, state.task_engagement + 0.15),
-        cognitive_resilience: min(1.0, state.cognitive_resilience + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations can disrupt focus, leading to decreased concentration and clarity.
-    %__MODULE__{
-      state
-      | mental_clarity: max(0.2, state.mental_clarity - 0.2),
-        sustained_attention: max(0.2, state.sustained_attention - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DeepFocus.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DeepFocus.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DeepFocus.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DeepFocus.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     sustained_attention = Map.get(state, :sustained_attention, 0.85)
     mental_clarity = Map.get(state, :mental_clarity, 0.8)
 

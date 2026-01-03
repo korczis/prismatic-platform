@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.LiteralThinking do
           clarity_in_expression: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, literal thinkers are more engaged and communicative, appreciating directness.
@@ -94,10 +93,10 @@ defmodule PrismaticTraits.Cognitive.LiteralThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.LiteralThinking{}
     iex> event = %{type: :positive_feedback}
@@ -105,67 +104,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.LiteralThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces the trait, enhancing precise communication and clarity
-    %__MODULE__{
-      state
-      | precise_communication: min(1.0, state.precise_communication + 0.1),
-        clarity_in_expression: min(1.0, state.clarity_in_expression + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback might cause literal thinkers to doubt their clarity, reducing their confidence
-    %__MODULE__{
-      state
-      | precise_communication: max(0.5, state.precise_communication - 0.2),
-        direct_problem_solving: max(0.5, state.direct_problem_solving - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
-    # Complex problems can challenge literal thinkers, but also provide opportunities for growth
-    %__MODULE__{
-      state
-      | fact_based_decision_making: min(1.0, state.fact_based_decision_making + 0.05),
-        attention_to_detail: min(1.0, state.attention_to_detail + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_scenario}) do
-    # Ambiguous scenarios can decrease clarity and confidence in literal thinkers
-    %__MODULE__{
-      state
-      | clarity_in_expression: max(0.5, state.clarity_in_expression - 0.15),
-        precise_communication: max(0.5, state.precise_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.LiteralThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.LiteralThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.LiteralThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.LiteralThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     precise_communication = Map.get(state, :precise_communication, 0.8)
     clarity_in_expression = Map.get(state, :clarity_in_expression, 0.8)
 

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CriticalReasoning do
           systematic_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction encourages deeper analysis and validation of viewpoints.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.CriticalReasoning do
     ]
 
   @impl true
-@doc """
-Handles the new_information event and updates trait state.
+  @doc """
+  Handles the new_information event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CriticalReasoning{}
     iex> event = %{type: :new_information}
@@ -115,67 +114,29 @@ Handles the new_information event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalReasoning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
+  """
 
-    # Receiving new information enhances the ability to evaluate evidence and analyze arguments.
-    %__MODULE__{
-      state
-      | evidence_evaluation: min(1.0, state.evidence_evaluation + 0.15),
-        argument_analysis: min(1.0, state.argument_analysis + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
-    # Time pressure can lead to rushed decisions, reducing logical reasoning and systematic thinking.
-    %__MODULE__{
-      state
-      | logical_reasoning: max(0.2, state.logical_reasoning - 0.2),
-        systematic_thinking: max(0.2, state.systematic_thinking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress impacts the ability to think critically by increasing reliance on cognitive biases.
-    %__MODULE__{
-      state
-      | bias_detection: max(0.2, state.bias_detection - 0.15),
-        logical_reasoning: max(0.2, state.logical_reasoning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_discussion}) do
-    # Engaging in collaborative discussions can enhance logical reasoning and systematic thinking through diverse perspectives.
-    %__MODULE__{
-      state
-      | logical_reasoning: min(1.0, state.logical_reasoning + 0.1),
-        systematic_thinking: min(1.0, state.systematic_thinking + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CriticalReasoning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CriticalReasoning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CriticalReasoning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CriticalReasoning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
     _evidence_evaluation = Map.get(state, :evidence_evaluation, 0.75)
     _bias_detection = Map.get(state, :bias_detection, 0.7)

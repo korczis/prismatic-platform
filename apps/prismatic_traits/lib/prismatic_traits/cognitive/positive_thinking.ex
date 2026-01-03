@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.PositiveThinking do
           solution_focused_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost optimism and reinforce positive thinking.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.PositiveThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.PositiveThinking{}
     iex> event = %{type: :positive_feedback}
@@ -115,67 +114,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.PositiveThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces optimism, enhancing resilience and motivation.
-    %__MODULE__{
-      state
-      | resilience_under_pressure: min(1.0, state.resilience_under_pressure + 0.1),
-        motivation_maintenance: min(1.0, state.motivation_maintenance + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback challenges optimism, requiring effort to maintain motivation.
-    %__MODULE__{
-      state
-      | resilience_under_pressure: max(0.2, state.resilience_under_pressure - 0.15),
-        motivation_maintenance: max(0.2, state.motivation_maintenance - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
-    # Achieving a goal boosts confidence and further motivates goal-oriented behavior.
-    %__MODULE__{
-      state
-      | goal_oriented_behavior: min(1.0, state.goal_oriented_behavior + 0.2),
-        solution_focused_communication: min(1.0, state.solution_focused_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations test stress management and resilience, though they can also lead to growth.
-    %__MODULE__{
-      state
-      | stress_management: max(0.2, state.stress_management - 0.1),
-        resilience_under_pressure: max(0.2, state.resilience_under_pressure - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.PositiveThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.PositiveThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.PositiveThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.PositiveThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     resilience_under_pressure = Map.get(state, :resilience_under_pressure, 0.7)
     motivation_maintenance = Map.get(state, :motivation_maintenance, 0.7)
 

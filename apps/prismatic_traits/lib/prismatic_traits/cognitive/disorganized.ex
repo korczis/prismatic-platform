@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Disorganized do
           problem_solving: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction helps provide temporary structure, slightly enhancing focus
@@ -91,10 +90,10 @@ defmodule PrismaticTraits.Cognitive.Disorganized do
     ]
 
   @impl true
-@doc """
-Handles the intense_focus_needed event and updates trait state.
+  @doc """
+  Handles the intense_focus_needed event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Disorganized{}
     iex> event = %{type: :intense_focus_needed}
@@ -102,58 +101,29 @@ Handles the intense_focus_needed event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Disorganized)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :intense_focus_needed}) do
+  """
 
-    # When intense focus is needed, this trait may struggle, decreasing attention span and task management
-    %__MODULE__{
-      state
-      | attention_span: max(0.3, state.attention_span - 0.1),
-        task_management: max(0.3, state.task_management - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_environment}) do
-    # A creative environment can enhance problem solving and decision making, aligning with the trait's strengths
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations can exacerbate disorganized thinking, reducing effectiveness in several aspects
-    %__MODULE__{
-      state
-      | attention_span: max(0.2, state.attention_span - 0.2),
-        task_management: max(0.2, state.task_management - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Disorganized.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Disorganized.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Disorganized.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Disorganized.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     attention_span = Map.get(state, :attention_span, 0.6)
     decision_making = Map.get(state, :decision_making, 0.5)
 

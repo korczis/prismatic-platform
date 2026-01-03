@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.UnemotionalAnalysis do
           emotional_detachment: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fosters open-mindedness, enhancing analytical clarity
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.UnemotionalAnalysis do
     ]
 
   @impl true
-@doc """
-Handles the data_intensive_task event and updates trait state.
+  @doc """
+  Handles the data_intensive_task event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.UnemotionalAnalysis{}
     iex> event = %{type: :data_intensive_task}
@@ -115,67 +114,29 @@ Handles the data_intensive_task event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.UnemotionalAnalysis)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :data_intensive_task}) do
+  """
 
-    # Engaging in data-intensive tasks enhances logical and systematic processing capabilities
-    %__MODULE__{
-      state
-      | objective_decision_making: min(1.0, state.objective_decision_making + 0.1),
-        logical_thought_structure: min(1.0, state.logical_thought_structure + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_conflict}) do
-    # Emotional conflicts can challenge unemotional analysis, requiring increased emotional detachment
-    %__MODULE__{
-      state
-      | emotional_detachment: min(1.0, state.emotional_detachment + 0.15),
-        systematic_problem_solving: max(0.5, state.systematic_problem_solving - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_brainstorming}) do
-    # Creative tasks may require bridging unemotional analysis with abstract thinking
-    %__MODULE__{
-      state
-      | evidence_based_communication: max(0.6, state.evidence_based_communication - 0.1),
-        logical_thought_structure: max(0.65, state.logical_thought_structure - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_analysis}) do
-    # Routine analytical tasks help maintain and reinforce baseline analytical abilities
-    %__MODULE__{
-      state
-      | objective_decision_making: min(1.0, state.objective_decision_making + 0.05),
-        systematic_problem_solving: min(1.0, state.systematic_problem_solving + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.UnemotionalAnalysis.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.UnemotionalAnalysis.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.UnemotionalAnalysis.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.UnemotionalAnalysis.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     objective_decision_making = Map.get(state, :objective_decision_making, 0.75)
     logical_thought_structure = Map.get(state, :logical_thought_structure, 0.7)
 

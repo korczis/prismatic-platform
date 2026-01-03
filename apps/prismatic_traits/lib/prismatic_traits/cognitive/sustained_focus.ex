@@ -14,118 +14,81 @@ defmodule PrismaticTraits.Cognitive.SustainedFocus do
   - `task_engagement` - Task engagement (0.0 to 1.0)
   - `detail_orientation` - Detail orientation (0.0 to 1.0)
   - `mental_endurance` - Mental endurance (0.0 to 1.0)The Sustained Focus trait represents an individual's capacity to concentrate on tasks for prolonged periods without succumbing to distractions. It influences behaviors such as meticulous attention to detail, persistent effort towards goals, and the ability to work efficiently in quiet or routine settings.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.Attentiveness,
-      PrismaticTraits.Cognitive.Diligence,
-      PrismaticTraits.Cognitive.Patience,
-      PrismaticTraits.Cognitive.Resilience
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Distractibility,
-      PrismaticTraits.Cognitive.Impulsivity,
-      PrismaticTraits.Cognitive.Restlessness,
-      PrismaticTraits.Cognitive.Disorganization
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :task_completion,
-      :goal_persistence,
-      :detail_orientation,
-      :distraction_resistance,
-      :mental_endurance
-    ],
-    prompt_instructions: """
-    Express sustained focus through structured and deliberate communication.
+  """
 
-    Specifically:
-    - Use precise and methodical language
-    - Maintain a steady and calm tone
-    - Frame discussions with logical progression
-    - Express emotions in a controlled and deliberate manner
-    - Approach interactions with a focus on long-term objectives
-    """,
-    state: [
-      concentration_level: 0.8,
-      distraction_resistance: 0.75,
-      task_engagement: 0.85,
-      detail_orientation: 0.8,
-      mental_endurance: 0.7
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the focus_enhancing_task event and updates trait state.
+  @doc """
+  Handles the focus_enhancing_task event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.SustainedFocus{}
-    iex> event = %{type: :focus_enhancing_task}
-    iex> updated_state = PrismaticTraits.Cognitive.SustainedFocus.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SustainedFocus)
-    true
+      iex> state = %PrismaticTraits.Cognitive.SustainedFocus{}
+      iex> event = %{type: :focus_enhancing_task}
+      iex> updated_state = PrismaticTraits.Cognitive.SustainedFocus.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.SustainedFocus)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :focus_enhancing_task}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :focus_enhancing_task}) do
     # Engaging in a task that enhances focus increases concentration and task engagement.
-    %__MODULE__{
+    %{
       state
       | concentration_level: min(1.0, state.concentration_level + 0.1),
         task_engagement: min(1.0, state.task_engagement + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :disruptive_environment}) do
+  def handle_event(state, %{type: :disruptive_environment}) do
     # A disruptive environment reduces concentration and distraction resistance.
-    %__MODULE__{
+    %{
       state
       | concentration_level: max(0.5, state.concentration_level - 0.15),
         distraction_resistance: max(0.5, state.distraction_resistance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks maintain or slightly enhance focus by fostering a predictable environment.
-    %__MODULE__{
+    %{
       state
       | detail_orientation: min(1.0, state.detail_orientation + 0.05),
         mental_endurance: min(1.0, state.mental_endurance + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can significantly undermine focus by introducing stress and distractions.
-    %__MODULE__{
+    %{
       state
       | concentration_level: max(0.4, state.concentration_level - 0.2),
         mental_endurance: max(0.4, state.mental_endurance - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SustainedFocus.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SustainedFocus.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SustainedFocus.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SustainedFocus.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     concentration_level = Map.get(state, :concentration_level, 0.7)
     _distraction_resistance = Map.get(state, :distraction_resistance, 0.7)
     task_engagement = Map.get(state, :task_engagement, 0.7)

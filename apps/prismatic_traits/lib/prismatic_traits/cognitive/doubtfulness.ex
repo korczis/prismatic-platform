@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Doubtfulness do
           decision_hesitation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can momentarily ease doubtfulness, allowing more open-minded consideration.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Doubtfulness do
     ]
 
   @impl true
-@doc """
-Handles the receive_new_information event and updates trait state.
+  @doc """
+  Handles the receive_new_information event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Doubtfulness{}
     iex> event = %{type: :receive_new_information}
@@ -114,67 +113,29 @@ Handles the receive_new_information event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Doubtfulness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :receive_new_information}) do
+  """
 
-    # New information prompts a reevaluation, slightly increasing skepticism and analytical depth
-    %__MODULE__{
-      state
-      | skepticism_level: min(1.0, state.skepticism_level + 0.1),
-        analytical_depth: min(1.0, state.analytical_depth + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_conflict}) do
-    # Conflict situations heighten skepticism and decision hesitation due to the need for careful evaluation
-    %__MODULE__{
-      state
-      | skepticism_level: min(1.0, state.skepticism_level + 0.15),
-        decision_hesitation: min(1.0, state.decision_hesitation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :validate_information}) do
-    # Validating information reduces skepticism as confidence in conclusions increases
-    %__MODULE__{
-      state
-      | skepticism_level: max(0.3, state.skepticism_level - 0.1),
-        information_verification: min(1.0, state.information_verification + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :make_decision}) do
-    # Decision-making can reduce decision hesitation but may increase uncertainty tolerance
-    %__MODULE__{
-      state
-      | decision_hesitation: max(0.4, state.decision_hesitation - 0.1),
-        uncertainty_tolerance: min(1.0, state.uncertainty_tolerance + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Doubtfulness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Doubtfulness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Doubtfulness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Doubtfulness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     skepticism_level = Map.get(state, :skepticism_level, 0.75)
     analytical_depth = Map.get(state, :analytical_depth, 0.8)
 

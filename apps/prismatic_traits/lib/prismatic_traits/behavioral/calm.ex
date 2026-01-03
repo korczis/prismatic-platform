@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Calm do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions reinforce calm, enhancing stress management and patience.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.1),
         patience: min(1.0, state.patience + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge calm, impacting emotional regulation and conflict resolution.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.5, state.emotional_regulation - 0.2),
         conflict_resolution: max(0.5, state.conflict_resolution - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress tests calm, reducing composure and stress management capabilities.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.5, state.stress_management - 0.25),
         thoughtfulness: max(0.6, state.thoughtfulness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :quiet_environment}) do
+  def handle_event(state, %{type: :quiet_environment}) do
     # A quiet environment promotes calm, improving emotional regulation and thoughtfulness.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.15),
         thoughtfulness: min(1.0, state.thoughtfulness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

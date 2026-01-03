@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Certainty do
           risk_assessment: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the confidence in decisions and beliefs.
@@ -94,10 +93,10 @@ defmodule PrismaticTraits.Cognitive.Certainty do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Certainty{}
     iex> event = %{type: :positive_feedback}
@@ -105,67 +104,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Certainty)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances the confidence and certainty in decision-making.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        assertiveness: min(1.0, state.assertiveness + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback introduces doubt, slightly reducing certainty and assertiveness.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.1),
-        assertiveness: max(0.2, state.assertiveness - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations challenge belief consistency and risk assessment.
-    %__MODULE__{
-      state
-      | belief_consistency: max(0.3, state.belief_consistency - 0.15),
-        risk_assessment: max(0.3, state.risk_assessment - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
-    # Complex decisions test the clarity of communication and decision-making.
-    %__MODULE__{
-      state
-      | communication_clarity: max(0.4, state.communication_clarity - 0.1),
-        decision_making: max(0.4, state.decision_making - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Certainty.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Certainty.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Certainty.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Certainty.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.7)
     communication_clarity = Map.get(state, :communication_clarity, 0.7)
     _assertiveness = Map.get(state, :assertiveness, 0.6)

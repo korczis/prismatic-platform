@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.FlexibleAdaptation do
           cognitive_flexibility: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances the trait's capacity for flexible thinking and adaptability.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.FlexibleAdaptation do
     ]
 
   @impl true
-@doc """
-Handles the novel_experience event and updates trait state.
+  @doc """
+  Handles the novel_experience event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.FlexibleAdaptation{}
     iex> event = %{type: :novel_experience}
@@ -113,67 +112,29 @@ Handles the novel_experience event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.FlexibleAdaptation)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :novel_experience}) do
+  """
 
-    # Exposure to novel experiences enhances flexible adaptation, boosting problem solving and cognitive flexibility.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.15),
-        cognitive_flexibility: min(1.0, state.cognitive_flexibility + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress decreases adaptability, lowering learning agility and emotional regulation.
-    %__MODULE__{
-      state
-      | learning_agility: max(0.2, state.learning_agility - 0.2),
-        emotional_regulation: max(0.2, state.emotional_regulation - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations challenge flexible adaptation, impacting communication style and emotional regulation.
-    %__MODULE__{
-      state
-      | communication_style: max(0.2, state.communication_style - 0.1),
-        emotional_regulation: max(0.2, state.emotional_regulation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
-    # Supportive interactions boost flexibility and communication style.
-    %__MODULE__{
-      state
-      | cognitive_flexibility: min(1.0, state.cognitive_flexibility + 0.1),
-        communication_style: min(1.0, state.communication_style + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.FlexibleAdaptation.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.FlexibleAdaptation.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.FlexibleAdaptation.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.FlexibleAdaptation.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     problem_solving = Map.get(state, :problem_solving, 0.7)
     learning_agility = Map.get(state, :learning_agility, 0.75)
     _communication_style = Map.get(state, :communication_style, 0.8)

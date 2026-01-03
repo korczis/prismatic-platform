@@ -87,43 +87,43 @@ defmodule PrismaticTraits.Emotional.Reserved do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions slightly ease reservation, promoting openness
-    %__MODULE__{
+    %{
       state
       | emotional_expression: min(1.0, state.emotional_expression + 0.1),
         communication_style: min(1.0, state.communication_style + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions reinforce reservation, leading to withdrawal
-    %__MODULE__{
+    %{
       state
       | emotional_expression: max(0.1, state.emotional_expression - 0.2),
         communication_style: max(0.1, state.communication_style - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # During conflict situations, the trait leads to increased introspection and emotional distance
-    %__MODULE__{
+    %{
       state
       | emotional_expression: max(0.1, state.emotional_expression - 0.3),
         response_to_conflict: min(1.0, state.response_to_conflict + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_setting}) do
+  def handle_event(state, %{type: :familiar_setting}) do
     # In familiar settings, the trait allows for slightly more openness and engagement
-    %__MODULE__{
+    %{
       state
       | social_interaction: min(1.0, state.social_interaction + 0.2),
         communication_style: min(1.0, state.communication_style + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

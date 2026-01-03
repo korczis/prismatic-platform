@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Behavioral.Reflective do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces reflective tendencies by validating thoughtful analysis.
-    %__MODULE__{
+    %{
       state
       | self_awareness: min(1.0, state.self_awareness + 0.1),
         insight_generation: min(1.0, state.insight_generation + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can cause a temporary dip in self-awareness and mindful communication.
-    %__MODULE__{
+    %{
       state
       | self_awareness: max(0.5, state.self_awareness - 0.2),
         mindful_communication: max(0.5, state.mindful_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress scenarios reduce the capacity for deep thought and analytical reasoning.
-    %__MODULE__{
+    %{
       state
       | deep_thought: max(0.4, state.deep_thought - 0.25),
         analytical_reasoning: max(0.4, state.analytical_reasoning - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  def handle_event(state, %{type: :calm_environment}) do
     # A calm environment enhances reflective capacity, improving self-awareness and deep thought.
-    %__MODULE__{
+    %{
       state
       | self_awareness: min(1.0, state.self_awareness + 0.15),
         deep_thought: min(1.0, state.deep_thought + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

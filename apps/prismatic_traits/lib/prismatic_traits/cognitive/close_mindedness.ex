@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CloseMindedness do
           viewpoint_rigidity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions slightly ease the rigidity, allowing for minimal openness.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.CloseMindedness do
     ]
 
   @impl true
-@doc """
-Handles the new_information event and updates trait state.
+  @doc """
+  Handles the new_information event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CloseMindedness{}
     iex> event = %{type: :new_information}
@@ -113,66 +112,29 @@ Handles the new_information event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CloseMindedness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
+  """
 
-    # New information is often met with skepticism, increasing viewpoint rigidity and belief resilience.
-    %__MODULE__{
-      state
-      | belief_resilience: min(1.0, state.belief_resilience + 0.1),
-        viewpoint_rigidity: min(1.0, state.viewpoint_rigidity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
-    # Supportive interactions slightly reduce rigidity, encouraging openness to new ideas.
-    %__MODULE__{
-      state
-      | idea_acceptance: min(1.0, state.idea_acceptance + 0.1),
-        novelty_aversion: max(0.5, state.novelty_aversion - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations reinforce existing beliefs, increasing change resistance.
-    %__MODULE__{
-      state
-      | change_resistance: min(1.0, state.change_resistance + 0.1),
-        viewpoint_rigidity: min(1.0, state.viewpoint_rigidity + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_decision}) do
-    # Routine decisions provide comfort, slightly reducing novelty aversion.
-    %__MODULE__{
-      state
-      | novelty_aversion: max(0.5, state.novelty_aversion - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CloseMindedness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CloseMindedness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CloseMindedness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CloseMindedness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     belief_resilience = Map.get(state, :belief_resilience, 0.8)
     _novelty_aversion = Map.get(state, :novelty_aversion, 0.75)
     _idea_acceptance = Map.get(state, :idea_acceptance, 0.6)

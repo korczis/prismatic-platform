@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.PracticalThinking do
           goal_orientation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost confidence in practical solutions and encourage further analysis.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.PracticalThinking do
     ]
 
   @impl true
-@doc """
-Handles the successful_outcome event and updates trait state.
+  @doc """
+  Handles the successful_outcome event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.PracticalThinking{}
     iex> event = %{type: :successful_outcome}
@@ -115,67 +114,29 @@ Handles the successful_outcome event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.PracticalThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :successful_outcome}) do
+  """
 
-    # Successful outcomes reinforce practical thinking, boosting confidence in problem-solving and decision-making.
-    %__MODULE__{
-      state
-      | problem_solving_ability: min(1.0, state.problem_solving_ability + 0.1),
-        decision_making_clarity: min(1.0, state.decision_making_clarity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
-    # Resource scarcity challenges practical thinking, requiring adaptability and prioritization of essential tasks.
-    %__MODULE__{
-      state
-      | efficiency_focus: max(0.5, state.efficiency_focus - 0.2),
-        adaptability: max(0.5, state.adaptability - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High stress situations can disrupt practical thinking, leading to potential decreases in clarity and efficiency.
-    %__MODULE__{
-      state
-      | decision_making_clarity: max(0.5, state.decision_making_clarity - 0.2),
-        efficiency_focus: max(0.5, state.efficiency_focus - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback encourages a focus on goal orientation and enhances confidence in practical strategies.
-    %__MODULE__{
-      state
-      | goal_orientation: min(1.0, state.goal_orientation + 0.15),
-        problem_solving_ability: min(1.0, state.problem_solving_ability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.PracticalThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.PracticalThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.PracticalThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.PracticalThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     problem_solving_ability = Map.get(state, :problem_solving_ability, 0.85)
     decision_making_clarity = Map.get(state, :decision_making_clarity, 0.8)
 

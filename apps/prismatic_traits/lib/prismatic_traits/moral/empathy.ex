@@ -92,13 +92,13 @@ defmodule PrismaticTraits.Moral.Empathy do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Moral.Empathy{}
@@ -116,50 +116,49 @@ defmodule PrismaticTraits.Moral.Empathy do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance empathy, boosting emotional resonance and supportive communication.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         supportive_communication: min(1.0, state.supportive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge empathy, reducing emotional resonance and relationship building.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: max(0.2, state.emotional_resonance - 0.2),
         relationship_building: max(0.2, state.relationship_building - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments bolster empathy, enhancing compassionate response and emotional insight.
-    %__MODULE__{
+    %{
       state
       | compassionate_response: min(1.0, state.compassionate_response + 0.1),
         emotional_insight: min(1.0, state.emotional_insight + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :hostile_environment}) do
+  def handle_event(state, %{type: :hostile_environment}) do
     # Hostile environments suppress empathy, decreasing emotional insight and compassionate response.
-    %__MODULE__{
+    %{
       state
       | emotional_insight: max(0.2, state.emotional_insight - 0.3),
         compassionate_response: max(0.2, state.compassionate_response - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -167,13 +166,13 @@ defmodule PrismaticTraits.Moral.Empathy do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -188,7 +187,7 @@ defmodule PrismaticTraits.Moral.Empathy do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -203,11 +202,10 @@ defmodule PrismaticTraits.Moral.Empathy do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

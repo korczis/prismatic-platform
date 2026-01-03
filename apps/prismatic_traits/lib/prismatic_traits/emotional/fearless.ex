@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Fearless do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_challenge}) do
+  def handle_event(state, %{type: :encounter_challenge}) do
     # When faced with a challenge, the fearless trait is invigorated, enhancing both initiative and decision-making.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         initiative: min(1.0, state.initiative + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :experience_failure}) do
+  def handle_event(state, %{type: :experience_failure}) do
     # Experiencing failure can temporarily dampen aspects of the fearless trait, such as social dominance and stress tolerance.
-    %__MODULE__{
+    %{
       state
       | social_dominance: max(0.2, state.social_dominance - 0.2),
         stress_tolerance: max(0.2, state.stress_tolerance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :receive_praise}) do
+  def handle_event(state, %{type: :receive_praise}) do
     # Receiving praise boosts confidence and reinforces the fearless trait, affecting risk management and social dominance.
-    %__MODULE__{
+    %{
       state
       | risk_management: min(1.0, state.risk_management + 0.1),
         social_dominance: min(1.0, state.social_dominance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :faced_with_risk}) do
+  def handle_event(state, %{type: :faced_with_risk}) do
     # When presented with a risk, fearlessness is sparked, improving decision-making and initiative.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         initiative: min(1.0, state.initiative + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

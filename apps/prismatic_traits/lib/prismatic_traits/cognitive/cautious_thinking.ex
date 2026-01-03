@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CautiousThinking do
           problem_solving_approach: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage cautious thinkers to open up slightly, boosting their confidence.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.CautiousThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CautiousThinking{}
     iex> event = %{type: :positive_feedback}
@@ -115,67 +114,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CautiousThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback boosts confidence, slightly reducing the need for extreme caution.
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.1),
-        communication_style: min(1.0, state.communication_style + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_uncertainty}) do
-    # Uncertainty prompts cautious thinkers to increase scrutiny and information gathering.
-    %__MODULE__{
-      state
-      | information_evaluation: min(1.0, state.information_evaluation + 0.15),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations increase caution as they become more defensive and analytical.
-    %__MODULE__{
-      state
-      | communication_style: max(0.2, state.communication_style - 0.2),
-        problem_solving_approach: max(0.2, state.problem_solving_approach - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :trusted_advice}) do
-    # Receiving advice from a trusted source slightly reduces caution and increases confidence.
-    %__MODULE__{
-      state
-      | risk_assessment: max(0.2, state.risk_assessment - 0.1),
-        information_evaluation: max(0.2, state.information_evaluation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CautiousThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CautiousThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CautiousThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CautiousThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     risk_assessment = Map.get(state, :risk_assessment, 0.85)
     _decision_making = Map.get(state, :decision_making, 0.75)
     information_evaluation = Map.get(state, :information_evaluation, 0.8)

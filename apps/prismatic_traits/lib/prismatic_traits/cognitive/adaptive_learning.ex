@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AdaptiveLearning do
           adaptability_to_change: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, adaptive learners are more open to new ideas and constructive feedback.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.AdaptiveLearning do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AdaptiveLearning{}
     iex> event = %{type: :positive_feedback}
@@ -111,67 +110,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AdaptiveLearning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces adaptive learning, enhancing problem-solving and innovation.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        innovation: min(1.0, state.innovation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback, while initially challenging, can lead to improved adaptability over time.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.6, state.problem_solving - 0.1),
-        innovation: max(0.6, state.innovation - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_environment}) do
-    # Collaborative environments boost flexible thinking and continuous learning.
-    %__MODULE__{
-      state
-      | flexible_thinking: min(1.0, state.flexible_thinking + 0.15),
-        continuous_learning: min(1.0, state.continuous_learning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :isolation}) do
-    # Isolation can hinder adaptability, reducing flexible thinking and learning.
-    %__MODULE__{
-      state
-      | flexible_thinking: max(0.5, state.flexible_thinking - 0.2),
-        continuous_learning: max(0.5, state.continuous_learning - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AdaptiveLearning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AdaptiveLearning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AdaptiveLearning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AdaptiveLearning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     problem_solving = Map.get(state, :problem_solving, 0.7)
     innovation = Map.get(state, :innovation, 0.7)
     _flexible_thinking = Map.get(state, :flexible_thinking, 0.7)

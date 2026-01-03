@@ -91,13 +91,13 @@ defmodule PrismaticTraits.Personality.Confidence do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Confidence{}
@@ -115,50 +115,49 @@ defmodule PrismaticTraits.Personality.Confidence do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence, reinforcing self-assurance and assertiveness.
-    %__MODULE__{
+    %{
       state
       | self_assurance: min(1.0, state.self_assurance + 0.1),
         assertiveness: min(1.0, state.assertiveness + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback may cause a temporary dip in confidence, affecting decisiveness.
-    %__MODULE__{
+    %{
       state
       | self_assurance: max(0.2, state.self_assurance - 0.15),
         decisiveness: max(0.2, state.decisiveness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations challenge stress management, potentially reducing self-assurance.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.2, state.stress_management - 0.2),
         self_assurance: max(0.2, state.self_assurance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :successful_risk}) do
+  def handle_event(state, %{type: :successful_risk}) do
     # Successfully taking a risk reinforces confidence, enhancing risk willingness and self-assurance.
-    %__MODULE__{
+    %{
       state
       | risk_willingness: min(1.0, state.risk_willingness + 0.1),
         self_assurance: min(1.0, state.self_assurance + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -166,13 +165,13 @@ defmodule PrismaticTraits.Personality.Confidence do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -187,7 +186,7 @@ defmodule PrismaticTraits.Personality.Confidence do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -202,11 +201,10 @@ defmodule PrismaticTraits.Personality.Confidence do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

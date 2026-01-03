@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigor do
           logical_reasoning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In a positive interaction, analytical rigor is bolstered, leading to more thorough and comprehensive analysis.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigor do
     ]
 
   @impl true
-@doc """
-Handles the complex_problem event and updates trait state.
+  @doc """
+  Handles the complex_problem event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalRigor{}
     iex> event = %{type: :complex_problem}
@@ -115,65 +114,29 @@ Handles the complex_problem event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalRigor)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
+  """
 
-    # Facing a complex problem increases the need for analytical rigor, enhancing critical thinking and systematic processing.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.1),
-        systematic_processing: min(1.0, state.systematic_processing + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :lack_of_information}) do
-    # A lack of information decreases the effectiveness of evidence evaluation and logical reasoning.
-    %__MODULE__{
-      state
-      | evidence_evaluation: max(0.5, state.evidence_evaluation - 0.15),
-        logical_reasoning: max(0.6, state.logical_reasoning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Receiving positive feedback boosts confidence in analytical abilities, enhancing pattern recognition.
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflicting_data}) do
-    # Conflicting data can create cognitive dissonance, temporarily reducing systematic processing.
-    %__MODULE__{
-      state
-      | systematic_processing: max(0.6, state.systematic_processing - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigor.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigor.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigor.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigor.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.7)
     logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
 

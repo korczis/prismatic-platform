@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Passivity do
           emotional_expression: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, individuals with this trait may feel more comfortable and thus express themselves slightly more.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Passivity do
     ]
 
   @impl true
-@doc """
-Handles the supportive_interaction event and updates trait state.
+  @doc """
+  Handles the supportive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Passivity{}
     iex> event = %{type: :supportive_interaction}
@@ -114,67 +113,29 @@ Handles the supportive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Passivity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  """
 
-    # Supportive interactions can bolster confidence, making the individual feel more comfortable in expressing themselves.
-    %__MODULE__{
-      state
-      | communication_style: min(1.0, state.communication_style + 0.15),
-        emotional_expression: min(1.0, state.emotional_expression + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
-    # High pressure scenarios often exacerbate passivity, leading to decreased initiative and decision-making ability.
-    %__MODULE__{
-      state
-      | initiative: max(0.2, state.initiative - 0.2),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_task}) do
-    # Structured tasks can enhance comfort and performance, positively impacting problem-solving and initiative.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.2),
-        initiative: min(1.0, state.initiative + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations typically cause an increase in passivity, as the individual may retreat from engagement.
-    %__MODULE__{
-      state
-      | communication_style: max(0.2, state.communication_style - 0.15),
-        emotional_expression: max(0.2, state.emotional_expression - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Passivity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Passivity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Passivity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Passivity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.6)
     _communication_style = Map.get(state, :communication_style, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.5)

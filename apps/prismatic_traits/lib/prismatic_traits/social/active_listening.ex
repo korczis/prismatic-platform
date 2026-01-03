@@ -119,61 +119,62 @@ defmodule PrismaticTraits.Social.ActiveListening do
     ]
 
   @impl true
-  def validate_state(%__MODULE__{} = state) do
+  def validate_state(state) do
     case state do
       %{empathetic_response: er, attentiveness: a, cue_recognition: cr, patience: p, focus: f}
       when is_number(er) and er >= 0.0 and er <= 1.0 and
-           is_number(a) and a >= 0.0 and a <= 1.0 and
-           is_number(cr) and cr >= 0.0 and cr <= 1.0 and
-           is_number(p) and p >= 0.0 and p <= 1.0 and
-           is_number(f) and f >= 0.0 and f <= 1.0 ->
+             is_number(a) and a >= 0.0 and a <= 1.0 and
+             is_number(cr) and cr >= 0.0 and cr <= 1.0 and
+             is_number(p) and p >= 0.0 and p <= 1.0 and
+             is_number(f) and f >= 0.0 and f <= 1.0 ->
         :ok
+
       _ ->
         {:error, "Invalid active listening state: all values must be numbers between 0.0 and 1.0"}
     end
   end
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance active listening by boosting engagement and reinforcing the listener's confidence.
-    %__MODULE__{
+    %{
       state
       | empathetic_response: min(1.0, state.empathetic_response + 0.1),
         attentiveness: min(1.0, state.attentiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can challenge active listening, leading to reduced attentiveness and understanding.
-    %__MODULE__{
+    %{
       state
       | empathetic_response: max(0.2, state.empathetic_response - 0.2),
         attentiveness: max(0.2, state.attentiveness - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may decrease patience and focus, impacting the ability to listen actively.
-    %__MODULE__{
+    %{
       state
       | patience: max(0.2, state.patience - 0.3),
         focus: max(0.2, state.focus - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  def handle_event(state, %{type: :calm_environment}) do
     # Calm environments encourage active listening by enhancing focus and patience.
-    %__MODULE__{
+    %{
       state
       | focus: min(1.0, state.focus + 0.2),
         patience: min(1.0, state.patience + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(%__MODULE__{} = state) do
+  def prompt_instructions(state) do
     empathetic_response = Map.get(state, :empathetic_response, 0.8)
     attentiveness = Map.get(state, :attentiveness, 0.75)
     _cue_recognition = Map.get(state, :cue_recognition, 0.7)

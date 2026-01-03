@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AssertiveLeadership do
           communication_effectiveness: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost confidence and reinforce assertive behavior.
@@ -93,10 +92,10 @@ defmodule PrismaticTraits.Cognitive.AssertiveLeadership do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AssertiveLeadership{}
     iex> event = %{type: :positive_feedback}
@@ -104,67 +103,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AssertiveLeadership)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Receiving positive feedback enhances assertive leadership by boosting confidence and reinforcing effective behaviors.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        team_building: min(1.0, state.team_building + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
-    # Constructive criticism challenges assertive leadership, prompting reassessment and adaptation.
-    %__MODULE__{
-      state
-      | decision_making: max(0.5, state.decision_making - 0.1),
-        communication_effectiveness: max(0.5, state.communication_effectiveness - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Handling conflict situations tests assertive leadership, requiring balance between firmness and adaptability.
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.6, state.conflict_resolution - 0.15),
-        strategic_planning: max(0.7, state.strategic_planning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :team_success}) do
-    # Successfully leading a team to achieve goals boosts leadership confidence and effectiveness.
-    %__MODULE__{
-      state
-      | team_building: min(1.0, state.team_building + 0.15),
-        strategic_planning: min(1.0, state.strategic_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AssertiveLeadership.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AssertiveLeadership.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AssertiveLeadership.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AssertiveLeadership.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.8)
     team_building = Map.get(state, :team_building, 0.85)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)

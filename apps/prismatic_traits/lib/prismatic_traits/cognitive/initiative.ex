@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Initiative do
           adaptability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fuels the drive and willingness to take action and lead.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Initiative do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Initiative{}
     iex> event = %{type: :positive_feedback}
@@ -115,67 +114,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Initiative)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances the initiative trait, encouraging increased action-taking and leadership.
-    %__MODULE__{
-      state
-      | self_motivation: min(1.0, state.self_motivation + 0.15),
-        leadership_tendency: min(1.0, state.leadership_tendency + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High stress can lead to reduced proactive thinking and adaptability, requiring more focus to maintain initiative.
-    %__MODULE__{
-      state
-      | proactive_thinking: max(0.2, state.proactive_thinking - 0.2),
-        adaptability: max(0.2, state.adaptability - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
-    # New challenges often invigorate initiative, boosting decision-making and proactive responses.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.2),
-        proactive_thinking: min(1.0, state.proactive_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :lack_of_progress}) do
-    # A lack of progress can dampen self-motivation and decision-making, requiring renewed focus to re-engage.
-    %__MODULE__{
-      state
-      | self_motivation: max(0.2, state.self_motivation - 0.2),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Initiative.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Initiative.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Initiative.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Initiative.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.7)
     proactive_thinking = Map.get(state, :proactive_thinking, 0.6)
     _self_motivation = Map.get(state, :self_motivation, 0.7)

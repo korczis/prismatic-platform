@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Behavioral.Efficiency do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :task_completed}) do
+  def handle_event(state, %{type: :task_completed}) do
     # Completing tasks successfully boosts task management and decision speed.
-    %__MODULE__{
+    %{
       state
       | task_management: min(1.0, state.task_management + 0.1),
         decision_speed: min(1.0, state.decision_speed + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
+  def handle_event(state, %{type: :resource_scarcity}) do
     # Resource scarcity challenges resource allocation and may slow decision speed.
-    %__MODULE__{
+    %{
       state
       | resource_allocation: max(0.5, state.resource_allocation - 0.2),
         decision_speed: max(0.6, state.decision_speed - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
+  def handle_event(state, %{type: :high_pressure_situation}) do
     # High-pressure situations can enhance decision speed but strain task management.
-    %__MODULE__{
+    %{
       state
       | decision_speed: min(1.0, state.decision_speed + 0.15),
         task_management: max(0.7, state.task_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :process_improvement}) do
+  def handle_event(state, %{type: :process_improvement}) do
     # Implementing process improvements enhances process streamlining and time optimization.
-    %__MODULE__{
+    %{
       state
       | process_streamlining: min(1.0, state.process_streamlining + 0.1),
         time_optimization: min(1.0, state.time_optimization + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

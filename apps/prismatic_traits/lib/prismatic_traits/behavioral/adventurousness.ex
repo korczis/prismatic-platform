@@ -84,36 +84,36 @@ defmodule PrismaticTraits.Behavioral.Adventurousness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_with_novelty}) do
+  def handle_event(state, %{type: :encounter_with_novelty}) do
     # Novel experiences invigorate adventurousness, boosting novelty seeking and creativity.
-    %__MODULE__{
+    %{
       state
       | novelty_seeking: min(1.0, state.novelty_seeking + 0.2),
         creativity: min(1.0, state.creativity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :faced_with_risk}) do
+  def handle_event(state, %{type: :faced_with_risk}) do
     # Facing risks can enhance or inhibit risk-taking depending on the outcome; here we assume a positive effect.
-    %__MODULE__{
+    %{
       state
       | risk_taking: min(1.0, state.risk_taking + 0.15),
         adaptability: min(1.0, state.adaptability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_environment}) do
+  def handle_event(state, %{type: :routine_environment}) do
     # Routine environments may dull adventurousness by reducing novelty seeking and open mindset.
-    %__MODULE__{
+    %{
       state
       | novelty_seeking: max(0.5, state.novelty_seeking - 0.2),
         open_mindset: max(0.5, state.open_mindset - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions enhance all aspects of adventurousness by providing encouragement.
-    %__MODULE__{
+    %{
       state
       | risk_taking: min(1.0, state.risk_taking + 0.1),
         adaptability: min(1.0, state.adaptability + 0.1),
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Behavioral.Adventurousness do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

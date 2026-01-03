@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Procrastination do
           focus_drift: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # When positively engaged, procrastinators may feel more motivated to act.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.Procrastination do
     ]
 
   @impl true
-@doc """
-Handles the deadline_approaching event and updates trait state.
+  @doc """
+  Handles the deadline_approaching event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Procrastination{}
     iex> event = %{type: :deadline_approaching}
@@ -116,68 +115,29 @@ Handles the deadline_approaching event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Procrastination)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
+  """
 
-    # As deadlines approach, procrastinators often feel the pressure to act, increasing pressure_response.
-    %__MODULE__{
-      state
-      | pressure_response: min(1.0, state.pressure_response + 0.15),
-        task_avoidance: max(0.0, state.task_avoidance - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :receiving_feedback}) do
-    # Receiving feedback can either motivate or demotivate, affecting motivation_fluctuation.
-    %__MODULE__{
-      state
-      | motivation_fluctuation: min(1.0, state.motivation_fluctuation + 0.2),
-        decision_indecision: max(0.0, state.decision_indecision - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :task_ambiguity}) do
-    # Ambiguous tasks increase indecision and avoidance, impacting decision_indecision and task_avoidance.
-    %__MODULE__{
-      state
-      | task_avoidance: min(1.0, state.task_avoidance + 0.2),
-        decision_indecision: min(1.0, state.decision_indecision + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :motivation_boost}) do
-    # Boosts in motivation can decrease procrastination tendencies, affecting multiple aspects.
-    %__MODULE__{
-      state
-      | motivation_fluctuation: min(1.0, state.motivation_fluctuation + 0.3),
-        task_avoidance: max(0.0, state.task_avoidance - 0.2),
-        focus_drift: max(0.0, state.focus_drift - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Procrastination.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Procrastination.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Procrastination.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Procrastination.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     task_avoidance = Map.get(state, :task_avoidance, 0.7)
     decision_indecision = Map.get(state, :decision_indecision, 0.8)
     _pressure_response = Map.get(state, :pressure_response, 0.6)

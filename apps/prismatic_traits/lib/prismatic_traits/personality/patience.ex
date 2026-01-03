@@ -3,108 +3,39 @@ defmodule PrismaticTraits.Personality.Patience do
   Patience trait implementation representing a deep-seated tendency toward calm and measured responses.
 
   This trait reflects a tendency toward enduring difficult circumstances without annoyance or anxiety and influences behaviors such as waiting calmly, tolerating delays, and maintaining composure in stressful situations.The Patience trait embodies a calm and steady demeanor, characterized by the ability to tolerate delays and frustrations without losing composure. It influences how individuals manage stress, interact in social settings, and approach complex tasks, fostering a tranquil and resilient mindset.
- """,
-    compatible_traits: [
-      PrismaticTraits.Personality.Empathy,
-      PrismaticTraits.Cognitive.StrategicThinking,
-      PrismaticTraits.Emotional.Stability
-    ],
-    opposing_traits: [
-      PrismaticTraits.Personality.Impulsivity,
-      PrismaticTraits.Emotional.Anger,
-      PrismaticTraits.Cognitive.Rigidity
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :emotional_regulation,
-      :stress_management,
-      :conflict_resolution,
-      :time_management,
-      :decision_making
-    ],
-    prompt_instructions: """
-    Express patience with a calm and composed demeanor.
-
-    Specifically:
-    - Use gentle and reassuring language
-    - Present ideas with a measured and thoughtful tone
-    - Frame situations with a focus on long-term outcomes
-    - Convey emotional stability and resilience
-    - Approach interactions with an understanding and forgiving mindset
-    """,
-    state: [
-      emotional_regulation: 0.85,
-      stress_management: 0.80,
-      conflict_resolution: 0.75,
-      time_management: 0.70,
-      decision_making: 0.78
-    ]
-
-  @doc """
-
-
-  Handles the positive_interaction event and updates trait state.
-
-
-  
-
-
-  ## Examples
-
-
-  
-
-
-      iex> state = %PrismaticTraits.Personality.Patience{}
-
-
-      iex> event = %{type: :positive_interaction}
-
-
-      iex> updated_state = PrismaticTraits.Personality.Patience.handle_event(state, event)
-
-
-      iex> is_struct(updated_state, PrismaticTraits.Personality.Patience)
-
-
-      true
-
-
-  
-
-
   """
 
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions reinforce patience, increasing emotional regulation and stress management.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         stress_management: min(1.0, state.stress_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress challenges patience, decreasing emotional regulation and decision making.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.2, state.emotional_regulation - 0.2),
         decision_making: max(0.2, state.decision_making - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  def handle_event(state, %{type: :complex_task}) do
     # Complex tasks test patience, slightly reducing time management and conflict resolution.
-    %__MODULE__{
+    %{
       state
       | time_management: max(0.3, state.time_management - 0.1),
         conflict_resolution: max(0.3, state.conflict_resolution - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -112,13 +43,13 @@ defmodule PrismaticTraits.Personality.Patience do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -133,7 +64,7 @@ defmodule PrismaticTraits.Personality.Patience do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -148,11 +79,10 @@ defmodule PrismaticTraits.Personality.Patience do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

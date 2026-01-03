@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Affective.Assertiveness do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Assertiveness{}
@@ -113,15 +113,14 @@ defmodule PrismaticTraits.Affective.Assertiveness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :positive_feedback}) do
+    %{
       state
       | # Positive feedback boosts communication confidence.
         communication_style: min(1.0, state.communication_style + 0.1),
@@ -130,8 +129,8 @@ defmodule PrismaticTraits.Affective.Assertiveness do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :negative_feedback}) do
+    %{
       state
       | # Negative feedback may reduce self-advocacy slightly.
         self_advocacy: max(0.5, state.self_advocacy - 0.1),
@@ -140,8 +139,8 @@ defmodule PrismaticTraits.Affective.Assertiveness do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :conflict_situation}) do
+    %{
       state
       | # In conflict, boundaries might be tested.
         boundary_setting: max(0.5, state.boundary_setting - 0.1),
@@ -150,8 +149,8 @@ defmodule PrismaticTraits.Affective.Assertiveness do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :supportive_environment}) do
+    %{
       state
       | # Supportive environments enhance communication efforts.
         communication_style: min(1.0, state.communication_style + 0.1),
@@ -160,7 +159,7 @@ defmodule PrismaticTraits.Affective.Assertiveness do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -168,13 +167,13 @@ defmodule PrismaticTraits.Affective.Assertiveness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -189,7 +188,7 @@ defmodule PrismaticTraits.Affective.Assertiveness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -204,11 +203,10 @@ defmodule PrismaticTraits.Affective.Assertiveness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

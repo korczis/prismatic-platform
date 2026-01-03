@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DetailOrientedProcessing do
           structured_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance focus and boost the ability to notice finer details.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.DetailOrientedProcessing do
     ]
 
   @impl true
-@doc """
-Handles the focus_intensive_task event and updates trait state.
+  @doc """
+  Handles the focus_intensive_task event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DetailOrientedProcessing{}
     iex> event = %{type: :focus_intensive_task}
@@ -113,58 +112,29 @@ Handles the focus_intensive_task event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetailOrientedProcessing)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :focus_intensive_task}) do
+  """
 
-    # This event enhances the trait's strengths as it aligns with its natural inclinations.
-    %__MODULE__{
-      state
-      | attention_to_detail: min(1.0, state.attention_to_detail + 0.1),
-        precision_in_execution: min(1.0, state.precision_in_execution + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :distraction_event}) do
-    # Distractions can hinder the trait's ability to maintain focus on details.
-    %__MODULE__{
-      state
-      | attention_to_detail: max(0.3, state.attention_to_detail - 0.2),
-        methodical_approach: max(0.3, state.methodical_approach - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_complexity_challenge}) do
-    # High complexity challenges provide an opportunity to fully utilize detail-oriented skills.
-    %__MODULE__{
-      state
-      | analytical_thinking: min(1.0, state.analytical_thinking + 0.15),
-        structured_communication: min(1.0, state.structured_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DetailOrientedProcessing.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DetailOrientedProcessing.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DetailOrientedProcessing.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DetailOrientedProcessing.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     attention_to_detail = Map.get(state, :attention_to_detail, 0.8)
     _methodical_approach = Map.get(state, :methodical_approach, 0.75)
     precision_in_execution = Map.get(state, :precision_in_execution, 0.85)

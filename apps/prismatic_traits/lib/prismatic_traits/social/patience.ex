@@ -84,34 +84,34 @@ defmodule PrismaticTraits.Social.Patience do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance emotional regulation and interpersonal communication, reinforcing patience.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         interpersonal_communication: min(1.0, state.interpersonal_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations test patience, reducing emotional regulation and stress management capabilities.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.3, state.emotional_regulation - 0.2),
         stress_management: max(0.2, state.stress_management - 0.3)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_event}) do
+  def handle_event(state, %{type: :high_stress_event}) do
     # High stress events challenge decision making and conflict resolution, demanding more from patience resources.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.4, state.decision_making - 0.3),
         conflict_resolution: max(0.3, state.conflict_resolution - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

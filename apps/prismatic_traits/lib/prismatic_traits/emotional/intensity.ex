@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Intensity do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions bolster emotional expressiveness and enhance interpersonal connections.
-    %__MODULE__{
+    %{
       state
       | emotional_expressiveness: min(1.0, state.emotional_expressiveness + 0.1),
         interpersonal_dynamics: min(1.0, state.interpersonal_dynamics + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can dampen expressiveness and strain interpersonal dynamics.
-    %__MODULE__{
+    %{
       state
       | emotional_expressiveness: max(0.3, state.emotional_expressiveness - 0.15),
         interpersonal_dynamics: max(0.4, state.interpersonal_dynamics - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_event}) do
+  def handle_event(state, %{type: :high_stress_event}) do
     # High stress levels can reduce emotional regulation, affecting expressiveness and stress response.
-    %__MODULE__{
+    %{
       state
       | stress_response: max(0.3, state.stress_response - 0.2),
         emotional_expressiveness: max(0.4, state.emotional_expressiveness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances emotional expressiveness and interpersonal dynamics.
-    %__MODULE__{
+    %{
       state
       | emotional_expressiveness: min(1.0, state.emotional_expressiveness + 0.1),
         interpersonal_dynamics: min(1.0, state.interpersonal_dynamics + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

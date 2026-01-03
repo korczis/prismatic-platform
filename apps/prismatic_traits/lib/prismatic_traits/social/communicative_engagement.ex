@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Social.CommunicativeEngagement do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance the communicative engagement trait by increasing active listening and empathy.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         empathy_expression: min(1.0, state.empathy_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions may cause a decrease in communicative engagement by reducing social bonding and empathy.
-    %__MODULE__{
+    %{
       state
       | social_bonding: max(0.2, state.social_bonding - 0.2),
         empathy_expression: max(0.2, state.empathy_expression - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :public_speaking}) do
+  def handle_event(state, %{type: :public_speaking}) do
     # Public speaking situations can affect idea articulation negatively due to anxiety.
-    %__MODULE__{
+    %{
       state
       | idea_articulation: max(0.2, state.idea_articulation - 0.2),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict can challenge this trait, potentially lowering active listening and conflict resolution.
-    %__MODULE__{
+    %{
       state
       | active_listening: max(0.2, state.active_listening - 0.15),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

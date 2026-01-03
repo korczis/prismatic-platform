@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Personality.Introversion do
   Handles the quiet_time event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Introversion{}
@@ -113,49 +113,48 @@ defmodule PrismaticTraits.Personality.Introversion do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :quiet_time}) do
+  def handle_event(state, %{type: :quiet_time}) do
     # Quiet time enhances the ability to think reflectively and increases creative problem-solving.
-    %__MODULE__{
+    %{
       state
       | reflective_thinking: min(1.0, state.reflective_thinking + 0.1),
         creative_problem_solving: min(1.0, state.creative_problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :social_interaction}) do
+  def handle_event(state, %{type: :social_interaction}) do
     # Social interactions may decrease focus and emotional self-awareness if they are overwhelming.
-    %__MODULE__{
+    %{
       state
       | focused_attention: max(0.2, state.focused_attention - 0.1),
         emotional_self_awareness: max(0.2, state.emotional_self_awareness - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations typically reduce depth of relationships due to withdrawal.
-    %__MODULE__{
+    %{
       state
       | depth_of_relationships: max(0.2, state.depth_of_relationships - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
+  def handle_event(state, %{type: :creative_task}) do
     # Creative tasks bolster reflective thinking and enhance emotional self-awareness.
-    %__MODULE__{
+    %{
       state
       | reflective_thinking: min(1.0, state.reflective_thinking + 0.1),
         emotional_self_awareness: min(1.0, state.emotional_self_awareness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Personality.Introversion do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Personality.Introversion do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Personality.Introversion do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

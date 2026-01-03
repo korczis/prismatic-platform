@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SystematicProcessing do
           logical_reasoning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction encourages systematic thinkers to engage more deeply and refine their processes.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.SystematicProcessing do
     ]
 
   @impl true
-@doc """
-Handles the analytical_challenge event and updates trait state.
+  @doc """
+  Handles the analytical_challenge event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SystematicProcessing{}
     iex> event = %{type: :analytical_challenge}
@@ -114,67 +113,29 @@ Handles the analytical_challenge event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SystematicProcessing)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :analytical_challenge}) do
+  """
 
-    # Analytical challenges stimulate systematic processing, enhancing analytical thinking and problem-solving capabilities.
-    %__MODULE__{
-      state
-      | analytical_thinking: min(1.0, state.analytical_thinking + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # Unexpected changes can disrupt systematic processing, reducing decision-making and logical reasoning efficiency.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.2),
-        logical_reasoning: max(0.2, state.logical_reasoning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_task}) do
-    # Structured tasks align well with systematic processing, boosting communication clarity and decision-making.
-    %__MODULE__{
-      state
-      | communication_clarity: min(1.0, state.communication_clarity + 0.15),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
-    # Creative tasks challenge systematic processing, slightly reducing analytical thinking and problem-solving.
-    %__MODULE__{
-      state
-      | analytical_thinking: max(0.2, state.analytical_thinking - 0.1),
-        problem_solving: max(0.2, state.problem_solving - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SystematicProcessing.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SystematicProcessing.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SystematicProcessing.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SystematicProcessing.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     analytical_thinking = Map.get(state, :analytical_thinking, 0.75)
     _communication_clarity = Map.get(state, :communication_clarity, 0.7)
 

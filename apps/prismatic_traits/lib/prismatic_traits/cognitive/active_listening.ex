@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.ActiveListening do
           feedback_accuracy: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Active listening thrives in positive interactions, enhancing engagement and understanding.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.ActiveListening do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ActiveListening{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ActiveListening)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Receiving positive feedback reinforces engagement and boosts focus in active listening.
-    %__MODULE__{
-      state
-      | engagement_level: min(1.0, state.engagement_level + 0.1),
-        focus_intensity: min(1.0, state.focus_intensity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback may slightly reduce focus but can increase empathy response as compensation.
-    %__MODULE__{
-      state
-      | focus_intensity: max(0.5, state.focus_intensity - 0.1),
-        empathy_response: min(1.0, state.empathy_response + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress reduces engagement and focus, challenging the ability to listen actively.
-    %__MODULE__{
-      state
-      | engagement_level: max(0.5, state.engagement_level - 0.2),
-        focus_intensity: max(0.5, state.focus_intensity - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
-    # A calm environment enhances engagement and focus, supporting active listening.
-    %__MODULE__{
-      state
-      | engagement_level: min(1.0, state.engagement_level + 0.15),
-        focus_intensity: min(1.0, state.focus_intensity + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ActiveListening.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ActiveListening.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ActiveListening.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ActiveListening.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     engagement_level = Map.get(state, :engagement_level, 0.8)
     focus_intensity = Map.get(state, :focus_intensity, 0.75)
 

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ClosedMindedness do
           communication_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions may temporarily open the mind to new ideas, albeit slightly.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.ClosedMindedness do
     ]
 
   @impl true
-@doc """
-Handles the exposure_to_new_ideas event and updates trait state.
+  @doc """
+  Handles the exposure_to_new_ideas event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ClosedMindedness{}
     iex> event = %{type: :exposure_to_new_ideas}
@@ -114,67 +113,29 @@ Handles the exposure_to_new_ideas event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ClosedMindedness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :exposure_to_new_ideas}) do
+  """
 
-    # Exposure to new ideas challenges closed-mindedness, slightly reducing belief rigidity.
-    %__MODULE__{
-      state
-      | belief_rigidity: max(0.5, state.belief_rigidity - 0.1),
-        confirmation_bias: max(0.5, state.confirmation_bias - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :reinforcement_of_existing_beliefs}) do
-    # Reinforcement of existing beliefs strengthens closed-mindedness, increasing belief rigidity.
-    %__MODULE__{
-      state
-      | belief_rigidity: min(1.0, state.belief_rigidity + 0.1),
-        confirmation_bias: min(1.0, state.confirmation_bias + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :engagement_in_debate}) do
-    # Engagement in debate may temporarily reduce resistance to change as alternative perspectives are considered.
-    %__MODULE__{
-      state
-      | resistance_to_change: max(0.5, state.resistance_to_change - 0.1),
-        communication_style: max(0.5, state.communication_style - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_biased_information}) do
-    # Exposure to biased information increases belief rigidity and confirmation bias.
-    %__MODULE__{
-      state
-      | belief_rigidity: min(1.0, state.belief_rigidity + 0.1),
-        confirmation_bias: min(1.0, state.confirmation_bias + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ClosedMindedness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ClosedMindedness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ClosedMindedness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ClosedMindedness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     belief_rigidity = Map.get(state, :belief_rigidity, 0.8)
     confirmation_bias = Map.get(state, :confirmation_bias, 0.85)
     _communication_style = Map.get(state, :communication_style, 0.7)

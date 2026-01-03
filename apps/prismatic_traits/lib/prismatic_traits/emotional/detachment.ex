@@ -73,43 +73,43 @@ defmodule PrismaticTraits.Emotional.Detachment do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions slightly enhance emotional control and objective analysis as they reinforce the trait's baseline state.
-    %__MODULE__{
+    %{
       state
       | emotional_control: min(1.0, state.emotional_control + 0.05),
         objective_analysis: min(1.0, state.objective_analysis + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions reduce emotional control and interpersonal distance due to their potential to provoke emotional responses.
-    %__MODULE__{
+    %{
       state
       | emotional_control: max(0.2, state.emotional_control - 0.1),
         interpersonal_distance: max(0.2, state.interpersonal_distance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations significantly lower emotional control and objective analysis as emotional involvement increases.
-    %__MODULE__{
+    %{
       state
       | emotional_control: max(0.2, state.emotional_control - 0.2),
         objective_analysis: max(0.2, state.objective_analysis - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments enhance stress resilience and objective analysis by providing a stable foundation for detachment.
-    %__MODULE__{
+    %{
       state
       | stress_resilience: min(1.0, state.stress_resilience + 0.1),
         objective_analysis: min(1.0, state.objective_analysis + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

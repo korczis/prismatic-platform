@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DetachedAnalysis do
           data_focus: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, this trait enhances the ability to provide constructive and logical insights.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.DetachedAnalysis do
     ]
 
   @impl true
-@doc """
-Handles the intense_stress event and updates trait state.
+  @doc """
+  Handles the intense_stress event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DetachedAnalysis{}
     iex> event = %{type: :intense_stress}
@@ -113,67 +112,29 @@ Handles the intense_stress event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetachedAnalysis)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :intense_stress}) do
+  """
 
-    # Intense stress challenges the ability to maintain objectivity, slightly reducing effectiveness in stress management.
-    %__MODULE__{
-      state
-      | stress_management: max(0.3, state.stress_management - 0.2),
-        logical_reasoning: max(0.5, state.logical_reasoning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_collaboration}) do
-    # Positive collaboration enhances analytical thinking by promoting shared insights and logical discourse.
-    %__MODULE__{
-      state
-      | abstract_thinking: min(1.0, state.abstract_thinking + 0.15),
-        unbiased_feedback: min(1.0, state.unbiased_feedback + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Receiving negative feedback challenges unbiased feedback, requiring effort to maintain objectivity.
-    %__MODULE__{
-      state
-      | unbiased_feedback: max(0.4, state.unbiased_feedback - 0.2),
-        stress_management: max(0.4, state.stress_management - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem_solving}) do
-    # Complex problem-solving scenarios are ideal for exercising detached analysis and logical reasoning.
-    %__MODULE__{
-      state
-      | logical_reasoning: min(1.0, state.logical_reasoning + 0.2),
-        abstract_thinking: min(1.0, state.abstract_thinking + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DetachedAnalysis.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DetachedAnalysis.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DetachedAnalysis.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DetachedAnalysis.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
     abstract_thinking = Map.get(state, :abstract_thinking, 0.8)
 

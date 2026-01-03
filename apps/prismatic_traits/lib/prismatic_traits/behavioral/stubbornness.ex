@@ -5,7 +5,6 @@ defmodule PrismaticTraits.Behavioral.Stubbornness do
   This trait reflects a tendency toward resolute persistence and influences decisiveness in maintaining personal beliefs and resistance to change under pressure.
   """
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, stubbornness may soften slightly, allowing for more open-mindedness.
@@ -145,34 +144,34 @@ defmodule PrismaticTraits.Behavioral.Stubbornness do
 
   """
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback can slightly soften stubbornness, encouraging a more open stance.
-    %__MODULE__{
+    %{
       state
       | decision_consistency: min(1.0, state.decision_consistency + 0.05),
         resistance_to_persuasion: max(0.0, state.resistance_to_persuasion - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Criticism often triggers a defensive increase in stubbornness, reinforcing current views.
-    %__MODULE__{
+    %{
       state
       | resistance_to_persuasion: min(1.0, state.resistance_to_persuasion + 0.1),
         firmness_in_negotiation: min(1.0, state.firmness_in_negotiation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
+  def handle_event(state, %{type: :collaborative_task}) do
     # Engagement in collaborative tasks might reduce stubbornness, promoting cooperation.
-    %__MODULE__{
+    %{
       state
       | persistence_in_goals: max(0.0, state.persistence_in_goals - 0.1),
         self_reliance: max(0.0, state.self_reliance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
   Generates dynamic prompt instructions based on current stubbornness trait state.

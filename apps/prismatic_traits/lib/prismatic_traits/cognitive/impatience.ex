@@ -14,116 +14,81 @@ defmodule PrismaticTraits.Cognitive.Impatience do
   - `task_completion_rate` - Task completion rate (0.0 to 1.0)
   - `communication_directness` - Communication directness (0.0 to 1.0)
   - `attention_span` - Attention span (0.0 to 1.0)Impatience is characterized by a desire for immediate results and a low tolerance for delays. It manifests in behaviors such as interrupting conversations, rushing through activities, and showing frustration when faced with slow processes. The trait often drives individuals to seek quick solutions and can influence their communication style to be more direct and assertive.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Cognitive.Decisiveness,
-      PrismaticTraits.Cognitive.Adaptability
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Patience,
-      PrismaticTraits.Cognitive.Methodicalness,
-      PrismaticTraits.Emotional.Resilience
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :decision_making,
-      :communication_style,
-      :task_completion,
-      :conflict_response,
-      :attention_span
-    ],
-    prompt_instructions: """
-    Express impatience by focusing on the urgency and necessity for immediate action.
+  """
 
-    Specifically:
-    - Use assertive and direct language
-    - Choose words that convey urgency and a need for speed
-    - Frame situations as needing quick solutions and immediate attention
-    - Reflect a sense of agitation or restlessness
-    - Approach interactions with a focus on efficiency and swift resolution
-    """,
-    state: [
-      decision_making_speed: 0.8,
-      frustration_tolerance: 0.4,
-      task_completion_rate: 0.7,
-      communication_directness: 0.9,
-      attention_span: 0.5
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the deadline_approaching event and updates trait state.
+  @doc """
+  Handles the deadline_approaching event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.Impatience{}
-    iex> event = %{type: :deadline_approaching}
-    iex> updated_state = PrismaticTraits.Cognitive.Impatience.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Impatience)
-    true
+      iex> state = %PrismaticTraits.Cognitive.Impatience{}
+      iex> event = %{type: :deadline_approaching}
+      iex> updated_state = PrismaticTraits.Cognitive.Impatience.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.Impatience)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :deadline_approaching}) do
     # As a deadline approaches, impatience increases, affecting decision-making speed and task focus.
-    %__MODULE__{
+    %{
       state
       | decision_making_speed: min(1.0, state.decision_making_speed + 0.1),
         task_completion_rate: min(1.0, state.task_completion_rate + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_delay}) do
+  def handle_event(state, %{type: :unexpected_delay}) do
     # Unexpected delays decrease frustration tolerance and increase the sense of urgency.
-    %__MODULE__{
+    %{
       state
       | frustration_tolerance: max(0.2, state.frustration_tolerance - 0.15),
         communication_directness: min(1.0, state.communication_directness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
+  def handle_event(state, %{type: :creative_task}) do
     # Creative tasks allow impatience to be channeled into productive energy, enhancing completion rate.
-    %__MODULE__{
+    %{
       state
       | task_completion_rate: min(1.0, state.task_completion_rate + 0.15),
         attention_span: min(1.0, state.attention_span + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations exacerbate impatience, reducing tolerance and increasing directness.
-    %__MODULE__{
+    %{
       state
       | frustration_tolerance: max(0.2, state.frustration_tolerance - 0.1),
         communication_directness: min(1.0, state.communication_directness + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Impatience.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Impatience.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Impatience.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Impatience.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making_speed = Map.get(state, :decision_making_speed, 0.8)
     frustration_tolerance = Map.get(state, :frustration_tolerance, 0.4)
     _task_completion_rate = Map.get(state, :task_completion_rate, 0.7)

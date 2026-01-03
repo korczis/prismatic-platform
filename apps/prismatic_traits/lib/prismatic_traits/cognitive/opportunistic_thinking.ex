@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.OpportunisticThinking do
           opportunity_recognition: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions foster creativity and willingness to explore new opportunities
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.OpportunisticThinking do
     ]
 
   @impl true
-@doc """
-Handles the unexpected_opportunity event and updates trait state.
+  @doc """
+  Handles the unexpected_opportunity event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.OpportunisticThinking{}
     iex> event = %{type: :unexpected_opportunity}
@@ -115,67 +114,29 @@ Handles the unexpected_opportunity event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.OpportunisticThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :unexpected_opportunity}) do
+  """
 
-    # An unexpected opportunity increases the readiness to act and strategic decision-making
-    %__MODULE__{
-      state
-      | strategic_decision_making: min(1.0, state.strategic_decision_making + 0.2),
-        opportunity_recognition: min(1.0, state.opportunity_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
-    # An unexpected challenge tests adaptability and can refine strategic approaches
-    %__MODULE__{
-      state
-      | adaptability: min(1.0, state.adaptability + 0.1),
-        innovation: min(1.0, state.innovation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
-    # Scarcity necessitates cautious resource management, slightly reducing risk tolerance
-    %__MODULE__{
-      state
-      | risk_tolerance: max(0.5, state.risk_tolerance - 0.1),
-        strategic_decision_making: max(0.6, state.strategic_decision_making - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback reinforces confidence in strategic and opportunistic endeavors
-    %__MODULE__{
-      state
-      | innovation: min(1.0, state.innovation + 0.1),
-        opportunity_recognition: min(1.0, state.opportunity_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.OpportunisticThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.OpportunisticThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.OpportunisticThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.OpportunisticThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     strategic_decision_making = Map.get(state, :strategic_decision_making, 0.7)
     risk_tolerance = Map.get(state, :risk_tolerance, 0.8)
     adaptability = Map.get(state, :adaptability, 0.9)

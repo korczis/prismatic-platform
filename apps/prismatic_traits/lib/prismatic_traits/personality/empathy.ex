@@ -84,13 +84,13 @@ defmodule PrismaticTraits.Personality.Empathy do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Empathy{}
@@ -108,50 +108,49 @@ defmodule PrismaticTraits.Personality.Empathy do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance empathetic tendencies, boosting emotional resonance and connection.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         interpersonal_connection: min(1.0, state.interpersonal_connection + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_interaction}) do
+  def handle_event(state, %{type: :conflict_interaction}) do
     # Conflicts challenge empathy, potentially reducing the ability to resolve conflicts and maintain connection.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.3, state.conflict_resolution - 0.2),
         interpersonal_connection: max(0.3, state.interpersonal_connection - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_outburst}) do
+  def handle_event(state, %{type: :emotional_outburst}) do
     # Emotional outbursts can heighten emotional intelligence, requiring empathetic navigation.
-    %__MODULE__{
+    %{
       state
       | emotional_intelligence: min(1.0, state.emotional_intelligence + 0.15),
         supportive_communication: min(1.0, state.supportive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback may temporarily hinder empathetic responses, affecting emotional resonance.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: max(0.4, state.emotional_resonance - 0.15),
         supportive_communication: max(0.5, state.supportive_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -159,13 +158,13 @@ defmodule PrismaticTraits.Personality.Empathy do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -180,7 +179,7 @@ defmodule PrismaticTraits.Personality.Empathy do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -195,11 +194,10 @@ defmodule PrismaticTraits.Personality.Empathy do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

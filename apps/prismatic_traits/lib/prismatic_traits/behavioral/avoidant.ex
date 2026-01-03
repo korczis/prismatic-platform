@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Avoidant do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback encourages slight engagement, reducing avoidance behaviors
-    %__MODULE__{
+    %{
       state
       | conflict_avoidance: max(0.5, state.conflict_avoidance - 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback increases avoidance and withdrawal
-    %__MODULE__{
+    %{
       state
       | social_withdrawal: min(1.0, state.social_withdrawal + 0.15),
         indirect_communication: min(1.0, state.indirect_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations heighten the avoidant response
-    %__MODULE__{
+    %{
       state
       | conflict_avoidance: min(1.0, state.conflict_avoidance + 0.2),
         emotional_resilience: max(0.2, state.emotional_resilience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions help reduce avoidance
-    %__MODULE__{
+    %{
       state
       | social_withdrawal: max(0.5, state.social_withdrawal - 0.1),
         self_reflection: min(1.0, state.self_reflection + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

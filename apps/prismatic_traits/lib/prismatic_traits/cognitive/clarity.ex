@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Clarity do
           focus_intensity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance clarity by providing supportive environments for expression
@@ -99,10 +98,10 @@ defmodule PrismaticTraits.Cognitive.Clarity do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Clarity{}
     iex> event = %{type: :positive_feedback}
@@ -110,60 +109,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Clarity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances clarity by reinforcing confidence in communication.
-    %__MODULE__{
-      state
-      | verbal_expression: min(1.0, state.verbal_expression + 0.1),
-        focus_intensity: min(1.0, state.focus_intensity + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can reduce clarity by introducing doubt or stress.
-    %__MODULE__{
-      state
-      | verbal_expression: max(0.5, state.verbal_expression - 0.1),
-        logical_reasoning: max(0.5, state.logical_reasoning - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
-    # Tackling complex problems challenges clarity, requiring more cognitive resources.
-    %__MODULE__{
-      state
-      | information_organization: max(0.6, state.information_organization - 0.1),
-        focus_intensity: min(1.0, state.focus_intensity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _) do
-    state
-  end
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Clarity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Clarity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Clarity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Clarity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
     _information_organization = Map.get(state, :information_organization, 0.75)
     verbal_expression = Map.get(state, :verbal_expression, 0.85)

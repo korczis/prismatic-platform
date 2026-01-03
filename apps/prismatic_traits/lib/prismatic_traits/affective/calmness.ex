@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Affective.Calmness do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Calmness{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Affective.Calmness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances calmness by reinforcing confidence and reducing anxiety.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.1),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
+  def handle_event(state, %{type: :high_pressure_situation}) do
     # High-pressure situations challenge calmness by increasing stress and demanding quick responses.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.4, state.stress_management - 0.2),
         decision_making: max(0.5, state.decision_making - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflicts can destabilize calmness, requiring more effort in conflict resolution.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.3, state.conflict_resolution - 0.2),
         communication_style: max(0.7, state.communication_style - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :meditative_practice}) do
+  def handle_event(state, %{type: :meditative_practice}) do
     # Meditative practices significantly enhance calmness by promoting relaxation and mental clarity.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.2),
         stress_management: min(1.0, state.stress_management + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Affective.Calmness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Affective.Calmness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Affective.Calmness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

@@ -82,43 +82,43 @@ defmodule PrismaticTraits.Social.Empathy do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance empathy, boosting emotional resonance and supportive communication.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         supportive_communication: min(1.0, state.supportive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions challenge empathy, slightly reducing emotional resonance and conflict resolution abilities.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: max(0.5, state.emotional_resonance - 0.1),
         conflict_resolution: max(0.5, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # During conflict, empathy focuses on resolution, though it may be strained, affecting interpersonal understanding.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.05),
         interpersonal_understanding: max(0.6, state.interpersonal_understanding - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :joyful_gathering}) do
+  def handle_event(state, %{type: :joyful_gathering}) do
     # Joyful gatherings enhance empathy, boosting emotional resonance and active listening.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.15),
         active_listening: min(1.0, state.active_listening + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

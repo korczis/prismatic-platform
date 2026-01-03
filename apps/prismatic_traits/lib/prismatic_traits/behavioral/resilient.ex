@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Resilient do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement boosts resilience, enhancing emotional regulation and problem-solving ability.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         problem_solving_ability: min(1.0, state.problem_solving_ability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :adverse_challenge}) do
+  def handle_event(state, %{type: :adverse_challenge}) do
     # Adverse challenges test resilience, requiring increased perseverance and adaptability.
-    %__MODULE__{
+    %{
       state
       | perseverance: min(1.0, state.perseverance + 0.1),
         adaptability: min(1.0, state.adaptability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :sustained_stress}) do
+  def handle_event(state, %{type: :sustained_stress}) do
     # Sustained stress can decrease resilience, affecting stress response and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | stress_response: max(0.2, state.stress_response - 0.15),
         emotional_regulation: max(0.2, state.emotional_regulation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :support_absence}) do
+  def handle_event(state, %{type: :support_absence}) do
     # The absence of support challenges resilience, impacting adaptability and perseverance.
-    %__MODULE__{
+    %{
       state
       | adaptability: max(0.2, state.adaptability - 0.1),
         perseverance: max(0.2, state.perseverance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Assertive do
           risk_taking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, assertiveness leads to enhanced leadership and influence
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.Assertive do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Assertive{}
     iex> event = %{type: :positive_feedback}
@@ -117,56 +116,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Assertive)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances assertiveness, boosting leadership and decision-making abilities
-    %__MODULE__{
-      state
-      | leadership: min(1.0, state.leadership + 0.15),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can challenge assertiveness, slightly reducing confidence and communication efficacy
-    %__MODULE__{
-      state
-      | communication_style: max(0.5, state.communication_style - 0.1),
-        risk_taking: max(0.5, state.risk_taking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations may cause assertiveness to manifest as defensiveness, affecting problem-solving negatively
-    %__MODULE__{
-      state
-      | problem_solving: max(0.5, state.problem_solving - 0.2),
-        leadership: max(0.5, state.leadership - 0.15)
-    }
-  end
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Assertive.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Assertive.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Assertive.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Assertive.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.8)
     communication_style = Map.get(state, :communication_style, 0.7)
     _leadership = Map.get(state, :leadership, 0.7)

@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Impulsivity do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :stimulating_environment}) do
+  def handle_event(state, %{type: :stimulating_environment}) do
     # A stimulating environment increases impulsivity as it encourages quick reactions and spontaneous decisions.
-    %__MODULE__{
+    %{
       state
       | decision_making_speed: min(1.0, state.decision_making_speed + 0.1),
         risk_taking: min(1.0, state.risk_taking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
+  def handle_event(state, %{type: :unexpected_obstacle}) do
     # An unexpected obstacle can decrease impulsivity as it requires more careful consideration and planning.
-    %__MODULE__{
+    %{
       state
       | decision_making_speed: max(0.2, state.decision_making_speed - 0.2),
         social_spontaneity: max(0.2, state.social_spontaneity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback can increase impulsivity by boosting confidence and encouraging immediate actions.
-    %__MODULE__{
+    %{
       state
       | risk_taking: min(1.0, state.risk_taking + 0.15),
         emotional_reactivity: min(1.0, state.emotional_reactivity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
+  def handle_event(state, %{type: :high_pressure_situation}) do
     # High pressure situations can decrease impulsivity as they require more focused and deliberate actions.
-    %__MODULE__{
+    %{
       state
       | focus_drift: max(0.2, state.focus_drift - 0.15),
         decision_making_speed: max(0.2, state.decision_making_speed - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

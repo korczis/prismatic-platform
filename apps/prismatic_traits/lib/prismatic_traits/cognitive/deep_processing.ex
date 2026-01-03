@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DeepProcessing do
           information_synthesis: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the depth and quality of information processing by providing a supportive environment.
@@ -93,10 +92,10 @@ defmodule PrismaticTraits.Cognitive.DeepProcessing do
     ]
 
   @impl true
-@doc """
-Handles the insightful_discussion event and updates trait state.
+  @doc """
+  Handles the insightful_discussion event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DeepProcessing{}
     iex> event = %{type: :insightful_discussion}
@@ -104,58 +103,29 @@ Handles the insightful_discussion event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeepProcessing)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :insightful_discussion}) do
+  """
 
-    # Insightful discussions provide new perspectives and stimulate deeper analytical processes.
-    %__MODULE__{
-      state
-      | analytical_skills: min(1.0, state.analytical_skills + 0.1),
-        conceptual_understanding: min(1.0, state.conceptual_understanding + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks may not engage the full potential of deep processing, leading to a slight decrease in active engagement.
-    %__MODULE__{
-      state
-      | analytical_skills: max(0.2, state.analytical_skills - 0.1),
-        problem_solving: max(0.2, state.problem_solving - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
-    # Tackling a complex problem invigorates the deep processing trait, enhancing problem-solving and information synthesis.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.15),
-        information_synthesis: min(1.0, state.information_synthesis + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DeepProcessing.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DeepProcessing.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DeepProcessing.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DeepProcessing.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     analytical_skills = Map.get(state, :analytical_skills, 0.85)
     decision_making = Map.get(state, :decision_making, 0.75)
 

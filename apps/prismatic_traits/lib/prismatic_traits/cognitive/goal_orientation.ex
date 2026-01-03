@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.GoalOrientation do
           focus: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance motivation and commitment to goals
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.GoalOrientation do
     ]
 
   @impl true
-@doc """
-Handles the goal_achievement event and updates trait state.
+  @doc """
+  Handles the goal_achievement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.GoalOrientation{}
     iex> event = %{type: :goal_achievement}
@@ -115,67 +114,29 @@ Handles the goal_achievement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.GoalOrientation)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
+  """
 
-    # Achieving a goal boosts motivation and persistence, reinforcing the trait's expression
-    %__MODULE__{
-      state
-      | motivation: min(1.0, state.motivation + 0.1),
-        persistence: min(1.0, state.persistence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
-    # Experiencing a setback can challenge persistence but often triggers strategic thinking adjustments
-    %__MODULE__{
-      state
-      | persistence: max(0.5, state.persistence - 0.1),
-        strategic_thinking: min(1.0, state.strategic_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :new_goal}) do
-    # Setting a new goal invigorates motivation and strategic thinking as new plans are formed
-    %__MODULE__{
-      state
-      | motivation: min(1.0, state.motivation + 0.15),
-        strategic_thinking: min(1.0, state.strategic_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
-    # Distractions can reduce focus and motivation temporarily
-    %__MODULE__{
-      state
-      | focus: max(0.4, state.focus - 0.2),
-        motivation: max(0.6, state.motivation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.GoalOrientation.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.GoalOrientation.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.GoalOrientation.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.GoalOrientation.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     motivation = Map.get(state, :motivation, 0.7)
     persistence = Map.get(state, :persistence, 0.7)
     _strategic_thinking = Map.get(state, :strategic_thinking, 0.7)

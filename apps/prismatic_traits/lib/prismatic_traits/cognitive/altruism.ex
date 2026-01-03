@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Altruism do
           generosity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance altruistic behavior, encouraging more selfless actions.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.Altruism do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Altruism{}
     iex> event = %{type: :positive_feedback}
@@ -111,67 +110,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Altruism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces altruistic behaviors, encouraging higher empathy and generosity.
-    %__MODULE__{
-      state
-      | empathy_level: min(1.0, state.empathy_level + 0.1),
-        generosity: min(1.0, state.generosity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_encounter}) do
-    # Negative encounters can diminish altruistic tendencies, reducing empathy and social influence.
-    %__MODULE__{
-      state
-      | empathy_level: max(0.3, state.empathy_level - 0.2),
-        social_influence: max(0.3, state.social_influence - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
-    # Engaging in conflict resolution can increase selflessness and improve social bonds.
-    %__MODULE__{
-      state
-      | selflessness: min(1.0, state.selflessness + 0.15),
-        social_influence: min(1.0, state.social_influence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :community_service}) do
-    # Participating in community service enhances generosity and fosters stronger social connections.
-    %__MODULE__{
-      state
-      | generosity: min(1.0, state.generosity + 0.2),
-        social_influence: min(1.0, state.social_influence + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Altruism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Altruism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Altruism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Altruism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     empathy_level = Map.get(state, :empathy_level, 0.8)
     generosity = Map.get(state, :generosity, 0.85)
     _social_influence = Map.get(state, :social_influence, 0.7)

@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Emotional.Cautiousness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions boost the cautious individual's confidence, enhancing resilience and communication.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: min(1.0, state.emotional_resilience + 0.2),
         communication_style: min(1.0, state.communication_style + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions cause cautious individuals to become more reserved and introspective.
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.1),
         emotional_resilience: max(0.0, state.emotional_resilience - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_risk_decision}) do
+  def handle_event(state, %{type: :high_risk_decision}) do
     # High-risk decisions amplify caution, slowing decision-making and increasing scrutiny.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.15),
         risk_assessment: min(1.0, state.risk_assessment + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment helps cautious individuals feel more at ease, boosting communication.
-    %__MODULE__{
+    %{
       state
       | communication_style: min(1.0, state.communication_style + 0.2),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Anxious do
           avoidance_tendency: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can provide reassurance and reduce anxiety levels temporarily.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.Anxious do
     ]
 
   @impl true
-@doc """
-Handles the positive_reinforcement event and updates trait state.
+  @doc """
+  Handles the positive_reinforcement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Anxious{}
     iex> event = %{type: :positive_reinforcement}
@@ -111,67 +110,29 @@ Handles the positive_reinforcement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Anxious)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  """
 
-    # Positive reinforcement can slightly reduce anxiety by providing reassurance and validation.
-    %__MODULE__{
-      state
-      | worry: max(0.0, state.worry - 0.1),
-        avoidance_tendency: max(0.5, state.avoidance_tendency - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback increases anxiety, leading to heightened worry and avoidance behaviors.
-    %__MODULE__{
-      state
-      | worry: min(1.0, state.worry + 0.15),
-        avoidance_tendency: min(1.0, state.avoidance_tendency + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_demand_task}) do
-    # High demand tasks increase alertness and cautiousness due to perceived pressure.
-    %__MODULE__{
-      state
-      | alertness: min(1.0, state.alertness + 0.1),
-        cautiousness: min(1.0, state.cautiousness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :calming_environment}) do
-    # A calming environment helps reduce overall anxiety levels by providing a sense of safety.
-    %__MODULE__{
-      state
-      | alertness: max(0.5, state.alertness - 0.1),
-        worry: max(0.3, state.worry - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Anxious.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Anxious.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Anxious.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Anxious.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     alertness = Map.get(state, :alertness, 0.9)
     worry = Map.get(state, :worry, 0.8)
     _cautiousness = Map.get(state, :cautiousness, 0.85)

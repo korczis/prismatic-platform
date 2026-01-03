@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Determined do
           persistence: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction boosts determination by reinforcing confidence and motivation.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Determined do
     ]
 
   @impl true
-@doc """
-Handles the goal_achieved event and updates trait state.
+  @doc """
+  Handles the goal_achieved event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Determined{}
     iex> event = %{type: :goal_achieved}
@@ -114,67 +113,29 @@ Handles the goal_achieved event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Determined)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :goal_achieved}) do
+  """
 
-    # Achieving a goal reinforces the determined trait, boosting aspects related to goal orientation and persistence.
-    %__MODULE__{
-      state
-      | goal_orientation: min(1.0, state.goal_orientation + 0.1),
-        persistence: min(1.0, state.persistence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :setback_encountered}) do
-    # Encountering a setback challenges determination, but also provides an opportunity to strengthen problem-solving skills.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        stress_management: max(0.5, state.stress_management - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolved}) do
-    # Resolving a conflict boosts determination by enhancing stress management and decision-making skills.
-    %__MODULE__{
-      state
-      | stress_management: min(1.0, state.stress_management + 0.15),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :prolonged_stress}) do
-    # Prolonged stress can erode determination by affecting stress management and persistence.
-    %__MODULE__{
-      state
-      | stress_management: max(0.4, state.stress_management - 0.2),
-        persistence: max(0.7, state.persistence - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Determined.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Determined.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Determined.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Determined.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_orientation = Map.get(state, :goal_orientation, 0.9)
     persistence = Map.get(state, :persistence, 0.95)
 

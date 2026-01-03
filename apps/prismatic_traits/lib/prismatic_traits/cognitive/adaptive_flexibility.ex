@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AdaptiveFlexibility do
           creative_expression: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fosters a supportive environment, enhancing flexibility.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.AdaptiveFlexibility do
     ]
 
   @impl true
-@doc """
-Handles the exposure_to_novelty event and updates trait state.
+  @doc """
+  Handles the exposure_to_novelty event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AdaptiveFlexibility{}
     iex> event = %{type: :exposure_to_novelty}
@@ -117,67 +116,29 @@ Handles the exposure_to_novelty event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AdaptiveFlexibility)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :exposure_to_novelty}) do
+  """
 
-    # Novel experiences enhance adaptive flexibility by encouraging openness to new ideas and approaches.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        innovation: min(1.0, state.innovation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks can suppress adaptive flexibility due to repetitive and predictable patterns.
-    %__MODULE__{
-      state
-      | cognitive_adaptability: max(0.2, state.cognitive_adaptability - 0.1),
-        creative_expression: max(0.2, state.creative_expression - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :problem_solving_challenge}) do
-    # Challenging problems stimulate strategic thinking and innovation, enhancing adaptive flexibility.
-    %__MODULE__{
-      state
-      | strategic_thinking: min(1.0, state.strategic_thinking + 0.2),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations may initially hinder flexibility, requiring more effort to remain adaptable.
-    %__MODULE__{
-      state
-      | cognitive_adaptability: max(0.3, state.cognitive_adaptability - 0.2),
-        innovation: max(0.4, state.innovation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AdaptiveFlexibility.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AdaptiveFlexibility.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AdaptiveFlexibility.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AdaptiveFlexibility.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     innovation = Map.get(state, :innovation, 0.85)
     _strategic_thinking = Map.get(state, :strategic_thinking, 0.75)
 

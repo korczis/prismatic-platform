@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Objectivity do
           fairness_perception: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Increases objectivity by fostering open-mindedness and receptiveness to diverse viewpoints
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.Objectivity do
     ]
 
   @impl true
-@doc """
-Handles the exposure_to_new_information event and updates trait state.
+  @doc """
+  Handles the exposure_to_new_information event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Objectivity{}
     iex> event = %{type: :exposure_to_new_information}
@@ -116,67 +115,29 @@ Handles the exposure_to_new_information event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Objectivity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :exposure_to_new_information}) do
+  """
 
-    # Exposure to new information enhances objectivity by broadening perspective and reducing bias
-    %__MODULE__{
-      state
-      | analytical_reasoning: min(1.0, state.analytical_reasoning + 0.15),
-        impartial_decision_making: min(1.0, state.impartial_decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_conflict}) do
-    # Emotional conflict can detract from objectivity by emphasizing emotional responses over rational judgment
-    %__MODULE__{
-      state
-      | emotional_regulation: max(0.5, state.emotional_regulation - 0.2),
-        balanced_communication: max(0.6, state.balanced_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem_solving}) do
-    # Solving complex problems reinforces objectivity by necessitating detailed analysis and unbiased evaluation
-    %__MODULE__{
-      state
-      | analytical_reasoning: min(1.0, state.analytical_reasoning + 0.2),
-        fairness_perception: min(1.0, state.fairness_perception + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :bias_inducing_scenario}) do
-    # Scenarios that induce bias can impair objectivity by favoring preconceived notions over impartial analysis
-    %__MODULE__{
-      state
-      | impartial_decision_making: max(0.5, state.impartial_decision_making - 0.15),
-        fairness_perception: max(0.6, state.fairness_perception - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Objectivity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Objectivity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Objectivity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Objectivity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     analytical_reasoning = Map.get(state, :analytical_reasoning, 0.75)
     impartial_decision_making = Map.get(state, :impartial_decision_making, 0.7)
     _balanced_communication = Map.get(state, :balanced_communication, 0.8)

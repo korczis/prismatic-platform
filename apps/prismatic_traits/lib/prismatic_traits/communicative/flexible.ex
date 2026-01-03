@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Communicative.Flexible do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the trait, enhancing adaptability and engagement in communication.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         empathetic_engagement: min(1.0, state.empathetic_engagement + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can cause a temporary drop in adaptability, focusing the individual on analyzing the feedback.
-    %__MODULE__{
+    %{
       state
       | active_listening: max(0.2, state.active_listening - 0.2),
         perspective_shifting: max(0.3, state.perspective_shifting - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :new_audience}) do
+  def handle_event(state, %{type: :new_audience}) do
     # Encountering a new audience encourages an increase in cultural sensitivity and perspective shifting.
-    %__MODULE__{
+    %{
       state
       | perspective_shifting: min(1.0, state.perspective_shifting + 0.1),
         cultural_sensitivity: min(1.0, state.cultural_sensitivity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge the trait to focus on conflict resolution and empathetic engagement.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.1),
         empathetic_engagement: min(1.0, state.empathetic_engagement + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

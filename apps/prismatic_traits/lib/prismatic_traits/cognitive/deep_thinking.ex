@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DeepThinking do
           strategic_planning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage deeper exploration and confidence in ideas
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.DeepThinking do
     ]
 
   @impl true
-@doc """
-Handles the complex_problem_encountered event and updates trait state.
+  @doc """
+  Handles the complex_problem_encountered event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DeepThinking{}
     iex> event = %{type: :complex_problem_encountered}
@@ -113,67 +112,29 @@ Handles the complex_problem_encountered event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeepThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_problem_encountered}) do
+  """
 
-    # Encountering a complex problem stimulates deep thinking, enhancing analytical depth and pattern recognition.
-    %__MODULE__{
-      state
-      | analytical_depth: min(1.0, state.analytical_depth + 0.15),
-        pattern_recognition: min(1.0, state.pattern_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
-    # A distraction hinders deep thinking, reducing both conceptual understanding and strategic planning.
-    %__MODULE__{
-      state
-      | conceptual_understanding: max(0.2, state.conceptual_understanding - 0.2),
-        strategic_planning: max(0.2, state.strategic_planning - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_collaboration}) do
-    # Positive collaboration inspires reflective judgment and enhances conceptual understanding.
-    %__MODULE__{
-      state
-      | reflective_judgment: min(1.0, state.reflective_judgment + 0.1),
-        conceptual_understanding: min(1.0, state.conceptual_understanding + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
-    # Time pressure can impede strategic planning, decreasing the effectiveness of deep thinking.
-    %__MODULE__{
-      state
-      | strategic_planning: max(0.2, state.strategic_planning - 0.2),
-        analytical_depth: max(0.2, state.analytical_depth - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DeepThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DeepThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DeepThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DeepThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     analytical_depth = Map.get(state, :analytical_depth, 0.7)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.6)
 

@@ -54,21 +54,21 @@ defmodule PrismaticTraits.Emotional.Embarrassed do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :social_mistake}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :social_mistake}) do
+    %{
       state
       | self_consciousness: min(1.0, state.self_consciousness + 0.2),
         social_anxiety: min(1.0, state.social_anxiety + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :support_received}) do
+    %{
       state
       | self_consciousness: max(0.4, state.self_consciousness - 0.2),
         social_anxiety: max(0.5, state.social_anxiety - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 end

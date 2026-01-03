@@ -78,43 +78,43 @@ defmodule PrismaticTraits.Behavioral.Assertive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces assertiveness, boosting self-expression and confidence in decision-making.
-    %__MODULE__{
+    %{
       state
       | self_expression: min(1.0, state.self_expression + 0.1),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Criticism may reduce assertiveness temporarily, impacting self-expression and confidence.
-    %__MODULE__{
+    %{
       state
       | self_expression: max(0.3, state.self_expression - 0.2),
         decision_making: max(0.4, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # In a conflict situation, assertiveness might be tempered to ensure effective resolution.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.2),
         leadership_ability: max(0.5, state.leadership_ability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :leadership_opportunity}) do
+  def handle_event(state, %{type: :leadership_opportunity}) do
     # A leadership opportunity enhances assertiveness, boosting leadership ability and self-expression.
-    %__MODULE__{
+    %{
       state
       | leadership_ability: min(1.0, state.leadership_ability + 0.15),
         self_expression: min(1.0, state.self_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

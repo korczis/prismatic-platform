@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.RiskTaking do
           boldness_in_action: float()
         }
 
-
   @default_context_modifiers %{
     decision_scenario: %{
       # In high-stakes scenarios, this trait becomes more pronounced as individuals are more willing to take significant risks.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.RiskTaking do
     ]
 
   @impl true
-@doc """
-Handles the high_stakes_decision event and updates trait state.
+  @doc """
+  Handles the high_stakes_decision event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.RiskTaking{}
     iex> event = %{type: :high_stakes_decision}
@@ -111,67 +110,29 @@ Handles the high_stakes_decision event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.RiskTaking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
+  """
 
-    # High-stakes decisions amplify risk-taking as the potential for significant gain or loss is evident.
-    %__MODULE__{
-      state
-      | decision_making_agility: min(1.0, state.decision_making_agility + 0.2),
-        strategic_risk_awareness: min(1.0, state.strategic_risk_awareness + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback reduces risk-taking as it highlights potential downsides and failures.
-    %__MODULE__{
-      state
-      | thrill_seeking_intensity: max(0.2, state.thrill_seeking_intensity - 0.2),
-        boldness_in_action: max(0.2, state.boldness_in_action - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # A supportive environment encourages risk-taking by providing reassurance and a perceived safety net.
-    %__MODULE__{
-      state
-      | boldness_in_action: min(1.0, state.boldness_in_action + 0.15),
-        decision_making_agility: min(1.0, state.decision_making_agility + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
-    # Time pressure increases the urgency of decision-making, leading to heightened risk-taking.
-    %__MODULE__{
-      state
-      | decision_making_agility: min(1.0, state.decision_making_agility + 0.1),
-        strategic_risk_awareness: max(0.2, state.strategic_risk_awareness - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.RiskTaking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.RiskTaking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.RiskTaking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.RiskTaking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making_agility = Map.get(state, :decision_making_agility, 0.7)
     thrill_seeking_intensity = Map.get(state, :thrill_seeking_intensity, 0.75)
 

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Cynicism do
           authority_questioning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, cynicism is slightly tempered as trust can temporarily increase.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Cynicism do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Cynicism{}
     iex> event = %{type: :positive_interaction}
@@ -113,67 +112,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Cynicism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions slightly reduce skepticism and increase trust.
-    %__MODULE__{
-      state
-      | skepticism_level: max(0.5, state.skepticism_level - 0.1),
-        trust_baseline: min(1.0, state.trust_baseline + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
-    # Negative interactions increase skepticism and decrease trust.
-    %__MODULE__{
-      state
-      | skepticism_level: min(1.0, state.skepticism_level + 0.15),
-        trust_baseline: max(0.2, state.trust_baseline - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :authority_challenge}) do
-    # Challenges to authority heighten authority questioning and skepticism.
-    %__MODULE__{
-      state
-      | authority_questioning: min(1.0, state.authority_questioning + 0.2),
-        skepticism_level: min(1.0, state.skepticism_level + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :credible_information}) do
-    # Exposure to credible information reduces skepticism and increases critical inquiry.
-    %__MODULE__{
-      state
-      | skepticism_level: max(0.3, state.skepticism_level - 0.1),
-        critical_inquiry: min(1.0, state.critical_inquiry + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Cynicism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Cynicism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Cynicism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Cynicism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     skepticism_level = Map.get(state, :skepticism_level, 0.8)
     trust_baseline = Map.get(state, :trust_baseline, 0.4)
     _critical_inquiry = Map.get(state, :critical_inquiry, 0.7)

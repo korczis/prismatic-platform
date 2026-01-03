@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnxietyProne do
           communication_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions help soothe anxiety, providing reassurance and emotional support.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.AnxietyProne do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnxietyProne{}
     iex> event = %{type: :positive_feedback}
@@ -115,67 +114,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxietyProne)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback can help reduce anxiety by reinforcing self-worth and competence.
-    %__MODULE__{
-      state
-      | stress_response: max(0.2, state.stress_response - 0.1),
-        emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_criticism}) do
-    # Negative criticism often leads to increased anxiety, triggering self-doubt and worry.
-    %__MODULE__{
-      state
-      | stress_response: min(1.0, state.stress_response + 0.15),
-        communication_style: max(0.2, state.communication_style - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
-    # High-pressure situations amplify anxiety, impacting decision-making and stress response.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.2),
-        risk_assessment: min(1.0, state.risk_assessment + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :calming_environment}) do
-    # Calming environments can help reduce anxiety levels, promoting better emotional regulation.
-    %__MODULE__{
-      state
-      | stress_response: max(0.2, state.stress_response - 0.2),
-        emotional_regulation: min(1.0, state.emotional_regulation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnxietyProne.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnxietyProne.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnxietyProne.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnxietyProne.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     stress_response = Map.get(state, :stress_response, 0.8)
     decision_making = Map.get(state, :decision_making, 0.7)
     _risk_assessment = Map.get(state, :risk_assessment, 0.7)

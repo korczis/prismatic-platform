@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Moral.Cynicism do
   Handles the trust_breach event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Moral.Cynicism{}
@@ -112,41 +112,40 @@ defmodule PrismaticTraits.Moral.Cynicism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :trust_breach}) do
+  def handle_event(state, %{type: :trust_breach}) do
     # A breach of trust sharpens cynicism, increasing skepticism and the evaluative tone.
-    %__MODULE__{
+    %{
       state
       | skepticism_level: min(1.0, state.skepticism_level + 0.15),
         trust_deficit: min(1.0, state.trust_deficit + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :genuine_act}) do
+  def handle_event(state, %{type: :genuine_act}) do
     # Experiencing a genuine act can slightly reduce the level of skepticism and irony usage.
-    %__MODULE__{
+    %{
       state
       | skepticism_level: max(0.5, state.skepticism_level - 0.1),
         irony_usage: max(0.4, state.irony_usage - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # Resolving conflicts positively can diminish the trust deficit and reduce skepticism.
-    %__MODULE__{
+    %{
       state
       | trust_deficit: max(0.5, state.trust_deficit - 0.15),
         skepticism_level: max(0.5, state.skepticism_level - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -154,13 +153,13 @@ defmodule PrismaticTraits.Moral.Cynicism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -175,7 +174,7 @@ defmodule PrismaticTraits.Moral.Cynicism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -190,11 +189,10 @@ defmodule PrismaticTraits.Moral.Cynicism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

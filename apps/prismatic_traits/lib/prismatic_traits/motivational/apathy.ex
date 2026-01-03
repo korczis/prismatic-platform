@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Motivational.Apathy do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Motivational.Apathy{}
@@ -113,49 +113,48 @@ defmodule PrismaticTraits.Motivational.Apathy do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback slightly increases engagement, although the effect is limited due to inherent apathy
-    %__MODULE__{
+    %{
       state
       | engagement_level: min(1.0, state.engagement_level + 0.1),
         emotional_response: min(1.0, state.emotional_response + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback tends to reinforce apathy, resulting in decreased engagement and emotional response
-    %__MODULE__{
+    %{
       state
       | engagement_level: max(0.2, state.engagement_level - 0.1),
         emotional_response: max(0.2, state.emotional_response - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks may see a slight boost in engagement due to their predictable nature
-    %__MODULE__{
+    %{
       state
       | engagement_level: min(1.0, state.engagement_level + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations often lead to further withdrawal, decreasing both social interaction and engagement
-    %__MODULE__{
+    %{
       state
       | social_interaction: max(0.2, state.social_interaction - 0.15),
         engagement_level: max(0.2, state.engagement_level - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Motivational.Apathy do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Motivational.Apathy do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Motivational.Apathy do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

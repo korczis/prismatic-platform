@@ -87,13 +87,13 @@ defmodule PrismaticTraits.Personality.Introverted do
   Handles the positive_social_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Introverted{}
@@ -111,50 +111,49 @@ defmodule PrismaticTraits.Personality.Introverted do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_social_interaction}) do
+  def handle_event(state, %{type: :positive_social_interaction}) do
     # Positive social interactions, like deep conversations, enhance reflective thinking and emotional resilience.
-    %__MODULE__{
+    %{
       state
       | reflective_thinking: min(1.0, state.reflective_thinking + 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stimulation_environment}) do
+  def handle_event(state, %{type: :high_stimulation_environment}) do
     # High-stimulation environments reduce deep focus and increase the need for personal boundaries.
-    %__MODULE__{
+    %{
       state
       | deep_focus: max(0.2, state.deep_focus - 0.15),
         personal_boundaries: min(1.0, state.personal_boundaries + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :independent_task}) do
+  def handle_event(state, %{type: :independent_task}) do
     # Engaging in independent tasks boosts internal processing and deep focus due to autonomy.
-    %__MODULE__{
+    %{
       state
       | internal_processing: min(1.0, state.internal_processing + 0.2),
         deep_focus: min(1.0, state.deep_focus + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations decrease reflective thinking due to stress, increasing the desire for solitude.
-    %__MODULE__{
+    %{
       state
       | reflective_thinking: max(0.2, state.reflective_thinking - 0.2),
         personal_boundaries: min(1.0, state.personal_boundaries + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -162,13 +161,13 @@ defmodule PrismaticTraits.Personality.Introverted do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -183,7 +182,7 @@ defmodule PrismaticTraits.Personality.Introverted do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -198,11 +197,10 @@ defmodule PrismaticTraits.Personality.Introverted do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

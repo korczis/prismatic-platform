@@ -80,34 +80,34 @@ defmodule PrismaticTraits.Behavioral.Indecisiveness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :pressure_increase}) do
+  def handle_event(state, %{type: :pressure_increase}) do
     # Under increased pressure, the trait shows heightened indecisiveness as stress response and commitment level are affected.
-    %__MODULE__{
+    %{
       state
       | stress_response: min(1.0, state.stress_response + 0.15),
         commitment_level: max(0.0, state.commitment_level - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
+  def handle_event(state, %{type: :support_received}) do
     # Receiving support boosts confidence, easing indecisiveness and increasing commitment level.
-    %__MODULE__{
+    %{
       state
       | confidence_in_choices: min(1.0, state.confidence_in_choices + 0.2),
         commitment_level: min(1.0, state.commitment_level + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
+  def handle_event(state, %{type: :new_information}) do
     # New information can create more options, potentially increasing indecisiveness unless processed effectively.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.0, state.decision_making - 0.1),
         perseverance_under_pressure: min(1.0, state.perseverance_under_pressure + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Moral.CompassionateIntegrity do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Moral.CompassionateIntegrity{}
@@ -114,50 +114,49 @@ defmodule PrismaticTraits.Moral.CompassionateIntegrity do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance empathy and ethical decision-making, reinforcing compassionate integrity.
-    %__MODULE__{
+    %{
       state
       | empathy_expression: min(1.0, state.empathy_expression + 0.1),
         ethical_judgment: min(1.0, state.ethical_judgment + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions challenge the trait's empathy and fairness, requiring effort to maintain balance.
-    %__MODULE__{
+    %{
       state
       | empathy_expression: max(0.5, state.empathy_expression - 0.15),
         conflict_resolution: max(0.5, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress can impair the trait's ability to act with integrity and empathy.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.6, state.decision_making - 0.2),
         communication_style: max(0.6, state.communication_style - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflicts test the trait's ability to maintain fairness and empathy, often reducing effectiveness.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.5, state.conflict_resolution - 0.2),
         ethical_judgment: max(0.7, state.ethical_judgment - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -165,13 +164,13 @@ defmodule PrismaticTraits.Moral.CompassionateIntegrity do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -186,7 +185,7 @@ defmodule PrismaticTraits.Moral.CompassionateIntegrity do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -201,11 +200,10 @@ defmodule PrismaticTraits.Moral.CompassionateIntegrity do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

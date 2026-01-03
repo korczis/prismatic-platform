@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Aggressive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions boost confidence and reinforce aggressive behaviors.
-    %__MODULE__{
+    %{
       state
       | assertiveness_level: min(1.0, state.assertiveness_level + 0.1),
         dominance_tendency: min(1.0, state.dominance_tendency + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback might cause a defensive posture, slightly reducing aggression.
-    %__MODULE__{
+    %{
       state
       | assertiveness_level: max(0.2, state.assertiveness_level - 0.1),
         conflict_engagement: max(0.2, state.conflict_engagement - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflicts can heighten aggression initially but require strategic management.
-    %__MODULE__{
+    %{
       state
       | conflict_engagement: min(1.0, state.conflict_engagement + 0.15),
         risk_appetite: max(0.2, state.risk_appetite - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress can dampen aggressive tendencies due to increased caution.
-    %__MODULE__{
+    %{
       state
       | assertiveness_level: max(0.2, state.assertiveness_level - 0.15),
         dominance_tendency: max(0.2, state.dominance_tendency - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

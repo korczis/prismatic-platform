@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Discipline do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_task_completion}) do
+  def handle_event(state, %{type: :successful_task_completion}) do
     # Completing a task successfully boosts aspects of discipline as it reinforces the importance of structure and order.
-    %__MODULE__{
+    %{
       state
       | time_management: min(1.0, state.time_management + 0.1),
         goal_setting: min(1.0, state.goal_setting + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_event}) do
+  def handle_event(state, %{type: :unexpected_event}) do
     # Unexpected events might challenge discipline, causing a slight reduction in self-control and consistency.
-    %__MODULE__{
+    %{
       state
       | self_control: max(0.2, state.self_control - 0.2),
         consistency: max(0.2, state.consistency - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations can erode aspects of discipline, as maintaining order becomes more difficult.
-    %__MODULE__{
+    %{
       state
       | routine_adherence: max(0.2, state.routine_adherence - 0.15),
         self_control: max(0.2, state.self_control - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback reinforces discipline, enhancing goal setting and routine adherence.
-    %__MODULE__{
+    %{
       state
       | goal_setting: min(1.0, state.goal_setting + 0.1),
         routine_adherence: min(1.0, state.routine_adherence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

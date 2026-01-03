@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Introspective do
           abstract_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, introspective individuals tend to become more open and reflective, enhancing their self-awareness.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.Introspective do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Introspective{}
     iex> event = %{type: :positive_feedback}
@@ -116,67 +115,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Introspective)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces an introspective state, leading to increased self-awareness and thoughtful communication.
-    %__MODULE__{
-      state
-      | self_awareness: min(1.0, state.self_awareness + 0.1),
-        thoughtful_communication: min(1.0, state.thoughtful_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback might cause introspective individuals to overanalyze and internalize, reducing emotional resilience.
-    %__MODULE__{
-      state
-      | emotional_resilience: max(0.5, state.emotional_resilience - 0.15),
-        reflective_decision_making: max(0.6, state.reflective_decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
-    # Creative tasks stimulate abstract thinking and self-awareness, enhancing introspective qualities.
-    %__MODULE__{
-      state
-      | abstract_thinking: min(1.0, state.abstract_thinking + 0.2),
-        self_awareness: min(1.0, state.self_awareness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
-    # High-pressure situations might hinder introspection, reducing thoughtful communication and abstract thinking.
-    %__MODULE__{
-      state
-      | thoughtful_communication: max(0.5, state.thoughtful_communication - 0.2),
-        abstract_thinking: max(0.6, state.abstract_thinking - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Introspective.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Introspective.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Introspective.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Introspective.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     self_awareness = Map.get(state, :self_awareness, 0.8)
     thoughtful_communication = Map.get(state, :thoughtful_communication, 0.7)
     _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)

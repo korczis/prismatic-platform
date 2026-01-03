@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Diligence do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances the trait's aspects by boosting motivation and reinforcing diligent behavior.
-    %__MODULE__{
+    %{
       state
       | task_completion: min(1.0, state.task_completion + 0.1),
         attention_to_detail: min(1.0, state.attention_to_detail + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :overwhelming_task}) do
+  def handle_event(state, %{type: :overwhelming_task}) do
     # Overwhelming tasks can reduce focus and persistence, leading to a decrease in diligence.
-    %__MODULE__{
+    %{
       state
       | focus_persistence: max(0.2, state.focus_persistence - 0.2),
         time_management: max(0.2, state.time_management - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
+  def handle_event(state, %{type: :resource_scarcity}) do
     # Scarcity of resources challenges diligence by creating obstacles in task completion and consistency.
-    %__MODULE__{
+    %{
       state
       | work_consistency: max(0.2, state.work_consistency - 0.1),
         task_completion: max(0.2, state.task_completion - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations distract and stress, reducing attention to detail and consistency.
-    %__MODULE__{
+    %{
       state
       | attention_to_detail: max(0.2, state.attention_to_detail - 0.15),
         work_consistency: max(0.2, state.work_consistency - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Personality.Impulsive do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Impulsive{}
@@ -112,50 +112,49 @@ defmodule PrismaticTraits.Personality.Impulsive do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback increases impulsivity as it reinforces the behavior of acting quickly.
-    %__MODULE__{
+    %{
       state
       | quick_decision_making: min(1.0, state.quick_decision_making + 0.1),
         emotional_reactivity: min(1.0, state.emotional_reactivity + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_outcome}) do
+  def handle_event(state, %{type: :negative_outcome}) do
     # Experiencing a negative outcome decreases impulsivity as it encourages more thoughtful consideration.
-    %__MODULE__{
+    %{
       state
       | quick_decision_making: max(0.2, state.quick_decision_making - 0.15),
         risk_taking: max(0.2, state.risk_taking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
+  def handle_event(state, %{type: :high_pressure_scenario}) do
     # High-pressure scenarios enhance impulsivity, as quick responses are often needed.
-    %__MODULE__{
+    %{
       state
       | quick_decision_making: min(1.0, state.quick_decision_making + 0.2),
         adaptability: min(1.0, state.adaptability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may decrease impulsivity slightly to allow for careful emotional navigation.
-    %__MODULE__{
+    %{
       state
       | emotional_reactivity: max(0.2, state.emotional_reactivity - 0.1),
         spontaneous_communication: max(0.2, state.spontaneous_communication - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Personality.Impulsive do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Personality.Impulsive do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Personality.Impulsive do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

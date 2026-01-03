@@ -73,33 +73,33 @@ defmodule PrismaticTraits.Behavioral.Pessimistic do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :risk_increase}) do
+  def handle_event(state, %{type: :risk_increase}) do
     # When risks increase, the pessimistic trait intensifies, enhancing risk assessment and decision-making caution.
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.1),
         decision_making: min(1.0, state.decision_making + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback can slightly reduce the intensity of pessimistic tendencies, fostering a bit more balance.
-    %__MODULE__{
+    %{
       state
       | emotional_outlook: min(1.0, state.emotional_outlook + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
+  def handle_event(state, %{type: :unexpected_outcome}) do
     # An unexpected outcome can heighten the focus on problem-solving, as the trait attempts to regain control.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.15),
         emotional_outlook: max(0.2, state.emotional_outlook - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AbstractReasoning do
           innovative_problem_solving: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the ability to think abstractly due to increased confidence and encouragement.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.AbstractReasoning do
     ]
 
   @impl true
-@doc """
-Handles the complex_scenario event and updates trait state.
+  @doc """
+  Handles the complex_scenario event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AbstractReasoning{}
     iex> event = %{type: :complex_scenario}
@@ -113,58 +112,29 @@ Handles the complex_scenario event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AbstractReasoning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_scenario}) do
+  """
 
-    # Encountering a complex scenario enhances the need for abstract reasoning, increasing proficiency in related areas.
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.1),
-        theoretical_analysis: min(1.0, state.theoretical_analysis + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks do not require extensive abstract reasoning, leading to a decrease in activation of these cognitive processes.
-    %__MODULE__{
-      state
-      | conceptual_frameworks: max(0.5, state.conceptual_frameworks - 0.1),
-        strategic_planning: max(0.5, state.strategic_planning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
-    # Creative challenges stimulate abstract reasoning by requiring innovative solutions and pattern recognition.
-    %__MODULE__{
-      state
-      | innovative_problem_solving: min(1.0, state.innovative_problem_solving + 0.2),
-        conceptual_frameworks: min(1.0, state.conceptual_frameworks + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AbstractReasoning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AbstractReasoning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AbstractReasoning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AbstractReasoning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
     theoretical_analysis = Map.get(state, :theoretical_analysis, 0.75)
 

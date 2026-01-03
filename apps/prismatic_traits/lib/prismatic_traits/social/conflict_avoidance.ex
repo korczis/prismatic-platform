@@ -81,43 +81,43 @@ defmodule PrismaticTraits.Social.ConflictAvoidance do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # A positive interaction reinforces the trait, increasing peace-seeking and diplomatic communication.
-    %__MODULE__{
+    %{
       state
       | peace_seeking: min(1.0, state.peace_seeking + 0.1),
         diplomatic_communication: min(1.0, state.diplomatic_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions increase avoidance behavior as the trait seeks to minimize confrontation.
-    %__MODULE__{
+    %{
       state
       | avoidance_behavior: min(1.0, state.avoidance_behavior + 0.15),
         compromise_tendency: max(0.2, state.compromise_tendency - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # In conflict situations, peace-seeking may decrease slightly as avoidance takes precedence.
-    %__MODULE__{
+    %{
       state
       | peace_seeking: max(0.2, state.peace_seeking - 0.1),
         avoidance_behavior: min(1.0, state.avoidance_behavior + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resolution_achieved}) do
+  def handle_event(state, %{type: :resolution_achieved}) do
     # Resolution of conflict enhances diplomatic communication and boosts peace-seeking.
-    %__MODULE__{
+    %{
       state
       | diplomatic_communication: min(1.0, state.diplomatic_communication + 0.15),
         peace_seeking: min(1.0, state.peace_seeking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

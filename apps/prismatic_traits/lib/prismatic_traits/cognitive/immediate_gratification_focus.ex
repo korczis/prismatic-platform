@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ImmediateGratificationFocus do
           gratification_delay: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the tendency to seek immediate rewards, bolstering impulsive actions.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.ImmediateGratificationFocus do
     ]
 
   @impl true
-@doc """
-Handles the spontaneous_opportunity event and updates trait state.
+  @doc """
+  Handles the spontaneous_opportunity event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ImmediateGratificationFocus{}
     iex> event = %{type: :spontaneous_opportunity}
@@ -115,67 +114,29 @@ Handles the spontaneous_opportunity event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImmediateGratificationFocus)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :spontaneous_opportunity}) do
+  """
 
-    # Spontaneous opportunities enhance the focus on immediate gratification, increasing agility and reducing impulse control.
-    %__MODULE__{
-      state
-      | decision_making_agility: min(1.0, state.decision_making_agility + 0.1),
-        impulse_control: max(0.0, state.impulse_control - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :reflective_thought}) do
-    # Reflective thought encourages careful consideration, decreasing immediate gratification focus.
-    %__MODULE__{
-      state
-      | decision_making_agility: max(0.5, state.decision_making_agility - 0.2),
-        impulse_control: min(1.0, state.impulse_control + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High stress situations reduce the focus on immediate gratification as survival instincts prioritize essential actions.
-    %__MODULE__{
-      state
-      | gratification_delay: min(1.0, state.gratification_delay + 0.2),
-        risk_tolerance: max(0.3, state.risk_tolerance - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
-    # Achieving goals can momentarily boost gratification delay as the satisfaction of completion is rewarding.
-    %__MODULE__{
-      state
-      | gratification_delay: min(1.0, state.gratification_delay + 0.1),
-        attention_to_detail: min(1.0, state.attention_to_detail + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ImmediateGratificationFocus.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ImmediateGratificationFocus.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ImmediateGratificationFocus.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ImmediateGratificationFocus.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making_agility = Map.get(state, :decision_making_agility, 0.8)
     gratification_delay = Map.get(state, :gratification_delay, 0.3)
 

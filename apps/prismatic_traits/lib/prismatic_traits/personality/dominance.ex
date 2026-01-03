@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Personality.Dominance do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Dominance{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Personality.Dominance do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts dominant behaviors, enhancing assertiveness and confidence.
-    %__MODULE__{
+    %{
       state
       | leadership_ability: min(1.0, state.leadership_ability + 0.1),
         persuasiveness: min(1.0, state.persuasiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback may temporarily reduce dominance, leading to more introspection.
-    %__MODULE__{
+    %{
       state
       | leadership_ability: max(0.5, state.leadership_ability - 0.2),
         decision_making: max(0.5, state.decision_making - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
+  def handle_event(state, %{type: :conflict_scenario}) do
     # In conflict situations, dominance might become either more aggressive or cautious, depending on the context.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.6, state.conflict_resolution - 0.1),
         social_influence: max(0.7, state.social_influence - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :leadership_opportunity}) do
+  def handle_event(state, %{type: :leadership_opportunity}) do
     # Opportunities for leadership can strengthen dominant traits, enhancing leadership ability and social influence.
-    %__MODULE__{
+    %{
       state
       | leadership_ability: min(1.0, state.leadership_ability + 0.15),
         social_influence: min(1.0, state.social_influence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Personality.Dominance do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Personality.Dominance do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Personality.Dominance do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

@@ -83,41 +83,41 @@ defmodule PrismaticTraits.Communicative.Expressive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions boost expressiveness, enhancing storytelling ability and emotional articulation.
-    %__MODULE__{
+    %{
       state
       | emotional_articulation: min(1.0, state.emotional_articulation + 0.1),
         storytelling_ability: min(1.0, state.storytelling_ability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_interaction}) do
+  def handle_event(state, %{type: :conflict_interaction}) do
     # Conflicts suppress expressiveness, reducing language vivacity and creative expression.
-    %__MODULE__{
+    %{
       state
       | language_vivacity: max(0.3, state.language_vivacity - 0.2),
         creative_expression: max(0.4, state.creative_expression - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :large_audience_speech}) do
+  def handle_event(state, %{type: :large_audience_speech}) do
     # Speaking to a large audience requires restraint, reducing storytelling ability slightly.
-    %__MODULE__{
+    %{
       state
       | storytelling_ability: max(0.5, state.storytelling_ability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :one_on_one_conversation}) do
+  def handle_event(state, %{type: :one_on_one_conversation}) do
     # One-on-one conversations enhance expressiveness, particularly interpersonal engagement.
-    %__MODULE__{
+    %{
       state
       | interpersonal_engagement: min(1.0, state.interpersonal_engagement + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

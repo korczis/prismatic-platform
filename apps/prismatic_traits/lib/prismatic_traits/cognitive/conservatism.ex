@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Conservatism do
           decision_consistency: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce trust in established methods, enhancing conservatism.
@@ -99,10 +98,10 @@ defmodule PrismaticTraits.Cognitive.Conservatism do
     ]
 
   @impl true
-@doc """
-Handles the positive_reinforcement event and updates trait state.
+  @doc """
+  Handles the positive_reinforcement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Conservatism{}
     iex> event = %{type: :positive_reinforcement}
@@ -110,66 +109,29 @@ Handles the positive_reinforcement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Conservatism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  """
 
-    # Positive reinforcement strengthens the adherence to existing norms and consistency in decision-making.
-    %__MODULE__{
-      state
-      | tradition_adherence: min(1.0, state.tradition_adherence + 0.1),
-        decision_consistency: min(1.0, state.decision_consistency + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback challenges the current norms, leading to a potential decrease in risk aversion and tradition adherence.
-    %__MODULE__{
-      state
-      | risk_aversion: max(0.5, state.risk_aversion - 0.15),
-        tradition_adherence: max(0.5, state.tradition_adherence - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_decision}) do
-    # High-pressure situations demand quick adaptability, decreasing change resistance.
-    %__MODULE__{
-      state
-      | change_resistance: max(0.5, state.change_resistance - 0.2),
-        decision_consistency: max(0.7, state.decision_consistency - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stable_environment}) do
-    # A stable environment supports conservative traits, reinforcing tradition adherence.
-    %__MODULE__{
-      state
-      | tradition_adherence: min(1.0, state.tradition_adherence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Conservatism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Conservatism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Conservatism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Conservatism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     tradition_adherence = Map.get(state, :tradition_adherence, 0.85)
     # Note the underscore prefix
     _risk_aversion = Map.get(state, :risk_aversion, 0.75)

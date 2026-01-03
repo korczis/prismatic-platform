@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Affective.Anxiety do
   Handles the external_threat event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Anxiety{}
@@ -112,50 +112,49 @@ defmodule PrismaticTraits.Affective.Anxiety do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :external_threat}) do
+  def handle_event(state, %{type: :external_threat}) do
     # An external threat increases vigilance and worry, reflecting heightened anxiety.
-    %__MODULE__{
+    %{
       state
       | vigilance_level: min(1.0, state.vigilance_level + 0.2),
         worry_intensity: min(1.0, state.worry_intensity + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :social_support}) do
+  def handle_event(state, %{type: :social_support}) do
     # Receiving social support can decrease worry intensity and reassurance need, providing comfort.
-    %__MODULE__{
+    %{
       state
       | worry_intensity: max(0.2, state.worry_intensity - 0.1),
         reassurance_need: max(0.2, state.reassurance_need - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes can heighten avoidance tendencies and vigilance due to unpredictability.
-    %__MODULE__{
+    %{
       state
       | avoidance_tendency: min(1.0, state.avoidance_tendency + 0.2),
         vigilance_level: min(1.0, state.vigilance_level + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_stability}) do
+  def handle_event(state, %{type: :routine_stability}) do
     # Stability in routines can lower vigilance and avoidance tendencies, offering predictability.
-    %__MODULE__{
+    %{
       state
       | vigilance_level: max(0.2, state.vigilance_level - 0.1),
         avoidance_tendency: max(0.2, state.avoidance_tendency - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Affective.Anxiety do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Affective.Anxiety do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Affective.Anxiety do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

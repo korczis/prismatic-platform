@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Resilience do
           outlook_on_challenges: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce resilience, encouraging a more optimistic outlook.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.Resilience do
     ]
 
   @impl true
-@doc """
-Handles the support_received event and updates trait state.
+  @doc """
+  Handles the support_received event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Resilience{}
     iex> event = %{type: :support_received}
@@ -117,58 +116,29 @@ Handles the support_received event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Resilience)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
+  """
 
-    # Receiving support enhances resilience, boosting emotional regulation and outlook
-    %__MODULE__{
-      state
-      | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
-        outlook_on_challenges: min(1.0, state.outlook_on_challenges + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress can challenge resilience, potentially reducing stress management and problem-solving ability
-    %__MODULE__{
-      state
-      | stress_management: max(0.5, state.stress_management - 0.2),
-        problem_solving: max(0.5, state.problem_solving - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
-    # Conflict situations challenge emotional regulation and perseverance
-    %__MODULE__{
-      state
-      | emotional_regulation: max(0.6, state.emotional_regulation - 0.15),
-        perseverance: max(0.7, state.perseverance - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Resilience.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Resilience.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Resilience.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Resilience.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
     stress_management = Map.get(state, :stress_management, 0.7)
     problem_solving = Map.get(state, :problem_solving, 0.75)

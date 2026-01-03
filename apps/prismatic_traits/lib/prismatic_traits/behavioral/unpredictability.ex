@@ -81,43 +81,43 @@ defmodule PrismaticTraits.Behavioral.Unpredictability do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_success}) do
+  def handle_event(state, %{type: :unexpected_success}) do
     # Unexpected success boosts confidence, making the individual more willing to take risks and act spontaneously.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.2),
         risk_taking: min(1.0, state.risk_taking + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_failure}) do
+  def handle_event(state, %{type: :unexpected_failure}) do
     # Unexpected failure may cause a temporary decrease in spontaneity as the individual becomes more reflective and cautious.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.4, state.decision_making - 0.2),
         risk_taking: max(0.5, state.risk_taking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :social_encounter}) do
+  def handle_event(state, %{type: :social_encounter}) do
     # Social encounters, especially with new people, can increase unpredictability by introducing new dynamics and stimuli.
-    %__MODULE__{
+    %{
       state
       | interpersonal_dynamics: min(1.0, state.interpersonal_dynamics + 0.1),
         emotional_expression: min(1.0, state.emotional_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks might slightly lower unpredictability as they require structured and predictable behavior.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.5, state.decision_making - 0.1),
         problem_solving: max(0.5, state.problem_solving - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Apprehensive do
           anxiety_sensitivity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Increases confidence and reduces apprehension due to supportive feedback.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Apprehensive do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Apprehensive{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Apprehensive)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reduces anxiety and hesitancy, increasing confidence.
-    %__MODULE__{
-      state
-      | decision_hesitancy: max(0.2, state.decision_hesitancy - 0.1),
-        anxiety_sensitivity: max(0.2, state.anxiety_sensitivity - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback heightens anxiety and increases caution, reinforcing hesitancy.
-    %__MODULE__{
-      state
-      | caution_level: min(1.0, state.caution_level + 0.1),
-        risk_awareness: min(1.0, state.risk_awareness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # Unexpected changes trigger anxiety and increase resistance to change.
-    %__MODULE__{
-      state
-      | change_resistance: min(1.0, state.change_resistance + 0.15),
-        anxiety_sensitivity: min(1.0, state.anxiety_sensitivity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_stability}) do
-    # Routine and stability decrease anxiety and resistance, fostering comfort.
-    %__MODULE__{
-      state
-      | change_resistance: max(0.2, state.change_resistance - 0.1),
-        anxiety_sensitivity: max(0.2, state.anxiety_sensitivity - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Apprehensive.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Apprehensive.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Apprehensive.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Apprehensive.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     risk_awareness = Map.get(state, :risk_awareness, 0.7)
     _anxiety_sensitivity = Map.get(state, :anxiety_sensitivity, 0.7)
 

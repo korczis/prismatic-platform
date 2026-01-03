@@ -84,34 +84,34 @@ defmodule PrismaticTraits.Behavioral.SelfDiscipline do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
+  def handle_event(state, %{type: :achievement}) do
     # Achieving a goal reinforces self-discipline by demonstrating the effectiveness of perseverance.
-    %__MODULE__{
+    %{
       state
       | goal_setting: min(1.0, state.goal_setting + 0.1),
         habit_formation: min(1.0, state.habit_formation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # A setback can challenge self-discipline by testing one's ability to maintain focus.
-    %__MODULE__{
+    %{
       state
       | focus_under_pressure: max(0.2, state.focus_under_pressure - 0.1),
         impulse_control: max(0.2, state.impulse_control - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
+  def handle_event(state, %{type: :distraction}) do
     # Distractions typically lower self-discipline by pulling focus away from priorities.
-    %__MODULE__{
+    %{
       state
       | time_management: max(0.2, state.time_management - 0.2),
         focus_under_pressure: max(0.2, state.focus_under_pressure - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

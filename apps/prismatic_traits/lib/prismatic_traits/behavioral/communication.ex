@@ -83,42 +83,42 @@ defmodule PrismaticTraits.Behavioral.Communication do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :received_positive_feedback}) do
+  def handle_event(state, %{type: :received_positive_feedback}) do
     # Positive feedback enhances both verbal expression and active listening, encouraging more interaction.
-    %__MODULE__{
+    %{
       state
       | verbal_expression: min(1.0, state.verbal_expression + 0.1),
         active_listening: min(1.0, state.active_listening + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :experienced_miscommunication}) do
+  def handle_event(state, %{type: :experienced_miscommunication}) do
     # Miscommunication can lead to reduced confidence in verbal expression and active listening.
-    %__MODULE__{
+    %{
       state
       | verbal_expression: max(0.3, state.verbal_expression - 0.2),
         active_listening: max(0.3, state.active_listening - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :engaged_in_debate}) do
+  def handle_event(state, %{type: :engaged_in_debate}) do
     # Engaging in debate can improve conflict resolution skills and emotional intelligence.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.1),
         emotional_intelligence: min(1.0, state.emotional_intelligence + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :attended_large_social_event}) do
+  def handle_event(state, %{type: :attended_large_social_event}) do
     # Large social events might slightly reduce nonverbal cue effectiveness due to overwhelming stimuli.
-    %__MODULE__{
+    %{
       state
       | nonverbal_cues: max(0.5, state.nonverbal_cues - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

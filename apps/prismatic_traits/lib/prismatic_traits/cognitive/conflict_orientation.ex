@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ConflictOrientation do
           decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance strategic adaptability, fostering collaborative solutions.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.ConflictOrientation do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ConflictOrientation{}
     iex> event = %{type: :positive_interaction}
@@ -116,67 +115,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConflictOrientation)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance strategic planning and improve problem-solving abilities
-    %__MODULE__{
-      state
-      | strategic_planning: min(1.0, state.strategic_planning + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
-    # Conflict scenarios can challenge emotional resilience but also sharpen negotiation tactics
-    %__MODULE__{
-      state
-      | emotional_resilience: max(0.3, state.emotional_resilience - 0.2),
-        negotiation_tactics: min(1.0, state.negotiation_tactics + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_event}) do
-    # High stress events might reduce decision-making clarity and strategic planning
-    %__MODULE__{
-      state
-      | strategic_planning: max(0.4, state.strategic_planning - 0.15),
-        decision_making: max(0.3, state.decision_making - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # Supportive environments boost emotional resilience and problem-solving capacity
-    %__MODULE__{
-      state
-      | emotional_resilience: min(1.0, state.emotional_resilience + 0.2),
-        problem_solving: min(1.0, state.problem_solving + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ConflictOrientation.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ConflictOrientation.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ConflictOrientation.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ConflictOrientation.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     strategic_planning = Map.get(state, :strategic_planning, 0.75)
     problem_solving = Map.get(state, :problem_solving, 0.8)
     _negotiation_tactics = Map.get(state, :negotiation_tactics, 0.7)

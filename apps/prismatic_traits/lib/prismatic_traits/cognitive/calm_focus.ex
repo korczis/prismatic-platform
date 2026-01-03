@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.CalmFocus do
           task_efficiency: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster calm focus, encouraging clear and focused thinking.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.CalmFocus do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CalmFocus{}
     iex> event = %{type: :positive_interaction}
@@ -111,67 +110,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CalmFocus)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance concentration and emotional balance, reinforcing calm focus.
-    %__MODULE__{
-      state
-      | concentration_level: min(1.0, state.concentration_level + 0.1),
-        emotional_balance: min(1.0, state.emotional_balance + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflicts challenge emotional stability and concentration, slightly reducing calm focus.
-    %__MODULE__{
-      state
-      | concentration_level: max(0.5, state.concentration_level - 0.2),
-        emotional_balance: max(0.5, state.emotional_balance - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
-    # Chaotic environments disrupt focus and increase susceptibility to distractions.
-    %__MODULE__{
-      state
-      | distraction_resistance: max(0.5, state.distraction_resistance - 0.3),
-        task_efficiency: max(0.6, state.task_efficiency - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
-    # Complex tasks require heightened focus, boosting concentration and efficiency.
-    %__MODULE__{
-      state
-      | concentration_level: min(1.0, state.concentration_level + 0.15),
-        task_efficiency: min(1.0, state.task_efficiency + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CalmFocus.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CalmFocus.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CalmFocus.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CalmFocus.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     concentration_level = Map.get(state, :concentration_level, 0.8)
     emotional_balance = Map.get(state, :emotional_balance, 0.85)
 

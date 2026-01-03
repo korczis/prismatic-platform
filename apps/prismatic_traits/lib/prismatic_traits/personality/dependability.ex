@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Personality.Dependability do
   Handles the receive_positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Dependability{}
@@ -112,50 +112,49 @@ defmodule PrismaticTraits.Personality.Dependability do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
+  def handle_event(state, %{type: :receive_positive_feedback}) do
     # Receiving positive feedback reinforces the dependability trait by boosting confidence in one's reliability.
-    %__MODULE__{
+    %{
       state
       | task_completion: min(1.0, state.task_completion + 0.1),
         trustworthiness: min(1.0, state.trustworthiness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :miss_deadline}) do
+  def handle_event(state, %{type: :miss_deadline}) do
     # Missing a deadline negatively impacts the perception of dependability, reducing trustworthiness and deadline adherence.
-    %__MODULE__{
+    %{
       state
       | deadline_adherence: max(0.2, state.deadline_adherence - 0.2),
         trustworthiness: max(0.2, state.trustworthiness - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :handle_high_pressure_situation}) do
+  def handle_event(state, %{type: :handle_high_pressure_situation}) do
     # Successfully managing a high-pressure situation boosts reliability under pressure, enhancing dependability.
-    %__MODULE__{
+    %{
       state
       | reliability_under_pressure: min(1.0, state.reliability_under_pressure + 0.2),
         consistency_in_action: min(1.0, state.consistency_in_action + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_conflict}) do
+  def handle_event(state, %{type: :encounter_conflict}) do
     # Encountering conflict can challenge dependability, affecting consistency and task completion.
-    %__MODULE__{
+    %{
       state
       | consistency_in_action: max(0.2, state.consistency_in_action - 0.1),
         task_completion: max(0.2, state.task_completion - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Personality.Dependability do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Personality.Dependability do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Personality.Dependability do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

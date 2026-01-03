@@ -82,43 +82,43 @@ defmodule PrismaticTraits.Social.Cooperativeness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions reinforce the cooperative trait, increasing openness and teamwork.
-    %__MODULE__{
+    %{
       state
       | teamwork: min(1.0, state.teamwork + 0.1),
         communication_openness: min(1.0, state.communication_openness + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflicts can challenge cooperativeness, reducing teamwork and conflict resolution skills.
-    %__MODULE__{
+    %{
       state
       | teamwork: max(0.2, state.teamwork - 0.15),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances the cooperative aspects by boosting empathy and communication.
-    %__MODULE__{
+    %{
       state
       | empathy_levels: min(1.0, state.empathy_levels + 0.2),
         communication_openness: min(1.0, state.communication_openness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
+  def handle_event(state, %{type: :stressful_situation}) do
     # Stress reduces cooperative behaviors, leading to decreased empathy and openness.
-    %__MODULE__{
+    %{
       state
       | empathy_levels: max(0.2, state.empathy_levels - 0.2),
         communication_openness: max(0.2, state.communication_openness - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

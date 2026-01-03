@@ -38,13 +38,13 @@ defprotocol PrismaticTraits.Protocols.Expressible do
   """
 
   @doc """
-  Converts the entity to a prompt string for LLM consumption.
+   Converts the entity to a prompt string for LLM consumption.
 
-  ## Examples
+   ## Examples
 
-      iex> PrismaticTraits.Protocols.Expressible.to_prompt(%{joy: 0.9})
-      "joy: 90%"Converts the entity to a detailed description.
- """
+       iex> PrismaticTraits.Protocols.Expressible.to_prompt(%{joy: 0.9})
+       "joy: 90%"Converts the entity to a detailed description.
+  """
   @spec to_description(t) :: String.t()
   def to_description(entity)
 
@@ -116,15 +116,15 @@ defprotocol PrismaticTraits.Protocols.Weighted do
   """
 
   @doc """
-  Calculates the weight of this entity in the given context.
+   Calculates the weight of this entity in the given context.
 
-  Returns a float between 0.0 and 1.0.
+   Returns a float between 0.0 and 1.0.
 
-  ## Examples
+   ## Examples
 
-      iex> PrismaticTraits.Protocols.Weighted.weight(state, %{formal: true})
-      0.75Returns the base weight without context modifiers.
- """
+       iex> PrismaticTraits.Protocols.Weighted.weight(state, %{formal: true})
+       0.75Returns the base weight without context modifiers.
+  """
   @spec base_weight(t) :: float()
   def base_weight(entity)
 
@@ -137,21 +137,21 @@ end
 
 defprotocol PrismaticTraits.Protocols.Introspectable do
   @moduledoc """
-  Protocol for entities that can introspect their own structure.
+   Protocol for entities that can introspect their own structure.
 
-  Enables dynamic discovery of capabilities and metadata.
+   Enables dynamic discovery of capabilities and metadata.
 
-  ## Examples
+   ## Examples
 
-      iex> PrismaticTraits.Protocols.Introspectable.metadata(trait)
-      %{type: :cognitive, category: :analytical, callbacks: [...]}Returns metadata about this entity.
- """
+       iex> PrismaticTraits.Protocols.Introspectable.metadata(trait)
+       %{type: :cognitive, category: :analytical, callbacks: [...]}Returns metadata about this entity.
+  """
   @spec metadata(t) :: map()
   def metadata(entity)
 
   @doc """
-  Returns the category or type of this entity.Lists available operations for this entity.
- """
+   Returns the category or type of this entity.Lists available operations for this entity.
+  """
   @spec capabilities(t) :: [atom()]
   def capabilities(entity)
 end

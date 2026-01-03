@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.IntuitiveSensitivity do
           intuitive_decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the intuitive capacity to perceive subtle patterns and insights.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.IntuitiveSensitivity do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.IntuitiveSensitivity{}
     iex> event = %{type: :positive_interaction}
@@ -113,58 +112,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntuitiveSensitivity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance the ability to recognize patterns and engage in abstract thinking.
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.1),
-        abstract_thinking: min(1.0, state.abstract_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :overwhelming_task}) do
-    # Overwhelming tasks can decrease intuitive decision-making and creative problem-solving abilities.
-    %__MODULE__{
-      state
-      | intuitive_decision_making: max(0.2, state.intuitive_decision_making - 0.2),
-        creative_problem_solving: max(0.2, state.creative_problem_solving - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
-    # Conflict scenarios can reduce empathetic response and intuitive clarity.
-    %__MODULE__{
-      state
-      | empathetic_response: max(0.2, state.empathetic_response - 0.2),
-        pattern_recognition: max(0.2, state.pattern_recognition - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.IntuitiveSensitivity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.IntuitiveSensitivity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.IntuitiveSensitivity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.IntuitiveSensitivity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
     abstract_thinking = Map.get(state, :abstract_thinking, 0.75)
     empathetic_response = Map.get(state, :empathetic_response, 0.85)

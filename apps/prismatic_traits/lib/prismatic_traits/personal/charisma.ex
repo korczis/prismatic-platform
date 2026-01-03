@@ -68,120 +68,17 @@ defmodule PrismaticTraits.Personal.Charisma do
       :confidence_in_presence
     ],
     prompt_instructions: """
-    Express charisma with a magnetic and engaging tone.
-
-    Specifically:
-    - Use positive, uplifting language that inspires and motivates
-    - Choose words that evoke emotion and connection
-    - Frame narratives from a perspective of empowerment and possibility
-    - Exude warmth and enthusiasm in emotional expression
-    - Approach interactions with openness and genuine interestHandles event and updates trait state.
- """
-
-
-  @doc """
-
-
-
-  Handles the successful_presentation event and updates trait state.
-
-
-
-  
-
-
-
-  ## Examples
-
-
-
-  
-
-
-
-      iex> state = %PrismaticTraits.Personal.Charisma{}
-
-
-
-      iex> event = %{type: :successful_presentation}
-
-
-
-      iex> updated_state = PrismaticTraits.Personal.Charisma.handle_event(state, event)
-
-
-
-      iex> is_struct(updated_state, PrismaticTraits.Personal.Charisma)
-
-
-
-      trueGenerates dynamic prompt instructions.
- """
-
-
-  @doc """
-
-
-
-  Generates dynamic prompt instructions based on current trait state.
-
-
-
-  
-
-
-
-  ## Examples
-
-
-
-  
-
-
-
-      iex> state = %{}
-
-
-
-      iex> instructions = PrismaticTraits.Personal.Charisma.prompt_instructions(state)
-
-
-
-      iex> is_binary(instructions)
-
-
-
-      true
-
-
-
-  
-
-
-
-      iex> state = %{some_field: 0.8}
-
-
-
-      iex> instructions = PrismaticTraits.Personal.Charisma.prompt_instructions(state)
-
-
-
-      iex> String.length(instructions) > 0
-
-
-
-      true
-
-
-
-  
-
-
-
-  """
-
-
+      Express charisma with a magnetic and engaging tone.
+
+      Specifically:
+      - Use positive, uplifting language that inspires and motivates
+      - Choose words that evoke emotion and connection
+      - Frame narratives from a perspective of empowerment and possibility
+      - Exude warmth and enthusiasm in emotional expression
+      - Approach interactions with openness and genuine interestHandles event and updates trait state.
+    """
+
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   def prompt_instructions(state) do

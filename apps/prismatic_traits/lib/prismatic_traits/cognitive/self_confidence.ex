@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SelfConfidence do
           resilience: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster self-confidence, reinforcing belief in one's abilities and promoting assertive behavior.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.SelfConfidence do
     ]
 
   @impl true
-@doc """
-Handles the receive_positive_feedback event and updates trait state.
+  @doc """
+  Handles the receive_positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SelfConfidence{}
     iex> event = %{type: :receive_positive_feedback}
@@ -115,67 +114,29 @@ Handles the receive_positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfConfidence)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
+  """
 
-    # Positive feedback boosts self-confidence, enhancing decision-making and assertive communication.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        assertive_communication: min(1.0, state.assertive_communication + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :face_setback}) do
-    # Setbacks can challenge self-confidence, but resilience helps in maintaining a positive outlook.
-    %__MODULE__{
-      state
-      | resilience: max(0.2, state.resilience - 0.1),
-        risk_taking: max(0.2, state.risk_taking - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :achieve_goal}) do
-    # Achieving goals reinforces self-confidence, boosting goal-setting and decision-making.
-    %__MODULE__{
-      state
-      | goal_setting: min(1.0, state.goal_setting + 0.2),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :receive_critical_feedback}) do
-    # Critical feedback can decrease self-confidence, affecting assertive communication and decision-making.
-    %__MODULE__{
-      state
-      | assertive_communication: max(0.2, state.assertive_communication - 0.2),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SelfConfidence.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SelfConfidence.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SelfConfidence.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SelfConfidence.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.7)
     assertive_communication = Map.get(state, :assertive_communication, 0.8)
     _risk_taking = Map.get(state, :risk_taking, 0.6)

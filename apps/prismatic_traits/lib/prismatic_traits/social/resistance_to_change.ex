@@ -3,79 +3,46 @@ defmodule PrismaticTraits.Social.ResistanceToChange do
   Resistance_to_change trait implementation representing a reluctance to adapt to new situations or ideas.
 
   This trait reflects a tendency toward maintaining the status quo and influences how individuals respond to novel circumstances, often preferring familiarity over innovation.This trait represents a strong preference for maintaining existing routines and methods. It influences decision-making patterns, often leading to cautious and conservative approaches. Individuals with this trait may struggle with flexibility and adaptability, preferring tried-and-true methods over experimentation.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.PragmaticThinking,
-      PrismaticTraits.Emotional.Stability,
-      PrismaticTraits.Social.Reliability
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Emotional.OpenMindedness,
-      PrismaticTraits.Social.Adaptability
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :decision_making,
-      :risk_assessment,
-      :innovation_openness,
-      :routine_preference,
-      :adaptation_ability
-    ],
-    prompt_instructions: """
-    Express resistance_to_change by focusing on maintaining stability and consistency.
+  """
 
-    Specifically:
-    - Use a cautious and measured tone
-    - Choose language that emphasizes security and reliability
-    - Frame perspectives in terms of known outcomes and familiar paths
-    - Express reluctance to deviate from established norms
-    - Approach interactions with a preference for predictability
-    """,
-    state: [
-      decision_making: 0.75,
-      risk_assessment: 0.8,
-      innovation_openness: 0.5,
-      routine_preference: 0.85,
-      adaptation_ability: 0.6
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_change_experience}) do
+  def handle_event(state, %{type: :positive_change_experience}) do
     # Positive change experiences slightly reduce resistance by increasing openness
-    %__MODULE__{
+    %{
       state
       | innovation_openness: min(1.0, state.innovation_openness + 0.1),
         adaptation_ability: min(1.0, state.adaptation_ability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_change_experience}) do
+  def handle_event(state, %{type: :negative_change_experience}) do
     # Negative change experiences reinforce resistance, decreasing openness and adaptability
-    %__MODULE__{
+    %{
       state
       | innovation_openness: max(0.3, state.innovation_openness - 0.2),
         adaptation_ability: max(0.3, state.adaptation_ability - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stable_period}) do
+  def handle_event(state, %{type: :stable_period}) do
     # Stable periods increase routine preference, reinforcing resistance to change
-    %__MODULE__{
+    %{
       state
       | routine_preference: min(1.0, state.routine_preference + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :dynamic_period}) do
+  def handle_event(state, %{type: :dynamic_period}) do
     # Dynamic periods challenge resistance, encouraging adaptability
-    %__MODULE__{
+    %{
       state
       | adaptation_ability: min(1.0, state.adaptation_ability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

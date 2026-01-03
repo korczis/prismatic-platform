@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ConfidentExpression do
           emotional_resilience: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Increases the trait's influence during supportive and encouraging interactions.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.ConfidentExpression do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ConfidentExpression{}
     iex> event = %{type: :positive_feedback}
@@ -112,58 +111,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConfidentExpression)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback boosts confidence, enhancing assertive communication and leadership presence.
-    %__MODULE__{
-      state
-      | assertive_communication: min(1.0, state.assertive_communication + 0.1),
-        leadership_presence: min(1.0, state.leadership_presence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can dent confidence, reducing assertiveness and emotional resilience.
-    %__MODULE__{
-      state
-      | assertive_communication: max(0.2, state.assertive_communication - 0.15),
-        emotional_resilience: max(0.2, state.emotional_resilience - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
-    # High pressure situations challenge decision-making and persuasive ability.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.2),
-        persuasive_ability: max(0.2, state.persuasive_ability - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ConfidentExpression.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ConfidentExpression.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ConfidentExpression.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ConfidentExpression.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     assertive_communication = Map.get(state, :assertive_communication, 0.85)
     _persuasive_ability = Map.get(state, :persuasive_ability, 0.75)
     leadership_presence = Map.get(state, :leadership_presence, 0.8)

@@ -3,7 +3,38 @@ defmodule PrismaticTraits.Creative.ArtisticExpression do
   Artistic expression trait implementation representing the innate ability to convey emotions and ideas through creative mediums.
 
   This trait reflects a tendency toward imaginative thinking, sensitivity to aesthetics, and influences behaviors such as innovative problem-solving and empathetic communication.Artistic expression reflects an individual's ability to translate emotions, thoughts, and visions into tangible forms of art. It embodies a deep sensitivity to the beauty and nuances of the world, influencing behaviors such as creative problem-solving, empathetic communication, and abstract thinking.
- """,
+  """
+
+  @default_context_modifiers %{
+    artistic_medium: %{
+      visual: 1.2,
+      musical: 1.1,
+      written: 1.0,
+      performance: 0.9
+    },
+    inspiration_level: %{
+      high: 1.4,
+      moderate: 1.0,
+      low: 0.7,
+      blocked: 0.4
+    },
+    audience_presence: %{
+      solo: 1.2,
+      intimate: 1.0,
+      public: 0.8,
+      critical: 0.6
+    }
+  }
+
+  use PrismaticTraits.TraitBehaviour,
+    trait_type: :creative,
+    category: :artistic_expression,
+    base_strength: 80,
+    description: """
+    Artistic expression represents the innate ability to convey emotions and ideas through creative mediums.
+    It influences creative problem-solving, emotional resonance, abstract thinking, aesthetic sensitivity, and empathetic communication.
+    Individuals with high artistic expression tend to use vivid language, metaphors, and embrace creativity and imagination.
+    """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CreativeThinking,
       PrismaticTraits.Emotional.Empathy,
@@ -40,134 +71,34 @@ defmodule PrismaticTraits.Creative.ArtisticExpression do
       empathetic_communication: 0.8
     ]
 
-  @doc """
-
-
-  Handles the inspiration_event event and updates trait state.
-
-
-  
-
-
-  ## Examples
-
-
-  
-
-
-      iex> state = %PrismaticTraits.Creative.ArtisticExpression{}
-
-
-      iex> event = %{type: :inspiration_event}
-
-
-      iex> updated_state = PrismaticTraits.Creative.ArtisticExpression.handle_event(state, event)
-
-
-      iex> is_struct(updated_state, PrismaticTraits.Creative.ArtisticExpression)
-
-
-      true
-
-
-  
-
-
-  """
-
-
+  # Custom event handlers for this trait
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :inspiration_event}) do
+  def handle_event(state, %{type: :inspiration_event}) do
     # An inspiration event boosts creativity_flow and emotional_resonance due to increased motivation and excitement.
-    %__MODULE__{
+    %{
       state
       | creativity_flow: min(1.0, state.creativity_flow + 0.15),
         emotional_resonance: min(1.0, state.emotional_resonance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :critique_event}) do
+  def handle_event(state, %{type: :critique_event}) do
     # A critique event may lower aesthetic_sensitivity and empathetic_communication due to potential discouragement.
-    %__MODULE__{
+    %{
       state
       | aesthetic_sensitivity: max(0.2, state.aesthetic_sensitivity - 0.2),
         empathetic_communication: max(0.2, state.empathetic_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
+  def handle_event(state, %{type: :stressful_situation}) do
     # Stressful situations can negatively impact creativity_flow and abstract_thinking by increasing cognitive load.
-    %__MODULE__{
+    %{
       state
       | creativity_flow: max(0.2, state.creativity_flow - 0.2),
         abstract_thinking: max(0.2, state.abstract_thinking - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
-
-  @doc """
-
-
-  Generates dynamic prompt instructions based on current trait state.
-
-
-  
-
-
-  ## Examples
-
-
-  
-
-
-      iex> state = %{}
-
-
-      iex> instructions = PrismaticTraits.Creative.ArtisticExpression.prompt_instructions(state)
-
-
-      iex> is_binary(instructions)
-
-
-      true
-
-
-  
-
-
-      iex> state = %{some_field: 0.8}
-
-
-      iex> instructions = PrismaticTraits.Creative.ArtisticExpression.prompt_instructions(state)
-
-
-      iex> String.length(instructions) > 0
-
-
-      true
-
-
-  
-
-
-  """
-
-
-  @impl true
-  def prompt_instructions(state) do
-    creativity_flow = Map.get(state, :creativity_flow, 0.8)
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.85)
-
-    """
-    Express artistic expression by drawing on your inner well of creativity and emotion.
-
-    Specifically:
-    - Let your creativity flow freely, embracing new ideas and perspectives
-    - Infuse your work with emotional depth, resonating with the audience
-    - Explore abstract concepts and challenge conventional thinking
-    - Use language that paints vivid pictures and evokes feelings
-    - Approach every interaction with empathy and openness
-    """
-  end
+  def handle_event(state, _), do: state
 end

@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.DogmaticBeliefs do
           resistance_to_conflicting_views: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the beliefs, leading to stronger adherence.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.DogmaticBeliefs do
     ]
 
   @impl true
-@doc """
-Handles the confirming_information event and updates trait state.
+  @doc """
+  Handles the confirming_information event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DogmaticBeliefs{}
     iex> event = %{type: :confirming_information}
@@ -111,65 +110,29 @@ Handles the confirming_information event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DogmaticBeliefs)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :confirming_information}) do
+  """
 
-    # Confirming information strengthens belief and assertiveness.
-    %__MODULE__{
-      state
-      | belief_strength: min(1.0, state.belief_strength + 0.1),
-        assertiveness_in_communication: min(1.0, state.assertiveness_in_communication + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :contradicting_information}) do
-    # Contradicting information is often rationalized, causing minor impacts.
-    %__MODULE__{
-      state
-      | openness_to_new_information: max(0.1, state.openness_to_new_information - 0.1),
-        resistance_to_conflicting_views: min(1.0, state.resistance_to_conflicting_views + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
-    # Supportive interactions reinforce existing beliefs.
-    %__MODULE__{
-      state
-      | belief_strength: min(1.0, state.belief_strength + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :hostile_interaction}) do
-    # Hostile interactions increase defensiveness and resistance.
-    %__MODULE__{
-      state
-      | resistance_to_conflicting_views: min(1.0, state.resistance_to_conflicting_views + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DogmaticBeliefs.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DogmaticBeliefs.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DogmaticBeliefs.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DogmaticBeliefs.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     belief_strength = Map.get(state, :belief_strength, 0.85)
     assertiveness_in_communication = Map.get(state, :assertiveness_in_communication, 0.75)
 

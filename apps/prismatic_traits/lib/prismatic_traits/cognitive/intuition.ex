@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Intuition do
           abstract_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance intuitive thinking by opening up emotional pathways and receptiveness to new ideas
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Intuition do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Intuition{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Intuition)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces confidence in intuitive insights, enhancing pattern recognition and emotional insight
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.1),
-        emotional_insight: min(1.0, state.emotional_insight + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :analytical_challenge}) do
-    # Analytical challenges may slightly reduce reliance on intuition, as logical reasoning is prioritized
-    %__MODULE__{
-      state
-      | rapid_decision_making: max(0.5, state.rapid_decision_making - 0.1),
-        abstract_thinking: max(0.5, state.abstract_thinking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
-    # Creative tasks enhance intuitive processing, promoting innovative problem-solving and abstract thinking
-    %__MODULE__{
-      state
-      | innovative_problem_solving: min(1.0, state.innovative_problem_solving + 0.15),
-        abstract_thinking: min(1.0, state.abstract_thinking + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflicts may cause stress, temporarily reducing intuitive clarity and emotional insight
-    %__MODULE__{
-      state
-      | pattern_recognition: max(0.4, state.pattern_recognition - 0.15),
-        emotional_insight: max(0.4, state.emotional_insight - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Intuition.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Intuition.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Intuition.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Intuition.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     pattern_recognition = Map.get(state, :pattern_recognition, 0.85)
     rapid_decision_making = Map.get(state, :rapid_decision_making, 0.75)
     _innovative_problem_solving = Map.get(state, :innovative_problem_solving, 0.8)

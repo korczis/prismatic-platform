@@ -84,34 +84,34 @@ defmodule PrismaticTraits.Behavioral.EfficiencyFocus do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
+  def handle_event(state, %{type: :high_stakes_decision}) do
     # High stakes decisions demand rapid yet efficient decision-making, enhancing agility and clarity
-    %__MODULE__{
+    %{
       state
       | decision_making_agility: min(1.0, state.decision_making_agility + 0.2),
         communication_clarity: min(1.0, state.communication_clarity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task_completion}) do
+  def handle_event(state, %{type: :routine_task_completion}) do
     # Completion of routine tasks reinforces process streamlining and execution speed
-    %__MODULE__{
+    %{
       state
       | task_execution_speed: min(1.0, state.task_execution_speed + 0.1),
         process_streamlining: min(1.0, state.process_streamlining + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
+  def handle_event(state, %{type: :unexpected_obstacle}) do
     # An unexpected obstacle can disrupt efficiency, reducing agility and time management
-    %__MODULE__{
+    %{
       state
       | decision_making_agility: max(0.5, state.decision_making_agility - 0.2),
         time_management_efficiency: max(0.6, state.time_management_efficiency - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

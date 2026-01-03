@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Skeptical do
           communication_clarity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction increases openness to new ideas while maintaining a critical perspective.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Skeptical do
     ]
 
   @impl true
-@doc """
-Handles the new_information event and updates trait state.
+  @doc """
+  Handles the new_information event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Skeptical{}
     iex> event = %{type: :new_information}
@@ -114,58 +113,29 @@ Handles the new_information event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Skeptical)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
+  """
 
-    # When encountering new information, the skeptical trait enhances scrutiny and evaluation.
-    %__MODULE__{
-      state
-      | information_scrutiny: min(1.0, state.information_scrutiny + 0.1),
-        evidence_evaluation: min(1.0, state.evidence_evaluation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :trusted_source_interaction}) do
-    # Interactions with trusted sources slightly ease the skepticism, increasing openness.
-    %__MODULE__{
-      state
-      | decision_cautiousness: max(0.2, state.decision_cautiousness - 0.1),
-        communication_clarity: min(1.0, state.communication_clarity + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # In conflict situations, skepticism may increase defensiveness and scrutiny.
-    %__MODULE__{
-      state
-      | information_scrutiny: min(1.0, state.information_scrutiny + 0.15),
-        decision_cautiousness: min(1.0, state.decision_cautiousness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Skeptical.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Skeptical.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Skeptical.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Skeptical.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.75)
     evidence_evaluation = Map.get(state, :evidence_evaluation, 0.8)
     information_scrutiny = Map.get(state, :information_scrutiny, 0.85)

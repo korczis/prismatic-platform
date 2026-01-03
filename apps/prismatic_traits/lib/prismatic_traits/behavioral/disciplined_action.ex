@@ -87,42 +87,42 @@ defmodule PrismaticTraits.Behavioral.DisciplinedAction do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_completion}) do
+  def handle_event(state, %{type: :successful_completion}) do
     # Completing a task successfully reinforces the disciplined approach, boosting task management and consistency.
-    %__MODULE__{
+    %{
       state
       | task_management_efficiency: min(1.0, state.task_management_efficiency + 0.1),
         consistency_in_execution: min(1.0, state.consistency_in_execution + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
+  def handle_event(state, %{type: :unexpected_obstacle}) do
     # Facing unexpected obstacles can disrupt planning accuracy and test attention to detail.
-    %__MODULE__{
+    %{
       state
       | planning_accuracy: max(0.2, state.planning_accuracy - 0.15),
         attention_to_detail: max(0.2, state.attention_to_detail - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_collaboration}) do
+  def handle_event(state, %{type: :team_collaboration}) do
     # Collaboration may enhance responsibility handling but challenge consistency if team dynamics are chaotic.
-    %__MODULE__{
+    %{
       state
       | responsibility_handling: min(1.0, state.responsibility_handling + 0.05),
         consistency_in_execution: max(0.2, state.consistency_in_execution - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
+  def handle_event(state, %{type: :time_pressure}) do
     # Under time pressure, task management efficiency may decrease as quick decision-making is needed.
-    %__MODULE__{
+    %{
       state
       | task_management_efficiency: max(0.2, state.task_management_efficiency - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

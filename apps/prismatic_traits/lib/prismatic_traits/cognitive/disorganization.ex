@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Disorganization do
           communication_clarity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can help channel disorganized thoughts into creative outputs.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Disorganization do
     ]
 
   @impl true
-@doc """
-Handles the focus_improvement event and updates trait state.
+  @doc """
+  Handles the focus_improvement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Disorganization{}
     iex> event = %{type: :focus_improvement}
@@ -115,75 +114,29 @@ Handles the focus_improvement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Disorganization)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :focus_improvement}) do
+  """
 
-    # This event represents an improvement in focus, which can help manage disorganization.
-    %__MODULE__{
-      state
-      | # Increment due to improved focus
-        focus_duration: min(1.0, state.focus_duration + 0.2),
-        # Improved focus aids task planning
-        task_management: min(1.0, state.task_management + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stress_increase}) do
-    # An increase in stress typically exacerbates disorganization, reducing clarity.
-    %__MODULE__{
-      state
-      | # Stress decreases ability to focus
-        focus_duration: max(0.2, state.focus_duration - 0.2),
-        # Stress muddles communication
-        communication_clarity: max(0.2, state.communication_clarity - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_activity}) do
-    # Creative activities can positively channel disorganized thoughts into productive outputs.
-    %__MODULE__{
-      state
-      | # Increases as creative thinking flourishes
-        idea_generation: min(1.0, state.idea_generation + 0.3),
-        # Creative activities enhance problem-solving
-        problem_solving_approach: min(1.0, state.problem_solving_approach + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :environmental_chaos}) do
-    # Chaotic environments amplify disorganization, reducing effectiveness in various aspects.
-    %__MODULE__{
-      state
-      | # Chaos disrupts task management
-        task_management: max(0.2, state.task_management - 0.3),
-        # Chaos severely impairs focus
-        focus_duration: max(0.2, state.focus_duration - 0.3)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Disorganization.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Disorganization.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Disorganization.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Disorganization.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     focus_duration = Map.get(state, :focus_duration, 0.3)
     idea_generation = Map.get(state, :idea_generation, 0.7)
 

@@ -84,41 +84,41 @@ defmodule PrismaticTraits.Behavioral.Independence do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances confidence and independent decision-making.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         self_assessment: min(1.0, state.self_assessment + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback might slightly decrease self-assessment but not decision-making.
-    %__MODULE__{
+    %{
       state
       | self_assessment: max(0.3, state.self_assessment - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  def handle_event(state, %{type: :complex_task}) do
     # Complex tasks play to the strengths of independence, enhancing problem-solving.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.2),
         autonomous_learning: min(1.0, state.autonomous_learning + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_decision}) do
+  def handle_event(state, %{type: :group_decision}) do
     # Group decision-making might slightly lower decision-making autonomy.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.5, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Reservedness do
           problem_solving: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in reserved individuals, slightly enhancing their engagement.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Reservedness do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Reservedness{}
     iex> event = %{type: :positive_interaction}
@@ -114,67 +113,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Reservedness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions increase comfort, leading to slightly more open communication and engagement.
-    %__MODULE__{
-      state
-      | communication_style: min(1.0, state.communication_style + 0.1),
-        social_engagement: min(1.0, state.social_engagement + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
-    # Negative interactions cause withdrawal, reducing communication and engagement.
-    %__MODULE__{
-      state
-      | communication_style: max(0.3, state.communication_style - 0.2),
-        social_engagement: max(0.3, state.social_engagement - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_setting}) do
-    # Familiar settings increase comfort, enhancing openness and problem-solving capacity.
-    %__MODULE__{
-      state
-      | social_engagement: min(1.0, state.social_engagement + 0.15),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_task}) do
-    # High-stress tasks increase anxiety, reducing decision-making and problem-solving abilities.
-    %__MODULE__{
-      state
-      | decision_making: max(0.4, state.decision_making - 0.15),
-        problem_solving: max(0.5, state.problem_solving - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Reservedness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Reservedness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Reservedness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Reservedness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     communication_style = Map.get(state, :communication_style, 0.7)
     social_engagement = Map.get(state, :social_engagement, 0.6)
     emotional_expression = Map.get(state, :emotional_expression, 0.5)

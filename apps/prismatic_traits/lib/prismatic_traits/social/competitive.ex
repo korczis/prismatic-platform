@@ -84,27 +84,27 @@ defmodule PrismaticTraits.Social.Competitive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :win_competition}) do
+  def handle_event(state, %{type: :win_competition}) do
     # A win in competition boosts strategic agility and resilience as the individual feels more competent and motivated.
-    %__MODULE__{
+    %{
       state
       | strategic_agility: min(1.0, state.strategic_agility + 0.1),
         resilience: min(1.0, state.resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :face_challenge}) do
+  def handle_event(state, %{type: :face_challenge}) do
     # Facing a challenge increases goal focus and risk taking, as the trait thrives on overcoming obstacles.
-    %__MODULE__{
+    %{
       state
       | goal_focus: min(1.0, state.goal_focus + 0.1),
         risk_taking: min(1.0, state.risk_taking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :experience_failure}) do
+  def handle_event(state, %{type: :experience_failure}) do
     # Experiencing failure may reduce resilience and strategic agility but also provides a learning opportunity.
-    %__MODULE__{
+    %{
       state
       | resilience: max(0.5, state.resilience - 0.2),
         strategic_agility: max(0.5, state.strategic_agility - 0.1)
@@ -113,7 +113,7 @@ defmodule PrismaticTraits.Social.Competitive do
 
   # Add more event handlers as needed
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

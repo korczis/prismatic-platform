@@ -84,34 +84,34 @@ defmodule PrismaticTraits.Emotional.Reserve do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :social_gathering}) do
+  def handle_event(state, %{type: :social_gathering}) do
     # Social gatherings can be overwhelming, leading to increased reserve as a protective mechanism.
-    %__MODULE__{
+    %{
       state
       | social_interaction: max(0.5, state.social_interaction - 0.1),
         communication_style: max(0.6, state.communication_style - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback can bolster confidence and slightly reduce reserve.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         decision_making: min(1.0, state.decision_making + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations increase reserve as individuals seek to avoid direct confrontation.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.4, state.conflict_resolution - 0.15),
         emotional_regulation: max(0.7, state.emotional_regulation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

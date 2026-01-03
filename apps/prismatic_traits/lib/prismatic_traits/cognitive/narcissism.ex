@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Narcissism do
           communication_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster the need for admiration and reinforce self-esteem.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Narcissism do
     ]
 
   @impl true
-@doc """
-Handles the receive_praise event and updates trait state.
+  @doc """
+  Handles the receive_praise event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Narcissism{}
     iex> event = %{type: :receive_praise}
@@ -113,67 +112,29 @@ Handles the receive_praise event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Narcissism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :receive_praise}) do
+  """
 
-    # Receiving praise enhances self-perception and reinforces goal orientation due to validation.
-    %__MODULE__{
-      state
-      | self_perception: min(1.0, state.self_perception + 0.1),
-        goal_orientation: min(1.0, state.goal_orientation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :receive_criticism}) do
-    # Receiving criticism can challenge self-perception and reduce emotional regulation due to defense mechanisms.
-    %__MODULE__{
-      state
-      | self_perception: max(0.5, state.self_perception - 0.15),
-        emotional_regulation: max(0.4, state.emotional_regulation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :achieve_goal}) do
-    # Achieving a goal boosts self-perception and communication style due to a sense of accomplishment.
-    %__MODULE__{
-      state
-      | self_perception: min(1.0, state.self_perception + 0.1),
-        communication_style: min(1.0, state.communication_style + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :experience_failure}) do
-    # Experiencing failure can diminish self-perception and affect social interaction due to perceived inadequacy.
-    %__MODULE__{
-      state
-      | self_perception: max(0.5, state.self_perception - 0.2),
-        social_interaction: max(0.5, state.social_interaction - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Narcissism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Narcissism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Narcissism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Narcissism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     self_perception = Map.get(state, :self_perception, 0.8)
     _social_interaction = Map.get(state, :social_interaction, 0.7)
     goal_orientation = Map.get(state, :goal_orientation, 0.85)

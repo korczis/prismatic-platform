@@ -82,43 +82,43 @@ defmodule PrismaticTraits.Social.Cautiousness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # A positive interaction increases confidence and reduces perceived social risk
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.1),
         social_planning: min(1.0, state.social_planning + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # A negative interaction heightens cautiousness and reinforces conflict avoidance
-    %__MODULE__{
+    %{
       state
       | conflict_avoidance: min(1.0, state.conflict_avoidance + 0.1),
         emotional_regulation: max(0.5, state.emotional_regulation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_setting}) do
+  def handle_event(state, %{type: :familiar_setting}) do
     # Being in a familiar setting enhances comfort and lowers social defenses
-    %__MODULE__{
+    %{
       state
       | communication_tone: min(1.0, state.communication_tone + 0.1),
         risk_assessment: max(0.7, state.risk_assessment - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_event}) do
+  def handle_event(state, %{type: :unexpected_event}) do
     # An unexpected event triggers a reassessment of risk and increases caution
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.15),
         social_planning: max(0.6, state.social_planning - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

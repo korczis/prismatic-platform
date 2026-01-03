@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnxiousRestlessness do
           communication_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can temporarily soothe restlessness, leading to more calm decision-making.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.AnxiousRestlessness do
     ]
 
   @impl true
-@doc """
-Handles the sudden_change event and updates trait state.
+  @doc """
+  Handles the sudden_change event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnxiousRestlessness{}
     iex> event = %{type: :sudden_change}
@@ -113,67 +112,29 @@ Handles the sudden_change event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxiousRestlessness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :sudden_change}) do
+  """
 
-    # Sudden changes can increase anxiety, leading to heightened restlessness and impulsivity.
-    %__MODULE__{
-      state
-      | impulse_control: max(0.0, state.impulse_control - 0.2),
-        stress_response: min(1.0, state.stress_response + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback can temporarily calm anxious restlessness, improving decision-making and impulse control.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        impulse_control: min(1.0, state.impulse_control + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
-    # Conflicts typically exacerbate anxious restlessness, leading to reduced impulse control and heightened stress.
-    %__MODULE__{
-      state
-      | impulse_control: max(0.0, state.impulse_control - 0.1),
-        stress_response: min(1.0, state.stress_response + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_challenge}) do
-    # Complex challenges can help focus the mind, potentially reducing restlessness by engaging cognitive resources.
-    %__MODULE__{
-      state
-      | attention_to_detail: min(1.0, state.attention_to_detail + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnxiousRestlessness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnxiousRestlessness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnxiousRestlessness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnxiousRestlessness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     impulse_control = Map.get(state, :impulse_control, 0.6)
     decision_making = Map.get(state, :decision_making, 0.7)
     stress_response = Map.get(state, :stress_response, 0.8)

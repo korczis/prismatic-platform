@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Emotional.DetachedRationality do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance logical analysis and communication clarity, reinforcing this trait's strengths.
-    %__MODULE__{
+    %{
       state
       | logical_analysis: min(1.0, state.logical_analysis + 0.1),
         communication_clarity: min(1.0, state.communication_clarity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress reduces emotional resilience and decision-making, challenging the trait's effectiveness.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: max(0.2, state.emotional_resilience - 0.2),
         decision_making: max(0.2, state.decision_making - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
+  def handle_event(state, %{type: :conflict_scenario}) do
     # Conflict scenarios test conflict resolution and logical analysis, slightly straining these aspects.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.3, state.conflict_resolution - 0.1),
         logical_analysis: max(0.5, state.logical_analysis - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_decision}) do
+  def handle_event(state, %{type: :collaborative_decision}) do
     # Collaborative decision-making boosts emotional resilience and decision-making by integrating diverse perspectives.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: min(1.0, state.emotional_resilience + 0.1),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

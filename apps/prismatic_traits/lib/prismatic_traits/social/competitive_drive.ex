@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Social.CompetitiveDrive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :victory_celebration}) do
+  def handle_event(state, %{type: :victory_celebration}) do
     # A victory celebration enhances the competitive drive by reinforcing the rewards of competition, boosting confidence and aspirations.
-    %__MODULE__{
+    %{
       state
       | goal_setting: min(1.0, state.goal_setting + 0.1),
         persistence: min(1.0, state.persistence + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism_received}) do
+  def handle_event(state, %{type: :criticism_received}) do
     # Receiving criticism can temporarily reduce competitive drive as it introduces self-doubt and focuses on personal shortcomings.
-    %__MODULE__{
+    %{
       state
       | goal_setting: max(0.4, state.goal_setting - 0.2),
         assertive_communication: max(0.5, state.assertive_communication - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_challenge}) do
+  def handle_event(state, %{type: :high_stakes_challenge}) do
     # A high-stakes challenge significantly boosts competitive drive, as it aligns with the desire to excel in demanding situations.
-    %__MODULE__{
+    %{
       state
       | risk_taking: min(1.0, state.risk_taking + 0.2),
         strategic_planning: min(1.0, state.strategic_planning + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
+  def handle_event(state, %{type: :collaborative_task}) do
     # Collaborative tasks may slightly decrease competitive drive as focus shifts from individual success to group harmony and cooperation.
-    %__MODULE__{
+    %{
       state
       | assertive_communication: max(0.5, state.assertive_communication - 0.1),
         persistence: max(0.6, state.persistence - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

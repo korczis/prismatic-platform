@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Empathy do
           conflict_resolution: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance empathetic responses, increasing understanding and connection.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.Empathy do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Empathy{}
     iex> event = %{type: :positive_interaction}
@@ -116,67 +115,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Empathy)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance empathy, improving emotional perception and perspective-taking.
-    %__MODULE__{
-      state
-      | emotional_perception: min(1.0, state.emotional_perception + 0.1),
-        perspective_taking: min(1.0, state.perspective_taking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
-    # Negative interactions challenge empathy, decreasing emotional perception and compassionate communication.
-    %__MODULE__{
-      state
-      | emotional_perception: max(0.5, state.emotional_perception - 0.1),
-        compassionate_communication: max(0.5, state.compassionate_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflicts require more effort to maintain empathy, reducing social sensitivity and conflict resolution abilities.
-    %__MODULE__{
-      state
-      | social_sensitivity: max(0.4, state.social_sensitivity - 0.15),
-        conflict_resolution: max(0.4, state.conflict_resolution - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # A supportive environment boosts empathy, enhancing perspective-taking and social sensitivity.
-    %__MODULE__{
-      state
-      | perspective_taking: min(1.0, state.perspective_taking + 0.15),
-        social_sensitivity: min(1.0, state.social_sensitivity + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Empathy.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Empathy.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Empathy.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Empathy.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_perception = Map.get(state, :emotional_perception, 0.75)
     perspective_taking = Map.get(state, :perspective_taking, 0.8)
 

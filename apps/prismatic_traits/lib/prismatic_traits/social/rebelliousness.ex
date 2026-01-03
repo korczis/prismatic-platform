@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Social.Rebelliousness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :authority_challenged}) do
+  def handle_event(state, %{type: :authority_challenged}) do
     # Challenging authority provides reinforcement for rebelliousness, increasing certain aspects.
-    %__MODULE__{
+    %{
       state
       | assertiveness: min(1.0, state.assertiveness + 0.1),
         independence: min(1.0, state.independence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :peer_support}) do
+  def handle_event(state, %{type: :peer_support}) do
     # Support from peers boosts confidence in rebellious actions, enhancing risk-taking and innovation.
-    %__MODULE__{
+    %{
       state
       | risk_taking: min(1.0, state.risk_taking + 0.15),
         innovation: min(1.0, state.innovation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :confronted_by_authority}) do
+  def handle_event(state, %{type: :confronted_by_authority}) do
     # Confrontation with authority can temporarily suppress rebellious tendencies to avoid conflict.
-    %__MODULE__{
+    %{
       state
       | assertiveness: max(0.2, state.assertiveness - 0.2),
         independence: max(0.2, state.independence - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_conformity}) do
+  def handle_event(state, %{type: :group_conformity}) do
     # Group conformity pressures can diminish rebellious traits, reducing critical thinking and innovation.
-    %__MODULE__{
+    %{
       state
       | critical_thinking: max(0.2, state.critical_thinking - 0.2),
         innovation: max(0.2, state.innovation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

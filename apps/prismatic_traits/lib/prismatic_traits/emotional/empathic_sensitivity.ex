@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.EmpathicSensitivity do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance empathic sensitivity, boosting emotional awareness and supportive communication.
-    %__MODULE__{
+    %{
       state
       | emotional_awareness: min(1.0, state.emotional_awareness + 0.1),
         supportive_communication: min(1.0, state.supportive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can slightly dampen empathic sensitivity due to emotional strain.
-    %__MODULE__{
+    %{
       state
       | emotional_awareness: max(0.5, state.emotional_awareness - 0.1),
         supportive_communication: max(0.5, state.supportive_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations might reduce active listening and emotional validation as focus shifts to self-preservation.
-    %__MODULE__{
+    %{
       state
       | active_listening: max(0.5, state.active_listening - 0.15),
         emotional_validation: max(0.5, state.emotional_validation - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments enhance all aspects of empathic sensitivity, promoting social connection and validation.
-    %__MODULE__{
+    %{
       state
       | emotional_awareness: min(1.0, state.emotional_awareness + 0.15),
         social_connection: min(1.0, state.social_connection + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

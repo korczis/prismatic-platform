@@ -83,8 +83,8 @@ defmodule PrismaticTraits.Social.DominanceFocus do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :positive_interaction}) do
+    %{
       state
       | # Positive interactions boost confidence and assertiveness
         assertiveness: min(1.0, state.assertiveness + 0.1),
@@ -93,8 +93,8 @@ defmodule PrismaticTraits.Social.DominanceFocus do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :negative_interaction}) do
+    %{
       state
       | # Negative interactions cause a temporary dip in assertiveness
         assertiveness: max(0.5, state.assertiveness - 0.1),
@@ -103,8 +103,8 @@ defmodule PrismaticTraits.Social.DominanceFocus do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :leadership_challenge}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :leadership_challenge}) do
+    %{
       state
       | # Being challenged in leadership sharpens decision-making skills
         decision_making: min(1.0, state.decision_making + 0.15),
@@ -113,8 +113,8 @@ defmodule PrismaticTraits.Social.DominanceFocus do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :conflict_resolution}) do
+    %{
       state
       | # Successfully resolving conflicts improves this aspect
         conflict_handling: min(1.0, state.conflict_handling + 0.2),
@@ -123,7 +123,7 @@ defmodule PrismaticTraits.Social.DominanceFocus do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

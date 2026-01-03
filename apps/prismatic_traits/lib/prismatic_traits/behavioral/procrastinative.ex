@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Procrastinative do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback can briefly boost motivation, improving task initiation and prioritization.
-    %__MODULE__{
+    %{
       state
       | task_initiation: min(1.0, state.task_initiation + 0.2),
         prioritization: min(1.0, state.prioritization + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :deadlines_approaching}) do
+  def handle_event(state, %{type: :deadlines_approaching}) do
     # Approaching deadlines increase urgency, which can reduce procrastination behaviors.
-    %__MODULE__{
+    %{
       state
       | time_management: min(1.0, state.time_management + 0.3),
         decision_making: min(1.0, state.decision_making + 0.25)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :task_ambiguity}) do
+  def handle_event(state, %{type: :task_ambiguity}) do
     # Ambiguous tasks exacerbate procrastination, as they are harder to initiate.
-    %__MODULE__{
+    %{
       state
       | task_initiation: max(0.0, state.task_initiation - 0.2),
         motivation_levels: max(0.0, state.motivation_levels - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations increase stress, which can further delay action.
-    %__MODULE__{
+    %{
       state
       | time_management: max(0.0, state.time_management - 0.15),
         decision_making: max(0.0, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

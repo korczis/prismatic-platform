@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Social.PeaceSeeking do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions naturally bolster peace-seeking traits, enhancing skills like active listening and empathy.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.1),
         active_listening: min(1.0, state.active_listening + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can hinder peace-seeking traits, as the individual may struggle to maintain harmony.
-    %__MODULE__{
+    %{
       state
       | empathy_expression: max(0.2, state.empathy_expression - 0.1),
         harmonious_communication: max(0.2, state.harmonious_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # In conflict situations, peace-seeking traits may be challenged, demanding more effort to maintain equilibrium.
-    %__MODULE__{
+    %{
       state
       | mediation_skills: max(0.2, state.mediation_skills - 0.15),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances peace-seeking traits, fostering an atmosphere conducive to harmony and resolution.
-    %__MODULE__{
+    %{
       state
       | empathy_expression: min(1.0, state.empathy_expression + 0.15),
         harmonious_communication: min(1.0, state.harmonious_communication + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

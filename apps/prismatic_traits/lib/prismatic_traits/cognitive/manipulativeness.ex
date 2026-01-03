@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Manipulativeness do
           tactical_adaptation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, this trait uses charm and persuasion to foster cooperation.
@@ -94,10 +93,10 @@ defmodule PrismaticTraits.Cognitive.Manipulativeness do
     ]
 
   @impl true
-@doc """
-Handles the gain_advantage event and updates trait state.
+  @doc """
+  Handles the gain_advantage event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Manipulativeness{}
     iex> event = %{type: :gain_advantage}
@@ -105,70 +104,29 @@ Handles the gain_advantage event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Manipulativeness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :gain_advantage}) do
+  """
 
-    # When gaining an advantage, the manipulativeness trait becomes more pronounced,
-    # increasing aspects such as strategic planning and persuasive communication.
-    %__MODULE__{
-      state
-      | strategic_planning: min(1.0, state.strategic_planning + 0.1),
-        persuasive_communication: min(1.0, state.persuasive_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :faced_with_truth}) do
-    # When confronted with truth or honesty, manipulativeness may feel challenged,
-    # leading to a decrease in subtle negotiation and tactical adaptation.
-    %__MODULE__{
-      state
-      | subtle_negotiation: max(0.2, state.subtle_negotiation - 0.2),
-        tactical_adaptation: max(0.2, state.tactical_adaptation - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :social_dynamic_change}) do
-    # A change in social dynamics can affect how manipulativeness is expressed,
-    # often increasing tactical adaptation as it seeks to regain balance.
-    %__MODULE__{
-      state
-      | tactical_adaptation: min(1.0, state.tactical_adaptation + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
-    # During conflict resolution, manipulativeness may tone down strategic planning
-    # to focus more on emotional influence for a smoother outcome.
-    %__MODULE__{
-      state
-      | strategic_planning: max(0.4, state.strategic_planning - 0.1),
-        emotional_influence: min(1.0, state.emotional_influence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Manipulativeness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Manipulativeness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Manipulativeness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Manipulativeness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     strategic_planning = Map.get(state, :strategic_planning, 0.75)
     persuasive_communication = Map.get(state, :persuasive_communication, 0.8)
     _emotional_influence = Map.get(state, :emotional_influence, 0.7)

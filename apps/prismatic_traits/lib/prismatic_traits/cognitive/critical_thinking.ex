@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CriticalThinking do
           abstract_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In a positive interaction, critical thinking is enhanced as the individual feels more open to exploring ideas and arguments.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.CriticalThinking do
     ]
 
   @impl true
-@doc """
-Handles the successful_analysis event and updates trait state.
+  @doc """
+  Handles the successful_analysis event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CriticalThinking{}
     iex> event = %{type: :successful_analysis}
@@ -117,60 +116,29 @@ Handles the successful_analysis event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :successful_analysis}) do
+  """
 
-    # Successful analysis boosts critical thinking aspects, reinforcing confidence in reasoning processes.
-    %__MODULE__{
-      state
-      | logical_reasoning: min(1.0, state.logical_reasoning + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :failed_argument}) do
-    # A failed argument might reduce confidence in critical thinking, leading to a slight decrease in related aspects.
-    %__MODULE__{
-      state
-      | evidence_evaluation: max(0.2, state.evidence_evaluation - 0.1),
-        hypothesis_testing: max(0.2, state.hypothesis_testing - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
-    # Facing a complex problem enhances critical thinking by engaging all cognitive resources to tackle the issue.
-    %__MODULE__{
-      state
-      | abstract_thinking: min(1.0, state.abstract_thinking + 0.15),
-        problem_solving: min(1.0, state.problem_solving + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _) do
-    state
-  end
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CriticalThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CriticalThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CriticalThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CriticalThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
     problem_solving = Map.get(state, :problem_solving, 0.75)
     _evidence_evaluation = Map.get(state, :evidence_evaluation, 0.7)

@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Behavioral.Supportive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances supportive behaviors by reinforcing the value of supportive interactions.
-    %__MODULE__{
+    %{
       state
       | relationship_building: min(1.0, state.relationship_building + 0.1),
         empathic_listening: min(1.0, state.empathic_listening + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge supportive traits, requiring increased effort to maintain supportiveness.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.15),
         emotional_resilience: max(0.2, state.emotional_resilience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :community_event}) do
+  def handle_event(state, %{type: :community_event}) do
     # Community events provide opportunities to express supportive traits through engagement and cooperation.
-    %__MODULE__{
+    %{
       state
       | community_engagement: min(1.0, state.community_engagement + 0.2),
         relationship_building: min(1.0, state.relationship_building + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress can temporarily reduce supportive behaviors as individuals become more inward-focused.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: max(0.2, state.emotional_resilience - 0.2),
         empathic_listening: max(0.2, state.empathic_listening - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

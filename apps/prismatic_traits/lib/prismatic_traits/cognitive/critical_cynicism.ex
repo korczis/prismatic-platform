@@ -14,116 +14,81 @@ defmodule PrismaticTraits.Cognitive.CriticalCynicism do
   - `assumption_challenging` - Assumption challenging (0.0 to 1.0)
   - `questioning_attitude` - Questioning attitude (0.0 to 1.0)
   - `probing_communication` - Probing communication (0.0 to 1.0)Critical cynicism encompasses a mindset that is perpetually questioning and skeptical, often doubting the motives behind information and actions. It influences decision-making by encouraging individuals to scrutinize details and challenge assumptions, and affects communication by fostering a probing and often confrontational style.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.AnalyticalThinking,
-      PrismaticTraits.Cognitive.StrategicPlanning,
-      PrismaticTraits.Cognitive.CautiousDecisionMaking
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.OptimisticThinking,
-      PrismaticTraits.Cognitive.BlindTrust,
-      PrismaticTraits.Social.EmpatheticUnderstanding
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :skeptical_analysis,
-      :motivation_doubt,
-      :assumption_challenging,
-      :questioning_attitude,
-      :probing_communication
-    ],
-    prompt_instructions: """
-    Express critical cynicism with a focus on questioning and analyzing underlying motives and assumptions.
+  """
 
-    Specifically:
-    - Use a skeptical and inquisitive tone
-    - Choose language that reflects doubt and scrutiny
-    - Frame discussions from a perspective of questioning established norms
-    - Express emotions with a restrained and analytical demeanor
-    - Approach interactions with a probing and investigative style
-    """,
-    state: [
-      skeptical_analysis: 0.75,
-      motivation_doubt: 0.8,
-      assumption_challenging: 0.85,
-      questioning_attitude: 0.7,
-      probing_communication: 0.6
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the information_received event and updates trait state.
+  @doc """
+  Handles the information_received event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.CriticalCynicism{}
-    iex> event = %{type: :information_received}
-    iex> updated_state = PrismaticTraits.Cognitive.CriticalCynicism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalCynicism)
-    true
+      iex> state = %PrismaticTraits.Cognitive.CriticalCynicism{}
+      iex> event = %{type: :information_received}
+      iex> updated_state = PrismaticTraits.Cognitive.CriticalCynicism.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalCynicism)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :information_received}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :information_received}) do
     # Receiving new information typically triggers an increase in skepticism and doubt as the trait encourages analyzing the validity and sources of this information.
-    %__MODULE__{
+    %{
       state
       | skeptical_analysis: min(1.0, state.skeptical_analysis + 0.1),
         motivation_doubt: min(1.0, state.motivation_doubt + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_ensued}) do
+  def handle_event(state, %{type: :conflict_ensued}) do
     # Conflict situations enhance the trait's natural tendencies to question motives and scrutinize others' actions, leading to increased assumption challenging.
-    %__MODULE__{
+    %{
       state
       | assumption_challenging: min(1.0, state.assumption_challenging + 0.15),
         questioning_attitude: min(1.0, state.questioning_attitude + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :reassurance_provided}) do
+  def handle_event(state, %{type: :reassurance_provided}) do
     # When reassured, the trait's intensity slightly decreases as the individual might momentarily lower their guard.
-    %__MODULE__{
+    %{
       state
       | skeptical_analysis: max(0.5, state.skeptical_analysis - 0.1),
         probing_communication: max(0.5, state.probing_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks generally reduce the need for intense skepticism, allowing for a more relaxed approach.
-    %__MODULE__{
+    %{
       state
       | questioning_attitude: max(0.5, state.questioning_attitude - 0.1),
         motivation_doubt: max(0.5, state.motivation_doubt - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CriticalCynicism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CriticalCynicism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CriticalCynicism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CriticalCynicism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     skeptical_analysis = Map.get(state, :skeptical_analysis, 0.75)
     motivation_doubt = Map.get(state, :motivation_doubt, 0.8)
     _assumption_challenging = Map.get(state, :assumption_challenging, 0.85)

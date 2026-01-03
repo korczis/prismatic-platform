@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Interpersonal.Intolerance do
   Handles the encounter_divergent_opinion event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Interpersonal.Intolerance{}
@@ -112,41 +112,40 @@ defmodule PrismaticTraits.Interpersonal.Intolerance do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_divergent_opinion}) do
+  def handle_event(state, %{type: :encounter_divergent_opinion}) do
     # Encountering divergent opinions often solidifies rigid thinking and increases critical judgment.
-    %__MODULE__{
+    %{
       state
       | rigid_thinking: min(1.0, state.rigid_thinking + 0.1),
         critical_judgment: min(1.0, state.critical_judgment + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :experience_high_stress}) do
+  def handle_event(state, %{type: :experience_high_stress}) do
     # High stress levels heighten impatience and exacerbate difficulty in collaboration.
-    %__MODULE__{
+    %{
       state
       | impatience_level: min(1.0, state.impatience_level + 0.2),
         collaboration_difficulty: min(1.0, state.collaboration_difficulty + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions can slightly reduce rigid thinking and impatience.
-    %__MODULE__{
+    %{
       state
       | rigid_thinking: max(0.5, state.rigid_thinking - 0.1),
         impatience_level: max(0.5, state.impatience_level - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -154,13 +153,13 @@ defmodule PrismaticTraits.Interpersonal.Intolerance do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -175,7 +174,7 @@ defmodule PrismaticTraits.Interpersonal.Intolerance do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -190,11 +189,10 @@ defmodule PrismaticTraits.Interpersonal.Intolerance do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

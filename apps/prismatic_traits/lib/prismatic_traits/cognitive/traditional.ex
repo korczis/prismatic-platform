@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Traditional do
           methodical_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces traditional thinking, boosting confidence in established methods.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Traditional do
     ]
 
   @impl true
-@doc """
-Handles the positive_reinforcement event and updates trait state.
+  @doc """
+  Handles the positive_reinforcement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Traditional{}
     iex> event = %{type: :positive_reinforcement}
@@ -113,67 +112,29 @@ Handles the positive_reinforcement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Traditional)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  """
 
-    # Positive reinforcement strengthens adherence to traditional methods, boosting confidence in routine and order.
-    %__MODULE__{
-      state
-      | routine_adherence: min(1.0, state.routine_adherence + 0.1),
-        consistency_preference: min(1.0, state.consistency_preference + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_change}) do
-    # Exposure to change challenges traditional preferences, potentially reducing adherence to routines as adaptation is required.
-    %__MODULE__{
-      state
-      | routine_adherence: max(0.2, state.routine_adherence - 0.15),
-        risk_aversion: min(1.0, state.risk_aversion + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
-    # A structured environment supports traditional thinking, enhancing methodical and consistent approaches.
-    %__MODULE__{
-      state
-      | methodical_thinking: min(1.0, state.methodical_thinking + 0.1),
-        authority_respect: min(1.0, state.authority_respect + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations may undermine traditional stability, requiring adjustments and potentially increasing stress.
-    %__MODULE__{
-      state
-      | consistency_preference: max(0.2, state.consistency_preference - 0.1),
-        authority_respect: max(0.2, state.authority_respect - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Traditional.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Traditional.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Traditional.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Traditional.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     routine_adherence = Map.get(state, :routine_adherence, 0.8)
     _consistency_preference = Map.get(state, :consistency_preference, 0.75)
     authority_respect = Map.get(state, :authority_respect, 0.85)

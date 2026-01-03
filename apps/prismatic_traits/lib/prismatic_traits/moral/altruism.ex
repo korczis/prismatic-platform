@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Moral.Altruism do
   Handles the act_of_kindness event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Moral.Altruism{}
@@ -112,50 +112,49 @@ defmodule PrismaticTraits.Moral.Altruism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :act_of_kindness}) do
+  def handle_event(state, %{type: :act_of_kindness}) do
     # Acts of kindness reinforce altruism, elevating empathy and generosity.
-    %__MODULE__{
+    %{
       state
       | empathy_level: min(1.0, state.empathy_level + 0.1),
         generosity_index: min(1.0, state.generosity_index + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
+  def handle_event(state, %{type: :resource_scarcity}) do
     # Resource scarcity challenges altruism, potentially reducing generosity and support capacity.
-    %__MODULE__{
+    %{
       state
       | generosity_index: max(0.2, state.generosity_index - 0.2),
         social_support_capacity: max(0.2, state.social_support_capacity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations test altruistic conflict resolution skills, potentially affecting empathy.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution_skill: min(1.0, state.conflict_resolution_skill + 0.1),
         empathy_level: max(0.2, state.empathy_level - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :community_support}) do
+  def handle_event(state, %{type: :community_support}) do
     # Community support situations enhance social support capacity and empathy.
-    %__MODULE__{
+    %{
       state
       | social_support_capacity: min(1.0, state.social_support_capacity + 0.1),
         empathy_level: min(1.0, state.empathy_level + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Moral.Altruism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Moral.Altruism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Moral.Altruism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

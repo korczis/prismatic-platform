@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Emotional.Reactive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance emotional awareness and interactive dynamics, reinforcing engagement and positive mood.
-    %__MODULE__{
+    %{
       state
       | emotional_awareness: min(1.0, state.emotional_awareness + 0.1),
         interactive_dynamics: min(1.0, state.interactive_dynamics + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions diminish mood stability and increase mood fluctuation, potentially causing distress.
-    %__MODULE__{
+    %{
       state
       | mood_fluctuation: min(1.0, state.mood_fluctuation + 0.15),
         response_intensity: max(0.2, state.response_intensity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  def handle_event(state, %{type: :calm_environment}) do
     # A calm environment stabilizes emotional awareness and reduces mood fluctuation.
-    %__MODULE__{
+    %{
       state
       | emotional_awareness: min(1.0, state.emotional_awareness + 0.05),
         mood_fluctuation: max(0.2, state.mood_fluctuation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress levels significantly disrupt emotional balance, increasing sensitivity to feedback.
-    %__MODULE__{
+    %{
       state
       | sensitivity_to_feedback: min(1.0, state.sensitivity_to_feedback + 0.2),
         response_intensity: max(0.2, state.response_intensity - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

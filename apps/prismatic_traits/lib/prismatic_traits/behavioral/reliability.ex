@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Reliability do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :task_success}) do
+  def handle_event(state, %{type: :task_success}) do
     # Successful task completion enhances reliability traits, reinforcing confidence and dependability.
-    %__MODULE__{
+    %{
       state
       | task_completion: min(1.0, state.task_completion + 0.1),
         consistency: min(1.0, state.consistency + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :task_failure}) do
+  def handle_event(state, %{type: :task_failure}) do
     # Task failure may undermine reliability, reducing perceived consistency and dependability.
-    %__MODULE__{
+    %{
       state
       | task_completion: max(0.5, state.task_completion - 0.15),
         consistency: max(0.5, state.consistency - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts trustworthiness and responsibility, reinforcing reliability.
-    %__MODULE__{
+    %{
       state
       | trustworthiness: min(1.0, state.trustworthiness + 0.1),
         responsibility: min(1.0, state.responsibility + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback might challenge reliability, affecting trustworthiness.
-    %__MODULE__{
+    %{
       state
       | trustworthiness: max(0.6, state.trustworthiness - 0.1),
         dependability: max(0.7, state.dependability - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

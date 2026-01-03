@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Motivational.Optimism do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Motivational.Optimism{}
@@ -112,50 +112,49 @@ defmodule PrismaticTraits.Motivational.Optimism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces optimism, increasing hopefulness and enthusiasm
-    %__MODULE__{
+    %{
       state
       | hopefulness: min(1.0, state.hopefulness + 0.1),
         enthusiasm: min(1.0, state.enthusiasm + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Setbacks challenge optimism, slightly decreasing hopefulness and positivity, but resilience remains intact
-    %__MODULE__{
+    %{
       state
       | hopefulness: max(0.5, state.hopefulness - 0.1),
         positivity: max(0.5, state.positivity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :learning_experience}) do
+  def handle_event(state, %{type: :learning_experience}) do
     # Learning experiences enhance adaptability and resilience, reinforcing optimistic responses
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.15),
         resilience: min(1.0, state.resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # Resolving conflicts boosts optimism by enhancing resilience and positivity
-    %__MODULE__{
+    %{
       state
       | resilience: min(1.0, state.resilience + 0.1),
         positivity: min(1.0, state.positivity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Motivational.Optimism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Motivational.Optimism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Motivational.Optimism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

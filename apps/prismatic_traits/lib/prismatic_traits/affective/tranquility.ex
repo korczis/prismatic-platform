@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Affective.Tranquility do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Tranquility{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Affective.Tranquility do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance tranquility by reinforcing emotional stability and harmony.
-    %__MODULE__{
+    %{
       state
       | emotional_stability: min(1.0, state.emotional_stability + 0.1),
         interpersonal_harmony: min(1.0, state.interpersonal_harmony + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions challenge tranquility, leading to a slight decrease in emotional resilience.
-    %__MODULE__{
+    %{
       state
       | emotional_stability: max(0.2, state.emotional_stability - 0.1),
         stress_resilience: max(0.2, state.stress_resilience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_event}) do
+  def handle_event(state, %{type: :stressful_event}) do
     # Stressful events decrease tranquility by challenging stress resilience and emotional stability.
-    %__MODULE__{
+    %{
       state
       | stress_resilience: max(0.2, state.stress_resilience - 0.15),
         emotional_stability: max(0.2, state.emotional_stability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # Successfully resolving conflicts can boost tranquility by affirming interpersonal harmony and emotional stability.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.1),
         interpersonal_harmony: min(1.0, state.interpersonal_harmony + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Affective.Tranquility do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Affective.Tranquility do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Affective.Tranquility do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

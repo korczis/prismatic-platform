@@ -85,13 +85,13 @@ defmodule PrismaticTraits.Affective.Aggressiveness do
   Handles the encounter_challenge event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Aggressiveness{}
@@ -109,50 +109,49 @@ defmodule PrismaticTraits.Affective.Aggressiveness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_challenge}) do
+  def handle_event(state, %{type: :encounter_challenge}) do
     # Encountering a challenge naturally increases assertiveness and competitive drive.
-    %__MODULE__{
+    %{
       state
       | assertiveness: min(1.0, state.assertiveness + 0.1),
         competitive_drive: min(1.0, state.competitive_drive + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :experience_failure}) do
+  def handle_event(state, %{type: :experience_failure}) do
     # Experiencing failure may temporarily reduce aggressiveness, leading to a reconsideration of strategies.
-    %__MODULE__{
+    %{
       state
       | assertiveness: max(0.2, state.assertiveness - 0.2),
         conflict_response: max(0.2, state.conflict_response - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :receive_praise}) do
+  def handle_event(state, %{type: :receive_praise}) do
     # Receiving praise boosts assertiveness and reinforces leadership tendencies.
-    %__MODULE__{
+    %{
       state
       | assertiveness: min(1.0, state.assertiveness + 0.1),
         decision_making_speed: min(1.0, state.decision_making_speed + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :engage_in_debate}) do
+  def handle_event(state, %{type: :engage_in_debate}) do
     # Engaging in debate enhances conflict response and decision making speed through active engagement.
-    %__MODULE__{
+    %{
       state
       | conflict_response: min(1.0, state.conflict_response + 0.1),
         decision_making_speed: min(1.0, state.decision_making_speed + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -160,13 +159,13 @@ defmodule PrismaticTraits.Affective.Aggressiveness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -181,7 +180,7 @@ defmodule PrismaticTraits.Affective.Aggressiveness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -196,11 +195,10 @@ defmodule PrismaticTraits.Affective.Aggressiveness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

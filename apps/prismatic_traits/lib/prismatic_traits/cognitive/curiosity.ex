@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Curiosity do
           adaptability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fuels curiosity, encouraging further exploration and questioning.
@@ -98,10 +97,10 @@ defmodule PrismaticTraits.Cognitive.Curiosity do
     ]
 
   @impl true
-@doc """
-Handles the new_information event and updates trait state.
+  @doc """
+  Handles the new_information event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Curiosity{}
     iex> event = %{type: :new_information}
@@ -109,67 +108,29 @@ Handles the new_information event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Curiosity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
+  """
 
-    # When exposed to new information, curiosity is naturally heightened, prompting further questions and exploration.
-    %__MODULE__{
-      state
-      | inquiry_drive: min(1.0, state.inquiry_drive + 0.1),
-        information_seeking: min(1.0, state.information_seeking + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks may reduce the excitement of curiosity due to repetitive nature, leading to a slight decline in engagement.
-    %__MODULE__{
-      state
-      | inquiry_drive: max(0.2, state.inquiry_drive - 0.2),
-        adaptability: max(0.2, state.adaptability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
-    # Unexpected challenges can spark curiosity as individuals seek to understand and navigate novel situations.
-    %__MODULE__{
-      state
-      | openness_to_experience: min(1.0, state.openness_to_experience + 0.2),
-        adaptability: min(1.0, state.adaptability + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
-    # Conflict scenarios may shift focus away from exploration to resolution, thus dampening curiosity slightly.
-    %__MODULE__{
-      state
-      | inquiry_drive: max(0.3, state.inquiry_drive - 0.15),
-        openness_to_experience: max(0.3, state.openness_to_experience - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Curiosity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Curiosity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Curiosity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Curiosity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     inquiry_drive = Map.get(state, :inquiry_drive, 0.85)
     openness_to_experience = Map.get(state, :openness_to_experience, 0.9)
 

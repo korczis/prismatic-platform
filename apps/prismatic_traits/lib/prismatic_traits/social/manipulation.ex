@@ -71,34 +71,34 @@ defmodule PrismaticTraits.Social.Manipulation do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions bolster the individual's ability to subtly influence others.
-    %__MODULE__{
+    %{
       state
       | subtle_influence: min(1.0, state.subtle_influence + 0.1),
         persuasive_communication: min(1.0, state.persuasive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can decrease the effectiveness of subtle influence, requiring more overt tactics.
-    %__MODULE__{
+    %{
       state
       | subtle_influence: max(0.5, state.subtle_influence - 0.15),
         emotional_detachment: max(0.5, state.emotional_detachment - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :public_speaking}) do
+  def handle_event(state, %{type: :public_speaking}) do
     # Public speaking demands a high level of persuasive communication and strategic planning.
-    %__MODULE__{
+    %{
       state
       | strategic_planning: min(1.0, state.strategic_planning + 0.1),
         persuasive_communication: min(1.0, state.persuasive_communication + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

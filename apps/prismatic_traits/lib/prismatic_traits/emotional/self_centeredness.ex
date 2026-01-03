@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.SelfCenteredness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces self-centered tendencies by boosting self-confidence and self-focus.
-    %__MODULE__{
+    %{
       state
       | focus_on_self: min(1.0, state.focus_on_self + 0.1),
         assertiveness: min(1.0, state.assertiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Criticism might lead to a defensive attitude, slightly reducing self-centered behavior temporarily.
-    %__MODULE__{
+    %{
       state
       | focus_on_self: max(0.2, state.focus_on_self - 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_work}) do
+  def handle_event(state, %{type: :group_work}) do
     # Group work reduces self-centered tendencies as focus shifts to collective goals.
-    %__MODULE__{
+    %{
       state
       | focus_on_self: max(0.2, state.focus_on_self - 0.2),
         empathy_level: min(1.0, state.empathy_level + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :leadership_role}) do
+  def handle_event(state, %{type: :leadership_role}) do
     # Taking on a leadership role enhances self-centeredness due to increased focus on personal impact.
-    %__MODULE__{
+    %{
       state
       | focus_on_self: min(1.0, state.focus_on_self + 0.15),
         assertiveness: min(1.0, state.assertiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.RigidMindset do
           stress_response: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the comfort and predictability favored by this trait
@@ -99,10 +98,10 @@ defmodule PrismaticTraits.Cognitive.RigidMindset do
     ]
 
   @impl true
-@doc """
-Handles the routine_disruption event and updates trait state.
+  @doc """
+  Handles the routine_disruption event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.RigidMindset{}
     iex> event = %{type: :routine_disruption}
@@ -110,58 +109,29 @@ Handles the routine_disruption event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.RigidMindset)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :routine_disruption}) do
+  """
 
-    # Routine disruptions increase rigidity as a defense mechanism against unpredictability
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        adaptability: max(0.0, state.adaptability - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback reinforces established patterns and increases comfort with current methods
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.05),
-        stress_response: max(0.0, state.stress_response - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # Unexpected changes often lead to increased stress and decreased adaptability
-    %__MODULE__{
-      state
-      | stress_response: min(1.0, state.stress_response + 0.2),
-        adaptability: max(0.0, state.adaptability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.RigidMindset.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.RigidMindset.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.RigidMindset.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.RigidMindset.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.8)
     adaptability = Map.get(state, :adaptability, 0.4)
 

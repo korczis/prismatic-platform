@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Pragmatic do
           resource_utilization: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost pragmatic thinking by fostering a collaborative environment.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Pragmatic do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Pragmatic{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Pragmatic)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances the confidence and assertiveness in pragmatic approaches.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resource_constraint}) do
-    # Resource constraints challenge pragmatic thinkers but can enhance focus on efficiency.
-    %__MODULE__{
-      state
-      | efficiency_focus: max(0.5, state.efficiency_focus + 0.15),
-        resource_utilization: max(0.5, state.resource_utilization - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations might reduce pragmatic effectiveness due to emotional tensions.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.4, state.problem_solving - 0.2),
-        practical_application: max(0.5, state.practical_application - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
-    # Structured environments reinforce pragmatic approaches by providing clarity.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.15),
-        practical_application: min(1.0, state.practical_application + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Pragmatic.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Pragmatic.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Pragmatic.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Pragmatic.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     problem_solving = Map.get(state, :problem_solving, 0.7)
     decision_making = Map.get(state, :decision_making, 0.8)
     _practical_application = Map.get(state, :practical_application, 0.7)

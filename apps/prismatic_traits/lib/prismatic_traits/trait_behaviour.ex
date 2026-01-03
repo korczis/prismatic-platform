@@ -184,20 +184,22 @@ defmodule PrismaticTraits.TraitBehaviour do
           ] do
       @behaviour PrismaticTraits.TraitBehaviour
 
-      # Compile-time validation
-      unless Keyword.has_key?(opts, :trait_type) do
-        raise CompileError,
-          description: "Missing required option :trait_type in use PrismaticTraits.TraitBehaviour"
-      end
+      # Derive trait_type and category from module name if not provided
+      # Module name pattern: PrismaticTraits.{TraitType}.{Category}
+      {derived_trait_type, derived_category} =
+        case Module.split(__MODULE__) do
+          ["PrismaticTraits", type_str, category_str | _] ->
+            type_atom = type_str |> Macro.underscore() |> String.to_atom()
+            category_atom = category_str |> Macro.underscore() |> String.to_atom()
+            {type_atom, category_atom}
 
-      unless Keyword.has_key?(opts, :category) do
-        raise CompileError,
-          description: "Missing required option :category in use PrismaticTraits.TraitBehaviour"
-      end
+          _ ->
+            {:unknown, :unknown}
+        end
 
-      # Extract options with proper handling
-      trait_type = Keyword.fetch!(opts, :trait_type)
-      category = Keyword.fetch!(opts, :category)
+      # Extract options with proper handling (use derived values as fallback)
+      trait_type = Keyword.get(opts, :trait_type, derived_trait_type)
+      category = Keyword.get(opts, :category, derived_category)
       base_strength = Keyword.get(opts, :base_strength, default_base_strength)
       description = Keyword.get(opts, :description, default_description)
       compatible_traits = Keyword.get(opts, :compatible_traits, [])
@@ -295,14 +297,26 @@ defmodule PrismaticTraits.TraitBehaviour do
       ## Examples
 
           iex> #{__MODULE__}.base_strength()
-          #{@base_strength}Returns list of compatible trait modules.
- """
+          #{@base_strength}
+      """
+      @impl true
+      def base_strength, do: @base_strength
+
+      @doc """
+      Returns list of compatible trait modules.
+      """
       @impl true
       def compatible_traits, do: @compatible_traits
 
       @doc """
-      Returns list of opposing trait modules.Returns context modifiers map.
- """
+      Returns list of opposing trait modules.
+      """
+      @impl true
+      def opposing_traits, do: @opposing_traits
+
+      @doc """
+      Returns context modifiers map.
+      """
       @impl true
       def context_modifiers, do: @context_modifiers
 
@@ -419,14 +433,14 @@ defmodule PrismaticTraits.TraitBehaviour do
       # ========== Introspection Functions ==========
 
       @doc """
-      Returns module metadata for introspection.
+           Returns module metadata for introspection.
 
-      ## Examples
+           ## Examples
 
-          iex> meta = #{__MODULE__}.__trait_info__()
-          iex> meta.trait_type
-          #{inspect(@trait_type)}Validates a state struct/map.
- """
+               iex> meta = #{__MODULE__}.__trait_info__()
+               iex> meta.trait_type
+               #{inspect(@trait_type)}Validates a state struct/map.
+      """
       @impl true
       def validate_state(state) do
         cond do

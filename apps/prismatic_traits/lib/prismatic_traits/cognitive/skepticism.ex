@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Skepticism do
           risk_assessment: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces trust and openness, slightly reducing skepticism.
@@ -94,10 +93,10 @@ defmodule PrismaticTraits.Cognitive.Skepticism do
     ]
 
   @impl true
-@doc """
-Handles the information_received event and updates trait state.
+  @doc """
+  Handles the information_received event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Skepticism{}
     iex> event = %{type: :information_received}
@@ -105,68 +104,29 @@ Handles the information_received event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Skepticism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :information_received}) do
+  """
 
-    # When new information is received, skepticism evaluates its credibility.
-    # If the source is trustworthy, skepticism decreases slightly as confidence grows.
-    %__MODULE__{
-      state
-      | evidence_evaluation: min(1.0, state.evidence_evaluation + 0.1),
-        risk_assessment: min(1.0, state.risk_assessment + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :assumption_challenged}) do
-    # Challenging assumptions reinforces the skepticism trait, increasing its expression.
-    %__MODULE__{
-      state
-      | assumption_challenging: min(1.0, state.assumption_challenging + 0.15),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_encountered}) do
-    # Conflict situations heighten skepticism, as trust is questioned.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.2),
-        evidence_evaluation: max(0.2, state.evidence_evaluation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
-    # Positive interactions slightly reduce skepticism by fostering trust.
-    %__MODULE__{
-      state
-      | assumption_challenging: max(0.3, state.assumption_challenging - 0.1),
-        risk_assessment: max(0.3, state.risk_assessment - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Skepticism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Skepticism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Skepticism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Skepticism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     evidence_evaluation = Map.get(state, :evidence_evaluation, 0.75)
     assumption_challenging = Map.get(state, :assumption_challenging, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.7)

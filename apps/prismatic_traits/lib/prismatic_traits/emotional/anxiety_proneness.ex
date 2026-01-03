@@ -143,43 +143,43 @@ defmodule PrismaticTraits.Emotional.AnxietyProneness do
 
   """
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
+  def handle_event(state, %{type: :stressful_situation}) do
     # Stressful situations typically increase vigilance and worry, as individuals focus on potential threats.
-    %__MODULE__{
+    %{
       state
       | vigilance: min(1.0, state.vigilance + 0.1),
         worry: min(1.0, state.worry + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions can decrease worry and emotional response, providing reassurance and calm.
-    %__MODULE__{
+    %{
       state
       | worry: max(0.3, state.worry - 0.2),
         emotional_response: max(0.3, state.emotional_response - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unpredictable_event}) do
+  def handle_event(state, %{type: :unpredictable_event}) do
     # Unpredictable events can increase vigilance and emotional response due to the uncertainty involved.
-    %__MODULE__{
+    %{
       state
       | vigilance: min(1.0, state.vigilance + 0.2),
         emotional_response: min(1.0, state.emotional_response + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations often increase avoidance tendency and worry as individuals may try to evade confrontation.
-    %__MODULE__{
+    %{
       state
       | avoidance_tendency: min(1.0, state.avoidance_tendency + 0.15),
         worry: min(1.0, state.worry + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
   Generates context-aware prompt instructions based on current anxiety proneness levels.

@@ -79,43 +79,43 @@ defmodule PrismaticTraits.Emotional.Steadfastness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback reinforces emotional resilience and calm communication.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: min(1.0, state.emotional_resilience + 0.1),
         calm_communication: min(1.0, state.calm_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations challenge patience and consistent behavior, slightly reducing these aspects.
-    %__MODULE__{
+    %{
       state
       | patience_under_pressure: max(0.2, state.patience_under_pressure - 0.15),
         consistent_behavior: max(0.2, state.consistent_behavior - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict tests emotional resilience and calm communication, requiring effort to maintain them.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: max(0.3, state.emotional_resilience - 0.2),
         calm_communication: max(0.3, state.calm_communication - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances all aspects of steadfastness, especially patience and consistent behavior.
-    %__MODULE__{
+    %{
       state
       | patience_under_pressure: min(1.0, state.patience_under_pressure + 0.2),
         consistent_behavior: min(1.0, state.consistent_behavior + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

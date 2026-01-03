@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Overthinking do
           outcome_sensitivity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide reassurance, reducing anxiety and fostering clarity.
@@ -94,10 +93,10 @@ defmodule PrismaticTraits.Cognitive.Overthinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Overthinking{}
     iex> event = %{type: :positive_feedback}
@@ -105,67 +104,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Overthinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reassures and reduces anxiety, thus slightly improving confidence in decision-making.
-    %__MODULE__{
-      state
-      | decision_anxiety: max(0.0, state.decision_anxiety - 0.15),
-        social_cautiousness: max(0.0, state.social_cautiousness - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback increases self-doubt and heightens the tendency to overanalyze.
-    %__MODULE__{
-      state
-      | decision_anxiety: min(1.0, state.decision_anxiety + 0.2),
-        outcome_sensitivity: min(1.0, state.outcome_sensitivity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
-    # Facing complex decisions intensifies the analysis process and may lead to decision paralysis.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.1),
-        scenario_analysis: min(1.0, state.scenario_analysis + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks provide a sense of stability and reduce the mental load of overthinking.
-    %__MODULE__{
-      state
-      | scenario_analysis: max(0.0, state.scenario_analysis - 0.1),
-        social_cautiousness: max(0.0, state.social_cautiousness - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Overthinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Overthinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Overthinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Overthinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.8)
     decision_anxiety = Map.get(state, :decision_anxiety, 0.7)
     scenario_analysis = Map.get(state, :scenario_analysis, 0.85)

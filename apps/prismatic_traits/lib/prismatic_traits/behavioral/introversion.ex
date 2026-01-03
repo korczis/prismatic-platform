@@ -82,43 +82,43 @@ defmodule PrismaticTraits.Behavioral.Introversion do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :quiet_environment}) do
+  def handle_event(state, %{type: :quiet_environment}) do
     # A quiet environment enhances the introvert's reflective thinking and concentration abilities.
-    %__MODULE__{
+    %{
       state
       | reflective_thinking: min(1.0, state.reflective_thinking + 0.1),
         deep_concentration: min(1.0, state.deep_concentration + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :large_social_gathering}) do
+  def handle_event(state, %{type: :large_social_gathering}) do
     # Large social gatherings can overwhelm introverts, reducing their energy and need for personal space.
-    %__MODULE__{
+    %{
       state
       | personal_space: max(0.2, state.personal_space - 0.2),
         meaningful_interaction: max(0.2, state.meaningful_interaction - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :engaging_conversation}) do
+  def handle_event(state, %{type: :engaging_conversation}) do
     # Engaging conversations enhance introverts' meaningful interaction and creative expression.
-    %__MODULE__{
+    %{
       state
       | meaningful_interaction: min(1.0, state.meaningful_interaction + 0.1),
         creative_expression: min(1.0, state.creative_expression + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations are draining, reducing the introvert's ability to concentrate and think reflectively.
-    %__MODULE__{
+    %{
       state
       | deep_concentration: max(0.2, state.deep_concentration - 0.15),
         reflective_thinking: max(0.2, state.reflective_thinking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

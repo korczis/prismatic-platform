@@ -54,21 +54,21 @@ defmodule PrismaticTraits.Emotional.Disgusted do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :exposed_to_unpleasant}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :exposed_to_unpleasant}) do
+    %{
       state
       | aversion: min(1.0, state.aversion + 0.2),
         rejection: min(1.0, state.rejection + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :positive_interaction}) do
+    %{
       state
       | aversion: max(0.4, state.aversion - 0.2),
         rejection: max(0.5, state.rejection - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 end

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.BiasProne do
           defensive_posture: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces confirmation bias, increasing confidence in one's beliefs.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.BiasProne do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.BiasProne{}
     iex> event = %{type: :positive_feedback}
@@ -115,67 +114,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.BiasProne)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces existing beliefs, increasing reliance on heuristics and confirmation bias.
-    %__MODULE__{
-      state
-      | heuristic_reliance: min(1.0, state.heuristic_reliance + 0.1),
-        confirmation_bias: min(1.0, state.confirmation_bias + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback encourages reflection, potentially reducing subjective interpretation and defensive posture.
-    %__MODULE__{
-      state
-      | subjective_interpretation: max(0.2, state.subjective_interpretation - 0.2),
-        defensive_posture: max(0.2, state.defensive_posture - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
-    # Exposure to new information can challenge biases, decreasing heuristic reliance and increasing openness.
-    %__MODULE__{
-      state
-      | heuristic_reliance: max(0.2, state.heuristic_reliance - 0.15),
-        openness_to_feedback: min(1.0, state.openness_to_feedback + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
-    # Stressful situations can amplify reliance on cognitive shortcuts, increasing heuristic reliance and defensive posture.
-    %__MODULE__{
-      state
-      | heuristic_reliance: min(1.0, state.heuristic_reliance + 0.2),
-        defensive_posture: min(1.0, state.defensive_posture + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.BiasProne.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.BiasProne.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.BiasProne.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.BiasProne.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     heuristic_reliance = Map.get(state, :heuristic_reliance, 0.8)
     confirmation_bias = Map.get(state, :confirmation_bias, 0.7)
 

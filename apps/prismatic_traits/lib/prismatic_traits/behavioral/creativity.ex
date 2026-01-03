@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Behavioral.Creativity do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :inspiration_event}) do
+  def handle_event(state, %{type: :inspiration_event}) do
     # Inspiration events fuel creativity, enhancing idea generation and adaptive thinking.
-    %__MODULE__{
+    %{
       state
       | innovative_idea_generation: min(1.0, state.innovative_idea_generation + 0.2),
         adaptive_thinking: min(1.0, state.adaptive_thinking + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism_event}) do
+  def handle_event(state, %{type: :criticism_event}) do
     # Criticism can dampen creativity by reducing risk-taking and artistic expression.
-    %__MODULE__{
+    %{
       state
       | artistic_expression: max(0.3, state.artistic_expression - 0.2),
         risk_taking: max(0.3, state.risk_taking - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :relaxation_event}) do
+  def handle_event(state, %{type: :relaxation_event}) do
     # Relaxation enhances creativity by increasing innovative idea generation and problem-solving approach.
-    %__MODULE__{
+    %{
       state
       | innovative_idea_generation: min(1.0, state.innovative_idea_generation + 0.15),
         problem_solving_approach: min(1.0, state.problem_solving_approach + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stress_event}) do
+  def handle_event(state, %{type: :stress_event}) do
     # Stress events reduce creativity by hindering adaptive thinking and innovative idea generation.
-    %__MODULE__{
+    %{
       state
       | adaptive_thinking: max(0.2, state.adaptive_thinking - 0.25),
         innovative_idea_generation: max(0.2, state.innovative_idea_generation - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

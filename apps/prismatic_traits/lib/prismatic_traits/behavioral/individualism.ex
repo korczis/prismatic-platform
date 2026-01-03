@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Individualism do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement boosts individual confidence and expression.
-    %__MODULE__{
+    %{
       state
       | personal_initiative: min(1.0, state.personal_initiative + 0.1),
         confidence_in_decision_making: min(1.0, state.confidence_in_decision_making + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can decrease confidence and lead to more defensive individual behavior.
-    %__MODULE__{
+    %{
       state
       | confidence_in_decision_making: max(0.2, state.confidence_in_decision_making - 0.2),
         self_reliance: max(0.2, state.self_reliance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :autonomous_decision}) do
+  def handle_event(state, %{type: :autonomous_decision}) do
     # Making autonomous decisions reinforces self-reliance and personal initiative.
-    %__MODULE__{
+    %{
       state
       | self_reliance: min(1.0, state.self_reliance + 0.15),
         personal_initiative: min(1.0, state.personal_initiative + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
+  def handle_event(state, %{type: :collaborative_task}) do
     # Collaborative tasks may dampen individual expression as team goals take precedence.
-    %__MODULE__{
+    %{
       state
       | individual_expression: max(0.2, state.individual_expression - 0.15),
         independent_thinking: max(0.2, state.independent_thinking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

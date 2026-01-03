@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Pessimism do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
+  def handle_event(state, %{type: :unexpected_outcome}) do
     # An unexpected negative outcome reinforces the pessimistic outlook, increasing the focus on risk assessment.
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.15),
         emotional_resilience: max(0.0, state.emotional_resilience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback can slightly mitigate pessimism, improving emotional resilience and communication style.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: min(1.0, state.emotional_resilience + 0.1),
         communication_style: min(1.0, state.communication_style + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflicts heighten pessimistic traits, leading to a decrease in problem-solving effectiveness.
-    %__MODULE__{
+    %{
       state
       | problem_solving: max(0.0, state.problem_solving - 0.15),
         communication_style: max(0.0, state.communication_style - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment can help balance the trait, enhancing decision-making and resilience.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

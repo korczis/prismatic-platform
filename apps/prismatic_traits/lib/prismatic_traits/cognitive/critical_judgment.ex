@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CriticalJudgment do
           bias_detection: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions, such as constructive feedback, enhance critical evaluation.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.CriticalJudgment do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CriticalJudgment{}
     iex> event = %{type: :positive_feedback}
@@ -111,67 +110,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalJudgment)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback encourages more thorough analytical reasoning and boosts confidence in judgment.
-    %__MODULE__{
-      state
-      | analytical_reasoning: min(1.0, state.analytical_reasoning + 0.1),
-        evidence_based_decision_making: min(1.0, state.evidence_based_decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_low_quality_information}) do
-    # Low-quality information may undermine confidence and decrease the effectiveness of critical evaluation.
-    %__MODULE__{
-      state
-      | skeptical_evaluation: max(0.2, state.skeptical_evaluation - 0.1),
-        evidence_based_decision_making: max(0.2, state.evidence_based_decision_making - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
-    # High-stakes decisions heighten the need for careful judgment and can stress analytical capabilities.
-    %__MODULE__{
-      state
-      | analytical_reasoning: max(0.2, state.analytical_reasoning - 0.1),
-        argumentation_skill: min(1.0, state.argumentation_skill + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :debate_engagement}) do
-    # Engaging in debates can enhance argumentation skills and promote skeptical evaluation.
-    %__MODULE__{
-      state
-      | argumentation_skill: min(1.0, state.argumentation_skill + 0.1),
-        skeptical_evaluation: min(1.0, state.skeptical_evaluation + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CriticalJudgment.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CriticalJudgment.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CriticalJudgment.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CriticalJudgment.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     analytical_reasoning = Map.get(state, :analytical_reasoning, 0.7)
     skeptical_evaluation = Map.get(state, :skeptical_evaluation, 0.7)
     _evidence_based_decision_making = Map.get(state, :evidence_based_decision_making, 0.7)

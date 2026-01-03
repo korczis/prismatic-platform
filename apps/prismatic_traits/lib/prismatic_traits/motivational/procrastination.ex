@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Motivational.Procrastination do
   Handles the deadline_approaching event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Motivational.Procrastination{}
@@ -114,50 +114,49 @@ defmodule PrismaticTraits.Motivational.Procrastination do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
+  def handle_event(state, %{type: :deadline_approaching}) do
     # As a deadline approaches, the pressure can decrease procrastination slightly.
-    %__MODULE__{
+    %{
       state
       | task_prioritization: min(1.0, state.task_prioritization + 0.2),
         time_management: min(1.0, state.time_management + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :task_started}) do
+  def handle_event(state, %{type: :task_started}) do
     # Starting a task decreases procrastination, improving decision making and time management.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.2),
         time_management: min(1.0, state.time_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :distraction_encountered}) do
+  def handle_event(state, %{type: :distraction_encountered}) do
     # Encountering distractions increases procrastination by lowering focus on task prioritization.
-    %__MODULE__{
+    %{
       state
       | task_prioritization: max(0.2, state.task_prioritization - 0.2),
         decision_making: max(0.2, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :motivation_boost}) do
+  def handle_event(state, %{type: :motivation_boost}) do
     # A boost in motivation can reduce procrastination by improving stress management and goal setting.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.2),
         goal_setting: min(1.0, state.goal_setting + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -165,13 +164,13 @@ defmodule PrismaticTraits.Motivational.Procrastination do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -186,7 +185,7 @@ defmodule PrismaticTraits.Motivational.Procrastination do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -201,11 +200,10 @@ defmodule PrismaticTraits.Motivational.Procrastination do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

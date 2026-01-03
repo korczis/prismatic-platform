@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalPessimism do
           communication_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, analytical pessimism tempers optimism with caution.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalPessimism do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalPessimism{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalPessimism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback encourages a more balanced outlook, slightly increasing openness in communication style.
-    %__MODULE__{
-      state
-      | communication_style: min(1.0, state.communication_style + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback reinforces the trait's focus on risk and critical evaluation.
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.1),
-        critical_evaluation: min(1.0, state.critical_evaluation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_situation}) do
-    # In high stakes situations, the tendency to assess risks intensifies.
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.15),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :low_stakes_situation}) do
-    # Low stakes situations allow for a slight relaxation in critical evaluation.
-    %__MODULE__{
-      state
-      | critical_evaluation: max(0.6, state.critical_evaluation - 0.1),
-        communication_style: max(0.6, state.communication_style - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalPessimism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalPessimism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalPessimism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalPessimism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_evaluation = Map.get(state, :critical_evaluation, 0.8)
     risk_assessment = Map.get(state, :risk_assessment, 0.85)
     _decision_making = Map.get(state, :decision_making, 0.7)

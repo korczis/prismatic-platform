@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.RiskAverse do
           strategic_reserve: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions foster a sense of security, encouraging cautious optimism.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.RiskAverse do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.RiskAverse{}
     iex> event = %{type: :positive_feedback}
@@ -112,67 +111,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.RiskAverse)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces confidence in cautious approaches, slightly boosting risk evaluation and cautiousness.
-    %__MODULE__{
-      state
-      | risk_evaluation: min(1.0, state.risk_evaluation + 0.05),
-        cautiousness: min(1.0, state.cautiousness + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # Unexpected changes increase the need for careful reassessment, lowering the current confidence in risk evaluation.
-    %__MODULE__{
-      state
-      | risk_evaluation: max(0.5, state.risk_evaluation - 0.1),
-        strategic_reserve: min(1.0, state.strategic_reserve + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
-    # High-stakes decisions require heightened deliberation and cautiousness, increasing focus on these aspects.
-    %__MODULE__{
-      state
-      | deliberation: min(1.0, state.deliberation + 0.1),
-        cautiousness: min(1.0, state.cautiousness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks provide comfort and stability, slightly reducing the need for heightened caution.
-    %__MODULE__{
-      state
-      | cautiousness: max(0.7, state.cautiousness - 0.05),
-        deliberation: max(0.7, state.deliberation - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.RiskAverse.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.RiskAverse.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.RiskAverse.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.RiskAverse.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     risk_evaluation = Map.get(state, :risk_evaluation, 0.85)
     cautiousness = Map.get(state, :cautiousness, 0.9)
 

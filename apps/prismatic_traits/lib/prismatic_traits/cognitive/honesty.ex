@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Honesty do
           transparency_in_actions: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, honesty is encouraged and reinforced, leading to open communication.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Honesty do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Honesty{}
     iex> event = %{type: :positive_interaction}
@@ -115,67 +114,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Honesty)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions boost the confidence in being truthful, enhancing honest expression.
-    %__MODULE__{
-      state
-      | truthful_communication: min(1.0, state.truthful_communication + 0.1),
-        relationship_trust: min(1.0, state.relationship_trust + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
-    # Negative interactions can cause individuals to be more guarded, reducing honest expression.
-    %__MODULE__{
-      state
-      | truthful_communication: max(0.2, state.truthful_communication - 0.2),
-        relationship_trust: max(0.2, state.relationship_trust - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_situation}) do
-    # High stakes can lead to compromised honesty as individuals protect their interests.
-    %__MODULE__{
-      state
-      | ethical_decision_making: max(0.2, state.ethical_decision_making - 0.15),
-        transparency_in_actions: max(0.2, state.transparency_in_actions - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # Supportive environments encourage individuals to express themselves more honestly.
-    %__MODULE__{
-      state
-      | authentic_self_expression: min(1.0, state.authentic_self_expression + 0.2),
-        transparency_in_actions: min(1.0, state.transparency_in_actions + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Honesty.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Honesty.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Honesty.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Honesty.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     truthful_communication = Map.get(state, :truthful_communication, 0.8)
     _ethical_decision_making = Map.get(state, :ethical_decision_making, 0.75)
     _relationship_trust = Map.get(state, :relationship_trust, 0.7)

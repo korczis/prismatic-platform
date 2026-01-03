@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Cunning do
           resourcefulness: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost cunning as individuals leverage favorable conditions for strategic advantage.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Cunning do
     ]
 
   @impl true
-@doc """
-Handles the strategic_opportunity event and updates trait state.
+  @doc """
+  Handles the strategic_opportunity event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Cunning{}
     iex> event = %{type: :strategic_opportunity}
@@ -113,67 +112,29 @@ Handles the strategic_opportunity event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Cunning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :strategic_opportunity}) do
+  """
 
-    # When a strategic opportunity arises, cunning individuals are likely to increase their strategic planning
-    %__MODULE__{
-      state
-      | strategic_planning: min(1.0, state.strategic_planning + 0.15),
-        anticipation_of_outcomes: min(1.0, state.anticipation_of_outcomes + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_challenge}) do
-    # Facing a complex challenge enhances adaptive problem-solving and resourcefulness
-    %__MODULE__{
-      state
-      | adaptive_problem_solving: min(1.0, state.adaptive_problem_solving + 0.15),
-        resourcefulness: min(1.0, state.resourcefulness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :social_conflict}) do
-    # Social conflicts may temporarily decrease social navigation and anticipation of outcomes
-    %__MODULE__{
-      state
-      | social_navigation: max(0.2, state.social_navigation - 0.2),
-        anticipation_of_outcomes: max(0.2, state.anticipation_of_outcomes - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
-    # Resource scarcity challenges resourcefulness but can also hone strategic planning
-    %__MODULE__{
-      state
-      | resourcefulness: max(0.2, state.resourcefulness - 0.1),
-        strategic_planning: min(1.0, state.strategic_planning + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Cunning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Cunning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Cunning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Cunning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     strategic_planning = Map.get(state, :strategic_planning, 0.8)
     adaptive_problem_solving = Map.get(state, :adaptive_problem_solving, 0.75)
 

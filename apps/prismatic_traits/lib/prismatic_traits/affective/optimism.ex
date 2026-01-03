@@ -91,13 +91,13 @@ defmodule PrismaticTraits.Affective.Optimism do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Optimism{}
@@ -115,50 +115,49 @@ defmodule PrismaticTraits.Affective.Optimism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback bolsters both the positive outlook and proactive engagement, reinforcing optimism.
-    %__MODULE__{
+    %{
       state
       | positive_outlook: min(1.0, state.positive_outlook + 0.1),
         proactive_engagement: min(1.0, state.proactive_engagement + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can slightly diminish optimism, affecting stress management and positive outlook.
-    %__MODULE__{
+    %{
       state
       | positive_outlook: max(0.2, state.positive_outlook - 0.1),
         stress_management: max(0.2, state.stress_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
+  def handle_event(state, %{type: :unexpected_challenge}) do
     # Facing an unexpected challenge tests resilience and adaptability, potentially affecting optimism levels.
-    %__MODULE__{
+    %{
       state
       | resilience: max(0.3, state.resilience - 0.15),
         adaptability: max(0.3, state.adaptability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
+  def handle_event(state, %{type: :achievement}) do
     # Achievements enhance optimism, boosting positive outlook and stress management.
-    %__MODULE__{
+    %{
       state
       | positive_outlook: min(1.0, state.positive_outlook + 0.2),
         stress_management: min(1.0, state.stress_management + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -166,13 +165,13 @@ defmodule PrismaticTraits.Affective.Optimism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -187,7 +186,7 @@ defmodule PrismaticTraits.Affective.Optimism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -202,11 +201,10 @@ defmodule PrismaticTraits.Affective.Optimism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

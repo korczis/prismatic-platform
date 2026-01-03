@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Emotional.Idealistic do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encouraging_feedback}) do
+  def handle_event(state, %{type: :encouraging_feedback}) do
     # Encouraging feedback reinforces the idealistic trait, boosting optimism and inspirational communication.
-    %__MODULE__{
+    %{
       state
       | optimism: min(1.0, state.optimism + 0.1),
         inspirational_communication: min(1.0, state.inspirational_communication + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :harsh_criticism}) do
+  def handle_event(state, %{type: :harsh_criticism}) do
     # Harsh criticism can dampen an idealist's optimism and resilience, leading to a temporary decline.
-    %__MODULE__{
+    %{
       state
       | optimism: max(0.5, state.optimism - 0.2),
         resilience: max(0.5, state.resilience - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # Resolving conflicts positively impacts their visionary thinking and reinforces their ethical decision-making.
-    %__MODULE__{
+    %{
       state
       | visionary_thinking: min(1.0, state.visionary_thinking + 0.1),
         ethical_decision_making: min(1.0, state.ethical_decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks can lower their engagement, slightly reducing visionary thinking and optimism.
-    %__MODULE__{
+    %{
       state
       | visionary_thinking: max(0.65, state.visionary_thinking - 0.1),
         optimism: max(0.7, state.optimism - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

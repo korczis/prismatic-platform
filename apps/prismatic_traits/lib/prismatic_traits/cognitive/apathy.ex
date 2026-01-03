@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Apathy do
           attention_span: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Apathy remains unaffected by positive interactions, maintaining a baseline.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Apathy do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Apathy{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Apathy)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback may slightly increase emotional engagement, reducing apathy slightly.
-    %__MODULE__{
-      state
-      | emotional_response: min(1.0, state.emotional_response + 0.1),
-        social_engagement: min(1.0, state.social_engagement + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks can increase apathy as they fail to engage interest or challenge.
-    %__MODULE__{
-      state
-      | task_motivation: max(0.2, state.task_motivation - 0.1),
-        attention_span: max(0.2, state.attention_span - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations can lead to increased apathy as a form of emotional detachment.
-    %__MODULE__{
-      state
-      | emotional_response: max(0.2, state.emotional_response - 0.2),
-        social_engagement: max(0.2, state.social_engagement - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # A supportive environment can decrease apathy by increasing emotional safety and engagement.
-    %__MODULE__{
-      state
-      | emotional_response: min(1.0, state.emotional_response + 0.2),
-        goal_setting: min(1.0, state.goal_setting + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Apathy.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Apathy.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Apathy.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Apathy.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_response = Map.get(state, :emotional_response, 0.5)
     social_engagement = Map.get(state, :social_engagement, 0.4)
     _task_motivation = Map.get(state, :task_motivation, 0.6)

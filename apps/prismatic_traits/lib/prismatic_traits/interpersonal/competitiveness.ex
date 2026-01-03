@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Interpersonal.Competitiveness do
   Handles the success_achievement event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Interpersonal.Competitiveness{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Interpersonal.Competitiveness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :success_achievement}) do
+  def handle_event(state, %{type: :success_achievement}) do
     # Success in achieving a goal boosts competitiveness by reinforcing goal-orientation and performance focus.
-    %__MODULE__{
+    %{
       state
       | goal_orientation: min(1.0, state.goal_orientation + 0.1),
         performance_focus: min(1.0, state.performance_focus + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :failure_experience}) do
+  def handle_event(state, %{type: :failure_experience}) do
     # Experiencing failure can decrease competitiveness by challenging confidence and persistence.
-    %__MODULE__{
+    %{
       state
       | persistence: max(0.5, state.persistence - 0.2),
         risk_taking: max(0.5, state.risk_taking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :competitive_challenge}) do
+  def handle_event(state, %{type: :competitive_challenge}) do
     # Facing a competitive challenge enhances assertive communication and risk-taking as the individual seeks to excel.
-    %__MODULE__{
+    %{
       state
       | assertive_communication: min(1.0, state.assertive_communication + 0.1),
         risk_taking: min(1.0, state.risk_taking + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_collaboration}) do
+  def handle_event(state, %{type: :team_collaboration}) do
     # Collaborative team settings may lower assertiveness as the focus shifts from individual to group success.
-    %__MODULE__{
+    %{
       state
       | assertive_communication: max(0.6, state.assertive_communication - 0.2),
         persistence: min(1.0, state.persistence + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Interpersonal.Competitiveness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Interpersonal.Competitiveness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Interpersonal.Competitiveness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

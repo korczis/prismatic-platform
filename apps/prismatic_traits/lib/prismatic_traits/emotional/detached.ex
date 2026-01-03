@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Detached do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :social_gathering}) do
+  def handle_event(state, %{type: :social_gathering}) do
     # Social gatherings, especially large ones, tend to increase emotional distance as a coping mechanism.
-    %__MODULE__{
+    %{
       state
       | social_interaction_style: max(0.5, state.social_interaction_style - 0.1),
         reflective_thought: min(1.0, state.reflective_thought + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # During conflicts, this trait triggers an increase in emotional resilience and a reduction in social interaction style.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: min(1.0, state.emotional_resilience + 0.15),
         social_interaction_style: max(0.4, state.social_interaction_style - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :solitary_activity}) do
+  def handle_event(state, %{type: :solitary_activity}) do
     # Solitary activities enhance reflective thought and critical thinking.
-    %__MODULE__{
+    %{
       state
       | reflective_thought: min(1.0, state.reflective_thought + 0.2),
         critical_thinking: min(1.0, state.critical_thinking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :teamwork_task}) do
+  def handle_event(state, %{type: :teamwork_task}) do
     # Teamwork tasks can challenge the detached trait, increasing the need for social interaction.
-    %__MODULE__{
+    %{
       state
       | social_interaction_style: min(1.0, state.social_interaction_style + 0.2),
         decision_making: max(0.5, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

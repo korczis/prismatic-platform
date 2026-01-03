@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Affective.Detachment do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Detachment{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Affective.Detachment do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions can slightly decrease detachment as trust is built.
-    %__MODULE__{
+    %{
       state
       | relationship_management: min(1.0, state.relationship_management + 0.1),
         communication_style: min(1.0, state.communication_style + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations increase detachment as a protective measure.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: max(0.2, state.emotional_resilience - 0.15),
         stress_response: max(0.2, state.stress_response - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment can decrease detachment slightly, encouraging openness.
-    %__MODULE__{
+    %{
       state
       | relationship_management: min(1.0, state.relationship_management + 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress increases detachment as a coping mechanism.
-    %__MODULE__{
+    %{
       state
       | stress_response: max(0.2, state.stress_response - 0.15),
         decision_making: max(0.2, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Affective.Detachment do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Affective.Detachment do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Affective.Detachment do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

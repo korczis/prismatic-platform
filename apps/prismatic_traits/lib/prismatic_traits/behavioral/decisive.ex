@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Decisive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence and clarity, enhancing decisiveness.
-    %__MODULE__{
+    %{
       state
       | confidence_in_resolution: min(1.0, state.confidence_in_resolution + 0.1),
         assertiveness: min(1.0, state.assertiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
+  def handle_event(state, %{type: :complex_decision}) do
     # Complex decisions require more analysis, which can slow down decisiveness.
-    %__MODULE__{
+    %{
       state
       | decision_making_speed: max(0.5, state.decision_making_speed - 0.15),
         clarity_of_communication: max(0.6, state.clarity_of_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can decrease decisiveness due to the need for careful consideration.
-    %__MODULE__{
+    %{
       state
       | assertiveness: max(0.5, state.assertiveness - 0.2),
         proactive_action: max(0.5, state.proactive_action - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :confidence_boost}) do
+  def handle_event(state, %{type: :confidence_boost}) do
     # A boost in confidence directly enhances decisiveness and related aspects.
-    %__MODULE__{
+    %{
       state
       | confidence_in_resolution: min(1.0, state.confidence_in_resolution + 0.2),
         proactive_action: min(1.0, state.proactive_action + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

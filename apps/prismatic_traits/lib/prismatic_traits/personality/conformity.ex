@@ -79,13 +79,13 @@ defmodule PrismaticTraits.Personality.Conformity do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Conformity{}
@@ -103,50 +103,49 @@ defmodule PrismaticTraits.Personality.Conformity do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces conformity by affirming group-aligned behaviors.
-    %__MODULE__{
+    %{
       state
       | rule_adherence: min(1.0, state.rule_adherence + 0.1),
         social_harmony: min(1.0, state.social_harmony + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback may reduce conformity as individuals reassess group norms.
-    %__MODULE__{
+    %{
       state
       | consensus_seeking: max(0.2, state.consensus_seeking - 0.15),
         peer_influence: max(0.2, state.peer_influence - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_conflict}) do
+  def handle_event(state, %{type: :group_conflict}) do
     # Group conflict challenges conformity as individuals navigate competing perspectives.
-    %__MODULE__{
+    %{
       state
       | social_harmony: max(0.2, state.social_harmony - 0.2),
         rule_adherence: max(0.2, state.rule_adherence - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_consensus}) do
+  def handle_event(state, %{type: :group_consensus}) do
     # Group consensus strengthens conformity by reinforcing shared norms.
-    %__MODULE__{
+    %{
       state
       | consensus_seeking: min(1.0, state.consensus_seeking + 0.2),
         peer_influence: min(1.0, state.peer_influence + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -154,13 +153,13 @@ defmodule PrismaticTraits.Personality.Conformity do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -175,7 +174,7 @@ defmodule PrismaticTraits.Personality.Conformity do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -190,11 +189,10 @@ defmodule PrismaticTraits.Personality.Conformity do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

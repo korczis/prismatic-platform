@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalMindset do
           strategic_planning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances focus and motivation for analysis.
@@ -99,10 +98,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalMindset do
     ]
 
   @impl true
-@doc """
-Handles the complex_problem event and updates trait state.
+  @doc """
+  Handles the complex_problem event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalMindset{}
     iex> event = %{type: :complex_problem}
@@ -110,58 +109,29 @@ Handles the complex_problem event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalMindset)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
+  """
 
-    # Handling a complex problem enhances the analytical capabilities by requiring deep critical thinking and pattern recognition.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.15),
-        pattern_recognition: min(1.0, state.pattern_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks may not fully engage the analytical mindset, slightly decreasing focus on logical reasoning and data analysis.
-    %__MODULE__{
-      state
-      | logical_reasoning: max(0.4, state.logical_reasoning - 0.1),
-        data_analysis: max(0.4, state.data_analysis - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress situations can impair strategic planning and critical thinking due to emotional interference.
-    %__MODULE__{
-      state
-      | strategic_planning: max(0.3, state.strategic_planning - 0.2),
-        critical_thinking: max(0.4, state.critical_thinking - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalMindset.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalMindset.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalMindset.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalMindset.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.8)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
 

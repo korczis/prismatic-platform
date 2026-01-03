@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CreativeProblemSolving do
           adaptive_strategy: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction encourages open-mindedness and idea generation.
@@ -98,10 +97,10 @@ defmodule PrismaticTraits.Cognitive.CreativeProblemSolving do
     ]
 
   @impl true
-@doc """
-Handles the brainstorming_session event and updates trait state.
+  @doc """
+  Handles the brainstorming_session event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CreativeProblemSolving{}
     iex> event = %{type: :brainstorming_session}
@@ -109,66 +108,29 @@ Handles the brainstorming_session event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CreativeProblemSolving)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :brainstorming_session}) do
+  """
 
-    # Brainstorming sessions enhance creative capabilities, boosting ideation fluency and divergent thinking.
-    %__MODULE__{
-      state
-      | ideation_fluency: min(1.0, state.ideation_fluency + 0.15),
-        divergent_thinking: min(1.0, state.divergent_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :tight_deadline}) do
-    # Tight deadlines can constrain creative processes, reducing adaptive strategy and problem reframing.
-    %__MODULE__{
-      state
-      | adaptive_strategy: max(0.2, state.adaptive_strategy - 0.2),
-        problem_reframing: max(0.2, state.problem_reframing - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_challenge}) do
-    # Complex challenges stimulate the trait, enhancing pattern recognition and divergent thinking.
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.15),
-        divergent_thinking: min(1.0, state.divergent_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks do not demand high creativity, potentially reducing ideation fluency.
-    %__MODULE__{
-      state
-      | ideation_fluency: max(0.5, state.ideation_fluency - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CreativeProblemSolving.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CreativeProblemSolving.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CreativeProblemSolving.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CreativeProblemSolving.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     divergent_thinking = Map.get(state, :divergent_thinking, 0.85)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
 

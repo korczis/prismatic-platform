@@ -13,114 +13,81 @@ defmodule PrismaticTraits.Cognitive.InnovativeMindset do
   - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)
   - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
   - `problem_solving` - Problem solving (0.0 to 1.0)The innovative_mindset trait embodies a rich capacity for creativity and original thinking. Individuals with this trait excel in identifying novel solutions and embracing change. They often challenge conventional methods and are driven by curiosity and the pursuit of new ideas.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Cognitive.AdaptiveLearning,
-      PrismaticTraits.Cognitive.AbstractiveReasoning
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.ConcreteThinking,
-      PrismaticTraits.Cognitive.RigidPlanning,
-      PrismaticTraits.Cognitive.DetailOrientedFocus
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :problem_solving,
-      :creative_ideation,
-      :pattern_recognition,
-      :risk_taking,
-      :adaptive_thinking
-    ],
-    prompt_instructions: """
-    Express the innovative_mindset trait by weaving creativity into every interaction.
+  """
 
-    Specifically:
-    - Use imaginative and dynamic language when discussing concepts
-    - Frame discussions with a forward-thinking perspective
-    - Embrace a curious and open emotional tone
-    - Approach interactions with a collaborative mindset
-    """,
-    state: [
-      creative_ideation: 0.8,
-      adaptive_thinking: 0.7,
-      pattern_recognition: 0.75,
-      problem_solving: 0.8
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the creative_challenge event and updates trait state.
+  @doc """
+  Handles the creative_challenge event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.InnovativeMindset{}
-    iex> event = %{type: :creative_challenge}
-    iex> updated_state = PrismaticTraits.Cognitive.InnovativeMindset.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.InnovativeMindset)
-    true
+      iex> state = %PrismaticTraits.Cognitive.InnovativeMindset{}
+      iex> event = %{type: :creative_challenge}
+      iex> updated_state = PrismaticTraits.Cognitive.InnovativeMindset.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.InnovativeMindset)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :creative_challenge}) do
     # A creative challenge stimulates innovative thinking, boosting creative ideation and problem-solving abilities.
-    %__MODULE__{
+    %{
       state
       | creative_ideation: min(1.0, state.creative_ideation + 0.15),
         problem_solving: min(1.0, state.problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks can lead to cognitive stagnation, reducing creative ideation and adaptive thinking.
-    %__MODULE__{
+    %{
       state
       | creative_ideation: max(0.2, state.creative_ideation - 0.2),
         adaptive_thinking: max(0.2, state.adaptive_thinking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_interaction}) do
+  def handle_event(state, %{type: :collaborative_interaction}) do
     # Collaborative interactions enhance pattern recognition and adaptive thinking through shared insights.
-    %__MODULE__{
+    %{
       state
       | pattern_recognition: min(1.0, state.pattern_recognition + 0.2),
         adaptive_thinking: min(1.0, state.adaptive_thinking + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
+  def handle_event(state, %{type: :restrictive_environment}) do
     # A restrictive environment limits cognitive flexibility, decreasing adaptive thinking and pattern recognition.
-    %__MODULE__{
+    %{
       state
       | adaptive_thinking: max(0.2, state.adaptive_thinking - 0.2),
         pattern_recognition: max(0.2, state.pattern_recognition - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.InnovativeMindset.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.InnovativeMindset.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.InnovativeMindset.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.InnovativeMindset.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     creative_ideation = Map.get(state, :creative_ideation, 0.8)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
 

@@ -47,7 +47,7 @@ defmodule PrismaticTraits.Application do
 
   """
   @spec start(Application.start_type(), term()) ::
-    {:ok, pid()} | {:error, {:already_started, pid()} | term()}
+          {:ok, pid()} | {:error, {:already_started, pid()} | term()}
   def start(_type, _args) do
     children = [
       # Starts a worker by calling: PrismaticTraits.Worker.start_link(arg)

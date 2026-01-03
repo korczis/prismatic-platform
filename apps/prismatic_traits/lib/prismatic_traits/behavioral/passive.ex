@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Behavioral.Passive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions boost introspection and social harmony, reinforcing passive traits.
-    %__MODULE__{
+    %{
       state
       | introspective_thinking: min(1.0, state.introspective_thinking + 0.15),
         social_harmony: min(1.0, state.social_harmony + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may challenge the passive trait, leading to increased conflict avoidance.
-    %__MODULE__{
+    %{
       state
       | conflict_avoidance: min(1.0, state.conflict_avoidance + 0.2),
         emotional_resilience: max(0.5, state.emotional_resilience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :anxiety_trigger}) do
+  def handle_event(state, %{type: :anxiety_trigger}) do
     # Anxiety triggers can reduce the effectiveness of passive traits like emotional resilience.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: max(0.5, state.emotional_resilience - 0.2),
         introspective_thinking: max(0.6, state.introspective_thinking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_environment}) do
+  def handle_event(state, %{type: :collaborative_environment}) do
     # Collaborative environments enhance social harmony and introspective thinking.
-    %__MODULE__{
+    %{
       state
       | social_harmony: min(1.0, state.social_harmony + 0.15),
         introspective_thinking: min(1.0, state.introspective_thinking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

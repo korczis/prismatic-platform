@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.AbstractThinking do
           theoretical_exploration: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction encourages innovative thought processes and openness to new ideas.
@@ -99,10 +98,10 @@ defmodule PrismaticTraits.Cognitive.AbstractThinking do
     ]
 
   @impl true
-@doc """
-Handles the engage_in_creative_task event and updates trait state.
+  @doc """
+  Handles the engage_in_creative_task event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AbstractThinking{}
     iex> event = %{type: :engage_in_creative_task}
@@ -110,58 +109,29 @@ Handles the engage_in_creative_task event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AbstractThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :engage_in_creative_task}) do
+  """
 
-    # Engaging in a creative task enhances abstract conceptualization and divergent thinking
-    %__MODULE__{
-      state
-      | abstract_conceptualization: min(1.0, state.abstract_conceptualization + 0.1),
-        divergent_thinking: min(1.0, state.divergent_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :experience_stress}) do
-    # Stress can impede abstract thinking, reducing pattern identification and theoretical exploration
-    %__MODULE__{
-      state
-      | pattern_identification: max(0.3, state.pattern_identification - 0.2),
-        theoretical_exploration: max(0.3, state.theoretical_exploration - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :participate_in_discussion}) do
-    # Participating in a discussion can enhance theoretical exploration and abstract conceptualization
-    %__MODULE__{
-      state
-      | theoretical_exploration: min(1.0, state.theoretical_exploration + 0.15),
-        abstract_conceptualization: min(1.0, state.abstract_conceptualization + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AbstractThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AbstractThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AbstractThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AbstractThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     abstract_conceptualization = Map.get(state, :abstract_conceptualization, 0.8)
     divergent_thinking = Map.get(state, :divergent_thinking, 0.75)
     _pattern_identification = Map.get(state, :pattern_identification, 0.85)

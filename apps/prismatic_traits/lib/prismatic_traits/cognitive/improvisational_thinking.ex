@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ImprovisationalThinking do
           stress_management: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide a platform for creative engagement and idea exploration
@@ -98,10 +97,10 @@ defmodule PrismaticTraits.Cognitive.ImprovisationalThinking do
     ]
 
   @impl true
-@doc """
-Handles the creative_challenge event and updates trait state.
+  @doc """
+  Handles the creative_challenge event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ImprovisationalThinking{}
     iex> event = %{type: :creative_challenge}
@@ -109,58 +108,29 @@ Handles the creative_challenge event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImprovisationalThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
+  """
 
-    # Creative challenges stimulate improvisational thinking, enhancing problem-solving and idea exploration
-    %__MODULE__{
-      state
-      | dynamic_problem_solving: min(1.0, state.dynamic_problem_solving + 0.15),
-        spontaneous_idea_exploration: min(1.0, state.spontaneous_idea_exploration + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
-    # Unexpected obstacles might initially hinder improvisation but can also trigger adaptive responses
-    %__MODULE__{
-      state
-      | dynamic_problem_solving: max(0.2, state.dynamic_problem_solving - 0.1),
-        adaptive_communication: min(1.0, state.adaptive_communication + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks tend to provide less stimulation for improvisational thinking, slightly decreasing creativity
-    %__MODULE__{
-      state
-      | creative_solution_generation: max(0.3, state.creative_solution_generation - 0.1),
-        stress_management: max(0.2, state.stress_management - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ImprovisationalThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ImprovisationalThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ImprovisationalThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ImprovisationalThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     dynamic_problem_solving = Map.get(state, :dynamic_problem_solving, 0.75)
     creative_solution_generation = Map.get(state, :creative_solution_generation, 0.8)
 

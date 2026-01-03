@@ -79,13 +79,13 @@ defmodule PrismaticTraits.Personal.Narcissism do
   Handles the receive_praise event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personal.Narcissism{}
@@ -103,50 +103,49 @@ defmodule PrismaticTraits.Personal.Narcissism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :receive_praise}) do
+  def handle_event(state, %{type: :receive_praise}) do
     # Receiving praise boosts self-promotion and attention-seeking as the trait feeds on validation.
-    %__MODULE__{
+    %{
       state
       | self_promotion: min(1.0, state.self_promotion + 0.15),
         attention_seeking: min(1.0, state.attention_seeking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :receive_criticism}) do
+  def handle_event(state, %{type: :receive_criticism}) do
     # Receiving criticism increases sensitivity and may decrease relationship management due to defensive reactions.
-    %__MODULE__{
+    %{
       state
       | sensitivity_to_criticism: min(1.0, state.sensitivity_to_criticism + 0.2),
         relationship_management: max(0.4, state.relationship_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :public_speaking}) do
+  def handle_event(state, %{type: :public_speaking}) do
     # Public speaking opportunities enhance self-promotion and attention-seeking.
-    %__MODULE__{
+    %{
       state
       | self_promotion: min(1.0, state.self_promotion + 0.2),
         attention_seeking: min(1.0, state.attention_seeking + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can further erode empathy and increase sensitivity to criticism.
-    %__MODULE__{
+    %{
       state
       | empathy_reduction: min(1.0, state.empathy_reduction + 0.1),
         sensitivity_to_criticism: min(1.0, state.sensitivity_to_criticism + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -154,13 +153,13 @@ defmodule PrismaticTraits.Personal.Narcissism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -175,7 +174,7 @@ defmodule PrismaticTraits.Personal.Narcissism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -190,11 +189,10 @@ defmodule PrismaticTraits.Personal.Narcissism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

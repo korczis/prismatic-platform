@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Linguistic.Narrative do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Linguistic.Narrative{}
@@ -113,55 +113,54 @@ defmodule PrismaticTraits.Linguistic.Narrative do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts storytelling ability and audience connection by validating the narrative's impact.
-    %__MODULE__{
+    %{
       state
       | storytelling_ability: min(1.0, state.storytelling_ability + 0.1),
         audience_connection: min(1.0, state.audience_connection + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can decrease emotional engagement and creative expression, leading to more reserved storytelling.
-    %__MODULE__{
+    %{
       state
       | emotional_engagement: max(0.2, state.emotional_engagement - 0.2),
         creative_expression: max(0.2, state.creative_expression - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :neutral_environment}) do
+  def handle_event(state, %{type: :neutral_environment}) do
     # A neutral environment maintains baseline levels, having little effect on storytelling aspects.
     state
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances idea coherence and emotional engagement, reinforcing narrative depth.
-    %__MODULE__{
+    %{
       state
       | idea_coherence: min(1.0, state.idea_coherence + 0.1),
         emotional_engagement: min(1.0, state.emotional_engagement + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can challenge narrative flow, reducing storytelling ability and audience connection.
-    %__MODULE__{
+    %{
       state
       | storytelling_ability: max(0.2, state.storytelling_ability - 0.15),
         audience_connection: max(0.2, state.audience_connection - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -169,13 +168,13 @@ defmodule PrismaticTraits.Linguistic.Narrative do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -190,7 +189,7 @@ defmodule PrismaticTraits.Linguistic.Narrative do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -205,11 +204,10 @@ defmodule PrismaticTraits.Linguistic.Narrative do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

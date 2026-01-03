@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ShallowProcessing do
           judgment_calls: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In a positive interaction, this trait may enhance due to reinforcement of quick assessments and impressions.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.ShallowProcessing do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ShallowProcessing{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ShallowProcessing)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces the trait, enhancing confidence in quick judgments.
-    %__MODULE__{
-      state
-      | decision_speed: min(1.0, state.decision_speed + 0.1),
-        impression_formation: min(1.0, state.impression_formation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
-    # Complex problems challenge the trait, decreasing its effectiveness as deeper analysis is required.
-    %__MODULE__{
-      state
-      | heuristic_usage: max(0.2, state.heuristic_usage - 0.15),
-        information_filtering: max(0.2, state.information_filtering - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
-    # Time pressure amplifies the trait, increasing reliance on quick and efficient decision-making.
-    %__MODULE__{
-      state
-      | decision_speed: min(1.0, state.decision_speed + 0.2),
-        judgment_calls: min(1.0, state.judgment_calls + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_information}) do
-    # Ambiguous information slightly reduces the trait's effectiveness as it struggles with uncertainty.
-    %__MODULE__{
-      state
-      | impression_formation: max(0.2, state.impression_formation - 0.1),
-        heuristic_usage: max(0.2, state.heuristic_usage - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ShallowProcessing.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ShallowProcessing.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ShallowProcessing.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ShallowProcessing.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_speed = Map.get(state, :decision_speed, 0.7)
     impression_formation = Map.get(state, :impression_formation, 0.7)
 

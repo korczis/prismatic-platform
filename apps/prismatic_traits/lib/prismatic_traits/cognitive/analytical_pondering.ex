@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalPondering do
           conceptual_analysis: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction provides an environment conducive to deep analysis and reflection.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalPondering do
     ]
 
   @impl true
-@doc """
-Handles the intellectual_challenge event and updates trait state.
+  @doc """
+  Handles the intellectual_challenge event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalPondering{}
     iex> event = %{type: :intellectual_challenge}
@@ -112,58 +111,29 @@ Handles the intellectual_challenge event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalPondering)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :intellectual_challenge}) do
+  """
 
-    # Intellectual challenges stimulate analytical pondering, enhancing critical thinking and problem-solving.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.1),
-        systematic_problem_solving: min(1.0, state.systematic_problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_collaboration}) do
-    # Creative collaboration encourages pattern recognition and theoretical exploration, enhancing these aspects.
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.1),
-        theoretical_exploration: min(1.0, state.theoretical_exploration + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress can diminish analytical capabilities, reducing critical thinking and conceptual analysis.
-    %__MODULE__{
-      state
-      | critical_thinking: max(0.5, state.critical_thinking - 0.15),
-        conceptual_analysis: max(0.5, state.conceptual_analysis - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalPondering.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalPondering.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalPondering.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalPondering.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.85)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
 

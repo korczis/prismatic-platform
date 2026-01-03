@@ -80,43 +80,43 @@ defmodule PrismaticTraits.Social.Introverted do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance the trait by providing a comfortable environment for engagement.
-    %__MODULE__{
+    %{
       state
       | deep_reflection: min(1.0, state.deep_reflection + 0.1),
         thoughtful_communication: min(1.0, state.thoughtful_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :large_event}) do
+  def handle_event(state, %{type: :large_event}) do
     # Large events can be overwhelming, reducing energy and social engagement.
-    %__MODULE__{
+    %{
       state
       | energy_management: max(0.2, state.energy_management - 0.15),
         social_circumference: max(0.2, state.social_circumference - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations lead to withdrawal and decreased social engagement.
-    %__MODULE__{
+    %{
       state
       | thoughtful_communication: max(0.2, state.thoughtful_communication - 0.2),
         social_circumference: max(0.2, state.social_circumference - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :one_on_one_interaction}) do
+  def handle_event(state, %{type: :one_on_one_interaction}) do
     # One-on-one interactions are beneficial, enhancing thoughtful communication and reflection.
-    %__MODULE__{
+    %{
       state
       | deep_reflection: min(1.0, state.deep_reflection + 0.15),
         thoughtful_communication: min(1.0, state.thoughtful_communication + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

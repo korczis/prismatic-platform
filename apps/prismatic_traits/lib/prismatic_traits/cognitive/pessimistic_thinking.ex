@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.PessimisticThinking do
           communication_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Pessimistic thinkers may view positive interactions with skepticism, slightly increasing their suspicion.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.PessimisticThinking do
     ]
 
   @impl true
-@doc """
-Handles the perceived_failure event and updates trait state.
+  @doc """
+  Handles the perceived_failure event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.PessimisticThinking{}
     iex> event = %{type: :perceived_failure}
@@ -114,67 +113,29 @@ Handles the perceived_failure event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.PessimisticThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :perceived_failure}) do
+  """
 
-    # Experiencing failure reinforces the pessimistic outlook, increasing risk assessment and problem-solving focus.
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.15),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_success}) do
-    # Success can temporarily decrease pessimism, lowering risk assessment and decision-making caution.
-    %__MODULE__{
-      state
-      | risk_assessment: max(0.2, state.risk_assessment - 0.2),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
-    # Resolving conflict can slightly alleviate the pessimistic outlook by reducing emotional regulation strain.
-    %__MODULE__{
-      state
-      | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
-        communication_style: min(1.0, state.communication_style + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
-    # Facing a new challenge intensifies the focus on risk assessment and problem-solving.
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.PessimisticThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.PessimisticThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.PessimisticThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.PessimisticThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     risk_assessment = Map.get(state, :risk_assessment, 0.8)
     decision_making = Map.get(state, :decision_making, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.75)

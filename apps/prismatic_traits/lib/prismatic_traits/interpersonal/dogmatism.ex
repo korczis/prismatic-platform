@@ -87,13 +87,13 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
   Handles the validation_experience event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Interpersonal.Dogmatism{}
@@ -111,50 +111,49 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :validation_experience}) do
+  def handle_event(state, %{type: :validation_experience}) do
     # When experiencing validation, a dogmatic person feels their beliefs are justified, increasing belief rigidity.
-    %__MODULE__{
+    %{
       state
       | belief_rigidity: min(1.0, state.belief_rigidity + 0.1),
         communication_assertiveness: min(1.0, state.communication_assertiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_diversity}) do
+  def handle_event(state, %{type: :exposure_to_diversity}) do
     # Exposure to diverse perspectives can challenge dogmatic beliefs, potentially reducing rigidity and increasing openness.
-    %__MODULE__{
+    %{
       state
       | belief_rigidity: max(0.0, state.belief_rigidity - 0.2),
         openness_to_change: min(1.0, state.openness_to_change + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stress_increase}) do
+  def handle_event(state, %{type: :stress_increase}) do
     # Increased stress can reduce openness and increase rigidity as a defense mechanism.
-    %__MODULE__{
+    %{
       state
       | openness_to_change: max(0.0, state.openness_to_change - 0.1),
         adaptability: max(0.0, state.adaptability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # In conflict, dogmatism can manifest more strongly, reducing adaptability and increasing assertiveness.
-    %__MODULE__{
+    %{
       state
       | adaptability: max(0.0, state.adaptability - 0.2),
         communication_assertiveness: min(1.0, state.communication_assertiveness + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -162,13 +161,13 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -183,7 +182,7 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -198,11 +197,10 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

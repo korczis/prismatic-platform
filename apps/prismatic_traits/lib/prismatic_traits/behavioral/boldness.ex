@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Boldness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances boldness by reinforcing confidence and willingness to take risks.
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.1),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can reduce boldness as individuals may become more cautious to avoid escalation.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.5, state.conflict_resolution - 0.2),
         social_interaction: max(0.6, state.social_interaction - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
+  def handle_event(state, %{type: :high_stakes_decision}) do
     # High-stakes decisions might slightly temper boldness due to potential significant consequences.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.6, state.decision_making - 0.15),
         risk_assessment: max(0.7, state.risk_assessment - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions boost boldness by providing encouragement and reducing perceived risks.
-    %__MODULE__{
+    %{
       state
       | social_interaction: min(1.0, state.social_interaction + 0.2),
         communication_style: min(1.0, state.communication_style + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

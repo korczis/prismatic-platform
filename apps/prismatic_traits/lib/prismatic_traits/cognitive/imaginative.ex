@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Imaginative do
           visionary_planning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost imaginative thinking by encouraging exploration and creative expression.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.Imaginative do
     ]
 
   @impl true
-@doc """
-Handles the brainstorm_session event and updates trait state.
+  @doc """
+  Handles the brainstorm_session event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Imaginative{}
     iex> event = %{type: :brainstorm_session}
@@ -116,67 +115,29 @@ Handles the brainstorm_session event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Imaginative)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :brainstorm_session}) do
+  """
 
-    # Brainstorm sessions naturally stimulate creative problem-solving and theoretical exploration.
-    %__MODULE__{
-      state
-      | creative_problem_solving: min(1.0, state.creative_problem_solving + 0.2),
-        theoretical_exploration: min(1.0, state.theoretical_exploration + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks can dampen imaginative thinking by reducing engagement with novel ideas.
-    %__MODULE__{
-      state
-      | abstract_reasoning: max(0.3, state.abstract_reasoning - 0.1),
-        storytelling_ability: max(0.3, state.storytelling_ability - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_collaboration}) do
-    # Creative collaboration enhances storytelling ability and visionary planning through shared inspiration.
-    %__MODULE__{
-      state
-      | storytelling_ability: min(1.0, state.storytelling_ability + 0.15),
-        visionary_planning: min(1.0, state.visionary_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
-    # Restrictive environments can limit creative expression, affecting imaginative aspects.
-    %__MODULE__{
-      state
-      | creative_problem_solving: max(0.2, state.creative_problem_solving - 0.15),
-        theoretical_exploration: max(0.2, state.theoretical_exploration - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Imaginative.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Imaginative.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Imaginative.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Imaginative.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.7)
     abstract_reasoning = Map.get(state, :abstract_reasoning, 0.75)
     storytelling_ability = Map.get(state, :storytelling_ability, 0.85)

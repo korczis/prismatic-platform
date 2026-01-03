@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SystematicReasoning do
           structured_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in logical approaches and enhance analytical capabilities
@@ -92,10 +91,10 @@ defmodule PrismaticTraits.Cognitive.SystematicReasoning do
     ]
 
   @impl true
-@doc """
-Handles the new_information_received event and updates trait state.
+  @doc """
+  Handles the new_information_received event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SystematicReasoning{}
     iex> event = %{type: :new_information_received}
@@ -103,67 +102,29 @@ Handles the new_information_received event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SystematicReasoning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :new_information_received}) do
+  """
 
-    # New information enhances logical analysis and pattern recognition as the trait thrives on data and evidence
-    %__MODULE__{
-      state
-      | logical_analysis: min(1.0, state.logical_analysis + 0.1),
-        pattern_recognition: min(1.0, state.pattern_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
-    # Time pressure can disrupt methodical approaches, leading to decreased effectiveness in strategic planning
-    %__MODULE__{
-      state
-      | methodical_approach: max(0.5, state.methodical_approach - 0.2),
-        strategic_planning: max(0.6, state.strategic_planning - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_session}) do
-    # Collaborative sessions often enhance structured communication and strategic planning through shared insights
-    %__MODULE__{
-      state
-      | structured_communication: min(1.0, state.structured_communication + 0.1),
-        strategic_planning: min(1.0, state.strategic_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
-    # Unexpected outcomes might challenge existing patterns, requiring adaptive thinking and adjustment
-    %__MODULE__{
-      state
-      | pattern_recognition: max(0.5, state.pattern_recognition - 0.1),
-        logical_analysis: max(0.6, state.logical_analysis - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SystematicReasoning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SystematicReasoning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SystematicReasoning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SystematicReasoning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     logical_analysis = Map.get(state, :logical_analysis, 0.8)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
     _methodical_approach = Map.get(state, :methodical_approach, 0.85)

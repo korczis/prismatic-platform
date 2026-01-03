@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ReflectiveThinking do
           nuanced_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction encourages reflective thinking by affirming thoughtful insights.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.ReflectiveThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ReflectiveThinking{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ReflectiveThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances introspection and critical analysis by validating thoughtful approaches.
-    %__MODULE__{
-      state
-      | introspection: min(1.0, state.introspection + 0.1),
-        critical_analysis: min(1.0, state.critical_analysis + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback may cause a temporary dip in decision-making confidence and nuanced communication.
-    %__MODULE__{
-      state
-      | decision_making: max(0.5, state.decision_making - 0.15),
-        nuanced_communication: max(0.6, state.nuanced_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
-    # A calm environment boosts introspection and personal growth by providing mental space for reflection.
-    %__MODULE__{
-      state
-      | introspection: min(1.0, state.introspection + 0.1),
-        personal_growth: min(1.0, state.personal_growth + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
-    # Conflict can decrease critical analysis and nuanced communication due to emotional interference.
-    %__MODULE__{
-      state
-      | critical_analysis: max(0.5, state.critical_analysis - 0.2),
-        nuanced_communication: max(0.5, state.nuanced_communication - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ReflectiveThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ReflectiveThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ReflectiveThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ReflectiveThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     introspection = Map.get(state, :introspection, 0.75)
     _critical_analysis = Map.get(state, :critical_analysis, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.7)

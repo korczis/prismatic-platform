@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Social.ExtrovertedEngagement do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions increase social initiation and communication flair due to enhanced mood and confidence.
-    %__MODULE__{
+    %{
       state
       | social_initiation: min(1.0, state.social_initiation + 0.1),
         communication_flair: min(1.0, state.communication_flair + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can decrease energy management and group dynamics as it dampens enthusiasm.
-    %__MODULE__{
+    %{
       state
       | energy_management: max(0.2, state.energy_management - 0.15),
         group_dynamics: max(0.2, state.group_dynamics - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :large_group_event}) do
+  def handle_event(state, %{type: :large_group_event}) do
     # Large group events boost public speaking and social initiation due to the expansive audience.
-    %__MODULE__{
+    %{
       state
       | public_speaking: min(1.0, state.public_speaking + 0.2),
         social_initiation: min(1.0, state.social_initiation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations decrease communication flair and energy management due to stress.
-    %__MODULE__{
+    %{
       state
       | communication_flair: max(0.2, state.communication_flair - 0.2),
         energy_management: max(0.2, state.energy_management - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

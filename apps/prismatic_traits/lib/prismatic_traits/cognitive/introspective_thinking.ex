@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.IntrospectiveThinking do
           empathy_development: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction, such as supportive feedback, enhances self-reflection and insight.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.IntrospectiveThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.IntrospectiveThinking{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntrospectiveThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances self-reflection and emotional insight, reinforcing introspective thinking.
-    %__MODULE__{
-      state
-      | self_reflection: min(1.0, state.self_reflection + 0.1),
-        emotional_insight: min(1.0, state.emotional_insight + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
-    # Criticism might lead to overthinking, slightly reducing emotional insight but prompting deeper self-reflection.
-    %__MODULE__{
-      state
-      | self_reflection: min(1.0, state.self_reflection + 0.05),
-        emotional_insight: max(0.5, state.emotional_insight - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :solitary_moment}) do
-    # Solitary moments promote personal growth and self-reflection.
-    %__MODULE__{
-      state
-      | personal_growth: min(1.0, state.personal_growth + 0.1),
-        self_reflection: min(1.0, state.self_reflection + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :social_interaction}) do
-    # Social interactions can enhance empathy development but may slightly detract from solitary self-reflection.
-    %__MODULE__{
-      state
-      | empathy_development: min(1.0, state.empathy_development + 0.1),
-        self_reflection: max(0.6, state.self_reflection - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.IntrospectiveThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.IntrospectiveThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.IntrospectiveThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.IntrospectiveThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     self_reflection = Map.get(state, :self_reflection, 0.85)
     emotional_insight = Map.get(state, :emotional_insight, 0.75)
     thoughtful_decision_making = Map.get(state, :thoughtful_decision_making, 0.8)

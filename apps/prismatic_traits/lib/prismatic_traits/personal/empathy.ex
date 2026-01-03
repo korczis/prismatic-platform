@@ -83,8 +83,6 @@ defmodule PrismaticTraits.Personal.Empathy do
       social_connection: 0.82
     ]
 
-
-
   @doc """
 
 
@@ -93,7 +91,7 @@ defmodule PrismaticTraits.Personal.Empathy do
 
 
 
-  
+
 
 
 
@@ -101,7 +99,7 @@ defmodule PrismaticTraits.Personal.Empathy do
 
 
 
-  
+
 
 
 
@@ -122,72 +120,9 @@ defmodule PrismaticTraits.Personal.Empathy do
 
 
       trueGenerates dynamic prompt instructions.
- """
-
-
-  @doc """
-
-
-
-  Generates dynamic prompt instructions based on current trait state.
-
-
-
-  
-
-
-
-  ## Examples
-
-
-
-  
-
-
-
-      iex> state = %{}
-
-
-
-      iex> instructions = PrismaticTraits.Personal.Empathy.prompt_instructions(state)
-
-
-
-      iex> is_binary(instructions)
-
-
-
-      true
-
-
-
-  
-
-
-
-      iex> state = %{some_field: 0.8}
-
-
-
-      iex> instructions = PrismaticTraits.Personal.Empathy.prompt_instructions(state)
-
-
-
-      iex> String.length(instructions) > 0
-
-
-
-      true
-
-
-
-  
-
-
-
   """
 
-
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   def prompt_instructions(state) do

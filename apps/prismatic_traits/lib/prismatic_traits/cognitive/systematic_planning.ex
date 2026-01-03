@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SystematicPlanning do
           decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction provides additional motivation and clarity, enhancing planning capabilities.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.SystematicPlanning do
     ]
 
   @impl true
-@doc """
-Handles the increased_resources event and updates trait state.
+  @doc """
+  Handles the increased_resources event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SystematicPlanning{}
     iex> event = %{type: :increased_resources}
@@ -113,67 +112,29 @@ Handles the increased_resources event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SystematicPlanning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :increased_resources}) do
+  """
 
-    # Having increased resources enhances the ability to plan effectively, boosting related aspects.
-    %__MODULE__{
-      state
-      | goal_setting: min(1.0, state.goal_setting + 0.10),
-        strategic_thinking: min(1.0, state.strategic_thinking + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
-    # Encountering unexpected obstacles requires recalibration, slightly reducing planning effectiveness.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.2, state.problem_solving - 0.1),
-        decision_making: max(0.2, state.decision_making - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :successful_outcome}) do
-    # A successful outcome reinforces effective planning habits, strengthening related aspects.
-    %__MODULE__{
-      state
-      | goal_setting: min(1.0, state.goal_setting + 0.08),
-        time_management: min(1.0, state.time_management + 0.07)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
-    # Time pressure can challenge planning capabilities, requiring quick adjustments and decision-making.
-    %__MODULE__{
-      state
-      | time_management: max(0.2, state.time_management - 0.15),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SystematicPlanning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SystematicPlanning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SystematicPlanning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SystematicPlanning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_setting = Map.get(state, :goal_setting, 0.85)
     _problem_solving = Map.get(state, :problem_solving, 0.80)
     strategic_thinking = Map.get(state, :strategic_thinking, 0.75)

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Hesitation do
           strategic_planning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage confidence, reducing hesitation.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.Hesitation do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Hesitation{}
     iex> event = %{type: :positive_feedback}
@@ -111,67 +110,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Hesitation)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback boosts confidence, reducing hesitation and improving decision-making agility.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        risk_assessment: min(1.0, state.risk_assessment + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback increases caution, heightening hesitation and slowing decision processes.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.15),
-        information_processing: max(0.2, state.information_processing - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_constraint}) do
-    # Time constraints increase stress, leading to higher hesitation and potential decision paralysis.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.2, state.problem_solving - 0.2),
-        strategic_planning: max(0.2, state.strategic_planning - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_context}) do
-    # Familiar contexts provide security, reducing over-cautiousness and fostering more fluid decision-making.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        strategic_planning: min(1.0, state.strategic_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Hesitation.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Hesitation.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Hesitation.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Hesitation.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.7)
     risk_assessment = Map.get(state, :risk_assessment, 0.8)
 

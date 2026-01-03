@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Abstraction do
           abstract_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage the free flow of abstract ideas
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Abstraction do
     ]
 
   @impl true
-@doc """
-Handles the enhanced_exposure_to_ideas event and updates trait state.
+  @doc """
+  Handles the enhanced_exposure_to_ideas event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Abstraction{}
     iex> event = %{type: :enhanced_exposure_to_ideas}
@@ -114,58 +113,29 @@ Handles the enhanced_exposure_to_ideas event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Abstraction)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :enhanced_exposure_to_ideas}) do
+  """
 
-    # Exposure to diverse ideas enhances conceptual thinking and pattern recognition
-    %__MODULE__{
-      state
-      | conceptualization: min(1.0, state.conceptualization + 0.1),
-        pattern_recognition: min(1.0, state.pattern_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_concrete_tasks}) do
-    # Continuous focus on concrete tasks can reduce abstract thinking capabilities
-    %__MODULE__{
-      state
-      | conceptualization: max(0.2, state.conceptualization - 0.15),
-        theoretical_analysis: max(0.2, state.theoretical_analysis - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_brainstorming_session}) do
-    # Creative brainstorming sessions boost innovative approaches and abstract communication
-    %__MODULE__{
-      state
-      | innovative_approaches: min(1.0, state.innovative_approaches + 0.2),
-        abstract_communication: min(1.0, state.abstract_communication + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Abstraction.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Abstraction.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Abstraction.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Abstraction.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     conceptualization = Map.get(state, :conceptualization, 0.8)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
     _theoretical_analysis = Map.get(state, :theoretical_analysis, 0.7)

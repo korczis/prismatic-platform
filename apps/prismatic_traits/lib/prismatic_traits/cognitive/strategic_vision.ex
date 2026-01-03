@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.StrategicVision do
           visionary_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage a broadened perspective, enhancing strategic thinking capabilities.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.StrategicVision do
     ]
 
   @impl true
-@doc """
-Handles the strategic_opportunity event and updates trait state.
+  @doc """
+  Handles the strategic_opportunity event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.StrategicVision{}
     iex> event = %{type: :strategic_opportunity}
@@ -116,67 +115,29 @@ Handles the strategic_opportunity event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.StrategicVision)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :strategic_opportunity}) do
+  """
 
-    # When a strategic opportunity arises, the trait's effectiveness is bolstered, enhancing planning and pattern recognition.
-    %__MODULE__{
-      state
-      | long_term_planning: min(1.0, state.long_term_planning + 0.1),
-        pattern_recognition: min(1.0, state.pattern_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unforeseen_challenge}) do
-    # Unforeseen challenges may temporarily lower strategic effectiveness, demanding recalibration of strategies.
-    %__MODULE__{
-      state
-      | goal_setting: max(0.2, state.goal_setting - 0.2),
-        risk_assessment: max(0.2, state.risk_assessment - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resource_constraint}) do
-    # Resource constraints require a more focused strategic approach, reducing the scope of visionary communication.
-    %__MODULE__{
-      state
-      | visionary_communication: max(0.3, state.visionary_communication - 0.2),
-        long_term_planning: max(0.4, state.long_term_planning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_success}) do
-    # Successful collaboration enhances strategic vision by validating proposed strategies and ideas.
-    %__MODULE__{
-      state
-      | goal_setting: min(1.0, state.goal_setting + 0.15),
-        visionary_communication: min(1.0, state.visionary_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.StrategicVision.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.StrategicVision.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.StrategicVision.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.StrategicVision.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     long_term_planning = Map.get(state, :long_term_planning, 0.7)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.7)
     _goal_setting = Map.get(state, :goal_setting, 0.7)

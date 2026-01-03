@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ScatteredThinking do
           creative_problem_solving: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction provides the scattered thinker with validation and encouragement, boosting creativity.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.ScatteredThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ScatteredThinking{}
     iex> event = %{type: :positive_interaction}
@@ -113,67 +112,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ScatteredThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance cognitive flexibility, boosting idea generation and creative problem-solving.
-    %__MODULE__{
-      state
-      | idea_generation: min(1.0, state.idea_generation + 0.1),
-        creative_problem_solving: min(1.0, state.creative_problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can dampen confidence, reducing multitasking ability and attention span.
-    %__MODULE__{
-      state
-      | multitasking_ability: max(0.2, state.multitasking_ability - 0.1),
-        attention_span: max(0.2, state.attention_span - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
-    # Complex tasks might challenge a scattered thinker, decreasing attention span but potentially increasing abstract thinking.
-    %__MODULE__{
-      state
-      | attention_span: max(0.2, state.attention_span - 0.1),
-        abstract_conceptualization: min(1.0, state.abstract_conceptualization + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
-    # Chaotic environments can overwhelm the cognitive processes, reducing both attention span and multitasking ability.
-    %__MODULE__{
-      state
-      | attention_span: max(0.2, state.attention_span - 0.2),
-        multitasking_ability: max(0.2, state.multitasking_ability - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ScatteredThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ScatteredThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ScatteredThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ScatteredThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     idea_generation = Map.get(state, :idea_generation, 0.9)
     _multitasking_ability = Map.get(state, :multitasking_ability, 0.8)
     _abstract_conceptualization = Map.get(state, :abstract_conceptualization, 0.85)

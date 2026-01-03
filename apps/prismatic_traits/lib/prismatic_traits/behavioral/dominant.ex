@@ -80,43 +80,43 @@ defmodule PrismaticTraits.Behavioral.Dominant do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :promotion_event}) do
+  def handle_event(state, %{type: :promotion_event}) do
     # A promotion event enhances leadership influence and assertiveness.
-    %__MODULE__{
+    %{
       state
       | leadership_influence: min(1.0, state.leadership_influence + 0.15),
         assertiveness: min(1.0, state.assertiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_event}) do
+  def handle_event(state, %{type: :conflict_event}) do
     # Conflict events challenge conflict handling and may slightly reduce assertiveness due to the adversarial nature.
-    %__MODULE__{
+    %{
       state
       | conflict_handling: max(0.3, state.conflict_handling - 0.2),
         assertiveness: max(0.5, state.assertiveness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :teamwork_event}) do
+  def handle_event(state, %{type: :teamwork_event}) do
     # Teamwork events can reinforce communication clarity and decision making due to collaborative needs.
-    %__MODULE__{
+    %{
       state
       | communication_clarity: min(1.0, state.communication_clarity + 0.1),
         decision_making: min(1.0, state.decision_making + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stress_event}) do
+  def handle_event(state, %{type: :stress_event}) do
     # Stress events may reduce decision-making and assertiveness due to pressure.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.3, state.decision_making - 0.15),
         assertiveness: max(0.4, state.assertiveness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Boldness do
           leadership_initiation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, boldness is reinforced, leading to increased assertiveness.
@@ -92,10 +91,10 @@ defmodule PrismaticTraits.Cognitive.Boldness do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Boldness{}
     iex> event = %{type: :positive_feedback}
@@ -103,58 +102,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Boldness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback bolsters boldness, enhancing risk-taking and assertive communication.
-    %__MODULE__{
-      state
-      | risk_taking: min(1.0, state.risk_taking + 0.1),
-        assertive_communication: min(1.0, state.assertive_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
-    # Criticism may dampen boldness momentarily, reducing decisive action and leadership initiation.
-    %__MODULE__{
-      state
-      | decisive_action: max(0.5, state.decisive_action - 0.2),
-        leadership_initiation: max(0.6, state.leadership_initiation - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
-    # High-stakes decisions amplify boldness, boosting risk-taking and decisive action.
-    %__MODULE__{
-      state
-      | risk_taking: min(1.0, state.risk_taking + 0.15),
-        decisive_action: min(1.0, state.decisive_action + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Boldness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Boldness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Boldness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Boldness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     risk_taking = Map.get(state, :risk_taking, 0.85)
     decisive_action = Map.get(state, :decisive_action, 0.8)
 

@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Personality.Rigidity do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Rigidity{}
@@ -114,41 +114,40 @@ defmodule PrismaticTraits.Personality.Rigidity do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback strengthens the tendency towards decision consistency, as it validates established practices.
-    %__MODULE__{
+    %{
       state
       | decision_consistency: min(1.0, state.decision_consistency + 0.1),
         routine_adherence: min(1.0, state.routine_adherence + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes challenge routine adherence and increase resistance to adaptation.
-    %__MODULE__{
+    %{
       state
       | change_resistance: min(1.0, state.change_resistance + 0.1),
         routine_adherence: max(0.6, state.routine_adherence - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations demand flexibility, which can strain rigidity, reducing conflict response capabilities.
-    %__MODULE__{
+    %{
       state
       | conflict_response: max(0.5, state.conflict_response - 0.15),
         innovation_aversion: min(1.0, state.innovation_aversion + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -156,13 +155,13 @@ defmodule PrismaticTraits.Personality.Rigidity do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -177,7 +176,7 @@ defmodule PrismaticTraits.Personality.Rigidity do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -192,11 +191,10 @@ defmodule PrismaticTraits.Personality.Rigidity do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

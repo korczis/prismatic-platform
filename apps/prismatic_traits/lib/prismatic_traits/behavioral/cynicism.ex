@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Behavioral.Cynicism do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :trust_breach}) do
+  def handle_event(state, %{type: :trust_breach}) do
     # A breach of trust significantly heightens skepticism and defensive posture.
-    %__MODULE__{
+    %{
       state
       | skepticism_level: min(1.0, state.skepticism_level + 0.2),
         defensive_posture: min(1.0, state.defensive_posture + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :reassurance}) do
+  def handle_event(state, %{type: :reassurance}) do
     # Receiving reassurance reduces skepticism and questioning motives, promoting a more balanced view.
-    %__MODULE__{
+    %{
       state
       | skepticism_level: max(0.5, state.skepticism_level - 0.2),
         questioning_motives: max(0.5, state.questioning_motives - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
+  def handle_event(state, %{type: :unexpected_outcome}) do
     # An unexpected outcome triggers analytical thinking and a reassessment of motives.
-    %__MODULE__{
+    %{
       state
       | analytical_thinking: min(1.0, state.analytical_thinking + 0.15),
         questioning_motives: min(1.0, state.questioning_motives + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions slightly reduce cynicism, promoting openness.
-    %__MODULE__{
+    %{
       state
       | skepticism_level: max(0.5, state.skepticism_level - 0.1),
         defensive_posture: max(0.5, state.defensive_posture - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

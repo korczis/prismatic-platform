@@ -3,80 +3,47 @@ defmodule PrismaticTraits.Behavioral.SocialAnxiety do
   Social_anxiety trait implementation representing the heightened levels of nervousness and self-consciousness in social situations.
 
   This trait reflects a tendency toward avoiding social interactions and influences behaviors such as withdrawal, excessive worry about being judged, and discomfort in group settings.Social anxiety encapsulates a complex blend of fear and apprehension about social interactions. It influences behaviors such as avoiding social gatherings, overthinking past interactions, and feeling overwhelmed in crowded places. Individuals with this trait often struggle with initiating conversations and may exhibit significant distress in public speaking scenarios.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.Introspection,
-      PrismaticTraits.Emotional.Empathy,
-      PrismaticTraits.Behavioral.Cautiousness
-    ],
-    opposing_traits: [
-      PrismaticTraits.Behavioral.Extroversion,
-      PrismaticTraits.Cognitive.RiskTaking,
-      PrismaticTraits.Emotional.Resilience
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :verbal_expression,
-      :nonverbal_communication,
-      :social_engagement,
-      :self_perception,
-      :emotional_regulation
-    ],
-    prompt_instructions: """
-    Express social anxiety by focusing on the internal experience of nervousness and self-awareness.
+  """
 
-    Specifically:
-    - Use a cautious and tentative tone
-    - Opt for gentle, careful word choices that reflect uncertainty
-    - Frame interactions from a self-conscious perspective
-    - Highlight emotional vulnerability and sensitivity
-    - Approach interactions with hesitance and reluctance
-    """,
-    state: [
-      verbal_expression: 0.6,
-      nonverbal_communication: 0.5,
-      social_engagement: 0.4,
-      self_perception: 0.7,
-      emotional_regulation: 0.6
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions slightly ease social anxiety, boosting verbal expression and self-perception.
-    %__MODULE__{
+    %{
       state
       | verbal_expression: min(1.0, state.verbal_expression + 0.1),
         self_perception: min(1.0, state.self_perception + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions intensify social anxiety, reducing engagement and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.2, state.social_engagement - 0.15),
         emotional_regulation: max(0.2, state.emotional_regulation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
+  def handle_event(state, %{type: :familiar_environment}) do
     # Familiar environments provide comfort, slightly enhancing nonverbal communication.
-    %__MODULE__{
+    %{
       state
       | nonverbal_communication: min(1.0, state.nonverbal_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unfamiliar_environment}) do
+  def handle_event(state, %{type: :unfamiliar_environment}) do
     # Unfamiliar environments increase anxiety, decreasing verbal expression and engagement.
-    %__MODULE__{
+    %{
       state
       | verbal_expression: max(0.2, state.verbal_expression - 0.1),
         social_engagement: max(0.2, state.social_engagement - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

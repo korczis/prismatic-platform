@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Affective.Resilience do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Resilience{}
@@ -114,50 +114,49 @@ defmodule PrismaticTraits.Affective.Resilience do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances resilience by boosting confidence and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | confidence_boosting: min(1.0, state.confidence_boosting + 0.1),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations challenge resilience, demanding enhanced stress management and adaptability.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.2, state.stress_management - 0.2),
         adaptability: max(0.2, state.adaptability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # Successfully resolving conflict can improve problem solving and stress management, enhancing resilience.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.15),
         stress_management: min(1.0, state.stress_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :social_support_received}) do
+  def handle_event(state, %{type: :social_support_received}) do
     # Receiving social support strengthens resilience by boosting confidence and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | confidence_boosting: min(1.0, state.confidence_boosting + 0.15),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -165,13 +164,13 @@ defmodule PrismaticTraits.Affective.Resilience do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -186,7 +185,7 @@ defmodule PrismaticTraits.Affective.Resilience do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -201,11 +200,10 @@ defmodule PrismaticTraits.Affective.Resilience do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

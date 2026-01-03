@@ -81,34 +81,34 @@ defmodule PrismaticTraits.Social.EmpatheticUnderstanding do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions strengthen empathetic understanding by enhancing emotional resonance and active listening.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         active_listening: min(1.0, state.active_listening + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may reduce empathetic responses, challenging relationship building and conflict resolution skills.
-    %__MODULE__{
+    %{
       state
       | relationship_building: max(0.5, state.relationship_building - 0.2),
         conflict_resolution: max(0.5, state.conflict_resolution - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_support_request}) do
+  def handle_event(state, %{type: :emotional_support_request}) do
     # Providing emotional support reinforces empathetic understanding by strengthening emotional support and active listening.
-    %__MODULE__{
+    %{
       state
       | emotional_support: min(1.0, state.emotional_support + 0.1),
         active_listening: min(1.0, state.active_listening + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

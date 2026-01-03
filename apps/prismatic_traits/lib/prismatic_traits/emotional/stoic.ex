@@ -85,34 +85,34 @@ defmodule PrismaticTraits.Emotional.Stoic do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions reinforce the stoic's calm nature, enhancing emotional resilience and interpersonal balance.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: min(1.0, state.emotional_resilience + 0.1),
         interpersonal_balance: min(1.0, state.interpersonal_balance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations slightly lower a stoic's ability to remain unaffected, challenging their stress handling capacity.
-    %__MODULE__{
+    %{
       state
       | stress_handling: max(0.5, state.stress_handling - 0.15),
         emotional_resilience: max(0.6, state.emotional_resilience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
+  def handle_event(state, %{type: :complex_decision}) do
     # Complex decisions require more cognitive effort, slightly reducing decision-making effectiveness and communication clarity.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.6, state.decision_making - 0.1),
         communication_clarity: max(0.7, state.communication_clarity - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

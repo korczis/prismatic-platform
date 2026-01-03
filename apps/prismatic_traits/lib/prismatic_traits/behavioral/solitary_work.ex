@@ -3,80 +3,48 @@ defmodule PrismaticTraits.Behavioral.SolitaryWork do
   Solitary_work trait implementation representing the preference for working alone and independently.
 
   This trait reflects a tendency toward self-directed focus, deep concentration, and a preference for minimal social interaction. It influences behaviors such as task completion, creative problem-solving, and response to collaborative efforts.Solitary Work encapsulates the preference for independently tackling tasks and projects. Individuals with this trait often excel in environments where they can focus deeply without distractions. They are inclined towards introspective thinking and may display a preference for minimal social interaction, influencing their approach to communication and problem-solving.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.DeepFocus,
-      PrismaticTraits.Creative.ImaginativeThinking,
-      PrismaticTraits.Personality.Introversion
-    ],
-    opposing_traits: [
-      PrismaticTraits.Behavioral.TeamCollaboration,
-      PrismaticTraits.Social.Extroversion,
-      PrismaticTraits.Cognitive.GroupThink
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :task_completion,
-      :creative_problem_solving,
-      :focus_intensity,
-      :independent_thinking,
-      :stress_management
-    ],
-    prompt_instructions: """
-    Express solitary work by emphasizing independent thought and minimal reliance on social cues.
+  """
 
-    Specifically:
-    - Maintain a reflective and introspective tone.
-    - Use precise and thoughtful language.
-    - Frame perspectives from an internal viewpoint.
-    - Convey emotions subtly and without overt expression.
-    - Approach interactions with a reserved and thoughtful demeanor.
-    """,
-    state: [
-      focus_intensity: 0.85,
-      creativity_level: 0.9,
-      social_aversion: 0.7,
-      stress_resilience: 0.75
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback can enhance focus and creativity, reinforcing solitary tendencies.
-    %__MODULE__{
+    %{
       state
       | focus_intensity: min(1.0, state.focus_intensity + 0.1),
         creativity_level: min(1.0, state.creativity_level + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can slightly reduce focus and increase aversion to social interaction.
-    %__MODULE__{
+    %{
       state
       | focus_intensity: max(0.2, state.focus_intensity - 0.1),
         social_aversion: min(1.0, state.social_aversion + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress can reduce stress resilience and focus intensity.
-    %__MODULE__{
+    %{
       state
       | focus_intensity: max(0.2, state.focus_intensity - 0.15),
         stress_resilience: max(0.2, state.stress_resilience - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :quiet_environment}) do
+  def handle_event(state, %{type: :quiet_environment}) do
     # A quiet environment enhances focus and reduces stress.
-    %__MODULE__{
+    %{
       state
       | focus_intensity: min(1.0, state.focus_intensity + 0.2),
         stress_resilience: min(1.0, state.stress_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

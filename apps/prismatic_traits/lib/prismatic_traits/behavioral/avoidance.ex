@@ -82,43 +82,43 @@ defmodule PrismaticTraits.Behavioral.Avoidance do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback can slightly reduce avoidance by building confidence.
-    %__MODULE__{
+    %{
       state
       | risk_aversion: max(0.5, state.risk_aversion - 0.1),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback increases avoidance as it reinforces fear of failure.
-    %__MODULE__{
+    %{
       state
       | risk_aversion: min(1.0, state.risk_aversion + 0.15),
         emotional_regulation: max(0.5, state.emotional_regulation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
+  def handle_event(state, %{type: :conflict_scenario}) do
     # Encounters with conflict significantly heighten avoidance to evade confrontation.
-    %__MODULE__{
+    %{
       state
       | conflict_avoidance: min(1.0, state.conflict_avoidance + 0.2),
         emotional_regulation: max(0.4, state.emotional_regulation - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  def handle_event(state, %{type: :complex_task}) do
     # Complex tasks may increase avoidance due to perceived difficulty.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.4, state.decision_making - 0.2),
         risk_aversion: min(1.0, state.risk_aversion + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

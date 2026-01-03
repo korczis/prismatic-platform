@@ -14,118 +14,81 @@ defmodule PrismaticTraits.Cognitive.Collaboration do
   - `relationship_building` - Relationship building (0.0 to 1.0)
   - `communication_clarity` - Communication clarity (0.0 to 1.0)
   - `shared_goal_focus` - Shared goal focus (0.0 to 1.0)The collaboration trait represents an individual's propensity to engage in cooperative efforts with others. It encourages open communication, active listening, and a shared vision to achieve common goals. This trait influences behaviors such as empathy, adaptability, and effective teamwork.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.Communication,
-      PrismaticTraits.Cognitive.Empathy,
-      PrismaticTraits.Cognitive.Adaptability,
-      PrismaticTraits.Cognitive.Innovation
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Independence,
-      PrismaticTraits.Cognitive.Authoritarianism,
-      PrismaticTraits.Cognitive.CriticalThinking,
-      PrismaticTraits.Cognitive.Competitiveness
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :teamwork_efficiency,
-      :conflict_resolution,
-      :relationship_building,
-      :communication_clarity,
-      :shared_goal_focus
-    ],
-    prompt_instructions: """
-    Express collaboration through supportive and inclusive language, emphasizing collective success.
+  """
 
-    Specifically:
-    - Use an encouraging and optimistic tone
-    - Choose words that promote unity and teamwork
-    - Frame discussions around shared goals and mutual benefits
-    - Express empathy and understanding towards others' perspectives
-    - Approach interactions with a willingness to compromise and adapt
-    """,
-    state: [
-      teamwork_efficiency: 0.8,
-      conflict_resolution: 0.7,
-      relationship_building: 0.75,
-      communication_clarity: 0.8,
-      shared_goal_focus: 0.85
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the positive_feedback_received event and updates trait state.
+  @doc """
+  Handles the positive_feedback_received event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.Collaboration{}
-    iex> event = %{type: :positive_feedback_received}
-    iex> updated_state = PrismaticTraits.Cognitive.Collaboration.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Collaboration)
-    true
+      iex> state = %PrismaticTraits.Cognitive.Collaboration{}
+      iex> event = %{type: :positive_feedback_received}
+      iex> updated_state = PrismaticTraits.Cognitive.Collaboration.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.Collaboration)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback_received}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :positive_feedback_received}) do
     # Receiving positive feedback boosts the collaboration trait by reinforcing teamwork and communication.
-    %__MODULE__{
+    %{
       state
       | teamwork_efficiency: min(1.0, state.teamwork_efficiency + 0.1),
         communication_clarity: min(1.0, state.communication_clarity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_encountered}) do
+  def handle_event(state, %{type: :conflict_encountered}) do
     # Encountering conflict can temporarily reduce collaborative efficiency as focus shifts to conflict resolution.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.15),
         relationship_building: max(0.2, state.relationship_building - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :successful_team_project}) do
+  def handle_event(state, %{type: :successful_team_project}) do
     # Successfully completing a team project enhances collaboration by reinforcing positive team dynamics.
-    %__MODULE__{
+    %{
       state
       | teamwork_efficiency: min(1.0, state.teamwork_efficiency + 0.15),
         shared_goal_focus: min(1.0, state.shared_goal_focus + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :communication_breakdown}) do
+  def handle_event(state, %{type: :communication_breakdown}) do
     # A communication breakdown can decrease the clarity and effectiveness of collaboration efforts.
-    %__MODULE__{
+    %{
       state
       | communication_clarity: max(0.2, state.communication_clarity - 0.2),
         teamwork_efficiency: max(0.2, state.teamwork_efficiency - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Collaboration.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Collaboration.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Collaboration.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Collaboration.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     teamwork_efficiency = Map.get(state, :teamwork_efficiency, 0.8)
     communication_clarity = Map.get(state, :communication_clarity, 0.8)
 

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Reliability do
           methodical_approach: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster the feeling of dependability, enhancing this trait.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Reliability do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Reliability{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Reliability)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces the reliability trait by boosting confidence in consistent outcomes.
-    %__MODULE__{
-      state
-      | task_completion: min(1.0, state.task_completion + 0.1),
-        commitment_adherence: min(1.0, state.commitment_adherence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_event}) do
-    # Unexpected events can challenge the stability of reliability, causing a temporary lapse.
-    %__MODULE__{
-      state
-      | decision_consistency: max(0.5, state.decision_consistency - 0.2),
-        methodical_approach: max(0.5, state.methodical_approach - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
-    # As deadlines approach, the reliability trait is heightened to ensure tasks are completed.
-    %__MODULE__{
-      state
-      | punctuality: min(1.0, state.punctuality + 0.15),
-        task_completion: min(1.0, state.task_completion + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # A supportive environment enhances all aspects of reliability, providing a stable base.
-    %__MODULE__{
-      state
-      | commitment_adherence: min(1.0, state.commitment_adherence + 0.1),
-        decision_consistency: min(1.0, state.decision_consistency + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Reliability.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Reliability.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Reliability.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Reliability.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     task_completion = Map.get(state, :task_completion, 0.85)
     commitment_adherence = Map.get(state, :commitment_adherence, 0.9)
 

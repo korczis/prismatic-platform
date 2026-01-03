@@ -85,34 +85,34 @@ defmodule PrismaticTraits.Behavioral.Cautiousness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances confidence, slightly reducing cautiousness in communication and decision-making.
-    %__MODULE__{
+    %{
       state
       | interpersonal_communication: min(1.0, state.interpersonal_communication + 0.1),
         decision_making_process: min(1.0, state.decision_making_process + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_outcome}) do
+  def handle_event(state, %{type: :negative_outcome}) do
     # Experiencing a negative outcome increases cautiousness, leading to more careful risk assessment.
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.15),
         stress_response: min(1.0, state.stress_response + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes challenge adaptation, increasing cautiousness in stress response and adaptation.
-    %__MODULE__{
+    %{
       state
       | adaptation_to_change: max(0.2, state.adaptation_to_change - 0.2),
         stress_response: min(1.0, state.stress_response + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

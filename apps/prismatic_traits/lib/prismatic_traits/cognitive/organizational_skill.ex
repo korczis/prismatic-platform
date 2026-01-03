@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.OrganizationalSkill do
           systematic_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the ability to organize by providing supportive feedback and collaboration.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.OrganizationalSkill do
     ]
 
   @impl true
-@doc """
-Handles the successful_completion event and updates trait state.
+  @doc """
+  Handles the successful_completion event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.OrganizationalSkill{}
     iex> event = %{type: :successful_completion}
@@ -111,67 +110,29 @@ Handles the successful_completion event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.OrganizationalSkill)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :successful_completion}) do
+  """
 
-    # Successful task completion reinforces organizational skills, increasing confidence in task management and systematic thinking.
-    %__MODULE__{
-      state
-      | task_management: min(1.0, state.task_management + 0.1),
-        systematic_thinking: min(1.0, state.systematic_thinking + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :missed_deadline}) do
-    # Missing a deadline can decrease confidence in time management and priority setting, leading to a temporary reduction in these areas.
-    %__MODULE__{
-      state
-      | time_management: max(0.2, state.time_management - 0.15),
-        priority_setting: max(0.2, state.priority_setting - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
-    # High-pressure situations can test organizational skills, sometimes leading to decreased resource allocation and task management capabilities.
-    %__MODULE__{
-      state
-      | resource_allocation: max(0.2, state.resource_allocation - 0.1),
-        task_management: max(0.2, state.task_management - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Receiving positive feedback can boost confidence and enhance systematic thinking and priority setting.
-    %__MODULE__{
-      state
-      | systematic_thinking: min(1.0, state.systematic_thinking + 0.1),
-        priority_setting: min(1.0, state.priority_setting + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.OrganizationalSkill.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.OrganizationalSkill.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.OrganizationalSkill.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.OrganizationalSkill.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     task_management = Map.get(state, :task_management, 0.8)
     time_management = Map.get(state, :time_management, 0.75)
     resource_allocation = Map.get(state, :resource_allocation, 0.7)

@@ -20,68 +20,51 @@ defmodule PrismaticTraits.Communicative.AggressiveDebate do
   ]
 
   @influence_aspects [
-      :argument_strength,
-      :persuasiveness,
-      :verbal_dominance,
-      :conflict_navigation,
-      :opinion_assertion
-    ],
-    prompt_instructions: """
-    Express the Aggressive Debate trait by focusing on assertive and convincing discourse.
-
-    Specifically:
-    - Use a confident and assertive tone
-    - Choose words that convey strength and certainty
-    - Frame arguments in a persuasive and compelling manner
-    - Express emotions with intensity and passion
-    - Approach interactions with a goal of leading the conversation
-    """,
-    state: [
-      argument_strength: 0.8,
-      persuasiveness: 0.75,
-      verbal_dominance: 0.7,
-      conflict_navigation: 0.65,
-      opinion_assertion: 0.85
-    ]
+    :argument_strength,
+    :persuasiveness,
+    :verbal_dominance,
+    :conflict_navigation,
+    :opinion_assertion
+  ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :engage_debate}) do
+  def handle_event(state, %{type: :engage_debate}) do
     # Engaging in a debate typically enhances argument strength and verbal dominance.
-    %__MODULE__{
+    %{
       state
       | argument_strength: min(1.0, state.argument_strength + 0.1),
         verbal_dominance: min(1.0, state.verbal_dominance + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :receive_criticism}) do
+  def handle_event(state, %{type: :receive_criticism}) do
     # Receiving criticism might decrease persuasiveness and opinion assertion temporarily.
-    %__MODULE__{
+    %{
       state
       | persuasiveness: max(0.5, state.persuasiveness - 0.1),
         opinion_assertion: max(0.6, state.opinion_assertion - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resolution_achieved}) do
+  def handle_event(state, %{type: :resolution_achieved}) do
     # Achieving resolution in a debate can stabilize the trait's intensity.
-    %__MODULE__{
+    %{
       state
       | argument_strength: max(0.7, state.argument_strength - 0.1),
         conflict_navigation: min(1.0, state.conflict_navigation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :heated_argument}) do
+  def handle_event(state, %{type: :heated_argument}) do
     # Participating in a heated argument can increase verbal dominance but may strain persuasiveness.
-    %__MODULE__{
+    %{
       state
       | verbal_dominance: min(1.0, state.verbal_dominance + 0.1),
         persuasiveness: max(0.5, state.persuasiveness - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

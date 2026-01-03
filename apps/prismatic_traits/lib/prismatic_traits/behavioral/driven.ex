@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Behavioral.Driven do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement_unlocked}) do
+  def handle_event(state, %{type: :achievement_unlocked}) do
     # Unlocking an achievement boosts motivation and goal focus.
-    %__MODULE__{
+    %{
       state
       | goal_focused: min(1.0, state.goal_focused + 0.1),
         motivation_level: min(1.0, state.motivation_level + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback_encountered}) do
+  def handle_event(state, %{type: :setback_encountered}) do
     # Encountering a setback challenges resilience and may reduce persistence temporarily.
-    %__MODULE__{
+    %{
       state
       | persistence: max(0.5, state.persistence - 0.15),
         resilience: max(0.6, state.resilience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces drive and adaptability.
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.15),
         motivation_level: min(1.0, state.motivation_level + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_arisen}) do
+  def handle_event(state, %{type: :conflict_arisen}) do
     # A conflict can reduce adaptability and focus but can be a catalyst for growth.
-    %__MODULE__{
+    %{
       state
       | adaptability: max(0.5, state.adaptability - 0.2),
         goal_focused: max(0.7, state.goal_focused - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -81,43 +81,43 @@ defmodule PrismaticTraits.Behavioral.Impulsive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement enhances impulsivity by rewarding spontaneous actions.
-    %__MODULE__{
+    %{
       state
       | spontaneity: min(1.0, state.spontaneity + 0.1),
         risk_aversion: max(0.0, state.risk_aversion - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can reduce impulsivity by encouraging more cautious behavior.
-    %__MODULE__{
+    %{
       state
       | spontaneity: max(0.0, state.spontaneity - 0.1),
         risk_aversion: min(1.0, state.risk_aversion + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress typically increases impulsivity as individuals react more quickly and with less thought.
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: min(1.0, state.emotional_intensity + 0.1),
         patience: max(0.0, state.patience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  def handle_event(state, %{type: :calm_environment}) do
     # A calm environment can slightly reduce impulsivity by providing space for reflection.
-    %__MODULE__{
+    %{
       state
       | patience: min(1.0, state.patience + 0.1),
         focus_on_long_term: min(1.0, state.focus_on_long_term + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

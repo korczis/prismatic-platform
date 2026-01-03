@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Emotional.Expressiveness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions increase expressiveness, enhancing verbal and nonverbal communication.
-    %__MODULE__{
+    %{
       state
       | verbal_communication: min(1.0, state.verbal_communication + 0.1),
         nonverbal_cues: min(1.0, state.nonverbal_cues + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may reduce expressiveness as individuals become more reserved.
-    %__MODULE__{
+    %{
       state
       | verbal_communication: max(0.2, state.verbal_communication - 0.2),
         social_bonding: max(0.2, state.social_bonding - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :artistic_challenge}) do
+  def handle_event(state, %{type: :artistic_challenge}) do
     # Artistic challenges can boost expressiveness as individuals are motivated to convey emotions creatively.
-    %__MODULE__{
+    %{
       state
       | artistic_expression: min(1.0, state.artistic_expression + 0.2),
         emotional_resonance: min(1.0, state.emotional_resonance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :public_speaking_event}) do
+  def handle_event(state, %{type: :public_speaking_event}) do
     # Public speaking events can temporarily decrease expressiveness due to self-consciousness.
-    %__MODULE__{
+    %{
       state
       | verbal_communication: max(0.3, state.verbal_communication - 0.1),
         nonverbal_cues: max(0.3, state.nonverbal_cues - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

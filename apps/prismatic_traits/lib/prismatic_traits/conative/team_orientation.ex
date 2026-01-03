@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Conative.TeamOrientation do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Conative.TeamOrientation{}
@@ -112,50 +112,49 @@ defmodule PrismaticTraits.Conative.TeamOrientation do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances team dynamics and reinforces collaborative behaviors.
-    %__MODULE__{
+    %{
       state
       | group_dynamics: min(1.0, state.group_dynamics + 0.1),
         communication_efficiency: min(1.0, state.communication_efficiency + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can undermine team trust and reduce willingness to communicate openly.
-    %__MODULE__{
+    %{
       state
       | group_dynamics: max(0.2, state.group_dynamics - 0.15),
         communication_efficiency: max(0.2, state.communication_efficiency - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may challenge the trait's ability to maintain harmony, impacting conflict resolution.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.2),
         collaborative_problem_solving: max(0.2, state.collaborative_problem_solving - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_success}) do
+  def handle_event(state, %{type: :team_success}) do
     # Successful team outcomes enhance shared goal alignment and reinforce positive team orientation behaviors.
-    %__MODULE__{
+    %{
       state
       | shared_goal_alignment: min(1.0, state.shared_goal_alignment + 0.2),
         collaborative_problem_solving: min(1.0, state.collaborative_problem_solving + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Conative.TeamOrientation do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Conative.TeamOrientation do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Conative.TeamOrientation do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

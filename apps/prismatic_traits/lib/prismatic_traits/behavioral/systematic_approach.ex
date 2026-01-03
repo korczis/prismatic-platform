@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Behavioral.SystematicApproach do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances confidence in systematic methods, increasing task management efficiency.
-    %__MODULE__{
+    %{
       state
       | task_management: min(1.0, state.task_management + 0.1),
         communication_clarity: min(1.0, state.communication_clarity + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :deadline_pressure}) do
+  def handle_event(state, %{type: :deadline_pressure}) do
     # Deadline pressure might cause stress, slightly decreasing planning skills and decision-making quality.
-    %__MODULE__{
+    %{
       state
       | planning_skills: max(0.2, state.planning_skills - 0.1),
         decision_making: max(0.2, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
+  def handle_event(state, %{type: :new_challenge}) do
     # New challenges engage problem-solving but may initially decrease efficiency in task management.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.15),
         task_management: max(0.2, state.task_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks enhance systematic skills, increasing planning and decision-making efficacy.
-    %__MODULE__{
+    %{
       state
       | planning_skills: min(1.0, state.planning_skills + 0.1),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

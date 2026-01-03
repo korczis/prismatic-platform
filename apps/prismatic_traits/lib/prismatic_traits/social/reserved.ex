@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Social.Reserved do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions can increase comfort in social settings for reserved individuals.
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.15),
         emotional_sharing: min(1.0, state.emotional_sharing + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions may lead to withdrawal and decreased social engagement.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.2, state.social_engagement - 0.2),
         emotional_sharing: max(0.2, state.emotional_sharing - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_setting}) do
+  def handle_event(state, %{type: :familiar_setting}) do
     # Being in familiar settings can boost comfort and willingness to engage.
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.1),
         introspection_level: max(0.2, state.introspection_level - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :large_group_setting}) do
+  def handle_event(state, %{type: :large_group_setting}) do
     # Large groups may decrease engagement and increase introspection.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.2, state.social_engagement - 0.15),
         introspection_level: min(1.0, state.introspection_level + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

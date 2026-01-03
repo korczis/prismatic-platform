@@ -92,13 +92,13 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Motivational.SelfReliance{}
@@ -116,50 +116,49 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback enhances self-reliance by boosting confidence in one's abilities.
-    %__MODULE__{
+    %{
       state
       | independent_decision_making: min(1.0, state.independent_decision_making + 0.1),
         self_motivation: min(1.0, state.self_motivation + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :constructive_criticism}) do
+  def handle_event(state, %{type: :constructive_criticism}) do
     # Constructive criticism can slightly lower self-reliance as it introduces doubt in personal judgment.
-    %__MODULE__{
+    %{
       state
       | independent_decision_making: max(0.5, state.independent_decision_making - 0.1),
         resilience_under_pressure: max(0.5, state.resilience_under_pressure - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress can reduce self-reliance by overwhelming one's ability to self-manage.
-    %__MODULE__{
+    %{
       state
       | autonomous_problem_solving: max(0.5, state.autonomous_problem_solving - 0.15),
         resilience_under_pressure: max(0.5, state.resilience_under_pressure - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :successful_project_completion}) do
+  def handle_event(state, %{type: :successful_project_completion}) do
     # Successfully completing a project reinforces self-reliance by affirming capability.
-    %__MODULE__{
+    %{
       state
       | proactive_goal_setting: min(1.0, state.proactive_goal_setting + 0.1),
         self_motivation: min(1.0, state.self_motivation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -167,13 +166,13 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -188,7 +187,7 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -203,11 +202,10 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

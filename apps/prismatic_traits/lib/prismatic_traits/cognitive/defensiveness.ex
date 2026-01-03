@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Defensiveness do
           conflict_resolution: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions may slightly decrease defensiveness as trust builds
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Defensiveness do
     ]
 
   @impl true
-@doc """
-Handles the received_criticism event and updates trait state.
+  @doc """
+  Handles the received_criticism event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Defensiveness{}
     iex> event = %{type: :received_criticism}
@@ -115,67 +114,29 @@ Handles the received_criticism event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Defensiveness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :received_criticism}) do
+  """
 
-    # Criticism tends to increase defensiveness as the individual feels the need to protect their self-esteem
-    %__MODULE__{
-      state
-      | feedback_processing: max(0.2, state.feedback_processing - 0.1),
-        trust_building: max(0.2, state.trust_building - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :received_support}) do
-    # Supportive interactions can decrease defensiveness as trust is reinforced
-    %__MODULE__{
-      state
-      | feedback_processing: min(1.0, state.feedback_processing + 0.1),
-        trust_building: min(1.0, state.trust_building + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations naturally escalate defensiveness due to perceived threats
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.2, state.conflict_resolution - 0.15),
-        risk_assessment: min(1.0, state.risk_assessment + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stable_environment}) do
-    # A stable environment helps reduce defensiveness as predictability and safety are increased
-    %__MODULE__{
-      state
-      | trust_building: min(1.0, state.trust_building + 0.1),
-        communication_style: min(1.0, state.communication_style + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Defensiveness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Defensiveness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Defensiveness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Defensiveness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     feedback_processing = Map.get(state, :feedback_processing, 0.7)
     trust_building = Map.get(state, :trust_building, 0.6)
     risk_assessment = Map.get(state, :risk_assessment, 0.8)

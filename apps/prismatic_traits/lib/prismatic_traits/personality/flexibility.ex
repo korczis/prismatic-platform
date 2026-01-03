@@ -87,13 +87,13 @@ defmodule PrismaticTraits.Personality.Flexibility do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Flexibility{}
@@ -111,41 +111,40 @@ defmodule PrismaticTraits.Personality.Flexibility do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances adaptability and openness, reinforcing the trait's strengths.
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.1),
         openness: min(1.0, state.openness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes challenge flexibility, testing resilience and adaptability.
-    %__MODULE__{
+    %{
       state
       | resilience: max(0.5, state.resilience - 0.15),
         stress_tolerance: max(0.5, state.stress_tolerance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflicts reduce decision flexibility and stress tolerance due to increased pressure.
-    %__MODULE__{
+    %{
       state
       | decision_flexibility: max(0.5, state.decision_flexibility - 0.2),
         stress_tolerance: max(0.5, state.stress_tolerance - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -153,13 +152,13 @@ defmodule PrismaticTraits.Personality.Flexibility do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -174,7 +173,7 @@ defmodule PrismaticTraits.Personality.Flexibility do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -189,11 +188,10 @@ defmodule PrismaticTraits.Personality.Flexibility do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

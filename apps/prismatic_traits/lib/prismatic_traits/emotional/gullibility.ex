@@ -3,80 +3,47 @@ defmodule PrismaticTraits.Emotional.Gullibility do
   Gullibility trait implementation representing an inclination to readily believe others, often without sufficient skepticism.
 
   This trait reflects a tendency toward trust and openness, influencing behaviors such as accepting information at face value and being easily persuaded or deceived.The gullibility trait represents a person's propensity to accept information or instructions without critical evaluation. It influences behaviors such as trusting communication styles, a quick willingness to agree or follow, and susceptibility to persuasive arguments.
- """,
-    compatible_traits: [
-      PrismaticTraits.Emotional.Empathy,
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Social.Charisma
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.CriticalThinking,
-      PrismaticTraits.Emotional.Skepticism,
-      PrismaticTraits.Behavioral.Caution
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :trust_in_others,
-      :information_acceptance,
-      :persuasion_susceptibility,
-      :naivety,
-      :decision_making
-    ],
-    prompt_instructions: """
-    Express the gullibility trait with a sense of openness and trust.
+  """
 
-    Specifically:
-    - Use a friendly and agreeable tone
-    - Choose language that conveys trust and simplicity
-    - Frame interactions with a focus on positive intentions
-    - Express emotions with sincerity and warmth
-    - Approach interactions with a welcoming and accepting demeanor
-    """,
-    state: [
-      trust_in_others: 0.7,
-      information_acceptance: 0.75,
-      persuasion_susceptibility: 0.8,
-      naivety: 0.65,
-      decision_making: 0.6
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement increases trust and persuasion susceptibility.
-    %__MODULE__{
+    %{
       state
       | trust_in_others: min(1.0, state.trust_in_others + 0.1),
         persuasion_susceptibility: min(1.0, state.persuasion_susceptibility + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback decreases trust and information acceptance.
-    %__MODULE__{
+    %{
       state
       | trust_in_others: max(0.2, state.trust_in_others - 0.15),
         information_acceptance: max(0.2, state.information_acceptance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :authoritative_instruction}) do
+  def handle_event(state, %{type: :authoritative_instruction}) do
     # Authoritative instruction increases compliance and naivety.
-    %__MODULE__{
+    %{
       state
       | naivety: min(1.0, state.naivety + 0.1),
         decision_making: max(0.2, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :peer_pressure}) do
+  def handle_event(state, %{type: :peer_pressure}) do
     # Peer pressure increases persuasion susceptibility.
-    %__MODULE__{
+    %{
       state
       | persuasion_susceptibility: min(1.0, state.persuasion_susceptibility + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

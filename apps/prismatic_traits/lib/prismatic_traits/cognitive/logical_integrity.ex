@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.LogicalIntegrity do
           logical_consistency: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces logical confidence, boosting analytical clarity
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.LogicalIntegrity do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.LogicalIntegrity{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.LogicalIntegrity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces confidence in logical reasoning, enhancing clarity and consistency
-    %__MODULE__{
-      state
-      | coherent_reasoning: min(1.0, state.coherent_reasoning + 0.1),
-        analytical_clarity: min(1.0, state.analytical_clarity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback might cause self-doubt, slightly reducing logical coherence
-    %__MODULE__{
-      state
-      | coherent_reasoning: max(0.5, state.coherent_reasoning - 0.1),
-        logical_consistency: max(0.5, state.logical_consistency - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_challenge}) do
-    # Complex challenges stimulate deeper logical processing, enhancing methodical problem-solving
-    %__MODULE__{
-      state
-      | methodical_problem_solving: min(1.0, state.methodical_problem_solving + 0.15),
-        structured_communication: min(1.0, state.structured_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations may challenge logical integrity, reducing clarity and consistency
-    %__MODULE__{
-      state
-      | analytical_clarity: max(0.5, state.analytical_clarity - 0.2),
-        logical_consistency: max(0.5, state.logical_consistency - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.LogicalIntegrity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.LogicalIntegrity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.LogicalIntegrity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.LogicalIntegrity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     coherent_reasoning = Map.get(state, :coherent_reasoning, 0.7)
     _methodical_problem_solving = Map.get(state, :methodical_problem_solving, 0.7)
 

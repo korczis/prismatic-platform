@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DistractedFocus do
           task_completion_rate: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions help to momentarily anchor attention, offering a slight improvement in focus.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.DistractedFocus do
     ]
 
   @impl true
-@doc """
-Handles the start_new_task event and updates trait state.
+  @doc """
+  Handles the start_new_task event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DistractedFocus{}
     iex> event = %{type: :start_new_task}
@@ -114,67 +113,29 @@ Handles the start_new_task event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DistractedFocus)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :start_new_task}) do
+  """
 
-    # Starting a new task can temporarily heighten focus due to novelty, increasing multitasking ability and attention span.
-    %__MODULE__{
-      state
-      | attention_span: min(1.0, state.attention_span + 0.1),
-        multitasking_ability: min(1.0, state.multitasking_ability + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_stress}) do
-    # Stressful situations can fragment focus, reducing both attention span and task completion rate.
-    %__MODULE__{
-      state
-      | attention_span: max(0.3, state.attention_span - 0.2),
-        task_completion_rate: max(0.3, state.task_completion_rate - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :receive_feedback}) do
-    # Receiving feedback, especially positive, can stabilize engagement and slightly improve focus drift.
-    %__MODULE__{
-      state
-      | engagement_style: min(1.0, state.engagement_style + 0.1),
-        focus_drift: max(0.5, state.focus_drift - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :change_environment}) do
-    # Changing environments, especially to a quiet or stable one, can improve attention span and engagement style.
-    %__MODULE__{
-      state
-      | attention_span: min(1.0, state.attention_span + 0.1),
-        engagement_style: min(1.0, state.engagement_style + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DistractedFocus.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DistractedFocus.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DistractedFocus.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DistractedFocus.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     attention_span = Map.get(state, :attention_span, 0.55)
     _multitasking_ability = Map.get(state, :multitasking_ability, 0.7)
     _engagement_style = Map.get(state, :engagement_style, 0.6)

@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Communicative.DirectCommunication do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances the confidence in direct communication, increasing clarity and assertiveness.
-    %__MODULE__{
+    %{
       state
       | clarity_of_expression: min(1.0, state.clarity_of_expression + 0.1),
         assertiveness_in_communication: min(1.0, state.assertiveness_in_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback may cause the trait to decrease its assertiveness, affecting direct feedback provision.
-    %__MODULE__{
+    %{
       state
       | assertiveness_in_communication: max(0.5, state.assertiveness_in_communication - 0.1),
         direct_feedback_provision: max(0.5, state.direct_feedback_provision - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # In conflict situations, the trait might become overly blunt, affecting transparency and efficiency.
-    %__MODULE__{
+    %{
       state
       | transparency_in_interactions: max(0.6, state.transparency_in_interactions - 0.15),
         efficiency_of_message_delivery: max(0.7, state.efficiency_of_message_delivery - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment boosts all aspects of direct communication, enhancing clarity and transparency.
-    %__MODULE__{
+    %{
       state
       | clarity_of_expression: min(1.0, state.clarity_of_expression + 0.1),
         transparency_in_interactions: min(1.0, state.transparency_in_interactions + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

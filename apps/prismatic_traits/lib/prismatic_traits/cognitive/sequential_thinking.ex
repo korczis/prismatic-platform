@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SequentialThinking do
           linear_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance focus and clarity, bolstering linear reasoning and step-by-step analysis.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.SequentialThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SequentialThinking{}
     iex> event = %{type: :positive_feedback}
@@ -117,67 +116,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SequentialThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces the sequential thinking process, enhancing logical progression and structured problem-solving.
-    %__MODULE__{
-      state
-      | logical_progression: min(1.0, state.logical_progression + 0.1),
-        structured_problem_solving: min(1.0, state.structured_problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can disrupt the sequential flow, reducing efficiency in structured problem-solving.
-    %__MODULE__{
-      state
-      | methodical_planning: max(0.2, state.methodical_planning - 0.1),
-        linear_communication: max(0.2, state.linear_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
-    # Time pressure can lead to errors in step-by-step analysis, as sequential thinkers might feel rushed.
-    %__MODULE__{
-      state
-      | step_by_step_analysis: max(0.2, state.step_by_step_analysis - 0.15),
-        logical_progression: max(0.2, state.logical_progression - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
-    # Complex tasks demand detailed attention, potentially enhancing methodical planning if managed well.
-    %__MODULE__{
-      state
-      | methodical_planning: min(1.0, state.methodical_planning + 0.1),
-        structured_problem_solving: min(1.0, state.structured_problem_solving + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SequentialThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SequentialThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SequentialThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SequentialThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     logical_progression = Map.get(state, :logical_progression, 0.7)
     _methodical_planning = Map.get(state, :methodical_planning, 0.6)
 

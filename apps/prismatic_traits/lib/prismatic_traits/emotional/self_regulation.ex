@@ -83,34 +83,34 @@ defmodule PrismaticTraits.Emotional.SelfRegulation do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances self-regulation by boosting confidence and emotional stability.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: min(1.0, state.emotional_resilience + 0.1),
         self_awareness: min(1.0, state.self_awareness + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations challenge self-regulation, reducing the ability to manage emotions effectively.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.3, state.stress_management - 0.2),
         conflict_resolution: max(0.4, state.conflict_resolution - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
+  def handle_event(state, %{type: :conflict_encounter}) do
     # Encountering conflict can decrease self-regulation by provoking strong emotional responses.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: max(0.5, state.emotional_resilience - 0.1),
         conflict_resolution: max(0.5, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

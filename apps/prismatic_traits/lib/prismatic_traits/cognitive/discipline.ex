@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Discipline do
           resilience_to_distraction: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive support enhances focus and adherence to goals.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.Discipline do
     ]
 
   @impl true
-@doc """
-Handles the successful_task_completion event and updates trait state.
+  @doc """
+  Handles the successful_task_completion event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Discipline{}
     iex> event = %{type: :successful_task_completion}
@@ -116,67 +115,29 @@ Handles the successful_task_completion event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Discipline)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :successful_task_completion}) do
+  """
 
-    # Successfully completing a task reinforces the trait, boosting confidence in goal-setting and task completion.
-    %__MODULE__{
-      state
-      | task_completion: min(1.0, state.task_completion + 0.15),
-        goal_setting: min(1.0, state.goal_setting + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :encountered_distraction}) do
-    # Encountering a distraction can temporarily reduce discipline, affecting resilience and time management.
-    %__MODULE__{
-      state
-      | resilience_to_distraction: max(0.2, state.resilience_to_distraction - 0.2),
-        time_management: max(0.2, state.time_management - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :received_positive_feedback}) do
-    # Positive feedback enhances focus and attention to detail by reinforcing disciplined efforts.
-    %__MODULE__{
-      state
-      | attention_to_detail: min(1.0, state.attention_to_detail + 0.1),
-        time_management: min(1.0, state.time_management + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :facing_ambiguous_task}) do
-    # Ambiguity in tasks can challenge discipline, requiring more effort to maintain focus and detail.
-    %__MODULE__{
-      state
-      | attention_to_detail: max(0.3, state.attention_to_detail - 0.15),
-        resilience_to_distraction: max(0.3, state.resilience_to_distraction - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Discipline.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Discipline.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Discipline.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Discipline.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_setting = Map.get(state, :goal_setting, 0.7)
     _task_completion = Map.get(state, :task_completion, 0.7)
     attention_to_detail = Map.get(state, :attention_to_detail, 0.7)

@@ -87,13 +87,13 @@ defmodule PrismaticTraits.Interpersonal.Communication do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Interpersonal.Communication{}
@@ -111,50 +111,49 @@ defmodule PrismaticTraits.Interpersonal.Communication do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance communication skills by increasing receptiveness and clarity.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         clarity_of_expression: min(1.0, state.clarity_of_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can decrease openness and clarity, leading to defensive communication.
-    %__MODULE__{
+    %{
       state
       | active_listening: max(0.3, state.active_listening - 0.2),
         clarity_of_expression: max(0.3, state.clarity_of_expression - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
+  def handle_event(state, %{type: :conflict_scenario}) do
     # Conflict scenarios reduce communication effectiveness by making it harder to maintain empathy and clarity.
-    %__MODULE__{
+    %{
       state
       | empathy_in_communication: max(0.4, state.empathy_in_communication - 0.2),
         conflict_resolution_skills: max(0.3, state.conflict_resolution_skills - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :constructive_feedback}) do
+  def handle_event(state, %{type: :constructive_feedback}) do
     # Constructive feedback enhances adaptability and encourages growth in communication skills.
-    %__MODULE__{
+    %{
       state
       | adaptability_to_feedback: min(1.0, state.adaptability_to_feedback + 0.2),
         clarity_of_expression: min(1.0, state.clarity_of_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -162,13 +161,13 @@ defmodule PrismaticTraits.Interpersonal.Communication do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -183,7 +182,7 @@ defmodule PrismaticTraits.Interpersonal.Communication do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -198,11 +197,10 @@ defmodule PrismaticTraits.Interpersonal.Communication do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

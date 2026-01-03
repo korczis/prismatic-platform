@@ -92,13 +92,13 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.ResistanceToChange{}
@@ -116,50 +116,49 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback encourages stability and reinforces existing behaviors, enhancing communication style.
-    %__MODULE__{
+    %{
       state
       | communication_style: min(1.0, state.communication_style + 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :sudden_change}) do
+  def handle_event(state, %{type: :sudden_change}) do
     # Sudden changes challenge this trait, potentially decreasing decision making and problem solving effectiveness.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.5, state.decision_making - 0.2),
         problem_solving: max(0.5, state.problem_solving - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment fosters emotional resilience and enhances social interaction.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: min(1.0, state.emotional_resilience + 0.15),
         social_interaction: min(1.0, state.social_interaction + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations provoke a defensive response, potentially decreasing communication and social interaction.
-    %__MODULE__{
+    %{
       state
       | communication_style: max(0.5, state.communication_style - 0.2),
         social_interaction: max(0.5, state.social_interaction - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -167,13 +166,13 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -188,7 +187,7 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -203,11 +202,10 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

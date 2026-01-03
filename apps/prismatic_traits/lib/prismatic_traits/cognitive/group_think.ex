@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.GroupThink do
           norm_reinforcement: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the group's consensus and strengthen conformity.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.GroupThink do
     ]
 
   @impl true
-@doc """
-Handles the group_formation event and updates trait state.
+  @doc """
+  Handles the group_formation event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.GroupThink{}
     iex> event = %{type: :group_formation}
@@ -114,67 +113,29 @@ Handles the group_formation event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.GroupThink)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :group_formation}) do
+  """
 
-    # Group formation enhances the sense of belonging, increasing consensus drive and norm reinforcement.
-    %__MODULE__{
-      state
-      | consensus_drive: min(1.0, state.consensus_drive + 0.1),
-        norm_reinforcement: min(1.0, state.norm_reinforcement + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :external_challenge}) do
-    # External challenges can bring groups together, slightly increasing consensus drive but may also cause some conflict avoidance.
-    %__MODULE__{
-      state
-      | consensus_drive: min(1.0, state.consensus_drive + 0.05),
-        conflict_avoidance: min(1.0, state.conflict_avoidance + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :internal_conflict}) do
-    # Internal conflicts decrease consensus drive and increase dissent aversion as the group seeks stability.
-    %__MODULE__{
-      state
-      | consensus_drive: max(0.2, state.consensus_drive - 0.1),
-        dissent_aversion: min(1.0, state.dissent_aversion + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :innovation_push}) do
-    # An innovation push can challenge existing norms, decreasing norm reinforcement and innovation resistance.
-    %__MODULE__{
-      state
-      | norm_reinforcement: max(0.2, state.norm_reinforcement - 0.1),
-        innovation_resistance: max(0.2, state.innovation_resistance - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.GroupThink.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.GroupThink.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.GroupThink.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.GroupThink.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     consensus_drive = Map.get(state, :consensus_drive, 0.8)
     dissent_aversion = Map.get(state, :dissent_aversion, 0.7)
 

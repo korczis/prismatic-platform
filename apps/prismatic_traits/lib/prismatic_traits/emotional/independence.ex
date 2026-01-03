@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Emotional.Independence do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions enhance emotional resilience and self-reliance.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: min(1.0, state.emotional_resilience + 0.1),
         self_reliance: min(1.0, state.self_reliance + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations might test interpersonal boundaries but can strengthen decision-making autonomy.
-    %__MODULE__{
+    %{
       state
       | interpersonal_boundaries: max(0.5, state.interpersonal_boundaries - 0.1),
         decision_making_autonomy: min(1.0, state.decision_making_autonomy + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
+  def handle_event(state, %{type: :restrictive_environment}) do
     # Restrictive environments challenge self-reliance and decision-making autonomy.
-    %__MODULE__{
+    %{
       state
       | self_reliance: max(0.4, state.self_reliance - 0.2),
         decision_making_autonomy: max(0.5, state.decision_making_autonomy - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :autonomous_decision}) do
+  def handle_event(state, %{type: :autonomous_decision}) do
     # Making autonomous decisions strengthens self-reliance and decision-making autonomy.
-    %__MODULE__{
+    %{
       state
       | self_reliance: min(1.0, state.self_reliance + 0.1),
         decision_making_autonomy: min(1.0, state.decision_making_autonomy + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

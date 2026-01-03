@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AssertiveSelfExpression do
           clarity_of_thought: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster the confidence and clarity of expression.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.AssertiveSelfExpression do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AssertiveSelfExpression{}
     iex> event = %{type: :positive_feedback}
@@ -111,67 +110,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AssertiveSelfExpression)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances confidence, increasing verbal fluidity and persuasiveness.
-    %__MODULE__{
-      state
-      | verbal_fluidity: min(1.0, state.verbal_fluidity + 0.1),
-        persuasiveness: min(1.0, state.persuasiveness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
-    # Criticism can challenge self-assurance, reducing confidence in communication and self-advocacy.
-    %__MODULE__{
-      state
-      | confidence_in_communication: max(0.5, state.confidence_in_communication - 0.15),
-        self_advocacy: max(0.5, state.self_advocacy - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :public_speaking_event}) do
-    # Public speaking events can increase clarity of thought and confidence.
-    %__MODULE__{
-      state
-      | clarity_of_thought: min(1.0, state.clarity_of_thought + 0.15),
-        confidence_in_communication: min(1.0, state.confidence_in_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations might lead to a decrease in verbal fluidity and persuasiveness.
-    %__MODULE__{
-      state
-      | verbal_fluidity: max(0.6, state.verbal_fluidity - 0.2),
-        persuasiveness: max(0.6, state.persuasiveness - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AssertiveSelfExpression.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AssertiveSelfExpression.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AssertiveSelfExpression.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AssertiveSelfExpression.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     verbal_fluidity = Map.get(state, :verbal_fluidity, 0.8)
     confidence_in_communication = Map.get(state, :confidence_in_communication, 0.85)
     _self_advocacy = Map.get(state, :self_advocacy, 0.8)

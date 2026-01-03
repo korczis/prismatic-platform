@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigidity do
           adaptability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce structured thinking, enhancing focus and clarity.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigidity do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalRigidity{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalRigidity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces confidence in structured methods, enhancing decision-making and problem-solving capabilities.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_novel_situation}) do
-    # Exposure to novel situations challenges rigidity, requiring adjustment and adaptation, thus reducing rigidity temporarily.
-    %__MODULE__{
-      state
-      | adaptability: min(1.0, state.adaptability + 0.1),
-        decision_making: max(0.5, state.decision_making - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
-    # Conflict scenarios can decrease the effectiveness of structured methods, leading to decreased problem-solving efficiency.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.5, state.problem_solving - 0.1),
-        communication_style: max(0.5, state.communication_style - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
-    # Complex tasks can cause analysis paralysis, requiring a reduction in rigidity to improve effectiveness.
-    %__MODULE__{
-      state
-      | information_processing: max(0.5, state.information_processing - 0.1),
-        adaptability: min(1.0, state.adaptability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigidity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigidity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigidity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalRigidity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
     _information_processing = Map.get(state, :information_processing, 0.6)

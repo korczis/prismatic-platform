@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Empathetic do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions bolster the empathetic trait, enhancing emotional resonance and relationship-building capabilities.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         relationship_building: min(1.0, state.relationship_building + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # In conflict situations, the empathetic trait may be challenged, leading to a decrease in active listening and empathic communication.
-    %__MODULE__{
+    %{
       state
       | active_listening: max(0.2, state.active_listening - 0.2),
         empathic_communication: max(0.2, state.empathic_communication - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments enhance emotional intelligence and strengthen empathetic communication.
-    %__MODULE__{
+    %{
       state
       | emotional_intelligence: min(1.0, state.emotional_intelligence + 0.1),
         empathic_communication: min(1.0, state.empathic_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :hostile_environment}) do
+  def handle_event(state, %{type: :hostile_environment}) do
     # Hostile environments may suppress empathetic tendencies, decreasing emotional resonance and relationship-building.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: max(0.2, state.emotional_resonance - 0.15),
         relationship_building: max(0.2, state.relationship_building - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

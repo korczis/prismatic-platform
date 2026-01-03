@@ -84,36 +84,36 @@ defmodule PrismaticTraits.Emotional.ReactiveImpulsiveness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances emotional responsiveness and communication intensity
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.1),
         communication_intensity: min(1.0, state.communication_intensity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback reduces emotional responsiveness and risk taking behavior
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: max(0.2, state.emotional_responsiveness - 0.15),
         risk_taking_behavior: max(0.2, state.risk_taking_behavior - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations increase decision making speed but reduce social interaction style
-    %__MODULE__{
+    %{
       state
       | decision_making_speed: min(1.0, state.decision_making_speed + 0.2),
         social_interaction_style: max(0.2, state.social_interaction_style - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances all aspects of reactive impulsiveness
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.1),
         communication_intensity: min(1.0, state.communication_intensity + 0.1),
@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Emotional.ReactiveImpulsiveness do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

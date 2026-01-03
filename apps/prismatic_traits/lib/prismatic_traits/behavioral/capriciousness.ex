@@ -70,43 +70,43 @@ defmodule PrismaticTraits.Behavioral.Capriciousness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_unexpected_scenario}) do
+  def handle_event(state, %{type: :encounter_unexpected_scenario}) do
     # An unexpected scenario enhances the trait's expressiveness, increasing spontaneity and unpredictability.
-    %__MODULE__{
+    %{
       state
       | spontaneity: min(1.0, state.spontaneity + 0.1),
         unpredictability: min(1.0, state.unpredictability + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :experience_routine}) do
+  def handle_event(state, %{type: :experience_routine}) do
     # Experiencing routine can dampen capriciousness as predictability sets in, reducing impulsivity and spontaneity.
-    %__MODULE__{
+    %{
       state
       | spontaneity: max(0.3, state.spontaneity - 0.2),
         impulsivity: max(0.4, state.impulsivity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :engage_in_conflict}) do
+  def handle_event(state, %{type: :engage_in_conflict}) do
     # Conflict scenarios challenge this trait, often reducing emotional variability and impulsivity.
-    %__MODULE__{
+    %{
       state
       | impulsivity: max(0.5, state.impulsivity - 0.2),
         emotional_variability: max(0.6, state.emotional_variability - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :participate_in_creative_activity}) do
+  def handle_event(state, %{type: :participate_in_creative_activity}) do
     # Creative activities enhance spontaneity and unpredictability, fully engaging the capricious nature.
-    %__MODULE__{
+    %{
       state
       | spontaneity: min(1.0, state.spontaneity + 0.2),
         unpredictability: min(1.0, state.unpredictability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

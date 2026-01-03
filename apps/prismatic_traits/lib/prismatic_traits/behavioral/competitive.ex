@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Competitive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :win_competition}) do
+  def handle_event(state, %{type: :win_competition}) do
     # Winning a competition boosts confidence and reaffirms the competitive drive.
-    %__MODULE__{
+    %{
       state
       | competitive_drive: min(1.0, state.competitive_drive + 0.1),
         perseverance: min(1.0, state.perseverance + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :face_failure}) do
+  def handle_event(state, %{type: :face_failure}) do
     # Facing failure can temporarily reduce competitive drive but may increase perseverance.
-    %__MODULE__{
+    %{
       state
       | competitive_drive: max(0.3, state.competitive_drive - 0.2),
         perseverance: min(1.0, state.perseverance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
+  def handle_event(state, %{type: :high_pressure_scenario}) do
     # High-pressure scenarios heighten focus and competitive intensity.
-    %__MODULE__{
+    %{
       state
       | stress_resilience: min(1.0, state.stress_resilience + 0.1),
         goal_focus: min(1.0, state.goal_focus + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_collaboration}) do
+  def handle_event(state, %{type: :team_collaboration}) do
     # Collaborative environments might reduce assertiveness temporarily.
-    %__MODULE__{
+    %{
       state
       | assertiveness: max(0.5, state.assertiveness - 0.1),
         competitive_drive: max(0.4, state.competitive_drive - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

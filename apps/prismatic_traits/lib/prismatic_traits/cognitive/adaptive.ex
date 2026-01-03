@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Adaptive do
           learning_agility: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance adaptability by reinforcing open-mindedness.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.Adaptive do
     ]
 
   @impl true
-@doc """
-Handles the learn_new_info event and updates trait state.
+  @doc """
+  Handles the learn_new_info event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Adaptive{}
     iex> event = %{type: :learn_new_info}
@@ -111,58 +110,29 @@ Handles the learn_new_info event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Adaptive)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :learn_new_info}) do
+  """
 
-    # Learning new information enhances adaptability by increasing flexibility and open-mindedness.
-    %__MODULE__{
-      state
-      | flexibility: min(1.0, state.flexibility + 0.1),
-        open_mindedness: min(1.0, state.open_mindedness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_resistance}) do
-    # Encountering resistance can reduce adaptability by challenging one's resilience and flexibility.
-    %__MODULE__{
-      state
-      | resilience_to_change: max(0.2, state.resilience_to_change - 0.15),
-        flexibility: max(0.2, state.flexibility - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :face_complex_task}) do
-    # Facing complex tasks may slightly decrease adaptability as it requires more effort to adjust.
-    %__MODULE__{
-      state
-      | learning_agility: max(0.3, state.learning_agility - 0.1),
-        flexibility: max(0.3, state.flexibility - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Adaptive.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Adaptive.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Adaptive.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Adaptive.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     flexibility = Map.get(state, :flexibility, 0.8)
     open_mindedness = Map.get(state, :open_mindedness, 0.75)
 

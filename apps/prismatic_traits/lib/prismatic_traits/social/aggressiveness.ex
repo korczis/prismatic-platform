@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Social.Aggressiveness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts self-assertion and dominance drive as the individual feels validated.
-    %__MODULE__{
+    %{
       state
       | self_assertion: min(1.0, state.self_assertion + 0.1),
         dominance_drive: min(1.0, state.dominance_drive + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations increase confrontational tendencies as the trait is naturally triggered.
-    %__MODULE__{
+    %{
       state
       | confrontational_tendency: min(1.0, state.confrontational_tendency + 0.15),
         emotional_control: max(0.0, state.emotional_control - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stress_increase}) do
+  def handle_event(state, %{type: :stress_increase}) do
     # Increased stress levels can lead to more impulsive reactions and heightened aggressiveness.
-    %__MODULE__{
+    %{
       state
       | impulsive_reactions: min(1.0, state.impulsive_reactions + 0.1),
         self_assertion: min(1.0, state.self_assertion + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calming_influence}) do
+  def handle_event(state, %{type: :calming_influence}) do
     # Calming influences help reduce aggressive tendencies, allowing for better emotional control.
-    %__MODULE__{
+    %{
       state
       | emotional_control: min(1.0, state.emotional_control + 0.1),
         confrontational_tendency: max(0.0, state.confrontational_tendency - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

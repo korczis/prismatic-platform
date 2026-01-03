@@ -92,13 +92,13 @@ defmodule PrismaticTraits.Ethical.Altruism do
   Handles the act_of_kindness event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Ethical.Altruism{}
@@ -116,50 +116,49 @@ defmodule PrismaticTraits.Ethical.Altruism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :act_of_kindness}) do
+  def handle_event(state, %{type: :act_of_kindness}) do
     # An act of kindness increases empathy and selflessness, reinforcing altruistic tendencies.
-    %__MODULE__{
+    %{
       state
       | empathy_level: min(1.0, state.empathy_level + 0.1),
         selflessness_index: min(1.0, state.selflessness_index + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :personal_setback}) do
+  def handle_event(state, %{type: :personal_setback}) do
     # Personal setbacks might decrease focus on altruistic actions as attention shifts inward.
-    %__MODULE__{
+    %{
       state
       | empathy_level: max(0.2, state.empathy_level - 0.1),
         community_focus: max(0.2, state.community_focus - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_community_event}) do
+  def handle_event(state, %{type: :supportive_community_event}) do
     # Being part of a supportive community boosts overall altruistic engagement.
-    %__MODULE__{
+    %{
       state
       | community_focus: min(1.0, state.community_focus + 0.15),
         generosity_scale: min(1.0, state.generosity_scale + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can reduce altruism as individuals become more guarded.
-    %__MODULE__{
+    %{
       state
       | conflict_aversion: max(0.2, state.conflict_aversion - 0.15),
         selflessness_index: max(0.2, state.selflessness_index - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -167,13 +166,13 @@ defmodule PrismaticTraits.Ethical.Altruism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -188,7 +187,7 @@ defmodule PrismaticTraits.Ethical.Altruism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -203,11 +202,10 @@ defmodule PrismaticTraits.Ethical.Altruism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

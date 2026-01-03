@@ -3,117 +3,48 @@ defmodule PrismaticTraits.Motivational.Altruism do
   Altruism trait implementation representing a selfless concern for the well-being of others.
 
   This trait reflects a tendency toward empathy, compassion, and a willingness to help others without expecting anything in return. It influences behaviors such as volunteering, philanthropy, and supportive communication.Altruism is characterized by a selfless concern for the well-being of others, often leading individuals to prioritize others' needs over their own. It influences behaviors such as providing support, volunteering, and engaging in acts of kindness. Altruists tend to communicate with empathy and compassion, seeking to uplift and assist those around them.
- """,
-    compatible_traits: [
-      PrismaticTraits.Emotional.Empathy,
-      PrismaticTraits.Social.Communication,
-      PrismaticTraits.Cognitive.OpenMindedness
-    ],
-    opposing_traits: [
-      PrismaticTraits.Motivational.SelfInterest,
-      PrismaticTraits.Emotional.Apathy,
-      PrismaticTraits.Cognitive.Cynicism
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :helping_behavior,
-      :empathetic_communication,
-      :community_involvement,
-      :selflessness,
-      :conflict_resolution
-    ],
-    prompt_instructions: """
-    Altruism should be expressed through actions and language that prioritize others' needs and well-being.
-
-    Specifically:
-    - Use a compassionate and understanding tone
-    - Choose language that emphasizes support and encouragement
-    - Frame interactions from a perspective of shared humanity and collective welfare
-    - Express emotions with warmth and empathy
-    - Approach interactions with a focus on collaboration and mutual benefit
-    """,
-    state: [
-      helping_behavior: 0.8,
-      empathetic_communication: 0.85,
-      community_involvement: 0.75,
-      selflessness: 0.9,
-      conflict_resolution: 0.7
-    ]
-
-  @doc """
-
-
-  Handles the act_of_kindness event and updates trait state.
-
-
-  
-
-
-  ## Examples
-
-
-  
-
-
-      iex> state = %PrismaticTraits.Motivational.Altruism{}
-
-
-      iex> event = %{type: :act_of_kindness}
-
-
-      iex> updated_state = PrismaticTraits.Motivational.Altruism.handle_event(state, event)
-
-
-      iex> is_struct(updated_state, PrismaticTraits.Motivational.Altruism)
-
-
-      true
-
-
-  
-
-
   """
 
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :act_of_kindness}) do
+  def handle_event(state, %{type: :act_of_kindness}) do
     # Acts of kindness reinforce altruistic tendencies, enhancing the desire to support others.
-    %__MODULE__{
+    %{
       state
       | helping_behavior: min(1.0, state.helping_behavior + 0.1),
         empathetic_communication: min(1.0, state.empathetic_communication + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :selfish_act}) do
+  def handle_event(state, %{type: :selfish_act}) do
     # Witnessing or committing selfish acts can temporarily dampen altruistic tendencies.
-    %__MODULE__{
+    %{
       state
       | helping_behavior: max(0.2, state.helping_behavior - 0.2),
         selflessness: max(0.2, state.selflessness - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :community_event}) do
+  def handle_event(state, %{type: :community_event}) do
     # Participation in community events enhances the sense of community involvement and connectedness.
-    %__MODULE__{
+    %{
       state
       | community_involvement: min(1.0, state.community_involvement + 0.1),
         conflict_resolution: min(1.0, state.conflict_resolution + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflicts challenge altruistic responses, requiring effort to maintain supportive interactions.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.3, state.conflict_resolution - 0.1),
         empathetic_communication: max(0.3, state.empathetic_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -121,13 +52,13 @@ defmodule PrismaticTraits.Motivational.Altruism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -142,7 +73,7 @@ defmodule PrismaticTraits.Motivational.Altruism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -157,11 +88,10 @@ defmodule PrismaticTraits.Motivational.Altruism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

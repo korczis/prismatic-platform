@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.BlindTrust do
           confidence_in_others: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Increases trust when interactions are affirming and supportive
@@ -99,10 +98,10 @@ defmodule PrismaticTraits.Cognitive.BlindTrust do
     ]
 
   @impl true
-@doc """
-Handles the positive_reinforcement event and updates trait state.
+  @doc """
+  Handles the positive_reinforcement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.BlindTrust{}
     iex> event = %{type: :positive_reinforcement}
@@ -110,67 +109,29 @@ Handles the positive_reinforcement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.BlindTrust)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  """
 
-    # Positive reinforcement increases trust and openness, reinforcing the belief in others' good intentions.
-    %__MODULE__{
-      state
-      | trust_level: min(1.0, state.trust_level + 0.1),
-        openness_to_influence: min(1.0, state.openness_to_influence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :betrayal}) do
-    # Experiencing betrayal decreases trust and increases skepticism, causing a reevaluation of trust.
-    %__MODULE__{
-      state
-      | trust_level: max(0.2, state.trust_level - 0.3),
-        vulnerability_to_deception: max(0.2, state.vulnerability_to_deception - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
-    # Successful conflict resolution can restore some trust and confidence in others.
-    %__MODULE__{
-      state
-      | trust_level: min(1.0, state.trust_level + 0.2),
-        confidence_in_others: min(1.0, state.confidence_in_others + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_risk}) do
-    # Exposure to high risk situations decreases trust, requiring more evidence before trusting.
-    %__MODULE__{
-      state
-      | trust_level: max(0.3, state.trust_level - 0.2),
-        openness_to_influence: max(0.3, state.openness_to_influence - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.BlindTrust.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.BlindTrust.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.BlindTrust.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.BlindTrust.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     trust_level = Map.get(state, :trust_level, 0.8)
     confidence_in_others = Map.get(state, :confidence_in_others, 0.75)
 

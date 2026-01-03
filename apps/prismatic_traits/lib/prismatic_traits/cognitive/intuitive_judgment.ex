@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.IntuitiveJudgment do
           adaptive_responses: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances the intuitive judgment, reinforcing trust in instinctive decisions.
@@ -93,10 +92,10 @@ defmodule PrismaticTraits.Cognitive.IntuitiveJudgment do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.IntuitiveJudgment{}
     iex> event = %{type: :positive_feedback}
@@ -104,67 +103,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntuitiveJudgment)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances confidence in intuitive judgment, reinforcing pattern recognition and decision-making.
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can cause self-doubt, reducing reliance on intuition and decreasing decision-making confidence.
-    %__MODULE__{
-      state
-      | pattern_recognition: max(0.2, state.pattern_recognition - 0.15),
-        decision_making: max(0.2, state.decision_making - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_scenario}) do
-    # Ambiguous scenarios are ideal for intuitive judgment, boosting abstract thinking and adaptive responses.
-    %__MODULE__{
-      state
-      | abstract_thinking: min(1.0, state.abstract_thinking + 0.15),
-        adaptive_responses: min(1.0, state.adaptive_responses + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks might dull intuitive sharpness, slightly reducing pattern recognition and strategic planning.
-    %__MODULE__{
-      state
-      | pattern_recognition: max(0.5, state.pattern_recognition - 0.1),
-        strategic_planning: max(0.5, state.strategic_planning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.IntuitiveJudgment.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.IntuitiveJudgment.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.IntuitiveJudgment.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.IntuitiveJudgment.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     pattern_recognition = Map.get(state, :pattern_recognition, 0.85)
     abstract_thinking = Map.get(state, :abstract_thinking, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.75)

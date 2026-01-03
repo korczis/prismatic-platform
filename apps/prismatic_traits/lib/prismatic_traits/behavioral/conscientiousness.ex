@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Behavioral.Conscientiousness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
+  def handle_event(state, %{type: :task_completion}) do
     # Successfully completing a task reinforces conscientious behavior, boosting aspects related to follow-through and management.
-    %__MODULE__{
+    %{
       state
       | task_follow_through: min(1.0, state.task_follow_through + 0.1),
         time_management: min(1.0, state.time_management + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :deadline_missed}) do
+  def handle_event(state, %{type: :deadline_missed}) do
     # Missing a deadline can negatively impact conscientiousness, reducing confidence in time management and goal setting.
-    %__MODULE__{
+    %{
       state
       | time_management: max(0.3, state.time_management - 0.2),
         goal_setting: max(0.5, state.goal_setting - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback enhances conscientiousness, increasing motivation for structured communication and task follow-through.
-    %__MODULE__{
+    %{
       state
       | structured_communication: min(1.0, state.structured_communication + 0.1),
         task_follow_through: min(1.0, state.task_follow_through + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may reduce conscientious behavior, affecting error aversion and structured communication.
-    %__MODULE__{
+    %{
       state
       | error_aversion: max(0.4, state.error_aversion - 0.15),
         structured_communication: max(0.5, state.structured_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

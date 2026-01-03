@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Easygoing do
           decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the easygoing nature by reinforcing calmness and adaptability.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Easygoing do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Easygoing{}
     iex> event = %{type: :positive_feedback}
@@ -114,58 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Easygoing)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances the easygoing trait by boosting confidence and reinforcing a relaxed demeanor.
-    %__MODULE__{
-      state
-      | stress_management: min(1.0, state.stress_management + 0.1),
-        social_interaction: min(1.0, state.social_interaction + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High-stress situations challenge the easygoing nature, reducing adaptability and increasing tension.
-    %__MODULE__{
-      state
-      | stress_management: max(0.4, state.stress_management - 0.15),
-        adaptability: max(0.5, state.adaptability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
-    # During conflicts, easygoing individuals may struggle, affecting conflict resolution skills.
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.5, state.conflict_resolution - 0.2),
-        decision_making: max(0.5, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Easygoing.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Easygoing.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Easygoing.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Easygoing.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     stress_management = Map.get(state, :stress_management, 0.8)
     _social_interaction = Map.get(state, :social_interaction, 0.7)
     conflict_resolution = Map.get(state, :conflict_resolution, 0.75)

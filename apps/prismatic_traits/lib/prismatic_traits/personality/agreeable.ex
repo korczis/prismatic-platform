@@ -79,13 +79,13 @@ defmodule PrismaticTraits.Personality.Agreeable do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Agreeable{}
@@ -103,50 +103,49 @@ defmodule PrismaticTraits.Personality.Agreeable do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances the agreeable trait by reinforcing behaviors that foster positive relationships
-    %__MODULE__{
+    %{
       state
       | empathy: min(1.0, state.empathy + 0.1),
         supportive_communication: min(1.0, state.supportive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may challenge the agreeable trait, leading to a decrease in its expression
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.5, state.conflict_resolution - 0.2),
         team_collaboration: max(0.6, state.team_collaboration - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Being in a supportive environment boosts the agreeable trait, facilitating empathy and collaboration
-    %__MODULE__{
+    %{
       state
       | empathy: min(1.0, state.empathy + 0.15),
         team_collaboration: min(1.0, state.team_collaboration + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :competitiveness}) do
+  def handle_event(state, %{type: :competitiveness}) do
     # A competitive environment can suppress agreeable tendencies, reducing the expression of empathy
-    %__MODULE__{
+    %{
       state
       | empathy: max(0.4, state.empathy - 0.2),
         trust_building: max(0.5, state.trust_building - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -154,13 +153,13 @@ defmodule PrismaticTraits.Personality.Agreeable do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -175,7 +174,7 @@ defmodule PrismaticTraits.Personality.Agreeable do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -190,11 +189,10 @@ defmodule PrismaticTraits.Personality.Agreeable do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

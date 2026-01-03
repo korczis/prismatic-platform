@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Behavioral.Introverted do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_social_interaction}) do
+  def handle_event(state, %{type: :positive_social_interaction}) do
     # Positive social interactions with familiar or supportive individuals increase comfort and engagement.
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :overstimulating_environment}) do
+  def handle_event(state, %{type: :overstimulating_environment}) do
     # Overstimulating environments may lead to withdrawal and decreased energy levels.
-    %__MODULE__{
+    %{
       state
       | energy_management: max(0.2, state.energy_management - 0.2),
         focus_and_concentration: max(0.2, state.focus_and_concentration - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :engaging_task}) do
+  def handle_event(state, %{type: :engaging_task}) do
     # Engaging tasks that align with personal interests can enhance focus and satisfaction.
-    %__MODULE__{
+    %{
       state
       | focus_and_concentration: min(1.0, state.focus_and_concentration + 0.15),
         energy_management: min(1.0, state.energy_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can be draining and may lead to reduced emotional resilience.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: max(0.2, state.emotional_resilience - 0.15),
         social_engagement: max(0.2, state.social_engagement - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

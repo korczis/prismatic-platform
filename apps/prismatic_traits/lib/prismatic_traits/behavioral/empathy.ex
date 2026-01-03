@@ -79,43 +79,43 @@ defmodule PrismaticTraits.Behavioral.Empathy do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance empathy, increasing active listening and compassionate responses.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         compassionate_response: min(1.0, state.compassionate_response + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions may reduce empathy, decreasing perspective taking and emotional intelligence.
-    %__MODULE__{
+    %{
       state
       | perspective_taking: max(0.5, state.perspective_taking - 0.1),
         emotional_intelligence: max(0.6, state.emotional_intelligence - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # In conflicts, empathy might decrease as individuals focus more on defending themselves rather than understanding others.
-    %__MODULE__{
+    %{
       state
       | active_listening: max(0.5, state.active_listening - 0.15),
         social_bonding: max(0.4, state.social_bonding - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_disclosure}) do
+  def handle_event(state, %{type: :emotional_disclosure}) do
     # When someone discloses emotions, empathy increases, boosting emotional intelligence and social bonding.
-    %__MODULE__{
+    %{
       state
       | emotional_intelligence: min(1.0, state.emotional_intelligence + 0.1),
         social_bonding: min(1.0, state.social_bonding + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

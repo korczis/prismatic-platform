@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Social.CommunicationSkill do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances the confidence and effectiveness of communication skills.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         persuasive_dialogue: min(1.0, state.persuasive_dialogue + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback might temporarily hinder communication effectiveness, requiring recalibration.
-    %__MODULE__{
+    %{
       state
       | emotional_expression: max(0.5, state.emotional_expression - 0.15),
         conflict_resolution: max(0.5, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution_success}) do
+  def handle_event(state, %{type: :conflict_resolution_success}) do
     # Successfully resolving a conflict boosts confidence in this skill set.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.2),
         non_verbal_cues: min(1.0, state.non_verbal_cues + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :miscommunication}) do
+  def handle_event(state, %{type: :miscommunication}) do
     # An instance of miscommunication might lead to reflection and adjustment in strategies.
-    %__MODULE__{
+    %{
       state
       | active_listening: max(0.5, state.active_listening - 0.1),
         persuasive_dialogue: max(0.5, state.persuasive_dialogue - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

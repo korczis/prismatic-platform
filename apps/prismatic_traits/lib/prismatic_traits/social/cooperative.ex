@@ -3,84 +3,48 @@ defmodule PrismaticTraits.Social.Cooperative do
   Cooperative trait implementation representing the inclination towards teamwork, mutual aid, and harmonious interaction.
 
   This trait reflects a tendency toward collaborative efforts, empathy, and shared goals, influencing behaviors such as conflict resolution and group dynamics.The Cooperative trait embodies a strong propensity for teamwork and mutual support. Individuals with this trait tend to prioritize group harmony, shared objectives, and empathetic communication. It influences behaviors such as conflict resolution, active listening, and collective problem-solving, promoting a positive group atmosphere.
- """,
-    compatible_traits: [
-      PrismaticTraits.Social.Empathetic,
-      PrismaticTraits.Cognitive.OpenMindedness,
-      PrismaticTraits.Communicative.ActiveListening,
-      PrismaticTraits.Social.Collaborative
-    ],
-    opposing_traits: [
-      PrismaticTraits.Social.Individualistic,
-      PrismaticTraits.Cognitive.CriticalThinking,
-      PrismaticTraits.Communicative.Directness,
-      PrismaticTraits.Social.Competitive
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :teamwork_effectiveness,
-      :conflict_resolution,
-      :group_harmony,
-      :shared_goal_alignment,
-      :empathetic_communication,
-      :collaborative_problem_solving
-    ],
-    prompt_instructions: """
-    Express the Cooperative trait by emphasizing empathy and joint effort.
+  """
 
-    Specifically:
-    - Employ a warm and inclusive tone
-    - Use language that fosters unity and shared purpose
-    - Frame perspectives in terms of collaboration and mutual gain
-    - Express emotions that reflect understanding and compassion
-    - Approach interactions with an intent to connect and find common ground
-    """,
-    state: [
-      teamwork_effectiveness: 0.75,
-      conflict_resolution: 0.7,
-      group_harmony: 0.8,
-      shared_goal_alignment: 0.85,
-      empathetic_communication: 0.9
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
+  def handle_event(state, %{type: :successful_collaboration}) do
     # Successful collaborations reinforce the cooperative trait, boosting related state aspects.
-    %__MODULE__{
+    %{
       state
       | teamwork_effectiveness: min(1.0, state.teamwork_effectiveness + 0.1),
         group_harmony: min(1.0, state.group_harmony + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # Resolving conflicts successfully enhances the trait, increasing conflict resolution and harmony.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.15),
         group_harmony: min(1.0, state.group_harmony + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :competitive_scenario}) do
+  def handle_event(state, %{type: :competitive_scenario}) do
     # Competitive scenarios might challenge cooperation, slightly decreasing certain aspects.
-    %__MODULE__{
+    %{
       state
       | teamwork_effectiveness: max(0.2, state.teamwork_effectiveness - 0.1),
         shared_goal_alignment: max(0.2, state.shared_goal_alignment - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :empathetic_interaction}) do
+  def handle_event(state, %{type: :empathetic_interaction}) do
     # Empathetic interactions strengthen communication and empathy aspects of the trait.
-    %__MODULE__{
+    %{
       state
       | empathetic_communication: min(1.0, state.empathetic_communication + 0.1),
         shared_goal_alignment: min(1.0, state.shared_goal_alignment + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

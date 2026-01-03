@@ -79,34 +79,34 @@ defmodule PrismaticTraits.Behavioral.Rigidity do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :routine_reinforcement}) do
+  def handle_event(state, %{type: :routine_reinforcement}) do
     # Reinforcing routines further strengthens adherence to routine and rigidity.
-    %__MODULE__{
+    %{
       state
       | adherence_to_routine: min(1.0, state.adherence_to_routine + 0.1),
         openness_to_change: max(0.0, state.openness_to_change - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # An unexpected change challenges rigidity by requiring adaptation.
-    %__MODULE__{
+    %{
       state
       | adherence_to_routine: max(0.0, state.adherence_to_routine - 0.2),
         adaptability: min(1.0, state.adaptability + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflicts necessitate a degree of flexibility, impacting rigidity.
-    %__MODULE__{
+    %{
       state
       | response_to_conflict: max(0.0, state.response_to_conflict - 0.2),
         openness_to_change: min(1.0, state.openness_to_change + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

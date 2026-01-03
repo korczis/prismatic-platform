@@ -120,61 +120,69 @@ defmodule PrismaticTraits.Social.CollaborativeCommunication do
     ]
 
   @impl true
-  def validate_state(%__MODULE__{} = state) do
+  def validate_state(state) do
     case state do
-      %{active_listening: al, empathy_expression: ee, conflict_resolution: cr, group_dynamics_management: gdm, consensus_building: cb}
+      %{
+        active_listening: al,
+        empathy_expression: ee,
+        conflict_resolution: cr,
+        group_dynamics_management: gdm,
+        consensus_building: cb
+      }
       when is_number(al) and al >= 0.0 and al <= 1.0 and
-           is_number(ee) and ee >= 0.0 and ee <= 1.0 and
-           is_number(cr) and cr >= 0.0 and cr <= 1.0 and
-           is_number(gdm) and gdm >= 0.0 and gdm <= 1.0 and
-           is_number(cb) and cb >= 0.0 and cb <= 1.0 ->
+             is_number(ee) and ee >= 0.0 and ee <= 1.0 and
+             is_number(cr) and cr >= 0.0 and cr <= 1.0 and
+             is_number(gdm) and gdm >= 0.0 and gdm <= 1.0 and
+             is_number(cb) and cb >= 0.0 and cb <= 1.0 ->
         :ok
+
       _ ->
-        {:error, "Invalid collaborative communication state: all values must be numbers between 0.0 and 1.0"}
+        {:error,
+         "Invalid collaborative communication state: all values must be numbers between 0.0 and 1.0"}
     end
   end
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
+  def handle_event(state, %{type: :successful_collaboration}) do
     # Successful collaboration enhances the effectiveness of collaborative communication by reinforcing trust and shared goals.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         consensus_building: min(1.0, state.consensus_building + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :miscommunication}) do
+  def handle_event(state, %{type: :miscommunication}) do
     # Miscommunication reduces the effectiveness of communication and may require additional effort to rebuild clarity.
-    %__MODULE__{
+    %{
       state
       | empathy_expression: max(0.2, state.empathy_expression - 0.1),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution_success}) do
+  def handle_event(state, %{type: :conflict_resolution_success}) do
     # Successfully resolving conflicts improves trust and the ability to manage group dynamics in the future.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.15),
         group_dynamics_management: min(1.0, state.group_dynamics_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_dynamics_issue}) do
+  def handle_event(state, %{type: :group_dynamics_issue}) do
     # Issues in group dynamics can hinder collaborative efforts and require improved management strategies.
-    %__MODULE__{
+    %{
       state
       | group_dynamics_management: max(0.2, state.group_dynamics_management - 0.1),
         consensus_building: max(0.2, state.consensus_building - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(%__MODULE__{} = state) do
+  def prompt_instructions(state) do
     active_listening = Map.get(state, :active_listening, 0.85)
     empathy_expression = Map.get(state, :empathy_expression, 0.8)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)

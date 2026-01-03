@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Introspective do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance introspection by reinforcing self-awareness and confidence.
-    %__MODULE__{
+    %{
       state
       | self_reflection: min(1.0, state.self_reflection + 0.1),
         emotional_awareness: min(1.0, state.emotional_awareness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions may cloud introspection, leading to lowered self-reflection.
-    %__MODULE__{
+    %{
       state
       | self_reflection: max(0.2, state.self_reflection - 0.1),
         emotional_awareness: max(0.2, state.emotional_awareness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :solitude}) do
+  def handle_event(state, %{type: :solitude}) do
     # Solitude enables deeper introspection, enhancing reflective capabilities.
-    %__MODULE__{
+    %{
       state
       | abstract_reasoning: min(1.0, state.abstract_reasoning + 0.15),
         self_reflection: min(1.0, state.self_reflection + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
+  def handle_event(state, %{type: :chaotic_environment}) do
     # Chaotic environments disrupt introspection, reducing the clarity of thought processes.
-    %__MODULE__{
+    %{
       state
       | abstract_reasoning: max(0.2, state.abstract_reasoning - 0.2),
         thoughtful_decision_making: max(0.2, state.thoughtful_decision_making - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Doubt do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback can slightly reduce skepticism, boosting self-assurance.
-    %__MODULE__{
+    %{
       state
       | skepticism_level: max(0.5, state.skepticism_level - 0.1),
         trust_sensitivity: min(1.0, state.trust_sensitivity + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations intensify doubt, increasing skepticism and hesitance.
-    %__MODULE__{
+    %{
       state
       | skepticism_level: min(1.0, state.skepticism_level + 0.2),
         decision_hesitance: min(1.0, state.decision_hesitance + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :trust_breach}) do
+  def handle_event(state, %{type: :trust_breach}) do
     # A breach of trust significantly heightens skepticism and introspective tendencies.
-    %__MODULE__{
+    %{
       state
       | skepticism_level: min(1.0, state.skepticism_level + 0.25),
         introspective_tendency: min(1.0, state.introspective_tendency + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :reassurance}) do
+  def handle_event(state, %{type: :reassurance}) do
     # Receiving reassurance can mitigate doubt, lowering skepticism and hesitance.
-    %__MODULE__{
+    %{
       state
       | skepticism_level: max(0.5, state.skepticism_level - 0.15),
         decision_hesitance: max(0.5, state.decision_hesitance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

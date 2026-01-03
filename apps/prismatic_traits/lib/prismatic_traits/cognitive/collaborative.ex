@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Collaborative do
           social_integration: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In a positive interaction, this trait enhances cooperation and idea sharing.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Collaborative do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Collaborative{}
     iex> event = %{type: :positive_interaction}
@@ -114,67 +113,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Collaborative)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance the collaborative trait by reinforcing teamwork and empathy.
-    %__MODULE__{
-      state
-      | teamwork_efficacy: min(1.0, state.teamwork_efficacy + 0.1),
-        empathetic_communication: min(1.0, state.empathetic_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations challenge collaboration, requiring increased effort to maintain harmony.
-    %__MODULE__{
-      state
-      | conflict_resolution_skill: max(0.2, state.conflict_resolution_skill - 0.15),
-        shared_decision_making: max(0.2, state.shared_decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
-    # Complex tasks may strain collaboration, as differing approaches and misunderstandings arise.
-    %__MODULE__{
-      state
-      | teamwork_efficacy: max(0.2, state.teamwork_efficacy - 0.1),
-        social_integration: max(0.2, state.social_integration - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :cohesive_group}) do
-    # A cohesive group boosts collaborative engagement, enhancing overall effectiveness.
-    %__MODULE__{
-      state
-      | social_integration: min(1.0, state.social_integration + 0.15),
-        shared_decision_making: min(1.0, state.shared_decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Collaborative.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Collaborative.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Collaborative.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Collaborative.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     teamwork_efficacy = Map.get(state, :teamwork_efficacy, 0.75)
     empathetic_communication = Map.get(state, :empathetic_communication, 0.8)
     _social_integration = Map.get(state, :social_integration, 0.9)

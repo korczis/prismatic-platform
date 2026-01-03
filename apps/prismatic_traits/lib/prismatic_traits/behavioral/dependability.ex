@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Dependability do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces dependability by boosting confidence in reliability.
-    %__MODULE__{
+    %{
       state
       | task_completion: min(1.0, state.task_completion + 0.1),
         reliability_in_relationships: min(1.0, state.reliability_in_relationships + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :missed_deadline}) do
+  def handle_event(state, %{type: :missed_deadline}) do
     # Missing a deadline challenges dependability, highlighting areas for improvement.
-    %__MODULE__{
+    %{
       state
       | task_completion: max(0.2, state.task_completion - 0.15),
         time_management: max(0.2, state.time_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations can reduce dependability by diverting focus.
-    %__MODULE__{
+    %{
       state
       | commitment_to_goals: max(0.2, state.commitment_to_goals - 0.2),
         consistency_in_behavior: max(0.2, state.consistency_in_behavior - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # Successfully resolving a conflict can reinforce trust and dependability.
-    %__MODULE__{
+    %{
       state
       | reliability_in_relationships: min(1.0, state.reliability_in_relationships + 0.2),
         consistency_in_behavior: min(1.0, state.consistency_in_behavior + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

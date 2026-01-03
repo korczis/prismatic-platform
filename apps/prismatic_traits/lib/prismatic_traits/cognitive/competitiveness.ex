@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Competitiveness do
           stress_management: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost competitiveness, reinforcing confidence and ambition
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Competitiveness do
     ]
 
   @impl true
-@doc """
-Handles the goal_achieved event and updates trait state.
+  @doc """
+  Handles the goal_achieved event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Competitiveness{}
     iex> event = %{type: :goal_achieved}
@@ -114,67 +113,29 @@ Handles the goal_achieved event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Competitiveness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :goal_achieved}) do
+  """
 
-    # Achieving a goal reinforces competitiveness and increases assertiveness due to boosted confidence
-    %__MODULE__{
-      state
-      | goal_orientation: min(1.0, state.goal_orientation + 0.1),
-        assertiveness: min(1.0, state.assertiveness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
-    # Experiencing a setback might initially reduce competitiveness and assertiveness, but can also foster resilience
-    %__MODULE__{
-      state
-      | goal_orientation: max(0.3, state.goal_orientation - 0.2),
-        assertiveness: max(0.3, state.assertiveness - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback can enhance competitive spirit and increase risk-taking by reinforcing positive behaviors
-    %__MODULE__{
-      state
-      | risk_taking: min(1.0, state.risk_taking + 0.15),
-        competition_response: min(1.0, state.competition_response + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
-    # High-pressure situations can either amplify or stress the competitive trait, requiring effective stress management
-    %__MODULE__{
-      state
-      | stress_management: max(0.5, state.stress_management - 0.1),
-        competition_response: min(1.0, state.competition_response + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Competitiveness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Competitiveness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Competitiveness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Competitiveness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_orientation = Map.get(state, :goal_orientation, 0.8)
     assertiveness = Map.get(state, :assertiveness, 0.7)
 

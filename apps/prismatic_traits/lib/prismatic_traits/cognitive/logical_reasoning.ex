@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.LogicalReasoning do
           systematic_analysis: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances logical reasoning by providing supportive and open environments for critical thinking.
@@ -107,10 +106,10 @@ defmodule PrismaticTraits.Cognitive.LogicalReasoning do
     ]
 
   @impl true
-@doc """
-Handles the complex_problem event and updates trait state.
+  @doc """
+  Handles the complex_problem event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.LogicalReasoning{}
     iex> event = %{type: :complex_problem}
@@ -118,67 +117,29 @@ Handles the complex_problem event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.LogicalReasoning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
+  """
 
-    # Handling complex problems can enhance logical reasoning by stimulating critical thinking and pattern recognition.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.1),
-        pattern_recognition: min(1.0, state.pattern_recognition + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_conflict}) do
-    # Emotional conflicts can decrease logical reasoning abilities by introducing bias and emotional distractions.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.2),
-        systematic_analysis: max(0.2, state.systematic_analysis - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_discussion}) do
-    # Participating in structured discussions can enhance systematic analysis and decision-making.
-    %__MODULE__{
-      state
-      | systematic_analysis: min(1.0, state.systematic_analysis + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :disordered_environment}) do
-    # A disordered environment can impair logical reasoning by causing distractions and reducing focus.
-    %__MODULE__{
-      state
-      | critical_thinking: max(0.2, state.critical_thinking - 0.15),
-        problem_solving: max(0.2, state.problem_solving - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.LogicalReasoning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.LogicalReasoning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.LogicalReasoning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.LogicalReasoning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
     decision_making = Map.get(state, :decision_making, 0.7)

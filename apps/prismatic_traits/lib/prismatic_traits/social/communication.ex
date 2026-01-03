@@ -127,61 +127,68 @@ defmodule PrismaticTraits.Social.Communication do
     ]
 
   @impl true
-  def validate_state(%__MODULE__{} = state) do
+  def validate_state(state) do
     case state do
-      %{verbal_expression: ve, non_verbal_cues: nvc, active_listening: al, emotional_intelligence: ei, conflict_resolution: cr}
+      %{
+        verbal_expression: ve,
+        non_verbal_cues: nvc,
+        active_listening: al,
+        emotional_intelligence: ei,
+        conflict_resolution: cr
+      }
       when is_number(ve) and ve >= 0.0 and ve <= 1.0 and
-           is_number(nvc) and nvc >= 0.0 and nvc <= 1.0 and
-           is_number(al) and al >= 0.0 and al <= 1.0 and
-           is_number(ei) and ei >= 0.0 and ei <= 1.0 and
-           is_number(cr) and cr >= 0.0 and cr <= 1.0 ->
+             is_number(nvc) and nvc >= 0.0 and nvc <= 1.0 and
+             is_number(al) and al >= 0.0 and al <= 1.0 and
+             is_number(ei) and ei >= 0.0 and ei <= 1.0 and
+             is_number(cr) and cr >= 0.0 and cr <= 1.0 ->
         :ok
+
       _ ->
         {:error, "Invalid communication state: all values must be numbers between 0.0 and 1.0"}
     end
   end
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence in verbal and non-verbal expression, enhancing communication.
-    %__MODULE__{
+    %{
       state
       | verbal_expression: min(1.0, state.verbal_expression + 0.1),
         non_verbal_cues: min(1.0, state.non_verbal_cues + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can cause a retreat in expressiveness, affecting both verbal and non-verbal communication.
-    %__MODULE__{
+    %{
       state
       | verbal_expression: max(0.5, state.verbal_expression - 0.15),
         non_verbal_cues: max(0.5, state.non_verbal_cues - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge emotional intelligence and conflict resolution capabilities.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.5, state.conflict_resolution - 0.2),
         emotional_intelligence: max(0.6, state.emotional_intelligence - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances all aspects of communication, promoting expressive and receptive capabilities.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         emotional_intelligence: min(1.0, state.emotional_intelligence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(%__MODULE__{} = state) do
+  def prompt_instructions(state) do
     verbal_expression = Map.get(state, :verbal_expression, 0.75)
     _non_verbal_cues = Map.get(state, :non_verbal_cues, 0.8)
     active_listening = Map.get(state, :active_listening, 0.85)

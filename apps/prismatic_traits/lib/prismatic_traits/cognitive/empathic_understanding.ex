@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.EmpathicUnderstanding do
           trust_building: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance empathic connections, making understanding more intuitive.
@@ -93,10 +92,10 @@ defmodule PrismaticTraits.Cognitive.EmpathicUnderstanding do
     ]
 
   @impl true
-@doc """
-Handles the supportive_interaction event and updates trait state.
+  @doc """
+  Handles the supportive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.EmpathicUnderstanding{}
     iex> event = %{type: :supportive_interaction}
@@ -104,65 +103,29 @@ Handles the supportive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmpathicUnderstanding)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  """
 
-    # Supportive interactions enhance empathic traits, reinforcing emotional resonance and trust.
-    %__MODULE__{
-      state
-      | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
-        trust_building: min(1.0, state.trust_building + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations might reduce empathic clarity as emotional defenses are activated.
-    %__MODULE__{
-      state
-      | emotional_clarity: max(0.2, state.emotional_clarity - 0.2),
-        supportive_engagement: max(0.3, state.supportive_engagement - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Receiving positive feedback strengthens compassionate communication.
-    %__MODULE__{
-      state
-      | compassionate_communication: min(1.0, state.compassionate_communication + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback may challenge emotional resonance, affecting empathic response.
-    %__MODULE__{
-      state
-      | emotional_resonance: max(0.2, state.emotional_resonance - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.EmpathicUnderstanding.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.EmpathicUnderstanding.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.EmpathicUnderstanding.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.EmpathicUnderstanding.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_resonance = Map.get(state, :emotional_resonance, 0.75)
     _compassionate_communication = Map.get(state, :compassionate_communication, 0.7)
     _emotional_clarity = Map.get(state, :emotional_clarity, 0.65)

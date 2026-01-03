@@ -80,43 +80,43 @@ defmodule PrismaticTraits.Emotional.Volatility do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions help stabilize emotions, slightly reducing impulsivity and reactivity
-    %__MODULE__{
+    %{
       state
       | impulsivity: max(0.2, state.impulsivity - 0.1),
         social_reactivity: max(0.2, state.social_reactivity - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_event}) do
+  def handle_event(state, %{type: :negative_event}) do
     # Negative events increase emotional intensity and impulsivity, due to heightened sensitivity
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: min(1.0, state.emotional_intensity + 0.15),
         impulsivity: min(1.0, state.impulsivity + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
+  def handle_event(state, %{type: :stressful_situation}) do
     # Stressful situations amplify emotional intensity and social reactivity
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: min(1.0, state.emotional_intensity + 0.2),
         social_reactivity: min(1.0, state.social_reactivity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_engagement}) do
+  def handle_event(state, %{type: :supportive_engagement}) do
     # Supportive engagements reduce emotional intensity and impulsivity, providing a calming effect
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: max(0.2, state.emotional_intensity - 0.1),
         impulsivity: max(0.2, state.impulsivity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

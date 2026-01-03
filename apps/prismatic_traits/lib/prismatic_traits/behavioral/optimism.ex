@@ -79,27 +79,27 @@ defmodule PrismaticTraits.Behavioral.Optimism do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances optimism, increasing hopefulness and positivity.
-    %__MODULE__{
+    %{
       state
       | hopefulness: min(1.0, state.hopefulness + 0.1),
         positivity: min(1.0, state.positivity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Experiencing a setback can challenge optimism, reducing hopefulness and resilience.
-    %__MODULE__{
+    %{
       state
       | hopefulness: max(0.3, state.hopefulness - 0.2),
         resilience: max(0.3, state.resilience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
+  def handle_event(state, %{type: :goal_achievement}) do
     # Achieving a goal boosts optimism, increasing positivity and proactive attitude.
-    %__MODULE__{
+    %{
       state
       | positivity: min(1.0, state.positivity + 0.15),
         proactive_attitude: min(1.0, state.proactive_attitude + 0.1)

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DogmaticThinking do
           communication_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions may reinforce existing beliefs, further entrenching dogmatic views.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.DogmaticThinking do
     ]
 
   @impl true
-@doc """
-Handles the challenge_beliefs event and updates trait state.
+  @doc """
+  Handles the challenge_beliefs event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DogmaticThinking{}
     iex> event = %{type: :challenge_beliefs}
@@ -115,68 +114,29 @@ Handles the challenge_beliefs event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DogmaticThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :challenge_beliefs}) do
+  """
 
-    # When beliefs are challenged, individuals may either reinforce their positions or consider new perspectives.
-    # Here, belief rigidity increases due to defensive mechanisms.
-    %__MODULE__{
-      state
-      | belief_rigidity: min(1.0, state.belief_rigidity + 0.1),
-        cognitive_flexibility: max(0.0, state.cognitive_flexibility - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exposed_to_new_ideas}) do
-    # Exposure to new ideas can potentially decrease belief rigidity and slightly increase adaptability.
-    %__MODULE__{
-      state
-      | belief_rigidity: max(0.5, state.belief_rigidity - 0.1),
-        adaptability: min(1.0, state.adaptability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :social_support}) do
-    # Social support typically solidifies dogmatic tendencies by affirming existing beliefs.
-    %__MODULE__{
-      state
-      | belief_rigidity: min(1.0, state.belief_rigidity + 0.05),
-        communication_style: min(1.0, state.communication_style + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High stress can cause a fallback to rigid thinking and reduce adaptability.
-    %__MODULE__{
-      state
-      | belief_rigidity: min(1.0, state.belief_rigidity + 0.1),
-        adaptability: max(0.0, state.adaptability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DogmaticThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DogmaticThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DogmaticThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DogmaticThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     belief_rigidity = Map.get(state, :belief_rigidity, 0.85)
     _adaptability = Map.get(state, :adaptability, 0.4)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.5)

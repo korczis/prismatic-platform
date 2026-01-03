@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Motivational.Adventurousness do
   Handles the encounter_new_environment event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Motivational.Adventurousness{}
@@ -113,41 +113,40 @@ defmodule PrismaticTraits.Motivational.Adventurousness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_new_environment}) do
+  def handle_event(state, %{type: :encounter_new_environment}) do
     # Encountering a new environment naturally enhances the drive for exploration and curiosity.
-    %__MODULE__{
+    %{
       state
       | exploration_drive: min(1.0, state.exploration_drive + 0.1),
         novelty_preference: min(1.0, state.novelty_preference + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :face_risk}) do
+  def handle_event(state, %{type: :face_risk}) do
     # Facing risk challenges the adventurous nature, potentially increasing risk tolerance and adaptability.
-    %__MODULE__{
+    %{
       state
       | risk_tolerance: min(1.0, state.risk_tolerance + 0.1),
         adaptability: min(1.0, state.adaptability + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_opposition}) do
+  def handle_event(state, %{type: :encounter_opposition}) do
     # Encountering opposition may decrease adventurousness by forcing a more cautious and strategic approach.
-    %__MODULE__{
+    %{
       state
       | exploration_drive: max(0.3, state.exploration_drive - 0.2),
         curiosity_level: max(0.4, state.curiosity_level - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -155,13 +154,13 @@ defmodule PrismaticTraits.Motivational.Adventurousness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -176,7 +175,7 @@ defmodule PrismaticTraits.Motivational.Adventurousness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -191,11 +190,10 @@ defmodule PrismaticTraits.Motivational.Adventurousness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

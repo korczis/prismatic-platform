@@ -79,43 +79,43 @@ defmodule PrismaticTraits.Emotional.StoicDetachment do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions reinforce the stoic detachment, enhancing emotional regulation and communication clarity.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         logical_communication: min(1.0, state.logical_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge stoic detachment, potentially reducing conflict resolution and stress management.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.5, state.conflict_resolution - 0.15),
         stress_management: max(0.4, state.stress_management - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_event}) do
+  def handle_event(state, %{type: :high_stress_event}) do
     # High stress events stress the trait, impacting decision making and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.5, state.decision_making - 0.2),
         emotional_regulation: max(0.6, state.emotional_regulation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :solitary_reflection}) do
+  def handle_event(state, %{type: :solitary_reflection}) do
     # Solitary reflection enhances this trait, improving stress management and decision-making.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.2),
         decision_making: min(1.0, state.decision_making + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

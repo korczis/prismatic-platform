@@ -81,13 +81,13 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
   Handles the positive_reinforcement event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.CloseMindedness{}
@@ -105,50 +105,49 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement of existing beliefs increases the rigidity of thought, strengthening close-mindedness.
-    %__MODULE__{
+    %{
       state
       | rigidity: min(1.0, state.rigidity + 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_diversity}) do
+  def handle_event(state, %{type: :exposure_to_diversity}) do
     # Exposure to diverse ideas may decrease close-mindedness by challenging existing beliefs.
-    %__MODULE__{
+    %{
       state
       | rigidity: max(0.5, state.rigidity - 0.2),
         openness_to_experience: min(1.0, state.openness_to_experience + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
+  def handle_event(state, %{type: :conflict_scenario}) do
     # During conflict, close-mindedness may become more pronounced as the individual resists opposing views.
-    %__MODULE__{
+    %{
       state
       | rigidity: min(1.0, state.rigidity + 0.2),
         adaptability: max(0.4, state.adaptability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_change}) do
+  def handle_event(state, %{type: :routine_change}) do
     # A change in routine can decrease close-mindedness by fostering adaptability.
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.2),
         openness_to_experience: max(0.3, state.openness_to_experience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -156,13 +155,13 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -177,7 +176,7 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -192,11 +191,10 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

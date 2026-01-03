@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Efficient do
           decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances focus and productivity, boosting efficiency.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Efficient do
     ]
 
   @impl true
-@doc """
-Handles the task_completion event and updates trait state.
+  @doc """
+  Handles the task_completion event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Efficient{}
     iex> event = %{type: :task_completion}
@@ -115,66 +114,29 @@ Handles the task_completion event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Efficient)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
+  """
 
-    # Completing tasks successfully boosts confidence in task focus and time management.
-    %__MODULE__{
-      state
-      | task_focus: min(1.0, state.task_focus + 0.1),
-        time_management: min(1.0, state.time_management + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resource_waste}) do
-    # Wasting resources decreases the perception of efficiency, impacting resource optimization.
-    %__MODULE__{
-      state
-      | resource_optimization: max(0.2, state.resource_optimization - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :deadline_miss}) do
-    # Missing a deadline affects confidence in time management and decision-making capabilities.
-    %__MODULE__{
-      state
-      | time_management: max(0.2, state.time_management - 0.15),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :successful_problem_solving}) do
-    # Successfully solving problems reinforces problem-solving skills and task focus.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.15),
-        task_focus: min(1.0, state.task_focus + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Efficient.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Efficient.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Efficient.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Efficient.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     task_focus = Map.get(state, :task_focus, 0.8)
     _time_management = Map.get(state, :time_management, 0.75)
     _resource_optimization = Map.get(state, :resource_optimization, 0.85)

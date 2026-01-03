@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Principled.Rigidity do
   Handles the structured_decision event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Principled.Rigidity{}
@@ -114,48 +114,47 @@ defmodule PrismaticTraits.Principled.Rigidity do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :structured_decision}) do
+  def handle_event(state, %{type: :structured_decision}) do
     # Structured decisions reinforce rigidity, increasing relevant state aspects
-    %__MODULE__{
+    %{
       state
       | decision_consistency: min(1.0, state.decision_consistency + 0.1),
         rule_adherence: min(1.0, state.rule_adherence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes challenge rigidity, decreasing relevant state aspects
-    %__MODULE__{
+    %{
       state
       | routine_maintenance: max(0.2, state.routine_maintenance - 0.15),
         change_resistance: max(0.2, state.change_resistance - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can destabilize rigidity, reducing control maintenance
-    %__MODULE__{
+    %{
       state
       | control_maintenance: max(0.2, state.control_maintenance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_affirmation}) do
+  def handle_event(state, %{type: :routine_affirmation}) do
     # Affirmation of routine enhances rigidity, increasing routine maintenance
-    %__MODULE__{
+    %{
       state
       | routine_maintenance: min(1.0, state.routine_maintenance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Principled.Rigidity do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Principled.Rigidity do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Principled.Rigidity do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.QuickThinking do
           spontaneous_reaction: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions stimulate and enhance quick thinking, leading to faster processing.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.QuickThinking do
     ]
 
   @impl true
-@doc """
-Handles the stimulating_challenge event and updates trait state.
+  @doc """
+  Handles the stimulating_challenge event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.QuickThinking{}
     iex> event = %{type: :stimulating_challenge}
@@ -115,67 +114,29 @@ Handles the stimulating_challenge event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.QuickThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :stimulating_challenge}) do
+  """
 
-    # Stimulating challenges boost quick thinking, leading to enhanced decision-making and processing.
-    %__MODULE__{
-      state
-      | decision_making_speed: min(1.0, state.decision_making_speed + 0.15),
-        information_processing: min(1.0, state.information_processing + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress can overwhelm quick thinking, reducing speed and efficiency.
-    %__MODULE__{
-      state
-      | decision_making_speed: max(0.2, state.decision_making_speed - 0.2),
-        problem_solving_efficiency: max(0.2, state.problem_solving_efficiency - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # Unexpected changes can either sharpen or dull quick thinking depending on adaptability.
-    %__MODULE__{
-      state
-      | adaptability: min(1.0, state.adaptability + 0.1),
-        spontaneous_reaction: min(1.0, state.spontaneous_reaction + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks may dull quick thinking over time as they require less stimulation.
-    %__MODULE__{
-      state
-      | decision_making_speed: max(0.2, state.decision_making_speed - 0.1),
-        adaptability: max(0.2, state.adaptability - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.QuickThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.QuickThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.QuickThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.QuickThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making_speed = Map.get(state, :decision_making_speed, 0.8)
     spontaneous_reaction = Map.get(state, :spontaneous_reaction, 0.85)
 

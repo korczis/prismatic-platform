@@ -84,13 +84,13 @@ defmodule PrismaticTraits.Personality.Collectivism do
   Handles the positive_group_experience event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Collectivism{}
@@ -108,50 +108,49 @@ defmodule PrismaticTraits.Personality.Collectivism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_group_experience}) do
+  def handle_event(state, %{type: :positive_group_experience}) do
     # Positive group experiences enhance the trait, reinforcing the importance of group cohesion
-    %__MODULE__{
+    %{
       state
       | group_dynamics: min(1.0, state.group_dynamics + 0.1),
         social_harmony: min(1.0, state.social_harmony + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may challenge the trait, requiring increased effort for resolution
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.5, state.conflict_resolution - 0.2),
         cooperative_behavior: max(0.6, state.cooperative_behavior - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :cultural_shift}) do
+  def handle_event(state, %{type: :cultural_shift}) do
     # A cultural shift towards individualism can suppress collectivist tendencies
-    %__MODULE__{
+    %{
       state
       | group_dynamics: max(0.5, state.group_dynamics - 0.15),
         empathy_expression: max(0.6, state.empathy_expression - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_success}) do
+  def handle_event(state, %{type: :team_success}) do
     # Success within the team context reinforces the trait, boosting morale and cohesion
-    %__MODULE__{
+    %{
       state
       | cooperative_behavior: min(1.0, state.cooperative_behavior + 0.15),
         social_harmony: min(1.0, state.social_harmony + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -159,13 +158,13 @@ defmodule PrismaticTraits.Personality.Collectivism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -180,7 +179,7 @@ defmodule PrismaticTraits.Personality.Collectivism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -195,11 +194,10 @@ defmodule PrismaticTraits.Personality.Collectivism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

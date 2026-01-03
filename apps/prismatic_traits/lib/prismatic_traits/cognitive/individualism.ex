@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Individualism do
           adaptability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in self-reliance and autonomy.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Individualism do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Individualism{}
     iex> event = %{type: :positive_feedback}
@@ -115,67 +114,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Individualism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces personal autonomy and encourages further self-reliance.
-    %__MODULE__{
-      state
-      | personal_autonomy: min(1.0, state.personal_autonomy + 0.1),
-        self_reliance: min(1.0, state.self_reliance + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :group_pressure}) do
-    # Group pressure may temporarily challenge independence but can also strengthen resolve over time.
-    %__MODULE__{
-      state
-      | independence: max(0.5, state.independence - 0.15),
-        assertiveness: max(0.5, state.assertiveness - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
-    # Complex decisions may require collaboration, affecting autonomy and self-reliance.
-    %__MODULE__{
-      state
-      | personal_autonomy: max(0.6, state.personal_autonomy - 0.1),
-        adaptability: min(1.0, state.adaptability + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
-    # Creative tasks align well with individualism, enhancing self-expression and problem-solving.
-    %__MODULE__{
-      state
-      | self_reliance: min(1.0, state.self_reliance + 0.15),
-        assertiveness: min(1.0, state.assertiveness + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Individualism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Individualism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Individualism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Individualism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     personal_autonomy = Map.get(state, :personal_autonomy, 0.7)
     _self_reliance = Map.get(state, :self_reliance, 0.6)
     independence = Map.get(state, :independence, 0.7)

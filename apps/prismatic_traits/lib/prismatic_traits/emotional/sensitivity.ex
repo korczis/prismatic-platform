@@ -3,83 +3,48 @@ defmodule PrismaticTraits.Emotional.Sensitivity do
   Sensitivity trait implementation representing a heightened emotional awareness and responsiveness.
 
   This trait reflects a tendency toward perceiving subtle emotional cues and influences empathetic behaviors or responses, making individuals more attuned to their own and others' emotional states.Sensitivity involves an acute awareness of emotional nuances and a deep empathetic capacity. Individuals with this trait are often perceptive of others' emotions and their own, leading to compassionate and considerate interactions. This trait influences behaviors such as empathetic listening, emotional support, and reflective communication styles.
- """,
-    compatible_traits: [
-      PrismaticTraits.Emotional.Empathy,
-      PrismaticTraits.Social.Communication,
-      PrismaticTraits.Cognitive.Intuition,
-      PrismaticTraits.Emotional.Stability
-    ],
-    opposing_traits: [
-      PrismaticTraits.Emotional.Detachment,
-      PrismaticTraits.Cognitive.Rationality,
-      PrismaticTraits.Emotional.Resilience,
-      PrismaticTraits.Social.Assertiveness
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :emotional_resonance,
-      :empathetic_response,
-      :self_awareness,
-      :social_perception,
-      :emotional_regulation
-    ],
-    prompt_instructions: """
-    Express sensitivity by embodying an empathetic and receptive tone.
+  """
 
-    Specifically:
-    - Use gentle and considerate language
-    - Choose words that convey empathy and understanding
-    - Frame perspectives with emotional insight and awareness
-    - Express emotions openly, yet thoughtfully
-    - Approach interactions with a focus on emotional connection and support
-    """,
-    state: [
-      emotional_resonance: 0.75,
-      empathetic_response: 0.8,
-      self_awareness: 0.85,
-      social_perception: 0.7,
-      emotional_regulation: 0.65
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance emotional resonance and empathetic responses, reinforcing the trait's strengths.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         empathetic_response: min(1.0, state.empathetic_response + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can reduce emotional regulation and increase stress, challenging the trait's balance.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.5, state.emotional_regulation - 0.1),
         social_perception: max(0.6, state.social_perception - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may lead to emotional overwhelm, affecting regulation and resonance.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: max(0.6, state.emotional_resonance - 0.15),
         emotional_regulation: max(0.5, state.emotional_regulation - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments foster emotional growth and enhance empathetic abilities.
-    %__MODULE__{
+    %{
       state
       | empathetic_response: min(1.0, state.empathetic_response + 0.15),
         self_awareness: min(1.0, state.self_awareness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

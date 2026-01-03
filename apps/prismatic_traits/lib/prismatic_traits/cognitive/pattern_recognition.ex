@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.PatternRecognition do
           adaptive_response: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance pattern recognition by fostering an open mindset and curiosity.
@@ -91,10 +90,10 @@ defmodule PrismaticTraits.Cognitive.PatternRecognition do
     ]
 
   @impl true
-@doc """
-Handles the data_influx event and updates trait state.
+  @doc """
+  Handles the data_influx event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.PatternRecognition{}
     iex> event = %{type: :data_influx}
@@ -102,66 +101,29 @@ Handles the data_influx event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.PatternRecognition)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :data_influx}) do
+  """
 
-    # An influx of data provides opportunities to identify new patterns, thus enhancing this trait.
-    %__MODULE__{
-      state
-      | pattern_detection: min(1.0, state.pattern_detection + 0.1),
-        abstract_connection: min(1.0, state.abstract_connection + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_condition}) do
-    # Stressful conditions can impede cognitive functions, reducing the capacity for pattern recognition.
-    %__MODULE__{
-      state
-      | pattern_detection: max(0.3, state.pattern_detection - 0.2),
-        adaptive_response: max(0.3, state.adaptive_response - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_stimulus}) do
-    # Creative stimuli can enhance the ability to see patterns by encouraging innovative thinking.
-    %__MODULE__{
-      state
-      | abstract_connection: min(1.0, state.abstract_connection + 0.1),
-        strategic_insight: min(1.0, state.strategic_insight + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks might not stimulate pattern recognition as much, maintaining or slightly decreasing current capability.
-    %__MODULE__{
-      state
-      | strategic_insight: max(0.5, state.strategic_insight - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.PatternRecognition.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.PatternRecognition.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.PatternRecognition.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.PatternRecognition.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     pattern_detection = Map.get(state, :pattern_detection, 0.75)
     _abstract_connection = Map.get(state, :abstract_connection, 0.7)
     strategic_insight = Map.get(state, :strategic_insight, 0.8)

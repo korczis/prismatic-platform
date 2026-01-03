@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DependentThinking do
           confidence_levels: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Increases trust and reliance on external feedback
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.DependentThinking do
     ]
 
   @impl true
-@doc """
-Handles the feedback_received event and updates trait state.
+  @doc """
+  Handles the feedback_received event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DependentThinking{}
     iex> event = %{type: :feedback_received}
@@ -114,67 +113,29 @@ Handles the feedback_received event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DependentThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :feedback_received}) do
+  """
 
-    # Positive feedback boosts confidence and decision-making, enhancing reliance on trusted sources
-    %__MODULE__{
-      state
-      | confidence_levels: min(1.0, state.confidence_levels + 0.2),
-        decision_making: min(1.0, state.decision_making + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :challenge_encountered}) do
-    # Challenges without immediate support decrease confidence and increase dependence on external input
-    %__MODULE__{
-      state
-      | confidence_levels: max(0.3, state.confidence_levels - 0.2),
-        emotional_resilience: max(0.4, state.emotional_resilience - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
-    # Receiving support enhances problem-solving abilities and emotional resilience
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.2),
-        emotional_resilience: min(1.0, state.emotional_resilience + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback impacts confidence and decision-making negatively
-    %__MODULE__{
-      state
-      | confidence_levels: max(0.2, state.confidence_levels - 0.25),
-        decision_making: max(0.3, state.decision_making - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DependentThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DependentThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DependentThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DependentThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     confidence_levels = Map.get(state, :confidence_levels, 0.6)
     problem_solving = Map.get(state, :problem_solving, 0.7)
 

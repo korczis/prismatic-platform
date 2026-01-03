@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Innovative do
           conceptual_framework_development: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage expansive thinking and creative engagement.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Innovative do
     ]
 
   @impl true
-@doc """
-Handles the brainstorming_session event and updates trait state.
+  @doc """
+  Handles the brainstorming_session event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Innovative{}
     iex> event = %{type: :brainstorming_session}
@@ -114,67 +113,29 @@ Handles the brainstorming_session event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Innovative)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :brainstorming_session}) do
+  """
 
-    # During a brainstorming session, innovative thinking is stimulated, increasing idea generation and lateral thinking.
-    %__MODULE__{
-      state
-      | idea_generation: min(1.0, state.idea_generation + 0.1),
-        lateral_thinking: min(1.0, state.lateral_thinking + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Engaging in a routine task may reduce the need for innovation, slightly decreasing creative problem solving.
-    %__MODULE__{
-      state
-      | creative_problem_solving: max(0.3, state.creative_problem_solving - 0.1),
-        strategic_thinking: max(0.3, state.strategic_thinking - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
-    # In conflict resolution, innovative thinking might be redirected to finding common ground, affecting conceptual framework development.
-    %__MODULE__{
-      state
-      | conceptual_framework_development: min(1.0, state.conceptual_framework_development + 0.1),
-        strategic_thinking: min(1.0, state.strategic_thinking + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_workshop}) do
-    # A creative workshop boosts overall innovative capacities, enhancing idea generation and strategic thinking.
-    %__MODULE__{
-      state
-      | idea_generation: min(1.0, state.idea_generation + 0.2),
-        strategic_thinking: min(1.0, state.strategic_thinking + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Innovative.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Innovative.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Innovative.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Innovative.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
     idea_generation = Map.get(state, :idea_generation, 0.9)
 

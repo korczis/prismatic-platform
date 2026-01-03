@@ -78,39 +78,39 @@ defmodule PrismaticTraits.Emotional.Apathy do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions do little to engage the apathetic trait, thus maintaining or slightly increasing detachment
-    %__MODULE__{
+    %{
       state
       | emotional_engagement: min(1.0, state.emotional_engagement + 0.05),
         social_involvement: min(1.0, state.social_involvement + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict requires some engagement, potentially reducing apathy slightly as a coping mechanism
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: max(0.1, state.emotional_responsiveness - 0.1),
         decision_making: max(0.3, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_emotional_intensity}) do
+  def handle_event(state, %{type: :high_emotional_intensity}) do
     # High emotional intensity environments challenge apathy, decreasing its influence
-    %__MODULE__{
+    %{
       state
       | empathy_expression: max(0.1, state.empathy_expression - 0.15),
         emotional_engagement: max(0.1, state.emotional_engagement - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
+  def handle_event(state, %{type: :familiar_environment}) do
     # A familiar environment maintains the apathetic state with minimal change
-    %__MODULE__{state | social_involvement: min(1.0, state.social_involvement + 0.05)}
+    %{state | social_involvement: min(1.0, state.social_involvement + 0.05)}
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

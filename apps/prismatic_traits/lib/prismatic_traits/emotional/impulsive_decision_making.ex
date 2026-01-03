@@ -3,72 +3,48 @@ defmodule PrismaticTraits.Emotional.ImpulsiveDecisionMaking do
   Impulsive_decision_making trait implementation representing a spontaneous and reactive decision-making style driven by emotions.
 
   This trait reflects a tendency toward quick, emotion-driven choices and influences behaviors such as risk-taking, emotional reactivity, and a preference for immediate gratification.Impulsive Decision Making is characterized by a readiness to act on emotions and instincts without thorough deliberation. Individuals with this trait are often quick to respond to stimuli, valuing immediate outcomes over long-term considerations. This trait influences behaviors such as taking risks, responding swiftly to changes in environment, and expressing emotions openly.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Emotional.Intuition,
-      PrismaticTraits.Social.Charisma
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.AnalyticalThinking,
-      PrismaticTraits.Emotional.SelfControl,
-      PrismaticTraits.Behavioral.Caution
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :risk_taking,
-      :emotional_responsiveness,
-      :decision_speed,
-      :spontaneity
-    ],
-    prompt_instructions: """
-    Express impulsive decision-making through dynamic and energetic language. Use vivid and emotive word choices that convey urgency and excitement. Frame situations from a first-person perspective, emphasizing immediacy and personal engagement. Express emotions openly and prioritize interaction that is direct and unfiltered.
-    """,
-    state: [
-      emotional_intensity: 0.8,
-      decision_speed: 0.75,
-      risk_taking: 0.7,
-      spontaneity: 0.85
-    ]
+  """
+
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance the impulsive decision-making tendency by reinforcing open emotional expression and quick responses.
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: min(1.0, state.emotional_intensity + 0.1),
         spontaneity: min(1.0, state.spontaneity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions might dampen impulsivity momentarily but could lead to an increased emotional response later.
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: max(0.5, state.emotional_intensity - 0.1),
         risk_taking: max(0.6, state.risk_taking - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_scenario}) do
+  def handle_event(state, %{type: :urgent_scenario}) do
     # Urgent scenarios heighten the impulsive nature, pushing immediate decision-making and risk-taking.
-    %__MODULE__{
+    %{
       state
       | decision_speed: min(1.0, state.decision_speed + 0.15),
         risk_taking: min(1.0, state.risk_taking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflicts may lead to a defensive impulsivity, causing a decrease in thoughtful decision-making.
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: min(1.0, state.emotional_intensity + 0.05),
         decision_speed: max(0.6, state.decision_speed - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

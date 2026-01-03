@@ -82,42 +82,42 @@ defmodule PrismaticTraits.Communicative.ActiveListening do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance active listening, increasing attentiveness and empathy.
-    %__MODULE__{
+    %{
       state
       | attentiveness: min(1.0, state.attentiveness + 0.1),
         empathy_level: min(1.0, state.empathy_level + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge active listening, often reducing empathy and attentiveness.
-    %__MODULE__{
+    %{
       state
       | attentiveness: max(0.2, state.attentiveness - 0.15),
         empathy_level: max(0.2, state.empathy_level - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_information}) do
+  def handle_event(state, %{type: :complex_information}) do
     # Engaging with complex information can slightly reduce feedback quality as comprehension is challenged.
-    %__MODULE__{
+    %{
       state
       | feedback_quality: max(0.3, state.feedback_quality - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments enhance emotional resonance and feedback quality.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.15),
         feedback_quality: min(1.0, state.feedback_quality + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CautiousDeliberation do
           hesitation_level: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage openness and an increase in deliberation depth.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.CautiousDeliberation do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CautiousDeliberation{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CautiousDeliberation)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces cautious deliberation, encouraging more depth in planning and analysis.
-    %__MODULE__{
-      state
-      | planning_depth: min(1.0, state.planning_depth + 0.1),
-        information_gathering: min(1.0, state.information_gathering + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback may cause a temporary dip in confidence, thus reducing information gathering efforts.
-    %__MODULE__{
-      state
-      | information_gathering: max(0.2, state.information_gathering - 0.1),
-        hesitation_level: min(1.0, state.hesitation_level + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
-    # Time pressure typically reduces the ability to deliberate cautiously, increasing decision avoidance.
-    %__MODULE__{
-      state
-      | decision_avoidance: min(1.0, state.decision_avoidance + 0.2),
-        planning_depth: max(0.2, state.planning_depth - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
-    # Complexity in decisions enhances the need for cautious deliberation, improving risk assessment.
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.15),
-        planning_depth: min(1.0, state.planning_depth + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CautiousDeliberation.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CautiousDeliberation.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CautiousDeliberation.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CautiousDeliberation.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     risk_assessment = Map.get(state, :risk_assessment, 0.7)
     information_gathering = Map.get(state, :information_gathering, 0.8)
 

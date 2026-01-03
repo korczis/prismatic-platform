@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Analyzing do
           decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fosters confidence and encourages deeper analysis, enhancing this trait.
@@ -94,10 +93,10 @@ defmodule PrismaticTraits.Cognitive.Analyzing do
     ]
 
   @impl true
-@doc """
-Handles the complex_task_solved event and updates trait state.
+  @doc """
+  Handles the complex_task_solved event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Analyzing{}
     iex> event = %{type: :complex_task_solved}
@@ -105,59 +104,29 @@ Handles the complex_task_solved event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Analyzing)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_task_solved}) do
+  """
 
-    # Solving a complex task boosts confidence in analytical capabilities, enhancing key aspects.
-    %__MODULE__{
-      state
-      | logical_reasoning: min(1.0, state.logical_reasoning + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.15),
-        pattern_recognition: min(1.0, state.pattern_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :decision_made_under_pressure}) do
-    # Making decisions under pressure can challenge and slightly reduce analytical clarity.
-    %__MODULE__{
-      state
-      | decision_making: max(0.5, state.decision_making - 0.1),
-        logical_reasoning: max(0.6, state.logical_reasoning - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :received_negative_feedback}) do
-    # Negative feedback can momentarily affect confidence, reducing analytical precision.
-    %__MODULE__{
-      state
-      | structured_communication: max(0.6, state.structured_communication - 0.1),
-        logical_reasoning: max(0.7, state.logical_reasoning - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Analyzing.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Analyzing.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Analyzing.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Analyzing.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
     structured_communication = Map.get(state, :structured_communication, 0.8)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)

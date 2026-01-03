@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Analysis do
           logical_reasoning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Engages more deeply in analysis when interactions are supportive and encouraging.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.Analysis do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Analysis{}
     iex> event = %{type: :positive_feedback}
@@ -112,67 +111,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Analysis)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces analytical confidence, enhancing critical thinking and systematic processing.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.15),
-        systematic_processing: min(1.0, state.systematic_processing + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback may shake confidence, reducing critical thinking and systematic processing.
-    %__MODULE__{
-      state
-      | critical_thinking: max(0.2, state.critical_thinking - 0.2),
-        systematic_processing: max(0.2, state.systematic_processing - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
-    # Tackling complex problems increases logical reasoning and evidence evaluation, as the trait thrives on complexity.
-    %__MODULE__{
-      state
-      | logical_reasoning: min(1.0, state.logical_reasoning + 0.2),
-        evidence_evaluation: min(1.0, state.evidence_evaluation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
-    # High time pressure can lead to hurried reasoning, decreasing logical reasoning and evidence evaluation.
-    %__MODULE__{
-      state
-      | logical_reasoning: max(0.2, state.logical_reasoning - 0.2),
-        evidence_evaluation: max(0.2, state.evidence_evaluation - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Analysis.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Analysis.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Analysis.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Analysis.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.7)
     _systematic_processing = Map.get(state, :systematic_processing, 0.6)
 

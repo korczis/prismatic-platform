@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Social.Cooperation do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance cooperation by reinforcing trust and mutual respect, leading to better teamwork.
-    %__MODULE__{
+    %{
       state
       | teamwork_orientation: min(1.0, state.teamwork_orientation + 0.1),
         mutual_support: min(1.0, state.mutual_support + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflicts can challenge cooperation, often reducing willingness to collaborate unless managed carefully.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.3, state.conflict_resolution - 0.2),
         shared_decision_making: max(0.5, state.shared_decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_cohesion}) do
+  def handle_event(state, %{type: :group_cohesion}) do
     # High group cohesion enhances cooperative behaviors, promoting a unified approach to problem-solving.
-    %__MODULE__{
+    %{
       state
       | collaborative_problem_solving: min(1.0, state.collaborative_problem_solving + 0.2),
         teamwork_orientation: min(1.0, state.teamwork_orientation + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :competitive_environment}) do
+  def handle_event(state, %{type: :competitive_environment}) do
     # Competitive environments may suppress cooperative tendencies, favoring individual achievement over group success.
-    %__MODULE__{
+    %{
       state
       | teamwork_orientation: max(0.4, state.teamwork_orientation - 0.3),
         mutual_support: max(0.4, state.mutual_support - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

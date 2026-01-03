@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.LaissezFaire do
           flexibility_in_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances the laissez-faire approach by reinforcing non-resistance.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.LaissezFaire do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.LaissezFaire{}
     iex> event = %{type: :positive_interaction}
@@ -115,67 +114,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.LaissezFaire)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance laissez-faire by boosting the individual's natural relaxed state.
-    %__MODULE__{
-      state
-      | calm_demeanor: min(1.0, state.calm_demeanor + 0.1),
-        flexibility_in_thinking: min(1.0, state.flexibility_in_thinking + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
-    # High-pressure scenarios can slightly suppress laissez-faire, as stress introduces tension.
-    %__MODULE__{
-      state
-      | stress_management: max(0.5, state.stress_management - 0.15),
-        adaptability: max(0.5, state.adaptability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_environment}) do
-    # Collaborative environments support laissez-faire by encouraging shared responsibility.
-    %__MODULE__{
-      state
-      | non_interventionist_approach: min(1.0, state.non_interventionist_approach + 0.1),
-        adaptability: min(1.0, state.adaptability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_task}) do
-    # Structured tasks might slightly constrain the laissez-faire nature, imposing external order.
-    %__MODULE__{
-      state
-      | flexibility_in_thinking: max(0.5, state.flexibility_in_thinking - 0.1),
-        non_interventionist_approach: max(0.5, state.non_interventionist_approach - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.LaissezFaire.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.LaissezFaire.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.LaissezFaire.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.LaissezFaire.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     calm_demeanor = Map.get(state, :calm_demeanor, 0.75)
     adaptability = Map.get(state, :adaptability, 0.8)
 

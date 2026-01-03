@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Dependability do
           predictability_coefficient: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances the feeling of reliability and trust.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.Dependability do
     ]
 
   @impl true
-@doc """
-Handles the successful_commitment event and updates trait state.
+  @doc """
+  Handles the successful_commitment event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Dependability{}
     iex> event = %{type: :successful_commitment}
@@ -116,67 +115,29 @@ Handles the successful_commitment event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Dependability)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :successful_commitment}) do
+  """
 
-    # A successful commitment increases the reliability and trustworthiness perceptions.
-    %__MODULE__{
-      state
-      | reliability_index: min(1.0, state.reliability_index + 0.1),
-        trustworthiness_factor: min(1.0, state.trustworthiness_factor + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :missed_deadline}) do
-    # Missing a deadline decreases the consistency and predictability metrics.
-    %__MODULE__{
-      state
-      | consistency_level: max(0.2, state.consistency_level - 0.15),
-        predictability_coefficient: max(0.2, state.predictability_coefficient - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
-    # Stressful situations can lower the reliability index and responsibility score.
-    %__MODULE__{
-      state
-      | reliability_index: max(0.3, state.reliability_index - 0.2),
-        responsibility_score: max(0.3, state.responsibility_score - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback boosts trustworthiness and consistency.
-    %__MODULE__{
-      state
-      | trustworthiness_factor: min(1.0, state.trustworthiness_factor + 0.1),
-        consistency_level: min(1.0, state.consistency_level + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Dependability.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Dependability.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Dependability.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Dependability.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     reliability_index = Map.get(state, :reliability_index, 0.85)
     consistency_level = Map.get(state, :consistency_level, 0.8)
 

@@ -14,107 +14,72 @@ defmodule PrismaticTraits.Cognitive.OpenCommunication do
   - `clarity_in_expression` - Clarity in expression (0.0 to 1.0)
   - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
   - `engagement_in_dialogue` - Engagement in dialogue (0.0 to 1.0)Open communication represents the capacity to express oneself clearly and effectively while remaining receptive to others' input. It promotes active engagement, reduces misunderstandings, and facilitates conflict resolution. This trait influences behaviors such as active listening, empathetic responses, and the ability to articulate thoughts concisely.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.Empathy,
-      PrismaticTraits.Cognitive.Adaptability,
-      PrismaticTraits.Cognitive.CriticalThinking
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Reservedness,
-      PrismaticTraits.Cognitive.Cynicism,
-      PrismaticTraits.Cognitive.Rigidity
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :active_listening,
-      :empathy,
-      :clarity_in_expression,
-      :conflict_resolution,
-      :engagement_in_dialogue
-    ],
-    prompt_instructions: """
-    Express open communication by engaging actively and empathetically in all interactions.
+  """
 
-    Specifically:
-    - Maintain a warm and inviting tone
-    - Use clear and concise language
-    - Frame discussions positively and constructively
-    - Express emotions openly yet considerately
-    - Approach interactions with a willingness to understand and be understood
-    """,
-    state: [
-      active_listening: 0.85,
-      empathy: 0.8,
-      clarity_in_expression: 0.9,
-      conflict_resolution: 0.75,
-      engagement_in_dialogue: 0.8
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the received_positive_feedback event and updates trait state.
+  @doc """
+  Handles the received_positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.OpenCommunication{}
-    iex> event = %{type: :received_positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.OpenCommunication.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OpenCommunication)
-    true
+      iex> state = %PrismaticTraits.Cognitive.OpenCommunication{}
+      iex> event = %{type: :received_positive_feedback}
+      iex> updated_state = PrismaticTraits.Cognitive.OpenCommunication.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.OpenCommunication)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :received_positive_feedback}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :received_positive_feedback}) do
     # Positive feedback boosts confidence in open communication, enhancing active listening and engagement.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         engagement_in_dialogue: min(1.0, state.engagement_in_dialogue + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :experienced_conflict}) do
+  def handle_event(state, %{type: :experienced_conflict}) do
     # Experiencing conflict can temporarily reduce openness and increase defensiveness.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.2),
         clarity_in_expression: max(0.2, state.clarity_in_expression - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :engaged_in_collaboration}) do
+  def handle_event(state, %{type: :engaged_in_collaboration}) do
     # Collaborative environments enhance open communication, boosting clarity and empathy.
-    %__MODULE__{
+    %{
       state
       | clarity_in_expression: min(1.0, state.clarity_in_expression + 0.1),
         empathy: min(1.0, state.empathy + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.OpenCommunication.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.OpenCommunication.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.OpenCommunication.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.OpenCommunication.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     active_listening = Map.get(state, :active_listening, 0.85)
     empathy = Map.get(state, :empathy, 0.8)
     clarity_in_expression = Map.get(state, :clarity_in_expression, 0.9)

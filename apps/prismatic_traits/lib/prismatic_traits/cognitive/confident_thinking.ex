@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ConfidentThinking do
           initiative: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce self-assurance, boosting confidence.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.ConfidentThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ConfidentThinking{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConfidentThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces self-assurance, boosting assertiveness and initiative.
-    %__MODULE__{
-      state
-      | assertive_communication: min(1.0, state.assertive_communication + 0.1),
-        initiative: min(1.0, state.initiative + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback may slightly reduce assertiveness and risk tolerance.
-    %__MODULE__{
-      state
-      | assertive_communication: max(0.2, state.assertive_communication - 0.15),
-        risk_tolerance: max(0.2, state.risk_tolerance - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
-    # New challenges boost initiative and proactive decision-making as they are seen as opportunities.
-    %__MODULE__{
-      state
-      | proactive_decision_making: min(1.0, state.proactive_decision_making + 0.1),
-        initiative: min(1.0, state.initiative + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations may slightly decrease self-efficacy and assertiveness.
-    %__MODULE__{
-      state
-      | self_efficacy: max(0.2, state.self_efficacy - 0.1),
-        assertive_communication: max(0.2, state.assertive_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ConfidentThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ConfidentThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ConfidentThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ConfidentThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     assertive_communication = Map.get(state, :assertive_communication, 0.85)
     proactive_decision_making = Map.get(state, :proactive_decision_making, 0.8)
     _self_efficacy = Map.get(state, :self_efficacy, 0.9)

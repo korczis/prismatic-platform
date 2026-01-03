@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.RigidPlanning do
           order_adherence: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the confidence in existing plans and structures
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.RigidPlanning do
     ]
 
   @impl true
-@doc """
-Handles the plan_success event and updates trait state.
+  @doc """
+  Handles the plan_success event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.RigidPlanning{}
     iex> event = %{type: :plan_success}
@@ -111,67 +110,29 @@ Handles the plan_success event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.RigidPlanning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :plan_success}) do
+  """
 
-    # A successful plan execution reinforces the confidence in rigid planning, increasing strategic planning and order adherence.
-    %__MODULE__{
-      state
-      | strategic_planning: min(1.0, state.strategic_planning + 0.1),
-        order_adherence: min(1.0, state.order_adherence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # An unexpected change challenges the rigidity of planning, slightly reducing strategic planning and increasing resistance to flexibility.
-    %__MODULE__{
-      state
-      | strategic_planning: max(0.6, state.strategic_planning - 0.1),
-        flexibility_resistance: min(1.0, state.flexibility_resistance + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
-    # Conflict situations amplify the resistance to change and adherence to established plans.
-    %__MODULE__{
-      state
-      | consistency_preference: min(1.0, state.consistency_preference + 0.1),
-        flexibility_resistance: min(1.0, state.flexibility_resistance + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
-    # Receiving supportive feedback encourages adherence to order and increases confidence in current planning strategies.
-    %__MODULE__{
-      state
-      | order_adherence: min(1.0, state.order_adherence + 0.05),
-        strategic_planning: min(1.0, state.strategic_planning + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.RigidPlanning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.RigidPlanning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.RigidPlanning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.RigidPlanning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     strategic_planning = Map.get(state, :strategic_planning, 0.8)
     _consistency_preference = Map.get(state, :consistency_preference, 0.85)
     flexibility_resistance = Map.get(state, :flexibility_resistance, 0.75)

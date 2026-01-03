@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Hastiness do
           communication_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, hastiness may manifest as eager engagement or enthusiastic responses.
@@ -90,10 +89,10 @@ defmodule PrismaticTraits.Cognitive.Hastiness do
     ]
 
   @impl true
-@doc """
-Handles the urgent_decision event and updates trait state.
+  @doc """
+  Handles the urgent_decision event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Hastiness{}
     iex> event = %{type: :urgent_decision}
@@ -101,62 +100,29 @@ Handles the urgent_decision event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Hastiness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
+  """
 
-    # In an urgent decision scenario, the hastiness trait is amplified, enhancing decision-making speed
-    %__MODULE__{
-      state
-      | decision_making_speed: min(1.0, state.decision_making_speed + 0.1),
-        impulse_control: max(0.5, state.impulse_control - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_interaction}) do
-    # During conflict, hastiness can lead to increased emotional reactivity and a more direct communication style
-    %__MODULE__{
-      state
-      | emotional_reactivity: min(1.0, state.emotional_reactivity + 0.1),
-        communication_style: min(1.0, state.communication_style + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks allow for a baseline expression of hastiness, with minimal impact on state
-    state
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can decrease impulse control as the trait reacts impulsively to criticism
-    %__MODULE__{
-      state
-      | impulse_control: max(0.3, state.impulse_control - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Hastiness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Hastiness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Hastiness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Hastiness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making_speed = Map.get(state, :decision_making_speed, 0.85)
     impulse_control = Map.get(state, :impulse_control, 0.6)
 

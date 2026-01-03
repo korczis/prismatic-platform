@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DecisiveThinking do
           risk_management: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in decisions and enhance decisiveness.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.DecisiveThinking do
     ]
 
   @impl true
-@doc """
-Handles the urgent_decision_needed event and updates trait state.
+  @doc """
+  Handles the urgent_decision_needed event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DecisiveThinking{}
     iex> event = %{type: :urgent_decision_needed}
@@ -114,67 +113,29 @@ Handles the urgent_decision_needed event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DecisiveThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :urgent_decision_needed}) do
+  """
 
-    # Urgent decisions increase the focus and efficiency of decisive thinking, enhancing its effectiveness.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.15),
-        strategic_thinking: min(1.0, state.strategic_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations challenge decisiveness, leading to temporary decreases in decision-making capability.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.2),
-        leadership_style: max(0.2, state.leadership_style - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :misinformation_detected}) do
-    # Encountering misinformation leads to uncertainty, reducing the decisiveness in decision-making processes.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.15),
-        risk_management: max(0.2, state.risk_management - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback reinforces confidence and decision-making capabilities, slightly boosting the trait.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        leadership_style: min(1.0, state.leadership_style + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DecisiveThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DecisiveThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DecisiveThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DecisiveThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.8)
     _problem_solving = Map.get(state, :problem_solving, 0.75)
     leadership_style = Map.get(state, :leadership_style, 0.7)

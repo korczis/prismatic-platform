@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Personality.Complacency do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Complacency{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Personality.Complacency do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces complacency, increasing comfort level and risk aversion
-    %__MODULE__{
+    %{
       state
       | comfort_level: min(1.0, state.comfort_level + 0.1),
         risk_aversion: min(1.0, state.risk_aversion + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge complacency, reducing comfort level and increasing change acceptance
-    %__MODULE__{
+    %{
       state
       | comfort_level: max(0.2, state.comfort_level - 0.2),
         change_acceptance: min(1.0, state.change_acceptance + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks support complacency, maintaining or slightly increasing comfort level
-    %__MODULE__{
+    %{
       state
       | comfort_level: min(1.0, state.comfort_level + 0.05),
         engagement_initiative: max(0.2, state.engagement_initiative - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :innovative_task}) do
+  def handle_event(state, %{type: :innovative_task}) do
     # Innovative tasks challenge complacency, decreasing comfort level and increasing motivation
-    %__MODULE__{
+    %{
       state
       | comfort_level: max(0.2, state.comfort_level - 0.1),
         motivation: min(1.0, state.motivation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Personality.Complacency do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Personality.Complacency do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Personality.Complacency do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

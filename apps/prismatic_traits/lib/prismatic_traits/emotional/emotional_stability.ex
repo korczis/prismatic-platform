@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Emotional.EmotionalStability do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces emotional stability, improving mood and resilience
-    %__MODULE__{
+    %{
       state
       | mood_stability: min(1.0, state.mood_stability + 0.1),
         resilience: min(1.0, state.resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
+  def handle_event(state, %{type: :stressful_situation}) do
     # Stressful situations can challenge emotional regulation and stress management
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.2, state.emotional_regulation - 0.15),
         stress_management: max(0.2, state.stress_management - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions enhance coping strategies and emotional regulation
-    %__MODULE__{
+    %{
       state
       | coping_strategies: min(1.0, state.coping_strategies + 0.15),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflicts can disrupt mood stability and stress management
-    %__MODULE__{
+    %{
       state
       | mood_stability: max(0.2, state.mood_stability - 0.2),
         stress_management: max(0.2, state.stress_management - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

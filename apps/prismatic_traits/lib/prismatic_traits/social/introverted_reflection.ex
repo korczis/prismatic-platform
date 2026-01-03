@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Social.IntrovertedReflection do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance self-awareness and improve emotional regulation.
-    %__MODULE__{
+    %{
       state
       | self_awareness: min(1.0, state.self_awareness + 0.1),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can decrease emotional regulation and communication effectiveness.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.2, state.emotional_regulation - 0.15),
         communication_style: max(0.2, state.communication_style - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :quiet_environment}) do
+  def handle_event(state, %{type: :quiet_environment}) do
     # Quiet environments boost self-awareness and decision-making capability.
-    %__MODULE__{
+    %{
       state
       | self_awareness: min(1.0, state.self_awareness + 0.1),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
+  def handle_event(state, %{type: :chaotic_environment}) do
     # Chaotic environments hinder problem-solving and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | problem_solving: max(0.2, state.problem_solving - 0.2),
         emotional_regulation: max(0.2, state.emotional_regulation - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

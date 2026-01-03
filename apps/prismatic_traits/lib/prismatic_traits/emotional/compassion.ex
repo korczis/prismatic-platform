@@ -74,43 +74,43 @@ defmodule PrismaticTraits.Emotional.Compassion do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # A positive interaction reinforces compassionate behaviors, increasing emotional support and empathetic understanding.
-    %__MODULE__{
+    %{
       state
       | emotional_support: min(1.0, state.emotional_support + 0.1),
         empathetic_understanding: min(1.0, state.empathetic_understanding + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions challenge compassion, slightly reducing emotional support and relationship building.
-    %__MODULE__{
+    %{
       state
       | emotional_support: max(0.2, state.emotional_support - 0.1),
         relationship_building: max(0.2, state.relationship_building - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations decrease the inclination for compassionate actions, impacting conflict resolution and altruistic action.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.15),
         altruistic_action: max(0.2, state.altruistic_action - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances compassionate traits, boosting relationship building and altruistic actions.
-    %__MODULE__{
+    %{
       state
       | relationship_building: min(1.0, state.relationship_building + 0.1),
         altruistic_action: min(1.0, state.altruistic_action + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

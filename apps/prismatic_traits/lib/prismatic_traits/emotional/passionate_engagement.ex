@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Emotional.PassionateEngagement do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
+  def handle_event(state, %{type: :achievement}) do
     # Achieving a goal or milestone significantly boosts enthusiastic communication and proactive behavior.
-    %__MODULE__{
+    %{
       state
       | enthusiastic_communication: min(1.0, state.enthusiastic_communication + 0.2),
         proactive_behavior: min(1.0, state.proactive_behavior + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Experiencing a setback temporarily decreases proactive behavior and emotional responsiveness.
-    %__MODULE__{
+    %{
       state
       | proactive_behavior: max(0.2, state.proactive_behavior - 0.2),
         emotional_responsiveness: max(0.2, state.emotional_responsiveness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :inspiration}) do
+  def handle_event(state, %{type: :inspiration}) do
     # Being inspired by new ideas or perspectives enhances engagement with ideas and dynamic problem solving.
-    %__MODULE__{
+    %{
       state
       | engagement_with_ideas: min(1.0, state.engagement_with_ideas + 0.2),
         dynamic_problem_solving: min(1.0, state.dynamic_problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Receiving criticism can initially dampen enthusiastic communication but may lead to increased engagement with ideas for improvement.
-    %__MODULE__{
+    %{
       state
       | enthusiastic_communication: max(0.2, state.enthusiastic_communication - 0.15),
         engagement_with_ideas: min(1.0, state.engagement_with_ideas + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Communicative.PassiveCommunication do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the passive communication trait, enhancing reflective listening and empathy.
-    %__MODULE__{
+    %{
       state
       | reflective_listening: min(1.0, state.reflective_listening + 0.1),
         empathy_expression: min(1.0, state.empathy_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations cause the trait to retreat, reducing the use of subtle language and nonverbal cues.
-    %__MODULE__{
+    %{
       state
       | subtle_language: max(0.5, state.subtle_language - 0.2),
         nonverbal_cues: max(0.5, state.nonverbal_cues - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment boosts the trait, increasing reflective listening and nonverbal communication.
-    %__MODULE__{
+    %{
       state
       | reflective_listening: min(1.0, state.reflective_listening + 0.15),
         nonverbal_cues: min(1.0, state.nonverbal_cues + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :hostile_environment}) do
+  def handle_event(state, %{type: :hostile_environment}) do
     # Hostile environments suppress passive communication, decreasing conflict avoidance and empathy.
-    %__MODULE__{
+    %{
       state
       | conflict_avoidance: max(0.5, state.conflict_avoidance - 0.3),
         empathy_expression: max(0.5, state.empathy_expression - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalCynicism do
           skeptical_inquiry: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction might slightly enhance openness to new ideas but still with a cautious lens
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalCynicism do
     ]
 
   @impl true
-@doc """
-Handles the exposure_to_misinformation event and updates trait state.
+  @doc """
+  Handles the exposure_to_misinformation event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalCynicism{}
     iex> event = %{type: :exposure_to_misinformation}
@@ -111,67 +110,29 @@ Handles the exposure_to_misinformation event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalCynicism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :exposure_to_misinformation}) do
+  """
 
-    # Exposure to misinformation increases skepticism and the need for thorough evidence assessment
-    %__MODULE__{
-      state
-      | critical_evaluation: min(1.0, state.critical_evaluation + 0.1),
-        evidence_assessment: min(1.0, state.evidence_assessment + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :confirmation_of_biases}) do
-    # Confirmation of biases reduces the need for questioning motives and critical evaluation
-    %__MODULE__{
-      state
-      | critical_evaluation: max(0.3, state.critical_evaluation - 0.2),
-        questioning_motives: max(0.4, state.questioning_motives - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :trusted_source_information}) do
-    # Information from a trusted source slightly decreases skepticism and increases logical analysis
-    %__MODULE__{
-      state
-      | skeptical_inquiry: max(0.5, state.skeptical_inquiry - 0.1),
-        logical_analysis: min(1.0, state.logical_analysis + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
-    # An unexpected outcome might lead to increased questioning motives and skeptical inquiry
-    %__MODULE__{
-      state
-      | questioning_motives: min(1.0, state.questioning_motives + 0.1),
-        skeptical_inquiry: min(1.0, state.skeptical_inquiry + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalCynicism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalCynicism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalCynicism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalCynicism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_evaluation = Map.get(state, :critical_evaluation, 0.8)
     skeptical_inquiry = Map.get(state, :skeptical_inquiry, 0.9)
 

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.RationalAnalysis do
           data_interpretation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage confidence in analytical thinking, enhancing rational analysis.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.RationalAnalysis do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.RationalAnalysis{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.RationalAnalysis)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces confidence in rational analysis, enhancing logical reasoning and problem-solving abilities.
-    %__MODULE__{
-      state
-      | logical_reasoning: min(1.0, state.logical_reasoning + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :information_overload}) do
-    # Information overload can overwhelm rational processing, decreasing data interpretation and decision-making efficiency.
-    %__MODULE__{
-      state
-      | data_interpretation: max(0.2, state.data_interpretation - 0.15),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
-    # A structured environment supports systematic thinking by providing clarity and order.
-    %__MODULE__{
-      state
-      | systematic_thinking: min(1.0, state.systematic_thinking + 0.15),
-        logical_reasoning: min(1.0, state.logical_reasoning + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_situation}) do
-    # Ambiguous situations challenge rational analysis, slightly reducing systematic thinking and decision-making.
-    %__MODULE__{
-      state
-      | systematic_thinking: max(0.2, state.systematic_thinking - 0.1),
-        decision_making: max(0.2, state.decision_making - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.RationalAnalysis.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.RationalAnalysis.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.RationalAnalysis.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.RationalAnalysis.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
     _systematic_thinking = Map.get(state, :systematic_thinking, 0.8)
 

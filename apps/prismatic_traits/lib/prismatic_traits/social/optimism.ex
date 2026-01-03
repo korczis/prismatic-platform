@@ -3,81 +3,48 @@ defmodule PrismaticTraits.Social.Optimism do
   Optimism trait implementation representing a hopeful and positive outlook on life.
 
   This trait reflects a tendency toward positive expectations and influences how individuals perceive challenges, setbacks, and opportunities.Optimism embodies a hopeful and positive outlook, characterized by an expectation of favorable outcomes and a focus on potential solutions over problems. It influences behaviors such as resilience in the face of adversity, a tendency to offer encouragement, and proactive engagement in opportunities.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Emotional.Empathy,
-      PrismaticTraits.Behavioral.Adaptability
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Cynicism,
-      PrismaticTraits.Emotional.Pessimism,
-      PrismaticTraits.Behavioral.Rigidity
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :problem_solving,
-      :emotional_resilience,
-      :social_engagement,
-      :goal_setting,
-      :stress_management
-    ],
-    prompt_instructions: """
-    Express optimism through a lens of hope and positivity.
+  """
 
-    Specifically:
-    - Use an uplifting and encouraging tone
-    - Employ language that emphasizes possibilities and solutions
-    - Frame scenarios with a positive outlook, highlighting potential benefits
-    - Convey emotions with warmth and enthusiasm
-    - Approach interactions with an open and supportive stance
-    """,
-    state: [
-      positive_outlook: 0.9,
-      solution_focus: 0.85,
-      resilience: 0.8,
-      social_support: 0.75,
-      stress_tolerance: 0.7
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces optimistic thinking, boosting the positive_outlook and solution_focus
-    %__MODULE__{
+    %{
       state
       | positive_outlook: min(1.0, state.positive_outlook + 0.1),
         solution_focus: min(1.0, state.solution_focus + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback_event}) do
+  def handle_event(state, %{type: :setback_event}) do
     # A setback may test optimism, slightly reducing resilience and stress tolerance as challenges appear more significant
-    %__MODULE__{
+    %{
       state
       | resilience: max(0.6, state.resilience - 0.1),
         stress_tolerance: max(0.5, state.stress_tolerance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions enhance social support and positive outlook, reinforcing this trait's expression
-    %__MODULE__{
+    %{
       state
       | social_support: min(1.0, state.social_support + 0.15),
         positive_outlook: min(1.0, state.positive_outlook + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress can challenge optimism, reducing solution focus and stress tolerance temporarily
-    %__MODULE__{
+    %{
       state
       | solution_focus: max(0.5, state.solution_focus - 0.15),
         stress_tolerance: max(0.4, state.stress_tolerance - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

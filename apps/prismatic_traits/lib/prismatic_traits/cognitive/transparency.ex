@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Transparency do
           avoidance_of_ambiguity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction bolsters the trait's natural inclination towards openness
@@ -98,10 +97,10 @@ defmodule PrismaticTraits.Cognitive.Transparency do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Transparency{}
     iex> event = %{type: :positive_feedback}
@@ -109,67 +108,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Transparency)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces the trait's natural inclination towards openness and clarity
-    %__MODULE__{
-      state
-      | open_communication: min(1.0, state.open_communication + 0.1),
-        clarity_of_thought: min(1.0, state.clarity_of_thought + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can reduce the tendency for transparency as individuals may become more cautious
-    %__MODULE__{
-      state
-      | open_communication: max(0.2, state.open_communication - 0.2),
-        honesty_in_interactions: max(0.2, state.honesty_in_interactions - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
-    # Stressful situations might impair the clarity and openness of communication
-    %__MODULE__{
-      state
-      | clarity_of_thought: max(0.3, state.clarity_of_thought - 0.25),
-        avoidance_of_ambiguity: max(0.3, state.avoidance_of_ambiguity - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
-    # Familiar environments enhance the comfort level, promoting transparency
-    %__MODULE__{
-      state
-      | open_communication: min(1.0, state.open_communication + 0.15),
-        honesty_in_interactions: min(1.0, state.honesty_in_interactions + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Transparency.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Transparency.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Transparency.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Transparency.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     open_communication = Map.get(state, :open_communication, 0.85)
     clarity_of_thought = Map.get(state, :clarity_of_thought, 0.8)
 

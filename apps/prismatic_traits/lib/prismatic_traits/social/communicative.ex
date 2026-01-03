@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Social.Communicative do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance the ability to listen actively and express ideas clearly.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         clarity_of_expression: min(1.0, state.clarity_of_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback may reduce clarity of expression and adaptability in communication.
-    %__MODULE__{
+    %{
       state
       | clarity_of_expression: max(0.2, state.clarity_of_expression - 0.2),
         adaptive_communication: max(0.2, state.adaptive_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments boost empathy and feedback handling.
-    %__MODULE__{
+    %{
       state
       | empathy_in_interaction: min(1.0, state.empathy_in_interaction + 0.15),
         feedback_handling: min(1.0, state.feedback_handling + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may challenge active listening and empathy.
-    %__MODULE__{
+    %{
       state
       | active_listening: max(0.2, state.active_listening - 0.15),
         empathy_in_interaction: max(0.2, state.empathy_in_interaction - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Behavioral.Mindful do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance mindfulness, improving emotional regulation and present focus.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         present_moment_focus: min(1.0, state.present_moment_focus + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge mindfulness, potentially reducing emotional regulation and focus.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.2, state.emotional_regulation - 0.15),
         present_moment_focus: max(0.2, state.present_moment_focus - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  def handle_event(state, %{type: :complex_task}) do
     # Complex tasks can slightly reduce mindful presence as attention is divided.
-    %__MODULE__{
+    %{
       state
       | thoughtful_decision_making: max(0.5, state.thoughtful_decision_making - 0.1),
         present_moment_focus: max(0.5, state.present_moment_focus - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  def handle_event(state, %{type: :calm_environment}) do
     # A calm environment supports mindfulness, improving present focus and reflective thinking.
-    %__MODULE__{
+    %{
       state
       | present_moment_focus: min(1.0, state.present_moment_focus + 0.1),
         reflective_thinking: min(1.0, state.reflective_thinking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.MethodicalThinking do
           structured_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, this trait thrives, promoting clarity and structured thinking.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.MethodicalThinking do
     ]
 
   @impl true
-@doc """
-Handles the task_completed event and updates trait state.
+  @doc """
+  Handles the task_completed event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.MethodicalThinking{}
     iex> event = %{type: :task_completed}
@@ -117,67 +116,29 @@ Handles the task_completed event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.MethodicalThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :task_completed}) do
+  """
 
-    # Successfully completing a task reinforces methodical thinking, enhancing confidence in structured approaches.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.1),
-        logical_reasoning: min(1.0, state.logical_reasoning + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # Unexpected changes can challenge methodical thinkers, requiring adaptation and flexibility, temporarily reducing effectiveness.
-    %__MODULE__{
-      state
-      | systematic_planning: max(0.3, state.systematic_planning - 0.2),
-        structured_communication: max(0.4, state.structured_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback boosts confidence in methodical approaches, reinforcing structured communication and planning.
-    %__MODULE__{
-      state
-      | detail_orientation: min(1.0, state.detail_orientation + 0.1),
-        structured_communication: min(1.0, state.structured_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :tight_deadline}) do
-    # Tight deadlines stress methodical thinkers, forcing quicker decision-making, which may reduce planning effectiveness.
-    %__MODULE__{
-      state
-      | logical_reasoning: max(0.5, state.logical_reasoning - 0.15),
-        systematic_planning: max(0.4, state.systematic_planning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.MethodicalThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.MethodicalThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.MethodicalThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.MethodicalThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.8)
     logical_reasoning = Map.get(state, :logical_reasoning, 0.75)
     _systematic_planning = Map.get(state, :systematic_planning, 0.7)

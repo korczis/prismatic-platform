@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Behavioral.Teamwork do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
+  def handle_event(state, %{type: :successful_collaboration}) do
     # Successful collaboration increases group cohesion and shared goal focus, reflecting improved teamwork dynamics.
-    %__MODULE__{
+    %{
       state
       | group_cohesion: min(1.0, state.group_cohesion + 0.1),
         shared_goal_focus: min(1.0, state.shared_goal_focus + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_arose}) do
+  def handle_event(state, %{type: :conflict_arose}) do
     # Conflict arising decreases group cohesion and conflict resolution as tensions may weaken teamwork.
-    %__MODULE__{
+    %{
       state
       | group_cohesion: max(0.2, state.group_cohesion - 0.15),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_building_activity}) do
+  def handle_event(state, %{type: :team_building_activity}) do
     # Team-building activities enhance interpersonal communication and group cohesion by fostering understanding.
-    %__MODULE__{
+    %{
       state
       | interpersonal_communication: min(1.0, state.interpersonal_communication + 0.1),
         group_cohesion: min(1.0, state.group_cohesion + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :project_deadline_met}) do
+  def handle_event(state, %{type: :project_deadline_met}) do
     # Meeting project deadlines boosts collaborative problem-solving and shared goal focus, reinforcing effective teamwork.
-    %__MODULE__{
+    %{
       state
       | collaborative_problem_solving: min(1.0, state.collaborative_problem_solving + 0.1),
         shared_goal_focus: min(1.0, state.shared_goal_focus + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

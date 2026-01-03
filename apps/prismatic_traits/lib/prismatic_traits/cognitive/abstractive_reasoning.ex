@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AbstractiveReasoning do
           conceptual_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance creative synthesis and openness to abstract ideas.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.AbstractiveReasoning do
     ]
 
   @impl true
-@doc """
-Handles the complex_task event and updates trait state.
+  @doc """
+  Handles the complex_task event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AbstractiveReasoning{}
     iex> event = %{type: :complex_task}
@@ -113,64 +112,29 @@ Handles the complex_task event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AbstractiveReasoning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  """
 
-    # Complex tasks enhance the ability to think abstractly, boosting conceptual thinking and innovative connections.
-    %__MODULE__{
-      state
-      | conceptual_thinking: min(1.0, state.conceptual_thinking + 0.1),
-        innovative_connections: min(1.0, state.innovative_connections + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :simple_task}) do
-    # Simple tasks might reduce engagement with abstract concepts, slightly decreasing theoretical analysis.
-    %__MODULE__{
-      state
-      | theoretical_analysis: max(0.2, state.theoretical_analysis - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_setting}) do
-    # Collaborative settings promote sharing and development of abstract ideas, increasing abstract communication.
-    %__MODULE__{
-      state
-      | abstract_communication: min(1.0, state.abstract_communication + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :competitive_setting}) do
-    # Competitive settings might focus on concrete outcomes, potentially reducing innovative connections.
-    %__MODULE__{
-      state
-      | innovative_connections: max(0.2, state.innovative_connections - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AbstractiveReasoning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AbstractiveReasoning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AbstractiveReasoning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AbstractiveReasoning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.7)
     abstract_communication = Map.get(state, :abstract_communication, 0.75)
 

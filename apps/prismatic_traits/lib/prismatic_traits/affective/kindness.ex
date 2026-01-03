@@ -91,13 +91,13 @@ defmodule PrismaticTraits.Affective.Kindness do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Kindness{}
@@ -115,50 +115,49 @@ defmodule PrismaticTraits.Affective.Kindness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance kindness, boosting the ability to respond emotionally and communicate supportively.
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.1),
         supportive_communication: min(1.0, state.supportive_communication + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # During conflicts, kindness might be challenged, leading to a slight reduction in supportive communication.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.5, state.conflict_resolution - 0.1),
         supportive_communication: max(0.7, state.supportive_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
+  def handle_event(state, %{type: :collaborative_task}) do
     # Collaborative tasks enhance kindness, improving empathetic understanding and altruistic behavior.
-    %__MODULE__{
+    %{
       state
       | empathetic_understanding: min(1.0, state.empathetic_understanding + 0.1),
         altruistic_behavior: min(1.0, state.altruistic_behavior + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :hostile_environment}) do
+  def handle_event(state, %{type: :hostile_environment}) do
     # Hostile environments suppress kindness, reducing emotional responsiveness and altruistic behavior.
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: max(0.6, state.emotional_responsiveness - 0.2),
         altruistic_behavior: max(0.6, state.altruistic_behavior - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -166,13 +165,13 @@ defmodule PrismaticTraits.Affective.Kindness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -187,7 +186,7 @@ defmodule PrismaticTraits.Affective.Kindness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -202,11 +201,10 @@ defmodule PrismaticTraits.Affective.Kindness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

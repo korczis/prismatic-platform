@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Personality.Prudence do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Prudence{}
@@ -114,50 +114,49 @@ defmodule PrismaticTraits.Personality.Prudence do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces prudent behavior by validating thoughtful decision-making
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         thorough_evaluation: min(1.0, state.thorough_evaluation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
+  def handle_event(state, %{type: :high_stakes_decision}) do
     # High-stakes situations increase prudence as the risk factors necessitate careful analysis
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.15),
         planning: min(1.0, state.planning + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict can decrease prudent behavior as stress impacts decision-making capabilities
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.3, state.decision_making - 0.2),
         cautious_communication: max(0.4, state.cautious_communication - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_scenario}) do
+  def handle_event(state, %{type: :ambiguous_scenario}) do
     # Ambiguity can slightly reduce prudent behavior due to uncertainty in outcomes
-    %__MODULE__{
+    %{
       state
       | thorough_evaluation: max(0.5, state.thorough_evaluation - 0.1),
         planning: max(0.5, state.planning - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -165,13 +164,13 @@ defmodule PrismaticTraits.Personality.Prudence do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -186,7 +185,7 @@ defmodule PrismaticTraits.Personality.Prudence do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -201,11 +200,10 @@ defmodule PrismaticTraits.Personality.Prudence do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

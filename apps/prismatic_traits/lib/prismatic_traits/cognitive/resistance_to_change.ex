@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ResistanceToChange do
           risk_aversion: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce existing beliefs, enhancing resistance
@@ -93,10 +92,10 @@ defmodule PrismaticTraits.Cognitive.ResistanceToChange do
     ]
 
   @impl true
-@doc """
-Handles the familiar_situation event and updates trait state.
+  @doc """
+  Handles the familiar_situation event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ResistanceToChange{}
     iex> event = %{type: :familiar_situation}
@@ -104,67 +103,29 @@ Handles the familiar_situation event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ResistanceToChange)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :familiar_situation}) do
+  """
 
-    # Familiar situations reinforce comfort with routine and decision-making stability.
-    %__MODULE__{
-      state
-      | comfort_with_routine: min(1.0, state.comfort_with_routine + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unfamiliar_situation}) do
-    # Unfamiliar situations challenge the trait by requiring adaptability and openness.
-    %__MODULE__{
-      state
-      | adaptability: max(0.2, state.adaptability - 0.15),
-        openness_to_experience: max(0.2, state.openness_to_experience - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_change_experience}) do
-    # Positive change experiences can slightly reduce resistance by demonstrating benefits.
-    %__MODULE__{
-      state
-      | risk_aversion: max(0.2, state.risk_aversion - 0.1),
-        adaptability: min(1.0, state.adaptability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_change_experience}) do
-    # Negative change experiences reinforce resistance by highlighting potential risks.
-    %__MODULE__{
-      state
-      | risk_aversion: min(1.0, state.risk_aversion + 0.1),
-        comfort_with_routine: min(1.0, state.comfort_with_routine + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ResistanceToChange.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ResistanceToChange.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ResistanceToChange.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ResistanceToChange.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.75)
     adaptability = Map.get(state, :adaptability, 0.5)
     _openness_to_experience = Map.get(state, :openness_to_experience, 0.4)

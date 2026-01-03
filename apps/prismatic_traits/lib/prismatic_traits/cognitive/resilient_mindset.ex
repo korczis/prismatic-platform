@@ -14,117 +14,81 @@ defmodule PrismaticTraits.Cognitive.ResilientMindset do
   - `stress_management` - Stress management (0.0 to 1.0)
   - `adaptability` - Adaptability (0.0 to 1.0)
   - `goal_persistence` - Goal persistence (0.0 to 1.0)Resilient mindset embodies the ability to adapt to adversities, maintain a positive outlook, and effectively navigate challenges. It influences behaviors such as persistence in problem-solving, emotional regulation, and proactive coping strategies. Individuals with a resilient mindset tend to communicate with optimism and a solution-focused approach.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.OptimisticPerspective,
-      PrismaticTraits.Cognitive.AdaptiveThinking,
-      PrismaticTraits.Cognitive.EmotionalIntelligence
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.PessimisticOutlook,
-      PrismaticTraits.Cognitive.RigidThinking,
-      PrismaticTraits.Cognitive.EmotionalVolatility
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :emotional_regulation,
-      :problem_solving,
-      :stress_management,
-      :adaptability,
-      :goal_persistence,
-      :positive_communication
-    ],
-    prompt_instructions: """
-    Express the resilient mindset by highlighting adaptability and a constructive approach.
+  """
 
-    Specifically:
-    - Utilize an optimistic and solution-oriented tone
-    - Choose language that emphasizes growth and learning
-    - Frame challenges as opportunities for development
-    - Express emotions with balance and composure
-    - Approach interactions with empathy and encouragement
-    """,
-    state: [
-      emotional_regulation: 0.8,
-      problem_solving: 0.75,
-      stress_management: 0.7,
-      adaptability: 0.85,
-      goal_persistence: 0.8
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.ResilientMindset{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.ResilientMindset.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ResilientMindset)
-    true
+      iex> state = %PrismaticTraits.Cognitive.ResilientMindset{}
+      iex> event = %{type: :positive_feedback}
+      iex> updated_state = PrismaticTraits.Cognitive.ResilientMindset.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.ResilientMindset)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances the resilient mindset, reinforcing emotional regulation and problem-solving abilities.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         problem_solving: min(1.0, state.problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress challenges resilience, temporarily affecting emotional regulation and stress management.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.5, state.emotional_regulation - 0.15),
         stress_management: max(0.5, state.stress_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
+  def handle_event(state, %{type: :goal_achievement}) do
     # Achieving goals reinforces resilience, boosting goal persistence and adaptability.
-    %__MODULE__{
+    %{
       state
       | goal_persistence: min(1.0, state.goal_persistence + 0.2),
         adaptability: min(1.0, state.adaptability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict tests resilience, slightly impacting stress management and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.6, state.stress_management - 0.1),
         emotional_regulation: max(0.7, state.emotional_regulation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ResilientMindset.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ResilientMindset.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ResilientMindset.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ResilientMindset.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
     problem_solving = Map.get(state, :problem_solving, 0.75)
     _stress_management = Map.get(state, :stress_management, 0.7)

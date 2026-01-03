@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Ambition do
           proactive_behavior: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost confidence and motivation, enhancing ambition.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.Ambition do
     ]
 
   @impl true
-@doc """
-Handles the achievement_unlocked event and updates trait state.
+  @doc """
+  Handles the achievement_unlocked event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Ambition{}
     iex> event = %{type: :achievement_unlocked}
@@ -117,67 +116,29 @@ Handles the achievement_unlocked event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Ambition)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :achievement_unlocked}) do
+  """
 
-    # Achieving a goal reinforces ambitious behavior, boosting motivation and strategic thinking.
-    %__MODULE__{
-      state
-      | goal_setting: min(1.0, state.goal_setting + 0.1),
-        motivation_maintenance: min(1.0, state.motivation_maintenance + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :setback_encountered}) do
-    # A setback challenges resilience but can also refine strategic thinking and determination.
-    %__MODULE__{
-      state
-      | resilience_to_challenges: max(0.5, state.resilience_to_challenges - 0.1),
-        strategic_thinking: min(1.0, state.strategic_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :new_goal_set}) do
-    # Setting a new goal invigorates proactive behavior and reinforces goal-setting capabilities.
-    %__MODULE__{
-      state
-      | goal_setting: min(1.0, state.goal_setting + 0.1),
-        proactive_behavior: min(1.0, state.proactive_behavior + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
-    # Receiving support enhances motivation and resilience, reinforcing ambition.
-    %__MODULE__{
-      state
-      | motivation_maintenance: min(1.0, state.motivation_maintenance + 0.1),
-        resilience_to_challenges: min(1.0, state.resilience_to_challenges + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Ambition.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Ambition.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Ambition.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Ambition.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_setting = Map.get(state, :goal_setting, 0.7)
     motivation_maintenance = Map.get(state, :motivation_maintenance, 0.7)
     _resilience_to_challenges = Map.get(state, :resilience_to_challenges, 0.6)

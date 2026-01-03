@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Social.Transparency do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance transparency by reinforcing trust and openness.
-    %__MODULE__{
+    %{
       state
       | open_communication: min(1.0, state.open_communication + 0.1),
         trust_building: min(1.0, state.trust_building + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can decrease transparency as individuals may become more guarded.
-    %__MODULE__{
+    %{
       state
       | open_communication: max(0.2, state.open_communication - 0.1),
         trust_building: max(0.2, state.trust_building - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict situations may challenge transparency by introducing stress and reducing open communication.
-    %__MODULE__{
+    %{
       state
       | clarity_of_intention: max(0.3, state.clarity_of_intention - 0.2),
         relationship_management: max(0.4, state.relationship_management - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  def handle_event(state, %{type: :calm_environment}) do
     # A calm environment supports transparency by enhancing trust and clarity.
-    %__MODULE__{
+    %{
       state
       | open_communication: min(1.0, state.open_communication + 0.1),
         clarity_of_intention: min(1.0, state.clarity_of_intention + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

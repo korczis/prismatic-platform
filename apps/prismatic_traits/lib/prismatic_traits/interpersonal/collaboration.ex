@@ -91,13 +91,13 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
   Handles the successful_collaboration event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Interpersonal.Collaboration{}
@@ -115,50 +115,49 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
+  def handle_event(state, %{type: :successful_collaboration}) do
     # Successful collaboration enhances confidence in teamwork, boosting related aspects.
-    %__MODULE__{
+    %{
       state
       | team_dynamics: min(1.0, state.team_dynamics + 0.1),
         communication_efficiency: min(1.0, state.communication_efficiency + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # Resolving conflict successfully increases capabilities in conflict resolution and negotiation.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.15),
         negotiation_skills: min(1.0, state.negotiation_skills + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :communication_breakdown}) do
+  def handle_event(state, %{type: :communication_breakdown}) do
     # A breakdown in communication may temporarily reduce efficiency and collaboration.
-    %__MODULE__{
+    %{
       state
       | communication_efficiency: max(0.2, state.communication_efficiency - 0.2),
         team_dynamics: max(0.2, state.team_dynamics - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
+  def handle_event(state, %{type: :task_completion}) do
     # Completing tasks effectively can enhance problem-solving and team dynamics.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.1),
         team_dynamics: min(1.0, state.team_dynamics + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -166,13 +165,13 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -187,7 +186,7 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -202,11 +201,10 @@ defmodule PrismaticTraits.Interpersonal.Collaboration do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

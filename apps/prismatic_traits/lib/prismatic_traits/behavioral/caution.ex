@@ -73,43 +73,43 @@ defmodule PrismaticTraits.Behavioral.Caution do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback encourages a more open and confident approach, slightly reducing excessive caution
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.05),
         decision_making: min(1.0, state.decision_making + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # An unexpected change increases caution, as it introduces uncertainty, prompting more careful evaluation
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.1),
         stress_management: max(0.0, state.stress_management - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
+  def handle_event(state, %{type: :conflict_encounter}) do
     # Encountering conflict might cause a cautious person to withdraw or become more defensive
-    %__MODULE__{
+    %{
       state
       | communication_style: max(0.5, state.communication_style - 0.1),
         conflict_resolution: max(0.5, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment helps balance caution with confidence and openness
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         stress_management: min(1.0, state.stress_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

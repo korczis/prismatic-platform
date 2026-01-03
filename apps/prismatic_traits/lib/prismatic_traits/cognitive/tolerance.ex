@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Tolerance do
           cultural_understanding: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the capacity for dialogue and understanding.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.Tolerance do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Tolerance{}
     iex> event = %{type: :positive_interaction}
@@ -111,67 +110,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Tolerance)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions increase the capacity for empathy and adaptability.
-    %__MODULE__{
-      state
-      | conflict_resolution: min(1.0, state.conflict_resolution + 0.1),
-        empathetic_listening: min(1.0, state.empathetic_listening + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :cultural_exposure}) do
-    # Exposure to different cultures enhances cultural understanding and inclusive dialogue.
-    %__MODULE__{
-      state
-      | cultural_understanding: min(1.0, state.cultural_understanding + 0.15),
-        inclusive_dialogue: min(1.0, state.inclusive_dialogue + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress levels can reduce empathetic listening and adaptability.
-    %__MODULE__{
-      state
-      | empathetic_listening: max(0.2, state.empathetic_listening - 0.2),
-        adaptability: max(0.2, state.adaptability - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
-    # Conflict scenarios challenge tolerance but can improve conflict resolution skills over time.
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.2, state.conflict_resolution - 0.1),
-        inclusive_dialogue: max(0.2, state.inclusive_dialogue - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Tolerance.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Tolerance.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Tolerance.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Tolerance.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
     empathetic_listening = Map.get(state, :empathetic_listening, 0.8)
 

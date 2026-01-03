@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Personality.Determination do
   Handles the achievement event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Determination{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Personality.Determination do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
+  def handle_event(state, %{type: :achievement}) do
     # Achieving a goal reinforces determination, enhancing goal setting and perseverance.
-    %__MODULE__{
+    %{
       state
       | goal_setting: min(1.0, state.goal_setting + 0.1),
         perseverance: min(1.0, state.perseverance + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Experiencing a setback challenges determination, slightly reducing focus and motivation.
-    %__MODULE__{
+    %{
       state
       | focus: max(0.5, state.focus - 0.1),
         motivation: max(0.6, state.motivation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resource_gain}) do
+  def handle_event(state, %{type: :resource_gain}) do
     # Gaining additional resources boosts determination, improving focus and problem-solving.
-    %__MODULE__{
+    %{
       state
       | focus: min(1.0, state.focus + 0.1),
         problem_solving: min(1.0, state.problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resource_loss}) do
+  def handle_event(state, %{type: :resource_loss}) do
     # Losing resources tests adaptability, slightly reducing goal setting and perseverance.
-    %__MODULE__{
+    %{
       state
       | goal_setting: max(0.7, state.goal_setting - 0.1),
         perseverance: max(0.75, state.perseverance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Personality.Determination do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Personality.Determination do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Personality.Determination do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

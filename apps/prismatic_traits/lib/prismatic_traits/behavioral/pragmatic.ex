@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Pragmatic do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
+  def handle_event(state, %{type: :goal_achievement}) do
     # Achieving a goal reinforces the pragmatic approach, boosting confidence in decision-making and problem-solving.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         problem_solving: min(1.0, state.problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
+  def handle_event(state, %{type: :unexpected_obstacle}) do
     # Encountering an unexpected obstacle can challenge a pragmatic approach, slightly decreasing confidence in goal-setting.
-    %__MODULE__{
+    %{
       state
       | goal_setting: max(0.5, state.goal_setting - 0.1),
         conflict_resolution: max(0.5, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
+  def handle_event(state, %{type: :resource_scarcity}) do
     # Resource scarcity tests pragmatic efficiency, prompting a reevaluation of priorities.
-    %__MODULE__{
+    %{
       state
       | problem_solving: max(0.4, state.problem_solving - 0.2),
         communication_style: max(0.6, state.communication_style - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback enhances the pragmatic communication style and decision-making confidence.
-    %__MODULE__{
+    %{
       state
       | communication_style: min(1.0, state.communication_style + 0.1),
         decision_making: min(1.0, state.decision_making + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

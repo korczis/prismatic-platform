@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Alertness do
           environmental_perception: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction boosts alertness due to increased engagement and attentiveness.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Alertness do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Alertness{}
     iex> event = %{type: :positive_interaction}
@@ -115,67 +114,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Alertness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance alertness by increasing engagement and attentiveness.
-    %__MODULE__{
-      state
-      | situational_awareness: min(1.0, state.situational_awareness + 0.1),
-        focus_and_attention: min(1.0, state.focus_and_attention + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
-    # Negative interactions can reduce alertness due to increased stress and distraction.
-    %__MODULE__{
-      state
-      | situational_awareness: max(0.5, state.situational_awareness - 0.1),
-        focus_and_attention: max(0.5, state.focus_and_attention - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :environmental_change}) do
-    # Changes in the environment can demand increased alertness to adapt quickly.
-    %__MODULE__{
-      state
-      | response_time: min(1.0, state.response_time + 0.15),
-        environmental_perception: min(1.0, state.environmental_perception + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :fatigue}) do
-    # Fatigue naturally reduces alertness, affecting focus and decision-making.
-    %__MODULE__{
-      state
-      | focus_and_attention: max(0.5, state.focus_and_attention - 0.2),
-        decision_making: max(0.5, state.decision_making - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Alertness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Alertness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Alertness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Alertness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     situational_awareness = Map.get(state, :situational_awareness, 0.8)
     focus_and_attention = Map.get(state, :focus_and_attention, 0.85)
 

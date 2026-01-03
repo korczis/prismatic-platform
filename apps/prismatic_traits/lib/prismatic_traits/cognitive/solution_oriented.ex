@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SolutionOriented do
           persistence: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance creativity and openness to solutions.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.SolutionOriented do
     ]
 
   @impl true
-@doc """
-Handles the successful_outcome event and updates trait state.
+  @doc """
+  Handles the successful_outcome event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SolutionOriented{}
     iex> event = %{type: :successful_outcome}
@@ -116,68 +115,29 @@ Handles the successful_outcome event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SolutionOriented)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :successful_outcome}) do
+  """
 
-    # A successful outcome reinforces the solution-oriented trait, enhancing its aspects.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        creativity: min(1.0, state.creativity + 0.1),
-        persistence: min(1.0, state.persistence + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :significant_obstacle}) do
-    # Facing a significant obstacle might challenge the trait but can also boost persistence.
-    %__MODULE__{
-      state
-      | adaptability: max(0.2, state.adaptability - 0.1),
-        persistence: min(1.0, state.persistence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_effort}) do
-    # Collaborative efforts enhance the trait by encouraging creativity and solution diversity.
-    %__MODULE__{
-      state
-      | collaboration: min(1.0, state.collaboration + 0.15),
-        creativity: min(1.0, state.creativity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resource_scarcity}) do
-    # Resource scarcity might limit straightforward solutions but can trigger creative problem-solving.
-    %__MODULE__{
-      state
-      | creativity: min(1.0, state.creativity + 0.05),
-        problem_solving: max(0.3, state.problem_solving - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SolutionOriented.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SolutionOriented.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SolutionOriented.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SolutionOriented.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     problem_solving = Map.get(state, :problem_solving, 0.8)
     creativity = Map.get(state, :creativity, 0.75)
     _adaptability = Map.get(state, :adaptability, 0.7)

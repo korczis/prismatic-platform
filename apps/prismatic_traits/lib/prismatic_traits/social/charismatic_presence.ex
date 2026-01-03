@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Social.CharismaticPresence do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :networking_event}) do
+  def handle_event(state, %{type: :networking_event}) do
     # Networking events typically provide opportunities for charismatic presence to shine, enhancing influence and connection.
-    %__MODULE__{
+    %{
       state
       | social_influence: min(1.0, state.social_influence + 0.15),
         communication_style: min(1.0, state.communication_style + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :public_speaking}) do
+  def handle_event(state, %{type: :public_speaking}) do
     # Public speaking allows for demonstration of leadership presence and persuasive communication.
-    %__MODULE__{
+    %{
       state
       | leadership_presence: min(1.0, state.leadership_presence + 0.2),
         persuasion_ability: min(1.0, state.persuasion_ability + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations can challenge the maintenance of charismatic traits, reducing effectiveness.
-    %__MODULE__{
+    %{
       state
       | social_influence: max(0.2, state.social_influence - 0.2),
         emotional_connection: max(0.2, state.emotional_connection - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # During conflict resolution, the ability to maintain a charismatic presence is crucial but challenging, as it requires balancing multiple aspects.
-    %__MODULE__{
+    %{
       state
       | communication_style: max(0.2, state.communication_style - 0.1),
         persuasion_ability: max(0.2, state.persuasion_ability - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

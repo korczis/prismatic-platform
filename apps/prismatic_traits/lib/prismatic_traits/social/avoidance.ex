@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Social.Avoidance do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions slightly enhance social engagement and emotional openness.
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.1),
         emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback reduces social engagement and increases conflict avoidance.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.2, state.social_engagement - 0.15),
         conflict_avoidance: min(1.0, state.conflict_avoidance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations dramatically increase the need for conflict avoidance.
-    %__MODULE__{
+    %{
       state
       | conflict_avoidance: min(1.0, state.conflict_avoidance + 0.2),
         stress_handling: max(0.2, state.stress_handling - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments enhance stress management and emotional responsiveness.
-    %__MODULE__{
+    %{
       state
       | stress_handling: min(1.0, state.stress_handling + 0.15),
         emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

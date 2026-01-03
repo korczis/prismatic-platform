@@ -14,116 +14,81 @@ defmodule PrismaticTraits.Cognitive.Communication do
   - `active_listening` - Active listening (0.0 to 1.0)
   - `adaptive_communication` - Adaptive communication (0.0 to 1.0)
   - `audience_engagement` - Audience engagement (0.0 to 1.0)This trait embodies the ability to convey ideas with clarity, empathy, and adaptability. It influences behaviors such as active listening, emotional intelligence, and the capacity to adjust communication styles based on the audience's needs.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.Empathy,
-      PrismaticTraits.Cognitive.ActiveListening,
-      PrismaticTraits.Cognitive.Adaptability
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.ConcreteThinking,
-      PrismaticTraits.Cognitive.Rigidity,
-      PrismaticTraits.Cognitive.EmotionalDetachment
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :verbal_clarity,
-      :emotional_intelligence,
-      :active_listening,
-      :adaptive_communication,
-      :audience_engagement
-    ],
-    prompt_instructions: """
-    Express communication through clarity and empathy.
+  """
 
-    Specifically:
-    - Maintain a tone that is warm and engaging
-    - Use vocabulary that is precise yet accessible
-    - Frame discussions by considering the audience's perspective
-    - Express emotions with authenticity and subtlety
-    - Approach interactions with a focus on understanding and connection
-    """,
-    state: [
-      verbal_clarity: 0.8,
-      emotional_intelligence: 0.85,
-      active_listening: 0.9,
-      adaptive_communication: 0.75,
-      audience_engagement: 0.8
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.Communication{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Communication.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Communication)
-    true
+      iex> state = %PrismaticTraits.Cognitive.Communication{}
+      iex> event = %{type: :positive_feedback}
+      iex> updated_state = PrismaticTraits.Cognitive.Communication.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.Communication)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence, enhancing verbal clarity and engagement.
-    %__MODULE__{
+    %{
       state
       | verbal_clarity: min(1.0, state.verbal_clarity + 0.1),
         audience_engagement: min(1.0, state.audience_engagement + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback may cause self-doubt, reducing clarity and listening.
-    %__MODULE__{
+    %{
       state
       | verbal_clarity: max(0.2, state.verbal_clarity - 0.1),
         active_listening: max(0.2, state.active_listening - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_discussion}) do
+  def handle_event(state, %{type: :complex_discussion}) do
     # Complex discussions challenge adaptability and clarity.
-    %__MODULE__{
+    %{
       state
       | adaptive_communication: max(0.3, state.adaptive_communication - 0.1),
         verbal_clarity: max(0.2, state.verbal_clarity - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances emotional intelligence and listening.
-    %__MODULE__{
+    %{
       state
       | emotional_intelligence: min(1.0, state.emotional_intelligence + 0.1),
         active_listening: min(1.0, state.active_listening + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Communication.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Communication.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Communication.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Communication.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     verbal_clarity = Map.get(state, :verbal_clarity, 0.7)
     emotional_intelligence = Map.get(state, :emotional_intelligence, 0.7)
 

@@ -2,8 +2,39 @@ defmodule PrismaticTraits.Behavioral.Impatience do
   @moduledoc """
   Impatience trait implementation representing a heightened sensitivity to delays and inefficiencies.
 
-  This trait reflects a tendency toward quick decision-making and influences behaviors such as hasty judgments, brisk communication, and a preference for immediate results.Impatience is characterized by a low tolerance for delays and a compulsion for rapid resolution. Individuals with this trait often exhibit a brisk communication style, tend to make quick judgments, and prefer immediate outcomes over prolonged processes.
- """,
+  This trait reflects a tendency toward quick decision-making and influences behaviors such as hasty judgments, brisk communication, and a preference for immediate results. Impatience is characterized by a low tolerance for delays and a compulsion for rapid resolution. Individuals with this trait often exhibit a brisk communication style, tend to make quick judgments, and prefer immediate outcomes over prolonged processes.
+  """
+
+  @default_context_modifiers %{
+    time_pressure: %{
+      low: 0.8,
+      moderate: 1.0,
+      high: 1.3,
+      extreme: 1.5
+    },
+    task_complexity: %{
+      simple: 1.2,
+      moderate: 1.0,
+      complex: 0.7,
+      overwhelming: 0.5
+    },
+    progress_rate: %{
+      fast: 0.9,
+      normal: 1.0,
+      slow: 1.4,
+      stalled: 1.6
+    }
+  }
+
+  use PrismaticTraits.TraitBehaviour,
+    trait_type: :behavioral,
+    category: :impatience,
+    base_strength: 75,
+    description: """
+    Impatience trait representing a heightened sensitivity to delays and inefficiencies.
+    It influences decision making, communication speed, frustration tolerance, task completion urgency, and problem solving efficiency.
+    Individuals with high impatience tend to use direct and assertive language, approach interactions with focus on quick results and efficiency.
+    """,
     compatible_traits: [
       PrismaticTraits.Behavioral.Decisiveness,
       PrismaticTraits.Cognitive.Adaptability,
@@ -40,50 +71,35 @@ defmodule PrismaticTraits.Behavioral.Impatience do
       problem_solving_efficiency: 0.75
     ]
 
+  # Custom event handlers for this trait
+
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
+  def handle_event(state, %{type: :deadline_approaching}) do
     # As a deadline approaches, impatience may increase, prompting faster decision-making and communication.
-    %__MODULE__{
+    %{
       state
       | decision_making_speed: min(1.0, state.decision_making_speed + 0.1),
         communication_speed: min(1.0, state.communication_speed + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_delay}) do
+  def handle_event(state, %{type: :unexpected_delay}) do
     # An unexpected delay can decrease frustration tolerance and increase urgency to complete tasks.
-    %__MODULE__{
+    %{
       state
       | frustration_tolerance: max(0.2, state.frustration_tolerance - 0.15),
         task_completion_urgency: min(1.0, state.task_completion_urgency + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # During conflict resolution, impatience can either increase or decrease depending on the outcome.
-    %__MODULE__{
+    %{
       state
       | problem_solving_efficiency: min(1.0, state.problem_solving_efficiency + 0.1),
         decision_making_speed: min(1.0, state.decision_making_speed + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
-
-  @impl true
-  def prompt_instructions(state) do
-    communication_speed = Map.get(state, :communication_speed, 0.85)
-    task_completion_urgency = Map.get(state, :task_completion_urgency, 0.9)
-
-    """
-    Express impatience by emphasizing quick resolutions and efficient communication.
-
-    Specifically:
-    - Use language that is direct and to the point
-    - Highlight the importance of timely completion and results
-    - Frame scenarios as requiring immediate action
-    - Convey emotions with a sense of urgency and assertiveness
-    - Ensure interactions are geared towards achieving fast outcomes
-    """
-  end
+  def handle_event(state, _), do: state
 end

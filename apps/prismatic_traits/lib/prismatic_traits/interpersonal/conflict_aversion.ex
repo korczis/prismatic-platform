@@ -3,117 +3,48 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
   Conflict_aversion trait implementation representing a natural inclination to avoid disputes and seek harmonious interactions.
 
   This trait reflects a tendency toward maintaining peace and influences behaviors that prioritize consensus and understanding over confrontation.Conflict aversion embodies a preference for harmonious interactions and a tendency to avoid disputes. Individuals with this trait often prioritize consensus and seek peaceful resolutions to disagreements. This trait influences communication styles by encouraging diplomatic language and an emphasis on mutual understanding.
- """,
-    compatible_traits: [
-      PrismaticTraits.Interpersonal.Empathy,
-      PrismaticTraits.Cognitive.FlexibleThinking,
-      PrismaticTraits.Interpersonal.Collaboration
-    ],
-    opposing_traits: [
-      PrismaticTraits.Interpersonal.Assertiveness,
-      PrismaticTraits.Cognitive.AnalyticalThinking,
-      PrismaticTraits.Interpersonal.Dominance
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :communication_style,
-      :emotional_resilience,
-      :relationship_management,
-      :decision_making,
-      :stress_management
-    ],
-    prompt_instructions: """
-    Express conflict_aversion by prioritizing harmony and understanding in interactions.
-
-    Specifically:
-    - Use a gentle and conciliatory tone
-    - Choose language that promotes peace and agreement
-    - Frame discussions from a collaborative perspective
-    - Express emotions calmly and constructively
-    - Approach interactions with a focus on finding common ground
-    """,
-    state: [
-      communication_style: 0.75,
-      emotional_resilience: 0.65,
-      relationship_management: 0.8,
-      decision_making: 0.6,
-      stress_management: 0.7
-    ]
-
-  @doc """
-
-
-  Handles the positive_feedback event and updates trait state.
-
-
-  
-
-
-  ## Examples
-
-
-  
-
-
-      iex> state = %PrismaticTraits.Interpersonal.ConflictAversion{}
-
-
-      iex> event = %{type: :positive_feedback}
-
-
-      iex> updated_state = PrismaticTraits.Interpersonal.ConflictAversion.handle_event(state, event)
-
-
-      iex> is_struct(updated_state, PrismaticTraits.Interpersonal.ConflictAversion)
-
-
-      true
-
-
-  
-
-
   """
 
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces conflict aversion traits, enhancing communication and relationship management
-    %__MODULE__{
+    %{
       state
       | communication_style: min(1.0, state.communication_style + 0.1),
         relationship_management: min(1.0, state.relationship_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback might challenge conflict aversion, decreasing emotional resilience
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: max(0.2, state.emotional_resilience - 0.15),
         stress_management: max(0.2, state.stress_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Direct conflict situations can strain conflict aversion, affecting decision making and stress management
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.2),
         stress_management: max(0.2, state.stress_management - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment boosts all conflict aversion aspects, especially relationship management
-    %__MODULE__{
+    %{
       state
       | relationship_management: min(1.0, state.relationship_management + 0.2),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -121,13 +52,13 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -142,7 +73,7 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -157,11 +88,10 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

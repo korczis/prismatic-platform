@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Spontaneity do
           social_interaction_style: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the spontaneity trait, encouraging free-flowing ideas.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Spontaneity do
     ]
 
   @impl true
-@doc """
-Handles the creative_challenge event and updates trait state.
+  @doc """
+  Handles the creative_challenge event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Spontaneity{}
     iex> event = %{type: :creative_challenge}
@@ -114,63 +113,29 @@ Handles the creative_challenge event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Spontaneity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
+  """
 
-    %__MODULE__{
-      state
-      | creative_problem_solving: min(1.0, state.creative_problem_solving + 0.2),
-        adaptive_behavior: min(1.0, state.adaptive_behavior + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    %__MODULE__{
-      state
-      | decision_making_speed: max(0.5, state.decision_making_speed - 0.1),
-        risk_taking: max(0.5, state.risk_taking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :social_interaction}) do
-    %__MODULE__{
-      state
-      | social_interaction_style: min(1.0, state.social_interaction_style + 0.1),
-        adaptive_behavior: min(1.0, state.adaptive_behavior + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    %__MODULE__{
-      state
-      | risk_taking: max(0.3, state.risk_taking - 0.2),
-        decision_making_speed: max(0.4, state.decision_making_speed - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Spontaneity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Spontaneity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Spontaneity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Spontaneity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making_speed = Map.get(state, :decision_making_speed, 0.7)
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
     _adaptive_behavior = Map.get(state, :adaptive_behavior, 0.6)

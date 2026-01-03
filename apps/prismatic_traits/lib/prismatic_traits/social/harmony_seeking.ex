@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Social.HarmonySeeking do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance the sense of trust and mutual respect, boosting emotional awareness and team cohesion
-    %__MODULE__{
+    %{
       state
       | emotional_awareness: min(1.0, state.emotional_awareness + 0.1),
         team_cohesion: min(1.0, state.team_cohesion + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge the harmony_seeker, but also provide an opportunity to apply conflict resolution skills
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.15),
         relationship_management: max(0.5, state.relationship_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_success}) do
+  def handle_event(state, %{type: :team_success}) do
     # Successful team outcomes reinforce the trait's effectiveness in fostering cohesion and managing relationships
-    %__MODULE__{
+    %{
       state
       | team_cohesion: min(1.0, state.team_cohesion + 0.2),
         relationship_management: min(1.0, state.relationship_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :competitive_stress}) do
+  def handle_event(state, %{type: :competitive_stress}) do
     # Competitive stress can reduce emotional awareness and cohesion, challenging the harmony-seeking nature
-    %__MODULE__{
+    %{
       state
       | emotional_awareness: max(0.6, state.emotional_awareness - 0.15),
         team_cohesion: max(0.5, state.team_cohesion - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

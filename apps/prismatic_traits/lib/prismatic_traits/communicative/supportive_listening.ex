@@ -78,43 +78,43 @@ defmodule PrismaticTraits.Communicative.SupportiveListening do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance supportive listening, strengthening active listening and empathetic response.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.15),
         empathetic_response: min(1.0, state.empathetic_response + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflicts can challenge supportive listening, slightly decreasing active listening and relationship building.
-    %__MODULE__{
+    %{
       state
       | active_listening: max(0.2, state.active_listening - 0.2),
         relationship_building: max(0.2, state.relationship_building - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_outburst}) do
+  def handle_event(state, %{type: :emotional_outburst}) do
     # Emotional outbursts may bolster emotional intelligence and empathetic responses, as the trait seeks to connect.
-    %__MODULE__{
+    %{
       state
       | emotional_intelligence: min(1.0, state.emotional_intelligence + 0.1),
         empathetic_response: min(1.0, state.empathetic_response + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :distant_interaction}) do
+  def handle_event(state, %{type: :distant_interaction}) do
     # Interactions with distant individuals may reduce empathetic response and relationship building.
-    %__MODULE__{
+    %{
       state
       | empathetic_response: max(0.2, state.empathetic_response - 0.1),
         relationship_building: max(0.2, state.relationship_building - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

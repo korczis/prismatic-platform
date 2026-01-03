@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Motivational.Drive do
   Handles the achievement_milestone event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Motivational.Drive{}
@@ -112,50 +112,49 @@ defmodule PrismaticTraits.Motivational.Drive do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement_milestone}) do
+  def handle_event(state, %{type: :achievement_milestone}) do
     # Achieving a milestone increases the drive by reinforcing the sense of progress and accomplishment.
-    %__MODULE__{
+    %{
       state
       | goal_setting: min(1.0, state.goal_setting + 0.1),
         persistence: min(1.0, state.persistence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :major_setback}) do
+  def handle_event(state, %{type: :major_setback}) do
     # A major setback can temporarily decrease drive by impacting motivation and increasing frustration.
-    %__MODULE__{
+    %{
       state
       | challenge_response: max(0.3, state.challenge_response - 0.2),
         motivational_energy: max(0.4, state.motivational_energy - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts drive by enhancing motivational energy and reinforcing persistence.
-    %__MODULE__{
+    %{
       state
       | motivational_energy: min(1.0, state.motivational_energy + 0.2),
         persistence: min(1.0, state.persistence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :exhaustion}) do
+  def handle_event(state, %{type: :exhaustion}) do
     # Experiencing exhaustion significantly lowers drive as energy is depleted, affecting focus and persistence.
-    %__MODULE__{
+    %{
       state
       | motivational_energy: max(0.2, state.motivational_energy - 0.25),
         task_focus: max(0.3, state.task_focus - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Motivational.Drive do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Motivational.Drive do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Motivational.Drive do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

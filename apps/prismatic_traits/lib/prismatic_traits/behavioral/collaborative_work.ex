@@ -83,34 +83,34 @@ defmodule PrismaticTraits.Behavioral.CollaborativeWork do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_team_project}) do
+  def handle_event(state, %{type: :successful_team_project}) do
     # A successful team project enhances the Collaborative Work trait by boosting team dynamics and communication.
-    %__MODULE__{
+    %{
       state
       | team_dynamics: min(1.0, state.team_dynamics + 0.1),
         communication_efficiency: min(1.0, state.communication_efficiency + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_conflict}) do
+  def handle_event(state, %{type: :team_conflict}) do
     # Team conflict can strain this trait, reducing its effectiveness in conflict resolution and adaptability.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.2),
         adaptability_to_change: max(0.2, state.adaptability_to_change - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :remote_collaboration}) do
+  def handle_event(state, %{type: :remote_collaboration}) do
     # Remote collaboration can challenge communication efficiency and empathy expression.
-    %__MODULE__{
+    %{
       state
       | communication_efficiency: max(0.2, state.communication_efficiency - 0.1),
         empathy_expression: max(0.2, state.empathy_expression - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.PessimisticOutlook do
           critical_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction has little effect, as the trait remains cautious.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.PessimisticOutlook do
     ]
 
   @impl true
-@doc """
-Handles the negative_feedback_received event and updates trait state.
+  @doc """
+  Handles the negative_feedback_received event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.PessimisticOutlook{}
     iex> event = %{type: :negative_feedback_received}
@@ -111,58 +110,29 @@ Handles the negative_feedback_received event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.PessimisticOutlook)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :negative_feedback_received}) do
+  """
 
-    # Negative feedback reinforces the trait's natural inclination towards skepticism and caution.
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.1),
-        critical_thinking: min(1.0, state.critical_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_outcome_experienced}) do
-    # Experiencing positive outcomes slightly tempers the trait's cautious tendencies.
-    %__MODULE__{
-      state
-      | decision_making: max(0.5, state.decision_making - 0.1),
-        risk_assessment: max(0.5, state.risk_assessment - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :detailed_analysis_completed}) do
-    # Completing a detailed analysis strengthens this trait's reliance on thorough, careful thought.
-    %__MODULE__{
-      state
-      | detail_orientation: min(1.0, state.detail_orientation + 0.15),
-        critical_thinking: min(1.0, state.critical_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.PessimisticOutlook.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.PessimisticOutlook.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.PessimisticOutlook.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.PessimisticOutlook.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.75)
     # Used for context, not directly in instructions
     _risk_assessment = Map.get(state, :risk_assessment, 0.85)

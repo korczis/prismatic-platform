@@ -3,80 +3,48 @@ defmodule PrismaticTraits.Behavioral.Aggression do
   Aggression trait implementation representing a predisposition toward assertive and confrontational behaviors.
 
   This trait reflects a tendency toward dominance and assertiveness and influences conflict resolution, competitive drive, and emotional intensity.The Aggression trait represents a tendency towards assertiveness and confrontation. It influences behaviors such as conflict resolution, competitive drive, and emotional intensity. Individuals with this trait may often express themselves through direct and forceful communication.
- """,
-    compatible_traits: [
-      PrismaticTraits.Behavioral.Assertiveness,
-      PrismaticTraits.Emotional.Intensity,
-      PrismaticTraits.Cognitive.Decisiveness
-    ],
-    opposing_traits: [
-      PrismaticTraits.Behavioral.Passivity,
-      PrismaticTraits.Emotional.Restraint,
-      PrismaticTraits.Cognitive.Patience
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :conflict_resolution,
-      :competitive_drive,
-      :emotional_expression,
-      :assertive_communication,
-      :dominance_behavior
-    ],
-    prompt_instructions: """
-    Express the Aggression trait with a focus on directness and intensity.
+  """
 
-    Specifically:
-    - Use a confident and assertive tone
-    - Choose language that is direct and forceful
-    - Frame situations as challenges to be confronted
-    - Express emotions passionately and intensely
-    - Approach interactions with a competitive mindset
-    """,
-    state: [
-      assertive_communication: 0.75,
-      emotional_intensity: 0.8,
-      conflict_engagement: 0.7,
-      competitive_drive: 0.65
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :confrontational_situation}) do
+  def handle_event(state, %{type: :confrontational_situation}) do
     # A confrontational situation heightens aggressive tendencies, boosting assertive communication and conflict engagement.
-    %__MODULE__{
+    %{
       state
       | assertive_communication: min(1.0, state.assertive_communication + 0.1),
         conflict_engagement: min(1.0, state.conflict_engagement + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_event}) do
+  def handle_event(state, %{type: :stressful_event}) do
     # Stressful events increase emotional intensity and can elevate competitive drive as a coping mechanism.
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: min(1.0, state.emotional_intensity + 0.1),
         competitive_drive: min(1.0, state.competitive_drive + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calming_influence}) do
+  def handle_event(state, %{type: :calming_influence}) do
     # Calming influences reduce emotional intensity and assertive communication, promoting relaxation.
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: max(0.3, state.emotional_intensity - 0.2),
         assertive_communication: max(0.4, state.assertive_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :teamwork_activity}) do
+  def handle_event(state, %{type: :teamwork_activity}) do
     # Teamwork activities can temper aggression by redirecting focus towards collaborative goals.
-    %__MODULE__{
+    %{
       state
       | competitive_drive: max(0.3, state.competitive_drive - 0.15),
         conflict_engagement: max(0.4, state.conflict_engagement - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

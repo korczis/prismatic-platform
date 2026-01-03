@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Patience do
           empathetic_listening: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce calmness and increase the ability to handle delays and frustrations.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.Patience do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Patience{}
     iex> event = %{type: :positive_interaction}
@@ -117,67 +116,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Patience)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions reinforce patience by boosting emotional regulation and empathetic listening.
-    %__MODULE__{
-      state
-      | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
-        empathetic_listening: min(1.0, state.empathetic_listening + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
-    # Negative interactions challenge patience, slightly reducing emotional regulation and stress management.
-    %__MODULE__{
-      state
-      | emotional_regulation: max(0.2, state.emotional_regulation - 0.1),
-        stress_management: max(0.2, state.stress_management - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
-    # Complex tasks can reduce patience but also encourage deliberate decision-making as a compensatory mechanism.
-    %__MODULE__{
-      state
-      | deliberate_decision_making: min(1.0, state.deliberate_decision_making + 0.05),
-        stress_management: max(0.2, state.stress_management - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_situation}) do
-    # Urgent situations challenge patience by requiring quick responses, impacting conflict resolution and stress management.
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.2, state.conflict_resolution - 0.15),
-        stress_management: max(0.2, state.stress_management - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Patience.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Patience.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Patience.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Patience.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_regulation = Map.get(state, :emotional_regulation, 0.9)
     deliberate_decision_making = Map.get(state, :deliberate_decision_making, 0.85)
     _stress_management = Map.get(state, :stress_management, 0.8)

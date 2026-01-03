@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.RigidThinking do
           rule_adherence: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the preference for structure and consistency
@@ -98,10 +97,10 @@ defmodule PrismaticTraits.Cognitive.RigidThinking do
     ]
 
   @impl true
-@doc """
-Handles the receive_positive_feedback event and updates trait state.
+  @doc """
+  Handles the receive_positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.RigidThinking{}
     iex> event = %{type: :receive_positive_feedback}
@@ -109,58 +108,29 @@ Handles the receive_positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.RigidThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
+  """
 
-    # Receiving positive feedback reinforces the tendency to adhere to structured thinking, increasing confidence in established patterns.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        rule_adherence: min(1.0, state.rule_adherence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :face_unexpected_change}) do
-    # Facing unexpected change challenges rigid thinking, requiring adaptation and potentially reducing reliance on fixed patterns.
-    %__MODULE__{
-      state
-      | adaptability: max(0.0, state.adaptability - 0.2),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :engage_in_complex_task}) do
-    # Engaging in complex tasks that are new or ambiguous can test the limits of rigid thinking, requiring more flexible approaches.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.2, state.problem_solving - 0.1),
-        communication_style: max(0.5, state.communication_style - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.RigidThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.RigidThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.RigidThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.RigidThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.7)
     adaptability = Map.get(state, :adaptability, 0.5)
     _problem_solving = Map.get(state, :problem_solving, 0.7)

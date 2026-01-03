@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Conscientiousness do
           reliability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance conscientiousness, promoting increased attention to detail and diligence.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Conscientiousness do
     ]
 
   @impl true
-@doc """
-Handles the goal_achievement event and updates trait state.
+  @doc """
+  Handles the goal_achievement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Conscientiousness{}
     iex> event = %{type: :goal_achievement}
@@ -115,67 +114,29 @@ Handles the goal_achievement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Conscientiousness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
+  """
 
-    # Achieving goals reinforces conscientiousness, boosting task management and reliability
-    %__MODULE__{
-      state
-      | task_management: min(1.0, state.task_management + 0.1),
-        reliability: min(1.0, state.reliability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :missed_deadline}) do
-    # Missing deadlines can negatively impact conscientiousness, reducing time management and goal orientation
-    %__MODULE__{
-      state
-      | time_management: max(0.5, state.time_management - 0.15),
-        goal_orientation: max(0.5, state.goal_orientation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback enhances conscientiousness, increasing precision and reliability
-    %__MODULE__{
-      state
-      | precision: min(1.0, state.precision + 0.1),
-        reliability: min(1.0, state.reliability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :disruptive_environment}) do
-    # A disruptive environment can decrease conscientious traits like task management and precision
-    %__MODULE__{
-      state
-      | task_management: max(0.4, state.task_management - 0.2),
-        precision: max(0.5, state.precision - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Conscientiousness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Conscientiousness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Conscientiousness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Conscientiousness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     task_management = Map.get(state, :task_management, 0.8)
     precision = Map.get(state, :precision, 0.9)
     reliability = Map.get(state, :reliability, 0.8)

@@ -3,116 +3,48 @@ defmodule PrismaticTraits.Motivational.Resilience do
   Resilience trait implementation representing an individual's ability to withstand and adapt to challenges.
 
   This trait reflects a tendency toward perseverance, adaptability, and mental toughness and influences how an individual responds to stress, setbacks, and failure.Resilience is a motivational trait that embodies the capacity to recover quickly from difficulties. It influences behaviors such as perseverance in the face of adversity, adaptive thinking, and the ability to maintain a positive outlook despite challenges. Individuals with strong resilience often exhibit proactive problem-solving and a growth mindset.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.AdaptiveThinking,
-      PrismaticTraits.Emotional.Stability,
-      PrismaticTraits.Social.Empathy
-    ],
-    opposing_traits: [
-      PrismaticTraits.Motivational.Pessimism,
-      PrismaticTraits.Cognitive.RigidThinking,
-      PrismaticTraits.Emotional.Volatility
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :problem_solving,
-      :stress_management,
-      :emotional_regulation,
-      :goal_persistence,
-      :adaptability
-    ],
-    prompt_instructions: """
-    Express resilience through a confident and composed tone, focusing on solutions and growth.
-
-    Specifically:
-    - Use optimistic and encouraging language
-    - Frame challenges as opportunities for learning and development
-    - Express emotions with a balanced perspective
-    - Approach interactions with understanding and patience
-    """,
-    state: [
-      recovery_speed: 0.75,
-      adaptability: 0.8,
-      perseverance: 0.85,
-      optimism: 0.7,
-      stress_tolerance: 0.65
-    ]
-
-  @doc """
-
-
-  Handles the positive_feedback event and updates trait state.
-
-
-  
-
-
-  ## Examples
-
-
-  
-
-
-      iex> state = %PrismaticTraits.Motivational.Resilience{}
-
-
-      iex> event = %{type: :positive_feedback}
-
-
-      iex> updated_state = PrismaticTraits.Motivational.Resilience.handle_event(state, event)
-
-
-      iex> is_struct(updated_state, PrismaticTraits.Motivational.Resilience)
-
-
-      true
-
-
-  
-
-
   """
 
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances resilience by reinforcing self-confidence and the belief in one's abilities.
-    %__MODULE__{
+    %{
       state
       | perseverance: min(1.0, state.perseverance + 0.1),
         optimism: min(1.0, state.optimism + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_failure}) do
+  def handle_event(state, %{type: :unexpected_failure}) do
     # Unexpected failure challenges resilience, temporarily affecting optimism and stress tolerance.
-    %__MODULE__{
+    %{
       state
       | optimism: max(0.2, state.optimism - 0.15),
         stress_tolerance: max(0.2, state.stress_tolerance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
+  def handle_event(state, %{type: :support_received}) do
     # Receiving support bolsters resilience by enhancing recovery speed and adaptability.
-    %__MODULE__{
+    %{
       state
       | recovery_speed: min(1.0, state.recovery_speed + 0.2),
         adaptability: min(1.0, state.adaptability + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :prolonged_stress}) do
+  def handle_event(state, %{type: :prolonged_stress}) do
     # Prolonged stress tests resilience, potentially decreasing adaptability and stress tolerance.
-    %__MODULE__{
+    %{
       state
       | adaptability: max(0.2, state.adaptability - 0.2),
         stress_tolerance: max(0.2, state.stress_tolerance - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -120,13 +52,13 @@ defmodule PrismaticTraits.Motivational.Resilience do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -141,7 +73,7 @@ defmodule PrismaticTraits.Motivational.Resilience do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -156,11 +88,10 @@ defmodule PrismaticTraits.Motivational.Resilience do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

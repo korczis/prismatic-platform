@@ -87,42 +87,42 @@ defmodule PrismaticTraits.Behavioral.Enthusiastic do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :praise_received}) do
+  def handle_event(state, %{type: :praise_received}) do
     # Receiving praise significantly boosts engagement and social energy, reinforcing positive behaviors
-    %__MODULE__{
+    %{
       state
       | engagement_level: min(1.0, state.engagement_level + 0.1),
         social_energy: min(1.0, state.social_energy + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism_received}) do
+  def handle_event(state, %{type: :criticism_received}) do
     # Criticism may temporarily reduce enthusiasm and optimism, but resilience helps maintain balance
-    %__MODULE__{
+    %{
       state
       | engagement_level: max(0.5, state.engagement_level - 0.2),
         optimism: max(0.6, state.optimism - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
+  def handle_event(state, %{type: :new_challenge}) do
     # New challenges invigorate motivation and adaptability, driving proactive engagement
-    %__MODULE__{
+    %{
       state
       | motivation: min(1.0, state.motivation + 0.2),
         adaptability: min(1.0, state.adaptability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks may slightly decrease engagement due to lack of novelty, but motivation remains high
-    %__MODULE__{
+    %{
       state
       | engagement_level: max(0.6, state.engagement_level - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

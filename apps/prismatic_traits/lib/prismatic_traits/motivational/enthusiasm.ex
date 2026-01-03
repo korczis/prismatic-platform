@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Motivational.Enthusiasm do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Motivational.Enthusiasm{}
@@ -114,50 +114,49 @@ defmodule PrismaticTraits.Motivational.Enthusiasm do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions boost enthusiasm, increasing energy and engagement.
-    %__MODULE__{
+    %{
       state
       | motivation_level: min(1.0, state.motivation_level + 0.15),
         communication_vibrancy: min(1.0, state.communication_vibrancy + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions dampen enthusiasm, reducing energy and motivation.
-    %__MODULE__{
+    %{
       state
       | motivation_level: max(0.2, state.motivation_level - 0.2),
         resilience_to_challenges: max(0.2, state.resilience_to_challenges - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
+  def handle_event(state, %{type: :creative_task}) do
     # Creative tasks stimulate enthusiasm, enhancing motivation and energy.
-    %__MODULE__{
+    %{
       state
       | motivation_level: min(1.0, state.motivation_level + 0.2),
         energy_distribution: min(1.0, state.energy_distribution + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :monotonous_task}) do
+  def handle_event(state, %{type: :monotonous_task}) do
     # Monotonous tasks can decrease enthusiasm, leading to lower energy levels.
-    %__MODULE__{
+    %{
       state
       | energy_distribution: max(0.2, state.energy_distribution - 0.2),
         social_engagement: max(0.2, state.social_engagement - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -165,13 +164,13 @@ defmodule PrismaticTraits.Motivational.Enthusiasm do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -186,7 +185,7 @@ defmodule PrismaticTraits.Motivational.Enthusiasm do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -201,11 +200,10 @@ defmodule PrismaticTraits.Motivational.Enthusiasm do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

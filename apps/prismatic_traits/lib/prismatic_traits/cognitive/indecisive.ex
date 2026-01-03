@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Indecisive do
           risk_assessment: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide reassurance, slightly boosting confidence.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Indecisive do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Indecisive{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Indecisive)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback increases confidence, slightly improving decision-making and communication style.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        communication_style: min(1.0, state.communication_style + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
-    # High-pressure scenarios exacerbate indecisiveness, decreasing decision-making and risk assessment.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.2),
-        risk_assessment: max(0.2, state.risk_assessment - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflicting_information}) do
-    # Conflicting information increases uncertainty, affecting problem-solving and self-reflection negatively.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.3, state.problem_solving - 0.2),
-        self_reflection: max(0.3, state.self_reflection - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :ample_information}) do
-    # Ample information provides clarity, boosting decision-making and problem-solving capabilities.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.2),
-        problem_solving: min(1.0, state.problem_solving + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Indecisive.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Indecisive.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Indecisive.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Indecisive.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.5)
     problem_solving = Map.get(state, :problem_solving, 0.6)
     _communication_style = Map.get(state, :communication_style, 0.7)

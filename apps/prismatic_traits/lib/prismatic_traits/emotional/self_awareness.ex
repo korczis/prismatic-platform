@@ -82,43 +82,43 @@ defmodule PrismaticTraits.Emotional.SelfAwareness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions boost emotional recognition and introspective thinking as they foster a safe space for emotional exploration.
-    %__MODULE__{
+    %{
       state
       | emotional_recognition: min(1.0, state.emotional_recognition + 0.15),
         introspective_thinking: min(1.0, state.introspective_thinking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions may hinder emotional regulation and adaptive response due to defensive emotional reactions.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.2, state.emotional_regulation - 0.2),
         adaptive_response: max(0.2, state.adaptive_response - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress levels challenge introspective thinking and emotional expression, reducing self-awareness.
-    %__MODULE__{
+    %{
       state
       | introspective_thinking: max(0.2, state.introspective_thinking - 0.2),
         emotional_expression: max(0.2, state.emotional_expression - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  def handle_event(state, %{type: :calm_environment}) do
     # A calm environment enhances emotional recognition and emotional regulation, fostering self-awareness.
-    %__MODULE__{
+    %{
       state
       | emotional_recognition: min(1.0, state.emotional_recognition + 0.2),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

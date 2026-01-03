@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Imagination do
           metaphorical_expression: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions fuel creativity, encouraging free-thinking and innovative ideas.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.Imagination do
     ]
 
   @impl true
-@doc """
-Handles the creative_inspiration event and updates trait state.
+  @doc """
+  Handles the creative_inspiration event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Imagination{}
     iex> event = %{type: :creative_inspiration}
@@ -116,67 +115,29 @@ Handles the creative_inspiration event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Imagination)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :creative_inspiration}) do
+  """
 
-    # A burst of creative inspiration enhances imaginative faculties, leading to increased visionary thinking and metaphorical expression.
-    %__MODULE__{
-      state
-      | visionary_thinking: min(1.0, state.visionary_thinking + 0.15),
-        metaphorical_expression: min(1.0, state.metaphorical_expression + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Engaging in routine tasks can dull imaginative thinking, reducing abstract reasoning and narrative creation.
-    %__MODULE__{
-      state
-      | abstract_reasoning: max(0.2, state.abstract_reasoning - 0.2),
-        narrative_creation: max(0.2, state.narrative_creation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_discussion}) do
-    # Collaborative discussions can spark new ideas, boosting creative problem-solving and visionary thinking.
-    %__MODULE__{
-      state
-      | creative_problem_solving: min(1.0, state.creative_problem_solving + 0.1),
-        visionary_thinking: min(1.0, state.visionary_thinking + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :environment_change}) do
-    # A change to a more stimulating environment enhances imaginative capacities, improving abstract reasoning and narrative creation.
-    %__MODULE__{
-      state
-      | abstract_reasoning: min(1.0, state.abstract_reasoning + 0.1),
-        narrative_creation: min(1.0, state.narrative_creation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Imagination.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Imagination.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Imagination.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Imagination.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
     abstract_reasoning = Map.get(state, :abstract_reasoning, 0.75)
     visionary_thinking = Map.get(state, :visionary_thinking, 0.85)

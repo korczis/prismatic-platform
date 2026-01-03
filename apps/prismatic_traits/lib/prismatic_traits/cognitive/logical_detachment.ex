@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.LogicalDetachment do
           decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance logical clarity and reinforce objective analysis.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.LogicalDetachment do
     ]
 
   @impl true
-@doc """
-Handles the complex_problem event and updates trait state.
+  @doc """
+  Handles the complex_problem event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.LogicalDetachment{}
     iex> event = %{type: :complex_problem}
@@ -114,66 +113,29 @@ Handles the complex_problem event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.LogicalDetachment)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
+  """
 
-    # Complex problems enhance abstract reasoning and strategic planning by requiring deep analysis and planning.
-    %__MODULE__{
-      state
-      | abstract_reasoning: min(1.0, state.abstract_reasoning + 0.15),
-        strategic_planning: min(1.0, state.strategic_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_conflict}) do
-    # Emotional conflicts challenge logical detachment, reducing objective communication and decision-making.
-    %__MODULE__{
-      state
-      | objective_communication: max(0.2, state.objective_communication - 0.2),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
-    # Supportive feedback can enhance objective communication, reinforcing logical expression.
-    %__MODULE__{
-      state
-      | objective_communication: min(1.0, state.objective_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_deadline}) do
-    # Urgent deadlines may increase stress, slightly reducing abstract reasoning and strategic planning.
-    %__MODULE__{
-      state
-      | abstract_reasoning: max(0.2, state.abstract_reasoning - 0.1),
-        strategic_planning: max(0.2, state.strategic_planning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.LogicalDetachment.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.LogicalDetachment.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.LogicalDetachment.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.LogicalDetachment.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_evaluation = Map.get(state, :critical_evaluation, 0.7)
     _abstract_reasoning = Map.get(state, :abstract_reasoning, 0.75)
 

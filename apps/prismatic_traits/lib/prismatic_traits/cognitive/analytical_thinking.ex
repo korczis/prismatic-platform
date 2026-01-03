@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalThinking do
           strategic_planning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances focus and clarity, boosting analytical capabilities.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalThinking{}
     iex> event = %{type: :positive_feedback}
@@ -116,67 +115,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances confidence, boosting aspects like evidence evaluation and strategic planning.
-    %__MODULE__{
-      state
-      | evidence_evaluation: min(1.0, state.evidence_evaluation + 0.1),
-        strategic_planning: min(1.0, state.strategic_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
-    # Tackling complex problems stimulates critical thinking and logical reasoning.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.15),
-        logical_reasoning: min(1.0, state.logical_reasoning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High stress can impair analytical functions, reducing effectiveness in critical thinking and pattern recognition.
-    %__MODULE__{
-      state
-      | critical_thinking: max(0.3, state.critical_thinking - 0.2),
-        pattern_recognition: max(0.3, state.pattern_recognition - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :fatigue}) do
-    # Fatigue affects concentration and reduces the ability to evaluate evidence and plan strategically.
-    %__MODULE__{
-      state
-      | evidence_evaluation: max(0.25, state.evidence_evaluation - 0.2),
-        strategic_planning: max(0.25, state.strategic_planning - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.85)
     logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
 

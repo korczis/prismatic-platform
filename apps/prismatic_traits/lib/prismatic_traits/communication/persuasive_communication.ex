@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Communication.PersuasiveCommunication do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence and effectiveness in persuasive communication.
-    %__MODULE__{
+    %{
       state
       | negotiation_skills: min(1.0, state.negotiation_skills + 0.1),
         audience_engagement: min(1.0, state.audience_engagement + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can challenge persuasive communication, necessitating adjustments.
-    %__MODULE__{
+    %{
       state
       | negotiation_skills: max(0.2, state.negotiation_skills - 0.1),
         emotional_influence: max(0.2, state.emotional_influence - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may impede persuasive abilities, needing resolution skills.
-    %__MODULE__{
+    %{
       state
       | strategic_messaging: max(0.2, state.strategic_messaging - 0.15),
         empathy_expression: max(0.2, state.empathy_expression - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :successful_persuasion}) do
+  def handle_event(state, %{type: :successful_persuasion}) do
     # Success in persuasion strengthens confidence and skill in future interactions.
-    %__MODULE__{
+    %{
       state
       | negotiation_skills: min(1.0, state.negotiation_skills + 0.2),
         emotional_influence: min(1.0, state.emotional_influence + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Adaptability do
           flexibility: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances adaptability by reinforcing openness to new ideas.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.Adaptability do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Adaptability{}
     iex> event = %{type: :positive_interaction}
@@ -117,71 +116,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Adaptability)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    %__MODULE__{
-      state
-      | # Positive interactions enhance resilience by reinforcing positive reinforcement.
-        resilience: min(1.0, state.resilience + 0.1),
-        # Encourages acceptance of new ideas.
-        open_mindedness: min(1.0, state.open_mindedness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    %__MODULE__{
-      state
-      | # Negative feedback can decrease resilience, making challenges harder to overcome.
-        resilience: max(0.2, state.resilience - 0.2),
-        # Reduces the ability to remain flexible in the face of criticism.
-        flexibility: max(0.2, state.flexibility - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :learning_opportunity}) do
-    %__MODULE__{
-      state
-      | # Learning opportunities enhance innovation by providing new knowledge and skills.
-        innovation: min(1.0, state.innovation + 0.2),
-        # Improves problem-solving by offering diverse approaches and solutions.
-        problem_solving: min(1.0, state.problem_solving + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :environmental_stability}) do
-    %__MODULE__{
-      state
-      | # Stability can enhance flexibility by providing a secure base for exploration.
-        flexibility: min(1.0, state.flexibility + 0.1),
-        # Slightly increases resilience as the environment supports growth.
-        resilience: min(1.0, state.resilience + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Adaptability.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Adaptability.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Adaptability.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Adaptability.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     resilience = Map.get(state, :resilience, 0.7)
     open_mindedness = Map.get(state, :open_mindedness, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.7)

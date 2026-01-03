@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Emotional.AnxietyProne do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions can help in reinforcing a sense of safety, thereby slightly improving emotional regulation.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         social_interaction: min(1.0, state.social_interaction + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can heighten self-doubt, worsening stress management and problem-solving abilities.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.2, state.stress_management - 0.1),
         problem_solving: max(0.2, state.problem_solving - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can exacerbate anxiety, leading to decreased decision-making and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.2),
         emotional_regulation: max(0.2, state.emotional_regulation - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  def handle_event(state, %{type: :calm_environment}) do
     # Calm environments can provide a sense of security, enhancing stress management and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.1),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

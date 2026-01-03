@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ConfidentCommunication do
           emotional_resilience: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, confidence is bolstered, encouraging assertive expression.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.ConfidentCommunication do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ConfidentCommunication{}
     iex> event = %{type: :positive_feedback}
@@ -111,71 +110,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConfidentCommunication)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances all aspects of confident communication
-    %__MODULE__{
-      state
-      | persuasive_ability: min(1.0, state.persuasive_ability + 0.1),
-        clarity_in_communication: min(1.0, state.clarity_in_communication + 0.1),
-        assertive_expression: min(1.0, state.assertive_expression + 0.1),
-        emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback might decrease confidence, affecting assertiveness and clarity
-    %__MODULE__{
-      state
-      | persuasive_ability: max(0.2, state.persuasive_ability - 0.15),
-        clarity_in_communication: max(0.2, state.clarity_in_communication - 0.1),
-        assertive_expression: max(0.2, state.assertive_expression - 0.1),
-        emotional_resilience: max(0.2, state.emotional_resilience - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_situation}) do
-    # In high-stakes situations, emotional resilience and assertiveness may be tested
-    %__MODULE__{
-      state
-      | assertive_expression: max(0.2, state.assertive_expression - 0.2),
-        emotional_resilience: max(0.2, state.emotional_resilience - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # A supportive environment enhances all communication aspects
-    %__MODULE__{
-      state
-      | interpersonal_connection: min(1.0, state.interpersonal_connection + 0.15),
-        emotional_resilience: min(1.0, state.emotional_resilience + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ConfidentCommunication.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ConfidentCommunication.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ConfidentCommunication.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ConfidentCommunication.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     persuasive_ability = Map.get(state, :persuasive_ability, 0.75)
     clarity_in_communication = Map.get(state, :clarity_in_communication, 0.8)
     _interpersonal_connection = Map.get(state, :interpersonal_connection, 0.7)

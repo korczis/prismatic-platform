@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.SelfMotivation do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achieved_goal}) do
+  def handle_event(state, %{type: :achieved_goal}) do
     # Achieving a goal significantly boosts self-motivation, reinforcing the cycle of goal-setting and task initiation.
-    %__MODULE__{
+    %{
       state
       | goal_setting: min(1.0, state.goal_setting + 0.1),
         intrinsic_motivation: min(1.0, state.intrinsic_motivation + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :faced_failure}) do
+  def handle_event(state, %{type: :faced_failure}) do
     # Facing failure might challenge self-motivation but also presents an opportunity for learning and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | persistence_under_pressure: max(0.5, state.persistence_under_pressure - 0.15),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :received_encouragement}) do
+  def handle_event(state, %{type: :received_encouragement}) do
     # Receiving encouragement from others enhances motivation and readiness to initiate new tasks.
-    %__MODULE__{
+    %{
       state
       | task_initiation: min(1.0, state.task_initiation + 0.2),
         intrinsic_motivation: min(1.0, state.intrinsic_motivation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :experienced_burnout}) do
+  def handle_event(state, %{type: :experienced_burnout}) do
     # Experiencing burnout can severely impact motivation and emotional regulation, often requiring recovery time.
-    %__MODULE__{
+    %{
       state
       | goal_setting: max(0.4, state.goal_setting - 0.3),
         emotional_regulation: max(0.3, state.emotional_regulation - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

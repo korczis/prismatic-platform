@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalParalysis do
           communication_clarity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction can slightly alleviate the paralysis by providing reassurance.
@@ -92,10 +91,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalParalysis do
     ]
 
   @impl true
-@doc """
-Handles the complex_problem event and updates trait state.
+  @doc """
+  Handles the complex_problem event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalParalysis{}
     iex> event = %{type: :complex_problem}
@@ -103,66 +102,29 @@ Handles the complex_problem event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalParalysis)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
+  """
 
-    # When faced with a complex problem, the trait's characteristics become more pronounced, increasing problem_solving and risk_assessment as the individual delves deeper into analysis.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.2),
-        risk_assessment: min(1.0, state.risk_assessment + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
-    # Time pressure reduces the effectiveness of decision_making and communication_clarity, as the individual struggles to condense their analysis.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.3),
-        communication_clarity: max(0.2, state.communication_clarity - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
-    # Supportive feedback can slightly alleviate the paralysis, improving decision_making and communication_clarity by providing reassurance and validation.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        communication_clarity: min(1.0, state.communication_clarity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_event}) do
-    # An unexpected event can disrupt the trait's normal processing, slightly decreasing problem_solving as the individual attempts to reorient their analysis.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.2, state.problem_solving - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalParalysis.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalParalysis.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalParalysis.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalParalysis.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.6)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
     _risk_assessment = Map.get(state, :risk_assessment, 0.8)

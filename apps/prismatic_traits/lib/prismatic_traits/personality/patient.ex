@@ -84,13 +84,13 @@ defmodule PrismaticTraits.Personality.Patient do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Patient{}
@@ -108,43 +108,42 @@ defmodule PrismaticTraits.Personality.Patient do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance composure and tolerance, reinforcing this trait.
-    %__MODULE__{
+    %{
       state
       | composure: min(1.0, state.composure + 0.1),
         tolerance: min(1.0, state.tolerance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can challenge patience, reducing composure and stress resistance.
-    %__MODULE__{
+    %{
       state
       | composure: max(0.2, state.composure - 0.15),
         stress_resistance: max(0.2, state.stress_resistance - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
+  def handle_event(state, %{type: :time_pressure}) do
     # Time pressure can erode patience under pressure, affecting tolerance and composure.
-    %__MODULE__{
+    %{
       state
       | tolerance: max(0.2, state.tolerance - 0.1),
         patience_under_pressure: max(0.2, state.patience_under_pressure - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :relaxed_environment}) do
+  def handle_event(state, %{type: :relaxed_environment}) do
     # A relaxed environment enhances all patience-related aspects.
-    %__MODULE__{
+    %{
       state
       | composure: min(1.0, state.composure + 0.15),
         stress_resistance: min(1.0, state.stress_resistance + 0.1),
@@ -152,7 +151,7 @@ defmodule PrismaticTraits.Personality.Patient do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -160,13 +159,13 @@ defmodule PrismaticTraits.Personality.Patient do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -181,7 +180,7 @@ defmodule PrismaticTraits.Personality.Patient do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -196,11 +195,10 @@ defmodule PrismaticTraits.Personality.Patient do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

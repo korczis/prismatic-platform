@@ -93,13 +93,13 @@ defmodule PrismaticTraits.Personality.Extroversion do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Extroversion{}
@@ -117,50 +117,49 @@ defmodule PrismaticTraits.Personality.Extroversion do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance extroverted traits, boosting engagement and enthusiasm
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.15),
         enthusiasm: min(1.0, state.enthusiasm + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can decrease enthusiasm and social engagement
-    %__MODULE__{
+    %{
       state
       | enthusiasm: max(0.2, state.enthusiasm - 0.2),
         social_engagement: max(0.2, state.social_engagement - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_activity}) do
+  def handle_event(state, %{type: :group_activity}) do
     # Group activities typically increase social engagement and initiative
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.2),
         initiative: min(1.0, state.initiative + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :solitary_task}) do
+  def handle_event(state, %{type: :solitary_task}) do
     # Solitary tasks can reduce extroversion-related aspects like social engagement
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.2, state.social_engagement - 0.15),
         initiative: max(0.2, state.initiative - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -168,13 +167,13 @@ defmodule PrismaticTraits.Personality.Extroversion do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -189,7 +188,7 @@ defmodule PrismaticTraits.Personality.Extroversion do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -204,11 +203,10 @@ defmodule PrismaticTraits.Personality.Extroversion do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

@@ -93,13 +93,13 @@ defmodule PrismaticTraits.Personality.Dominant do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Dominant{}
@@ -117,41 +117,40 @@ defmodule PrismaticTraits.Personality.Dominant do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence in leadership and decision-making
-    %__MODULE__{
+    %{
       state
       | leadership_presence: min(1.0, state.leadership_presence + 0.1),
         decision_making_strength: min(1.0, state.decision_making_strength + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict can decrease the effectiveness of assertiveness if not managed well
-    %__MODULE__{
+    %{
       state
       | assertiveness_level: max(0.5, state.assertiveness_level - 0.2),
         conflict_handling: max(0.5, state.conflict_handling - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_leadership}) do
+  def handle_event(state, %{type: :group_leadership}) do
     # Leading a group enhances leadership presence and goal-driven focus
-    %__MODULE__{
+    %{
       state
       | leadership_presence: min(1.0, state.leadership_presence + 0.15),
         goal_driven_focus: min(1.0, state.goal_driven_focus + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -159,13 +158,13 @@ defmodule PrismaticTraits.Personality.Dominant do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -180,7 +179,7 @@ defmodule PrismaticTraits.Personality.Dominant do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -195,11 +194,10 @@ defmodule PrismaticTraits.Personality.Dominant do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

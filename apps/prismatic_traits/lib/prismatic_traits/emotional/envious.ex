@@ -54,21 +54,21 @@ defmodule PrismaticTraits.Emotional.Envious do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :witnessed_success}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :witnessed_success}) do
+    %{
       state
       | resentment: min(1.0, state.resentment + 0.2),
         social_comparison: min(1.0, state.social_comparison + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :self_success}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :self_success}) do
+    %{
       state
       | resentment: max(0.4, state.resentment - 0.2),
         social_comparison: max(0.5, state.social_comparison - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 end

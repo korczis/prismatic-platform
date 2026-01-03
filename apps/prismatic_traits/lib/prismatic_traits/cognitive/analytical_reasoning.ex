@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalReasoning do
           structured_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the focus and depth of analytical reasoning, encouraging deeper insights and exploration.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalReasoning do
     ]
 
   @impl true
-@doc """
-Handles the complex_problem_solving event and updates trait state.
+  @doc """
+  Handles the complex_problem_solving event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalReasoning{}
     iex> event = %{type: :complex_problem_solving}
@@ -114,67 +113,29 @@ Handles the complex_problem_solving event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalReasoning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_problem_solving}) do
+  """
 
-    # Complex problem-solving challenges the analytical reasoning trait, enhancing critical thinking and logical reasoning.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.1),
-        logical_reasoning: min(1.0, state.logical_reasoning + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks do not fully utilize the analytical reasoning trait, slightly diminishing its engagement.
-    %__MODULE__{
-      state
-      | pattern_recognition: max(0.5, state.pattern_recognition - 0.1),
-        decision_making: max(0.5, state.decision_making - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_interaction}) do
-    # Conflict interactions can cause stress, reducing the clarity and effectiveness of analytical processes.
-    %__MODULE__{
-      state
-      | structured_communication: max(0.6, state.structured_communication - 0.2),
-        logical_reasoning: max(0.7, state.logical_reasoning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback reinforces analytical abilities, boosting confidence in decision-making and communication.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        structured_communication: min(1.0, state.structured_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalReasoning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalReasoning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalReasoning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalReasoning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.8)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
     _decision_making = Map.get(state, :decision_making, 0.7)

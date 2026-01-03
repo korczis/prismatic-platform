@@ -91,13 +91,13 @@ defmodule PrismaticTraits.Interpersonal.Patience do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Interpersonal.Patience{}
@@ -115,50 +115,49 @@ defmodule PrismaticTraits.Interpersonal.Patience do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback enhances patience by reinforcing emotional regulation and communication style.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         communication_style: min(1.0, state.communication_style + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Receiving negative feedback can challenge patience, slightly reducing stress management and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.2, state.stress_management - 0.1),
         emotional_regulation: max(0.2, state.emotional_regulation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
+  def handle_event(state, %{type: :high_pressure_situation}) do
     # High-pressure situations test patience, potentially lowering problem-solving capabilities and decision-making.
-    %__MODULE__{
+    %{
       state
       | problem_solving: max(0.2, state.problem_solving - 0.15),
         decision_making: max(0.2, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
+  def handle_event(state, %{type: :conflict_resolution}) do
     # Successfully resolving a conflict can enhance patience by improving stress management and decision-making.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.15),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -166,13 +165,13 @@ defmodule PrismaticTraits.Interpersonal.Patience do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -187,7 +186,7 @@ defmodule PrismaticTraits.Interpersonal.Patience do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -202,11 +201,10 @@ defmodule PrismaticTraits.Interpersonal.Patience do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

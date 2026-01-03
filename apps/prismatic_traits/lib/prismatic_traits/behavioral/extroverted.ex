@@ -73,43 +73,43 @@ defmodule PrismaticTraits.Behavioral.Extroverted do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions boost social energy and expressiveness, reinforcing the extroverted trait.
-    %__MODULE__{
+    %{
       state
       | social_energy: min(1.0, state.social_energy + 0.1),
         expressiveness: min(1.0, state.expressiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions slightly reduce social energy and expressiveness, but the trait remains resilient.
-    %__MODULE__{
+    %{
       state
       | social_energy: max(0.5, state.social_energy - 0.1),
         expressiveness: max(0.5, state.expressiveness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments significantly enhance enthusiasm and group affinity.
-    %__MODULE__{
+    %{
       state
       | enthusiasm: min(1.0, state.enthusiasm + 0.15),
         group_affinity: min(1.0, state.group_affinity + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :critical_feedback}) do
+  def handle_event(state, %{type: :critical_feedback}) do
     # Critical feedback decreases expressiveness and enthusiasm, challenging the extroverted nature.
-    %__MODULE__{
+    %{
       state
       | expressiveness: max(0.4, state.expressiveness - 0.2),
         enthusiasm: max(0.4, state.enthusiasm - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

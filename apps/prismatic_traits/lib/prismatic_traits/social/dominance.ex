@@ -81,43 +81,43 @@ defmodule PrismaticTraits.Social.Dominance do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :leadership_opportunity}) do
+  def handle_event(state, %{type: :leadership_opportunity}) do
     # A leadership opportunity naturally enhances the dominance trait as it aligns with the core desire to lead and influence
-    %__MODULE__{
+    %{
       state
       | leadership_initiatives: min(1.0, state.leadership_initiatives + 0.1),
         social_influence: min(1.0, state.social_influence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge dominance, but also provide an opportunity for assertive communication and decision-making
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.05),
         assertive_communication: min(1.0, state.assertive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :social_resistance}) do
+  def handle_event(state, %{type: :social_resistance}) do
     # Encountering resistance can slightly diminish dominance as it challenges control, requiring adaptive strategies
-    %__MODULE__{
+    %{
       state
       | social_influence: max(0.5, state.social_influence - 0.1),
         decision_making: max(0.6, state.decision_making - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stress_increase}) do
+  def handle_event(state, %{type: :stress_increase}) do
     # High stress reduces the ability to maintain dominance as focus shifts to stress management
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.6, state.decision_making - 0.1),
         conflict_resolution: max(0.5, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

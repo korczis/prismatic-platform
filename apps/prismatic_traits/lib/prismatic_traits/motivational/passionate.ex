@@ -80,13 +80,13 @@ defmodule PrismaticTraits.Motivational.Passionate do
   Handles the achievement event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Motivational.Passionate{}
@@ -104,41 +104,40 @@ defmodule PrismaticTraits.Motivational.Passionate do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
+  def handle_event(state, %{type: :achievement}) do
     # Achievements boost emotional engagement and initiative as they validate efforts and fuel motivation.
-    %__MODULE__{
+    %{
       state
       | emotional_engagement: min(1.0, state.emotional_engagement + 0.1),
         initiative: min(1.0, state.initiative + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Setbacks can temporarily decrease emotional engagement but often increase goal persistence as challenges to overcome.
-    %__MODULE__{
+    %{
       state
       | emotional_engagement: max(0.5, state.emotional_engagement - 0.2),
         goal_persistence: min(1.0, state.goal_persistence + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :inspiration}) do
+  def handle_event(state, %{type: :inspiration}) do
     # Inspirational events amplify expressive communication and persuasiveness by refreshing enthusiasm and creative expression.
-    %__MODULE__{
+    %{
       state
       | expressive_communication: min(1.0, state.expressive_communication + 0.2),
         persuasiveness: min(1.0, state.persuasiveness + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -146,13 +145,13 @@ defmodule PrismaticTraits.Motivational.Passionate do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -167,7 +166,7 @@ defmodule PrismaticTraits.Motivational.Passionate do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -182,11 +181,10 @@ defmodule PrismaticTraits.Motivational.Passionate do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

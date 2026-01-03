@@ -84,13 +84,13 @@ defmodule PrismaticTraits.Interpersonal.Competition do
   Handles the achievement event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Interpersonal.Competition{}
@@ -108,41 +108,40 @@ defmodule PrismaticTraits.Interpersonal.Competition do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
+  def handle_event(state, %{type: :achievement}) do
     # Achievements reinforce the competitive nature, boosting confidence and drive.
-    %__MODULE__{
+    %{
       state
       | goal_setting: min(1.0, state.goal_setting + 0.1),
         assertive_communication: min(1.0, state.assertive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Setbacks challenge the competitive spirit, potentially leading to reassessment of strategies.
-    %__MODULE__{
+    %{
       state
       | goal_setting: max(0.2, state.goal_setting - 0.2),
         strategic_planning: max(0.2, state.strategic_planning - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :public_recognition}) do
+  def handle_event(state, %{type: :public_recognition}) do
     # Public recognition enhances the competitive drive by providing validation and encouragement.
-    %__MODULE__{
+    %{
       state
       | performance_monitoring: min(1.0, state.performance_monitoring + 0.15),
         assertive_communication: min(1.0, state.assertive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -150,13 +149,13 @@ defmodule PrismaticTraits.Interpersonal.Competition do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -171,7 +170,7 @@ defmodule PrismaticTraits.Interpersonal.Competition do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -186,11 +185,10 @@ defmodule PrismaticTraits.Interpersonal.Competition do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

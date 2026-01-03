@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Diligence do
           work_ethic: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the diligent individual's motivation and focus.
@@ -94,10 +93,10 @@ defmodule PrismaticTraits.Cognitive.Diligence do
     ]
 
   @impl true
-@doc """
-Handles the successful_completion event and updates trait state.
+  @doc """
+  Handles the successful_completion event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Diligence{}
     iex> event = %{type: :successful_completion}
@@ -105,67 +104,29 @@ Handles the successful_completion event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Diligence)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :successful_completion}) do
+  """
 
-    # A successful completion of a task boosts the confidence and reinforces the diligent approach.
-    %__MODULE__{
-      state
-      | task_completion: min(1.0, state.task_completion + 0.1),
-        work_ethic: min(1.0, state.work_ethic + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :ambiguous_task}) do
-    # Ambiguity challenges diligence and may temporarily lower focus and problem-solving efficacy.
-    %__MODULE__{
-      state
-      | focus_and_concentration: max(0.6, state.focus_and_concentration - 0.2),
-        problem_solving: max(0.6, state.problem_solving - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback enhances motivation and reinforces quality control aspects.
-    %__MODULE__{
-      state
-      | quality_control: min(1.0, state.quality_control + 0.1),
-        work_ethic: min(1.0, state.work_ethic + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :tight_deadline}) do
-    # Tight deadlines may stress the importance of completion over meticulousness, affecting quality control.
-    %__MODULE__{
-      state
-      | quality_control: max(0.7, state.quality_control - 0.1),
-        task_completion: min(1.0, state.task_completion + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Diligence.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Diligence.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Diligence.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Diligence.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     task_completion = Map.get(state, :task_completion, 0.85)
     focus_and_concentration = Map.get(state, :focus_and_concentration, 0.9)
 

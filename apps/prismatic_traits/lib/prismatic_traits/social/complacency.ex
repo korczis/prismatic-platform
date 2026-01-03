@@ -81,43 +81,43 @@ defmodule PrismaticTraits.Social.Complacency do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance complacency by reinforcing satisfaction with current circumstances.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.1),
         initiative: max(0.0, state.initiative - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can slightly disrupt complacency, prompting minimal reassessment.
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.1),
         change_adaptation: max(0.3, state.change_adaptation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks strengthen complacency by reinforcing established patterns.
-    %__MODULE__{
+    %{
       state
       | initiative: max(0.0, state.initiative - 0.05),
         decision_making: min(1.0, state.decision_making + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes challenge complacency, requiring adaptation and active engagement.
-    %__MODULE__{
+    %{
       state
       | change_adaptation: min(1.0, state.change_adaptation + 0.2),
         conflict_resolution: max(0.3, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

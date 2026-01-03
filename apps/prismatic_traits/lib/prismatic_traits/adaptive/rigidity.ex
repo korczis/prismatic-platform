@@ -61,120 +61,17 @@ defmodule PrismaticTraits.Adaptive.Rigidity do
       :emotional_resilience
     ],
     prompt_instructions: """
-    Express the rigidity trait by emphasizing structure and consistency.
-
-    Specifically:
-    - Use a formal and assertive tone
-    - Choose precise and unambiguous language
-    - Frame perspectives as logical and well-founded
-    - Express emotions with restraint and control
-    - Approach interactions with a focus on maintaining order and clarityHandles event and updates trait state.
- """
-
-
-  @doc """
-
-
-
-  Handles the positive_feedback event and updates trait state.
-
-
-
-  
-
-
-
-  ## Examples
-
-
-
-  
-
-
-
-      iex> state = %PrismaticTraits.Adaptive.Rigidity{}
-
-
-
-      iex> event = %{type: :positive_feedback}
-
-
-
-      iex> updated_state = PrismaticTraits.Adaptive.Rigidity.handle_event(state, event)
-
-
-
-      iex> is_struct(updated_state, PrismaticTraits.Adaptive.Rigidity)
-
-
-
-      trueGenerates dynamic prompt instructions.
- """
-
-
-  @doc """
-
-
-
-  Generates dynamic prompt instructions based on current trait state.
-
-
-
-  
-
-
-
-  ## Examples
-
-
-
-  
-
-
-
-      iex> state = %{}
-
-
-
-      iex> instructions = PrismaticTraits.Adaptive.Rigidity.prompt_instructions(state)
-
-
-
-      iex> is_binary(instructions)
-
-
-
-      true
-
-
-
-  
-
-
-
-      iex> state = %{some_field: 0.8}
-
-
-
-      iex> instructions = PrismaticTraits.Adaptive.Rigidity.prompt_instructions(state)
-
-
-
-      iex> String.length(instructions) > 0
-
-
-
-      true
-
-
-
-  
-
-
-
-  """
-
-
+      Express the rigidity trait by emphasizing structure and consistency.
+
+      Specifically:
+      - Use a formal and assertive tone
+      - Choose precise and unambiguous language
+      - Frame perspectives as logical and well-founded
+      - Express emotions with restraint and control
+      - Approach interactions with a focus on maintaining order and clarityHandles event and updates trait state.
+    """
+
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   def prompt_instructions(state) do

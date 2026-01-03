@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CollaborativeProblemSolving do
           communication_efficiency: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In a supportive environment, this trait thrives, enhancing problem-solving capabilities.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.CollaborativeProblemSolving do
     ]
 
   @impl true
-@doc """
-Handles the successful_collaboration event and updates trait state.
+  @doc """
+  Handles the successful_collaboration event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CollaborativeProblemSolving{}
     iex> event = %{type: :successful_collaboration}
@@ -112,61 +111,29 @@ Handles the successful_collaboration event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CollaborativeProblemSolving)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
+  """
 
-    # A successful collaboration event boosts all aspects of collaborative problem-solving, reflecting increased confidence and skill in group settings.
-    %__MODULE__{
-      state
-      | team_cohesion: min(1.0, state.team_cohesion + 0.1),
-        negotiation_skills: min(1.0, state.negotiation_skills + 0.1),
-        conflict_resolution: min(1.0, state.conflict_resolution + 0.05),
-        consensus_building: min(1.0, state.consensus_building + 0.1),
-        communication_efficiency: min(1.0, state.communication_efficiency + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :miscommunication}) do
-    # Miscommunication decreases effectiveness in several areas, particularly impacting negotiation and communication efficiency.
-    %__MODULE__{
-      state
-      | negotiation_skills: max(0.3, state.negotiation_skills - 0.15),
-        communication_efficiency: max(0.3, state.communication_efficiency - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations test the trait's limits, often reducing conflict resolution and team cohesion.
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.2, state.conflict_resolution - 0.1),
-        team_cohesion: max(0.4, state.team_cohesion - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CollaborativeProblemSolving.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CollaborativeProblemSolving.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CollaborativeProblemSolving.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CollaborativeProblemSolving.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     team_cohesion = Map.get(state, :team_cohesion, 0.75)
     negotiation_skills = Map.get(state, :negotiation_skills, 0.8)
     conflict_resolution = Map.get(state, :conflict_resolution, 0.7)

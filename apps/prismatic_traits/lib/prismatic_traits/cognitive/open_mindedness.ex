@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.OpenMindedness do
           emotional_resilience: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the openness to new ideas and perspectives.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.OpenMindedness do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.OpenMindedness{}
     iex> event = %{type: :positive_interaction}
@@ -111,67 +110,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.OpenMindedness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions increase open-mindedness by reinforcing the value of diverse perspectives.
-    %__MODULE__{
-      state
-      | curiosity: min(1.0, state.curiosity + 0.1),
-        adaptability: min(1.0, state.adaptability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
-    # Negative interactions can lead to defensiveness, reducing open-mindedness temporarily.
-    %__MODULE__{
-      state
-      | perspective_taking: max(0.2, state.perspective_taking - 0.2),
-        emotional_resilience: max(0.2, state.emotional_resilience - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :challenging_environment}) do
-    # Challenging environments can stimulate open-mindedness if they encourage problem-solving.
-    %__MODULE__{
-      state
-      | adaptability: min(1.0, state.adaptability + 0.15),
-        curiosity: min(1.0, state.curiosity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # Supportive environments enhance open-mindedness by providing a secure space for exploration.
-    %__MODULE__{
-      state
-      | perspective_taking: min(1.0, state.perspective_taking + 0.2),
-        emotional_resilience: min(1.0, state.emotional_resilience + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.OpenMindedness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.OpenMindedness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.OpenMindedness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.OpenMindedness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     curiosity = Map.get(state, :curiosity, 0.8)
     adaptability = Map.get(state, :adaptability, 0.75)
 

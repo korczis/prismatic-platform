@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.RoutineOriented do
           stress_handling: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the routine, enhancing focus and productivity.
@@ -99,10 +98,10 @@ defmodule PrismaticTraits.Cognitive.RoutineOriented do
     ]
 
   @impl true
-@doc """
-Handles the schedule_change event and updates trait state.
+  @doc """
+  Handles the schedule_change event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.RoutineOriented{}
     iex> event = %{type: :schedule_change}
@@ -110,67 +109,29 @@ Handles the schedule_change event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.RoutineOriented)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :schedule_change}) do
+  """
 
-    # A sudden change in schedule can disrupt the routine, leading to decreased task management and planning accuracy.
-    %__MODULE__{
-      state
-      | task_management: max(0.5, state.task_management - 0.2),
-        planning_accuracy: max(0.6, state.planning_accuracy - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
-    # Positive reinforcement strengthens routine adherence, boosting habit formulation and time organization.
-    %__MODULE__{
-      state
-      | habit_formulation: min(1.0, state.habit_formulation + 0.1),
-        time_organization: min(1.0, state.time_organization + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_task}) do
-    # An unexpected task challenges routine adherence, impacting task management and stress handling.
-    %__MODULE__{
-      state
-      | task_management: max(0.4, state.task_management - 0.3),
-        stress_handling: max(0.5, state.stress_handling - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_support}) do
-    # Support for routine bolsters planning accuracy and time organization, enhancing performance.
-    %__MODULE__{
-      state
-      | planning_accuracy: min(1.0, state.planning_accuracy + 0.2),
-        time_organization: min(1.0, state.time_organization + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.RoutineOriented.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.RoutineOriented.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.RoutineOriented.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.RoutineOriented.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     task_management = Map.get(state, :task_management, 0.8)
     planning_accuracy = Map.get(state, :planning_accuracy, 0.85)
     _habit_formulation = Map.get(state, :habit_formulation, 0.9)

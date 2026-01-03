@@ -83,47 +83,47 @@ defmodule PrismaticTraits.Behavioral.Dogmatism do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :reinforcement_event}) do
+  def handle_event(state, %{type: :reinforcement_event}) do
     # This event represents external validation or reinforcement of existing beliefs,
     # which increases the trait's influence on decision-making and communication style.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         communication_style: min(1.0, state.communication_style + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :challenge_event}) do
+  def handle_event(state, %{type: :challenge_event}) do
     # This event represents a challenge to existing beliefs, potentially decreasing dogmatic tendencies
     # by increasing openness to experience and reducing rigidity in problem-solving.
-    %__MODULE__{
+    %{
       state
       | problem_solving: max(0.2, state.problem_solving - 0.1),
         openness_to_experience: min(1.0, state.openness_to_experience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution_event}) do
+  def handle_event(state, %{type: :conflict_resolution_event}) do
     # Engaging in conflict resolution can lead to a slight decrease in dogmatism
     # by necessitating compromise and reconsideration of one's position.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.1),
         emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_diversity_event}) do
+  def handle_event(state, %{type: :exposure_to_diversity_event}) do
     # Exposure to diverse perspectives can reduce dogmatic tendencies
     # by increasing openness to experience and emotional responsiveness.
-    %__MODULE__{
+    %{
       state
       | openness_to_experience: min(1.0, state.openness_to_experience + 0.15),
         emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

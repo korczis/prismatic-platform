@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Personality.Cautiousness do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Cautiousness{}
@@ -114,50 +114,49 @@ defmodule PrismaticTraits.Personality.Cautiousness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces cautious behavior, encouraging thorough analysis and detail orientation
-    %__MODULE__{
+    %{
       state
       | risk_assessment: min(1.0, state.risk_assessment + 0.1),
         attention_to_detail: min(1.0, state.attention_to_detail + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
+  def handle_event(state, %{type: :urgent_decision}) do
     # Urgent decisions may reduce cautiousness, as the need for speed can override careful deliberation
-    %__MODULE__{
+    %{
       state
       | decision_making_process: max(0.5, state.decision_making_process - 0.2),
         problem_solving_strategy: max(0.5, state.problem_solving_strategy - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can hinder cautiousness, potentially leading to defensiveness or avoidance
-    %__MODULE__{
+    %{
       state
       | communication_precision: max(0.5, state.communication_precision - 0.15),
         risk_assessment: max(0.6, state.risk_assessment - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_project}) do
+  def handle_event(state, %{type: :collaborative_project}) do
     # Collaborative projects enhance cautiousness, fostering a careful and detail-oriented approach
-    %__MODULE__{
+    %{
       state
       | attention_to_detail: min(1.0, state.attention_to_detail + 0.1),
         decision_making_process: min(1.0, state.decision_making_process + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -165,13 +164,13 @@ defmodule PrismaticTraits.Personality.Cautiousness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -186,7 +185,7 @@ defmodule PrismaticTraits.Personality.Cautiousness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -201,11 +200,10 @@ defmodule PrismaticTraits.Personality.Cautiousness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

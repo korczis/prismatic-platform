@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Reflection do
           thoughtful_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances the trait's introspective and contemplative nature, encouraging deeper thought.
@@ -97,10 +96,10 @@ defmodule PrismaticTraits.Cognitive.Reflection do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Reflection{}
     iex> event = %{type: :positive_feedback}
@@ -108,67 +107,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Reflection)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces reflective thinking, encouraging deeper contemplation and analysis.
-    %__MODULE__{
-      state
-      | strategic_planning: min(1.0, state.strategic_planning + 0.1),
-        abstract_thinking: min(1.0, state.abstract_thinking + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can reduce reflective capabilities by inducing self-doubt or distraction.
-    %__MODULE__{
-      state
-      | strategic_planning: max(0.2, state.strategic_planning - 0.2),
-        abstract_thinking: max(0.2, state.abstract_thinking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations may disrupt reflective processes, reducing the ability to think abstractly.
-    %__MODULE__{
-      state
-      | conceptual_linking: max(0.3, state.conceptual_linking - 0.25),
-        in_depth_analysis: max(0.3, state.in_depth_analysis - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
-    # A calm environment enhances the ability to reflect and connect ideas, boosting overall reflective capacity.
-    %__MODULE__{
-      state
-      | conceptual_linking: min(1.0, state.conceptual_linking + 0.2),
-        thoughtful_communication: min(1.0, state.thoughtful_communication + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Reflection.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Reflection.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Reflection.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Reflection.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     abstract_thinking = Map.get(state, :abstract_thinking, 0.7)
     strategic_planning = Map.get(state, :strategic_planning, 0.65)
     _conceptual_linking = Map.get(state, :conceptual_linking, 0.6)

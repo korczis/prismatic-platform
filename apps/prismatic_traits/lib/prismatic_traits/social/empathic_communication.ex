@@ -122,61 +122,69 @@ defmodule PrismaticTraits.Social.EmpathicCommunication do
     ]
 
   @impl true
-  def validate_state(%__MODULE__{} = state) do
+  def validate_state(state) do
     case state do
-      %{active_listening: al, emotional_resonance: er, conflict_resolution: cr, relationship_building: rb, empathetic_responsiveness: emp}
+      %{
+        active_listening: al,
+        emotional_resonance: er,
+        conflict_resolution: cr,
+        relationship_building: rb,
+        empathetic_responsiveness: emp
+      }
       when is_number(al) and al >= 0.0 and al <= 1.0 and
-           is_number(er) and er >= 0.0 and er <= 1.0 and
-           is_number(cr) and cr >= 0.0 and cr <= 1.0 and
-           is_number(rb) and rb >= 0.0 and rb <= 1.0 and
-           is_number(emp) and emp >= 0.0 and emp <= 1.0 ->
+             is_number(er) and er >= 0.0 and er <= 1.0 and
+             is_number(cr) and cr >= 0.0 and cr <= 1.0 and
+             is_number(rb) and rb >= 0.0 and rb <= 1.0 and
+             is_number(emp) and emp >= 0.0 and emp <= 1.0 ->
         :ok
+
       _ ->
-        {:error, "Invalid empathic communication state: all values must be numbers between 0.0 and 1.0"}
+        {:error,
+         "Invalid empathic communication state: all values must be numbers between 0.0 and 1.0"}
     end
   end
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback bolsters the empathic communication trait by reinforcing the value of understanding and responsiveness.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         relationship_building: min(1.0, state.relationship_building + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge empathy, requiring deeper emotional engagement and patience to maintain effective communication.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.3, state.conflict_resolution - 0.1),
         empathetic_responsiveness: max(0.2, state.empathetic_responsiveness - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :deep_connection}) do
+  def handle_event(state, %{type: :deep_connection}) do
     # Deep connections enhance empathic traits by fostering mutual understanding and shared emotional experiences.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.2),
         active_listening: min(1.0, state.active_listening + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can diminish empathy, requiring effort to stay empathetic and open.
-    %__MODULE__{
+    %{
       state
       | relationship_building: max(0.3, state.relationship_building - 0.2),
         emotional_resonance: max(0.3, state.emotional_resonance - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-  def prompt_instructions(%__MODULE__{} = state) do
+  def prompt_instructions(state) do
     active_listening = Map.get(state, :active_listening, 0.7)
     emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
 

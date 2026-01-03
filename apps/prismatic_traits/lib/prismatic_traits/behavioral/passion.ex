@@ -81,27 +81,27 @@ defmodule PrismaticTraits.Behavioral.Passion do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances passion, boosting motivational drive and emotional expression.
-    %__MODULE__{
+    %{
       state
       | motivational_drive: min(1.0, state.motivational_drive + 0.1),
         emotional_expression: min(1.0, state.emotional_expression + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :significant_challenge}) do
+  def handle_event(state, %{type: :significant_challenge}) do
     # Significant challenges test passion, initially reducing persistence and engagement but can be invigorating.
-    %__MODULE__{
+    %{
       state
       | goal_persistence: max(0.2, state.goal_persistence - 0.2),
         creative_engagement: max(0.2, state.creative_engagement - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :alignment_achievement}) do
+  def handle_event(state, %{type: :alignment_achievement}) do
     # Achieving alignment with personal goals boosts all passion-related states.
-    %__MODULE__{
+    %{
       state
       | motivational_drive: min(1.0, state.motivational_drive + 0.2),
         goal_persistence: min(1.0, state.goal_persistence + 0.15),
@@ -109,16 +109,16 @@ defmodule PrismaticTraits.Behavioral.Passion do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :energy_dip}) do
+  def handle_event(state, %{type: :energy_dip}) do
     # A dip in energy levels reduces the expression of passion, affecting drive and communication.
-    %__MODULE__{
+    %{
       state
       | motivational_drive: max(0.2, state.motivational_drive - 0.2),
         enthusiastic_communication: max(0.2, state.enthusiastic_communication - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

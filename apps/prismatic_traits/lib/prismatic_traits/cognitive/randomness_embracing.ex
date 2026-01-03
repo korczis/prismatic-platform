@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.RandomnessEmbracing do
           nonlinear_reasoning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster openness to new experiences and reinforce the embrace of unpredictability.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.RandomnessEmbracing do
     ]
 
   @impl true
-@doc """
-Handles the brainstorming_session event and updates trait state.
+  @doc """
+  Handles the brainstorming_session event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.RandomnessEmbracing{}
     iex> event = %{type: :brainstorming_session}
@@ -115,67 +114,29 @@ Handles the brainstorming_session event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.RandomnessEmbracing)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :brainstorming_session}) do
+  """
 
-    # During a brainstorming session, the trait is highly engaged, leading to increased creative output.
-    %__MODULE__{
-      state
-      | creative_problem_solving: min(1.0, state.creative_problem_solving + 0.15),
-        idea_generation: min(1.0, state.idea_generation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks may suppress the trait as predictability increases, reducing engagement with randomness.
-    %__MODULE__{
-      state
-      | creative_problem_solving: max(0.2, state.creative_problem_solving - 0.1),
-        abstract_thinking: max(0.2, state.abstract_thinking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :novel_experience}) do
-    # Novel experiences stimulate the trait, enhancing abstract thinking and adaptability.
-    %__MODULE__{
-      state
-      | abstract_thinking: min(1.0, state.abstract_thinking + 0.2),
-        adaptability_to_change: min(1.0, state.adaptability_to_change + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations challenge the trait, potentially reducing immediate adaptability but promoting deeper reflection.
-    %__MODULE__{
-      state
-      | adaptability_to_change: max(0.3, state.adaptability_to_change - 0.2),
-        nonlinear_reasoning: max(0.3, state.nonlinear_reasoning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.RandomnessEmbracing.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.RandomnessEmbracing.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.RandomnessEmbracing.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.RandomnessEmbracing.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
     abstract_thinking = Map.get(state, :abstract_thinking, 0.85)
 

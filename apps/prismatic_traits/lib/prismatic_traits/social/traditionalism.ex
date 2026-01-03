@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Social.Traditionalism do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :cultural_event}) do
+  def handle_event(state, %{type: :cultural_event}) do
     # Cultural events reinforce traditionalism by highlighting cultural heritage.
-    %__MODULE__{
+    %{
       state
       | cultural_adherence: min(1.0, state.cultural_adherence + 0.1),
         social_cohesion: min(1.0, state.social_cohesion + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :progressive_change}) do
+  def handle_event(state, %{type: :progressive_change}) do
     # Progressive changes challenge traditionalism, causing resistance to increase.
-    %__MODULE__{
+    %{
       state
       | change_resistance: min(1.0, state.change_resistance + 0.15),
         authority_respect: max(0.0, state.authority_respect - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :authority_challenge}) do
+  def handle_event(state, %{type: :authority_challenge}) do
     # Challenges to authority can weaken traditional respect for hierarchies.
-    %__MODULE__{
+    %{
       state
       | authority_respect: max(0.2, state.authority_respect - 0.2),
         social_cohesion: max(0.3, state.social_cohesion - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :ritual_observance}) do
+  def handle_event(state, %{type: :ritual_observance}) do
     # Observing rituals strengthens traditionalist traits by reinforcing cultural practices.
-    %__MODULE__{
+    %{
       state
       | ritualistic_behavior: min(1.0, state.ritualistic_behavior + 0.2),
         cultural_adherence: min(1.0, state.cultural_adherence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -14,116 +14,81 @@ defmodule PrismaticTraits.Cognitive.Traditionalism do
   - `value_alignment` - Value alignment (0.0 to 1.0)
   - `risk_aversion` - Risk aversion (0.0 to 1.0)
   - `respect_for_authority` - Respect for authority (0.0 to 1.0)Traditionalism embodies a deep respect for historical customs and established practices. It influences a preference for stability, continuity, and adherence to familiar paths, often resisting rapid change or innovation. Traditionalists may exhibit communication styles that emphasize respect for authority and past wisdom.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.Prudence,
-      PrismaticTraits.Cognitive.Discipline,
-      PrismaticTraits.Cognitive.Responsibility
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Innovation,
-      PrismaticTraits.Cognitive.Adaptability,
-      PrismaticTraits.Cognitive.Curiosity
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :decision_consistency,
-      :resistance_to_change,
-      :value_alignment,
-      :risk_aversion,
-      :respect_for_authority
-    ],
-    prompt_instructions: """
-    Express traditionalism by emphasizing stability and continuity in expressions and actions.
+  """
 
-    Specifically:
-    - Maintain a respectful and formal tone in communication
-    - Use language that reflects reverence for tradition and authority
-    - Frame discussions in the context of historical precedent and long-standing practices
-    - Express emotions with restraint, valuing composure and dignity
-    - Approach interactions by seeking consensus and preserving social harmony
-    """,
-    state: [
-      decision_consistency: 0.85,
-      resistance_to_change: 0.9,
-      value_alignment: 0.88,
-      risk_aversion: 0.82,
-      respect_for_authority: 0.87
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the exposure_to_change event and updates trait state.
+  @doc """
+  Handles the exposure_to_change event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.Traditionalism{}
-    iex> event = %{type: :exposure_to_change}
-    iex> updated_state = PrismaticTraits.Cognitive.Traditionalism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Traditionalism)
-    true
+      iex> state = %PrismaticTraits.Cognitive.Traditionalism{}
+      iex> event = %{type: :exposure_to_change}
+      iex> updated_state = PrismaticTraits.Cognitive.Traditionalism.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.Traditionalism)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :exposure_to_change}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :exposure_to_change}) do
     # Exposure to change can challenge traditionalist views, potentially decreasing resistance to change.
-    %__MODULE__{
+    %{
       state
       | resistance_to_change: max(0.5, state.resistance_to_change - 0.1),
         value_alignment: max(0.5, state.value_alignment - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :reinforcement_of_values}) do
+  def handle_event(state, %{type: :reinforcement_of_values}) do
     # Reinforcement of core values strengthens traditionalist perspectives and adherence to norms.
-    %__MODULE__{
+    %{
       state
       | decision_consistency: min(1.0, state.decision_consistency + 0.1),
         respect_for_authority: min(1.0, state.respect_for_authority + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :innovation_challenge}) do
+  def handle_event(state, %{type: :innovation_challenge}) do
     # Exposure to innovative ideas can cause stress or defensive reactions in traditionalists.
-    %__MODULE__{
+    %{
       state
       | resistance_to_change: min(1.0, state.resistance_to_change + 0.05),
         risk_aversion: min(1.0, state.risk_aversion + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment encourages traditionalist values, enhancing comfort and confidence.
-    %__MODULE__{
+    %{
       state
       | value_alignment: min(1.0, state.value_alignment + 0.1),
         decision_consistency: min(1.0, state.decision_consistency + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Traditionalism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Traditionalism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Traditionalism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Traditionalism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_consistency = Map.get(state, :decision_consistency, 0.85)
     resistance_to_change = Map.get(state, :resistance_to_change, 0.9)
     _value_alignment = Map.get(state, :value_alignment, 0.88)

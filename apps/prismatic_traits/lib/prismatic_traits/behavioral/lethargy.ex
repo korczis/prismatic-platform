@@ -80,18 +80,18 @@ defmodule PrismaticTraits.Behavioral.Lethargy do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :stimulating_interaction}) do
+  def handle_event(state, %{type: :stimulating_interaction}) do
     # Stimulating interactions can temporarily boost motivation and engagement levels.
-    %__MODULE__{
+    %{
       state
       | motivation_levels: min(1.0, state.motivation_levels + 0.1),
         task_engagement: min(1.0, state.task_engagement + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions decrease motivation and engagement while increasing energy conservation.
-    %__MODULE__{
+    %{
       state
       | motivation_levels: max(0.1, state.motivation_levels - 0.15),
         task_engagement: max(0.1, state.task_engagement - 0.1),
@@ -99,25 +99,25 @@ defmodule PrismaticTraits.Behavioral.Lethargy do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  def handle_event(state, %{type: :complex_task}) do
     # Facing complex tasks reduces engagement and increases energy conservation as a protective response.
-    %__MODULE__{
+    %{
       state
       | task_engagement: max(0.2, state.task_engagement - 0.2),
         energy_conservation: min(1.0, state.energy_conservation + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :rest_period}) do
+  def handle_event(state, %{type: :rest_period}) do
     # Rest periods allow for recovery and slight increase in motivation and response time.
-    %__MODULE__{
+    %{
       state
       | motivation_levels: min(1.0, state.motivation_levels + 0.1),
         response_time: min(1.0, state.response_time + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

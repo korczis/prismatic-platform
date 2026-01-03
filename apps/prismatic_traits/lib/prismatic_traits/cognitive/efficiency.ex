@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Efficiency do
           goal_setting: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance quick processing and goal attainment.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Efficiency do
     ]
 
   @impl true
-@doc """
-Handles the increase_focus event and updates trait state.
+  @doc """
+  Handles the increase_focus event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Efficiency{}
     iex> event = %{type: :increase_focus}
@@ -113,67 +112,29 @@ Handles the increase_focus event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Efficiency)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :increase_focus}) do
+  """
 
-    # Increasing focus supports efficiency by improving information processing and task execution.
-    %__MODULE__{
-      state
-      | information_processing: min(1.0, state.information_processing + 0.1),
-        task_execution: min(1.0, state.task_execution + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
-    # Unexpected obstacles can reduce efficiency by disrupting task flow and decision-making.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.15),
-        task_execution: max(0.2, state.task_execution - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback boosts efficiency by reinforcing effective goal-setting and time management.
-    %__MODULE__{
-      state
-      | goal_setting: min(1.0, state.goal_setting + 0.1),
-        time_management: min(1.0, state.time_management + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress levels reduce efficiency by impairing information processing and decision-making abilities.
-    %__MODULE__{
-      state
-      | information_processing: max(0.2, state.information_processing - 0.2),
-        decision_making: max(0.2, state.decision_making - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Efficiency.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Efficiency.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Efficiency.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Efficiency.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.8)
     time_management = Map.get(state, :time_management, 0.85)
 

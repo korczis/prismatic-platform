@@ -84,18 +84,18 @@ defmodule PrismaticTraits.Behavioral.Determined do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
+  def handle_event(state, %{type: :goal_achievement}) do
     # Achieving a goal boosts determination, enhancing the ability to set new challenging goals and improve problem-solving skills.
-    %__MODULE__{
+    %{
       state
       | goal_setting: min(1.0, state.goal_setting + 0.1),
         problem_solving: min(1.0, state.problem_solving + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Setbacks test determination, slightly decreasing focus and stress management abilities, but can also foster growth in problem-solving.
-    %__MODULE__{
+    %{
       state
       | focus_maintenance: max(0.5, state.focus_maintenance - 0.1),
         stress_management: max(0.5, state.stress_management - 0.15),
@@ -103,25 +103,25 @@ defmodule PrismaticTraits.Behavioral.Determined do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
+  def handle_event(state, %{type: :support_received}) do
     # Receiving support bolsters determination, improving stress management and decision-making processes.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.2),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict challenges determination, reducing focus but potentially strengthening resilience if managed well.
-    %__MODULE__{
+    %{
       state
       | focus_maintenance: max(0.5, state.focus_maintenance - 0.2),
         stress_management: min(1.0, state.stress_management + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

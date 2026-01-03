@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Comprehensive do
           conceptual_clarity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the ability to synthesize information and see the big picture
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Comprehensive do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Comprehensive{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Comprehensive)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances the ability to connect concepts and identify patterns more effectively
-    %__MODULE__{
-      state
-      | pattern_identification: min(1.0, state.pattern_identification + 0.1),
-        conceptual_clarity: min(1.0, state.conceptual_clarity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
-    # Engaging in a complex task boosts comprehensive thinking and systemic analysis abilities
-    %__MODULE__{
-      state
-      | systemic_analysis: min(1.0, state.systemic_analysis + 0.15),
-        theoretical_exploration: min(1.0, state.theoretical_exploration + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
-    # Conflict scenarios can reduce the capacity to maintain clarity and interdisciplinary connections
-    %__MODULE__{
-      state
-      | conceptual_clarity: max(0.5, state.conceptual_clarity - 0.2),
-        interdisciplinary_connection: max(0.5, state.interdisciplinary_connection - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :dynamic_environment}) do
-    # A dynamic environment enhances adaptability and interdisciplinary connection skills
-    %__MODULE__{
-      state
-      | interdisciplinary_connection: min(1.0, state.interdisciplinary_connection + 0.1),
-        systemic_analysis: min(1.0, state.systemic_analysis + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Comprehensive.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Comprehensive.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Comprehensive.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Comprehensive.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     pattern_identification = Map.get(state, :pattern_identification, 0.85)
     systemic_analysis = Map.get(state, :systemic_analysis, 0.8)
     _theoretical_exploration = Map.get(state, :theoretical_exploration, 0.9)

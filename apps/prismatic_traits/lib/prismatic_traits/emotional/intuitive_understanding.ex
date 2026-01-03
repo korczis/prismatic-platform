@@ -85,36 +85,36 @@ defmodule PrismaticTraits.Emotional.IntuitiveUnderstanding do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance the state of intuitive understanding, boosting emotional resonance and empathetic response.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         empathetic_response: min(1.0, state.empathetic_response + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can challenge the intuitive understanding, reducing emotional resonance and social harmony.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: max(0.2, state.emotional_resonance - 0.2),
         social_harmony: max(0.2, state.social_harmony - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflicts strain the intuitive understanding, potentially reducing empathetic response and nuanced communication.
-    %__MODULE__{
+    %{
       state
       | empathetic_response: max(0.2, state.empathetic_response - 0.2),
         nuanced_communication: max(0.2, state.nuanced_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments greatly enhance intuitive understanding, increasing all aspects of the trait.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.2),
         pattern_recognition: min(1.0, state.pattern_recognition + 0.15),
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Emotional.IntuitiveUnderstanding do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

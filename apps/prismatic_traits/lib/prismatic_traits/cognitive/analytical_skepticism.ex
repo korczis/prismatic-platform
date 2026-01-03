@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalSkepticism do
           problem_solving: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces trust in shared information, enhancing critical engagement.
@@ -92,10 +91,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalSkepticism do
     ]
 
   @impl true
-@doc """
-Handles the new_information_received event and updates trait state.
+  @doc """
+  Handles the new_information_received event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalSkepticism{}
     iex> event = %{type: :new_information_received}
@@ -103,67 +102,29 @@ Handles the new_information_received event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalSkepticism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :new_information_received}) do
+  """
 
-    # When new information is received, analytical skepticism increases as the trait evaluates the reliability of the data.
-    %__MODULE__{
-      state
-      | evidence_evaluation: min(1.0, state.evidence_evaluation + 0.1),
-        logical_reasoning: min(1.0, state.logical_reasoning + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :trusted_source_confirmation}) do
-    # Confirmation from a trusted source slightly reduces skepticism as it strengthens trust and acceptance.
-    %__MODULE__{
-      state
-      | trust_assessment: min(1.0, state.trust_assessment + 0.1),
-        evidence_evaluation: max(0.2, state.evidence_evaluation - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :contradictory_information}) do
-    # Encountering contradictory information significantly heightens skepticism, boosting critical evaluation and problem-solving.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.15),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback_on_skepticism}) do
-    # Positive feedback on skepticism reinforces the trait, enhancing critical thinking and trust assessment.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.1),
-        trust_assessment: min(1.0, state.trust_assessment + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalSkepticism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalSkepticism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalSkepticism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalSkepticism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.8)
     evidence_evaluation = Map.get(state, :evidence_evaluation, 0.75)
 

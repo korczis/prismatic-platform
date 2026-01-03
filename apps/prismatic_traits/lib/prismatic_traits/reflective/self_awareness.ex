@@ -84,13 +84,13 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Reflective.SelfAwareness{}
@@ -108,50 +108,49 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions reinforce self-awareness by boosting confidence and clarity.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         introspective_thinking: min(1.0, state.introspective_thinking + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions may lead to self-doubt, reducing self-awareness.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.2, state.emotional_regulation - 0.15),
         self_expression: max(0.2, state.self_expression - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflicts can overshadow introspection, leading to emotional volatility.
-    %__MODULE__{
+    %{
       state
       | introspective_thinking: max(0.2, state.introspective_thinking - 0.2),
         adaptive_learning: max(0.2, state.adaptive_learning - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  def handle_event(state, %{type: :calm_environment}) do
     # Calm environments enhance introspection and emotional clarity.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.2),
         introspective_thinking: min(1.0, state.introspective_thinking + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -159,13 +158,13 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -180,7 +179,7 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -195,11 +194,10 @@ defmodule PrismaticTraits.Reflective.SelfAwareness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

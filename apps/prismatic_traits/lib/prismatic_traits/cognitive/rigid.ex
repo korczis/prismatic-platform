@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Rigid do
           rule_following_behavior: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster the rigid trait, reinforcing adherence to known structures
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Rigid do
     ]
 
   @impl true
-@doc """
-Handles the routine_interruption event and updates trait state.
+  @doc """
+  Handles the routine_interruption event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Rigid{}
     iex> event = %{type: :routine_interruption}
@@ -114,67 +113,29 @@ Handles the routine_interruption event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Rigid)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :routine_interruption}) do
+  """
 
-    # Interruption of routines challenges the rigid trait, decreasing adherence to routines and focus on consistency
-    %__MODULE__{
-      state
-      | adherence_to_routines: max(0.2, state.adherence_to_routines - 0.2),
-        focus_on_consistency: max(0.2, state.focus_on_consistency - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
-    # Being in a structured environment enhances the rigid trait, increasing preference for structure and rule-following behavior
-    %__MODULE__{
-      state
-      | preference_for_structure: min(1.0, state.preference_for_structure + 0.2),
-        rule_following_behavior: min(1.0, state.rule_following_behavior + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # Unexpected changes can decrease resistance to change, making the trait more adaptable temporarily
-    %__MODULE__{
-      state
-      | resistance_to_change: max(0.2, state.resistance_to_change - 0.25),
-        adherence_to_routines: max(0.2, state.adherence_to_routines - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflicts can increase stress on the rigid trait, potentially making it more inflexible
-    %__MODULE__{
-      state
-      | resistance_to_change: min(1.0, state.resistance_to_change + 0.1),
-        preference_for_structure: min(1.0, state.preference_for_structure + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Rigid.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Rigid.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Rigid.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Rigid.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     adherence_to_routines = Map.get(state, :adherence_to_routines, 0.8)
     resistance_to_change = Map.get(state, :resistance_to_change, 0.7)
     focus_on_consistency = Map.get(state, :focus_on_consistency, 0.75)

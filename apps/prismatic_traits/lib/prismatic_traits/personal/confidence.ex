@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Personal.Confidence do
   Handles the achievement event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personal.Confidence{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Personal.Confidence do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
+  def handle_event(state, %{type: :achievement}) do
     # Achievements bolster confidence, increasing self-assurance and assertiveness.
-    %__MODULE__{
+    %{
       state
       | self_assurance: min(1.0, state.self_assurance + 0.15),
         assertiveness: min(1.0, state.assertiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :failure}) do
+  def handle_event(state, %{type: :failure}) do
     # Failures can temporarily decrease confidence, affecting decisiveness and resilience.
-    %__MODULE__{
+    %{
       state
       | decisiveness: max(0.2, state.decisiveness - 0.2),
         resilience: max(0.2, state.resilience - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances confidence, boosting adaptability and self-assurance.
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.1),
         self_assurance: min(1.0, state.self_assurance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Criticism can lower confidence, affecting assertiveness and self-assurance.
-    %__MODULE__{
+    %{
       state
       | assertiveness: max(0.2, state.assertiveness - 0.15),
         self_assurance: max(0.2, state.self_assurance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Personal.Confidence do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Personal.Confidence do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Personal.Confidence do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

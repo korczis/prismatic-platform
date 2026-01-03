@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Arrogance do
           team_collaboration: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can inflate the trait holder's ego, reinforcing their sense of superiority.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Arrogance do
     ]
 
   @impl true
-@doc """
-Handles the achievement event and updates trait state.
+  @doc """
+  Handles the achievement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Arrogance{}
     iex> event = %{type: :achievement}
@@ -113,67 +112,29 @@ Handles the achievement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Arrogance)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
+  """
 
-    # Achievements boost self-confidence, increasing arrogance as the individual feels validated.
-    %__MODULE__{
-      state
-      | self_perception: min(1.0, state.self_perception + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
-    # Criticism can deflate arrogance slightly as the individual is forced to confront their limitations.
-    %__MODULE__{
-      state
-      | self_perception: max(0.5, state.self_perception - 0.1),
-        interpersonal_communication: max(0.5, state.interpersonal_communication - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
-    # Collaborative tasks can decrease arrogance as they require more openness and listening skills.
-    %__MODULE__{
-      state
-      | team_collaboration: min(1.0, state.team_collaboration + 0.15),
-        conflict_resolution: min(1.0, state.conflict_resolution + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :leadership_role}) do
-    # Being in a leadership role can increase arrogance as the individual feels empowered and in control.
-    %__MODULE__{
-      state
-      | self_perception: min(1.0, state.self_perception + 0.15),
-        interpersonal_communication: min(1.0, state.interpersonal_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Arrogance.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Arrogance.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Arrogance.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Arrogance.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     self_perception = Map.get(state, :self_perception, 0.9)
     interpersonal_communication = Map.get(state, :interpersonal_communication, 0.8)
     decision_making = Map.get(state, :decision_making, 0.85)

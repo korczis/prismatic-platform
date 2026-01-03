@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveThinking do
           emotional_intensity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, impulsive thinkers may feel validated, increasing their natural tendency.
@@ -90,10 +89,10 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ImpulsiveThinking{}
     iex> event = %{type: :positive_feedback}
@@ -101,67 +100,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImpulsiveThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces impulsive behavior, encouraging more spontaneous decisions.
-    %__MODULE__{
-      state
-      | decision_making_speed: min(1.0, state.decision_making_speed + 0.1),
-        spontaneity: min(1.0, state.spontaneity + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can cause a reduction in impulsiveness as caution increases.
-    %__MODULE__{
-      state
-      | decision_making_speed: max(0.5, state.decision_making_speed - 0.1),
-        spontaneity: max(0.5, state.spontaneity - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
-    # High-stakes situations promote caution and reduce impulsive reactions.
-    %__MODULE__{
-      state
-      | risk_taking: max(0.5, state.risk_taking - 0.15),
-        decision_making_speed: max(0.5, state.decision_making_speed - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :novel_situation}) do
-    # New and novel situations often increase impulsiveness due to excitement or novelty.
-    %__MODULE__{
-      state
-      | spontaneity: min(1.0, state.spontaneity + 0.2),
-        emotional_intensity: min(1.0, state.emotional_intensity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ImpulsiveThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ImpulsiveThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ImpulsiveThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ImpulsiveThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making_speed = Map.get(state, :decision_making_speed, 0.7)
     spontaneity = Map.get(state, :spontaneity, 0.7)
     _risk_taking = Map.get(state, :risk_taking, 0.7)

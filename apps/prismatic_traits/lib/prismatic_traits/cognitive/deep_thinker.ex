@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DeepThinker do
           reflective_contemplation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions stimulate deeper thought processes and promote innovative thinking.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.DeepThinker do
     ]
 
   @impl true
-@doc """
-Handles the intellectual_challenge event and updates trait state.
+  @doc """
+  Handles the intellectual_challenge event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DeepThinker{}
     iex> event = %{type: :intellectual_challenge}
@@ -114,58 +113,29 @@ Handles the intellectual_challenge event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeepThinker)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :intellectual_challenge}) do
+  """
 
-    # An intellectual challenge stimulates deeper cognitive processes, enhancing abstract reasoning and conceptual analysis.
-    %__MODULE__{
-      state
-      | abstract_reasoning: min(1.0, state.abstract_reasoning + 0.1),
-        conceptual_analysis: min(1.0, state.conceptual_analysis + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_collaboration}) do
-    # Engaging in creative collaboration enhances pattern recognition and critical thinking by introducing new perspectives.
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.1),
-        critical_thinking: min(1.0, state.critical_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks can suppress deep cognitive engagement, slightly decreasing abstract reasoning and reflective contemplation.
-    %__MODULE__{
-      state
-      | abstract_reasoning: max(0.2, state.abstract_reasoning - 0.1),
-        reflective_contemplation: max(0.2, state.reflective_contemplation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DeepThinker.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DeepThinker.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DeepThinker.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DeepThinker.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     abstract_reasoning = Map.get(state, :abstract_reasoning, 0.8)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.85)
 

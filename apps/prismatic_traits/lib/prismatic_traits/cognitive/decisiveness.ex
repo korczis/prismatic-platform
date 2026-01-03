@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Decisiveness do
           communication_clarity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces the confidence in decision-making.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Decisiveness do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Decisiveness{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Decisiveness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Receiving positive feedback boosts confidence and decision speed.
-    %__MODULE__{
-      state
-      | decision_speed: min(1.0, state.decision_speed + 0.1),
-        communication_clarity: min(1.0, state.communication_clarity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can lead to self-doubt, reducing decision-making speed.
-    %__MODULE__{
-      state
-      | decision_speed: max(0.5, state.decision_speed - 0.1),
-        communication_clarity: max(0.6, state.communication_clarity - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High stress situations can result in slower decision-making and less clarity.
-    %__MODULE__{
-      state
-      | decision_speed: max(0.5, state.decision_speed - 0.15),
-        leadership_ability: max(0.6, state.leadership_ability - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_decision}) do
-    # Routine decisions don't challenge decisiveness, maintaining or slightly enhancing states.
-    %__MODULE__{
-      state
-      | decision_speed: min(1.0, state.decision_speed + 0.05),
-        action_orientation: min(1.0, state.action_orientation + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Decisiveness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Decisiveness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Decisiveness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Decisiveness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_speed = Map.get(state, :decision_speed, 0.8)
     action_orientation = Map.get(state, :action_orientation, 0.85)
 

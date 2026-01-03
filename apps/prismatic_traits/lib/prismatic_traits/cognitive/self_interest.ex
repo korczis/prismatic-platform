@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SelfInterest do
           strategic_planning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce self-interest by validating personal goals.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.SelfInterest do
     ]
 
   @impl true
-@doc """
-Handles the resource_gain event and updates trait state.
+  @doc """
+  Handles the resource_gain event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SelfInterest{}
     iex> event = %{type: :resource_gain}
@@ -114,67 +113,29 @@ Handles the resource_gain event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfInterest)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :resource_gain}) do
+  """
 
-    # Resource gain boosts the self-interest trait, enhancing personal priority and planning.
-    %__MODULE__{
-      state
-      | personal_priority: min(1.0, state.personal_priority + 0.1),
-        strategic_planning: min(1.0, state.strategic_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :social_setback}) do
-    # Social setbacks slightly reduce decision-making and risk management due to caution.
-    %__MODULE__{
-      state
-      | decision_making: max(0.5, state.decision_making - 0.1),
-        risk_management: max(0.5, state.risk_management - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution}) do
-    # Conflict resolution can temporarily reduce self-interest to align with group harmony.
-    %__MODULE__{
-      state
-      | personal_priority: max(0.5, state.personal_priority - 0.15),
-        strategic_planning: max(0.5, state.strategic_planning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
-    # Achieving goals boosts self-interest by reinforcing positive personal outcomes.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        personal_priority: min(1.0, state.personal_priority + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SelfInterest.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SelfInterest.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SelfInterest.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SelfInterest.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.8)
     _risk_management = Map.get(state, :risk_management, 0.75)
     personal_priority = Map.get(state, :personal_priority, 0.85)

@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Collaborative do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions strengthen team cohesion and empathy, enhancing collaborative tendencies.
-    %__MODULE__{
+    %{
       state
       | team_cohesion: min(1.0, state.team_cohesion + 0.1),
         empathy_expression: min(1.0, state.empathy_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can lead to a decrease in cohesion and active listening as trust levels drop.
-    %__MODULE__{
+    %{
       state
       | team_cohesion: max(0.5, state.team_cohesion - 0.15),
         active_listening: max(0.6, state.active_listening - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge consensus-building and conflict resolution skills, often requiring more effort to maintain collaboration.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.5, state.conflict_resolution - 0.2),
         consensus_building: max(0.6, state.consensus_building - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments bolster empathy and consensus-building, promoting a collaborative atmosphere.
-    %__MODULE__{
+    %{
       state
       | empathy_expression: min(1.0, state.empathy_expression + 0.15),
         consensus_building: min(1.0, state.consensus_building + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

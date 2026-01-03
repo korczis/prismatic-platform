@@ -92,13 +92,13 @@ defmodule PrismaticTraits.Personal.Altruism do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personal.Altruism{}
@@ -116,50 +116,49 @@ defmodule PrismaticTraits.Personal.Altruism do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions bolster altruistic tendencies, enhancing the desire to help and communicate empathetically.
-    %__MODULE__{
+    %{
       state
       | helping_behavior: min(1.0, state.helping_behavior + 0.1),
         empathetic_communication: min(1.0, state.empathetic_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
+  def handle_event(state, %{type: :stressful_situation}) do
     # Stressful situations can detract from altruistic behaviors as individuals focus more on personal issues.
-    %__MODULE__{
+    %{
       state
       | community_involvement: max(0.2, state.community_involvement - 0.15),
         sacrifice_for_others: max(0.2, state.sacrifice_for_others - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :empathetic_response}) do
+  def handle_event(state, %{type: :empathetic_response}) do
     # Receiving empathy from others can reinforce altruistic behaviors, increasing kindness in interactions.
-    %__MODULE__{
+    %{
       state
       | kindness_in_interactions: min(1.0, state.kindness_in_interactions + 0.15),
         sacrifice_for_others: min(1.0, state.sacrifice_for_others + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict situations may reduce altruism as individuals prioritize self-preservation over others' needs.
-    %__MODULE__{
+    %{
       state
       | helping_behavior: max(0.2, state.helping_behavior - 0.2),
         empathetic_communication: max(0.2, state.empathetic_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -167,13 +166,13 @@ defmodule PrismaticTraits.Personal.Altruism do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -188,7 +187,7 @@ defmodule PrismaticTraits.Personal.Altruism do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -203,11 +202,10 @@ defmodule PrismaticTraits.Personal.Altruism do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

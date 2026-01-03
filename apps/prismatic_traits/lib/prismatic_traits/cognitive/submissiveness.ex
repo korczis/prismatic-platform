@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Submissiveness do
           conflict_avoidance: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage affirmation and cooperation, enhancing this trait's expression.
@@ -91,10 +90,10 @@ defmodule PrismaticTraits.Cognitive.Submissiveness do
     ]
 
   @impl true
-@doc """
-Handles the positive_reinforcement event and updates trait state.
+  @doc """
+  Handles the positive_reinforcement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Submissiveness{}
     iex> event = %{type: :positive_reinforcement}
@@ -102,66 +101,29 @@ Handles the positive_reinforcement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Submissiveness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  """
 
-    # Positive reinforcement increases compliance and deference as the trait is rewarded for yielding behavior.
-    %__MODULE__{
-      state
-      | compliance_level: min(1.0, state.compliance_level + 0.1),
-        deference_tendency: min(1.0, state.deference_tendency + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback decreases compliance and increases assertiveness, as the trait reacts by stepping back from yielding.
-    %__MODULE__{
-      state
-      | compliance_level: max(0.2, state.compliance_level - 0.2),
-        assertiveness_lack: max(0.2, state.assertiveness_lack - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations increase conflict avoidance and decrease assertiveness, reinforcing submissive tendencies.
-    %__MODULE__{
-      state
-      | conflict_avoidance: min(1.0, state.conflict_avoidance + 0.15),
-        assertiveness_lack: min(1.0, state.assertiveness_lack + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :authority_interaction}) do
-    # Interaction with authority figures enhances deference, as the trait naturally respects hierarchical structures.
-    %__MODULE__{
-      state
-      | deference_tendency: min(1.0, state.deference_tendency + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Submissiveness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Submissiveness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Submissiveness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Submissiveness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     compliance_level = Map.get(state, :compliance_level, 0.75)
     deference_tendency = Map.get(state, :deference_tendency, 0.8)
     _assertiveness_lack = Map.get(state, :assertiveness_lack, 0.65)

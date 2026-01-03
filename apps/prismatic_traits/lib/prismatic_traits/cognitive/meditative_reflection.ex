@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.MeditativeReflection do
           calm_decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction fosters deeper contemplation and clarity.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.MeditativeReflection do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.MeditativeReflection{}
     iex> event = %{type: :positive_interaction}
@@ -114,67 +113,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.MeditativeReflection)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance reflective thinking and deepen analytical capabilities.
-    %__MODULE__{
-      state
-      | thoughtful_analysis: min(1.0, state.thoughtful_analysis + 0.15),
-        emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
-    # Conflict can disrupt emotional balance, leading to decreased reflective clarity.
-    %__MODULE__{
-      state
-      | emotional_resilience: max(0.2, state.emotional_resilience - 0.2),
-        calm_decision_making: max(0.2, state.calm_decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :serene_environment}) do
-    # Serene environments foster a deeper state of meditation and reflection.
-    %__MODULE__{
-      state
-      | thoughtful_analysis: min(1.0, state.thoughtful_analysis + 0.1),
-        situational_awareness: min(1.0, state.situational_awareness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
-    # Chaotic environments can disrupt focus, reducing reflective depth.
-    %__MODULE__{
-      state
-      | mindful_communication: max(0.2, state.mindful_communication - 0.1),
-        situational_awareness: max(0.2, state.situational_awareness - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.MeditativeReflection.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.MeditativeReflection.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.MeditativeReflection.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.MeditativeReflection.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     thoughtful_analysis = Map.get(state, :thoughtful_analysis, 0.7)
     calm_decision_making = Map.get(state, :calm_decision_making, 0.7)
 

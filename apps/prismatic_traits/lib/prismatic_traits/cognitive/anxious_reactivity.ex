@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnxiousReactivity do
           reassurance_seeking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide reassurance and can temporarily alleviate anxiety.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.AnxiousReactivity do
     ]
 
   @impl true
-@doc """
-Handles the increase_positive_interaction event and updates trait state.
+  @doc """
+  Handles the increase_positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnxiousReactivity{}
     iex> event = %{type: :increase_positive_interaction}
@@ -114,67 +113,29 @@ Handles the increase_positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxiousReactivity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :increase_positive_interaction}) do
+  """
 
-    # Positive interactions lower anxiety by providing reassurance, thus increasing stress tolerance.
-    %__MODULE__{
-      state
-      | stress_tolerance: min(1.0, state.stress_tolerance + 0.1),
-        reassurance_seeking: max(0.2, state.reassurance_seeking - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_conflict}) do
-    # Conflict heightens anxiety, reducing stress tolerance and increasing emotional sensitivity.
-    %__MODULE__{
-      state
-      | stress_tolerance: max(0.2, state.stress_tolerance - 0.2),
-        emotional_sensitivity: min(1.0, state.emotional_sensitivity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :experience_uncertainty}) do
-    # Uncertainty increases the need for reassurance and vigilance.
-    %__MODULE__{
-      state
-      | vigilance: min(1.0, state.vigilance + 0.15),
-        reassurance_seeking: min(1.0, state.reassurance_seeking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_environment}) do
-    # High stress environments drastically increase caution and reduce stress tolerance.
-    %__MODULE__{
-      state
-      | caution: min(1.0, state.caution + 0.2),
-        stress_tolerance: max(0.2, state.stress_tolerance - 0.25)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnxiousReactivity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnxiousReactivity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnxiousReactivity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnxiousReactivity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     vigilance = Map.get(state, :vigilance, 0.75)
     stress_tolerance = Map.get(state, :stress_tolerance, 0.6)
 

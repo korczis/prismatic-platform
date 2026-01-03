@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Behavioral.Reactivity do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances emotional expressiveness and adaptability due to increased confidence and validation
-    %__MODULE__{
+    %{
       state
       | emotional_expressiveness: min(1.0, state.emotional_expressiveness + 0.1),
         adaptability: min(1.0, state.adaptability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can decrease emotional expressiveness and adaptability as it may cause self-doubt or withdrawal
-    %__MODULE__{
+    %{
       state
       | emotional_expressiveness: max(0.2, state.emotional_expressiveness - 0.15),
         adaptability: max(0.2, state.adaptability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes challenge situational awareness and stress response, requiring quick adaptation
-    %__MODULE__{
+    %{
       state
       | situational_awareness: max(0.2, state.situational_awareness - 0.1),
         stress_response: min(1.0, state.stress_response + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment boosts communication style and adaptability due to enhanced comfort and security
-    %__MODULE__{
+    %{
       state
       | communication_style: min(1.0, state.communication_style + 0.2),
         adaptability: min(1.0, state.adaptability + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -87,42 +87,42 @@ defmodule PrismaticTraits.Emotional.Stoicism do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance a stoic's ability to regulate emotions and communicate calmly.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         calm_communication: min(1.0, state.calm_communication + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations test stoicism, but enhance resilience and objective reasoning.
-    %__MODULE__{
+    %{
       state
       | resilience_under_pressure: min(1.0, state.resilience_under_pressure + 0.1),
         objective_reasoning: min(1.0, state.objective_reasoning + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :critical_stress}) do
+  def handle_event(state, %{type: :critical_stress}) do
     # Critical stress can challenge emotional regulation but reinforce logical decision-making.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.5, state.emotional_regulation - 0.1),
         logical_decision_making: min(1.0, state.logical_decision_making + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :intimate_setting}) do
+  def handle_event(state, %{type: :intimate_setting}) do
     # Intimate settings allow stoics to connect more deeply, enhancing calm communication.
-    %__MODULE__{
+    %{
       state
       | calm_communication: min(1.0, state.calm_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

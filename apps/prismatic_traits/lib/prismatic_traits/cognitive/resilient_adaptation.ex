@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ResilientAdaptation do
           stress_management: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost resilience by reinforcing adaptive behaviors and providing supportive feedback.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.ResilientAdaptation do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ResilientAdaptation{}
     iex> event = %{type: :positive_interaction}
@@ -117,67 +116,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ResilientAdaptation)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions reinforce adaptive behaviors, enhancing problem-solving and emotional regulation.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback challenges emotional regulation and stress management, requiring careful adjustment.
-    %__MODULE__{
-      state
-      | emotional_regulation: max(0.2, state.emotional_regulation - 0.2),
-        stress_management: max(0.2, state.stress_management - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :environmental_change}) do
-    # Environmental changes test learning agility and strategic planning as new strategies are needed.
-    %__MODULE__{
-      state
-      | learning_agility: min(1.0, state.learning_agility + 0.1),
-        strategic_planning: max(0.2, state.strategic_planning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :crisis_situation}) do
-    # Crisis situations demand immediate stress management and strategic planning to navigate effectively.
-    %__MODULE__{
-      state
-      | stress_management: min(1.0, state.stress_management + 0.15),
-        strategic_planning: max(0.2, state.strategic_planning - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ResilientAdaptation.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ResilientAdaptation.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ResilientAdaptation.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ResilientAdaptation.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     problem_solving = Map.get(state, :problem_solving, 0.75)
     emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
     learning_agility = Map.get(state, :learning_agility, 0.8)

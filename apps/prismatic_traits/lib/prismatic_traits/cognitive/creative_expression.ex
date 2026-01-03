@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.CreativeExpression do
           metaphorical_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions inspire and energize creativity, enhancing expression.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.CreativeExpression do
     ]
 
   @impl true
-@doc """
-Handles the inspirational_event event and updates trait state.
+  @doc """
+  Handles the inspirational_event event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CreativeExpression{}
     iex> event = %{type: :inspirational_event}
@@ -111,66 +110,29 @@ Handles the inspirational_event event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CreativeExpression)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :inspirational_event}) do
+  """
 
-    # Inspirational events significantly boost creative capacities, enhancing both imaginative thinking and emotional resonance.
-    %__MODULE__{
-      state
-      | imaginative_thinking: min(1.0, state.imaginative_thinking + 0.2),
-        emotional_resonance: min(1.0, state.emotional_resonance + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_event}) do
-    # Stressful events tend to inhibit creative expression by lowering imaginative thinking and metaphorical thinking.
-    %__MODULE__{
-      state
-      | imaginative_thinking: max(0.3, state.imaginative_thinking - 0.25),
-        metaphorical_thinking: max(0.3, state.metaphorical_thinking - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_event}) do
-    # Routine events have a neutral impact, slightly reducing artistic expression as they may lack stimulation.
-    %__MODULE__{
-      state
-      | artistic_expression: max(0.5, state.artistic_expression - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_event}) do
-    # Conflict events suppress emotional resonance and metaphorical thinking due to emotional turmoil.
-    %__MODULE__{
-      state
-      | emotional_resonance: max(0.4, state.emotional_resonance - 0.25),
-        metaphorical_thinking: max(0.5, state.metaphorical_thinking - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CreativeExpression.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CreativeExpression.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CreativeExpression.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CreativeExpression.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     imaginative_thinking = Map.get(state, :imaginative_thinking, 0.8)
     _artistic_expression = Map.get(state, :artistic_expression, 0.75)
     emotional_resonance = Map.get(state, :emotional_resonance, 0.7)

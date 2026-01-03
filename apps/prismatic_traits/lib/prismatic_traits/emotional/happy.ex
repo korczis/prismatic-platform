@@ -89,9 +89,9 @@ defmodule PrismaticTraits.Emotional.Happy do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :received_compliment}) do
+  def handle_event(state, %{type: :received_compliment}) do
     # Increase joy and enthusiasm from compliments
-    %__MODULE__{
+    %{
       state
       | joy_level: min(1.0, state.joy_level + 0.15),
         enthusiasm: min(1.0, state.enthusiasm + 0.1),
@@ -99,9 +99,9 @@ defmodule PrismaticTraits.Emotional.Happy do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :success_experience}) do
+  def handle_event(state, %{type: :success_experience}) do
     # Increase joy, enthusiasm and optimism from success
-    %__MODULE__{
+    %{
       state
       | joy_level: min(1.0, state.joy_level + 0.1),
         enthusiasm: min(1.0, state.enthusiasm + 0.15),
@@ -109,18 +109,18 @@ defmodule PrismaticTraits.Emotional.Happy do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Increase contentment and enthusiasm from positive interactions
-    %__MODULE__{
+    %{
       state
       | contentment: min(1.0, state.contentment + 0.1),
         enthusiasm: min(1.0, state.enthusiasm + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Decrease joy and enthusiasm from criticism
-    %__MODULE__{
+    %{
       state
       | joy_level: max(0.1, state.joy_level - 0.2),
         enthusiasm: max(0.1, state.enthusiasm - 0.15),
@@ -128,9 +128,9 @@ defmodule PrismaticTraits.Emotional.Happy do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :frustrating_interaction}) do
+  def handle_event(state, %{type: :frustrating_interaction}) do
     # Decrease all aspects from frustrating interactions
-    %__MODULE__{
+    %{
       state
       | joy_level: max(0.1, state.joy_level - 0.15),
         enthusiasm: max(0.1, state.enthusiasm - 0.1),
@@ -140,7 +140,7 @@ defmodule PrismaticTraits.Emotional.Happy do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   # In Happy trait's prompt_instructions function

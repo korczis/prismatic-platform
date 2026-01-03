@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnxiousDistraction do
           task_completion: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide reassurance, slightly reducing anxiety-driven distractions.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.AnxiousDistraction do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnxiousDistraction{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxiousDistraction)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback provides reassurance, reducing anxiety and improving focus slightly.
-    %__MODULE__{
-      state
-      | attention_span: min(1.0, state.attention_span + 0.1),
-        stress_response: max(0.0, state.stress_response - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback increases anxiety, reducing attention span and increasing stress response.
-    %__MODULE__{
-      state
-      | attention_span: max(0.2, state.attention_span - 0.1),
-        stress_response: min(1.0, state.stress_response + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
-    # Chaotic environments heighten distraction and mental wandering due to increased anxiety.
-    %__MODULE__{
-      state
-      | mental_wandering: min(1.0, state.mental_wandering + 0.15),
-        focus_on_details: max(0.2, state.focus_on_details - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
-    # Structured environments provide stability, reducing anxiety-driven distraction.
-    %__MODULE__{
-      state
-      | mental_wandering: max(0.2, state.mental_wandering - 0.1),
-        focus_on_details: min(1.0, state.focus_on_details + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnxiousDistraction.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnxiousDistraction.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnxiousDistraction.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnxiousDistraction.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     attention_span = Map.get(state, :attention_span, 0.6)
     mental_wandering = Map.get(state, :mental_wandering, 0.8)
 

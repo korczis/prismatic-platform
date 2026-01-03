@@ -3,116 +3,48 @@ defmodule PrismaticTraits.Affective.Passivity do
   Passivity trait implementation representing a tendency to remain inactive or uninvolved in situations.
 
   This trait reflects a tendency toward non-confrontation, avoidance, and acceptance of circumstances, influencing behaviors such as indecision, yielding in group dynamics, and a reluctance to take initiative.Passivity represents a behavioral tendency toward non-confrontation and acceptance. Individuals with this trait often avoid conflict, preferring to remain in the background and go along with others' decisions. This trait influences behaviors such as yielding in discussions, hesitance to make independent decisions, and a general preference for routine over change.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.OpenMindedness,
-      PrismaticTraits.Social.Empathy,
-      PrismaticTraits.Affective.Tranquility
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Determination,
-      PrismaticTraits.Social.Assertiveness,
-      PrismaticTraits.Affective.Aggressiveness
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :decision_making,
-      :conflict_resolution,
-      :initiative,
-      :group_dynamics,
-      :risk_taking
-    ],
-    prompt_instructions: """
-    Express passivity through an understated and gentle approach.
-
-    Specifically:
-    - Use calm and non-assertive language
-    - Frame statements in a way that suggests flexibility and adaptability
-    - Express emotions subtly, focusing on maintaining harmony
-    - Approach interactions with a focus on listening and accommodating others
-    """,
-    state: [
-      decision_making: 0.6,
-      conflict_resolution: 0.5,
-      initiative: 0.4,
-      group_dynamics: 0.7,
-      risk_taking: 0.3
-    ]
-
-  @doc """
-
-
-  Handles the positive_reinforcement event and updates trait state.
-
-
-  
-
-
-  ## Examples
-
-
-  
-
-
-      iex> state = %PrismaticTraits.Affective.Passivity{}
-
-
-      iex> event = %{type: :positive_reinforcement}
-
-
-      iex> updated_state = PrismaticTraits.Affective.Passivity.handle_event(state, event)
-
-
-      iex> is_struct(updated_state, PrismaticTraits.Affective.Passivity)
-
-
-      true
-
-
-  
-
-
   """
 
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement encourages passivity by validating non-action, leading to increased comfort in maintaining the status quo.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         initiative: max(0.0, state.initiative - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can decrease passivity by prompting the individual to reconsider their passive stance.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.0, state.decision_making - 0.1),
         conflict_resolution: max(0.0, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_pressure}) do
+  def handle_event(state, %{type: :group_pressure}) do
     # Group pressure often increases passivity as the individual may yield to collective decisions.
-    %__MODULE__{
+    %{
       state
       | group_dynamics: min(1.0, state.group_dynamics + 0.15),
         initiative: max(0.0, state.initiative - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :personal_challenge}) do
+  def handle_event(state, %{type: :personal_challenge}) do
     # Personal challenges can decrease passivity by incentivizing the individual to take action and engage more actively.
-    %__MODULE__{
+    %{
       state
       | initiative: min(1.0, state.initiative + 0.1),
         risk_taking: min(1.0, state.risk_taking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -120,13 +52,13 @@ defmodule PrismaticTraits.Affective.Passivity do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -141,7 +73,7 @@ defmodule PrismaticTraits.Affective.Passivity do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -156,11 +88,10 @@ defmodule PrismaticTraits.Affective.Passivity do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

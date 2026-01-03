@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AssertiveCommunication do
           emotional_regulation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, assertive communication is enhanced, promoting clarity and mutual understanding.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.AssertiveCommunication do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AssertiveCommunication{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AssertiveCommunication)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances the assertive communication trait by reinforcing confidence.
-    %__MODULE__{
-      state
-      | self_expression: min(1.0, state.self_expression + 0.1),
-        boundary_setting: min(1.0, state.boundary_setting + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations may challenge assertive communication, requiring careful management to prevent escalation.
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.2, state.conflict_resolution - 0.15),
-        emotional_regulation: max(0.2, state.emotional_regulation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :public_speaking}) do
-    # Public speaking can be a challenge for assertive communication, slightly decreasing clarity and confidence.
-    %__MODULE__{
-      state
-      | self_expression: max(0.5, state.self_expression - 0.1),
-        interpersonal_negotiation: max(0.5, state.interpersonal_negotiation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :private_discussion}) do
-    # Private discussions tend to support assertive communication, enhancing clarity and confidence.
-    %__MODULE__{
-      state
-      | self_expression: min(1.0, state.self_expression + 0.1),
-        boundary_setting: min(1.0, state.boundary_setting + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AssertiveCommunication.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AssertiveCommunication.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AssertiveCommunication.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AssertiveCommunication.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     self_expression = Map.get(state, :self_expression, 0.8)
     boundary_setting = Map.get(state, :boundary_setting, 0.75)
     _interpersonal_negotiation = Map.get(state, :interpersonal_negotiation, 0.7)

@@ -14,114 +14,79 @@ defmodule PrismaticTraits.Cognitive.StoicIndifference do
   - `stress_management` - Stress management (0.0 to 1.0)
   - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
   - `communication_clarity` - Communication clarity (0.0 to 1.0)Stoic Indifference reflects a calm and detached approach to life, focusing on rational thought and minimal emotional expression. It influences behaviors by prioritizing objective analysis over emotional responses, often leading to a methodical and composed communication style.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.LogicalReasoning,
-      PrismaticTraits.Cognitive.AnalyticalThinking,
-      PrismaticTraits.Cognitive.ObjectiveJudgment
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.EmotionalSensitivity,
-      PrismaticTraits.Cognitive.IntuitiveEmpathy,
-      PrismaticTraits.Cognitive.ExpressiveCreativity
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :emotional_control,
-      :logical_analysis,
-      :stress_management,
-      :conflict_resolution,
-      :communication_clarity
-    ],
-    prompt_instructions: """
-    Express stoic indifference through a focus on detached evaluation and logical discourse.
+  """
 
-    Specifically:
-    - Maintain a neutral and composed tone
-    - Use precise and unemotional language
-    - Frame discussions from an objective standpoint
-    - Minimize emotional expression, emphasizing rationality
-    - Approach interactions with calm and measured responses
-    """,
-    state: [
-      emotional_control: 0.9,
-      logical_analysis: 0.85,
-      stress_management: 0.8,
-      conflict_resolution: 0.75,
-      communication_clarity: 0.8
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the high_stress_scenario event and updates trait state.
+  @doc """
+  Handles the high_stress_scenario event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.StoicIndifference{}
-    iex> event = %{type: :high_stress_scenario}
-    iex> updated_state = PrismaticTraits.Cognitive.StoicIndifference.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.StoicIndifference)
-    true
+      iex> state = %PrismaticTraits.Cognitive.StoicIndifference{}
+      iex> event = %{type: :high_stress_scenario}
+      iex> updated_state = PrismaticTraits.Cognitive.StoicIndifference.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.StoicIndifference)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :high_stress_scenario}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :high_stress_scenario}) do
     # High stress scenarios increase the need for emotional control and stress management, prompting stoic individuals to enhance these aspects.
-    %__MODULE__{
+    %{
       state
       | emotional_control: min(1.0, state.emotional_control + 0.1),
         stress_management: min(1.0, state.stress_management + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations require enhanced conflict resolution skills and maintain communication clarity.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.1),
         communication_clarity: min(1.0, state.communication_clarity + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions slightly decrease the need for emotional control as the environment is conducive to engagement.
-    %__MODULE__{
+    %{
       state
       | emotional_control: max(0.7, state.emotional_control - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
+  def handle_event(state, %{type: :urgent_decision}) do
     # Urgent decision-making scenarios require a boost in logical analysis to make quick, rational decisions.
-    %__MODULE__{
+    %{
       state
       | logical_analysis: min(1.0, state.logical_analysis + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.StoicIndifference.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.StoicIndifference.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.StoicIndifference.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.StoicIndifference.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_control = Map.get(state, :emotional_control, 0.9)
     logical_analysis = Map.get(state, :logical_analysis, 0.85)
 

@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Conformity do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_group_feedback}) do
+  def handle_event(state, %{type: :positive_group_feedback}) do
     # Positive feedback from the group reinforces conformity, increasing the likelihood of future alignment with group norms.
-    %__MODULE__{
+    %{
       state
       | social_interaction: min(1.0, state.social_interaction + 0.1),
         norm_adherence: min(1.0, state.norm_adherence + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_peer_pressure}) do
+  def handle_event(state, %{type: :negative_peer_pressure}) do
     # Negative peer pressure can decrease conformity as individuals may resist undue influence.
-    %__MODULE__{
+    %{
       state
       | peer_pressure_response: max(0.2, state.peer_pressure_response - 0.2),
         group_decision_making: max(0.2, state.group_decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_in_group}) do
+  def handle_event(state, %{type: :conflict_in_group}) do
     # Conflict in a group setting may challenge conformity, leading to decreased group harmony and norm adherence.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.15),
         norm_adherence: max(0.2, state.norm_adherence - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :cultural_shift}) do
+  def handle_event(state, %{type: :cultural_shift}) do
     # A shift in cultural norms can impact conformity, requiring adaptation to new societal expectations.
-    %__MODULE__{
+    %{
       state
       | norm_adherence: min(1.0, state.norm_adherence + 0.1),
         social_interaction: min(1.0, state.social_interaction + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

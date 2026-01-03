@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Meticulous do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence and encourages meticulous individuals to maintain their attention to detail.
-    %__MODULE__{
+    %{
       state
       | attention_to_detail: min(1.0, state.attention_to_detail + 0.1),
         methodical_planning: min(1.0, state.methodical_planning + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can lead to self-doubt, reducing precision and organization.
-    %__MODULE__{
+    %{
       state
       | precision_in_execution: max(0.5, state.precision_in_execution - 0.2),
         organization: max(0.6, state.organization - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_complexity_task}) do
+  def handle_event(state, %{type: :high_complexity_task}) do
     # High complexity tasks are engaging, enhancing meticulous traits like planning and thoroughness.
-    %__MODULE__{
+    %{
       state
       | methodical_planning: min(1.0, state.methodical_planning + 0.1),
         thoroughness: min(1.0, state.thoroughness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_deadline}) do
+  def handle_event(state, %{type: :urgent_deadline}) do
     # Urgent deadlines can disrupt meticulousness, leading to stress and reduced attention to detail.
-    %__MODULE__{
+    %{
       state
       | attention_to_detail: max(0.5, state.attention_to_detail - 0.2),
         thoroughness: max(0.6, state.thoroughness - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -14,107 +14,72 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveDecisionMaking do
   - `emotional_responsiveness` - Emotional responsiveness (0.0 to 1.0)
   - `focus_on_immediate_consequences` - Focus on immediate consequences (0.0 to 1.0)
   - `reward_sensitivity` - Reward sensitivity (0.0 to 1.0)Impulsive decision making involves a preference for quick, often spontaneous choices that prioritize short-term outcomes. This trait can lead to behaviors such as rapid response to stimuli, favoring immediate gratification, and a reduced tendency for detailed deliberation. It influences thinking patterns by prioritizing speed over accuracy and can affect communication styles by fostering direct and sometimes abrupt interactions.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.Adaptability,
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Emotional.Expressiveness
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.ConcreteThinking,
-      PrismaticTraits.Cognitive.AnalyticalReasoning,
-      PrismaticTraits.Cognitive.Planning
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :decision_speed,
-      :risk_assessment,
-      :emotional_responsiveness,
-      :focus_on_immediate_consequences,
-      :reward_sensitivity
-    ],
-    prompt_instructions: """
-    Express impulsive decision-making with a focus on spontaneity and immediacy.
+  """
 
-    Specifically:
-    - Use a direct and assertive tone to convey urgency and decisiveness.
-    - Choose words that emphasize action and quick results.
-    - Frame choices as opportunities rather than obligations.
-    - Emphasize emotional clarity and immediate emotional responses.
-    - Approach interactions with openness to change and flexibility.
-    """,
-    state: [
-      decision_speed: 0.85,
-      risk_assessment: 0.4,
-      emotional_responsiveness: 0.75,
-      focus_on_immediate_consequences: 0.9,
-      reward_sensitivity: 0.8
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the high_pressure_scenario event and updates trait state.
+  @doc """
+  Handles the high_pressure_scenario event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.ImpulsiveDecisionMaking{}
-    iex> event = %{type: :high_pressure_scenario}
-    iex> updated_state = PrismaticTraits.Cognitive.ImpulsiveDecisionMaking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImpulsiveDecisionMaking)
-    true
+      iex> state = %PrismaticTraits.Cognitive.ImpulsiveDecisionMaking{}
+      iex> event = %{type: :high_pressure_scenario}
+      iex> updated_state = PrismaticTraits.Cognitive.ImpulsiveDecisionMaking.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImpulsiveDecisionMaking)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :high_pressure_scenario}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :high_pressure_scenario}) do
     # In high-pressure scenarios, impulsive decision making is likely to increase to cope with the demand for quick responses.
-    %__MODULE__{
+    %{
       state
       | decision_speed: min(1.0, state.decision_speed + 0.1),
         risk_assessment: max(0.2, state.risk_assessment - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :reward_opportunity}) do
+  def handle_event(state, %{type: :reward_opportunity}) do
     # The presence of immediate rewards encourages impulsive decisions to seize the opportunity, emphasizing quick actions.
-    %__MODULE__{
+    %{
       state
       | focus_on_immediate_consequences: min(1.0, state.focus_on_immediate_consequences + 0.15),
         reward_sensitivity: min(1.0, state.reward_sensitivity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # During conflicts, impulsive decision-making might decrease as the individual might pull back slightly to avoid exacerbating the situation.
-    %__MODULE__{
+    %{
       state
       | decision_speed: max(0.2, state.decision_speed - 0.1),
         emotional_responsiveness: max(0.2, state.emotional_responsiveness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ImpulsiveDecisionMaking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ImpulsiveDecisionMaking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ImpulsiveDecisionMaking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ImpulsiveDecisionMaking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_speed = Map.get(state, :decision_speed, 0.85)
     _risk_assessment = Map.get(state, :risk_assessment, 0.4)
     _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.75)

@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.ComplianceThinking do
           communication_clarity: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction, such as receiving clear instructions, enhances this trait's effectiveness in maintaining compliance.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.ComplianceThinking do
     ]
 
   @impl true
-@doc """
-Handles the receive_clear_instructions event and updates trait state.
+  @doc """
+  Handles the receive_clear_instructions event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ComplianceThinking{}
     iex> event = %{type: :receive_clear_instructions}
@@ -111,67 +110,29 @@ Handles the receive_clear_instructions event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ComplianceThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :receive_clear_instructions}) do
+  """
 
-    # Receiving clear instructions enhances the trait's adherence to rules and precision in decision making.
-    %__MODULE__{
-      state
-      | rule_adherence: min(1.0, state.rule_adherence + 0.1),
-        decision_making_precision: min(1.0, state.decision_making_precision + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_ambiguity}) do
-    # Encountering ambiguity decreases the trait's effectiveness in maintaining clarity and structured problem solving.
-    %__MODULE__{
-      state
-      | communication_clarity: max(0.2, state.communication_clarity - 0.15),
-        problem_solving_structure: max(0.2, state.problem_solving_structure - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :undergo_conflict}) do
-    # Conflict situations challenge the trait's capacity for maintaining adherence to structured problem solving.
-    %__MODULE__{
-      state
-      | problem_solving_structure: max(0.2, state.problem_solving_structure - 0.2),
-        rule_adherence: max(0.2, state.rule_adherence - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complete_routine_task}) do
-    # Successfully completing routine tasks reinforces the trait's strength in decision making and adherence.
-    %__MODULE__{
-      state
-      | decision_making_precision: min(1.0, state.decision_making_precision + 0.05),
-        rule_adherence: min(1.0, state.rule_adherence + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ComplianceThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ComplianceThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ComplianceThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ComplianceThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     rule_adherence = Map.get(state, :rule_adherence, 0.8)
     communication_clarity = Map.get(state, :communication_clarity, 0.9)
 

@@ -85,42 +85,42 @@ defmodule PrismaticTraits.Communication.IndirectCommunication do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances the trait's subtlety and empathy, encouraging more nuanced communication.
-    %__MODULE__{
+    %{
       state
       | subtlety: min(1.0, state.subtlety + 0.1),
         empathy: min(1.0, state.empathy + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may reduce subtlety and diplomacy as the trait struggles to maintain indirectness.
-    %__MODULE__{
+    %{
       state
       | subtlety: max(0.2, state.subtlety - 0.2),
         diplomacy: max(0.3, state.diplomacy - 0.25)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments bolster empathy and diplomacy, reinforcing indirect communication.
-    %__MODULE__{
+    %{
       state
       | empathy: min(1.0, state.empathy + 0.15),
         diplomacy: min(1.0, state.diplomacy + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :direct_challenge}) do
+  def handle_event(state, %{type: :direct_challenge}) do
     # Direct challenges can diminish ambiguity tolerance, as the trait is pushed toward clarity.
-    %__MODULE__{
+    %{
       state
       | ambiguity_tolerance: max(0.3, state.ambiguity_tolerance - 0.3)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

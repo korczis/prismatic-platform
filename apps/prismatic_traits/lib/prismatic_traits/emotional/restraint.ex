@@ -81,43 +81,43 @@ defmodule PrismaticTraits.Emotional.Restraint do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions reinforce emotional control and impulse regulation.
-    %__MODULE__{
+    %{
       state
       | emotional_control: min(1.0, state.emotional_control + 0.1),
         impulse_regulation: min(1.0, state.impulse_regulation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions challenge emotional control and stress tolerance.
-    %__MODULE__{
+    %{
       state
       | emotional_control: max(0.2, state.emotional_control - 0.1),
         stress_tolerance: max(0.2, state.stress_tolerance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations decrease patience and conflict management capabilities.
-    %__MODULE__{
+    %{
       state
       | patience_level: max(0.2, state.patience_level - 0.15),
         conflict_management: max(0.2, state.conflict_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes test impulse regulation and stress tolerance.
-    %__MODULE__{
+    %{
       state
       | impulse_regulation: max(0.2, state.impulse_regulation - 0.1),
         stress_tolerance: max(0.2, state.stress_tolerance - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

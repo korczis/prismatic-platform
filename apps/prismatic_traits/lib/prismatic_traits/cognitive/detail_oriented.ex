@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DetailOriented do
           accuracy_in_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance this trait's ability to focus and analyze details effectively.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.DetailOriented do
     ]
 
   @impl true
-@doc """
-Handles the task_completion event and updates trait state.
+  @doc """
+  Handles the task_completion event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DetailOriented{}
     iex> event = %{type: :task_completion}
@@ -113,67 +112,29 @@ Handles the task_completion event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetailOriented)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
+  """
 
-    # Completing a task successfully reinforces confidence in detail-oriented skills, enhancing precision and thoroughness.
-    %__MODULE__{
-      state
-      | attention_to_detail: min(1.0, state.attention_to_detail + 0.1),
-        thoroughness_in_planning: min(1.0, state.thoroughness_in_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :task_failure}) do
-    # Failure may lead to self-doubt, reducing confidence in detail-oriented abilities, thus decreasing precision and analysis.
-    %__MODULE__{
-      state
-      | precision_in_execution: max(0.2, state.precision_in_execution - 0.2),
-        systematic_analysis: max(0.2, state.systematic_analysis - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback reinforces the value of detail-oriented work, boosting enthusiasm and engagement.
-    %__MODULE__{
-      state
-      | accuracy_in_communication: min(1.0, state.accuracy_in_communication + 0.1),
-        attention_to_detail: min(1.0, state.attention_to_detail + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can cause a temporary dip in confidence, affecting focus and precision.
-    %__MODULE__{
-      state
-      | attention_to_detail: max(0.2, state.attention_to_detail - 0.1),
-        accuracy_in_communication: max(0.2, state.accuracy_in_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DetailOriented.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DetailOriented.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DetailOriented.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DetailOriented.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     attention_to_detail = Map.get(state, :attention_to_detail, 0.85)
     _systematic_analysis = Map.get(state, :systematic_analysis, 0.8)
     _precision_in_execution = Map.get(state, :precision_in_execution, 0.75)

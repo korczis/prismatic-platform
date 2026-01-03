@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Trustfulness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance trustfulness by reinforcing positive beliefs about others.
-    %__MODULE__{
+    %{
       state
       | trust_level: min(1.0, state.trust_level + 0.1),
         openness_to_others: min(1.0, state.openness_to_others + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions decrease trustfulness as they introduce doubts about others' intentions.
-    %__MODULE__{
+    %{
       state
       | trust_level: max(0.2, state.trust_level - 0.15),
         openness_to_others: max(0.2, state.openness_to_others - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :build_relationship}) do
+  def handle_event(state, %{type: :build_relationship}) do
     # Building relationships inherently requires and fosters trust, enhancing this trait.
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.1),
         conflict_resilience: min(1.0, state.conflict_resilience + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :experience_conflict}) do
+  def handle_event(state, %{type: :experience_conflict}) do
     # Experiencing conflict tests trustfulness, potentially challenging one's resilience.
-    %__MODULE__{
+    %{
       state
       | conflict_resilience: max(0.2, state.conflict_resilience - 0.1),
         trust_level: max(0.3, state.trust_level - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -87,43 +87,43 @@ defmodule PrismaticTraits.Social.ConflictResolution do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance conflict resolution by reinforcing trust and communication skills.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         empathy_expression: min(1.0, state.empathy_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions challenge conflict resolution skills, requiring emotional regulation and patience.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.2, state.emotional_regulation - 0.1),
         negotiation_skills: max(0.2, state.negotiation_skills - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations test the ability to maintain composure and seek solutions under pressure.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.15),
         active_listening: max(0.2, state.active_listening - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
+  def handle_event(state, %{type: :supportive_feedback}) do
     # Supportive feedback boosts confidence in conflict resolution abilities and reinforces positive behaviors.
-    %__MODULE__{
+    %{
       state
       | negotiation_skills: min(1.0, state.negotiation_skills + 0.1),
         empathy_expression: min(1.0, state.empathy_expression + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

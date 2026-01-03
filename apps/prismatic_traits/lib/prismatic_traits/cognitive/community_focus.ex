@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CommunityFocus do
           collective_decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance community engagement and cooperation.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.CommunityFocus do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CommunityFocus{}
     iex> event = %{type: :positive_interaction}
@@ -114,67 +113,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CommunityFocus)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance various aspects of community focus by strengthening bonds and understanding.
-    %__MODULE__{
-      state
-      | group_cohesion: min(1.0, state.group_cohesion + 0.1),
-        empathetic_communication: min(1.0, state.empathetic_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
-    # Conflicts tend to reduce community focus by introducing stress and potential discord within the group.
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.5, state.conflict_resolution - 0.2),
-        group_cohesion: max(0.6, state.group_cohesion - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :group_celebration}) do
-    # Celebratory events increase the sense of community and shared joy, enhancing cohesion and social perception.
-    %__MODULE__{
-      state
-      | group_cohesion: min(1.0, state.group_cohesion + 0.2),
-        social_perception: min(1.0, state.social_perception + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :competitive_event}) do
-    # Competitive events may challenge community focus, potentially introducing rivalry and reducing empathy.
-    %__MODULE__{
-      state
-      | empathetic_communication: max(0.7, state.empathetic_communication - 0.15),
-        collective_decision_making: max(0.65, state.collective_decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CommunityFocus.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CommunityFocus.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CommunityFocus.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CommunityFocus.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     group_cohesion = Map.get(state, :group_cohesion, 0.8)
     empathetic_communication = Map.get(state, :empathetic_communication, 0.9)
 

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Responsibility do
           accountability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance a sense of duty, bolstering commitment and accountability.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Responsibility do
     ]
 
   @impl true
-@doc """
-Handles the completed_task event and updates trait state.
+  @doc """
+  Handles the completed_task event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Responsibility{}
     iex> event = %{type: :completed_task}
@@ -115,66 +114,29 @@ Handles the completed_task event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Responsibility)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :completed_task}) do
+  """
 
-    # Completing a task enhances accountability and reliability, reinforcing the sense of responsibility.
-    %__MODULE__{
-      state
-      | task_management: min(1.0, state.task_management + 0.1),
-        reliability: min(1.0, state.reliability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :missed_deadline}) do
-    # Missing a deadline decreases deadline adherence and reliability, impacting the overall sense of responsibility.
-    %__MODULE__{
-      state
-      | deadline_adherence: max(0.2, state.deadline_adherence - 0.2),
-        reliability: max(0.2, state.reliability - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :received_feedback}) do
-    # Receiving feedback can positively or negatively impact decision-making, depending on its nature.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :overwhelmed}) do
-    # Feeling overwhelmed can reduce task management effectiveness and decrease accountability temporarily.
-    %__MODULE__{
-      state
-      | task_management: max(0.2, state.task_management - 0.15),
-        accountability: max(0.2, state.accountability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Responsibility.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Responsibility.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Responsibility.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Responsibility.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     task_management = Map.get(state, :task_management, 0.8)
     deadline_adherence = Map.get(state, :deadline_adherence, 0.85)
     _decision_making = Map.get(state, :decision_making, 0.75)

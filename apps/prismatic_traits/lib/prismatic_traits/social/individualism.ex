@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Social.Individualism do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces self-motivation and assertive communication by validating personal achievements.
-    %__MODULE__{
+    %{
       state
       | self_motivation: min(1.0, state.self_motivation + 0.1),
         assertive_communication: min(1.0, state.assertive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_pressure}) do
+  def handle_event(state, %{type: :group_pressure}) do
     # Group pressure may decrease independent problem solving and personal goal setting as conformity is pressured.
-    %__MODULE__{
+    %{
       state
       | independent_problem_solving: max(0.2, state.independent_problem_solving - 0.2),
         personal_goal_setting: max(0.2, state.personal_goal_setting - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :autonomous_decision}) do
+  def handle_event(state, %{type: :autonomous_decision}) do
     # Making autonomous decisions enhances individualism by reinforcing self-reliance and personal goal setting.
-    %__MODULE__{
+    %{
       state
       | personal_goal_setting: min(1.0, state.personal_goal_setting + 0.15),
         self_motivation: min(1.0, state.self_motivation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may increase boundary setting but could also trigger defensive assertive communication.
-    %__MODULE__{
+    %{
       state
       | boundary_setting: min(1.0, state.boundary_setting + 0.2),
         assertive_communication: min(1.0, state.assertive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

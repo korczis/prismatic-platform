@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Ethical.Integrity do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Ethical.Integrity{}
@@ -114,43 +114,42 @@ defmodule PrismaticTraits.Ethical.Integrity do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions reinforce the trait's influence, enhancing honesty and trustworthiness
-    %__MODULE__{
+    %{
       state
       | honesty_in_communication: min(1.0, state.honesty_in_communication + 0.1),
         trustworthiness: min(1.0, state.trustworthiness + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may challenge ethical decision-making and moral judgment, leading to a decrease
-    %__MODULE__{
+    %{
       state
       | ethical_decision_making: max(0.5, state.ethical_decision_making - 0.2),
         moral_judgment: max(0.6, state.moral_judgment - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :ethical_dilemma}) do
+  def handle_event(state, %{type: :ethical_dilemma}) do
     # Ethical dilemmas test the boundaries of integrity, affecting moral judgment and accountability
-    %__MODULE__{
+    %{
       state
       | moral_judgment: max(0.7, state.moral_judgment - 0.1),
         accountability: max(0.7, state.accountability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances all aspects of integrity, boosting overall state
-    %__MODULE__{
+    %{
       state
       | moral_judgment: min(1.0, state.moral_judgment + 0.1),
         accountability: min(1.0, state.accountability + 0.1),
@@ -158,7 +157,7 @@ defmodule PrismaticTraits.Ethical.Integrity do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -166,13 +165,13 @@ defmodule PrismaticTraits.Ethical.Integrity do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -187,7 +186,7 @@ defmodule PrismaticTraits.Ethical.Integrity do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -202,11 +201,10 @@ defmodule PrismaticTraits.Ethical.Integrity do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

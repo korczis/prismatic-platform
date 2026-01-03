@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Contentment do
           stress_tolerance: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the feeling of contentment and reinforce satisfaction.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Contentment do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Contentment{}
     iex> event = %{type: :positive_interaction}
@@ -114,67 +113,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Contentment)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance contentment, reinforcing emotional stability and calmness.
-    %__MODULE__{
-      state
-      | emotional_resilience: min(1.0, state.emotional_resilience + 0.1),
-        calmness: min(1.0, state.calmness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations challenge contentment, leading to a reduction in calmness and relationship stability.
-    %__MODULE__{
-      state
-      | calmness: max(0.2, state.calmness - 0.2),
-        relationship_stability: max(0.2, state.relationship_stability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :serene_environment}) do
-    # Serene environments bolster contentment, increasing present moment awareness and stress tolerance.
-    %__MODULE__{
-      state
-      | present_moment_awareness: min(1.0, state.present_moment_awareness + 0.15),
-        stress_tolerance: min(1.0, state.stress_tolerance + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
-    # Chaotic environments can strain contentment, decreasing emotional resilience and stress tolerance.
-    %__MODULE__{
-      state
-      | emotional_resilience: max(0.2, state.emotional_resilience - 0.15),
-        stress_tolerance: max(0.2, state.stress_tolerance - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Contentment.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Contentment.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Contentment.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Contentment.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_resilience = Map.get(state, :emotional_resilience, 0.8)
     calmness = Map.get(state, :calmness, 0.85)
     _relationship_stability = Map.get(state, :relationship_stability, 0.9)

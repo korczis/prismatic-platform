@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.StrategicPlanning do
           decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the ability to plan effectively by encouraging optimism and collaboration.
@@ -94,10 +93,10 @@ defmodule PrismaticTraits.Cognitive.StrategicPlanning do
     ]
 
   @impl true
-@doc """
-Handles the goal_achievement event and updates trait state.
+  @doc """
+  Handles the goal_achievement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.StrategicPlanning{}
     iex> event = %{type: :goal_achievement}
@@ -105,67 +104,29 @@ Handles the goal_achievement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.StrategicPlanning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
+  """
 
-    # Achieving a goal reinforces strategic planning capabilities, boosting confidence in future planning.
-    %__MODULE__{
-      state
-      | goal_setting: min(1.0, state.goal_setting + 0.1),
-        long_term_vision: min(1.0, state.long_term_vision + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
-    # Facing unexpected challenges can test strategic planning, potentially decreasing confidence if not managed well.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.2, state.problem_solving - 0.15),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resource_shortage}) do
-    # A resource shortage necessitates re-evaluation and more efficient resource management, which can stress planning systems.
-    %__MODULE__{
-      state
-      | resource_management: max(0.2, state.resource_management - 0.2),
-        goal_setting: max(0.2, state.goal_setting - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback enhances strategic planning by reinforcing confidence and motivation.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.1),
-        resource_management: min(1.0, state.resource_management + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.StrategicPlanning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.StrategicPlanning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.StrategicPlanning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.StrategicPlanning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_setting = Map.get(state, :goal_setting, 0.85)
     _resource_management = Map.get(state, :resource_management, 0.8)
     long_term_vision = Map.get(state, :long_term_vision, 0.9)

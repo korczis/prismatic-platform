@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Communicative.Directness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces direct communication, boosting clarity and confidence.
-    %__MODULE__{
+    %{
       state
       | clarity_of_expression: min(1.0, state.clarity_of_expression + 0.1),
         emotional_transparency: min(1.0, state.emotional_transparency + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may challenge directness, reducing clarity as emotions rise.
-    %__MODULE__{
+    %{
       state
       | clarity_of_expression: max(0.5, state.clarity_of_expression - 0.15),
         conflict_resolution: max(0.6, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances the trait's expression, boosting emotional transparency.
-    %__MODULE__{
+    %{
       state
       | emotional_transparency: min(1.0, state.emotional_transparency + 0.15),
         interpersonal_dynamics: min(1.0, state.interpersonal_dynamics + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :formal_meeting}) do
+  def handle_event(state, %{type: :formal_meeting}) do
     # Formal meetings may moderate directness, maintaining professionalism but slightly reducing openness.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.65, state.decision_making - 0.05),
         interpersonal_dynamics: max(0.75, state.interpersonal_dynamics - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

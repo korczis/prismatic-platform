@@ -94,43 +94,43 @@ defmodule PrismaticTraits.Adaptive.Adaptability do
 
   """
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts confidence and enhances problem-solving and flexible thinking abilities.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.1),
         flexible_thinking: min(1.0, state.flexible_thinking + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes test emotional regulation and decision-making, potentially reducing adaptability temporarily.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.3, state.emotional_regulation - 0.2),
         decision_making: max(0.3, state.decision_making - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  def handle_event(state, %{type: :complex_task}) do
     # Complex tasks enhance problem-solving and flexible thinking as they require innovative solutions.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.2),
         flexible_thinking: min(1.0, state.flexible_thinking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge emotional regulation and decision-making, potentially reducing their effectiveness.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.2, state.emotional_regulation - 0.25),
         decision_making: max(0.2, state.decision_making - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
   Generates dynamic prompt instructions based on current trait state.

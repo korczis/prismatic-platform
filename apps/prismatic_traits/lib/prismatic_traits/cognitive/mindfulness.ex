@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Mindfulness do
           attentive_focus: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the mindfulness trait, promoting calm and awareness.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Mindfulness do
     ]
 
   @impl true
-@doc """
-Handles the calm_environment event and updates trait state.
+  @doc """
+  Handles the calm_environment event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Mindfulness{}
     iex> event = %{type: :calm_environment}
@@ -114,58 +113,29 @@ Handles the calm_environment event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Mindfulness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  """
 
-    # A calm environment naturally enhances mindfulness traits, boosting emotional regulation and focus.
-    %__MODULE__{
-      state
-      | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
-        attentive_focus: min(1.0, state.attentive_focus + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress events challenge mindfulness, reducing emotional regulation and stress management abilities.
-    %__MODULE__{
-      state
-      | emotional_regulation: max(0.2, state.emotional_regulation - 0.15),
-        stress_management: max(0.2, state.stress_management - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
-    # Positive interactions bolster mindfulness, enhancing listening and present awareness.
-    %__MODULE__{
-      state
-      | active_listening: min(1.0, state.active_listening + 0.2),
-        present_awareness: min(1.0, state.present_awareness + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Mindfulness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Mindfulness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Mindfulness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Mindfulness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
     present_awareness = Map.get(state, :present_awareness, 0.85)
     active_listening = Map.get(state, :active_listening, 0.9)

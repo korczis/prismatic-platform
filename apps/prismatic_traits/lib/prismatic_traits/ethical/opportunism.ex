@@ -66,120 +66,17 @@ defmodule PrismaticTraits.Ethical.Opportunism do
       :strategic_planning
     ],
     prompt_instructions: """
-    Express the ethical opportunism trait by focusing on strategic and morally sound decisions.
-
-    Specifically:
-    - Maintain a balanced tone that reflects ethical considerations
-    - Use language that highlights both opportunity and integrity
-    - Approach scenarios with a perspective that values both gain and ethics
-    - Convey emotions that align with responsible opportunism
-    - Interact with others by considering the greater good alongside personal benefitHandles event and updates trait state.
- """
-
-
-  @doc """
-
-
-
-  Handles the opportunity_present event and updates trait state.
-
-
-
-  
-
-
-
-  ## Examples
-
-
-
-  
-
-
-
-      iex> state = %PrismaticTraits.Ethical.Opportunism{}
-
-
-
-      iex> event = %{type: :opportunity_present}
-
-
-
-      iex> updated_state = PrismaticTraits.Ethical.Opportunism.handle_event(state, event)
-
-
-
-      iex> is_struct(updated_state, PrismaticTraits.Ethical.Opportunism)
-
-
-
-      trueGenerates dynamic prompt instructions.
- """
-
-
-  @doc """
-
-
-
-  Generates dynamic prompt instructions based on current trait state.
-
-
-
-  
-
-
-
-  ## Examples
-
-
-
-  
-
-
-
-      iex> state = %{}
-
-
-
-      iex> instructions = PrismaticTraits.Ethical.Opportunism.prompt_instructions(state)
-
-
-
-      iex> is_binary(instructions)
-
-
-
-      true
-
-
-
-  
-
-
-
-      iex> state = %{some_field: 0.8}
-
-
-
-      iex> instructions = PrismaticTraits.Ethical.Opportunism.prompt_instructions(state)
-
-
-
-      iex> String.length(instructions) > 0
-
-
-
-      true
-
-
-
-  
-
-
-
-  """
-
-
+      Express the ethical opportunism trait by focusing on strategic and morally sound decisions.
+
+      Specifically:
+      - Maintain a balanced tone that reflects ethical considerations
+      - Use language that highlights both opportunity and integrity
+      - Approach scenarios with a perspective that values both gain and ethics
+      - Convey emotions that align with responsible opportunism
+      - Interact with others by considering the greater good alongside personal benefitHandles event and updates trait state.
+    """
+
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CreativeImagination do
           innovation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions stimulate the imagination, encouraging creative flow and idea generation.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.CreativeImagination do
     ]
 
   @impl true
-@doc """
-Handles the brainstorm event and updates trait state.
+  @doc """
+  Handles the brainstorm event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CreativeImagination{}
     iex> event = %{type: :brainstorm}
@@ -117,67 +116,29 @@ Handles the brainstorm event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CreativeImagination)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :brainstorm}) do
+  """
 
-    # Brainstorming sessions ignite the imagination, increasing the ability to think abstractly and innovate.
-    %__MODULE__{
-      state
-      | abstract_thinking: min(1.0, state.abstract_thinking + 0.1),
-        innovation: min(1.0, state.innovation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks can dull creativity, leading to a decrease in imaginative thought and visualization.
-    %__MODULE__{
-      state
-      | abstract_thinking: max(0.5, state.abstract_thinking - 0.2),
-        visualization: max(0.5, state.visualization - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :inspirational_talk}) do
-    # Inspirational talks can boost storytelling ability and the overall creative output.
-    %__MODULE__{
-      state
-      | storytelling: min(1.0, state.storytelling + 0.2),
-        innovation: min(1.0, state.innovation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
-    # Stressful situations tend to reduce creative capabilities, affecting problem-solving and visualization.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.5, state.problem_solving - 0.25),
-        visualization: max(0.5, state.visualization - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CreativeImagination.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CreativeImagination.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CreativeImagination.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CreativeImagination.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     abstract_thinking = Map.get(state, :abstract_thinking, 0.8)
     storytelling = Map.get(state, :storytelling, 0.85)
 

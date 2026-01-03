@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Insecurity do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions provide temporary boosts to confidence and reduce self-doubt.
-    %__MODULE__{
+    %{
       state
       | self_doubt: max(0.0, state.self_doubt - 0.1),
         need_for_reassurance: max(0.0, state.need_for_reassurance - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback increases sensitivity to criticism and self-doubt.
-    %__MODULE__{
+    %{
       state
       | sensitivity_to_criticism: min(1.0, state.sensitivity_to_criticism + 0.15),
         self_doubt: min(1.0, state.self_doubt + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations exacerbate social withdrawal and increase need for reassurance.
-    %__MODULE__{
+    %{
       state
       | social_withdrawal: min(1.0, state.social_withdrawal + 0.1),
         need_for_reassurance: min(1.0, state.need_for_reassurance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
+  def handle_event(state, %{type: :supportive_feedback}) do
     # Supportive feedback helps build emotional resilience and reduce self-doubt.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: min(1.0, state.emotional_resilience + 0.1),
         self_doubt: max(0.0, state.self_doubt - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Directness do
           conflict_resolution: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction amplifies the clarity and assertiveness of directness, leading to more effective communication.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Directness do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Directness{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Directness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances directness by reinforcing confidence in clear communication.
-    %__MODULE__{
-      state
-      | communication_clarity: min(1.0, state.communication_clarity + 0.1),
-        interpersonal_interaction: min(1.0, state.interpersonal_interaction + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can cause a temporary decrease in directness as individuals reassess their approach.
-    %__MODULE__{
-      state
-      | communication_clarity: max(0.5, state.communication_clarity - 0.1),
-        decision_making: max(0.5, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
-    # Conflict scenarios may challenge directness, requiring adjustments in communication strategy.
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.5, state.conflict_resolution - 0.15),
-        interpersonal_interaction: max(0.5, state.interpersonal_interaction - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_success}) do
-    # Success in collaborative efforts boosts directness by validating clear communication and teamwork.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        interpersonal_interaction: min(1.0, state.interpersonal_interaction + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Directness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Directness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Directness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Directness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     communication_clarity = Map.get(state, :communication_clarity, 0.85)
     decision_making = Map.get(state, :decision_making, 0.8)
 

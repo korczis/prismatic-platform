@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DogmaticBelief do
           tradition_adherence: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the trait's belief systems, enhancing confidence.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.DogmaticBelief do
     ]
 
   @impl true
-@doc """
-Handles the positive_reinforcement event and updates trait state.
+  @doc """
+  Handles the positive_reinforcement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DogmaticBelief{}
     iex> event = %{type: :positive_reinforcement}
@@ -113,58 +112,29 @@ Handles the positive_reinforcement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DogmaticBelief)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  """
 
-    # Positive reinforcement strengthens the adherence to existing beliefs and increases rigidity.
-    %__MODULE__{
-      state
-      | belief_formation: min(1.0, state.belief_formation + 0.1),
-        cognitive_rigidity: min(1.0, state.cognitive_rigidity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_contradictions}) do
-    # Exposure to contradictions can lead to defensive reactions, slightly reducing the ability to form new beliefs.
-    %__MODULE__{
-      state
-      | belief_formation: max(0.5, state.belief_formation - 0.2),
-        evidence_interpretation: max(0.5, state.evidence_interpretation - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # A supportive environment enhances the confidence in established beliefs.
-    %__MODULE__{
-      state
-      | tradition_adherence: min(1.0, state.tradition_adherence + 0.1),
-        argumentation_style: min(1.0, state.argumentation_style + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DogmaticBelief.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DogmaticBelief.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DogmaticBelief.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DogmaticBelief.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     belief_formation = Map.get(state, :belief_formation, 0.85)
     cognitive_rigidity = Map.get(state, :cognitive_rigidity, 0.8)
     _tradition_adherence = Map.get(state, :tradition_adherence, 0.9)

@@ -75,43 +75,43 @@ defmodule PrismaticTraits.Behavioral.Competitiveness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement_unlocked}) do
+  def handle_event(state, %{type: :achievement_unlocked}) do
     # Achieving a goal strengthens the competitiveness trait, reinforcing behaviors like goal orientation and assertiveness
-    %__MODULE__{
+    %{
       state
       | goal_orientation: min(1.0, state.goal_orientation + 0.1),
         competitive_drive: min(1.0, state.competitive_drive + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback_encountered}) do
+  def handle_event(state, %{type: :setback_encountered}) do
     # Experiencing a setback may slightly decrease goal orientation and competitive drive as resilience is tested
-    %__MODULE__{
+    %{
       state
       | goal_orientation: max(0.7, state.goal_orientation - 0.1),
         resilience_under_pressure: max(0.7, state.resilience_under_pressure - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback enhances assertive communication and competitive drive
-    %__MODULE__{
+    %{
       state
       | assertive_communication: min(1.0, state.assertive_communication + 0.1),
         competitive_drive: min(1.0, state.competitive_drive + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
+  def handle_event(state, %{type: :collaborative_task}) do
     # Engaging in a collaborative task may reduce assertiveness to promote teamwork
-    %__MODULE__{
+    %{
       state
       | assertive_communication: max(0.6, state.assertive_communication - 0.1),
         competitive_drive: max(0.7, state.competitive_drive - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

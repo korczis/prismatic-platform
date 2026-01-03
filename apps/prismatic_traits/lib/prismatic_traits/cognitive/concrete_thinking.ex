@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.ConcreteThinking do
           methodical_planning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide clarity and reinforce confidence in tangible ideas.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.ConcreteThinking do
     ]
 
   @impl true
-@doc """
-Handles the task_completion event and updates trait state.
+  @doc """
+  Handles the task_completion event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.ConcreteThinking{}
     iex> event = %{type: :task_completion}
@@ -115,67 +114,29 @@ Handles the task_completion event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConcreteThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
+  """
 
-    # Successful completion of tasks reinforces confidence in problem-solving and planning.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        methodical_planning: min(1.0, state.methodical_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
-    # Facing creative challenges may decrease comfort in concrete thinkers, affecting their problem-solving confidence.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.4, state.problem_solving - 0.15),
-        detail_focus: max(0.5, state.detail_focus - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_input}) do
-    # Receiving structured information enhances the focus on details and clarity in communication.
-    %__MODULE__{
-      state
-      | communication_clarity: min(1.0, state.communication_clarity + 0.12),
-        detail_focus: min(1.0, state.detail_focus + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unpredictable_situation}) do
-    # Unpredictable situations can cause stress, impacting practical application and focus.
-    %__MODULE__{
-      state
-      | practical_application: max(0.5, state.practical_application - 0.2),
-        methodical_planning: max(0.6, state.methodical_planning - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.ConcreteThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.ConcreteThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.ConcreteThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.ConcreteThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     communication_clarity = Map.get(state, :communication_clarity, 0.8)
     practical_application = Map.get(state, :practical_application, 0.9)
 

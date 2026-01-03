@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.IndividualisticThinking do
           innovation_initiation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Engaging in positive interactions promotes confidence in personal ideas and values.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.IndividualisticThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.IndividualisticThinking{}
     iex> event = %{type: :positive_feedback}
@@ -113,67 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.IndividualisticThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Receiving positive feedback bolsters confidence, enhancing self-expression and innovation.
-    %__MODULE__{
-      state
-      | self_expression: min(1.0, state.self_expression + 0.1),
-        innovation_initiation: min(1.0, state.innovation_initiation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :external_challenge}) do
-    # External challenges may prompt a re-evaluation and deterrence of individualistic preferences.
-    %__MODULE__{
-      state
-      | creative_problem_solving: max(0.2, state.creative_problem_solving - 0.2),
-        critical_evaluation: max(0.2, state.critical_evaluation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :solitary_activity}) do
-    # Solitary activities encourage deeper engagement with personal ideas and innovation.
-    %__MODULE__{
-      state
-      | independent_learning: min(1.0, state.independent_learning + 0.15),
-        innovation_initiation: min(1.0, state.innovation_initiation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :group_activity}) do
-    # Group activities may constrain individual expression, requiring adaptation.
-    %__MODULE__{
-      state
-      | self_expression: max(0.2, state.self_expression - 0.15),
-        creative_problem_solving: max(0.2, state.creative_problem_solving - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.IndividualisticThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.IndividualisticThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.IndividualisticThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.IndividualisticThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.7)
     _self_expression = Map.get(state, :self_expression, 0.6)
 

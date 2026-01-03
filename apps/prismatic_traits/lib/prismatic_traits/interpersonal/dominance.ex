@@ -85,13 +85,13 @@ defmodule PrismaticTraits.Interpersonal.Dominance do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Interpersonal.Dominance{}
@@ -109,41 +109,40 @@ defmodule PrismaticTraits.Interpersonal.Dominance do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions bolster confidence in assertive communication and leadership.
-    %__MODULE__{
+    %{
       state
       | assertive_communication: min(1.0, state.assertive_communication + 0.1),
         leadership_ability: min(1.0, state.leadership_ability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
+  def handle_event(state, %{type: :conflict_scenario}) do
     # In conflict scenarios, dominance may become confrontational, affecting resolution styles.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution_style: max(0.5, state.conflict_resolution_style - 0.15),
         persuasive_power: max(0.5, state.persuasive_power - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_leadership}) do
+  def handle_event(state, %{type: :group_leadership}) do
     # Taking a leadership role enhances decision-making speed and leadership ability.
-    %__MODULE__{
+    %{
       state
       | decision_making_speed: min(1.0, state.decision_making_speed + 0.15),
         leadership_ability: min(1.0, state.leadership_ability + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -151,13 +150,13 @@ defmodule PrismaticTraits.Interpersonal.Dominance do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -172,7 +171,7 @@ defmodule PrismaticTraits.Interpersonal.Dominance do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -187,11 +186,10 @@ defmodule PrismaticTraits.Interpersonal.Dominance do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

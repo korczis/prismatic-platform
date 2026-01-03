@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.InsensitivePragmatism do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces the logical approach, making decision-making more efficient.
-    %__MODULE__{
+    %{
       state
       | decision_making_strength: min(1.0, state.decision_making_strength + 0.1),
         logical_approach: min(1.0, state.logical_approach + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_challenge}) do
+  def handle_event(state, %{type: :emotional_challenge}) do
     # Emotional challenges may decrease the effectiveness of a logical approach.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: max(0.3, state.emotional_resilience - 0.1),
         decision_making_strength: max(0.5, state.decision_making_strength - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflicts might reduce problem-solving efficiency as emotional variables are introduced.
-    %__MODULE__{
+    %{
       state
       | conflict_management: max(0.5, state.conflict_management - 0.1),
         problem_solving_efficiency: max(0.6, state.problem_solving_efficiency - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :strategic_success}) do
+  def handle_event(state, %{type: :strategic_success}) do
     # Success in strategic scenarios enhances the logical approach and problem-solving.
-    %__MODULE__{
+    %{
       state
       | logical_approach: min(1.0, state.logical_approach + 0.1),
         problem_solving_efficiency: min(1.0, state.problem_solving_efficiency + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

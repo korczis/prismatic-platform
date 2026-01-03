@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
   Handles the inspirational_exposure event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Creative.ImaginativeThinking{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :inspirational_exposure}) do
+  def handle_event(state, %{type: :inspirational_exposure}) do
     # Inspirational events stimulate imaginative thinking, enhancing creative expression and conceptual vision.
-    %__MODULE__{
+    %{
       state
       | creative_expression: min(1.0, state.creative_expression + 0.2),
         conceptual_vision: min(1.0, state.conceptual_vision + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks can lead to a decrease in imaginative thinking by reinforcing repetitive thought patterns.
-    %__MODULE__{
+    %{
       state
       | creative_expression: max(0.2, state.creative_expression - 0.1),
         innovation_drive: max(0.2, state.innovation_drive - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_project}) do
+  def handle_event(state, %{type: :collaborative_project}) do
     # Collaborative projects often enhance problem-solving and abstract reasoning through shared creativity.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.1),
         abstract_reasoning: min(1.0, state.abstract_reasoning + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can narrow imaginative scope, reducing abstract reasoning and creative expression.
-    %__MODULE__{
+    %{
       state
       | abstract_reasoning: max(0.2, state.abstract_reasoning - 0.2),
         creative_expression: max(0.2, state.creative_expression - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

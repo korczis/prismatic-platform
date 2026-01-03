@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.StrategicThinking do
           vision_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance strategic thinking by providing new insights and perspectives.
@@ -98,10 +97,10 @@ defmodule PrismaticTraits.Cognitive.StrategicThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.StrategicThinking{}
     iex> event = %{type: :positive_interaction}
@@ -109,67 +108,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.StrategicThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions provide new insights and enhance strategic capabilities.
-    %__MODULE__{
-      state
-      | long_term_planning: min(1.0, state.long_term_planning + 0.1),
-        pattern_recognition: min(1.0, state.pattern_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
-    # Negative interactions may cause strategic thinkers to become more cautious, slightly hindering their foresight.
-    %__MODULE__{
-      state
-      | long_term_planning: max(0.5, state.long_term_planning - 0.1),
-        decision_making: max(0.5, state.decision_making - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :information_scarcity}) do
-    # Scarcity of information limits the ability to make informed strategic decisions.
-    %__MODULE__{
-      state
-      | risk_assessment: max(0.5, state.risk_assessment - 0.15),
-        vision_communication: max(0.5, state.vision_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :environmental_change}) do
-    # Environmental changes challenge strategic thinkers to adapt quickly, which can be both a stress and a growth opportunity.
-    %__MODULE__{
-      state
-      | pattern_recognition: state.pattern_recognition * 0.95,
-        decision_making: state.decision_making * 1.05
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.StrategicThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.StrategicThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.StrategicThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.StrategicThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     long_term_planning = Map.get(state, :long_term_planning, 0.8)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.85)
 

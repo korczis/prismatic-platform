@@ -84,34 +84,34 @@ defmodule PrismaticTraits.Emotional.AnxiousReactivity do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_stressor}) do
+  def handle_event(state, %{type: :encounter_stressor}) do
     # Encountering a stressor naturally heightens vigilance and stress levels.
-    %__MODULE__{
+    %{
       state
       | vigilance: min(1.0, state.vigilance + 0.1),
         stress_level: min(1.0, state.stress_level + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :receive_support}) do
+  def handle_event(state, %{type: :receive_support}) do
     # Receiving social support can reduce stress and avoidance behaviors.
-    %__MODULE__{
+    %{
       state
       | stress_level: max(0.3, state.stress_level - 0.2),
         avoidance_behavior: max(0.4, state.avoidance_behavior - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :face_conflict}) do
+  def handle_event(state, %{type: :face_conflict}) do
     # Facing a conflict can heighten avoidance behaviors and emotional responses.
-    %__MODULE__{
+    %{
       state
       | avoidance_behavior: min(1.0, state.avoidance_behavior + 0.2),
         emotional_response: min(1.0, state.emotional_response + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

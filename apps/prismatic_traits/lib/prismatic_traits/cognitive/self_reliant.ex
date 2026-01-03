@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SelfReliant do
           independence: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces confidence and supports self-reliance.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.SelfReliant do
     ]
 
   @impl true
-@doc """
-Handles the receive_positive_feedback event and updates trait state.
+  @doc """
+  Handles the receive_positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SelfReliant{}
     iex> event = %{type: :receive_positive_feedback}
@@ -114,67 +113,29 @@ Handles the receive_positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfReliant)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
+  """
 
-    # Positive feedback reinforces confidence and validates self-reliance.
-    %__MODULE__{
-      state
-      | confidence: min(1.0, state.confidence + 0.15),
-        independence: min(1.0, state.independence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :face_failure}) do
-    # Facing failure can temporarily diminish confidence but often strengthens long-term resilience.
-    %__MODULE__{
-      state
-      | confidence: max(0.5, state.confidence - 0.2),
-        initiative: max(0.5, state.initiative - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :deal_with_conflict}) do
-    # Conflict situations test self-reliance, potentially affecting decision-making and problem-solving abilities.
-    %__MODULE__{
-      state
-      | decision_making: max(0.6, state.decision_making - 0.15),
-        problem_solving: max(0.6, state.problem_solving - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_complex_task}) do
-    # Encountering a complex task challenges problem-solving but can enhance initiative if overcome.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.7, state.problem_solving - 0.1),
-        initiative: min(1.0, state.initiative + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SelfReliant.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SelfReliant.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SelfReliant.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SelfReliant.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     confidence = Map.get(state, :confidence, 0.8)
     decision_making = Map.get(state, :decision_making, 0.7)
 

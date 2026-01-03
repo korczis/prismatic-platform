@@ -75,34 +75,34 @@ defmodule PrismaticTraits.Behavioral.Inflexible do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :routine_event}) do
+  def handle_event(state, %{type: :routine_event}) do
     # Routine events reinforce the trait, increasing its stability and intensity.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         communication_style: min(1.0, state.communication_style + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes challenge the inflexibility, reducing the trait's influence.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.5, state.decision_making - 0.15),
         problem_solving: max(0.5, state.problem_solving - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can cause rigidity to increase as a defense mechanism.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.1),
         emotional_response: max(0.6, state.emotional_response - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Unyielding do
           perspective_resilience: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, the unyielding trait thrives, reinforcing confidence.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.Unyielding do
     ]
 
   @impl true
-@doc """
-Handles the affirmation_received event and updates trait state.
+  @doc """
+  Handles the affirmation_received event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Unyielding{}
     iex> event = %{type: :affirmation_received}
@@ -112,67 +111,29 @@ Handles the affirmation_received event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Unyielding)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :affirmation_received}) do
+  """
 
-    # When receiving affirmation, the trait strengthens its resolve, boosting decision-making and principle adherence.
-    %__MODULE__{
-      state
-      | decision_making_strength: min(1.0, state.decision_making_strength + 0.1),
-        principle_adherence_level: min(1.0, state.principle_adherence_level + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :challenge_faced}) do
-    # Facing a challenge can test the unyielding trait, slightly reducing resilience and conflict resolution.
-    %__MODULE__{
-      state
-      | perspective_resilience: max(0.2, state.perspective_resilience - 0.15),
-        conflict_resolution_skill: max(0.2, state.conflict_resolution_skill - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :goal_achieved}) do
-    # Achieving a goal reinforces the trait's goal orientation and overall resolve.
-    %__MODULE__{
-      state
-      | goal_orientation_focus: min(1.0, state.goal_orientation_focus + 0.2),
-        decision_making_strength: min(1.0, state.decision_making_strength + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # Unexpected changes can unsettle the unyielding trait, impacting decision-making and principle adherence.
-    %__MODULE__{
-      state
-      | decision_making_strength: max(0.2, state.decision_making_strength - 0.2),
-        principle_adherence_level: max(0.2, state.principle_adherence_level - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Unyielding.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Unyielding.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Unyielding.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Unyielding.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making_strength = Map.get(state, :decision_making_strength, 0.7)
     _conflict_resolution_skill = Map.get(state, :conflict_resolution_skill, 0.6)
     goal_orientation_focus = Map.get(state, :goal_orientation_focus, 0.8)

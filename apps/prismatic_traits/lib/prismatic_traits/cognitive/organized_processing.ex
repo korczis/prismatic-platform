@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.OrganizedProcessing do
           structured_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction encourages focused and structured thinking, enhancing this trait's effectiveness.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.OrganizedProcessing do
     ]
 
   @impl true
-@doc """
-Handles the task_completion event and updates trait state.
+  @doc """
+  Handles the task_completion event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.OrganizedProcessing{}
     iex> event = %{type: :task_completion}
@@ -117,67 +116,29 @@ Handles the task_completion event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.OrganizedProcessing)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
+  """
 
-    # Completing a task enhances the trait's ability to organize subsequent tasks, increasing efficiency.
-    %__MODULE__{
-      state
-      | strategic_decision_making: min(1.0, state.strategic_decision_making + 0.1),
-        systematic_problem_solving: min(1.0, state.systematic_problem_solving + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
-    # An unexpected change may disrupt the trait's usual order, leading to a temporary decrease in organization.
-    %__MODULE__{
-      state
-      | systematic_problem_solving: max(0.2, state.systematic_problem_solving - 0.2),
-        logical_analysis: max(0.2, state.logical_analysis - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Receiving positive feedback reinforces the trait's structured approach, slightly boosting its aspects.
-    %__MODULE__{
-      state
-      | coherent_communication: min(1.0, state.coherent_communication + 0.1),
-        structured_thinking: min(1.0, state.structured_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High stress can challenge this trait's ability to maintain order, leading to a decrease in some aspects.
-    %__MODULE__{
-      state
-      | strategic_decision_making: max(0.3, state.strategic_decision_making - 0.15),
-        coherent_communication: max(0.3, state.coherent_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.OrganizedProcessing.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.OrganizedProcessing.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.OrganizedProcessing.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.OrganizedProcessing.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     strategic_decision_making = Map.get(state, :strategic_decision_making, 0.8)
     logical_analysis = Map.get(state, :logical_analysis, 0.75)
     _systematic_problem_solving = Map.get(state, :systematic_problem_solving, 0.7)

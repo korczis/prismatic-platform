@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CriticalAnalysis do
           bias_identification: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, this trait enhances the ability to constructively critique and build upon ideas.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.CriticalAnalysis do
     ]
 
   @impl true
-@doc """
-Handles the information_exposure event and updates trait state.
+  @doc """
+  Handles the information_exposure event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CriticalAnalysis{}
     iex> event = %{type: :information_exposure}
@@ -114,58 +113,29 @@ Handles the information_exposure event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalAnalysis)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :information_exposure}) do
+  """
 
-    # Exposure to new information enhances the state aspects related to evaluation and reasoning.
-    %__MODULE__{
-      state
-      | evidence_evaluation: min(1.0, state.evidence_evaluation + 0.1),
-        logical_reasoning: min(1.0, state.logical_reasoning + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress can negatively impact logical reasoning and error detection, reducing these aspects.
-    %__MODULE__{
-      state
-      | logical_reasoning: max(0.2, state.logical_reasoning - 0.15),
-        error_detection: max(0.2, state.error_detection - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_discussion}) do
-    # Engaging in discussions can enhance argument construction and bias identification.
-    %__MODULE__{
-      state
-      | argument_construction: min(1.0, state.argument_construction + 0.1),
-        bias_identification: min(1.0, state.bias_identification + 0.08)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CriticalAnalysis.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CriticalAnalysis.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CriticalAnalysis.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CriticalAnalysis.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     evidence_evaluation = Map.get(state, :evidence_evaluation, 0.8)
     logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
 

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Independence do
           resilience_to_external_influence: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster confidence in self-driven decision-making and increase independence.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Independence do
     ]
 
   @impl true
-@doc """
-Handles the supportive_feedback event and updates trait state.
+  @doc """
+  Handles the supportive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Independence{}
     iex> event = %{type: :supportive_feedback}
@@ -114,67 +113,29 @@ Handles the supportive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Independence)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback}) do
+  """
 
-    # Supportive feedback enhances confidence in self-reliance and decision-making.
-    %__MODULE__{
-      state
-      | self_reliance: min(1.0, state.self_reliance + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :critical_feedback}) do
-    # Critical feedback might challenge independence but also solidifies self-reliance by prompting introspection.
-    %__MODULE__{
-      state
-      | self_reliance: max(0.4, state.self_reliance - 0.1),
-        resilience_to_external_influence: min(1.0, state.resilience_to_external_influence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :group_conformity_pressure}) do
-    # Pressure to conform can temporarily reduce independence but might also strengthen resolve to maintain autonomy.
-    %__MODULE__{
-      state
-      | autonomous_goal_setting: max(0.5, state.autonomous_goal_setting - 0.2),
-        resilience_to_external_influence: min(1.0, state.resilience_to_external_influence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :autonomous_success}) do
-    # Achieving success independently boosts confidence in autonomy and strengthens decision-making capabilities.
-    %__MODULE__{
-      state
-      | self_reliance: min(1.0, state.self_reliance + 0.2),
-        autonomous_goal_setting: min(1.0, state.autonomous_goal_setting + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Independence.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Independence.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Independence.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Independence.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     self_reliance = Map.get(state, :self_reliance, 0.75)
     decision_making = Map.get(state, :decision_making, 0.8)
     critical_thinking = Map.get(state, :critical_thinking, 0.85)

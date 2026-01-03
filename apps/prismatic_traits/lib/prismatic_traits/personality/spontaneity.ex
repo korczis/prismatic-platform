@@ -92,13 +92,13 @@ defmodule PrismaticTraits.Personality.Spontaneity do
   Handles the positive_stimulus event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Spontaneity{}
@@ -116,50 +116,49 @@ defmodule PrismaticTraits.Personality.Spontaneity do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_stimulus}) do
+  def handle_event(state, %{type: :positive_stimulus}) do
     # A positive stimulus enhances spontaneous actions by creating an encouraging environment.
-    %__MODULE__{
+    %{
       state
       | impulsivity: min(1.0, state.impulsivity + 0.2),
         social_engagement: min(1.0, state.social_engagement + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can lead to a decrease in spontaneity as individuals become more cautious.
-    %__MODULE__{
+    %{
       state
       | impulsivity: max(0.2, state.impulsivity - 0.15),
         risk_taking: max(0.2, state.risk_taking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_environment}) do
+  def handle_event(state, %{type: :routine_environment}) do
     # A routine environment slightly suppresses spontaneity due to its predictable nature.
-    %__MODULE__{
+    %{
       state
       | adaptability: max(0.2, state.adaptability - 0.1),
         creative_expression: max(0.2, state.creative_expression - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict can reduce spontaneity as it often requires careful thinking and resolution strategies.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.2, state.social_engagement - 0.2),
         impulsivity: max(0.2, state.impulsivity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -167,13 +166,13 @@ defmodule PrismaticTraits.Personality.Spontaneity do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -188,7 +187,7 @@ defmodule PrismaticTraits.Personality.Spontaneity do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -203,11 +202,10 @@ defmodule PrismaticTraits.Personality.Spontaneity do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

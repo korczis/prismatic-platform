@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AuthoritativeLeadership do
           vision_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance this trait's ability to inspire and lead with confidence.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.AuthoritativeLeadership do
     ]
 
   @impl true
-@doc """
-Handles the team_success event and updates trait state.
+  @doc """
+  Handles the team_success event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AuthoritativeLeadership{}
     iex> event = %{type: :team_success}
@@ -116,71 +115,29 @@ Handles the team_success event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AuthoritativeLeadership)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :team_success}) do
+  """
 
-    # When a team succeeds, this trait's influence on goal setting and team motivation increases,
-    # as successful outcomes reinforce confidence in leadership.
-    %__MODULE__{
-      state
-      | goal_setting: min(1.0, state.goal_setting + 0.1),
-        team_motivation: min(1.0, state.team_motivation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :strategic_decision}) do
-    # Making a strategic decision enhances the trait's decision-making ability
-    # and reinforces the visionary aspect of leadership.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.15),
-        vision_communication: min(1.0, state.vision_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_arises}) do
-    # Conflicts can diminish the trait's effectiveness in conflict resolution and team motivation,
-    # as they may challenge the leader's authority.
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.2, state.conflict_resolution - 0.2),
-        team_motivation: max(0.2, state.team_motivation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_operations}) do
-    # In routine operations, the trait's influence on decision-making and vision communication
-    # might be less pronounced, given the lack of necessity for strong leadership actions.
-    %__MODULE__{
-      state
-      | decision_making: max(0.3, state.decision_making - 0.1),
-        vision_communication: max(0.3, state.vision_communication - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AuthoritativeLeadership.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AuthoritativeLeadership.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AuthoritativeLeadership.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AuthoritativeLeadership.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_setting = Map.get(state, :goal_setting, 0.85)
     decision_making = Map.get(state, :decision_making, 0.8)
 

@@ -87,43 +87,43 @@ defmodule PrismaticTraits.Emotional.Excitability do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # A positive interaction enhances emotional intensity and social engagement.
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: min(1.0, state.emotional_intensity + 0.1),
         social_engagement: min(1.0, state.social_engagement + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can increase stress sensitivity and decrease mood variability.
-    %__MODULE__{
+    %{
       state
       | stress_sensitivity: min(1.0, state.stress_sensitivity + 0.15),
         mood_variability: max(0.2, state.mood_variability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stimulation_environment}) do
+  def handle_event(state, %{type: :high_stimulation_environment}) do
     # A highly stimulating environment boosts energy levels and emotional intensity.
-    %__MODULE__{
+    %{
       state
       | energy_levels: min(1.0, state.energy_levels + 0.2),
         emotional_intensity: min(1.0, state.emotional_intensity + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can increase stress sensitivity and decrease social engagement.
-    %__MODULE__{
+    %{
       state
       | stress_sensitivity: min(1.0, state.stress_sensitivity + 0.2),
         social_engagement: max(0.2, state.social_engagement - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

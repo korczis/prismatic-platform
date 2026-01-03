@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SpontaneousThinking do
           dynamic_ideation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction boosts confidence and encourages more spontaneous ideas.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.SpontaneousThinking do
     ]
 
   @impl true
-@doc """
-Handles the creative_challenge event and updates trait state.
+  @doc """
+  Handles the creative_challenge event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SpontaneousThinking{}
     iex> event = %{type: :creative_challenge}
@@ -113,67 +112,29 @@ Handles the creative_challenge event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SpontaneousThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
+  """
 
-    # Creative challenges can stimulate spontaneous thinking, enhancing both ideation and problem-solving capabilities.
-    %__MODULE__{
-      state
-      | creative_problem_solving: min(1.0, state.creative_problem_solving + 0.15),
-        dynamic_ideation: min(1.0, state.dynamic_ideation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
-    # Stressful situations might inhibit spontaneous thinking, reducing adaptability and quick decision-making.
-    %__MODULE__{
-      state
-      | quick_decision_making: max(0.2, state.quick_decision_making - 0.2),
-        adaptive_strategy: max(0.2, state.adaptive_strategy - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :group_brainstorming}) do
-    # Group brainstorming encourages spontaneous thinking, boosting both dynamic ideation and intuitive processing.
-    %__MODULE__{
-      state
-      | dynamic_ideation: min(1.0, state.dynamic_ideation + 0.2),
-        intuitive_processing: min(1.0, state.intuitive_processing + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :solitude_reflection}) do
-    # Solitude reflection can stabilize spontaneous thinking, allowing for deeper intuitive processing.
-    %__MODULE__{
-      state
-      | intuitive_processing: min(1.0, state.intuitive_processing + 0.05),
-        creative_problem_solving: min(1.0, state.creative_problem_solving + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SpontaneousThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SpontaneousThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SpontaneousThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SpontaneousThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     quick_decision_making = Map.get(state, :quick_decision_making, 0.7)
     _intuitive_processing = Map.get(state, :intuitive_processing, 0.85)
     dynamic_ideation = Map.get(state, :dynamic_ideation, 0.9)

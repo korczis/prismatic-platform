@@ -14,116 +14,81 @@ defmodule PrismaticTraits.Cognitive.Confident do
   - `risk_tolerance` - Risk tolerance (0.0 to 1.0)
   - `leadership_approach` - Leadership approach (0.0 to 1.0)
   - `self_presentation` - Self presentation (0.0 to 1.0)This trait embodies a robust belief in one's capabilities and judgments. Individuals with high confidence are often proactive, assertive, and decisive. They tend to approach challenges with optimism and are more likely to inspire trust and motivation in others.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Cognitive.Decisive,
-      PrismaticTraits.Cognitive.Adaptive
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Anxious,
-      PrismaticTraits.Cognitive.Indecisive,
-      PrismaticTraits.Cognitive.Skeptical
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :assertiveness,
-      :decision_making,
-      :risk_tolerance,
-      :leadership_approach,
-      :self_presentation
-    ],
-    prompt_instructions: """
-    When expressing confidence, maintain a tone of certainty and assurance.
+  """
 
-    Specifically:
-    - Use assertive and positive language
-    - Choose words that convey strength and decisiveness
-    - Frame perspectives with a focus on potential and solutions
-    - Express emotions with conviction and enthusiasm
-    - Approach interactions with openness and a willingness to take charge
-    """,
-    state: [
-      assertiveness: 0.8,
-      decision_making: 0.85,
-      risk_tolerance: 0.75,
-      leadership_approach: 0.9,
-      self_presentation: 0.8
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.Confident{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Confident.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Confident)
-    true
+      iex> state = %PrismaticTraits.Cognitive.Confident{}
+      iex> event = %{type: :positive_feedback}
+      iex> updated_state = PrismaticTraits.Cognitive.Confident.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.Confident)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces confidence, increasing assertiveness and decision-making strength.
-    %__MODULE__{
+    %{
       state
       | assertiveness: min(1.0, state.assertiveness + 0.1),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can challenge confidence, slightly decreasing assertiveness and risk tolerance.
-    %__MODULE__{
+    %{
       state
       | assertiveness: max(0.2, state.assertiveness - 0.1),
         risk_tolerance: max(0.2, state.risk_tolerance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_scenario}) do
+  def handle_event(state, %{type: :high_stakes_scenario}) do
     # High-stakes scenarios can either challenge or enhance confidence based on preparation and mindset.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.05),
         self_presentation: min(1.0, state.self_presentation + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_leadership}) do
+  def handle_event(state, %{type: :team_leadership}) do
     # Leading a team can boost confidence through successful leadership, enhancing leadership approach and assertiveness.
-    %__MODULE__{
+    %{
       state
       | leadership_approach: min(1.0, state.leadership_approach + 0.1),
         assertiveness: min(1.0, state.assertiveness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Confident.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Confident.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Confident.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Confident.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     assertiveness = Map.get(state, :assertiveness, 0.8)
     decision_making = Map.get(state, :decision_making, 0.85)
     _risk_tolerance = Map.get(state, :risk_tolerance, 0.75)

@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Emotional.Empathic do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance empathy, boosting emotional resonance and relationship building.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         relationship_building: min(1.0, state.relationship_building + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can drain empathy, reducing emotional resonance and active listening capabilities.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: max(0.0, state.emotional_resonance - 0.2),
         active_listening: max(0.0, state.active_listening - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can challenge empathy, impacting emotional regulation and conflict resolution.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.0, state.emotional_regulation - 0.2),
         conflict_resolution: max(0.0, state.conflict_resolution - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances empathic traits, improving relationship building and emotional regulation.
-    %__MODULE__{
+    %{
       state
       | relationship_building: min(1.0, state.relationship_building + 0.15),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

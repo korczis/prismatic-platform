@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Distraction do
           focus_sustainability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction involves engaging and stimulating conversations that capture the attention momentarily.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.Distraction do
     ]
 
   @impl true
-@doc """
-Handles the engaging_activity event and updates trait state.
+  @doc """
+  Handles the engaging_activity event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Distraction{}
     iex> event = %{type: :engaging_activity}
@@ -111,67 +110,29 @@ Handles the engaging_activity event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Distraction)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :engaging_activity}) do
+  """
 
-    # Engaging activities capture attention more effectively, thereby enhancing focus sustainability.
-    %__MODULE__{
-      state
-      | focus_sustainability: min(1.0, state.focus_sustainability + 0.15),
-        attention_span: min(1.0, state.attention_span + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :distracting_environment}) do
-    # A distracting environment reduces attention span and focus sustainability due to excessive stimuli.
-    %__MODULE__{
-      state
-      | attention_span: max(0.2, state.attention_span - 0.2),
-        focus_sustainability: max(0.2, state.focus_sustainability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :simple_task}) do
-    # Simple tasks may not hold attention well, decreasing task prioritization abilities.
-    %__MODULE__{
-      state
-      | task_prioritization: max(0.2, state.task_prioritization - 0.15),
-        multitasking_ability: min(1.0, state.multitasking_ability + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations may lead to increased distraction, affecting multitasking ability and task prioritization.
-    %__MODULE__{
-      state
-      | multitasking_ability: max(0.2, state.multitasking_ability - 0.2),
-        task_prioritization: max(0.2, state.task_prioritization - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Distraction.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Distraction.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Distraction.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Distraction.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     attention_span = Map.get(state, :attention_span, 0.6)
     multitasking_ability = Map.get(state, :multitasking_ability, 0.7)
 

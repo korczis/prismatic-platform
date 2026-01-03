@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Adaptability do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances adaptability by reinforcing flexible responses and boosting confidence.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.1),
         stress_management: min(1.0, state.stress_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes challenge adaptability, requiring quick adjustment and increased cognitive flexibility.
-    %__MODULE__{
+    %{
       state
       | creative_thinking: min(1.0, state.creative_thinking + 0.15),
         decision_making: max(0.5, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations test adaptability, often reducing communication effectiveness and increasing stress.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.4, state.stress_management - 0.2),
         communication_style: max(0.5, state.communication_style - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks may lower adaptability by reducing the need for flexible thinking.
-    %__MODULE__{
+    %{
       state
       | creative_thinking: max(0.6, state.creative_thinking - 0.1),
         problem_solving: max(0.6, state.problem_solving - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

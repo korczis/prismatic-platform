@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Determination do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achieve_goal}) do
+  def handle_event(state, %{type: :achieve_goal}) do
     # Achieving a goal reinforces determination, boosting confidence and focus for future tasks.
-    %__MODULE__{
+    %{
       state
       | goal_orientation: min(1.0, state.goal_orientation + 0.1),
         task_completion: min(1.0, state.task_completion + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Experiencing a setback might momentarily decrease determination, requiring recalibration of efforts.
-    %__MODULE__{
+    %{
       state
       | problem_solving: max(0.2, state.problem_solving - 0.1),
         stress_management: max(0.2, state.stress_management - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resource_boost}) do
+  def handle_event(state, %{type: :resource_boost}) do
     # A sudden increase in resources can enhance determination by allowing more freedom to pursue goals.
-    %__MODULE__{
+    %{
       state
       | focus_and_attention: min(1.0, state.focus_and_attention + 0.1),
         goal_orientation: min(1.0, state.goal_orientation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress can diminish determination, necessitating coping mechanisms to maintain focus.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.2, state.stress_management - 0.2),
         focus_and_attention: max(0.2, state.focus_and_attention - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

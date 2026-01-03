@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.MethodicalPlanning do
           goal_setting: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance focus and the ability to organize thoughts coherently.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.MethodicalPlanning do
     ]
 
   @impl true
-@doc """
-Handles the project_completed event and updates trait state.
+  @doc """
+  Handles the project_completed event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.MethodicalPlanning{}
     iex> event = %{type: :project_completed}
@@ -113,67 +112,29 @@ Handles the project_completed event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.MethodicalPlanning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :project_completed}) do
+  """
 
-    # Successfully completing a project reinforces the goal-setting and strategic thinking aspects.
-    %__MODULE__{
-      state
-      | goal_setting: min(1.0, state.goal_setting + 0.1),
-        strategic_thinking: min(1.0, state.strategic_thinking + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :project_failed}) do
-    # A project failure may lead to a temporary decrease in risk management and task prioritization.
-    %__MODULE__{
-      state
-      | risk_management: max(0.5, state.risk_management - 0.15),
-        task_prioritization: max(0.5, state.task_prioritization - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
-    # Encountering an unexpected obstacle can challenge resource allocation and strategic thinking.
-    %__MODULE__{
-      state
-      | resource_allocation: max(0.4, state.resource_allocation - 0.2),
-        strategic_thinking: max(0.5, state.strategic_thinking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Receiving positive feedback boosts confidence in task prioritization and goal setting.
-    %__MODULE__{
-      state
-      | task_prioritization: min(1.0, state.task_prioritization + 0.1),
-        goal_setting: min(1.0, state.goal_setting + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.MethodicalPlanning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.MethodicalPlanning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.MethodicalPlanning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.MethodicalPlanning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     strategic_thinking = Map.get(state, :strategic_thinking, 0.8)
     _resource_allocation = Map.get(state, :resource_allocation, 0.75)
     risk_management = Map.get(state, :risk_management, 0.7)

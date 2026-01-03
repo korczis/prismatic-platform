@@ -77,34 +77,34 @@ defmodule PrismaticTraits.Emotional.Impulsiveness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_encounter}) do
+  def handle_event(state, %{type: :positive_encounter}) do
     # Positive encounters boost impulsiveness, leading to more spontaneous actions and expressive interactions.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         social_interaction: min(1.0, state.social_interaction + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress reduces impulsiveness as caution and anxiety take precedence, limiting spontaneous behavior.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.3, state.decision_making - 0.15),
         stress_response: max(0.4, state.stress_response - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # In conflict situations, impulsiveness may lead to hasty decisions and heightened emotional expression.
-    %__MODULE__{
+    %{
       state
       | emotional_expression: min(1.0, state.emotional_expression + 0.2),
         decision_making: max(0.4, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

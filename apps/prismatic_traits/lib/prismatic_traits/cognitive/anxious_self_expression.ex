@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnxiousSelfExpression do
           critical_self_reflection: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction can temporarily ease anxiety, allowing for clearer self-expression.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.AnxiousSelfExpression do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnxiousSelfExpression{}
     iex> event = %{type: :positive_feedback}
@@ -112,67 +111,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxiousSelfExpression)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback can boost confidence, improving verbal expression and self-perception.
-    %__MODULE__{
-      state
-      | verbal_expression: min(1.0, state.verbal_expression + 0.15),
-        self_perception: min(1.0, state.self_perception + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback may increase anxiety, decreasing verbal expression and emotional resilience.
-    %__MODULE__{
-      state
-      | verbal_expression: max(0.2, state.verbal_expression - 0.2),
-        emotional_resilience: max(0.2, state.emotional_resilience - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
-    # Stressful situations can reduce emotional resilience and affect social interaction negatively.
-    %__MODULE__{
-      state
-      | emotional_resilience: max(0.2, state.emotional_resilience - 0.15),
-        social_interaction: max(0.2, state.social_interaction - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # A supportive environment can enhance social interaction and verbal expression.
-    %__MODULE__{
-      state
-      | social_interaction: min(1.0, state.social_interaction + 0.2),
-        verbal_expression: min(1.0, state.verbal_expression + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnxiousSelfExpression.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnxiousSelfExpression.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnxiousSelfExpression.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnxiousSelfExpression.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     verbal_expression = Map.get(state, :verbal_expression, 0.7)
     emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
     _self_perception = Map.get(state, :self_perception, 0.65)

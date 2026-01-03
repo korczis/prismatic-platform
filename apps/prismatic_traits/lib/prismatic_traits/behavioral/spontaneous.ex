@@ -3,82 +3,48 @@ defmodule PrismaticTraits.Behavioral.Spontaneous do
   Spontaneous trait implementation representing an individual’s propensity for unplanned and impromptu actions.
 
   This trait reflects a tendency toward flexibility, openness to new experiences, and an ability to act on impulse. It influences decision-making processes, social interactions, and adaptability in unpredictable situations.The Spontaneous trait represents a natural inclination towards flexibility and impulsivity. Individuals with this trait often thrive in dynamic environments where quick decisions are needed, and they are comfortable with uncertainty. This trait influences how one approaches problem-solving, often opting for creative and novel solutions rather than conventional methods.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Behavioral.Adventurous,
-      PrismaticTraits.Social.Charismatic,
-      PrismaticTraits.Emotional.Expressive
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.ConcreteThinking,
-      PrismaticTraits.Behavioral.Meticulous,
-      PrismaticTraits.Emotional.Reserved,
-      PrismaticTraits.Social.Conservative
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :decision_making,
-      :social_interactions,
-      :emotional_responsiveness,
-      :adaptability,
-      :creativity
-    ],
-    prompt_instructions: """
-    Express the Spontaneous trait by embracing a fluid and adaptable communication style.
+  """
 
-    Specifically:
-    - Use vivid and dynamic language that captures the essence of in-the-moment thinking
-    - Opt for expressive and energetic tones that evoke a sense of excitement and curiosity
-    - Frame interactions from a perspective of exploration and open-mindedness
-    - Convey emotions with enthusiasm and authenticity
-    - Approach interactions with a willing and engaging demeanor
-    """,
-    state: [
-      impulsivity: 0.8,
-      creativity: 0.9,
-      adaptability: 0.85,
-      decision_flexibility: 0.75
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :energizing_interaction}) do
+  def handle_event(state, %{type: :energizing_interaction}) do
     # Energizing interactions boost spontaneous behaviors, increasing impulsivity and creativity.
-    %__MODULE__{
+    %{
       state
       | impulsivity: min(1.0, state.impulsivity + 0.1),
         creativity: min(1.0, state.creativity + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks can dampen spontaneity, leading to decreased impulsivity and creativity.
-    %__MODULE__{
+    %{
       state
       | impulsivity: max(0.5, state.impulsivity - 0.2),
         creativity: max(0.6, state.creativity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_challenge}) do
+  def handle_event(state, %{type: :unexpected_challenge}) do
     # Unexpected challenges can enhance adaptability, leading to more spontaneous problem-solving.
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.2),
         decision_flexibility: min(1.0, state.decision_flexibility + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
+  def handle_event(state, %{type: :stressful_situation}) do
     # Stressful situations may decrease spontaneity, reducing decision flexibility and adaptability.
-    %__MODULE__{
+    %{
       state
       | decision_flexibility: max(0.4, state.decision_flexibility - 0.25),
         adaptability: max(0.5, state.adaptability - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

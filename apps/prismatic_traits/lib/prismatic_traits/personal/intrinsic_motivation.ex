@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
   Handles the success_achievement event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personal.IntrinsicMotivation{}
@@ -112,50 +112,49 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :success_achievement}) do
+  def handle_event(state, %{type: :success_achievement}) do
     # Success in achieving a goal boosts intrinsic motivation by reinforcing self-efficacy and satisfaction.
-    %__MODULE__{
+    %{
       state
       | goal_setting: min(1.0, state.goal_setting + 0.1),
         self_regulation: min(1.0, state.self_regulation + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback_experience}) do
+  def handle_event(state, %{type: :setback_experience}) do
     # Experiencing a setback may temporarily lower intrinsic motivation but often strengthens resilience.
-    %__MODULE__{
+    %{
       state
       | persistence: max(0.3, state.persistence - 0.1),
         self_regulation: max(0.4, state.self_regulation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :creative_inspiration}) do
+  def handle_event(state, %{type: :creative_inspiration}) do
     # Encountering creative inspiration significantly boosts intrinsic motivation by exciting curiosity and expression.
-    %__MODULE__{
+    %{
       state
       | curiosity: min(1.0, state.curiosity + 0.15),
         creative_expression: min(1.0, state.creative_expression + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can decrease intrinsic motivation, especially if perceived as unconstructive.
-    %__MODULE__{
+    %{
       state
       | persistence: max(0.3, state.persistence - 0.15),
         goal_setting: max(0.4, state.goal_setting - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

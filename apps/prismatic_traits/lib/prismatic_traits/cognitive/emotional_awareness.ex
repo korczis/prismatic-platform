@@ -13,87 +13,54 @@ defmodule PrismaticTraits.Cognitive.EmotionalAwareness do
   - `empathetic_response` - Empathetic response (0.0 to 1.0)
   - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
   - `stress_adaptability` - Stress adaptability (0.0 to 1.0)Emotional awareness represents the cognitive ability to perceive and interpret emotional signals in oneself and others. It influences behaviors like empathetic communication, effective conflict resolution, and adaptive stress management, often promoting harmonious interactions and emotional balance.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.Empathy,
-      PrismaticTraits.Cognitive.Adaptability,
-      PrismaticTraits.Cognitive.SocialIntelligence
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Apathy,
-      PrismaticTraits.Cognitive.RigidThinking,
-      PrismaticTraits.Cognitive.Impulsivity
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :empathetic_communication,
-      :emotional_regulation,
-      :conflict_resolution,
-      :stress_management,
-      :social_perception
-    ],
-    prompt_instructions: """
-    Express emotional awareness by demonstrating a nuanced understanding of emotional dynamics.
+  """
 
-    Specifically:
-    - Utilize a compassionate and empathetic tone
-    - Choose language that acknowledges feelings and perspectives
-    - Frame interactions with a focus on mutual understanding
-    - Express emotions in a balanced and constructive manner
-    - Approach interactions with patience and openness
-    """,
-    state: [
-      emotional_perception: 0.8,
-      empathetic_response: 0.75,
-      emotional_regulation: 0.7,
-      stress_adaptability: 0.65
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.EmotionalAwareness{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.EmotionalAwareness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalAwareness)
-    true
+      iex> state = %PrismaticTraits.Cognitive.EmotionalAwareness{}
+      iex> event = %{type: :positive_interaction}
+      iex> updated_state = PrismaticTraits.Cognitive.EmotionalAwareness.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalAwareness)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions boost emotional perception and empathetic response, reinforcing emotional awareness.
-    %__MODULE__{
+    %{
       state
       | emotional_perception: min(1.0, state.emotional_perception + 0.1),
         empathetic_response: min(1.0, state.empathetic_response + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge emotional regulation and stress adaptability, requiring conscious effort to maintain.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.3, state.emotional_regulation - 0.2),
         stress_adaptability: max(0.3, state.stress_adaptability - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress levels can impair emotional processing, decreasing emotional perception and regulation.
-    %__MODULE__{
+    %{
       state
       | emotional_perception: max(0.4, state.emotional_perception - 0.15),
         emotional_regulation: max(0.4, state.emotional_regulation - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments enhance all aspects of emotional awareness, promoting growth and understanding.
-    %__MODULE__{
+    %{
       state
       | emotional_perception: min(1.0, state.emotional_perception + 0.2),
         empathetic_response: min(1.0, state.empathetic_response + 0.2),
@@ -102,28 +69,27 @@ def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.EmotionalAwareness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.EmotionalAwareness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.EmotionalAwareness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.EmotionalAwareness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_perception = Map.get(state, :emotional_perception, 0.7)
     empathetic_response = Map.get(state, :empathetic_response, 0.7)
     emotional_regulation = Map.get(state, :emotional_regulation, 0.7)

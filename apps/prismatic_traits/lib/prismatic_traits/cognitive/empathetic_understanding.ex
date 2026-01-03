@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.EmpatheticUnderstanding do
           active_listening: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In a positive interaction, empathetic understanding is heightened, leading to more profound connections.
@@ -93,10 +92,10 @@ defmodule PrismaticTraits.Cognitive.EmpatheticUnderstanding do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.EmpatheticUnderstanding{}
     iex> event = %{type: :positive_interaction}
@@ -104,67 +103,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmpatheticUnderstanding)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions boost the ability to connect and resonate with others emotionally.
-    %__MODULE__{
-      state
-      | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
-        interpersonal_connection: min(1.0, state.interpersonal_connection + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations challenge empathetic understanding, requiring more effort to maintain.
-    %__MODULE__{
-      state
-      | compassionate_response: max(0.5, state.compassionate_response - 0.15),
-        conflict_resolution: max(0.5, state.conflict_resolution - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :isolated_context}) do
-    # Isolation decreases opportunities for empathetic engagement, reducing its expression.
-    %__MODULE__{
-      state
-      | emotional_resonance: max(0.6, state.emotional_resonance - 0.2),
-        active_listening: max(0.6, state.active_listening - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :group_interaction}) do
-    # Group interactions enhance shared understanding but require effort to maintain individual connections.
-    %__MODULE__{
-      state
-      | interpersonal_connection: min(1.0, state.interpersonal_connection + 0.05),
-        active_listening: min(1.0, state.active_listening + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.EmpatheticUnderstanding.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.EmpatheticUnderstanding.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.EmpatheticUnderstanding.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.EmpatheticUnderstanding.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_resonance = Map.get(state, :emotional_resonance, 0.85)
     active_listening = Map.get(state, :active_listening, 0.88)
 

@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Determination do
           stress_management: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster determination, reinforcing resolve and motivation.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.Determination do
     ]
 
   @impl true
-@doc """
-Handles the goal_achievement event and updates trait state.
+  @doc """
+  Handles the goal_achievement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Determination{}
     iex> event = %{type: :goal_achievement}
@@ -112,67 +111,29 @@ Handles the goal_achievement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Determination)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
+  """
 
-    # Successfully achieving a goal boosts determination, enhancing focus and perseverance.
-    %__MODULE__{
-      state
-      | goal_focus: min(1.0, state.goal_focus + 0.1),
-        perseverance: min(1.0, state.perseverance + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
-    # Experiencing a setback can challenge determination, slightly reducing focus and resilience.
-    %__MODULE__{
-      state
-      | goal_focus: max(0.5, state.goal_focus - 0.1),
-        resilience_level: max(0.5, state.resilience_level - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :motivation_boost}) do
-    # An external motivation boost enhances determination, improving perseverance and stress management.
-    %__MODULE__{
-      state
-      | perseverance: min(1.0, state.perseverance + 0.15),
-        stress_management: min(1.0, state.stress_management + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
-    # High stress levels challenge determination, reducing stress management and resilience.
-    %__MODULE__{
-      state
-      | stress_management: max(0.4, state.stress_management - 0.2),
-        resilience_level: max(0.5, state.resilience_level - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Determination.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Determination.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Determination.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Determination.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_focus = Map.get(state, :goal_focus, 0.8)
     perseverance = Map.get(state, :perseverance, 0.85)
     resilience_level = Map.get(state, :resilience_level, 0.75)

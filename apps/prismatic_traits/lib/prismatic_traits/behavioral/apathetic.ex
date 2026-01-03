@@ -82,42 +82,42 @@ defmodule PrismaticTraits.Behavioral.Apathetic do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_positive_interaction}) do
+  def handle_event(state, %{type: :encounter_positive_interaction}) do
     # Positive interactions have minimal impact on the apathetic trait, maintaining low emotional responsiveness.
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.05),
         social_engagement: min(1.0, state.social_engagement + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_conflict}) do
+  def handle_event(state, %{type: :encounter_conflict}) do
     # Conflicts trigger a withdrawal response, reducing social engagement and communication.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.2, state.social_engagement - 0.1),
         expressive_communication: max(0.2, state.expressive_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :face_challenging_task}) do
+  def handle_event(state, %{type: :face_challenging_task}) do
     # Challenging tasks decrease task persistence as the trait seeks to avoid complexity.
-    %__MODULE__{
+    %{
       state
       | task_persistence: max(0.2, state.task_persistence - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :engage_creative_task}) do
+  def handle_event(state, %{type: :engage_creative_task}) do
     # Creative tasks slightly increase engagement by providing a mild interest boost.
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.1),
         expressive_communication: min(1.0, state.expressive_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

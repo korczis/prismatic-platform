@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalProcessing do
           problem_solving: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances analytical clarity and precision.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalProcessing do
     ]
 
   @impl true
-@doc """
-Handles the complex_problem_encountered event and updates trait state.
+  @doc """
+  Handles the complex_problem_encountered event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalProcessing{}
     iex> event = %{type: :complex_problem_encountered}
@@ -114,66 +113,29 @@ Handles the complex_problem_encountered event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalProcessing)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_problem_encountered}) do
+  """
 
-    # Encountering a complex problem enhances pattern recognition and logical reasoning as the trait is stimulated.
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.10),
-        logical_reasoning: min(1.0, state.logical_reasoning + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
-    # High pressure situations lead to a decrease in decision-making efficiency due to stress.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.20),
-        problem_solving: max(0.2, state.problem_solving - 0.10)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback_received}) do
-    # Receiving positive feedback boosts confidence, thus enhancing critical thinking.
-    %__MODULE__{
-      state
-      | critical_thinking: min(1.0, state.critical_thinking + 0.10)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :distracting_environment}) do
-    # A distracting environment reduces the ability for logical reasoning and pattern recognition.
-    %__MODULE__{
-      state
-      | logical_reasoning: max(0.3, state.logical_reasoning - 0.15),
-        pattern_recognition: max(0.3, state.pattern_recognition - 0.10)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalProcessing.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalProcessing.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalProcessing.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalProcessing.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_thinking = Map.get(state, :critical_thinking, 0.7)
     pattern_recognition = Map.get(state, :pattern_recognition, 0.7)
     _logical_reasoning = Map.get(state, :logical_reasoning, 0.7)

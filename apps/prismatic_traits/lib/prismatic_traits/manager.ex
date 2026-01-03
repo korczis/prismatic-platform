@@ -66,18 +66,18 @@ defmodule PrismaticTraits.Manager do
   end
 
   @doc """
-  Removes a trait from the collection.
+   Removes a trait from the collection.
 
-  ## Examples
+   ## Examples
 
-      iex> alias PrismaticTraits.Manager
-      iex> traits = Manager.new([{String, %{value: "test"}}, {:atom, %{active: true}}])
-      iex> updated = Manager.remove_trait(traits, String)
-      iex> Map.has_key?(updated, String)
-      false
-      iex> Map.size(updated)
-      1Updates a trait's state in the collection.
- """
+       iex> alias PrismaticTraits.Manager
+       iex> traits = Manager.new([{String, %{value: "test"}}, {:atom, %{active: true}}])
+       iex> updated = Manager.remove_trait(traits, String)
+       iex> Map.has_key?(updated, String)
+       false
+       iex> Map.size(updated)
+       1Updates a trait's state in the collection.
+  """
   @spec update_trait(trait_collection(), trait_module(), trait_state()) :: trait_collection()
   def update_trait(traits, module, new_state) do
     if Map.has_key?(traits, module) do
@@ -161,8 +161,8 @@ defmodule PrismaticTraits.Manager do
   end
 
   @doc """
-  Returns the dominant trait in the collection for a given context.Returns traits compatible with a given trait.
- """
+   Returns the dominant trait in the collection for a given context.Returns traits compatible with a given trait.
+  """
   @spec compatible_with(trait_collection(), trait_module()) :: [trait_module()]
   def compatible_with(traits, target_module) do
     target_compatible = target_module.compatible_traits()
@@ -175,8 +175,8 @@ defmodule PrismaticTraits.Manager do
   end
 
   @doc """
-  Returns traits opposing a given trait.Filters traits by type.
- """
+   Returns traits opposing a given trait.Filters traits by type.
+  """
   @spec filter_by_type(trait_collection(), atom()) :: trait_collection()
   def filter_by_type(traits, trait_type) do
     traits

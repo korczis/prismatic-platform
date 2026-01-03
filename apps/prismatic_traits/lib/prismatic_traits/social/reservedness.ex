@@ -79,43 +79,43 @@ defmodule PrismaticTraits.Social.Reservedness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions provide comfort, allowing slight increases in engagement and expression.
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.1),
         verbal_expression: min(1.0, state.verbal_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions lead to withdrawal, decreasing engagement and expression.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.2, state.social_engagement - 0.2),
         verbal_expression: max(0.2, state.verbal_expression - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :large_group_setting}) do
+  def handle_event(state, %{type: :large_group_setting}) do
     # Large groups can be overwhelming, leading to further reservedness.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.2, state.social_engagement - 0.15),
         energy_management: max(0.2, state.energy_management - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
+  def handle_event(state, %{type: :familiar_environment}) do
     # Familiar environments ease anxiety, boosting engagement and regulation.
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.1),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

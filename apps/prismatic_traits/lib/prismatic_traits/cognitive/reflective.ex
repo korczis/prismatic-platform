@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Reflective do
           analytical_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the reflective trait, encouraging openness to new perspectives.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.Reflective do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Reflective{}
     iex> event = %{type: :positive_feedback}
@@ -117,67 +116,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Reflective)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces the reflective trait by encouraging confidence in introspection and analysis.
-    %__MODULE__{
-      state
-      | introspection: min(1.0, state.introspection + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback can cause the reflective trait to become overly cautious, reducing its effectiveness.
-    %__MODULE__{
-      state
-      | introspection: max(0.2, state.introspection - 0.2),
-        decision_making: max(0.2, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
-    # Complex problems stimulate the reflective trait, enhancing analytical thinking and introspection.
-    %__MODULE__{
-      state
-      | analytical_thinking: min(1.0, state.analytical_thinking + 0.15),
-        introspection: min(1.0, state.introspection + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
-    # Urgent decisions may pressure the reflective trait, limiting time for thorough analysis and reflection.
-    %__MODULE__{
-      state
-      | decision_making: max(0.2, state.decision_making - 0.2),
-        analytical_thinking: max(0.2, state.analytical_thinking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Reflective.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Reflective.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Reflective.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Reflective.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     introspection = Map.get(state, :introspection, 0.8)
     decision_making = Map.get(state, :decision_making, 0.75)
 

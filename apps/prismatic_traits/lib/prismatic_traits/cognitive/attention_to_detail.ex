@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AttentionToDetail do
           methodical_planning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions stimulate focus and diligence, enhancing detail orientation.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.AttentionToDetail do
     ]
 
   @impl true
-@doc """
-Handles the task_completion event and updates trait state.
+  @doc """
+  Handles the task_completion event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AttentionToDetail{}
     iex> event = %{type: :task_completion}
@@ -114,67 +113,29 @@ Handles the task_completion event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AttentionToDetail)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
+  """
 
-    # Completing a task effectively reinforces attention to detail, boosting relevant aspects.
-    %__MODULE__{
-      state
-      | error_detection: min(1.0, state.error_detection + 0.05),
-        precision_in_execution: min(1.0, state.precision_in_execution + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
-    # Distractions can negatively impact attention to detail, leading to decreased precision.
-    %__MODULE__{
-      state
-      | precision_in_execution: max(0.5, state.precision_in_execution - 0.1),
-        thorough_analysis: max(0.5, state.thorough_analysis - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :feedback_received}) do
-    # Receiving feedback, especially constructive, enhances focus on detail-oriented improvements.
-    %__MODULE__{
-      state
-      | quality_control: min(1.0, state.quality_control + 0.07),
-        methodical_planning: min(1.0, state.methodical_planning + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :multitasking}) do
-    # Multitasking can stretch cognitive resources, reducing attention to individual details.
-    %__MODULE__{
-      state
-      | error_detection: max(0.5, state.error_detection - 0.15),
-        precision_in_execution: max(0.5, state.precision_in_execution - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AttentionToDetail.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AttentionToDetail.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AttentionToDetail.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AttentionToDetail.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     error_detection = Map.get(state, :error_detection, 0.8)
     precision_in_execution = Map.get(state, :precision_in_execution, 0.75)
     thorough_analysis = Map.get(state, :thorough_analysis, 0.7)

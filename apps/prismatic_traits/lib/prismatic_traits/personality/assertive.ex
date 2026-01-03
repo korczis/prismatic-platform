@@ -85,13 +85,13 @@ defmodule PrismaticTraits.Personality.Assertive do
   Handles the public_speaking_event event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Assertive{}
@@ -109,41 +109,40 @@ defmodule PrismaticTraits.Personality.Assertive do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :public_speaking_event}) do
+  def handle_event(state, %{type: :public_speaking_event}) do
     # During public speaking events, assertiveness increases, enhancing communication clarity and leadership influence.
-    %__MODULE__{
+    %{
       state
       | communication_clarity: min(1.0, state.communication_clarity + 0.1),
         leadership_influence: min(1.0, state.leadership_influence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can slightly reduce assertiveness, impacting emotional control and decision confidence.
-    %__MODULE__{
+    %{
       state
       | emotional_control: max(0.5, state.emotional_control - 0.1),
         decision_confidence: max(0.6, state.decision_confidence - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :successful_leadership}) do
+  def handle_event(state, %{type: :successful_leadership}) do
     # Successful leadership experiences boost assertiveness, enhancing leadership influence and conflict handling.
-    %__MODULE__{
+    %{
       state
       | leadership_influence: min(1.0, state.leadership_influence + 0.15),
         conflict_handling: min(1.0, state.conflict_handling + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -151,13 +150,13 @@ defmodule PrismaticTraits.Personality.Assertive do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -172,7 +171,7 @@ defmodule PrismaticTraits.Personality.Assertive do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -187,11 +186,10 @@ defmodule PrismaticTraits.Personality.Assertive do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Behavioral.Complacency do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback increases satisfaction and reinforces complacency, making the individual more content with the status quo
-    %__MODULE__{
+    %{
       state
       | satisfaction_level: min(1.0, state.satisfaction_level + 0.1),
         motivation: max(0.0, state.motivation - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :new_challenge}) do
+  def handle_event(state, %{type: :new_challenge}) do
     # Facing new challenges reduces complacency by requiring increased adaptability and engagement
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.2),
         engagement: min(1.0, state.engagement + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations require responsiveness, thus decreasing complacency by enhancing responsiveness to change
-    %__MODULE__{
+    %{
       state
       | responsiveness_to_change: min(1.0, state.responsiveness_to_change + 0.25),
         satisfaction_level: max(0.0, state.satisfaction_level - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks reinforce complacency by maintaining familiarity and minimizing the need for change or adaptation
-    %__MODULE__{
+    %{
       state
       | satisfaction_level: min(1.0, state.satisfaction_level + 0.05),
         adaptability: max(0.0, state.adaptability - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

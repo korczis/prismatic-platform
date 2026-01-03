@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.DetailedThinking do
           comprehensive_evaluation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, the detailed thinker thrives by exploring nuances and complex ideas.
@@ -94,10 +93,10 @@ defmodule PrismaticTraits.Cognitive.DetailedThinking do
     ]
 
   @impl true
-@doc """
-Handles the gain_new_information event and updates trait state.
+  @doc """
+  Handles the gain_new_information event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DetailedThinking{}
     iex> event = %{type: :gain_new_information}
@@ -105,65 +104,29 @@ Handles the gain_new_information event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetailedThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :gain_new_information}) do
+  """
 
-    # When detailed thinkers gain new information, their capacity for critical analysis and comprehensive evaluation increases.
-    %__MODULE__{
-      state
-      | critical_analysis: min(1.0, state.critical_analysis + 0.1),
-        comprehensive_evaluation: min(1.0, state.comprehensive_evaluation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :face_deadline}) do
-    # Facing a deadline can decrease systematic thinking as the pressure might hinder thorough analysis.
-    %__MODULE__{
-      state
-      | systematic_thinking: max(0.5, state.systematic_thinking - 0.2),
-        detail_orientation: max(0.6, state.detail_orientation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :resolve_conflict}) do
-    # Resolving conflict may require stepping back from detail-oriented focus, affecting critical analysis.
-    %__MODULE__{
-      state
-      | critical_analysis: max(0.6, state.critical_analysis - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :reflect_on_results}) do
-    # Reflection on outcomes encourages detailed thinkers to enhance their comprehensive evaluation.
-    %__MODULE__{
-      state
-      | comprehensive_evaluation: min(1.0, state.comprehensive_evaluation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DetailedThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DetailedThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DetailedThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DetailedThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     critical_analysis = Map.get(state, :critical_analysis, 0.7)
     detail_orientation = Map.get(state, :detail_orientation, 0.7)
     _systematic_thinking = Map.get(state, :systematic_thinking, 0.7)

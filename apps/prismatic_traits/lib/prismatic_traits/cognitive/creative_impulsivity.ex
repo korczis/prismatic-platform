@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CreativeImpulsivity do
           novelty_seeking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions fuel increased creativity and idea flow.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.CreativeImpulsivity do
     ]
 
   @impl true
-@doc """
-Handles the new_experience event and updates trait state.
+  @doc """
+  Handles the new_experience event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CreativeImpulsivity{}
     iex> event = %{type: :new_experience}
@@ -114,67 +113,29 @@ Handles the new_experience event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CreativeImpulsivity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :new_experience}) do
+  """
 
-    # New experiences enhance the creative impulsivity trait by providing fresh stimuli and ideas.
-    %__MODULE__{
-      state
-      | idea_generation: min(1.0, state.idea_generation + 0.1),
-        novelty_seeking: min(1.0, state.novelty_seeking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks may dampen creative impulses by reducing engagement and stimulation.
-    %__MODULE__{
-      state
-      | idea_generation: max(0.2, state.idea_generation - 0.1),
-        flexible_thinking: max(0.2, state.flexible_thinking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_project}) do
-    # Collaborative projects can boost creative thinking by introducing diverse perspectives and ideas.
-    %__MODULE__{
-      state
-      | flexible_thinking: min(1.0, state.flexible_thinking + 0.15),
-        intuitive_decision_making: min(1.0, state.intuitive_decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :criticism_received}) do
-    # Receiving criticism may temporarily lower creative impulses, especially if perceived as negative.
-    %__MODULE__{
-      state
-      | risk_taking: max(0.2, state.risk_taking - 0.2),
-        novelty_seeking: max(0.2, state.novelty_seeking - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CreativeImpulsivity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CreativeImpulsivity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CreativeImpulsivity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CreativeImpulsivity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     idea_generation = Map.get(state, :idea_generation, 0.8)
     _risk_taking = Map.get(state, :risk_taking, 0.7)
     _intuitive_decision_making = Map.get(state, :intuitive_decision_making, 0.75)

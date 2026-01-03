@@ -91,13 +91,13 @@ defmodule PrismaticTraits.Affective.Dependence do
   Handles the positive_reinforcement event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Dependence{}
@@ -115,50 +115,49 @@ defmodule PrismaticTraits.Affective.Dependence do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement enhances the emotional responsiveness and validation-seeking aspects of the Dependence trait.
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.1),
         validation_seeking: min(1.0, state.validation_seeking + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :social_conflict}) do
+  def handle_event(state, %{type: :social_conflict}) do
     # Social conflicts tend to decrease the emotional responsiveness and relationship nurturing aspects due to stress.
-    %__MODULE__{
+    %{
       state
       | emotional_responsiveness: max(0.2, state.emotional_responsiveness - 0.2),
         relationship_nurturing: max(0.2, state.relationship_nurturing - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions boost decision-making support and social sensitivity, reinforcing trust.
-    %__MODULE__{
+    %{
       state
       | decision_making_support: min(1.0, state.decision_making_support + 0.1),
         social_sensitivity: min(1.0, state.social_sensitivity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Criticism can reduce validation-seeking and social sensitivity as a protective response.
-    %__MODULE__{
+    %{
       state
       | validation_seeking: max(0.3, state.validation_seeking - 0.2),
         social_sensitivity: max(0.3, state.social_sensitivity - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -166,13 +165,13 @@ defmodule PrismaticTraits.Affective.Dependence do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -187,7 +186,7 @@ defmodule PrismaticTraits.Affective.Dependence do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -202,11 +201,10 @@ defmodule PrismaticTraits.Affective.Dependence do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

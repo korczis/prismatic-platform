@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Carelessness do
           error_rate: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, carelessness may be perceived as spontaneity and adaptability.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Carelessness do
     ]
 
   @impl true
-@doc """
-Handles the overload event and updates trait state.
+  @doc """
+  Handles the overload event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Carelessness{}
     iex> event = %{type: :overload}
@@ -113,67 +112,29 @@ Handles the overload event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Carelessness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :overload}) do
+  """
 
-    # When faced with overload, the attention to detail decreases as the individual may prioritize speed over accuracy to cope.
-    %__MODULE__{
-      state
-      | attention_to_detail: max(0.2, state.attention_to_detail - 0.2),
-        error_rate: min(1.0, state.error_rate + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Performing routine tasks may slightly improve task completion as familiarity reduces the cognitive load.
-    %__MODULE__{
-      state
-      | task_completion: min(1.0, state.task_completion + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :critical_task}) do
-    # During critical tasks, the lack of care can lead to an increased error rate and decreased problem-solving capacity.
-    %__MODULE__{
-      state
-      | problem_solving: max(0.3, state.problem_solving - 0.2),
-        error_rate: min(1.0, state.error_rate + 0.3)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
-    # Engaging in creative tasks can bolster decision-making and reduce perceived error rate due to flexibility.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.2),
-        error_rate: max(0.1, state.error_rate - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Carelessness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Carelessness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Carelessness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Carelessness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     attention_to_detail = Map.get(state, :attention_to_detail, 0.4)
     decision_making = Map.get(state, :decision_making, 0.6)
     _problem_solving = Map.get(state, :problem_solving, 0.5)

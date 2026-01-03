@@ -14,116 +14,81 @@ defmodule PrismaticTraits.Cognitive.Competitive do
   - `competitive_edge` - Competitive edge (0.0 to 1.0)
   - `risk_taking` - Risk taking (0.0 to 1.0)
   - `strategic_planning` - Strategic planning (0.0 to 1.0)The competitive trait is characterized by a strong desire to achieve and outperform others. Individuals with this trait often set high standards for themselves and are driven by goals and challenges. Their thinking patterns are strategic, often focused on how to gain an advantage or improve efficiency, and their communication style tends to be assertive and results-oriented.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.StrategicThinking,
-      PrismaticTraits.Cognitive.Ambitious,
-      PrismaticTraits.Cognitive.Resilient
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Collaborative,
-      PrismaticTraits.Cognitive.Easygoing,
-      PrismaticTraits.Cognitive.Peaceful
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :goal_setting,
-      :performance_motivation,
-      :competitive_edge,
-      :risk_taking,
-      :strategic_planning
-    ],
-    prompt_instructions: """
-    Express the competitive trait by emphasizing ambition and determination.
+  """
 
-    Specifically:
-    - Use an assertive tone that conveys confidence and decisiveness
-    - Choose words that reflect strength, drive, and a focus on achievement
-    - Frame perspectives in terms of overcoming challenges and aiming for success
-    - Emotionally express a passion for winning and excelling
-    - Approach interactions with a focus on strategic advantage and results
-    """,
-    state: [
-      goal_setting: 0.85,
-      performance_motivation: 0.9,
-      competitive_edge: 0.8,
-      risk_taking: 0.75,
-      strategic_planning: 0.8
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the positive_challenge event and updates trait state.
+  @doc """
+  Handles the positive_challenge event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.Competitive{}
-    iex> event = %{type: :positive_challenge}
-    iex> updated_state = PrismaticTraits.Cognitive.Competitive.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Competitive)
-    true
+      iex> state = %PrismaticTraits.Cognitive.Competitive{}
+      iex> event = %{type: :positive_challenge}
+      iex> updated_state = PrismaticTraits.Cognitive.Competitive.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.Competitive)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_challenge}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :positive_challenge}) do
     # A positive challenge enhances competitive traits, boosting motivation and drive.
-    %__MODULE__{
+    %{
       state
       | goal_setting: min(1.0, state.goal_setting + 0.1),
         performance_motivation: min(1.0, state.performance_motivation + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # A setback may temporarily reduce competitive edge and motivation.
-    %__MODULE__{
+    %{
       state
       | competitive_edge: max(0.2, state.competitive_edge - 0.2),
         performance_motivation: max(0.2, state.performance_motivation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_support}) do
+  def handle_event(state, %{type: :group_support}) do
     # Support from a group enhances strategic planning and motivation.
-    %__MODULE__{
+    %{
       state
       | strategic_planning: min(1.0, state.strategic_planning + 0.2),
         performance_motivation: min(1.0, state.performance_motivation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_situation}) do
+  def handle_event(state, %{type: :high_stakes_situation}) do
     # High stakes situations increase risk-taking and competitive edge.
-    %__MODULE__{
+    %{
       state
       | risk_taking: min(1.0, state.risk_taking + 0.2),
         competitive_edge: min(1.0, state.competitive_edge + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Competitive.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Competitive.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Competitive.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Competitive.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_setting = Map.get(state, :goal_setting, 0.85)
     performance_motivation = Map.get(state, :performance_motivation, 0.9)
     competitive_edge = Map.get(state, :competitive_edge, 0.8)

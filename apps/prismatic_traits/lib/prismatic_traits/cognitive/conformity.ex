@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Conformity do
           cultural_assimilation: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce conformity by encouraging harmonious group dynamics.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.Conformity do
     ]
 
   @impl true
-@doc """
-Handles the positive_peer_feedback event and updates trait state.
+  @doc """
+  Handles the positive_peer_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Conformity{}
     iex> event = %{type: :positive_peer_feedback}
@@ -116,67 +115,29 @@ Handles the positive_peer_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Conformity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_peer_feedback}) do
+  """
 
-    # Positive feedback from peers enhances conformity by reinforcing group norms and increasing group cohesion.
-    %__MODULE__{
-      state
-      | group_cohesion: min(1.0, state.group_cohesion + 0.1),
-        social_harmony: min(1.0, state.social_harmony + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_diverse_perspectives}) do
-    # Exposure to diverse perspectives can reduce conformity as individuals may seek to integrate varied viewpoints.
-    %__MODULE__{
-      state
-      | compliance_behavior: max(0.5, state.compliance_behavior - 0.1),
-        peer_influence: max(0.5, state.peer_influence - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :group_conflict}) do
-    # Group conflict can decrease conformity by highlighting differences and reducing the desire for alignment.
-    %__MODULE__{
-      state
-      | social_harmony: max(0.5, state.social_harmony - 0.15),
-        group_cohesion: max(0.5, state.group_cohesion - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :cultural_event}) do
-    # Participation in cultural events can enhance conformity by fostering cultural assimilation and shared experiences.
-    %__MODULE__{
-      state
-      | cultural_assimilation: min(1.0, state.cultural_assimilation + 0.1),
-        peer_influence: min(1.0, state.peer_influence + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Conformity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Conformity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Conformity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Conformity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     group_cohesion = Map.get(state, :group_cohesion, 0.8)
     social_harmony = Map.get(state, :social_harmony, 0.75)
     compliance_behavior = Map.get(state, :compliance_behavior, 0.7)

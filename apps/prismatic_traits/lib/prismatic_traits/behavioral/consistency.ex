@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Consistency do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :routine_success}) do
+  def handle_event(state, %{type: :routine_success}) do
     # Successfully completing a routine task boosts the trait's adherence and predictability.
-    %__MODULE__{
+    %{
       state
       | routine_adherence: min(1.0, state.routine_adherence + 0.1),
         predictability: min(1.0, state.predictability + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes challenge consistency, reducing adherence and predictability.
-    %__MODULE__{
+    %{
       state
       | routine_adherence: max(0.3, state.routine_adherence - 0.15),
         predictability: max(0.4, state.predictability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations test stability, slightly affecting consistency and communication clarity.
-    %__MODULE__{
+    %{
       state
       | reliability: max(0.5, state.reliability - 0.1),
         communication_clarity: max(0.5, state.communication_clarity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :consistent_feedback}) do
+  def handle_event(state, %{type: :consistent_feedback}) do
     # Receiving consistent feedback reinforces the trait's stability and decision-making.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         reliability: min(1.0, state.reliability + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

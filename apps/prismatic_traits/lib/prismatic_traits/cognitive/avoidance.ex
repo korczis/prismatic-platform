@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Avoidance do
           comfort_seeking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide reassurance, slightly reducing avoidance.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.Avoidance do
     ]
 
   @impl true
-@doc """
-Handles the challenge_encountered event and updates trait state.
+  @doc """
+  Handles the challenge_encountered event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Avoidance{}
     iex> event = %{type: :challenge_encountered}
@@ -112,67 +111,29 @@ Handles the challenge_encountered event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Avoidance)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :challenge_encountered}) do
+  """
 
-    # Encountering a challenge tends to increase avoidance as the individual seeks to evade difficult situations.
-    %__MODULE__{
-      state
-      | avoidance_level: min(1.0, state.avoidance_level + 0.1),
-        decision_hesitance: min(1.0, state.decision_hesitance + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback can reduce avoidance tendencies by boosting confidence and perceived support.
-    %__MODULE__{
-      state
-      | avoidance_level: max(0.5, state.avoidance_level - 0.1),
-        decision_hesitance: max(0.5, state.decision_hesitance - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations typically amplify avoidance behaviors as a protective response.
-    %__MODULE__{
-      state
-      | avoidance_level: min(1.0, state.avoidance_level + 0.15),
-        risk_aversion: min(1.0, state.risk_aversion + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # A supportive environment can lower avoidance by providing safety and reassurance.
-    %__MODULE__{
-      state
-      | comfort_seeking: max(0.5, state.comfort_seeking - 0.1),
-        risk_aversion: max(0.5, state.risk_aversion - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Avoidance.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Avoidance.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Avoidance.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Avoidance.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     avoidance_level = Map.get(state, :avoidance_level, 0.7)
     decision_hesitance = Map.get(state, :decision_hesitance, 0.8)
 

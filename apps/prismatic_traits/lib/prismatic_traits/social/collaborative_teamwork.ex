@@ -80,9 +80,9 @@ defmodule PrismaticTraits.Social.CollaborativeTeamwork do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
+  def handle_event(state, %{type: :successful_collaboration}) do
     # Successful collaboration strengthens teamwork dynamics, enhancing active listening and problem-solving abilities.
-    %__MODULE__{
+    %{
       state
       | active_listening: min(1.0, state.active_listening + 0.1),
         problem_solving: min(1.0, state.problem_solving + 0.1),
@@ -90,34 +90,34 @@ defmodule PrismaticTraits.Social.CollaborativeTeamwork do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_conflict}) do
+  def handle_event(state, %{type: :team_conflict}) do
     # Team conflict challenges the trait, potentially reducing empathy and conflict resolution skills due to stress and tension.
-    %__MODULE__{
+    %{
       state
       | empathy: max(0.2, state.empathy - 0.2),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback boosts morale and enhances communication effectiveness and empathy.
-    %__MODULE__{
+    %{
       state
       | communication_effectiveness: min(1.0, state.communication_effectiveness + 0.1),
         empathy: min(1.0, state.empathy + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :deadline_pressure}) do
+  def handle_event(state, %{type: :deadline_pressure}) do
     # Pressure from deadlines can strain collaboration, slightly reducing active listening and problem-solving abilities.
-    %__MODULE__{
+    %{
       state
       | active_listening: max(0.3, state.active_listening - 0.1),
         problem_solving: max(0.3, state.problem_solving - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

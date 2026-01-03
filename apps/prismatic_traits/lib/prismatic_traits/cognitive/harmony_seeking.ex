@@ -14,116 +14,81 @@ defmodule PrismaticTraits.Cognitive.HarmonySeeking do
   - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
   - `collaborative_decision_making` - Collaborative decision making (0.0 to 1.0)
   - `empathetic_communication` - Empathetic communication (0.0 to 1.0)The HarmonySeeking trait embodies a natural inclination towards creating and maintaining peaceful and balanced environments. Individuals with this trait often prioritize understanding and empathy, aiming to minimize conflict and foster collaboration. This trait significantly influences how one approaches decision-making, conflict resolution, and interaction within groups.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.Empathy,
-      PrismaticTraits.Cognitive.CollaborativeThinking,
-      PrismaticTraits.Cognitive.AdaptiveThinking
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.AggressiveThinking,
-      PrismaticTraits.Cognitive.CompetitiveDrive,
-      PrismaticTraits.Cognitive.ConflictOrientation
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :conflict_resolution,
-      :group_cohesion,
-      :emotional_resilience,
-      :collaborative_decision_making,
-      :empathetic_communication
-    ],
-    prompt_instructions: """
-    Emphasize harmony and balance in all communications.
+  """
 
-    Specifically:
-    - Use a calm and reassuring tone
-    - Choose words that promote understanding and empathy
-    - Frame perspectives inclusively, considering all viewpoints
-    - Express emotions with sensitivity and consideration
-    - Approach interactions with a focus on finding common ground
-    """,
-    state: [
-      conflict_resolution: 0.7,
-      group_cohesion: 0.8,
-      emotional_resilience: 0.75,
-      collaborative_decision_making: 0.7,
-      empathetic_communication: 0.85
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.HarmonySeeking{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.HarmonySeeking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.HarmonySeeking)
-    true
+      iex> state = %PrismaticTraits.Cognitive.HarmonySeeking{}
+      iex> event = %{type: :positive_interaction}
+      iex> updated_state = PrismaticTraits.Cognitive.HarmonySeeking.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.HarmonySeeking)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance harmony-seeking behaviors by fostering an environment conducive to collaboration and understanding.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.2),
         group_cohesion: min(1.0, state.group_cohesion + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge harmony-seeking tendencies, potentially reducing the effectiveness of this trait in resolving disputes and maintaining balance.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.3, state.conflict_resolution - 0.25),
         emotional_resilience: max(0.4, state.emotional_resilience - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments reinforce the harmony-seeking trait, enhancing the ability to foster group cohesion and empathetic communication.
-    %__MODULE__{
+    %{
       state
       | group_cohesion: min(1.0, state.group_cohesion + 0.2),
         empathetic_communication: min(1.0, state.empathetic_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :adversarial_context}) do
+  def handle_event(state, %{type: :adversarial_context}) do
     # Adversarial contexts can significantly hinder the harmony-seeking trait, decreasing its influence on collaborative decision-making and emotional resilience.
-    %__MODULE__{
+    %{
       state
       | collaborative_decision_making: max(0.3, state.collaborative_decision_making - 0.15),
         emotional_resilience: max(0.3, state.emotional_resilience - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.HarmonySeeking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.HarmonySeeking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.HarmonySeeking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.HarmonySeeking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
     _group_cohesion = Map.get(state, :group_cohesion, 0.8)
     emotional_resilience = Map.get(state, :emotional_resilience, 0.75)

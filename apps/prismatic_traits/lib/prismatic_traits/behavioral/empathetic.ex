@@ -2,8 +2,39 @@ defmodule PrismaticTraits.Behavioral.Empathetic do
   @moduledoc """
   Empathetic trait implementation representing the ability to understand and share the feelings of others.
 
-  This trait reflects a tendency toward high emotional intelligence, compassion, and sensitivity, and influences behaviors or responses such as offering support, understanding perspectives, and building strong interpersonal connections.The Empathetic trait embodies the ability to deeply understand and share the feelings of others. It influences behaviors by fostering emotional connections, encouraging supportive interactions, and nurturing a compassionate outlook. Individuals with this trait are often seen as caring, understanding, and approachable, capable of building strong relationships through genuine empathy.
- """,
+  This trait reflects a tendency toward high emotional intelligence, compassion, and sensitivity, and influences behaviors or responses such as offering support, understanding perspectives, and building strong interpersonal connections. The Empathetic trait embodies the ability to deeply understand and share the feelings of others. It influences behaviors by fostering emotional connections, encouraging supportive interactions, and nurturing a compassionate outlook. Individuals with this trait are often seen as caring, understanding, and approachable, capable of building strong relationships through genuine empathy.
+  """
+
+  @default_context_modifiers %{
+    emotional_context: %{
+      positive: 1.2,
+      neutral: 1.0,
+      negative: 1.4,
+      intense: 1.3
+    },
+    social_setting: %{
+      intimate: 1.3,
+      small_group: 1.1,
+      large_group: 0.9,
+      public: 0.7
+    },
+    relationship_depth: %{
+      close: 1.4,
+      familiar: 1.1,
+      acquaintance: 1.0,
+      stranger: 0.8
+    }
+  }
+
+  use PrismaticTraits.TraitBehaviour,
+    trait_type: :behavioral,
+    category: :empathetic,
+    base_strength: 85,
+    description: """
+    Empathetic trait representing the ability to understand and share the feelings of others.
+    It influences emotional resonance, interpersonal sensitivity, compassionate communication, conflict resolution, and empathetic understanding.
+    Individuals with high empathy tend to use gentle and supportive tone, approach interactions with focus on building trust and rapport.
+    """,
     compatible_traits: [
       PrismaticTraits.Cognitive.EmotionalIntelligence,
       PrismaticTraits.Behavioral.Supportive,
@@ -40,59 +71,44 @@ defmodule PrismaticTraits.Behavioral.Empathetic do
       empathetic_understanding: 0.88
     ]
 
+  # Custom event handlers for this trait
+
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts empathetic traits as it reinforces positive connections and validation.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         interpersonal_sensitivity: min(1.0, state.interpersonal_sensitivity + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
+  def handle_event(state, %{type: :stressful_situation}) do
     # Stressful situations can decrease empathetic capabilities due to cognitive overload.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: max(0.2, state.emotional_resonance - 0.15),
         compassionate_communication: max(0.2, state.compassionate_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict presents challenges to empathy, requiring effort to maintain composure and understanding.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.2),
         empathetic_understanding: max(0.2, state.empathetic_understanding - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments enhance empathy by providing emotional safety and encouragement.
-    %__MODULE__{
+    %{
       state
       | interpersonal_sensitivity: min(1.0, state.interpersonal_sensitivity + 0.1),
         compassionate_communication: min(1.0, state.compassionate_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
-
-  @impl true
-  def prompt_instructions(state) do
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.85)
-    interpersonal_sensitivity = Map.get(state, :interpersonal_sensitivity, 0.9)
-
-    """
-    When expressing empathy, focus on creating a connection that resonates emotionally and is sensitive to interpersonal dynamics.
-
-    Specifically:
-    - Use language that reflects warmth and openness
-    - Emphasize understanding and emotional support
-    - Tailor your approach to be sensitive to the listener's needs
-    - Create a safe space for sharing and vulnerability
-    - Encourage open dialogue and mutual respect
-    """
-  end
+  def handle_event(state, _), do: state
 end

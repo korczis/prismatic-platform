@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Adaptable do
           innovative_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, this trait thrives, encouraging open-mindedness and receptiveness to new ideas.
@@ -94,10 +93,10 @@ defmodule PrismaticTraits.Cognitive.Adaptable do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Adaptable{}
     iex> event = %{type: :positive_feedback}
@@ -105,67 +104,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Adaptable)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances adaptability, encouraging openness and flexible thinking.
-    %__MODULE__{
-      state
-      | cognitive_flexibility: min(1.0, state.cognitive_flexibility + 0.1),
-        collaborative_approach: min(1.0, state.collaborative_approach + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback may cause a slight decrease in adaptability, leading to potential cognitive rigidity.
-    %__MODULE__{
-      state
-      | cognitive_flexibility: max(0.5, state.cognitive_flexibility - 0.1),
-        emotional_resilience: max(0.5, state.emotional_resilience - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :environmental_shift}) do
-    # Sudden environmental shifts may challenge adaptability but can also stimulate innovative thinking.
-    %__MODULE__{
-      state
-      | innovative_thinking: min(1.0, state.innovative_thinking + 0.15),
-        openness_to_change: max(0.5, state.openness_to_change - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations might reduce adaptability, making it harder to maintain a collaborative approach.
-    %__MODULE__{
-      state
-      | collaborative_approach: max(0.5, state.collaborative_approach - 0.15),
-        emotional_resilience: max(0.4, state.emotional_resilience - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Adaptable.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Adaptable.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Adaptable.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Adaptable.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     cognitive_flexibility = Map.get(state, :cognitive_flexibility, 0.8)
     openness_to_change = Map.get(state, :openness_to_change, 0.75)
 

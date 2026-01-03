@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Rebelliousness do
           authority_challenge: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions fuel the rebellious spirit, encouraging more boldness and innovation.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.Rebelliousness do
     ]
 
   @impl true
-@doc """
-Handles the encounter_new_idea event and updates trait state.
+  @doc """
+  Handles the encounter_new_idea event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Rebelliousness{}
     iex> event = %{type: :encounter_new_idea}
@@ -111,67 +110,29 @@ Handles the encounter_new_idea event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Rebelliousness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :encounter_new_idea}) do
+  """
 
-    # Exposure to new ideas stimulates rebelliousness, enhancing independent thinking and creativity.
-    %__MODULE__{
-      state
-      | independent_thinking: min(1.0, state.independent_thinking + 0.1),
-        creativity: min(1.0, state.creativity + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_with_authority}) do
-    # Conflicts with authority can either heighten the challenge to authority or lead to strategic compliance.
-    %__MODULE__{
-      state
-      | authority_challenge: min(1.0, state.authority_challenge + 0.15),
-        social_dynamics: max(0.3, state.social_dynamics - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_environment}) do
-    # Routine environments can dull rebellious tendencies, reducing risk-taking and creativity.
-    %__MODULE__{
-      state
-      | risk_taking: max(0.4, state.risk_taking - 0.2),
-        creativity: max(0.5, state.creativity - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
-    # Positive reinforcement can boost rebellious aspects by validating non-conformist behavior.
-    %__MODULE__{
-      state
-      | independent_thinking: min(1.0, state.independent_thinking + 0.2),
-        social_dynamics: min(1.0, state.social_dynamics + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Rebelliousness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Rebelliousness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Rebelliousness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Rebelliousness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     independent_thinking = Map.get(state, :independent_thinking, 0.7)
     _risk_taking = Map.get(state, :risk_taking, 0.6)
     creativity = Map.get(state, :creativity, 0.8)

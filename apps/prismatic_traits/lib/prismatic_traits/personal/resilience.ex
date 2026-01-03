@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Personal.Resilience do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personal.Resilience{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Personal.Resilience do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts resilience, reinforcing stress management and adaptability.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.1),
         adaptability: min(1.0, state.adaptability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # A setback tests resilience, potentially decreasing problem solving and emotional regulation temporarily.
-    %__MODULE__{
+    %{
       state
       | problem_solving: max(0.3, state.problem_solving - 0.2),
         emotional_regulation: max(0.3, state.emotional_regulation - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
+  def handle_event(state, %{type: :support_received}) do
     # Receiving support enhances resilience by improving stress management and persistence.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.15),
         persistence: min(1.0, state.persistence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :environmental_change}) do
+  def handle_event(state, %{type: :environmental_change}) do
     # Environmental changes require adaptability, potentially challenging stress management if severe.
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.1),
         stress_management: max(0.4, state.stress_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Personal.Resilience do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Personal.Resilience do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Personal.Resilience do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

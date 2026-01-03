@@ -82,9 +82,9 @@ defmodule PrismaticTraits.Social.Gregarious do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_social_event}) do
+  def handle_event(state, %{type: :positive_social_event}) do
     # Positive social events enhance the gregarious trait, encouraging increased social interaction and communication.
-    %__MODULE__{
+    %{
       state
       | social_interaction: min(1.0, state.social_interaction + 0.1),
         communication_style: min(1.0, state.communication_style + 0.1),
@@ -92,27 +92,27 @@ defmodule PrismaticTraits.Social.Gregarious do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback slightly reduces the expression of the gregarious trait, particularly affecting emotional expression.
-    %__MODULE__{
+    %{
       state
       | emotional_expression: max(0.5, state.emotional_expression - 0.1),
         communication_style: max(0.6, state.communication_style - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :large_group_setting}) do
+  def handle_event(state, %{type: :large_group_setting}) do
     # Large group settings can be overwhelming, slightly reducing the gregarious trait's effectiveness.
-    %__MODULE__{
+    %{
       state
       | group_dynamics: max(0.5, state.group_dynamics - 0.1),
         social_interaction: max(0.6, state.social_interaction - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :familiar_environment}) do
+  def handle_event(state, %{type: :familiar_environment}) do
     # Familiar environments boost all aspects of the gregarious trait, enhancing overall expression.
-    %__MODULE__{
+    %{
       state
       | social_interaction: min(1.0, state.social_interaction + 0.1),
         communication_style: min(1.0, state.communication_style + 0.1),
@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Social.Gregarious do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

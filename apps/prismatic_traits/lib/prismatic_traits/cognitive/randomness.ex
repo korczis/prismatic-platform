@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Randomness do
           dynamic_responsiveness: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction enhances the spontaneity and creative flow of this trait.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Randomness do
     ]
 
   @impl true
-@doc """
-Handles the creative_challenge event and updates trait state.
+  @doc """
+  Handles the creative_challenge event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Randomness{}
     iex> event = %{type: :creative_challenge}
@@ -115,67 +114,29 @@ Handles the creative_challenge event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Randomness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
+  """
 
-    # A creative challenge stimulates the randomness trait, enhancing problem-solving and idea generation.
-    %__MODULE__{
-      state
-      | creative_problem_solving: min(1.0, state.creative_problem_solving + 0.1),
-        novel_idea_generation: min(1.0, state.novel_idea_generation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks suppress the randomness trait, encouraging more structured thinking and less spontaneity.
-    %__MODULE__{
-      state
-      | creative_problem_solving: max(0.2, state.creative_problem_solving - 0.2),
-        unconventional_approaches: max(0.2, state.unconventional_approaches - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :dynamic_environment}) do
-    # A dynamic environment enhances adaptability and responsiveness, boosting the trait's expression.
-    %__MODULE__{
-      state
-      | adaptive_thinking: min(1.0, state.adaptive_thinking + 0.12),
-        dynamic_responsiveness: min(1.0, state.dynamic_responsiveness + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations might subdue the randomness trait, leading to more predictable reactions.
-    %__MODULE__{
-      state
-      | adaptive_thinking: max(0.2, state.adaptive_thinking - 0.1),
-        dynamic_responsiveness: max(0.2, state.dynamic_responsiveness - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Randomness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Randomness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Randomness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Randomness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     creative_problem_solving = Map.get(state, :creative_problem_solving, 0.85)
     adaptive_thinking = Map.get(state, :adaptive_thinking, 0.8)
     _novel_idea_generation = Map.get(state, :novel_idea_generation, 0.9)

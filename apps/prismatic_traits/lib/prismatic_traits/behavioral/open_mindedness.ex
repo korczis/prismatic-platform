@@ -87,43 +87,43 @@ defmodule PrismaticTraits.Behavioral.OpenMindedness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance open-minded aspects by reinforcing trust and openness to new ideas.
-    %__MODULE__{
+    %{
       state
       | empathy: min(1.0, state.empathy + 0.1),
         cognitive_flexibility: min(1.0, state.cognitive_flexibility + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions cause a defensive stance, reducing cognitive flexibility and empathy.
-    %__MODULE__{
+    %{
       state
       | empathy: max(0.5, state.empathy - 0.15),
         cognitive_flexibility: max(0.5, state.cognitive_flexibility - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :inspiring_experience}) do
+  def handle_event(state, %{type: :inspiring_experience}) do
     # Inspiring experiences significantly boost open-mindedness by stimulating curiosity and creative thinking.
-    %__MODULE__{
+    %{
       state
       | reflective_thinking: min(1.0, state.reflective_thinking + 0.2),
         acceptance_of_uncertainty: min(1.0, state.acceptance_of_uncertainty + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflicting_scenario}) do
+  def handle_event(state, %{type: :conflicting_scenario}) do
     # Conflicts can challenge open-mindedness, often reducing acceptance of uncertainty and adaptability.
-    %__MODULE__{
+    %{
       state
       | acceptance_of_uncertainty: max(0.4, state.acceptance_of_uncertainty - 0.25),
         adaptability: max(0.4, state.adaptability - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

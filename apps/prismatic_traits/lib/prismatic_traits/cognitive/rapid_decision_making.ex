@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.RapidDecisionMaking do
           stress_management: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction boosts confidence and speeds up decision-making processes, increasing trait effectiveness.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.RapidDecisionMaking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.RapidDecisionMaking{}
     iex> event = %{type: :positive_feedback}
@@ -116,67 +115,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.RapidDecisionMaking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback boosts confidence, enhancing decision efficiency and problem-solving capabilities under pressure.
-    %__MODULE__{
-      state
-      | decision_efficiency: min(1.0, state.decision_efficiency + 0.15),
-        problem_solving_under_pressure: min(1.0, state.problem_solving_under_pressure + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High stress can overwhelm cognitive functions, reducing both decision efficiency and stress management.
-    %__MODULE__{
-      state
-      | decision_efficiency: max(0.3, state.decision_efficiency - 0.2),
-        stress_management: max(0.3, state.stress_management - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
-    # Complex tasks require more cognitive resources, reducing information processing speed and adaptive thinking.
-    %__MODULE__{
-      state
-      | information_processing_speed: max(0.5, state.information_processing_speed - 0.1),
-        adaptive_thinking: max(0.5, state.adaptive_thinking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
-    # A calm environment improves stress management and allows for more efficient decision-making.
-    %__MODULE__{
-      state
-      | stress_management: min(1.0, state.stress_management + 0.15),
-        decision_efficiency: min(1.0, state.decision_efficiency + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.RapidDecisionMaking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.RapidDecisionMaking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.RapidDecisionMaking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.RapidDecisionMaking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_efficiency = Map.get(state, :decision_efficiency, 0.8)
     stress_management = Map.get(state, :stress_management, 0.7)
 

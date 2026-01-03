@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.OpenMinded do
           inclusive_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance receptiveness and curiosity.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.OpenMinded do
     ]
 
   @impl true
-@doc """
-Handles the exposure_to_diversity event and updates trait state.
+  @doc """
+  Handles the exposure_to_diversity event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.OpenMinded{}
     iex> event = %{type: :exposure_to_diversity}
@@ -117,67 +116,29 @@ Handles the exposure_to_diversity event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.OpenMinded)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :exposure_to_diversity}) do
+  """
 
-    # Exposure to diverse perspectives enhances open-mindedness by increasing the acceptance of new ideas and flexibility.
-    %__MODULE__{
-      state
-      | perspective_taking: min(1.0, state.perspective_taking + 0.1),
-        cognitive_flexibility: min(1.0, state.cognitive_flexibility + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :faced_with_rigidity}) do
-    # Encounters with rigidity may challenge open-mindedness, slightly reducing flexibility and adaptability.
-    %__MODULE__{
-      state
-      | cognitive_flexibility: max(0.2, state.cognitive_flexibility - 0.15),
-        adaptability: max(0.2, state.adaptability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :engagement_in_debate}) do
-    # Engaging in debates can strengthen open-mindedness by promoting perspective-taking and tolerance of ambiguity.
-    %__MODULE__{
-      state
-      | perspective_taking: min(1.0, state.perspective_taking + 0.1),
-        tolerance_of_ambiguity: min(1.0, state.tolerance_of_ambiguity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :confronted_with_conflict}) do
-    # Confrontations with conflict may test the limits of open-mindedness, affecting communication and adaptability.
-    %__MODULE__{
-      state
-      | inclusive_communication: max(0.2, state.inclusive_communication - 0.2),
-        adaptability: max(0.2, state.adaptability - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.OpenMinded.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.OpenMinded.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.OpenMinded.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.OpenMinded.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     perspective_taking = Map.get(state, :perspective_taking, 0.8)
     tolerance_of_ambiguity = Map.get(state, :tolerance_of_ambiguity, 0.75)
     _cognitive_flexibility = Map.get(state, :cognitive_flexibility, 0.7)

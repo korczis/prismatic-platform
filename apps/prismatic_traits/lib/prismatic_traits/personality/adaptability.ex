@@ -91,13 +91,13 @@ defmodule PrismaticTraits.Personality.Adaptability do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Adaptability{}
@@ -115,50 +115,49 @@ defmodule PrismaticTraits.Personality.Adaptability do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances adaptability by boosting confidence and openness to further adjustments.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.1),
         interpersonal_interaction: min(1.0, state.interpersonal_interaction + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # Unexpected changes test adaptability, often requiring enhanced problem-solving and stress management.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.2),
         stress_management: max(0.5, state.stress_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge adaptability by straining emotional regulation and interpersonal interaction.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.6, state.emotional_regulation - 0.1),
         interpersonal_interaction: max(0.7, state.interpersonal_interaction - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  def handle_event(state, %{type: :complex_task}) do
     # Tackling complex tasks can enhance problem-solving skills and decision-making aspects of adaptability.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.15),
         decision_making: min(1.0, state.decision_making + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -166,13 +165,13 @@ defmodule PrismaticTraits.Personality.Adaptability do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -187,7 +186,7 @@ defmodule PrismaticTraits.Personality.Adaptability do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -202,11 +201,10 @@ defmodule PrismaticTraits.Personality.Adaptability do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

@@ -83,42 +83,42 @@ defmodule PrismaticTraits.Behavioral.Flexibility do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances adaptability and open-mindedness, reinforcing flexible behavior.
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.1),
         open_mindedness: min(1.0, state.open_mindedness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress levels can decrease stress resilience and adaptability.
-    %__MODULE__{
+    %{
       state
       | stress_resilience: max(0.2, state.stress_resilience - 0.2),
         adaptability: max(0.5, state.adaptability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_task}) do
+  def handle_event(state, %{type: :collaborative_task}) do
     # Engaging in collaborative tasks boosts social adaptability and innovative thinking.
-    %__MODULE__{
+    %{
       state
       | social_adaptability: min(1.0, state.social_adaptability + 0.15),
         innovative_thinking: min(1.0, state.innovative_thinking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :rigid_environment}) do
+  def handle_event(state, %{type: :rigid_environment}) do
     # A rigid environment may decrease open-mindedness as flexibility is challenged.
-    %__MODULE__{
+    %{
       state
       | open_mindedness: max(0.2, state.open_mindedness - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

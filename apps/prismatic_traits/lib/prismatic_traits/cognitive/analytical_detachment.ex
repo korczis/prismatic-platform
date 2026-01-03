@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalDetachment do
           bias_detection: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, this trait enhances objectivity, allowing for clear and rational communication.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalDetachment do
     ]
 
   @impl true
-@doc """
-Handles the complex_task event and updates trait state.
+  @doc """
+  Handles the complex_task event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnalyticalDetachment{}
     iex> event = %{type: :complex_task}
@@ -113,66 +112,29 @@ Handles the complex_task event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalDetachment)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  """
 
-    # Complex tasks engage analytical processes, enhancing logical reasoning and systematic evaluation.
-    %__MODULE__{
-      state
-      | logical_reasoning: min(1.0, state.logical_reasoning + 0.1),
-        systematic_evaluation: min(1.0, state.systematic_evaluation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_challenge}) do
-    # Emotional challenges can disrupt objective analysis, decreasing bias detection and critical thinking.
-    %__MODULE__{
-      state
-      | bias_detection: max(0.2, state.bias_detection - 0.2),
-        critical_thinking: max(0.2, state.critical_thinking - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :group_discussion}) do
-    # Group discussions may challenge detachment, slightly reducing systematic evaluation.
-    %__MODULE__{
-      state
-      | systematic_evaluation: max(0.2, state.systematic_evaluation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :solitary_reflection}) do
-    # Solitary reflection enhances logical reasoning and objective analysis.
-    %__MODULE__{
-      state
-      | logical_reasoning: min(1.0, state.logical_reasoning + 0.1),
-        objective_analysis: min(1.0, state.objective_analysis + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalDetachment.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalDetachment.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnalyticalDetachment.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnalyticalDetachment.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
     _systematic_evaluation = Map.get(state, :systematic_evaluation, 0.7)
     _objective_analysis = Map.get(state, :objective_analysis, 0.85)

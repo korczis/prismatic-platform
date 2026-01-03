@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Conative.SelfReliance do
   Handles the encouraging_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Conative.SelfReliance{}
@@ -112,50 +112,49 @@ defmodule PrismaticTraits.Conative.SelfReliance do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encouraging_feedback}) do
+  def handle_event(state, %{type: :encouraging_feedback}) do
     # Encouraging feedback boosts aspects of self-reliance by validating independent actions and decisions
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         self_motivation: min(1.0, state.self_motivation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :obstacle_encounter}) do
+  def handle_event(state, %{type: :obstacle_encounter}) do
     # Encountering obstacles can challenge self-reliance, requiring self-motivation to overcome
-    %__MODULE__{
+    %{
       state
       | problem_solving: max(0.2, state.problem_solving - 0.1),
         initiative: max(0.2, state.initiative - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances the individual's trust in their abilities to act independently
-    %__MODULE__{
+    %{
       state
       | independent_thinking: min(1.0, state.independent_thinking + 0.1),
         initiative: min(1.0, state.initiative + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :overwhelming_task}) do
+  def handle_event(state, %{type: :overwhelming_task}) do
     # Overwhelming tasks can decrease confidence in self-reliance due to perceived inability to manage alone
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.15),
         self_motivation: max(0.2, state.self_motivation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Conative.SelfReliance do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Conative.SelfReliance do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Conative.SelfReliance do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Motivational.Perseverance do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Motivational.Perseverance{}
@@ -114,50 +114,49 @@ defmodule PrismaticTraits.Motivational.Perseverance do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances perseverance by reinforcing commitment and boosting morale.
-    %__MODULE__{
+    %{
       state
       | commitment_to_tasks: min(1.0, state.commitment_to_tasks + 0.1),
         stress_management: min(1.0, state.stress_management + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_obstacle}) do
+  def handle_event(state, %{type: :unexpected_obstacle}) do
     # Unexpected obstacles challenge perseverance, potentially increasing stress but also testing resilience.
-    %__MODULE__{
+    %{
       state
       | focus_under_pressure: max(0.5, state.focus_under_pressure - 0.1),
         stress_management: max(0.5, state.stress_management - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
+  def handle_event(state, %{type: :goal_achievement}) do
     # Achieving goals boosts perseverance by proving capability and increasing resilience for future tasks.
-    %__MODULE__{
+    %{
       state
       | commitment_to_tasks: min(1.0, state.commitment_to_tasks + 0.15),
         problem_solving: min(1.0, state.problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :prolonged_stress}) do
+  def handle_event(state, %{type: :prolonged_stress}) do
     # Prolonged stress can diminish perseverance, making it harder to maintain focus and commitment.
-    %__MODULE__{
+    %{
       state
       | focus_under_pressure: max(0.3, state.focus_under_pressure - 0.15),
         stress_management: max(0.4, state.stress_management - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -165,13 +164,13 @@ defmodule PrismaticTraits.Motivational.Perseverance do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -186,7 +185,7 @@ defmodule PrismaticTraits.Motivational.Perseverance do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -201,11 +200,10 @@ defmodule PrismaticTraits.Motivational.Perseverance do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

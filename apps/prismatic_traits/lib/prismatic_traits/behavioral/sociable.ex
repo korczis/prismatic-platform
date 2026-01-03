@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Sociable do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :social_gathering}) do
+  def handle_event(state, %{type: :social_gathering}) do
     # Social gatherings enhance sociability by increasing engagement and connection.
-    %__MODULE__{
+    %{
       state
       | communication_effectiveness: min(1.0, state.communication_effectiveness + 0.1),
         relationship_building: min(1.0, state.relationship_building + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can reduce sociability as focus shifts to conflict resolution.
-    %__MODULE__{
+    %{
       state
       | empathy_expression: max(0.2, state.empathy_expression - 0.1),
         conflict_resolution: max(0.2, state.conflict_resolution + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :one_on_one_interaction}) do
+  def handle_event(state, %{type: :one_on_one_interaction}) do
     # One-on-one interactions enhance relationship building and empathy.
-    %__MODULE__{
+    %{
       state
       | relationship_building: min(1.0, state.relationship_building + 0.1),
         empathy_expression: min(1.0, state.empathy_expression + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :solitary_time}) do
+  def handle_event(state, %{type: :solitary_time}) do
     # Solitary time decreases sociability as it limits social engagement opportunities.
-    %__MODULE__{
+    %{
       state
       | communication_effectiveness: max(0.2, state.communication_effectiveness - 0.15),
         collaborative_work: max(0.2, state.collaborative_work - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

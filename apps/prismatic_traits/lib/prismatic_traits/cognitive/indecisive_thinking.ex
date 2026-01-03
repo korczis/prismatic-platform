@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.IndecisiveThinking do
           time_management: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction can provide reassurance and clarity, reducing indecision.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.IndecisiveThinking do
     ]
 
   @impl true
-@doc """
-Handles the complex_decision event and updates trait state.
+  @doc """
+  Handles the complex_decision event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.IndecisiveThinking{}
     iex> event = %{type: :complex_decision}
@@ -115,67 +114,29 @@ Handles the complex_decision event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.IndecisiveThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_decision}) do
+  """
 
-    # Complex decisions increase indecisiveness, requiring more time and effort to resolve.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.2),
-        problem_solving: min(1.0, state.problem_solving + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Positive feedback can boost confidence, slightly reducing indecision.
-    %__MODULE__{
-      state
-      | communication_style: max(0.2, state.communication_style - 0.1),
-        emotional_regulation: max(0.2, state.emotional_regulation + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback increases doubt, leading to more indecision.
-    %__MODULE__{
-      state
-      | decision_making: min(1.0, state.decision_making + 0.15),
-        emotional_regulation: max(0.2, state.emotional_regulation - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :deadline_approaching}) do
-    # An approaching deadline can force decision-making but increases stress and indecision.
-    %__MODULE__{
-      state
-      | time_management: min(1.0, state.time_management + 0.2),
-        emotional_regulation: max(0.2, state.emotional_regulation - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.IndecisiveThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.IndecisiveThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.IndecisiveThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.IndecisiveThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.6)
     _problem_solving = Map.get(state, :problem_solving, 0.5)
     communication_style = Map.get(state, :communication_style, 0.7)

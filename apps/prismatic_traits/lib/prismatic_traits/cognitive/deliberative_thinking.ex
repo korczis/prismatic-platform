@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DeliberativeThinking do
           problem_solving: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions encourage open-minded analysis and enhance cognitive flexibility, boosting the trait's effectiveness.
@@ -93,10 +92,10 @@ defmodule PrismaticTraits.Cognitive.DeliberativeThinking do
     ]
 
   @impl true
-@doc """
-Handles the complex_problem event and updates trait state.
+  @doc """
+  Handles the complex_problem event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DeliberativeThinking{}
     iex> event = %{type: :complex_problem}
@@ -104,66 +103,29 @@ Handles the complex_problem event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeliberativeThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
+  """
 
-    # Faced with a complex problem, deliberative thinking shines, enhancing analytical and strategic capabilities.
-    %__MODULE__{
-      state
-      | analytical_thinking: min(1.0, state.analytical_thinking + 0.1),
-        strategic_planning: min(1.0, state.strategic_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision}) do
-    # Urgent decisions can cause stress, potentially hindering deliberative processes and decreasing decision-making effectiveness.
-    %__MODULE__{
-      state
-      | decision_making: max(0.5, state.decision_making - 0.15),
-        reflective_judgment: max(0.6, state.reflective_judgment - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_discussion}) do
-    # Collaborative discussions enhance reflective judgment and problem-solving through shared insights and perspectives.
-    %__MODULE__{
-      state
-      | reflective_judgment: min(1.0, state.reflective_judgment + 0.1),
-        problem_solving: min(1.0, state.problem_solving + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
-    # Routine tasks may not fully engage deliberative thinking, leading to a slight decrease in analytical focus.
-    %__MODULE__{
-      state
-      | analytical_thinking: max(0.7, state.analytical_thinking - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DeliberativeThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DeliberativeThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DeliberativeThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DeliberativeThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     analytical_thinking = Map.get(state, :analytical_thinking, 0.85)
     reflective_judgment = Map.get(state, :reflective_judgment, 0.75)
 

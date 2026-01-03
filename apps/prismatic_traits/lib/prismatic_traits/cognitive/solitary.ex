@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Solitary do
           emotional_reserve: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction, such as respectful acknowledgment, bolsters the solitary individual's comfort in limited social settings.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.Solitary do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Solitary{}
     iex> event = %{type: :positive_interaction}
@@ -111,67 +110,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Solitary)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance the cognitive focus and ease the solitary individual's comfort with occasional social contacts.
-    %__MODULE__{
-      state
-      | social_withdrawal: max(0.0, state.social_withdrawal - 0.1),
-        cognitive_focus: min(1.0, state.cognitive_focus + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
-    # Conflict situations increase social withdrawal and reduce emotional reserve, reinforcing solitude.
-    %__MODULE__{
-      state
-      | social_withdrawal: min(1.0, state.social_withdrawal + 0.15),
-        emotional_reserve: max(0.2, state.emotional_reserve - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :quiet_environment}) do
-    # A quiet environment enhances introspective depth and cognitive focus.
-    %__MODULE__{
-      state
-      | introspective_depth: min(1.0, state.introspective_depth + 0.1),
-        cognitive_focus: min(1.0, state.cognitive_focus + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :noisy_environment}) do
-    # A noisy environment disrupts cognitive focus and increases social withdrawal.
-    %__MODULE__{
-      state
-      | cognitive_focus: max(0.2, state.cognitive_focus - 0.15),
-        social_withdrawal: min(1.0, state.social_withdrawal + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Solitary.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Solitary.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Solitary.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Solitary.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     introspective_depth = Map.get(state, :introspective_depth, 0.75)
     social_withdrawal = Map.get(state, :social_withdrawal, 0.7)
     _cognitive_focus = Map.get(state, :cognitive_focus, 0.8)

@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Concentration do
           task_efficiency: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions may enhance concentration by providing motivation and encouragement.
@@ -100,10 +99,10 @@ defmodule PrismaticTraits.Cognitive.Concentration do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Concentration{}
     iex> event = %{type: :positive_feedback}
@@ -111,67 +110,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Concentration)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances concentration by boosting confidence and motivation.
-    %__MODULE__{
-      state
-      | sustained_focus: min(1.0, state.sustained_focus + 0.1),
-        task_efficiency: min(1.0, state.task_efficiency + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :distraction_event}) do
-    # Distractions can interrupt concentration, reducing focus and increasing cognitive load.
-    %__MODULE__{
-      state
-      | sustained_focus: max(0.3, state.sustained_focus - 0.2),
-        distraction_resistance: max(0.4, state.distraction_resistance - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
-    # Complex tasks require more mental effort, temporarily reducing concentration.
-    %__MODULE__{
-      state
-      | cognitive_clarity: max(0.5, state.cognitive_clarity - 0.1),
-        task_efficiency: max(0.6, state.task_efficiency - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
-    # A calm environment enhances concentration by reducing sensory overload.
-    %__MODULE__{
-      state
-      | sustained_focus: min(1.0, state.sustained_focus + 0.15),
-        cognitive_clarity: min(1.0, state.cognitive_clarity + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Concentration.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Concentration.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Concentration.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Concentration.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     sustained_focus = Map.get(state, :sustained_focus, 0.8)
     distraction_resistance = Map.get(state, :distraction_resistance, 0.7)
     _cognitive_clarity = Map.get(state, :cognitive_clarity, 0.75)

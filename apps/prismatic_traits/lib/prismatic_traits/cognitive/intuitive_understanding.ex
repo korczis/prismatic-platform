@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.IntuitiveUnderstanding do
           holistic_perception: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the openness to abstract ideas and complex connections.
@@ -90,10 +89,10 @@ defmodule PrismaticTraits.Cognitive.IntuitiveUnderstanding do
     ]
 
   @impl true
-@doc """
-Handles the insightful_discussion event and updates trait state.
+  @doc """
+  Handles the insightful_discussion event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.IntuitiveUnderstanding{}
     iex> event = %{type: :insightful_discussion}
@@ -101,58 +100,29 @@ Handles the insightful_discussion event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntuitiveUnderstanding)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :insightful_discussion}) do
+  """
 
-    # Engaging in insightful discussions enhances the ability to recognize patterns and think abstractly.
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.1),
-        abstract_reasoning: min(1.0, state.abstract_reasoning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
-    # Stressful situations can negatively impact abstract reasoning and holistic perception.
-    %__MODULE__{
-      state
-      | abstract_reasoning: max(0.6, state.abstract_reasoning - 0.2),
-        holistic_perception: max(0.7, state.holistic_perception - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :creative_challenge}) do
-    # Facing creative challenges can stimulate innovative problem-solving and holistic perception.
-    %__MODULE__{
-      state
-      | innovative_problem_solving: min(1.0, state.innovative_problem_solving + 0.15),
-        holistic_perception: min(1.0, state.holistic_perception + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.IntuitiveUnderstanding.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.IntuitiveUnderstanding.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.IntuitiveUnderstanding.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.IntuitiveUnderstanding.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
     abstract_reasoning = Map.get(state, :abstract_reasoning, 0.7)
 

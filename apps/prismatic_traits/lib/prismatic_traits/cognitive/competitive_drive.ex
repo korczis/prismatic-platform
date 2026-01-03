@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CompetitiveDrive do
           adaptability_to_feedback: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce confidence and drive to excel
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.CompetitiveDrive do
     ]
 
   @impl true
-@doc """
-Handles the goal_achievement event and updates trait state.
+  @doc """
+  Handles the goal_achievement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CompetitiveDrive{}
     iex> event = %{type: :goal_achievement}
@@ -115,67 +114,29 @@ Handles the goal_achievement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CompetitiveDrive)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
+  """
 
-    # Achieving a goal enhances competitive intensity and goal setting efficiency
-    %__MODULE__{
-      state
-      | competitive_intensity: min(1.0, state.competitive_intensity + 0.1),
-        goal_setting_efficiency: min(1.0, state.goal_setting_efficiency + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :feedback_received, feedback: :positive}) do
-    # Positive feedback boosts resilience under pressure and adaptability to feedback
-    %__MODULE__{
-      state
-      | resilience_under_pressure: min(1.0, state.resilience_under_pressure + 0.1),
-        adaptability_to_feedback: min(1.0, state.adaptability_to_feedback + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :competition_loss}) do
-    # Losing a competition may decrease competitive intensity but increase resilience
-    %__MODULE__{
-      state
-      | competitive_intensity: max(0.4, state.competitive_intensity - 0.1),
-        resilience_under_pressure: min(1.0, state.resilience_under_pressure + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :peer_challenge}) do
-    # Being challenged by peers can enhance responsiveness and competitive intensity
-    %__MODULE__{
-      state
-      | peer_challenge_responsiveness: min(1.0, state.peer_challenge_responsiveness + 0.1),
-        competitive_intensity: min(1.0, state.competitive_intensity + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CompetitiveDrive.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CompetitiveDrive.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CompetitiveDrive.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CompetitiveDrive.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_setting_efficiency = Map.get(state, :goal_setting_efficiency, 0.8)
     competitive_intensity = Map.get(state, :competitive_intensity, 0.75)
     _resilience_under_pressure = Map.get(state, :resilience_under_pressure, 0.7)

@@ -79,43 +79,43 @@ defmodule PrismaticTraits.Emotional.Awareness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance emotional resonance and empathic connection as they provide a supportive environment for emotional expression.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         empathic_connection: min(1.0, state.empathic_connection + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions decrease emotional resonance and increase sensitivity to conflict due to emotional strain.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: max(0.3, state.emotional_resonance - 0.2),
         conflict_sensitivity: min(1.0, state.conflict_sensitivity + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations heighten conflict sensitivity and reduce empathic connection.
-    %__MODULE__{
+    %{
       state
       | conflict_sensitivity: min(1.0, state.conflict_sensitivity + 0.15),
         empathic_connection: max(0.2, state.empathic_connection - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions boost emotional reflection and empathic connection.
-    %__MODULE__{
+    %{
       state
       | emotional_reflection: min(1.0, state.emotional_reflection + 0.1),
         empathic_connection: min(1.0, state.empathic_connection + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

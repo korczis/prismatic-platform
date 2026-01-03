@@ -84,34 +84,34 @@ defmodule PrismaticTraits.Social.Skepticism do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :trust_breach}) do
+  def handle_event(state, %{type: :trust_breach}) do
     # A breach of trust increases skepticism, leading to heightened analytical thinking and reduced trust evaluation.
-    %__MODULE__{
+    %{
       state
       | analytical_thinking: min(1.0, state.analytical_thinking + 0.1),
         trust_evaluation: max(0.0, state.trust_evaluation - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :credible_information}) do
+  def handle_event(state, %{type: :credible_information}) do
     # Receiving credible information slightly decreases skepticism, enhancing trust evaluation.
-    %__MODULE__{
+    %{
       state
       | trust_evaluation: min(1.0, state.trust_evaluation + 0.2),
         evidence_seeking: max(0.5, state.evidence_seeking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_support}) do
+  def handle_event(state, %{type: :group_support}) do
     # Group support can reduce skepticism as shared beliefs are reinforced, decreasing analytical thinking.
-    %__MODULE__{
+    %{
       state
       | analytical_thinking: max(0.5, state.analytical_thinking - 0.1),
         communication_directness: min(1.0, state.communication_directness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

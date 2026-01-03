@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Extroversion do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_social_event}) do
+  def handle_event(state, %{type: :positive_social_event}) do
     # Positive social events enhance extroverted traits, boosting energy and interaction levels.
-    %__MODULE__{
+    %{
       state
       | social_interaction: min(1.0, state.social_interaction + 0.1),
         energy_levels: min(1.0, state.energy_levels + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_social_event}) do
+  def handle_event(state, %{type: :negative_social_event}) do
     # Negative social events may cause withdrawal, reducing social interaction and energy.
-    %__MODULE__{
+    %{
       state
       | social_interaction: max(0.2, state.social_interaction - 0.2),
         energy_levels: max(0.2, state.energy_levels - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
+  def handle_event(state, %{type: :conflict_scenario}) do
     # Conflict scenarios challenge extroversion, potentially lowering assertiveness and group dynamics.
-    %__MODULE__{
+    %{
       state
       | assertiveness: max(0.3, state.assertiveness - 0.1),
         group_dynamics: max(0.3, state.group_dynamics - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :stimulating_environment}) do
+  def handle_event(state, %{type: :stimulating_environment}) do
     # Stimulating environments enhance extroversion, increasing verbal communication and energy.
-    %__MODULE__{
+    %{
       state
       | verbal_communication: min(1.0, state.verbal_communication + 0.1),
         energy_levels: min(1.0, state.energy_levels + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

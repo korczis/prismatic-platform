@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Social.CollaborativeInteraction do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_group_experience}) do
+  def handle_event(state, %{type: :positive_group_experience}) do
     # Positive group experiences enhance all aspects of collaborative interaction by reinforcing positive behaviors.
-    %__MODULE__{
+    %{
       state
       | teamwork_efficiency: min(1.0, state.teamwork_efficiency + 0.1),
         relationship_building: min(1.0, state.relationship_building + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_resolution_success}) do
+  def handle_event(state, %{type: :conflict_resolution_success}) do
     # Successfully resolving conflicts boosts confidence in conflict resolution and communication clarity.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: min(1.0, state.conflict_resolution + 0.2),
         communication_clarity: min(1.0, state.communication_clarity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :prolonged_isolation}) do
+  def handle_event(state, %{type: :prolonged_isolation}) do
     # Prolonged isolation can decrease aspects of collaboration, such as teamwork efficiency and goal alignment.
-    %__MODULE__{
+    %{
       state
       | teamwork_efficiency: max(0.5, state.teamwork_efficiency - 0.2),
         goal_alignment: max(0.5, state.goal_alignment - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Receiving negative feedback can temporarily reduce motivation for relationship building and communication clarity.
-    %__MODULE__{
+    %{
       state
       | relationship_building: max(0.5, state.relationship_building - 0.1),
         communication_clarity: max(0.6, state.communication_clarity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

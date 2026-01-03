@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Emotional.Boldness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
+  def handle_event(state, %{type: :achievement}) do
     # Achievements boost confidence and reinforce boldness, increasing aspects related to initiative and risk-taking.
-    %__MODULE__{
+    %{
       state
       | risk_taking: min(1.0, state.risk_taking + 0.1),
         initiative: min(1.0, state.initiative + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Setbacks could slightly dampen boldness, causing a reduction in decision-making and conflict resolution capabilities.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.15),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :encouragement}) do
+  def handle_event(state, %{type: :encouragement}) do
     # Encouragement bolsters boldness, enhancing social leadership and overall initiative.
-    %__MODULE__{
+    %{
       state
       | social_leadership: min(1.0, state.social_leadership + 0.2),
         initiative: min(1.0, state.initiative + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Criticism might lead to a temporary decrease in boldness, affecting risk-taking and initiative.
-    %__MODULE__{
+    %{
       state
       | risk_taking: max(0.3, state.risk_taking - 0.2),
         initiative: max(0.3, state.initiative - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

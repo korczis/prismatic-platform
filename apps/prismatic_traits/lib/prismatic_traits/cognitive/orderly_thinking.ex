@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.OrderlyThinking do
           sequential_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the structured approach, enhancing focus and clarity.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.OrderlyThinking do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.OrderlyThinking{}
     iex> event = %{type: :positive_feedback}
@@ -115,67 +114,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.OrderlyThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances the individual's confidence in their orderly thinking, boosting logical reasoning
-    %__MODULE__{
-      state
-      | logical_reasoning: min(1.0, state.logical_reasoning + 0.1),
-        systematic_planning: min(1.0, state.systematic_planning + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
-    # Tackling a complex problem challenges the trait, requiring more effort and reducing prioritization skill temporarily
-    %__MODULE__{
-      state
-      | prioritization_skill: max(0.5, state.prioritization_skill - 0.2),
-        detail_orientation: max(0.6, state.detail_orientation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations can disrupt sequential thinking, reducing the ability to maintain order
-    %__MODULE__{
-      state
-      | sequential_thinking: max(0.4, state.sequential_thinking - 0.15),
-        logical_reasoning: max(0.6, state.logical_reasoning - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :quiet_environment}) do
-    # A quiet environment enhances the ability to plan systematically and think sequentially
-    %__MODULE__{
-      state
-      | systematic_planning: min(1.0, state.systematic_planning + 0.2),
-        sequential_thinking: min(1.0, state.sequential_thinking + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.OrderlyThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.OrderlyThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.OrderlyThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.OrderlyThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
     systematic_planning = Map.get(state, :systematic_planning, 0.75)
 

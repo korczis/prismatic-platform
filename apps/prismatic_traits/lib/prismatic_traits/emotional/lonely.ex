@@ -54,21 +54,21 @@ defmodule PrismaticTraits.Emotional.Lonely do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :rejection}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :rejection}) do
+    %{
       state
       | social_isolation: min(1.0, state.social_isolation + 0.2),
         longing_for_connection: min(1.0, state.longing_for_connection + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :support_received}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :support_received}) do
+    %{
       state
       | social_isolation: max(0.4, state.social_isolation - 0.2),
         longing_for_connection: max(0.5, state.longing_for_connection - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 end

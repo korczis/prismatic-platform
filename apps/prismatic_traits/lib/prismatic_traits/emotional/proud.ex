@@ -61,21 +61,21 @@ defmodule PrismaticTraits.Emotional.Proud do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :achievement}) do
+    %{
       state
       | self_esteem: min(1.0, state.self_esteem + 0.2),
         accomplishment: min(1.0, state.accomplishment + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :failure}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :failure}) do
+    %{
       state
       | self_esteem: max(0.4, state.self_esteem - 0.2),
         accomplishment: max(0.5, state.accomplishment - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 end

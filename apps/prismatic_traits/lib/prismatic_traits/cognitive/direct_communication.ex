@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DirectCommunication do
           emotional_transparency: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance clarity and confidence in expression.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.DirectCommunication do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DirectCommunication{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DirectCommunication)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances the clarity and confidence in expression, reinforcing direct communication.
-    %__MODULE__{
-      state
-      | clarity_of_expression: min(1.0, state.clarity_of_expression + 0.1),
-        assertiveness: min(1.0, state.assertiveness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback may cause a retraction in assertiveness and clarity, as the individual becomes more cautious.
-    %__MODULE__{
-      state
-      | clarity_of_expression: max(0.3, state.clarity_of_expression - 0.15),
-        assertiveness: max(0.3, state.assertiveness - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
-    # Encounters with conflict can challenge direct communication, requiring increased effort to maintain clarity.
-    %__MODULE__{
-      state
-      | conflict_resolution_ability: max(0.2, state.conflict_resolution_ability - 0.2),
-        responsiveness_to_feedback: max(0.4, state.responsiveness_to_feedback - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_dialogue}) do
-    # Supportive dialogues can bolster emotional transparency and feedback responsiveness.
-    %__MODULE__{
-      state
-      | emotional_transparency: min(1.0, state.emotional_transparency + 0.1),
-        responsiveness_to_feedback: min(1.0, state.responsiveness_to_feedback + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DirectCommunication.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DirectCommunication.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DirectCommunication.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DirectCommunication.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     clarity_of_expression = Map.get(state, :clarity_of_expression, 0.85)
     _assertiveness = Map.get(state, :assertiveness, 0.8)
     responsiveness_to_feedback = Map.get(state, :responsiveness_to_feedback, 0.75)

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.AdaptiveMindset do
           cultural_adaptability: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In a positive interaction, individuals with an adaptive mindset thrive by integrating new insights and perspectives.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.AdaptiveMindset do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AdaptiveMindset{}
     iex> event = %{type: :positive_feedback}
@@ -116,65 +115,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AdaptiveMindset)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances the adaptive mindset by reinforcing flexible and open behaviors.
-    %__MODULE__{
-      state
-      | learning_agility: min(1.0, state.learning_agility + 0.1),
-        emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :challenge_faced}) do
-    # Facing a challenge can stimulate innovative thinking and problem-solving, despite initial stress.
-    %__MODULE__{
-      state
-      | problem_solving: min(1.0, state.problem_solving + 0.1),
-        innovative_thinking: min(1.0, state.innovative_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :cultural_exposure}) do
-    # Exposure to new cultures enhances cultural adaptability and broadens perspectives.
-    %__MODULE__{
-      state
-      | cultural_adaptability: min(1.0, state.cultural_adaptability + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :setback_experienced}) do
-    # Experiencing a setback might initially decrease resilience but can be a learning opportunity.
-    %__MODULE__{
-      state
-      | emotional_resilience: max(0.2, state.emotional_resilience - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AdaptiveMindset.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AdaptiveMindset.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AdaptiveMindset.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AdaptiveMindset.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     problem_solving = Map.get(state, :problem_solving, 0.75)
     learning_agility = Map.get(state, :learning_agility, 0.8)
     _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)

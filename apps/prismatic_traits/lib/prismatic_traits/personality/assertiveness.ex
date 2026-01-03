@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Personality.Assertiveness do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Assertiveness{}
@@ -112,50 +112,49 @@ defmodule PrismaticTraits.Personality.Assertiveness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces assertiveness, boosting clarity and confidence
-    %__MODULE__{
+    %{
       state
       | clarity_of_expression: min(1.0, state.clarity_of_expression + 0.1),
         confidence_in_interactions: min(1.0, state.confidence_in_interactions + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge assertiveness, possibly decreasing decisiveness and boundary setting
-    %__MODULE__{
+    %{
       state
       | decisiveness: max(0.5, state.decisiveness - 0.2),
         boundary_setting_ability: max(0.5, state.boundary_setting_ability - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :public_speaking}) do
+  def handle_event(state, %{type: :public_speaking}) do
     # Public speaking enhances assertiveness, especially in clarity and confidence
-    %__MODULE__{
+    %{
       state
       | clarity_of_expression: min(1.0, state.clarity_of_expression + 0.2),
         confidence_in_interactions: min(1.0, state.confidence_in_interactions + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism_received}) do
+  def handle_event(state, %{type: :criticism_received}) do
     # Receiving criticism can temporarily affect assertiveness, reducing confidence and decisiveness
-    %__MODULE__{
+    %{
       state
       | confidence_in_interactions: max(0.4, state.confidence_in_interactions - 0.1),
         decisiveness: max(0.5, state.decisiveness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Personality.Assertiveness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Personality.Assertiveness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Personality.Assertiveness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

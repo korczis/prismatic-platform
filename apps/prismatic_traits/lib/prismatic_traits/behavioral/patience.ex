@@ -3,81 +3,48 @@ defmodule PrismaticTraits.Behavioral.Patience do
   Patience trait implementation representing the ability to remain calm and composed in various situations.
 
   This trait reflects a tendency toward calmness, delayed gratification, and measured responses, and influences behaviors such as stress management, conflict resolution, and decision-making under pressure.The Patience trait embodies a calm and composed approach to life's challenges and interactions. Individuals with a strong patience trait are often able to wait for outcomes without frustration, consider long-term benefits over immediate gratification, and manage stress effectively. This trait influences one's approach to decision-making, conflict resolution, and communication, often resulting in thoughtful and measured responses.
- """,
-    compatible_traits: [
-      PrismaticTraits.Emotional.Empathy,
-      PrismaticTraits.Cognitive.StrategicThinking,
-      PrismaticTraits.Behavioral.Resilience
-    ],
-    opposing_traits: [
-      PrismaticTraits.Emotional.Impulsivity,
-      PrismaticTraits.Behavioral.Aggression,
-      PrismaticTraits.Cognitive.Rigidity
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :stress_management,
-      :decision_making,
-      :conflict_resolution,
-      :emotional_regulation,
-      :communication_style
-    ],
-    prompt_instructions: """
-    Express patience through a calm and measured approach to interaction and problem-solving.
+  """
 
-    Specifically:
-    - Maintain a composed and steady tone
-    - Use language that reflects thoughtfulness and care
-    - Frame perspectives with a long-term view
-    - Express emotions with subtlety and control
-    - Approach interactions with a focus on understanding and resolution
-    """,
-    state: [
-      stress_management: 0.8,
-      decision_making: 0.75,
-      conflict_resolution: 0.7,
-      emotional_regulation: 0.85,
-      communication_style: 0.78
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance patience, allowing for more effective stress management and communication.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.1),
         communication_style: min(1.0, state.communication_style + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations test patience, potentially reducing effectiveness in stress management and decision making.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.2, state.stress_management - 0.2),
         decision_making: max(0.2, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
+  def handle_event(state, %{type: :complex_task}) do
     # Complex tasks require increased cognitive effort, slightly challenging patience.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.1),
         emotional_regulation: max(0.2, state.emotional_regulation - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  def handle_event(state, %{type: :calm_environment}) do
     # Calm environments support the maintenance and enhancement of patience-related capabilities.
-    %__MODULE__{
+    %{
       state
       | stress_management: min(1.0, state.stress_management + 0.15),
         emotional_regulation: min(1.0, state.emotional_regulation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

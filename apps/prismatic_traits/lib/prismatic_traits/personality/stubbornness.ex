@@ -78,13 +78,13 @@ defmodule PrismaticTraits.Personality.Stubbornness do
   Handles the encouragement event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Stubbornness{}
@@ -102,50 +102,49 @@ defmodule PrismaticTraits.Personality.Stubbornness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encouragement}) do
+  def handle_event(state, %{type: :encouragement}) do
     # Encouragement enhances stubbornness by reinforcing self-belief and determination
-    %__MODULE__{
+    %{
       state
       | decision_making_strength: min(1.0, state.decision_making_strength + 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Criticism may challenge stubbornness, slightly reducing resolve and increasing openness to change
-    %__MODULE__{
+    %{
       state
       | problem_solving_rigidity: max(0.5, state.problem_solving_rigidity - 0.1),
         communication_style_assertiveness: max(0.6, state.communication_style_assertiveness - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict situations can either intensify stubbornness or lead to entrenchment, affecting tenacity
-    %__MODULE__{
+    %{
       state
       | conflict_resolution_tenacity: min(1.0, state.conflict_resolution_tenacity + 0.1),
         emotional_resilience: max(0.6, state.emotional_resilience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :compromise}) do
+  def handle_event(state, %{type: :compromise}) do
     # In situations where compromise is necessary, stubbornness may decrease to allow for flexibility
-    %__MODULE__{
+    %{
       state
       | decision_making_strength: max(0.5, state.decision_making_strength - 0.1),
         problem_solving_rigidity: max(0.5, state.problem_solving_rigidity - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -153,13 +152,13 @@ defmodule PrismaticTraits.Personality.Stubbornness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -174,7 +173,7 @@ defmodule PrismaticTraits.Personality.Stubbornness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -189,11 +188,10 @@ defmodule PrismaticTraits.Personality.Stubbornness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

@@ -83,43 +83,43 @@ defmodule PrismaticTraits.Emotional.Introspection do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance introspection, increasing emotional awareness and reflective thinking.
-    %__MODULE__{
+    %{
       state
       | emotional_awareness: min(1.0, state.emotional_awareness + 0.1),
         reflective_thinking: min(1.0, state.reflective_thinking + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions can distract from introspection, decreasing emotional awareness and self-assessment.
-    %__MODULE__{
+    %{
       state
       | emotional_awareness: max(0.5, state.emotional_awareness - 0.2),
         self_assessment: max(0.5, state.self_assessment - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :solitary_time}) do
+  def handle_event(state, %{type: :solitary_time}) do
     # Solitary time enhances introspection, improving reflective thinking and personal growth.
-    %__MODULE__{
+    %{
       state
       | reflective_thinking: min(1.0, state.reflective_thinking + 0.2),
         personal_growth: min(1.0, state.personal_growth + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :public_setting}) do
+  def handle_event(state, %{type: :public_setting}) do
     # Public settings can inhibit introspection, reducing thoughtful communication and reflective thinking.
-    %__MODULE__{
+    %{
       state
       | thoughtful_communication: max(0.4, state.thoughtful_communication - 0.2),
         reflective_thinking: max(0.5, state.reflective_thinking - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

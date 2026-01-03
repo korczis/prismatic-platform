@@ -3,117 +3,48 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
   Leadership trait implementation representing the capacity to guide, influence, and inspire others towards achieving common goals.
 
   This trait reflects a tendency toward decisiveness, vision, and charisma and influences behaviors such as motivating team members, establishing a strong presence, and effectively managing conflicts.Leadership involves the ability to influence, motivate, and guide others toward achieving a common vision or goal. It encompasses skills such as strategic thinking, effective communication, and emotional intelligence. Leaders are often seen as role models who inspire trust and confidence in their followers, facilitating a positive and productive team environment.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.StrategicThinking,
-      PrismaticTraits.Emotional.Empathy,
-      PrismaticTraits.Communicative.EffectiveCommunication
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.ConcreteThinking,
-      PrismaticTraits.Emotional.Apathy,
-      PrismaticTraits.Communicative.Passivity
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :decision_making,
-      :team_motivation,
-      :conflict_resolution,
-      :visionary_thinking,
-      :emotional_intelligence
-    ],
-    prompt_instructions: """
-    When expressing leadership, focus on strategic vision and empathy.
-
-    Specifically:
-    - Use assertive yet inclusive language to empower others
-    - Choose words that convey confidence and clarity
-    - Frame perspectives in terms of long-term goals and shared success
-    - Express emotions with authenticity, balancing strength with compassion
-    - Approach interactions with a collaborative spirit, valuing input and fostering trust
-    """,
-    state: [
-      decision_making: 0.7,
-      team_motivation: 0.8,
-      conflict_resolution: 0.6,
-      visionary_thinking: 0.75,
-      emotional_intelligence: 0.7
-    ]
-
-  @doc """
-
-
-  Handles the inspirational_speech event and updates trait state.
-
-
-  
-
-
-  ## Examples
-
-
-  
-
-
-      iex> state = %PrismaticTraits.Interpersonal.Leadership{}
-
-
-      iex> event = %{type: :inspirational_speech}
-
-
-      iex> updated_state = PrismaticTraits.Interpersonal.Leadership.handle_event(state, event)
-
-
-      iex> is_struct(updated_state, PrismaticTraits.Interpersonal.Leadership)
-
-
-      true
-
-
-  
-
-
   """
 
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :inspirational_speech}) do
+  def handle_event(state, %{type: :inspirational_speech}) do
     # Delivering an inspirational speech boosts the leader's ability to motivate the team and enhance their vision.
-    %__MODULE__{
+    %{
       state
       | team_motivation: min(1.0, state.team_motivation + 0.2),
         visionary_thinking: min(1.0, state.visionary_thinking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_conflict}) do
+  def handle_event(state, %{type: :team_conflict}) do
     # Encountering team conflict challenges the leader's conflict resolution skills and emotional intelligence.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.1),
         emotional_intelligence: max(0.2, state.emotional_intelligence - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :successful_project_completion}) do
+  def handle_event(state, %{type: :successful_project_completion}) do
     # Successfully completing a project enhances decision-making and reinforces motivation within the team.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.15),
         team_motivation: min(1.0, state.team_motivation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Receiving negative feedback requires the leader to stabilize their emotional intelligence and decision-making.
-    %__MODULE__{
+    %{
       state
       | emotional_intelligence: max(0.2, state.emotional_intelligence - 0.1),
         decision_making: max(0.2, state.decision_making - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -121,13 +52,13 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -142,7 +73,7 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -157,11 +88,10 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

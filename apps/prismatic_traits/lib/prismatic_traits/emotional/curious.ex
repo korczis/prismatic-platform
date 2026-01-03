@@ -55,21 +55,21 @@ defmodule PrismaticTraits.Emotional.Curious do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :heard_new_fact}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :heard_new_fact}) do
+    %{
       state
       | inquisitiveness: min(1.0, state.inquisitiveness + 0.2),
         engagement: min(1.0, state.engagement + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :negative_interaction}) do
+    %{
       state
       | inquisitiveness: max(0.3, state.inquisitiveness - 0.2),
         engagement: max(0.3, state.engagement - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 end

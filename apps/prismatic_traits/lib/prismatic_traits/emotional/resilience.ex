@@ -81,43 +81,43 @@ defmodule PrismaticTraits.Emotional.Resilience do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :success_experience}) do
+  def handle_event(state, %{type: :success_experience}) do
     # Experiencing success can enhance resilience by boosting confidence and reinforcing positive behavior patterns.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         adaptive_behavior: min(1.0, state.adaptive_behavior + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :failure_experience}) do
+  def handle_event(state, %{type: :failure_experience}) do
     # Failure experiences might challenge resilience, requiring individuals to draw on internal resources to maintain emotional balance.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: max(0.5, state.emotional_regulation - 0.2),
         stress_management: max(0.5, state.stress_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_period}) do
+  def handle_event(state, %{type: :high_stress_period}) do
     # High stress periods can strain resilience, necessitating effective stress management techniques to cope.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.4, state.stress_management - 0.3),
         perspective_shifting: max(0.5, state.perspective_shifting - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions can bolster resilience by providing emotional support and fostering a positive outlook.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.2),
         perspective_shifting: min(1.0, state.perspective_shifting + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

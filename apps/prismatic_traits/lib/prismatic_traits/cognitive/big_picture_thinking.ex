@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.BigPictureThinking do
           abstract_reasoning: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Encourages broader perspective and strategic insight
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.BigPictureThinking do
     ]
 
   @impl true
-@doc """
-Handles the strategic_opportunity event and updates trait state.
+  @doc """
+  Handles the strategic_opportunity event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.BigPictureThinking{}
     iex> event = %{type: :strategic_opportunity}
@@ -113,58 +112,29 @@ Handles the strategic_opportunity event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.BigPictureThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :strategic_opportunity}) do
+  """
 
-    # The discovery of a strategic opportunity enhances the focus on long-term planning and synthesis.
-    %__MODULE__{
-      state
-      | strategic_vision: min(1.0, state.strategic_vision + 0.1),
-        long_term_planning: min(1.0, state.long_term_planning + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :detail_oriented_task}) do
-    # Engaging in detail-oriented tasks can temporarily reduce the focus on big picture thinking.
-    %__MODULE__{
-      state
-      | strategic_vision: max(0.2, state.strategic_vision - 0.15),
-        pattern_recognition: max(0.2, state.pattern_recognition - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_brainstorm}) do
-    # Participating in a collaborative brainstorm enhances conceptual synthesis and abstract reasoning.
-    %__MODULE__{
-      state
-      | conceptual_synthesis: min(1.0, state.conceptual_synthesis + 0.2),
-        abstract_reasoning: min(1.0, state.abstract_reasoning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.BigPictureThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.BigPictureThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.BigPictureThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.BigPictureThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     strategic_vision = Map.get(state, :strategic_vision, 0.85)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
 

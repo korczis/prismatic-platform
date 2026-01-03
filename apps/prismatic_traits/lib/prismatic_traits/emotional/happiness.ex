@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Happiness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :celebration}) do
+  def handle_event(state, %{type: :celebration}) do
     # Celebrations naturally increase feelings of joy and social engagement.
-    %__MODULE__{
+    %{
       state
       | joy_level: min(1.0, state.joy_level + 0.15),
         social_engagement: min(1.0, state.social_engagement + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Setbacks can challenge optimism and resilience, requiring effort to maintain balance.
-    %__MODULE__{
+    %{
       state
       | optimism_index: max(0.2, state.optimism_index - 0.2),
         resilience_factor: max(0.2, state.resilience_factor - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions enhance resilience and stress management.
-    %__MODULE__{
+    %{
       state
       | resilience_factor: min(1.0, state.resilience_factor + 0.2),
         stress_resilience: min(1.0, state.stress_resilience + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :isolation}) do
+  def handle_event(state, %{type: :isolation}) do
     # Isolation can decrease social engagement and joy, requiring effort to reconnect.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.2, state.social_engagement - 0.25),
         joy_level: max(0.2, state.joy_level - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

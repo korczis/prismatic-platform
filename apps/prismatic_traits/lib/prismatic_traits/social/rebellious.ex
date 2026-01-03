@@ -3,80 +3,48 @@ defmodule PrismaticTraits.Social.Rebellious do
   Rebellious trait implementation representing a strong inclination towards defiance and non-conformity.
 
   This trait reflects a tendency toward challenging the status quo and influences behaviors such as questioning authority, seeking independence, and embracing unconventional approaches.The rebellious trait embodies a strong desire to challenge authority and societal norms. Individuals with this trait often exhibit behaviors characterized by independence, critical thinking, and a preference for alternative solutions. This trait influences communication styles that are direct and often provocative, encouraging dialogue and debate.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Emotional.Fearless,
-      PrismaticTraits.Social.Charismatic
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.ConcreteThinking,
-      PrismaticTraits.Social.Conformist,
-      PrismaticTraits.Emotional.Anxious
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :independent_thinking,
-      :risk_taking,
-      :authority_challenging,
-      :innovation_driving,
-      :non_conformity
-    ],
-    prompt_instructions: """
-    Express rebelliousness through a lens of critical examination and questioning.
+  """
 
-    Specifically:
-    - Use assertive and confident language
-    - Opt for vibrant and thought-provoking word choices
-    - Frame interactions with a focus on challenging assumptions
-    - Convey emotions with intensity and passion
-    - Approach interactions with a willingness to debate and provoke thought
-    """,
-    state: [
-      independence_drive: 0.8,
-      authority_resistance: 0.85,
-      innovation_focus: 0.75,
-      social_challenge: 0.7
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_challenge}) do
+  def handle_event(state, %{type: :encounter_challenge}) do
     # Facing challenges increases the rebellious drive to push boundaries and resist conformity.
-    %__MODULE__{
+    %{
       state
       | independence_drive: min(1.0, state.independence_drive + 0.1),
         authority_resistance: min(1.0, state.authority_resistance + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :receive_support}) do
+  def handle_event(state, %{type: :receive_support}) do
     # Receiving support can moderate some rebellious tendencies by providing a sense of validation.
-    %__MODULE__{
+    %{
       state
       | independence_drive: max(0.2, state.independence_drive - 0.1),
         social_challenge: max(0.2, state.social_challenge - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :face_authority}) do
+  def handle_event(state, %{type: :face_authority}) do
     # Encountering authority can heighten rebellious traits, leading to greater resistance and challenge.
-    %__MODULE__{
+    %{
       state
       | authority_resistance: min(1.0, state.authority_resistance + 0.2),
         social_challenge: min(1.0, state.social_challenge + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :find_innovation}) do
+  def handle_event(state, %{type: :find_innovation}) do
     # Discovering innovative solutions can spur a rebellious individual to further explore non-conventional paths.
-    %__MODULE__{
+    %{
       state
       | innovation_focus: min(1.0, state.innovation_focus + 0.2),
         independence_drive: min(1.0, state.independence_drive + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

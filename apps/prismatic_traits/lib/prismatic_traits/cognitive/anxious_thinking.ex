@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.AnxiousThinking do
           need_for_reassurance: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions provide reassurance, slightly alleviating anxiety.
@@ -98,10 +97,10 @@ defmodule PrismaticTraits.Cognitive.AnxiousThinking do
     ]
 
   @impl true
-@doc """
-Handles the encounter_positive_interaction event and updates trait state.
+  @doc """
+  Handles the encounter_positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.AnxiousThinking{}
     iex> event = %{type: :encounter_positive_interaction}
@@ -109,66 +108,29 @@ Handles the encounter_positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxiousThinking)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :encounter_positive_interaction}) do
+  """
 
-    # Positive interactions help reduce worry intensity and stress level by providing reassurance.
-    %__MODULE__{
-      state
-      | worry_intensity: max(0.2, state.worry_intensity - 0.1),
-        stress_level: max(0.2, state.stress_level - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :experience_conflict}) do
-    # Conflict increases both worry intensity and need for reassurance due to heightened stress and uncertainty.
-    %__MODULE__{
-      state
-      | worry_intensity: min(1.0, state.worry_intensity + 0.2),
-        need_for_reassurance: min(1.0, state.need_for_reassurance + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :face_time_pressure}) do
-    # Facing time pressure increases stress level and risk aversion due to urgency and fear of making mistakes.
-    %__MODULE__{
-      state
-      | stress_level: min(1.0, state.stress_level + 0.2),
-        risk_aversion: min(1.0, state.risk_aversion + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :enter_familiar_environment}) do
-    # Being in a familiar environment slightly decreases worry intensity, offering comfort and predictability.
-    %__MODULE__{
-      state
-      | worry_intensity: max(0.2, state.worry_intensity - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.AnxiousThinking.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.AnxiousThinking.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.AnxiousThinking.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.AnxiousThinking.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     worry_intensity = Map.get(state, :worry_intensity, 0.8)
     _risk_aversion = Map.get(state, :risk_aversion, 0.75)
     _stress_level = Map.get(state, :stress_level, 0.85)

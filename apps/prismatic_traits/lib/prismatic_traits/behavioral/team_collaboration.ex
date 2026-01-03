@@ -81,43 +81,43 @@ defmodule PrismaticTraits.Behavioral.TeamCollaboration do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance group cohesion and communication clarity
-    %__MODULE__{
+    %{
       state
       | group_cohesion: min(1.0, state.group_cohesion + 0.1),
         communication_clarity: min(1.0, state.communication_clarity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_occurred}) do
+  def handle_event(state, %{type: :conflict_occurred}) do
     # Conflicts challenge conflict management and can reduce group cohesion
-    %__MODULE__{
+    %{
       state
       | conflict_management: max(0.2, state.conflict_management - 0.15),
         group_cohesion: max(0.3, state.group_cohesion - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
+  def handle_event(state, %{type: :successful_collaboration}) do
     # Successful collaborations boost participatory involvement and communication clarity
-    %__MODULE__{
+    %{
       state
       | participatory_involvement: min(1.0, state.participatory_involvement + 0.1),
         communication_clarity: min(1.0, state.communication_clarity + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :task_failure}) do
+  def handle_event(state, %{type: :task_failure}) do
     # Task failures can decrease communication clarity and participatory involvement
-    %__MODULE__{
+    %{
       state
       | communication_clarity: max(0.4, state.communication_clarity - 0.1),
         participatory_involvement: max(0.5, state.participatory_involvement - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

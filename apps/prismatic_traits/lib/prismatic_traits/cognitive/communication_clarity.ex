@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.CommunicationClarity do
           negotiation_skills: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the ability to communicate clearly by boosting confidence and receptiveness.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.CommunicationClarity do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.CommunicationClarity{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.CommunicationClarity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback boosts confidence and overall clarity in communication.
-    %__MODULE__{
-      state
-      | verbal_expression: min(1.0, state.verbal_expression + 0.1),
-        feedback_processing: min(1.0, state.feedback_processing + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
-    # High stress situations can impair clarity by causing muddled thinking and rushed speech.
-    %__MODULE__{
-      state
-      | verbal_expression: max(0.4, state.verbal_expression - 0.2),
-        negotiation_skills: max(0.3, state.negotiation_skills - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
-    # A calm environment supports clear thinking and articulation.
-    %__MODULE__{
-      state
-      | active_listening: min(1.0, state.active_listening + 0.15),
-        message_interpretation: min(1.0, state.message_interpretation + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :distracting_noise}) do
-    # Distracting noise can disrupt focus and clarity in communication.
-    %__MODULE__{
-      state
-      | verbal_expression: max(0.5, state.verbal_expression - 0.15),
-        active_listening: max(0.6, state.active_listening - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.CommunicationClarity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.CommunicationClarity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.CommunicationClarity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.CommunicationClarity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     verbal_expression = Map.get(state, :verbal_expression, 0.8)
     _active_listening = Map.get(state, :active_listening, 0.85)
     _message_interpretation = Map.get(state, :message_interpretation, 0.75)

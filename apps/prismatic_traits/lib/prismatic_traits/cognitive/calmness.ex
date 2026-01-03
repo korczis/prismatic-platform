@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Calmness do
           attention_focus: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, calmness is reinforced, enhancing composure and thoughtfulness.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Calmness do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Calmness{}
     iex> event = %{type: :positive_interaction}
@@ -113,67 +112,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Calmness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions reinforce calmness, enhancing emotional regulation and decision-making.
-    %__MODULE__{
-      state
-      | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_encounter}) do
-    # Conflict encounters challenge calmness, potentially reducing emotional regulation and stress management.
-    %__MODULE__{
-      state
-      | emotional_regulation: max(0.3, state.emotional_regulation - 0.2),
-        stress_management: max(0.3, state.stress_management - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_environment}) do
-    # High stress environments can significantly impact calmness, reducing attention focus and conflict resolution.
-    %__MODULE__{
-      state
-      | attention_focus: max(0.2, state.attention_focus - 0.25),
-        conflict_resolution: max(0.2, state.conflict_resolution - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :relaxing_activity}) do
-    # Engaging in relaxing activities enhances calmness, boosting stress management and emotional regulation.
-    %__MODULE__{
-      state
-      | stress_management: min(1.0, state.stress_management + 0.2),
-        emotional_regulation: min(1.0, state.emotional_regulation + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Calmness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Calmness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Calmness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Calmness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
     stress_management = Map.get(state, :stress_management, 0.8)
 

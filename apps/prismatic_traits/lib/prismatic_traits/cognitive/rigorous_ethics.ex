@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.RigorousEthics do
           integrity_in_decision_making: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction reinforces ethical behavior, encouraging a strong adherence to principles.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.RigorousEthics do
     ]
 
   @impl true
-@doc """
-Handles the moral_dilemma event and updates trait state.
+  @doc """
+  Handles the moral_dilemma event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.RigorousEthics{}
     iex> event = %{type: :moral_dilemma}
@@ -115,67 +114,29 @@ Handles the moral_dilemma event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.RigorousEthics)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :moral_dilemma}) do
+  """
 
-    # A moral dilemma tests the trait's ability to maintain ethical clarity, increasing moral deliberation and ethical judgment.
-    %__MODULE__{
-      state
-      | moral_deliberation: min(1.0, state.moral_deliberation + 0.15),
-        ethical_judgment: min(1.0, state.ethical_judgment + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :societal_pressure}) do
-    # Societal pressure challenges the trait's resilience, potentially decreasing moral resilience and integrity in decision-making.
-    %__MODULE__{
-      state
-      | moral_resilience: max(0.2, state.moral_resilience - 0.2),
-        integrity_in_decision_making: max(0.2, state.integrity_in_decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :ethical_support}) do
-    # Receiving ethical support from peers reinforces the trait, enhancing principled communication and moral resilience.
-    %__MODULE__{
-      state
-      | principled_communication: min(1.0, state.principled_communication + 0.1),
-        moral_resilience: min(1.0, state.moral_resilience + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :ethical_conflict}) do
-    # An ethical conflict requires deep contemplation, increasing moral deliberation and testing ethical judgment.
-    %__MODULE__{
-      state
-      | moral_deliberation: min(1.0, state.moral_deliberation + 0.2),
-        ethical_judgment: max(0.3, state.ethical_judgment - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.RigorousEthics.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.RigorousEthics.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.RigorousEthics.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.RigorousEthics.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     moral_deliberation = Map.get(state, :moral_deliberation, 0.8)
     ethical_judgment = Map.get(state, :ethical_judgment, 0.75)
     _principled_communication = Map.get(state, :principled_communication, 0.85)

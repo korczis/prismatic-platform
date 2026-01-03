@@ -83,8 +83,6 @@ defmodule PrismaticTraits.Ethical.Empathy do
       interpersonal_understanding: 0.88
     ]
 
-
-
   @doc """
 
 
@@ -93,7 +91,7 @@ defmodule PrismaticTraits.Ethical.Empathy do
 
 
 
-  
+
 
 
 
@@ -101,7 +99,7 @@ defmodule PrismaticTraits.Ethical.Empathy do
 
 
 
-  
+
 
 
 
@@ -125,54 +123,50 @@ defmodule PrismaticTraits.Ethical.Empathy do
 
 
 
-  
+
 
 
 
   """
 
-
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions enhance empathy by reinforcing emotional resonance and active listening.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         compassionate_listening: min(1.0, state.compassionate_listening + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations challenge empathy, potentially decreasing perspective taking and nurturing support.
-    %__MODULE__{
+    %{
       state
       | perspective_taking: max(0.2, state.perspective_taking - 0.2),
         nurturing_support: max(0.2, state.nurturing_support - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :harmonious_environment}) do
+  def handle_event(state, %{type: :harmonious_environment}) do
     # A harmonious environment enhances overall empathetic states, boosting emotional resonance and interpersonal understanding.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: min(1.0, state.emotional_resonance + 0.1),
         interpersonal_understanding: min(1.0, state.interpersonal_understanding + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment}) do
+  def handle_event(state, %{type: :chaotic_environment}) do
     # Chaotic environments can decrease emotional resonance and compassionate listening.
-    %__MODULE__{
+    %{
       state
       | emotional_resonance: max(0.2, state.emotional_resonance - 0.15),
         compassionate_listening: max(0.2, state.compassionate_listening - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
-
-
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -182,7 +176,7 @@ defmodule PrismaticTraits.Ethical.Empathy do
 
 
 
-  
+
 
 
 
@@ -190,7 +184,7 @@ defmodule PrismaticTraits.Ethical.Empathy do
 
 
 
-  
+
 
 
 
@@ -210,7 +204,7 @@ defmodule PrismaticTraits.Ethical.Empathy do
 
 
 
-  
+
 
 
 
@@ -230,13 +224,11 @@ defmodule PrismaticTraits.Ethical.Empathy do
 
 
 
-  
+
 
 
 
   """
-
-
 
   @impl true
   def prompt_instructions(state) do

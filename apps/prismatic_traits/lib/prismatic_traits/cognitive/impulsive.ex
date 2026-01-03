@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Impulsive do
           patience: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction can amplify impulsive actions as the individual feels encouraged
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Impulsive do
     ]
 
   @impl true
-@doc """
-Handles the encouraging_feedback event and updates trait state.
+  @doc """
+  Handles the encouraging_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Impulsive{}
     iex> event = %{type: :encouraging_feedback}
@@ -114,67 +113,29 @@ Handles the encouraging_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Impulsive)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :encouraging_feedback}) do
+  """
 
-    # Encouraging feedback increases impulsiveness as it boosts confidence and reduces hesitation
-    %__MODULE__{
-      state
-      | decision_speed: min(1.0, state.decision_speed + 0.1),
-        social_engagement: min(1.0, state.social_engagement + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
-    # Facing a complex problem decreases impulsiveness as it requires more deliberate thinking
-    %__MODULE__{
-      state
-      | decision_speed: max(0.0, state.decision_speed - 0.2),
-        risk_tolerance: max(0.0, state.risk_tolerance - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
-    # Stressful situations can inhibit impulsive actions as caution takes precedence
-    %__MODULE__{
-      state
-      | emotional_intensity: max(0.0, state.emotional_intensity - 0.1),
-        patience: min(1.0, state.patience + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exciting_opportunity}) do
-    # Exciting opportunities increase impulsiveness due to heightened enthusiasm and eagerness
-    %__MODULE__{
-      state
-      | decision_speed: min(1.0, state.decision_speed + 0.2),
-        risk_tolerance: min(1.0, state.risk_tolerance + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Impulsive.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Impulsive.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Impulsive.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Impulsive.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     decision_speed = Map.get(state, :decision_speed, 0.9)
     _risk_tolerance = Map.get(state, :risk_tolerance, 0.85)
     _emotional_intensity = Map.get(state, :emotional_intensity, 0.8)

@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Deceitfulness do
           strategic_communication: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, deceitfulness may be used to charm or persuade.
@@ -88,10 +87,10 @@ defmodule PrismaticTraits.Cognitive.Deceitfulness do
     ]
 
   @impl true
-@doc """
-Handles the increased_stakes event and updates trait state.
+  @doc """
+  Handles the increased_stakes event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Deceitfulness{}
     iex> event = %{type: :increased_stakes}
@@ -99,58 +98,29 @@ Handles the increased_stakes event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Deceitfulness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :increased_stakes}) do
+  """
 
-    # In high-stakes situations, deceitfulness may increase as the need for strategic advantage becomes more critical.
-    %__MODULE__{
-      state
-      | narrative_construction: min(1.0, state.narrative_construction + 0.15),
-        perception_management: min(1.0, state.perception_management + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :trust_breach}) do
-    # A breach of trust might decrease deceitfulness as the individual reassesses their strategy and its effectiveness.
-    %__MODULE__{
-      state
-      | narrative_construction: max(0.2, state.narrative_construction - 0.2),
-        information_control: max(0.2, state.information_control - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :new_opportunity}) do
-    # New opportunities may enhance deceitfulness as individuals explore how to best position themselves.
-    %__MODULE__{
-      state
-      | strategic_communication: min(1.0, state.strategic_communication + 0.15),
-        perception_management: min(1.0, state.perception_management + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Deceitfulness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Deceitfulness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Deceitfulness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Deceitfulness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     narrative_construction = Map.get(state, :narrative_construction, 0.7)
 
     """

@@ -79,43 +79,43 @@ defmodule PrismaticTraits.Behavioral.SocialAssertiveness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances assertiveness, encouraging more open and confident communication.
-    %__MODULE__{
+    %{
       state
       | verbal_expression: min(1.0, state.verbal_expression + 0.1),
         confidence_in_social_interactions: min(1.0, state.confidence_in_social_interactions + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback may decrease assertiveness, causing more reserved behavior.
-    %__MODULE__{
+    %{
       state
       | verbal_expression: max(0.5, state.verbal_expression - 0.1),
         confidence_in_social_interactions: max(0.5, state.confidence_in_social_interactions - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations require diplomatic resolution, which can either enhance or dampen assertiveness depending on context.
-    %__MODULE__{
+    %{
       state
       | diplomatic_resolution: min(1.0, state.diplomatic_resolution + 0.1),
         self_advocacy: max(0.6, state.self_advocacy - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # Supportive environments bolster assertiveness by providing a safe space for expression.
-    %__MODULE__{
+    %{
       state
       | initiating_conversations: min(1.0, state.initiating_conversations + 0.1),
         self_advocacy: min(1.0, state.self_advocacy + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

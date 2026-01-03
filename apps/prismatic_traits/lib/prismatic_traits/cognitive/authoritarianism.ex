@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Authoritarianism do
           control_needs: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions reinforce the need for order and control.
@@ -104,10 +103,10 @@ defmodule PrismaticTraits.Cognitive.Authoritarianism do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Authoritarianism{}
     iex> event = %{type: :positive_interaction}
@@ -115,58 +114,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Authoritarianism)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions reinforce the authoritarian preference for order and control.
-    %__MODULE__{
-      state
-      | order_preference: min(1.0, state.order_preference + 0.1),
-        control_needs: min(1.0, state.control_needs + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations may increase rigidity and resistance to change.
-    %__MODULE__{
-      state
-      | change_resistance: min(1.0, state.change_resistance + 0.15),
-        hierarchical_preference: min(1.0, state.hierarchical_preference + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :environmental_change}) do
-    # Environmental changes challenge the need for stability and predictability.
-    %__MODULE__{
-      state
-      | change_resistance: max(0.2, state.change_resistance - 0.2),
-        rule_adherence: max(0.2, state.rule_adherence - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Authoritarianism.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Authoritarianism.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Authoritarianism.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Authoritarianism.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     order_preference = Map.get(state, :order_preference, 0.9)
     _rule_adherence = Map.get(state, :rule_adherence, 0.85)
     _change_resistance = Map.get(state, :change_resistance, 0.8)

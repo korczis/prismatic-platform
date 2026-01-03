@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.PassiveCommunication do
           subtle_expression: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the trait's effectiveness in interpreting subtle cues.
@@ -106,10 +105,10 @@ defmodule PrismaticTraits.Cognitive.PassiveCommunication do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.PassiveCommunication{}
     iex> event = %{type: :positive_feedback}
@@ -117,67 +116,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.PassiveCommunication)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances the confidence in passive communication, boosting related state aspects.
-    %__MODULE__{
-      state
-      | active_listening: min(1.0, state.active_listening + 0.1),
-        empathetic_response: min(1.0, state.empathetic_response + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback may cause a reduction in confidence, leading to decreased effectiveness in communication.
-    %__MODULE__{
-      state
-      | active_listening: max(0.2, state.active_listening - 0.15),
-        subtle_expression: max(0.2, state.subtle_expression - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # In conflict situations, passive communication traits may become less effective, leading to withdrawal.
-    %__MODULE__{
-      state
-      | conflict_mediation: max(0.2, state.conflict_mediation - 0.2),
-        non_verbal_interpretation: max(0.2, state.non_verbal_interpretation - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
-    # Supportive environments enhance the natural tendencies of this trait, improving its effectiveness.
-    %__MODULE__{
-      state
-      | empathetic_response: min(1.0, state.empathetic_response + 0.1),
-        subtle_expression: min(1.0, state.subtle_expression + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.PassiveCommunication.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.PassiveCommunication.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.PassiveCommunication.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.PassiveCommunication.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     active_listening = Map.get(state, :active_listening, 0.7)
     _non_verbal_interpretation = Map.get(state, :non_verbal_interpretation, 0.7)
 

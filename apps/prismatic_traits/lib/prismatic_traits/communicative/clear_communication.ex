@@ -82,43 +82,43 @@ defmodule PrismaticTraits.Communicative.ClearCommunication do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Receiving positive feedback enhances the clarity of articulation by boosting confidence.
-    %__MODULE__{
+    %{
       state
       | articulation_clarity: min(1.0, state.articulation_clarity + 0.1),
         listening_efficiency: min(1.0, state.listening_efficiency + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback can decrease clarity as it may introduce self-doubt.
-    %__MODULE__{
+    %{
       state
       | articulation_clarity: max(0.5, state.articulation_clarity - 0.1),
         emotional_balance: max(0.5, state.emotional_balance - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress}) do
+  def handle_event(state, %{type: :high_stress}) do
     # High stress levels tend to decrease overall communication effectiveness.
-    %__MODULE__{
+    %{
       state
       | adaptability_in_communication: max(0.5, state.adaptability_in_communication - 0.2),
         emotional_balance: max(0.5, state.emotional_balance - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
+  def handle_event(state, %{type: :calm_environment}) do
     # A calm environment supports clarity and effective communication.
-    %__MODULE__{
+    %{
       state
       | articulation_clarity: min(1.0, state.articulation_clarity + 0.05),
         emotional_balance: min(1.0, state.emotional_balance + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

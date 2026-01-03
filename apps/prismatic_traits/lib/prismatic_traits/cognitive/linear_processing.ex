@@ -14,116 +14,81 @@ defmodule PrismaticTraits.Cognitive.LinearProcessing do
   - `structured_communication` - Structured communication (0.0 to 1.0)
   - `detail_recognition` - Detail recognition (0.0 to 1.0)
   - `sequential_thinking` - Sequential thinking (0.0 to 1.0)The linear_processing trait embodies a strong preference for methodical, step-by-step cognitive approaches. It influences behaviors such as structured problem-solving, logical reasoning, and preference for clear, linear narratives. Individuals with this trait excel in environments where methodical and organized thinking is valued.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.AnalyticalReasoning,
-      PrismaticTraits.Cognitive.SystematicThinking,
-      PrismaticTraits.Cognitive.DetailOrientation
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Cognitive.AdaptiveThinking,
-      PrismaticTraits.Cognitive.IntuitiveProcessing
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :problem_solving,
-      :logical_reasoning,
-      :structured_communication,
-      :detail_recognition,
-      :sequential_thinking
-    ],
-    prompt_instructions: """
-    Express linear_processing by focusing on clarity, structure, and logical order.
+  """
 
-    Specifically:
-    - Use precise and methodical language
-    - Ensure arguments are presented sequentially and logically
-    - Avoid abstract or vague expressions
-    - Maintain a balanced and calm emotional tone
-    - Approach interactions with a focus on clarity and order
-    """,
-    state: [
-      problem_solving: 0.8,
-      logical_reasoning: 0.75,
-      structured_communication: 0.7,
-      detail_recognition: 0.85,
-      sequential_thinking: 0.9
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the task_completion event and updates trait state.
+  @doc """
+  Handles the task_completion event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.LinearProcessing{}
-    iex> event = %{type: :task_completion}
-    iex> updated_state = PrismaticTraits.Cognitive.LinearProcessing.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.LinearProcessing)
-    true
+      iex> state = %PrismaticTraits.Cognitive.LinearProcessing{}
+      iex> event = %{type: :task_completion}
+      iex> updated_state = PrismaticTraits.Cognitive.LinearProcessing.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.LinearProcessing)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :task_completion}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :task_completion}) do
     # Completing a task boosts confidence in methodical approach, enhancing problem-solving and logical reasoning
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.1),
         logical_reasoning: min(1.0, state.logical_reasoning + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
+  def handle_event(state, %{type: :unexpected_outcome}) do
     # An unexpected outcome can challenge the predictability desired by linear processors, reducing confidence
-    %__MODULE__{
+    %{
       state
       | structured_communication: max(0.2, state.structured_communication - 0.1),
         sequential_thinking: max(0.2, state.sequential_thinking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :information_overload}) do
+  def handle_event(state, %{type: :information_overload}) do
     # Overload of information disrupts order, impacting detail recognition and sequential thinking
-    %__MODULE__{
+    %{
       state
       | detail_recognition: max(0.2, state.detail_recognition - 0.15),
         sequential_thinking: max(0.2, state.sequential_thinking - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :successful_planning}) do
+  def handle_event(state, %{type: :successful_planning}) do
     # Successful planning reinforces the value of a linear approach, boosting confidence in sequential thinking
-    %__MODULE__{
+    %{
       state
       | sequential_thinking: min(1.0, state.sequential_thinking + 0.1),
         problem_solving: min(1.0, state.problem_solving + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.LinearProcessing.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.LinearProcessing.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.LinearProcessing.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.LinearProcessing.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     problem_solving = Map.get(state, :problem_solving, 0.7)
     logical_reasoning = Map.get(state, :logical_reasoning, 0.65)
 

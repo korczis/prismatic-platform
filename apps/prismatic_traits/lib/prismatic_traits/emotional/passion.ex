@@ -84,42 +84,42 @@ defmodule PrismaticTraits.Emotional.Passion do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :inspiring_encounter}) do
+  def handle_event(state, %{type: :inspiring_encounter}) do
     # An inspiring encounter boosts passion by increasing emotional intensity and engagement.
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: min(1.0, state.emotional_intensity + 0.1),
         engagement_level: min(1.0, state.engagement_level + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :discouraging_setback}) do
+  def handle_event(state, %{type: :discouraging_setback}) do
     # A discouraging setback can decrease passion by reducing motivational drive and goal persistence.
-    %__MODULE__{
+    %{
       state
       | motivational_drive: max(0.3, state.motivational_drive - 0.2),
         goal_persistence: max(0.4, state.goal_persistence - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :celebratory_moment}) do
+  def handle_event(state, %{type: :celebratory_moment}) do
     # Celebratory moments reinforce passion by amplifying communication vibrancy and emotional intensity.
-    %__MODULE__{
+    %{
       state
       | communication_vibrancy: min(1.0, state.communication_vibrancy + 0.15),
         emotional_intensity: min(1.0, state.emotional_intensity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :overwhelming_challenge}) do
+  def handle_event(state, %{type: :overwhelming_challenge}) do
     # Overwhelming challenges might suppress passion by decreasing engagement levels.
-    %__MODULE__{
+    %{
       state
       | engagement_level: max(0.5, state.engagement_level - 0.25)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

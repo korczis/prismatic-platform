@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.DetailFocused do
           thorough_analysis: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the attention to detail, fostering an environment where precision is appreciated.
@@ -105,10 +104,10 @@ defmodule PrismaticTraits.Cognitive.DetailFocused do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DetailFocused{}
     iex> event = %{type: :positive_feedback}
@@ -116,67 +115,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetailFocused)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Receiving positive feedback enhances the trait's characteristics by reinforcing the value of precision and thoroughness.
-    %__MODULE__{
-      state
-      | attention_to_detail: min(1.0, state.attention_to_detail + 0.1),
-        precision_in_communication: min(1.0, state.precision_in_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_pressure}) do
-    # Under time pressure, the attention to detail and thoroughness may decrease as the focus shifts to quicker outputs.
-    %__MODULE__{
-      state
-      | attention_to_detail: max(0.2, state.attention_to_detail - 0.2),
-        thorough_analysis: max(0.2, state.thorough_analysis - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :complex_task}) do
-    # Engaging with complex tasks stimulates and enhances the trait's capabilities, encouraging deeper analysis.
-    %__MODULE__{
-      state
-      | methodical_problem_solving: min(1.0, state.methodical_problem_solving + 0.15),
-        structured_planning: min(1.0, state.structured_planning + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # In conflict situations, the focus on details may be disrupted by emotional factors, reducing effectiveness.
-    %__MODULE__{
-      state
-      | precision_in_communication: max(0.2, state.precision_in_communication - 0.2),
-        structured_planning: max(0.2, state.structured_planning - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DetailFocused.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DetailFocused.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DetailFocused.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DetailFocused.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     attention_to_detail = Map.get(state, :attention_to_detail, 0.85)
     precision_in_communication = Map.get(state, :precision_in_communication, 0.8)
 

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.SelfDoubt do
           risk_aversion: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions boost confidence, slightly diminishing self-doubt.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.SelfDoubt do
     ]
 
   @impl true
-@doc """
-Handles the receive_positive_feedback event and updates trait state.
+  @doc """
+  Handles the receive_positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.SelfDoubt{}
     iex> event = %{type: :receive_positive_feedback}
@@ -114,67 +113,29 @@ Handles the receive_positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfDoubt)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :receive_positive_feedback}) do
+  """
 
-    # Receiving positive feedback slightly reduces self-doubt, enhancing confidence and lowering introspection.
-    %__MODULE__{
-      state
-      | introspection_level: max(0.5, state.introspection_level - 0.1),
-        reassurance_seeking: max(0.5, state.reassurance_seeking - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_criticism}) do
-    # Encountering criticism increases self-doubt, elevating self-critique and risk aversion.
-    %__MODULE__{
-      state
-      | self_critique: min(1.0, state.self_critique + 0.1),
-        risk_aversion: min(1.0, state.risk_aversion + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :make_complex_decision}) do
-    # Facing a complex decision augments decision hesitancy and introspection, amplifying self-doubt.
-    %__MODULE__{
-      state
-      | decision_hesitancy: min(1.0, state.decision_hesitancy + 0.2),
-        introspection_level: min(1.0, state.introspection_level + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :engage_in_supportive_discussion}) do
-    # Engaging in supportive discussions lowers self-doubt, reducing risk aversion and boosting reassurance.
-    %__MODULE__{
-      state
-      | risk_aversion: max(0.4, state.risk_aversion - 0.15),
-        reassurance_seeking: max(0.4, state.reassurance_seeking - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.SelfDoubt.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.SelfDoubt.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.SelfDoubt.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.SelfDoubt.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     introspection_level = Map.get(state, :introspection_level, 0.75)
     decision_hesitancy = Map.get(state, :decision_hesitancy, 0.8)
     reassurance_seeking = Map.get(state, :reassurance_seeking, 0.7)

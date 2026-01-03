@@ -50,13 +50,13 @@ defmodule PrismaticTraits.Registry do
   end
 
   @doc """
-  Searches for traits matching a query.
+   Searches for traits matching a query.
 
-  ## Options
-  - `:category` - Filter by category
-  - `:trait_type` - Filter by trait type
-  - `:min_strength` - Minimum base strengthReturns all registered trait modules.
- """
+   ## Options
+   - `:category` - Filter by category
+   - `:trait_type` - Filter by trait type
+   - `:min_strength` - Minimum base strengthReturns all registered trait modules.
+  """
   @spec all() :: [module()]
   def all do
     PrismaticTraits.categories()

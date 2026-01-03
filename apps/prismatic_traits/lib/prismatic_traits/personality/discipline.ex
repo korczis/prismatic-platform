@@ -88,13 +88,13 @@ defmodule PrismaticTraits.Personality.Discipline do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Discipline{}
@@ -112,50 +112,49 @@ defmodule PrismaticTraits.Personality.Discipline do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback boosts discipline by reinforcing productive behaviors and increasing motivation.
-    %__MODULE__{
+    %{
       state
       | focus: min(1.0, state.focus + 0.1),
         consistency: min(1.0, state.consistency + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback might slightly reduce discipline by causing doubt and decreasing morale.
-    %__MODULE__{
+    %{
       state
       | focus: max(0.5, state.focus - 0.1),
         resilience: max(0.5, state.resilience - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_deadline}) do
+  def handle_event(state, %{type: :urgent_deadline}) do
     # Urgent deadlines enhance focus and consistency as the individual channels energy into completing tasks.
-    %__MODULE__{
+    %{
       state
       | focus: min(1.0, state.focus + 0.15),
         consistency: min(1.0, state.consistency + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :creative_task}) do
+  def handle_event(state, %{type: :creative_task}) do
     # Creative tasks may reduce consistency as the discipline trait needs to adapt to less structured activities.
-    %__MODULE__{
+    %{
       state
       | consistency: max(0.4, state.consistency - 0.2),
         adaptability: min(1.0, state.adaptability + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -163,13 +162,13 @@ defmodule PrismaticTraits.Personality.Discipline do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -184,7 +183,7 @@ defmodule PrismaticTraits.Personality.Discipline do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -199,11 +198,10 @@ defmodule PrismaticTraits.Personality.Discipline do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

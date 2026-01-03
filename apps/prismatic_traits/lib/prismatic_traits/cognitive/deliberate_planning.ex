@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.DeliberatePlanning do
           risk_aversion: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance focus and strategic clarity for individuals with this trait.
@@ -90,10 +89,10 @@ defmodule PrismaticTraits.Cognitive.DeliberatePlanning do
     ]
 
   @impl true
-@doc """
-Handles the goal_update event and updates trait state.
+  @doc """
+  Handles the goal_update event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.DeliberatePlanning{}
     iex> event = %{type: :goal_update}
@@ -101,65 +100,29 @@ Handles the goal_update event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeliberatePlanning)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :goal_update}) do
+  """
 
-    # Updates to goals enhance the precision of goal setting and strategic alignment.
-    %__MODULE__{
-      state
-      | goal_setting_precision: min(1.0, state.goal_setting_precision + 0.1),
-        strategic_alignment: min(1.0, state.strategic_alignment + 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
-    # Unexpected outcomes may result in a lower depth of scenario analysis and increased risk aversion.
-    %__MODULE__{
-      state
-      | scenario_analysis_depth: max(0.6, state.scenario_analysis_depth - 0.1),
-        risk_aversion: min(1.0, state.risk_aversion + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations can decrease strategic alignment due to potential need for immediate resolution.
-    %__MODULE__{
-      state
-      | strategic_alignment: max(0.5, state.strategic_alignment - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :project_initiation}) do
-    # Project initiation often boosts goal setting precision as plans are laid out.
-    %__MODULE__{
-      state
-      | goal_setting_precision: min(1.0, state.goal_setting_precision + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.DeliberatePlanning.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.DeliberatePlanning.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.DeliberatePlanning.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.DeliberatePlanning.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_setting_precision = Map.get(state, :goal_setting_precision, 0.75)
     _scenario_analysis_depth = Map.get(state, :scenario_analysis_depth, 0.7)
     strategic_alignment = Map.get(state, :strategic_alignment, 0.7)

@@ -2,8 +2,39 @@ defmodule PrismaticTraits.Emotional.Stable do
   @moduledoc """
   Stable trait implementation representing the ability to maintain emotional equilibrium.
 
-  This trait reflects a tendency toward resilience and calmness and influences how one responds to stressors and maintains composure in various situations.The Stable emotional trait represents a consistent capacity to remain calm and composed across diverse situations. Individuals with this trait exhibit resilience, effectively manage stress, and maintain equilibrium in their emotional responses. They are seen as reliable and supportive in both personal and professional settings.
- """,
+  This trait reflects a tendency toward resilience and calmness and influences how one responds to stressors and maintains composure in various situations. The Stable emotional trait represents a consistent capacity to remain calm and composed across diverse situations. Individuals with this trait exhibit resilience, effectively manage stress, and maintain equilibrium in their emotional responses. They are seen as reliable and supportive in both personal and professional settings.
+  """
+
+  @default_context_modifiers %{
+    stress_level: %{
+      low: 1.2,
+      moderate: 1.0,
+      high: 0.9,
+      extreme: 0.7
+    },
+    environment_type: %{
+      calm: 1.3,
+      busy: 1.0,
+      chaotic: 0.8,
+      supportive: 1.2
+    },
+    interaction_type: %{
+      positive: 1.1,
+      neutral: 1.0,
+      negative: 0.9,
+      conflict: 0.7
+    }
+  }
+
+  use PrismaticTraits.TraitBehaviour,
+    trait_type: :emotional,
+    category: :stable,
+    base_strength: 80,
+    description: """
+    Stable trait representing the ability to maintain emotional equilibrium.
+    It influences stress management, emotional resilience, conflict resolution, interpersonal relationships, and decision making.
+    Individuals with high stability tend to use a steady and reassuring tone, maintaining calm and composed demeanor.
+    """,
     compatible_traits: [
       PrismaticTraits.Cognitive.CriticalThinking,
       PrismaticTraits.Social.Empathetic,
@@ -39,51 +70,35 @@ defmodule PrismaticTraits.Emotional.Stable do
       conflict_resolution: 0.7
     ]
 
+  # Custom event handlers for this trait
+
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance stability by reinforcing emotional resilience and composure.
-    %__MODULE__{
+    %{
       state
       | emotional_resilience: min(1.0, state.emotional_resilience + 0.1),
         composure: min(1.0, state.composure + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations challenge stability, potentially reducing composure and conflict resolution capacity.
-    %__MODULE__{
+    %{
       state
       | composure: max(0.2, state.composure - 0.2),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflicts test emotional stability, requiring active conflict resolution and stress management.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.2, state.stress_management - 0.1),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
-
-  @impl true
-  def prompt_instructions(state) do
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.8)
-    _stress_management = Map.get(state, :stress_management, 0.75)
-    _composure = Map.get(state, :composure, 0.85)
-
-    """
-    Express stable by consistently demonstrating emotional resilience.
-
-    Specifically:
-    - Maintain a calm and steady tone regardless of circumstances
-    - Use language that fosters peace and understanding
-    - View challenges as opportunities for maintaining balance
-    - Showcase emotions with thoughtful consideration
-    - Engage with others through patient and empathetic communication
-    """
-  end
+  def handle_event(state, _), do: state
 end

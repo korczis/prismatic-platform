@@ -85,13 +85,13 @@ defmodule PrismaticTraits.Motivational.GoalOriented do
   Handles the achievement event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Motivational.GoalOriented{}
@@ -109,41 +109,40 @@ defmodule PrismaticTraits.Motivational.GoalOriented do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achievement}) do
+  def handle_event(state, %{type: :achievement}) do
     # Positive achievements increase motivation and focus on goals
-    %__MODULE__{
+    %{
       state
       | task_completion: min(1.0, state.task_completion + 0.15),
         goal_focus: min(1.0, state.goal_focus + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Setbacks can reduce motivation but may increase adaptability
-    %__MODULE__{
+    %{
       state
       | motivation_level: max(0.2, state.motivation_level - 0.2),
         adaptability: min(1.0, state.adaptability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :resource_gain}) do
+  def handle_event(state, %{type: :resource_gain}) do
     # Gaining resources enhances resource management and goal focus
-    %__MODULE__{
+    %{
       state
       | resource_management: min(1.0, state.resource_management + 0.2),
         goal_focus: min(1.0, state.goal_focus + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -151,13 +150,13 @@ defmodule PrismaticTraits.Motivational.GoalOriented do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -172,7 +171,7 @@ defmodule PrismaticTraits.Motivational.GoalOriented do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -187,11 +186,10 @@ defmodule PrismaticTraits.Motivational.GoalOriented do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

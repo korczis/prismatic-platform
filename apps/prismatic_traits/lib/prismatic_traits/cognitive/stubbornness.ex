@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Stubbornness do
           assertiveness: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can reinforce stubbornness by validating existing beliefs.
@@ -99,10 +98,10 @@ defmodule PrismaticTraits.Cognitive.Stubbornness do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Stubbornness{}
     iex> event = %{type: :positive_feedback}
@@ -110,67 +109,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Stubbornness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces stubbornness by validating one's beliefs and decisions.
-    %__MODULE__{
-      state
-      | confidence_in_decisions: min(1.0, state.confidence_in_decisions + 0.1),
-        resistance_to_change: min(1.0, state.resistance_to_change + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback introduces doubt, slightly reducing stubbornness and prompting reevaluation.
-    %__MODULE__{
-      state
-      | confidence_in_decisions: max(0.5, state.confidence_in_decisions - 0.1),
-        resistance_to_change: max(0.5, state.resistance_to_change - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflicts challenge stubbornness by forcing consideration of alternative perspectives.
-    %__MODULE__{
-      state
-      | assertiveness: min(1.0, state.assertiveness + 0.1),
-        resistance_to_change: max(0.5, state.resistance_to_change - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_scenario}) do
-    # Stressful scenarios heighten stubbornness as a form of control and stability.
-    %__MODULE__{
-      state
-      | consistency: min(1.0, state.consistency + 0.1),
-        resistance_to_change: min(1.0, state.resistance_to_change + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Stubbornness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Stubbornness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Stubbornness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Stubbornness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     consistency = Map.get(state, :consistency, 0.8)
     confidence_in_decisions = Map.get(state, :confidence_in_decisions, 0.9)
 

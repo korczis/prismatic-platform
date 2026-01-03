@@ -73,43 +73,43 @@ defmodule PrismaticTraits.Behavioral.Ambition do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :achieve_goal}) do
+  def handle_event(state, %{type: :achieve_goal}) do
     # Achieving a goal boosts goal orientation and persistence due to increased confidence and satisfaction.
-    %__MODULE__{
+    %{
       state
       | goal_orientation: min(1.0, state.goal_orientation + 0.1),
         persistence: min(1.0, state.persistence + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :face_failure}) do
+  def handle_event(state, %{type: :face_failure}) do
     # Facing failure can decrease persistence and risk-taking as confidence may be temporarily shaken.
-    %__MODULE__{
+    %{
       state
       | persistence: max(0.5, state.persistence - 0.15),
         risk_taking: max(0.5, state.risk_taking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :receive_encouragement}) do
+  def handle_event(state, %{type: :receive_encouragement}) do
     # Encouragement increases goal orientation and focus intensity by reinforcing supportive feedback.
-    %__MODULE__{
+    %{
       state
       | goal_orientation: min(1.0, state.goal_orientation + 0.1),
         focus_intensity: min(1.0, state.focus_intensity + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :encounter_obstacle}) do
+  def handle_event(state, %{type: :encounter_obstacle}) do
     # Encountering an obstacle may challenge focus intensity and persistence, requiring adaptation.
-    %__MODULE__{
+    %{
       state
       | focus_intensity: max(0.6, state.focus_intensity - 0.1),
         persistence: max(0.7, state.persistence - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

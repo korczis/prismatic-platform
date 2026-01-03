@@ -78,43 +78,43 @@ defmodule PrismaticTraits.Emotional.Impulsive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_decision_required}) do
+  def handle_event(state, %{type: :urgent_decision_required}) do
     # An urgent decision prompts more impulsive behavior, increasing decision-making agility and risk-taking tendency
-    %__MODULE__{
+    %{
       state
       | decision_making_agility: min(1.0, state.decision_making_agility + 0.1),
         risk_taking_tendency: min(1.0, state.risk_taking_tendency + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :calming_influence_present}) do
+  def handle_event(state, %{type: :calming_influence_present}) do
     # A calming influence reduces emotional intensity and impulsivity in decision-making
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: max(0.5, state.emotional_intensity - 0.15),
         decision_making_agility: max(0.5, state.decision_making_agility - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :social_encounter}) do
+  def handle_event(state, %{type: :social_encounter}) do
     # Social encounters can increase social spontaneity and emotional intensity
-    %__MODULE__{
+    %{
       state
       | social_spontaneity: min(1.0, state.social_spontaneity + 0.1),
         emotional_intensity: min(1.0, state.emotional_intensity + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may increase emotional intensity but could also temper decision-making agility to avoid rash actions
-    %__MODULE__{
+    %{
       state
       | emotional_intensity: min(1.0, state.emotional_intensity + 0.1),
         decision_making_agility: max(0.5, state.decision_making_agility - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

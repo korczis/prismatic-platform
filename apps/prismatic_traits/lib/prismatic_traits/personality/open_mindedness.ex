@@ -93,13 +93,13 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.OpenMindedness{}
@@ -117,50 +117,49 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance open-mindedness by reinforcing adaptability and curiosity.
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.1),
         curiosity: min(1.0, state.curiosity + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions introduce skepticism, reducing curiosity and adaptability.
-    %__MODULE__{
+    %{
       state
       | curiosity: max(0.2, state.curiosity - 0.1),
         adaptability: max(0.2, state.adaptability - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict situations challenge open-mindedness, reducing perspective taking and flexibility in thought.
-    %__MODULE__{
+    %{
       state
       | perspective_taking: max(0.2, state.perspective_taking - 0.15),
         flexibility_in_thought: max(0.2, state.flexibility_in_thought - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :constructive_feedback}) do
+  def handle_event(state, %{type: :constructive_feedback}) do
     # Constructive feedback enhances open-mindedness by improving acceptance of ambiguity and adaptability.
-    %__MODULE__{
+    %{
       state
       | acceptance_of_ambiguity: min(1.0, state.acceptance_of_ambiguity + 0.1),
         adaptability: min(1.0, state.adaptability + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -168,13 +167,13 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -189,7 +188,7 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -204,11 +203,10 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

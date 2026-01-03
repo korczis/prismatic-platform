@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Anxiety do
           stress_management: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can help temper anxiety by providing reassurance and support.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Anxiety do
     ]
 
   @impl true
-@doc """
-Handles the increase_stress event and updates trait state.
+  @doc """
+  Handles the increase_stress event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Anxiety{}
     iex> event = %{type: :increase_stress}
@@ -114,58 +113,29 @@ Handles the increase_stress event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Anxiety)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :increase_stress}) do
+  """
 
-    # An increase in stress levels typically heightens the anxiety trait, affecting various cognitive aspects.
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.1),
-        stress_management: max(0.0, state.stress_management - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Receiving positive feedback can temporarily alleviate anxiety, enhancing emotional regulation and decision-making.
-    %__MODULE__{
-      state
-      | emotional_regulation: min(1.0, state.emotional_regulation + 0.15),
-        decision_making: min(1.0, state.decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :exposure_to_uncertainty}) do
-    # Exposure to uncertain situations tends to increase anxiety, affecting risk assessment and attention focus.
-    %__MODULE__{
-      state
-      | risk_assessment: min(1.0, state.risk_assessment + 0.2),
-        attention_focus: max(0.0, state.attention_focus - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Anxiety.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Anxiety.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Anxiety.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Anxiety.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     risk_assessment = Map.get(state, :risk_assessment, 0.75)
     decision_making = Map.get(state, :decision_making, 0.65)
 

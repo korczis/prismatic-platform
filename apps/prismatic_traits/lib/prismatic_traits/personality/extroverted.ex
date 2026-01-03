@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Personality.Extroverted do
   Handles the positive_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Extroverted{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Personality.Extroverted do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions boost the extroverted state, enhancing social engagement and enthusiasm.
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.1),
         enthusiasm_level: min(1.0, state.enthusiasm_level + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions decrease the extroverted state, reducing enthusiasm and engagement.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.2, state.social_engagement - 0.2),
         enthusiasm_level: max(0.2, state.enthusiasm_level - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :group_activity}) do
+  def handle_event(state, %{type: :group_activity}) do
     # Group activities enhance social engagement and initiative-taking.
-    %__MODULE__{
+    %{
       state
       | social_engagement: min(1.0, state.social_engagement + 0.15),
         initiative_taking: min(1.0, state.initiative_taking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :solitary_task}) do
+  def handle_event(state, %{type: :solitary_task}) do
     # Solitary tasks reduce the extroverted state, impacting engagement and expressiveness.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.3, state.social_engagement - 0.25),
         expressive_communication: max(0.3, state.expressive_communication - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Personality.Extroverted do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Personality.Extroverted do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Personality.Extroverted do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.PassiveUnderstanding do
           contextual_awareness: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive interactions, individuals with this trait absorb and internalize information more effectively.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.PassiveUnderstanding do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.PassiveUnderstanding{}
     iex> event = %{type: :positive_interaction}
@@ -114,66 +113,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.PassiveUnderstanding)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions enhance the trait's capacity for reflective thinking and information absorption.
-    %__MODULE__{
-      state
-      | reflective_thinking: min(1.0, state.reflective_thinking + 0.1),
-        information_absorption: min(1.0, state.information_absorption + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations decrease the trait's effectiveness in active listening and emotional resilience.
-    %__MODULE__{
-      state
-      | active_listening: max(0.2, state.active_listening - 0.2),
-        emotional_resilience: max(0.2, state.emotional_resilience - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :calm_environment}) do
-    # A calm environment boosts the reflective thinking and contextual awareness aspects of this trait.
-    %__MODULE__{
-      state
-      | reflective_thinking: min(1.0, state.reflective_thinking + 0.2),
-        contextual_awareness: min(1.0, state.contextual_awareness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :urgent_task}) do
-    # Urgent tasks can reduce the trait's natural tendency towards information absorption.
-    %__MODULE__{
-      state
-      | information_absorption: max(0.3, state.information_absorption - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.PassiveUnderstanding.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.PassiveUnderstanding.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.PassiveUnderstanding.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.PassiveUnderstanding.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     reflective_thinking = Map.get(state, :reflective_thinking, 0.8)
     active_listening = Map.get(state, :active_listening, 0.85)
     information_absorption = Map.get(state, :information_absorption, 0.9)

@@ -84,34 +84,34 @@ defmodule PrismaticTraits.Behavioral.Diligent do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :receive_praise}) do
+  def handle_event(state, %{type: :receive_praise}) do
     # Receiving praise reinforces diligent behavior, increasing the focus on task quality and reliability
-    %__MODULE__{
+    %{
       state
       | task_completion: min(1.0, state.task_completion + 0.1),
         reliability: min(1.0, state.reliability + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :face_challenge}) do
+  def handle_event(state, %{type: :face_challenge}) do
     # Facing a challenge can either enhance diligence due to increased focus or slightly stress the system
-    %__MODULE__{
+    %{
       state
       | attention_to_detail: min(1.0, state.attention_to_detail + 0.1),
         time_management: max(0.7, state.time_management - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :experience_failure}) do
+  def handle_event(state, %{type: :experience_failure}) do
     # Experiencing failure might temporarily reduce diligence due to disappointment or decreased motivation
-    %__MODULE__{
+    %{
       state
       | reliability: max(0.6, state.reliability - 0.15),
         goal_setting: max(0.5, state.goal_setting - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

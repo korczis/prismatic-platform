@@ -89,13 +89,13 @@ defmodule PrismaticTraits.Personality.Flexible do
   Handles the positive_feedback event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Personality.Flexible{}
@@ -113,50 +113,49 @@ defmodule PrismaticTraits.Personality.Flexible do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces flexible behaviors, enhancing adaptability and problem-solving.
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.1),
         problem_solving: min(1.0, state.problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict may challenge flexibility, slightly reducing open-mindedness but strengthening emotional resilience.
-    %__MODULE__{
+    %{
       state
       | open_mindedness: max(0.2, state.open_mindedness - 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :rapid_change}) do
+  def handle_event(state, %{type: :rapid_change}) do
     # Rapid changes engage flexibility, boosting adaptability and open-mindedness.
-    %__MODULE__{
+    %{
       state
       | adaptability: min(1.0, state.adaptability + 0.15),
         open_mindedness: min(1.0, state.open_mindedness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
+  def handle_event(state, %{type: :structured_environment}) do
     # A structured environment may slightly decrease flexibility, affecting problem-solving and communication style.
-    %__MODULE__{
+    %{
       state
       | problem_solving: max(0.2, state.problem_solving - 0.1),
         communication_style: max(0.2, state.communication_style - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -164,13 +163,13 @@ defmodule PrismaticTraits.Personality.Flexible do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -185,7 +184,7 @@ defmodule PrismaticTraits.Personality.Flexible do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -200,11 +199,10 @@ defmodule PrismaticTraits.Personality.Flexible do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.Ambitious do
           strategic_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions fuel ambition by providing encouragement and validation.
@@ -101,10 +100,10 @@ defmodule PrismaticTraits.Cognitive.Ambitious do
     ]
 
   @impl true
-@doc """
-Handles the goal_achievement event and updates trait state.
+  @doc """
+  Handles the goal_achievement event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Ambitious{}
     iex> event = %{type: :goal_achievement}
@@ -112,67 +111,29 @@ Handles the goal_achievement event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Ambitious)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :goal_achievement}) do
+  """
 
-    # Achieving a goal boosts the ambition, reinforcing goal focus and strategic thinking.
-    %__MODULE__{
-      state
-      | goal_focus: min(1.0, state.goal_focus + 0.1),
-        strategic_thinking: min(1.0, state.strategic_thinking + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
-    # Experiencing a setback may temporarily decrease resilience and risk tolerance.
-    %__MODULE__{
-      state
-      | resilience: max(0.5, state.resilience - 0.1),
-        risk_tolerance: max(0.5, state.risk_tolerance - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    # Receiving positive feedback enhances goal focus and resilience.
-    %__MODULE__{
-      state
-      | goal_focus: min(1.0, state.goal_focus + 0.05),
-        resilience: min(1.0, state.resilience + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_situation}) do
-    # High stakes situations may increase strategic thinking and risk tolerance as ambition rises to meet the challenge.
-    %__MODULE__{
-      state
-      | strategic_thinking: min(1.0, state.strategic_thinking + 0.2),
-        risk_tolerance: min(1.0, state.risk_tolerance + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Ambitious.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Ambitious.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Ambitious.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Ambitious.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     goal_focus = Map.get(state, :goal_focus, 0.7)
     resilience = Map.get(state, :resilience, 0.6)
 

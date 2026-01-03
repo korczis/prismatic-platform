@@ -85,34 +85,34 @@ defmodule PrismaticTraits.Behavioral.Indifference do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances emotional regulation and stress management, reinforcing the trait's detachment.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         stress_management: min(1.0, state.stress_management + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations decrease conflict resolution and decision-making, as indifference may hinder proactive responses.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.2),
         decision_making: max(0.2, state.decision_making - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks boost decision-making and interpersonal interactions due to reduced emotional demands.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.05),
         interpersonal_interactions: min(1.0, state.interpersonal_interactions + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -80,43 +80,43 @@ defmodule PrismaticTraits.Social.CollaborativeMindset do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :successful_collaboration}) do
+  def handle_event(state, %{type: :successful_collaboration}) do
     # A successful collaboration boosts team cohesion and shared decision-making as confidence in collective efforts increases.
-    %__MODULE__{
+    %{
       state
       | team_cohesion: min(1.0, state.team_cohesion + 0.2),
         shared_decision_making: min(1.0, state.shared_decision_making + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations can initially decrease team cohesion and conflict resolution abilities if not managed effectively.
-    %__MODULE__{
+    %{
       state
       | team_cohesion: max(0.2, state.team_cohesion - 0.2),
         conflict_resolution: max(0.2, state.conflict_resolution - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :leadership_change}) do
+  def handle_event(state, %{type: :leadership_change}) do
     # A change in leadership may affect interpersonal trust and how decisions are made, depending on the new leadership style.
-    %__MODULE__{
+    %{
       state
       | interpersonal_trust: max(0.2, state.interpersonal_trust - 0.1),
         shared_decision_making: max(0.2, state.shared_decision_making - 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :team_building_activity}) do
+  def handle_event(state, %{type: :team_building_activity}) do
     # Team building activities are likely to enhance team cohesion and empathetic communication.
-    %__MODULE__{
+    %{
       state
       | team_cohesion: min(1.0, state.team_cohesion + 0.25),
         empathetic_communication: min(1.0, state.empathetic_communication + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

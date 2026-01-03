@@ -87,18 +87,18 @@ defmodule PrismaticTraits.Emotional.Sad do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :criticism}) do
+  def handle_event(state, %{type: :criticism}) do
     # Increase sadness and melancholy from criticism
-    %__MODULE__{
+    %{
       state
       | sadness_level: min(1.0, state.sadness_level + 0.15),
         melancholy: min(1.0, state.melancholy + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :disappointment}) do
+  def handle_event(state, %{type: :disappointment}) do
     # Increase sadness and reflection from disappointment
-    %__MODULE__{
+    %{
       state
       | sadness_level: min(1.0, state.sadness_level + 0.1),
         reflection: min(1.0, state.reflection + 0.15),
@@ -106,27 +106,27 @@ defmodule PrismaticTraits.Emotional.Sad do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Increase sadness and subdued expression from negative interactions
-    %__MODULE__{
+    %{
       state
       | sadness_level: min(1.0, state.sadness_level + 0.1),
         subdued_expression: min(1.0, state.subdued_expression + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :received_compliment}) do
+  def handle_event(state, %{type: :received_compliment}) do
     # Decrease sadness and melancholy from compliments
-    %__MODULE__{
+    %{
       state
       | sadness_level: max(0.1, state.sadness_level - 0.2),
         melancholy: max(0.1, state.melancholy - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Decrease all aspects from positive interactions
-    %__MODULE__{
+    %{
       state
       | sadness_level: max(0.1, state.sadness_level - 0.15),
         melancholy: max(0.1, state.melancholy - 0.1),
@@ -134,7 +134,7 @@ defmodule PrismaticTraits.Emotional.Sad do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

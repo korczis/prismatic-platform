@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Moral.Justice do
   Handles the positive_social_interaction event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Moral.Justice{}
@@ -114,41 +114,40 @@ defmodule PrismaticTraits.Moral.Justice do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_social_interaction}) do
+  def handle_event(state, %{type: :positive_social_interaction}) do
     # Positive social interactions enhance the justice trait by reinforcing beliefs in fairness and cooperation.
-    %__MODULE__{
+    %{
       state
       | ethical_decision_making: min(1.0, state.ethical_decision_making + 0.1),
         conflict_resolution: min(1.0, state.conflict_resolution + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :moral_challenge}) do
+  def handle_event(state, %{type: :moral_challenge}) do
     # Moral challenges test the justice trait, potentially strengthening its resolve or causing reevaluation.
-    %__MODULE__{
+    %{
       state
       | advocacy_for_equity: max(0.2, state.advocacy_for_equity - 0.1),
         moral_reasoning: min(1.0, state.moral_reasoning + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may decrease the effectiveness of conflict resolution, requiring increased focus on equitable solutions.
-    %__MODULE__{
+    %{
       state
       | conflict_resolution: max(0.2, state.conflict_resolution - 0.15),
         impartial_judgment: max(0.2, state.impartial_judgment - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -156,13 +155,13 @@ defmodule PrismaticTraits.Moral.Justice do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -177,7 +176,7 @@ defmodule PrismaticTraits.Moral.Justice do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -192,11 +191,10 @@ defmodule PrismaticTraits.Moral.Justice do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

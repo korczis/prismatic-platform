@@ -14,117 +14,81 @@ defmodule PrismaticTraits.Cognitive.Prudence do
   - `strategic_planning` - Strategic planning (0.0 to 1.0)
   - `judgment` - Judgment (0.0 to 1.0)
   - `problem_solving` - Problem solving (0.0 to 1.0)The Prudence trait embodies a careful consideration of actions and outcomes. It prioritizes foresight, weighing potential risks and benefits before proceeding. This trait influences behaviors such as risk assessment, long-term planning, and methodical decision-making.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.AnalyticalThinking,
-      PrismaticTraits.Cognitive.StrategicPlanning,
-      PrismaticTraits.Cognitive.Meticulousness
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.Impulsiveness,
-      PrismaticTraits.Cognitive.Spontaneity,
-      PrismaticTraits.Cognitive.Adventurousness
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :risk_assessment,
-      :decision_making,
-      :strategic_planning,
-      :judgment,
-      :problem_solving,
-      :detail_orientation
-    ],
-    prompt_instructions: """
-    Express prudence through thoughtful and deliberate communication.
+  """
 
-    Specifically:
-    - Maintain a measured and calm tone
-    - Use precise and clear language to convey cautious analysis
-    - Frame discussions around long-term outcomes and potential risks
-    - Express concerns with balanced emotional restraint
-    - Approach interactions with a focus on mutual understanding and careful consideration
-    """,
-    state: [
-      risk_assessment: 0.85,
-      decision_making: 0.8,
-      strategic_planning: 0.9,
-      judgment: 0.75,
-      problem_solving: 0.7
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.Prudence{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Prudence.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Prudence)
-    true
+      iex> state = %PrismaticTraits.Cognitive.Prudence{}
+      iex> event = %{type: :positive_feedback}
+      iex> updated_state = PrismaticTraits.Cognitive.Prudence.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.Prudence)
+      true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-
+  """
+  @spec handle_event(map(), map()) :: map()
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback reinforces confidence in prudent decisions, enhancing decision-making and judgment accuracy.
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         judgment: min(1.0, state.judgment + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_outcome}) do
+  def handle_event(state, %{type: :unexpected_outcome}) do
     # Unexpected outcomes trigger a cautious reevaluation of strategies, lowering immediate confidence.
-    %__MODULE__{
+    %{
       state
       | risk_assessment: max(0.5, state.risk_assessment - 0.2),
         strategic_planning: max(0.5, state.strategic_planning - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_pressure_situation}) do
+  def handle_event(state, %{type: :high_pressure_situation}) do
     # High-pressure situations may lead to rushed decisions, slightly reducing prudence-related aspects.
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.6, state.decision_making - 0.15),
         problem_solving: max(0.6, state.problem_solving - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment boosts confidence and collaboration, enhancing strategic planning.
-    %__MODULE__{
+    %{
       state
       | strategic_planning: min(1.0, state.strategic_planning + 0.2),
         risk_assessment: min(1.0, state.risk_assessment + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Prudence.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Prudence.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Prudence.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Prudence.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     risk_assessment = Map.get(state, :risk_assessment, 0.85)
     decision_making = Map.get(state, :decision_making, 0.8)
     _strategic_planning = Map.get(state, :strategic_planning, 0.9)

@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Aggression do
           risk_appetite: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions can heighten assertiveness, leading to proactive behavior.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Aggression do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Aggression{}
     iex> event = %{type: :positive_feedback}
@@ -113,58 +112,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Aggression)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces assertive behavior, boosting confidence and decision-making boldness.
-    %__MODULE__{
-      state
-      | assertiveness_level: min(1.0, state.assertiveness_level + 0.1),
-        decision_boldness: min(1.0, state.decision_boldness + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations might initially dampen direct aggression, shifting focus to strategic engagement.
-    %__MODULE__{
-      state
-      | conflict_engagement: min(1.0, state.conflict_engagement + 0.1),
-        assertiveness_level: max(0.3, state.assertiveness_level - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :risk_encounter}) do
-    # Encountering risk can increase risk appetite but may decrease immediate assertiveness due to caution.
-    %__MODULE__{
-      state
-      | risk_appetite: min(1.0, state.risk_appetite + 0.15),
-        assertiveness_level: max(0.4, state.assertiveness_level - 0.05)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Aggression.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Aggression.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Aggression.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Aggression.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     assertiveness_level = Map.get(state, :assertiveness_level, 0.8)
     competitive_nature = Map.get(state, :competitive_nature, 0.75)
 

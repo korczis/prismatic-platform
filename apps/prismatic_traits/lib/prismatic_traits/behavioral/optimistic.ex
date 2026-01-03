@@ -86,43 +86,43 @@ defmodule PrismaticTraits.Behavioral.Optimistic do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_reinforcement}) do
+  def handle_event(state, %{type: :positive_reinforcement}) do
     # Positive reinforcement boosts optimism, enhancing problem-solving and emotional resilience.
-    %__MODULE__{
+    %{
       state
       | problem_solving: min(1.0, state.problem_solving + 0.1),
         emotional_resilience: min(1.0, state.emotional_resilience + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
+  def handle_event(state, %{type: :negative_feedback}) do
     # Negative feedback challenges optimism, slightly reducing stress management and interpersonal communication.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.2, state.stress_management - 0.1),
         interpersonal_communication: max(0.2, state.interpersonal_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations test optimism, diminishing leadership initiative and emotional resilience temporarily.
-    %__MODULE__{
+    %{
       state
       | leadership_initiative: max(0.2, state.leadership_initiative - 0.15),
         emotional_resilience: max(0.2, state.emotional_resilience - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_environment}) do
+  def handle_event(state, %{type: :supportive_environment}) do
     # A supportive environment enhances all aspects of optimism, especially interpersonal communication and leadership.
-    %__MODULE__{
+    %{
       state
       | interpersonal_communication: min(1.0, state.interpersonal_communication + 0.15),
         leadership_initiative: min(1.0, state.leadership_initiative + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

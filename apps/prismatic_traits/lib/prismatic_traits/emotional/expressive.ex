@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Emotional.Expressive do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions enhance expressiveness by encouraging more open communication and emotional sharing.
-    %__MODULE__{
+    %{
       state
       | verbal_communication: min(1.0, state.verbal_communication + 0.1),
         emotional_responsiveness: min(1.0, state.emotional_responsiveness + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :negative_interaction}) do
+  def handle_event(state, %{type: :negative_interaction}) do
     # Negative interactions might slightly reduce expressiveness as the individual withdraws.
-    %__MODULE__{
+    %{
       state
       | verbal_communication: max(0.5, state.verbal_communication - 0.1),
         emotional_responsiveness: max(0.6, state.emotional_responsiveness - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :creative_activity}) do
+  def handle_event(state, %{type: :creative_activity}) do
     # Engaging in creative activities boosts creative expression and enhances non-verbal cues.
-    %__MODULE__{
+    %{
       state
       | creative_expression: min(1.0, state.creative_expression + 0.2),
         non_verbal_cues: min(1.0, state.non_verbal_cues + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
+  def handle_event(state, %{type: :conflict_situation}) do
     # Conflict situations may reduce expressiveness as focus shifts towards conflict resolution.
-    %__MODULE__{
+    %{
       state
       | social_engagement: max(0.5, state.social_engagement - 0.15),
         verbal_communication: max(0.6, state.verbal_communication - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

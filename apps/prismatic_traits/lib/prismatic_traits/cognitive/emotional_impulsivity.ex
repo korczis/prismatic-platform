@@ -21,7 +21,6 @@ defmodule PrismaticTraits.Cognitive.EmotionalImpulsivity do
           social_interaction: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions amplify emotional responsiveness, increasing impulsivity.
@@ -96,10 +95,10 @@ defmodule PrismaticTraits.Cognitive.EmotionalImpulsivity do
     ]
 
   @impl true
-@doc """
-Handles the positive_encounter event and updates trait state.
+  @doc """
+  Handles the positive_encounter event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.EmotionalImpulsivity{}
     iex> event = %{type: :positive_encounter}
@@ -107,67 +106,29 @@ Handles the positive_encounter event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalImpulsivity)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_encounter}) do
+  """
 
-    # Positive social encounters increase emotional expression and social interaction.
-    %__MODULE__{
-      state
-      | emotional_expression: min(1.0, state.emotional_expression + 0.1),
-        social_interaction: min(1.0, state.social_interaction + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :stressful_situation}) do
-    # Stressful situations typically decrease impulse control as immediate reactions are prioritized.
-    %__MODULE__{
-      state
-      | impulse_control: max(0.2, state.impulse_control - 0.2),
-        decision_making: max(0.3, state.decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :solitary_reflection}) do
-    # Solitary reflection increases impulse control by providing space for introspection.
-    %__MODULE__{
-      state
-      | impulse_control: min(1.0, state.impulse_control + 0.2),
-        emotional_expression: max(0.5, state.emotional_expression - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
-    # Conflicts typically decrease both emotional expression and social interaction.
-    %__MODULE__{
-      state
-      | social_interaction: max(0.3, state.social_interaction - 0.2),
-        emotional_expression: max(0.4, state.emotional_expression - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.EmotionalImpulsivity.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.EmotionalImpulsivity.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.EmotionalImpulsivity.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.EmotionalImpulsivity.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_expression = Map.get(state, :emotional_expression, 0.8)
     impulse_control = Map.get(state, :impulse_control, 0.4)
     _decision_making = Map.get(state, :decision_making, 0.6)

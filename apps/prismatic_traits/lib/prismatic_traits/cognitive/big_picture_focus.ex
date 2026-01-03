@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.BigPictureFocus do
           long_term_vision: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the ability to connect ideas and see broader implications.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.BigPictureFocus do
     ]
 
   @impl true
-@doc """
-Handles the goal_definition event and updates trait state.
+  @doc """
+  Handles the goal_definition event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.BigPictureFocus{}
     iex> event = %{type: :goal_definition}
@@ -113,67 +112,29 @@ Handles the goal_definition event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.BigPictureFocus)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :goal_definition}) do
+  """
 
-    # Defining goals naturally enhances the capacity for strategic planning and long-term vision.
-    %__MODULE__{
-      state
-      | strategic_planning: min(1.0, state.strategic_planning + 0.1),
-        long_term_vision: min(1.0, state.long_term_vision + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :data_overload}) do
-    # Exposure to excessive data without structure can overwhelm and decrease holistic analysis.
-    %__MODULE__{
-      state
-      | holistic_analysis: max(0.5, state.holistic_analysis - 0.2),
-        pattern_recognition: max(0.5, state.pattern_recognition - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_brainstorm}) do
-    # Collaborative brainstorming enhances pattern recognition and abstract conceptualization.
-    %__MODULE__{
-      state
-      | pattern_recognition: min(1.0, state.pattern_recognition + 0.2),
-        abstract_conceptualization: min(1.0, state.abstract_conceptualization + 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :time_constraint}) do
-    # Tight time constraints may negatively impact the ability to maintain a broad perspective.
-    %__MODULE__{
-      state
-      | strategic_planning: max(0.6, state.strategic_planning - 0.15),
-        long_term_vision: max(0.7, state.long_term_vision - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.BigPictureFocus.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.BigPictureFocus.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.BigPictureFocus.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.BigPictureFocus.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     strategic_planning = Map.get(state, :strategic_planning, 0.7)
     holistic_analysis = Map.get(state, :holistic_analysis, 0.7)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.8)

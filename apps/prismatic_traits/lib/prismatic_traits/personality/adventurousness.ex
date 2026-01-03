@@ -3,117 +3,48 @@ defmodule PrismaticTraits.Personality.Adventurousness do
   Adventurousness trait implementation representing a zest for exploration and a willingness to embrace new experiences.
 
   This trait reflects a tendency toward curiosity, risk-taking, and open-mindedness and influences behaviors such as seeking novelty, embracing challenges, and showing a preference for dynamic environments.Adventurousness represents a strong inclination towards exploring the unknown and embracing new experiences. Individuals with high adventurousness are often curious, eager to take risks, and open to trying new things. This trait influences behaviors such as seeking novel experiences, demonstrating flexibility, and maintaining an open-minded approach to life's challenges.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Personality.OpenMindedness,
-      PrismaticTraits.Emotional.Resilience
-    ],
-    opposing_traits: [
-      PrismaticTraits.Personality.Cautiousness,
-      PrismaticTraits.Cognitive.ConcreteThinking,
-      PrismaticTraits.Personality.RoutinePreference
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :novelty_seeking,
-      :risk_taking,
-      :open_mindedness,
-      :flexibility,
-      :curiosity_exploration
-    ],
-    prompt_instructions: """
-    Express adventurousness by embracing curiosity and a zest for new experiences.
-
-    Specifically:
-    - Maintain an enthusiastic and optimistic tone
-    - Use exploratory and dynamic language
-    - Frame situations as opportunities for growth and learning
-    - Express emotions with excitement and eagerness
-    - Approach interactions with openness and a willingness to explore new possibilities
-    """,
-    state: [
-      novelty_seeking: 0.75,
-      risk_taking: 0.7,
-      open_mindedness: 0.8,
-      flexibility: 0.65,
-      curiosity_exploration: 0.85
-    ]
-
-  @doc """
-
-
-  Handles the positive_interaction event and updates trait state.
-
-
-  
-
-
-  ## Examples
-
-
-  
-
-
-      iex> state = %PrismaticTraits.Personality.Adventurousness{}
-
-
-      iex> event = %{type: :positive_interaction}
-
-
-      iex> updated_state = PrismaticTraits.Personality.Adventurousness.handle_event(state, event)
-
-
-      iex> is_struct(updated_state, PrismaticTraits.Personality.Adventurousness)
-
-
-      true
-
-
-  
-
-
   """
 
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  def handle_event(state, %{type: :positive_interaction}) do
     # Positive interactions boost adventurous traits, encouraging more exploration and risk-taking.
-    %__MODULE__{
+    %{
       state
       | novelty_seeking: min(1.0, state.novelty_seeking + 0.15),
         risk_taking: min(1.0, state.risk_taking + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
+  def handle_event(state, %{type: :restrictive_environment}) do
     # Restrictive environments dampen adventurous behaviors, as freedom to explore is limited.
-    %__MODULE__{
+    %{
       state
       | novelty_seeking: max(0.2, state.novelty_seeking - 0.2),
         flexibility: max(0.2, state.flexibility - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :innovative_task}) do
+  def handle_event(state, %{type: :innovative_task}) do
     # Innovative tasks align with adventurousness, fostering creativity and exploration.
-    %__MODULE__{
+    %{
       state
       | curiosity_exploration: min(1.0, state.curiosity_exploration + 0.2),
         open_mindedness: min(1.0, state.open_mindedness + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict}) do
+  def handle_event(state, %{type: :conflict}) do
     # Conflict can reduce adventurousness, as focus shifts to resolution.
-    %__MODULE__{
+    %{
       state
       | risk_taking: max(0.3, state.risk_taking - 0.2),
         flexibility: max(0.3, state.flexibility - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -121,13 +52,13 @@ defmodule PrismaticTraits.Personality.Adventurousness do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -142,7 +73,7 @@ defmodule PrismaticTraits.Personality.Adventurousness do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -157,11 +88,10 @@ defmodule PrismaticTraits.Personality.Adventurousness do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

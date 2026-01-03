@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Detachment do
           clear_thinking: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions bolster the ability to remain objective by reinforcing confidence in unbiased assessments.
@@ -102,10 +101,10 @@ defmodule PrismaticTraits.Cognitive.Detachment do
     ]
 
   @impl true
-@doc """
-Handles the positive_interaction event and updates trait state.
+  @doc """
+  Handles the positive_interaction event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Detachment{}
     iex> event = %{type: :positive_interaction}
@@ -113,67 +112,29 @@ Handles the positive_interaction event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Detachment)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_interaction}) do
+  """
 
-    # Positive interactions reinforce the ability to remain detached by providing emotional support, thus increasing emotional neutrality and objective decision making.
-    %__MODULE__{
-      state
-      | emotional_neutrality: min(1.0, state.emotional_neutrality + 0.1),
-        objective_decision_making: min(1.0, state.objective_decision_making + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
-    # Conflict scenarios introduce emotional tension, which can challenge detachment and lead to decreased neutrality and clarity.
-    %__MODULE__{
-      state
-      | emotional_neutrality: max(0.2, state.emotional_neutrality - 0.2),
-        clear_thinking: max(0.2, state.clear_thinking - 0.2)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :analytical_task}) do
-    # Engaging in analytical tasks enhances detachment by focusing attention on logic and data, boosting logical analysis and unbiased communication.
-    %__MODULE__{
-      state
-      | logical_analysis: min(1.0, state.logical_analysis + 0.15),
-        unbiased_communication: min(1.0, state.unbiased_communication + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_encounter}) do
-    # Emotional encounters can reduce detachment by triggering emotional responses, affecting emotional neutrality and objective decision making.
-    %__MODULE__{
-      state
-      | emotional_neutrality: max(0.2, state.emotional_neutrality - 0.15),
-        objective_decision_making: max(0.2, state.objective_decision_making - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Detachment.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Detachment.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Detachment.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Detachment.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     emotional_neutrality = Map.get(state, :emotional_neutrality, 0.8)
     _objective_decision_making = Map.get(state, :objective_decision_making, 0.75)
     _logical_analysis = Map.get(state, :logical_analysis, 0.85)

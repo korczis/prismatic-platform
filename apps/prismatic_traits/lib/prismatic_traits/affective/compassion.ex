@@ -90,13 +90,13 @@ defmodule PrismaticTraits.Affective.Compassion do
   Handles the witness_suffering event and updates trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %PrismaticTraits.Affective.Compassion{}
@@ -114,51 +114,50 @@ defmodule PrismaticTraits.Affective.Compassion do
       true
 
 
-  
+
 
 
   """
 
-
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :witness_suffering}) do
+  def handle_event(state, %{type: :witness_suffering}) do
     # Witnessing suffering directly increases emotional sensitivity and empathetic responsiveness,
     # as the trait seeks to understand and mitigate the distress observed.
-    %__MODULE__{
+    %{
       state
       | emotional_sensitivity: min(1.0, state.emotional_sensitivity + 0.1),
         empathetic_responsiveness: min(1.0, state.empathetic_responsiveness + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :experience_conflict}) do
+  def handle_event(state, %{type: :experience_conflict}) do
     # Experiencing conflict can challenge compassion, slightly reducing patience but increasing the drive to mediate.
-    %__MODULE__{
+    %{
       state
       | patience_level: max(0.2, state.patience_level - 0.1),
         conflict_mediation: min(1.0, state.conflict_mediation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :provide_support}) do
+  def handle_event(state, %{type: :provide_support}) do
     # Providing support reinforces compassionate behaviors, boosting empathetic responsiveness and patience.
-    %__MODULE__{
+    %{
       state
       | empathetic_responsiveness: min(1.0, state.empathetic_responsiveness + 0.1),
         patience_level: min(1.0, state.patience_level + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :receive_negative_feedback}) do
+  def handle_event(state, %{type: :receive_negative_feedback}) do
     # Receiving negative feedback can slightly reduce emotional sensitivity but can also increase conflict mediation efforts.
-    %__MODULE__{
+    %{
       state
       | emotional_sensitivity: max(0.5, state.emotional_sensitivity - 0.1),
         conflict_mediation: min(1.0, state.conflict_mediation + 0.05)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @doc """
 
@@ -166,13 +165,13 @@ defmodule PrismaticTraits.Affective.Compassion do
   Generates dynamic prompt instructions based on current trait state.
 
 
-  
+
 
 
   ## Examples
 
 
-  
+
 
 
       iex> state = %{}
@@ -187,7 +186,7 @@ defmodule PrismaticTraits.Affective.Compassion do
       true
 
 
-  
+
 
 
       iex> state = %{some_field: 0.8}
@@ -202,11 +201,10 @@ defmodule PrismaticTraits.Affective.Compassion do
       true
 
 
-  
+
 
 
   """
-
 
   @impl true
   def prompt_instructions(state) do

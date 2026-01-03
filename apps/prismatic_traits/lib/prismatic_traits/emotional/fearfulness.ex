@@ -82,42 +82,42 @@ defmodule PrismaticTraits.Emotional.Fearfulness do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :unexpected_change}) do
+  def handle_event(state, %{type: :unexpected_change}) do
     # An unexpected change can heighten fearfulness, increasing vigilance and anxiety.
-    %__MODULE__{
+    %{
       state
       | vigilance_level: min(1.0, state.vigilance_level + 0.1),
         anxiety_index: min(1.0, state.anxiety_index + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :reassuring_information}) do
+  def handle_event(state, %{type: :reassuring_information}) do
     # Receiving reassuring information can help reduce fearfulness, decreasing anxiety and threat perception.
-    %__MODULE__{
+    %{
       state
       | anxiety_index: max(0.2, state.anxiety_index - 0.2),
         threat_perception: max(0.2, state.threat_perception - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :social_support_increase}) do
+  def handle_event(state, %{type: :social_support_increase}) do
     # An increase in social support can mitigate fearfulness, lowering risk aversion.
-    %__MODULE__{
+    %{
       state
       | risk_aversion: max(0.2, state.risk_aversion - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :environmental_stability}) do
+  def handle_event(state, %{type: :environmental_stability}) do
     # Environmental stability can reduce vigilance and anxiety, promoting a sense of security.
-    %__MODULE__{
+    %{
       state
       | vigilance_level: max(0.2, state.vigilance_level - 0.1),
         anxiety_index: max(0.2, state.anxiety_index - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

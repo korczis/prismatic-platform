@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Reservation do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions enhance the comfort level, slightly reducing reservation
-    %__MODULE__{
+    %{
       state
       | interaction_engagement: min(1.0, state.interaction_engagement + 0.1),
         communication_style: min(1.0, state.communication_style + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stakes_decision}) do
+  def handle_event(state, %{type: :high_stakes_decision}) do
     # High stakes decisions increase reservation, making individuals more cautious
-    %__MODULE__{
+    %{
       state
       | decision_making: max(0.2, state.decision_making - 0.15),
         risk_assessment: max(0.2, state.risk_assessment - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_scenario}) do
+  def handle_event(state, %{type: :conflict_scenario}) do
     # Conflict scenarios trigger a retreat, intensifying reservation
-    %__MODULE__{
+    %{
       state
       | interaction_engagement: max(0.2, state.interaction_engagement - 0.2),
         emotional_regulation: max(0.2, state.emotional_regulation - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :clarity_in_decision}) do
+  def handle_event(state, %{type: :clarity_in_decision}) do
     # Clarity in decision-making supports reducing reservation, enhancing decision confidence
-    %__MODULE__{
+    %{
       state
       | decision_making: min(1.0, state.decision_making + 0.1),
         risk_assessment: min(1.0, state.risk_assessment + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

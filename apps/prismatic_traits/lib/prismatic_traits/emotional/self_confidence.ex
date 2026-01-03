@@ -88,8 +88,8 @@ defmodule PrismaticTraits.Emotional.SelfConfidence do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :positive_feedback}) do
+    %{
       state
       | # Positive feedback reinforces belief in one's abilities.
         self_belief: min(1.0, state.self_belief + 0.1),
@@ -98,8 +98,8 @@ defmodule PrismaticTraits.Emotional.SelfConfidence do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :constructive_criticism}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :constructive_criticism}) do
+    %{
       state
       | # Constructive criticism builds resilience.
         resilience: min(1.0, state.resilience + 0.1),
@@ -108,8 +108,8 @@ defmodule PrismaticTraits.Emotional.SelfConfidence do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :conflict_situation}) do
+    %{
       state
       | # Conflict can challenge self-belief, requiring reassessment.
         self_belief: max(0.3, state.self_belief - 0.15),
@@ -118,8 +118,8 @@ defmodule PrismaticTraits.Emotional.SelfConfidence do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :hostile_environment}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :hostile_environment}) do
+    %{
       state
       | # Hostile environments can significantly reduce optimism.
         optimism: max(0.2, state.optimism - 0.2),
@@ -128,7 +128,7 @@ defmodule PrismaticTraits.Emotional.SelfConfidence do
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

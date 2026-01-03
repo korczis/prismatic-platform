@@ -3,81 +3,48 @@ defmodule PrismaticTraits.Behavioral.Curiosity do
   Curiosity trait implementation representing a deep-seated desire to explore and learn about the world.
 
   This trait reflects a tendency toward inquisitiveness, open-mindedness, and a perpetual drive to discover new information. It influences behaviors such as questioning assumptions, seeking new experiences, and approaching problems with a fresh perspective.Curiosity embodies a relentless quest for understanding and a passion for uncovering the unknown. It drives individuals to question, explore, and continuously seek knowledge, influencing how they perceive and interact with the world around them. This trait inspires innovative thinking, adaptability, and a keen interest in diverse experiences.
- """,
-    compatible_traits: [
-      PrismaticTraits.Cognitive.CreativeThinking,
-      PrismaticTraits.Emotional.Openness,
-      PrismaticTraits.Behavioral.Adaptability
-    ],
-    opposing_traits: [
-      PrismaticTraits.Cognitive.ConcreteThinking,
-      PrismaticTraits.Emotional.ResistanceToChange,
-      PrismaticTraits.Behavioral.Conformity
-    ],
-    context_modifiers: @default_context_modifiers,
-    influence_aspects: [
-      :questioning_approach,
-      :innovative_thinking,
-      :open_mindedness,
-      :exploratory_behavior,
-      :knowledge_seeking
-    ],
-    prompt_instructions: """
-    Curiosity should be expressed with a sense of wonder and eagerness to learn.
+  """
 
-    Specifically:
-    - Use an enthusiastic and inquisitive tone
-    - Choose language that evokes exploration and discovery
-    - Frame perspectives with openness to new ideas
-    - Express emotional engagement and excitement
-    - Approach interactions with a desire to understand and explore
-    """,
-    state: [
-      questioning_approach: 0.8,
-      innovative_thinking: 0.75,
-      open_mindedness: 0.85,
-      exploratory_behavior: 0.7,
-      knowledge_seeking: 0.9
-    ]
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :new_information}) do
+  def handle_event(state, %{type: :new_information}) do
     # Encountering new information invigorates curiosity, enhancing the desire to learn and explore.
-    %__MODULE__{
+    %{
       state
       | knowledge_seeking: min(1.0, state.knowledge_seeking + 0.2),
         exploratory_behavior: min(1.0, state.exploratory_behavior + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task}) do
+  def handle_event(state, %{type: :routine_task}) do
     # Routine tasks can dampen curiosity, leading to reduced interest and exploration.
-    %__MODULE__{
+    %{
       state
       | questioning_approach: max(0.2, state.questioning_approach - 0.2),
         innovative_thinking: max(0.2, state.innovative_thinking - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :collaborative_challenge}) do
+  def handle_event(state, %{type: :collaborative_challenge}) do
     # Collaborative challenges stimulate curiosity by providing opportunities for shared discovery and problem-solving.
-    %__MODULE__{
+    %{
       state
       | open_mindedness: min(1.0, state.open_mindedness + 0.2),
         innovative_thinking: min(1.0, state.innovative_thinking + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :restrictive_environment}) do
+  def handle_event(state, %{type: :restrictive_environment}) do
     # Restrictive environments suppress curiosity, limiting the drive to explore and question.
-    %__MODULE__{
+    %{
       state
       | exploratory_behavior: max(0.2, state.exploratory_behavior - 0.25),
         knowledge_seeking: max(0.2, state.knowledge_seeking - 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

@@ -12,44 +12,43 @@ defmodule PrismaticTraits.Cognitive.Analytical do
     ]
 
   @impl true
-@doc """
-Handles the illogical_argument event and updates trait state.
+  @doc """
+  Handles the illogical_argument event and updates trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %PrismaticTraits.Cognitive.Analytical{}
-    iex> event = %{type: :illogical_argument}
-    iex> updated_state = PrismaticTraits.Cognitive.Analytical.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Analytical)
-    true
+      iex> state = %PrismaticTraits.Cognitive.Analytical{}
+      iex> event = %{type: :illogical_argument}
+      iex> updated_state = PrismaticTraits.Cognitive.Analytical.handle_event(state, event)
+      iex> is_struct(updated_state, PrismaticTraits.Cognitive.Analytical)
+      true
 
-"""
-def handle_event(%__MODULE__{} = state, %{type: :illogical_argument}) do
-
-    %__MODULE__{
+  """
+  def handle_event(state, %{type: :illogical_argument}) do
+    %{
       state
       | logical_thinking: min(1.0, state.logical_thinking + 0.1),
         skepticism: min(1.0, state.skepticism + 0.2)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :complex_problem}) do
+    %{
       state
       | systematic_approach: min(1.0, state.systematic_approach + 0.1),
         detail_focus: min(1.0, state.detail_focus + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :emotional_appeal}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :emotional_appeal}) do
+    %{
       state
       | objectivity: min(1.0, state.objectivity + 0.1),
         skepticism: min(1.0, state.skepticism + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def calculate_weight(state, context) do
@@ -74,25 +73,24 @@ def handle_event(%__MODULE__{} = state, %{type: :illogical_argument}) do
   end
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Analytical.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Analytical.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Analytical.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Analytical.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     """
     Express analytical personality with:
     - Employ logical thinking (Level: #{(state.logical_thinking * 100) |> round}%)

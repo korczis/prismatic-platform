@@ -53,21 +53,21 @@ defmodule PrismaticTraits.Emotional.Hopeless do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :negative_outcome}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :negative_outcome}) do
+    %{
       state
       | despair: min(1.0, state.despair + 0.2),
         resignation: min(1.0, state.resignation + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :encouragement_received}) do
-    %__MODULE__{
+  def handle_event(state, %{type: :encouragement_received}) do
+    %{
       state
       | despair: max(0.3, state.despair - 0.2),
         resignation: max(0.4, state.resignation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 end

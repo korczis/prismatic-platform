@@ -84,43 +84,43 @@ defmodule PrismaticTraits.Behavioral.Resilience do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  def handle_event(state, %{type: :positive_feedback}) do
     # Positive feedback enhances resilience by boosting confidence and reinforcing adaptive behaviors.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         motivation_sustenance: min(1.0, state.motivation_sustenance + 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :setback}) do
+  def handle_event(state, %{type: :setback}) do
     # Experiencing a setback challenges resilience, but also provides an opportunity for growth and adaptation.
-    %__MODULE__{
+    %{
       state
       | adaptability: max(0.3, state.adaptability - 0.2),
         stress_management: max(0.3, state.stress_management - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_interaction}) do
+  def handle_event(state, %{type: :supportive_interaction}) do
     # Supportive interactions can strengthen resilience by providing emotional backing and enhancing problem-solving capacity.
-    %__MODULE__{
+    %{
       state
       | emotional_regulation: min(1.0, state.emotional_regulation + 0.1),
         problem_solving: min(1.0, state.problem_solving + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :high_stress_situation}) do
+  def handle_event(state, %{type: :high_stress_situation}) do
     # High stress situations test resilience, potentially leading to temporary decreases in stress management.
-    %__MODULE__{
+    %{
       state
       | stress_management: max(0.2, state.stress_management - 0.15),
         emotional_regulation: max(0.2, state.emotional_regulation - 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

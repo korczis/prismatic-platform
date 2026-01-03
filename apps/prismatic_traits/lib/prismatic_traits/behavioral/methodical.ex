@@ -85,43 +85,43 @@ defmodule PrismaticTraits.Behavioral.Methodical do
     ]
 
   @impl true
-  def handle_event(%__MODULE__{} = state, %{type: :routine_task_completed}) do
+  def handle_event(state, %{type: :routine_task_completed}) do
     # Successfully completing a routine task reinforces methodical tendencies
-    %__MODULE__{
+    %{
       state
       | attention_to_detail: min(1.0, state.attention_to_detail + 0.1),
         organizational_skills: min(1.0, state.organizational_skills + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :chaotic_environment_exposure}) do
+  def handle_event(state, %{type: :chaotic_environment_exposure}) do
     # Exposure to chaotic environments challenges methodical tendencies, causing stress
-    %__MODULE__{
+    %{
       state
       | consistency_in_action: max(0.2, state.consistency_in_action - 0.2),
         systematic_problem_solving: max(0.2, state.systematic_problem_solving - 0.15)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :complex_problem_encountered}) do
+  def handle_event(state, %{type: :complex_problem_encountered}) do
     # Encountering complex problems enhances problem-solving as the methodical trait seeks solutions
-    %__MODULE__{
+    %{
       state
       | systematic_problem_solving: min(1.0, state.systematic_problem_solving + 0.2),
         structured_communication: min(1.0, state.structured_communication + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, %{type: :supportive_feedback_received}) do
+  def handle_event(state, %{type: :supportive_feedback_received}) do
     # Receiving supportive feedback boosts confidence in methodical processes
-    %__MODULE__{
+    %{
       state
       | organizational_skills: min(1.0, state.organizational_skills + 0.15),
         attention_to_detail: min(1.0, state.attention_to_detail + 0.1)
     }
   end
 
-  def handle_event(%__MODULE__{} = state, _), do: state
+  def handle_event(state, _), do: state
 
   @impl true
   def prompt_instructions(state) do

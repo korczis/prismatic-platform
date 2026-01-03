@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Persuasiveness do
           conflict_resolution: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # Positive interactions enhance the trait, making persuasion more effective due to openness and receptivity.
@@ -93,10 +92,10 @@ defmodule PrismaticTraits.Cognitive.Persuasiveness do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Persuasiveness{}
     iex> event = %{type: :positive_feedback}
@@ -104,67 +103,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Persuasiveness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback reinforces persuasive efforts, enhancing clarity and emotional resonance.
-    %__MODULE__{
-      state
-      | communication_clarity: min(1.0, state.communication_clarity + 0.1),
-        emotional_resonance: min(1.0, state.emotional_resonance + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :negative_feedback}) do
-    # Negative feedback reduces persuasive effectiveness, decreasing clarity and resonance.
-    %__MODULE__{
-      state
-      | communication_clarity: max(0.2, state.communication_clarity - 0.1),
-        emotional_resonance: max(0.2, state.emotional_resonance - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :successful_negotiation}) do
-    # Successful negotiation boosts negotiation skills and leadership influence.
-    %__MODULE__{
-      state
-      | negotiation_skill: min(1.0, state.negotiation_skill + 0.15),
-        leadership_influence: min(1.0, state.leadership_influence + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    # Conflict situations challenge persuasiveness, impacting conflict resolution abilities.
-    %__MODULE__{
-      state
-      | conflict_resolution: max(0.2, state.conflict_resolution - 0.15),
-        leadership_influence: max(0.2, state.leadership_influence - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Persuasiveness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Persuasiveness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Persuasiveness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Persuasiveness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     communication_clarity = Map.get(state, :communication_clarity, 0.8)
     emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
 

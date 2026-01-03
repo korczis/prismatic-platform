@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Attentiveness do
           environmental_awareness: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # A positive interaction, such as praise or encouragement, enhances attentiveness by boosting motivation and focus.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Attentiveness do
     ]
 
   @impl true
-@doc """
-Handles the positive_feedback event and updates trait state.
+  @doc """
+  Handles the positive_feedback event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Attentiveness{}
     iex> event = %{type: :positive_feedback}
@@ -114,67 +113,29 @@ Handles the positive_feedback event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Attentiveness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :positive_feedback}) do
+  """
 
-    # Positive feedback enhances attentiveness by increasing motivation and engagement, leading to improved focus sustainability and detail recognition.
-    %__MODULE__{
-      state
-      | focus_sustainability: min(1.0, state.focus_sustainability + 0.1),
-        detail_recognition: min(1.0, state.detail_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :distraction}) do
-    # Distractions reduce attentiveness by shifting focus away from the task, decreasing focus sustainability and task completion efficiency.
-    %__MODULE__{
-      state
-      | focus_sustainability: max(0.2, state.focus_sustainability - 0.2),
-        task_completion_efficiency: max(0.2, state.task_completion_efficiency - 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :high_complexity_task}) do
-    # Engaging with a high complexity task increases attentiveness as it demands greater cognitive resources, enhancing focus sustainability and detail recognition.
-    %__MODULE__{
-      state
-      | focus_sustainability: min(1.0, state.focus_sustainability + 0.15),
-        detail_recognition: min(1.0, state.detail_recognition + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :environmental_noise}) do
-    # Environmental noise can hinder attentiveness by creating distractions, reducing environmental awareness and response timeliness.
-    %__MODULE__{
-      state
-      | environmental_awareness: max(0.2, state.environmental_awareness - 0.2),
-        response_timeliness: max(0.2, state.response_timeliness - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Attentiveness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Attentiveness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Attentiveness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Attentiveness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     focus_sustainability = Map.get(state, :focus_sustainability, 0.75)
     detail_recognition = Map.get(state, :detail_recognition, 0.8)
     task_completion_efficiency = Map.get(state, :task_completion_efficiency, 0.7)

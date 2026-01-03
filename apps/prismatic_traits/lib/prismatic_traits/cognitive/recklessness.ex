@@ -23,7 +23,6 @@ defmodule PrismaticTraits.Cognitive.Recklessness do
           decision_speed: float()
         }
 
-
   @default_context_modifiers %{
     interaction_type: %{
       # In positive settings, recklessness may thrive, encouraging bold and rapid decision-making.
@@ -103,10 +102,10 @@ defmodule PrismaticTraits.Cognitive.Recklessness do
     ]
 
   @impl true
-@doc """
-Handles the high_risk_scenario event and updates trait state.
+  @doc """
+  Handles the high_risk_scenario event and updates trait state.
 
-## Examples
+  ## Examples
 
     iex> state = %PrismaticTraits.Cognitive.Recklessness{}
     iex> event = %{type: :high_risk_scenario}
@@ -114,71 +113,29 @@ Handles the high_risk_scenario event and updates trait state.
     iex> is_struct(updated_state, PrismaticTraits.Cognitive.Recklessness)
     true
 
-"""
-@spec handle_event(t(), map()) :: t()
-def handle_event(%__MODULE__{} = state, %{type: :high_risk_scenario}) do
+  """
 
-    %__MODULE__{
-      state
-      | # High-risk scenarios heighten impulsivity due to increased adrenaline.
-        impulsivity: min(1.0, state.impulsivity + 0.2),
-        # The allure of high stakes boosts risk appetite.
-        risk_appetite: min(1.0, state.risk_appetite + 0.15)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :structured_environment}) do
-    %__MODULE__{
-      state
-      | # Structured environments impose order, reducing impulsivity.
-        impulsivity: max(0.2, state.impulsivity - 0.15),
-        # Predictability in structured settings enhances foresight.
-        foresight: min(1.0, state.foresight + 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :conflict_situation}) do
-    %__MODULE__{
-      state
-      | # Conflict excites impulsive reactions to assert control.
-        impulsivity: min(1.0, state.impulsivity + 0.1),
-        # Frequent conflicts may challenge adaptability, narrowing focus.
-        adaptability: max(0.2, state.adaptability - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, %{type: :calming_influence}) do
-    %__MODULE__{
-      state
-      | # Calming influences temper impulsivity, fostering reflection.
-        impulsivity: max(0.2, state.impulsivity - 0.2),
-        # Decision-making slows as calmness encourages deliberation.
-        decision_speed: max(0.2, state.decision_speed - 0.1)
-    }
-  end
-
-  def handle_event(%__MODULE__{} = state, _), do: state
+  use PrismaticTraits.TraitBehaviour
 
   @impl true
-@doc """
-Generates dynamic prompt instructions based on current trait state.
+  @doc """
+  Generates dynamic prompt instructions based on current trait state.
 
-## Examples
+  ## Examples
 
-    iex> state = %{}
-    iex> instructions = PrismaticTraits.Cognitive.Recklessness.prompt_instructions(state)
-    iex> is_binary(instructions)
-    true
+      iex> state = %{}
+      iex> instructions = PrismaticTraits.Cognitive.Recklessness.prompt_instructions(state)
+      iex> is_binary(instructions)
+      true
 
-    iex> state = %{some_field: 0.8}
-    iex> instructions = PrismaticTraits.Cognitive.Recklessness.prompt_instructions(state)
-    iex> String.length(instructions) > 0
-    true
+      iex> state = %{some_field: 0.8}
+      iex> instructions = PrismaticTraits.Cognitive.Recklessness.prompt_instructions(state)
+      iex> String.length(instructions) > 0
+      true
 
-"""
-@spec prompt_instructions(map()) :: String.t()
-def prompt_instructions(state) do
-
+  """
+  @spec prompt_instructions(map()) :: String.t()
+  def prompt_instructions(state) do
     impulsivity = Map.get(state, :impulsivity, 0.75)
     risk_appetite = Map.get(state, :risk_appetite, 0.8)
     foresight = Map.get(state, :foresight, 0.5)
