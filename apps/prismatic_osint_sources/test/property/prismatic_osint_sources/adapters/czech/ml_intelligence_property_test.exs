@@ -22,49 +22,51 @@ defmodule PrismaticOsintSources.Adapters.Czech.MlIntelligencePropertyTest do
 
   @tag :property
   property "route_query/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.MLIntelligence.route_query(query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_features/1 satisfies properties" do
-    check all query <- StreamData.term() do
+    check all(query <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.MLIntelligence.extract_features(query)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "source_confidence/2 satisfies properties" do
-    check all source <- StreamData.term(),
-            query_type <- StreamData.term() do
+    check all(
+            source <- StreamData.term(),
+            query_type <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(source, query_type)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(source, query_type)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "record_outcome/3 satisfies properties" do
-    check all query <- StreamData.term(),
+    check all(
+            query <- StreamData.term(),
             source <- StreamData.term(),
-            outcome <- StreamData.term() do
+            outcome <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(query, source, outcome)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(query, source, outcome)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

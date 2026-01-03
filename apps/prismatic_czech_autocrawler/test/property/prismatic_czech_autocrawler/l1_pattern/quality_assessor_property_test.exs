@@ -22,93 +22,99 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.QualityAssessorPropertyTest do
 
   @tag :property
   property "assess_quality/1 satisfies properties" do
-    check all entity_data <- StreamData.term() do
+    check all(entity_data <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.assess_quality(entity_data)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "assess_quality/2 satisfies properties" do
-    check all entity_data <- StreamData.term(),
-            thresholds <- StreamData.term() do
+    check all(
+            entity_data <- StreamData.term(),
+            thresholds <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.assess_quality(entity_data, thresholds)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.assess_quality(
+          entity_data,
+          thresholds
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
 
-
   @tag :property
   property "assess_quality/2 satisfies properties" do
-    check all _ <- StreamData.term(),
-            _ <- StreamData.term() do
+    check all(
+            _ <- StreamData.term(),
+            _ <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.assess_quality(_, _)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "detailed_assessment/1 satisfies properties" do
-    check all entity_data <- StreamData.term() do
+    check all(entity_data <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.detailed_assessment(entity_data)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.detailed_assessment(entity_data)
 
+      assert result != nil or is_nil(result)
     end
   end
 
-
   @tag :property
   property "detailed_assessment/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.detailed_assessment(_)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "assess_field_quality/2 satisfies properties" do
-    check all entity_data <- StreamData.term(),
-            field_name <- non_empty_string() do
+    check all(
+            entity_data <- StreamData.term(),
+            field_name <- non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.assess_field_quality(entity_data, field_name)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.assess_field_quality(
+          entity_data,
+          field_name
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
 
-
   @tag :property
   property "assess_field_quality/2 satisfies properties" do
-    check all _ <- StreamData.term(),
-            _ <- StreamData.term() do
+    check all(
+            _ <- StreamData.term(),
+            _ <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.assess_field_quality(_, _)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "generate_quality_report/1 satisfies properties" do
-    check all entity_data <- StreamData.term() do
+    check all(entity_data <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.generate_quality_report(entity_data)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L1Pattern.QualityAssessor.generate_quality_report(entity_data)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

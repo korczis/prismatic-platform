@@ -22,101 +22,105 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.RiskMetricPropertyTest do
 
   @tag :property
   property "default_validate/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "default_validate/1 satisfies properties" do
-    check all samples <- StreamData.term() do
+    check all(samples <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.RiskMetric.default_validate(samples)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "bootstrap_confidence/3 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             samples <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Core.Behaviours.RiskMetric.bootstrap_confidence(module, samples, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Core.Behaviours.RiskMetric.bootstrap_confidence(module, samples, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "compute_all/3 satisfies properties" do
-    check all samples <- StreamData.term(),
+    check all(
+            samples <- StreamData.term(),
             metrics <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all(samples, metrics, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "compute_all_with_confidence/3 satisfies properties" do
-    check all samples <- StreamData.term(),
+    check all(
+            samples <- StreamData.term(),
             metrics <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(samples, metrics, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compute_all_with_confidence(
+          samples,
+          metrics,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "risk_report/3 satisfies properties" do
-    check all samples <- StreamData.term(),
+    check all(
+            samples <- StreamData.term(),
             metrics <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.RiskMetric.risk_report(samples, metrics, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "compare/3 satisfies properties" do
-    check all sample_sets <- StreamData.term(),
+    check all(
+            sample_sets <- StreamData.term(),
             metrics <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.RiskMetric.compare(sample_sets, metrics, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "rank/3 satisfies properties" do
-    check all sample_sets <- StreamData.term(),
+    check all(
+            sample_sets <- StreamData.term(),
             metric <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.RiskMetric.rank(sample_sets, metric, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

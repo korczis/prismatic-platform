@@ -22,92 +22,85 @@ defmodule PrismaticStorageCore.CanonicalMigrationPropertyTest do
 
   @tag :property
   property "new/4 satisfies properties" do
-    check all source_adapter <- StreamData.term(),
+    check all(
+            source_adapter <- StreamData.term(),
             target_adapter <- StreamData.term(),
             entity_types <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.CanonicalMigration.new(source_adapter, target_adapter, entity_types, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.CanonicalMigration.new(
+          source_adapter,
+          target_adapter,
+          entity_types,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "execute/1 satisfies properties" do
-    check all config <- StreamData.term() do
+    check all(config <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.CanonicalMigration.execute(config)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "execute_async/1 satisfies properties" do
-    check all config <- StreamData.term() do
+    check all(config <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.CanonicalMigration.execute_async(config)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "monitor_progress/1 satisfies properties" do
-    check all migration_id <- non_empty_string() do
+    check all(migration_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.CanonicalMigration.monitor_progress(migration_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "pause/1 satisfies properties" do
-    check all migration_id <- non_empty_string() do
+    check all(migration_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.CanonicalMigration.pause(migration_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "resume/1 satisfies properties" do
-    check all migration_id <- non_empty_string() do
+    check all(migration_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.CanonicalMigration.resume(migration_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "cancel/1 satisfies properties" do
-    check all migration_id <- non_empty_string() do
+    check all(migration_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.CanonicalMigration.cancel(migration_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate/1 satisfies properties" do
-    check all config <- StreamData.term() do
+    check all(config <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.CanonicalMigration.validate(config)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

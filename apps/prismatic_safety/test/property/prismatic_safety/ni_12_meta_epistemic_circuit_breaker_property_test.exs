@@ -22,77 +22,111 @@ defmodule PrismaticSafety.Ni12MetaEpistemicCircuitBreakerPropertyTest do
 
   @tag :property
   property "scan_meta_threats/3 satisfies properties" do
-    check all scan_depth <- StreamData.term(),
+    check all(
+            scan_depth <- StreamData.term(),
             layer_focus <- StreamData.term(),
-            user_context <- StreamData.string(:alphanumeric) do
+            user_context <- StreamData.string(:alphanumeric)
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticSafety.NI12MetaEpistemicCircuitBreaker.scan_meta_threats(scan_depth, layer_focus, user_context)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticSafety.NI12MetaEpistemicCircuitBreaker.scan_meta_threats(
+          scan_depth,
+          layer_focus,
+          user_context
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "execute_intervention/3 satisfies properties" do
-    check all threat <- StreamData.term(),
+    check all(
+            threat <- StreamData.term(),
             protocol_override <- gen_non_empty_string(),
-            user_consent <- StreamData.term() do
+            user_consent <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticSafety.NI12MetaEpistemicCircuitBreaker.execute_intervention(threat, protocol_override, user_consent)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticSafety.NI12MetaEpistemicCircuitBreaker.execute_intervention(
+          threat,
+          protocol_override,
+          user_consent
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "configure_circuit/2 satisfies properties" do
-    check all config_updates <- StreamData.term(),
-            temporary <- StreamData.term() do
+    check all(
+            config_updates <- StreamData.term(),
+            temporary <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticSafety.NI12MetaEpistemicCircuitBreaker.configure_circuit(config_updates, temporary)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticSafety.NI12MetaEpistemicCircuitBreaker.configure_circuit(
+          config_updates,
+          temporary
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "emergency_shutdown/3 satisfies properties" do
-    check all emergency_reason <- StreamData.term(),
+    check all(
+            emergency_reason <- StreamData.term(),
             authority_contact <- StreamData.term(),
-            override_code <- gen_non_empty_string() do
+            override_code <- gen_non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticSafety.NI12MetaEpistemicCircuitBreaker.emergency_shutdown(emergency_reason, authority_contact, override_code)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticSafety.NI12MetaEpistemicCircuitBreaker.emergency_shutdown(
+          emergency_reason,
+          authority_contact,
+          override_code
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "subscribe_threat_alerts/2 satisfies properties" do
-    check all subscriber_pid <- gen_non_empty_string(),
-            alert_types <- StreamData.term() do
+    check all(
+            subscriber_pid <- gen_non_empty_string(),
+            alert_types <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticSafety.NI12MetaEpistemicCircuitBreaker.subscribe_threat_alerts(subscriber_pid, alert_types)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticSafety.NI12MetaEpistemicCircuitBreaker.subscribe_threat_alerts(
+          subscriber_pid,
+          alert_types
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "generate_forensic_report/3 satisfies properties" do
-    check all incident_id <- gen_non_empty_string(),
+    check all(
+            incident_id <- gen_non_empty_string(),
             analysis_depth <- StreamData.term(),
-            include_recommendations <- StreamData.term() do
+            include_recommendations <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticSafety.NI12MetaEpistemicCircuitBreaker.generate_forensic_report(incident_id, analysis_depth, include_recommendations)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticSafety.NI12MetaEpistemicCircuitBreaker.generate_forensic_report(
+          incident_id,
+          analysis_depth,
+          include_recommendations
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

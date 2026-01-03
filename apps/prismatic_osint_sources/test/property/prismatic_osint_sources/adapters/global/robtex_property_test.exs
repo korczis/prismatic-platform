@@ -22,49 +22,49 @@ defmodule PrismaticOsintSources.Adapters.Global.RobtexPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Robtex.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "ip_query/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Robtex.ip_query(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "pdns_forward/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Robtex.pdns_forward(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "asn_query/2 satisfies properties" do
-    check all asn <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            asn <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Robtex.asn_query(asn, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

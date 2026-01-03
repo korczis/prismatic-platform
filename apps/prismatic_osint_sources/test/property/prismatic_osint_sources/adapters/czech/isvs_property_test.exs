@@ -22,47 +22,43 @@ defmodule PrismaticOsintSources.Adapters.Czech.IsvsPropertyTest do
 
   @tag :property
   property "search/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Isvs.search(query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_details/2 satisfies properties" do
-    check all source_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            source_id <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Isvs.get_details(source_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_services/1 satisfies properties" do
-    check all entity_id <- non_empty_string() do
+    check all(entity_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Isvs.get_services(entity_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_projects/1 satisfies properties" do
-    check all entity_id <- non_empty_string() do
+    check all(entity_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Isvs.get_projects(entity_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

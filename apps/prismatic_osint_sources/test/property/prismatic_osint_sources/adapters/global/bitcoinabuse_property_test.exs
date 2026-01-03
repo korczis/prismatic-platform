@@ -22,37 +22,37 @@ defmodule PrismaticOsintSources.Adapters.Global.BitcoinabusePropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BitcoinAbuse.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "check_address/2 satisfies properties" do
-    check all address <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            address <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BitcoinAbuse.check_address(address, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_reports/2 satisfies properties" do
-    check all address <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            address <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BitcoinAbuse.get_reports(address, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

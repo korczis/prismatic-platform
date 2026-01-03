@@ -22,49 +22,49 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachinePropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.WaybackMachine.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_snapshots/2 satisfies properties" do
-    check all url <- StreamData.constant("https://example.com"),
-            state <- StreamData.term() do
+    check all(
+            url <- StreamData.constant("https://example.com"),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.WaybackMachine.search_snapshots(url, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_latest/2 satisfies properties" do
-    check all url <- StreamData.constant("https://example.com"),
-            state <- StreamData.term() do
+    check all(
+            url <- StreamData.constant("https://example.com"),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.WaybackMachine.get_latest(url, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_calendar/2 satisfies properties" do
-    check all url <- StreamData.constant("https://example.com"),
-            state <- StreamData.term() do
+    check all(
+            url <- StreamData.constant("https://example.com"),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.WaybackMachine.get_calendar(url, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

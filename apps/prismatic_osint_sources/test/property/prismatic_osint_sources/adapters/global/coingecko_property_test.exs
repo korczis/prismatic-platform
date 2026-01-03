@@ -22,61 +22,61 @@ defmodule PrismaticOsintSources.Adapters.Global.CoingeckoPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CoinGecko.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_coin/2 satisfies properties" do
-    check all coin_id <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            coin_id <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CoinGecko.get_coin(coin_id, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            query <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CoinGecko.search(query, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "list_coins/1 satisfies properties" do
-    check all state <- StreamData.term() do
+    check all(state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CoinGecko.list_coins(state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_market_chart/3 satisfies properties" do
-    check all coin_id <- non_empty_string(),
+    check all(
+            coin_id <- non_empty_string(),
             days <- StreamData.term(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.CoinGecko.get_market_chart(coin_id, days, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.CoinGecko.get_market_chart(coin_id, days, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

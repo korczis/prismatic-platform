@@ -22,42 +22,62 @@ defmodule PrismaticMonteCarlo.MendelIntegrationPropertyTest do
 
   @tag :property
   property "evolve_simulation_params/3 satisfies properties" do
-    check all base_params <- StreamData.term(),
+    check all(
+            base_params <- StreamData.term(),
             fitness_fn <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.MendelIntegration.evolve_simulation_params(base_params, fitness_fn, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.MendelIntegration.evolve_simulation_params(
+          base_params,
+          fitness_fn,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "optimize_for_metric/4 satisfies properties" do
-    check all base_params <- StreamData.term(),
+    check all(
+            base_params <- StreamData.term(),
             metric <- StreamData.term(),
             simulation_fn <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.MendelIntegration.optimize_for_metric(base_params, metric, simulation_fn, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.MendelIntegration.optimize_for_metric(
+          base_params,
+          metric,
+          simulation_fn,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "multi_objective_optimize/4 satisfies properties" do
-    check all base_params <- StreamData.term(),
+    check all(
+            base_params <- StreamData.term(),
             fitness_functions <- StreamData.term(),
             simulation_fn <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.MendelIntegration.multi_objective_optimize(base_params, fitness_functions, simulation_fn, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.MendelIntegration.multi_objective_optimize(
+          base_params,
+          fitness_functions,
+          simulation_fn,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

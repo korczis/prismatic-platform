@@ -22,51 +22,61 @@ defmodule PrismaticCzechAutocrawler.PipelineIntegrationPropertyTest do
 
   @tag :property
   property "process_entities/4 satisfies properties" do
-    check all pipeline <- StreamData.term(),
+    check all(
+            pipeline <- StreamData.term(),
             raw_entities <- StreamData.term(),
             registry <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.PipelineIntegration.process_entities(pipeline, raw_entities, registry, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.PipelineIntegration.process_entities(
+          pipeline,
+          raw_entities,
+          registry,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "stream_entities/4 satisfies properties" do
-    check all pipeline <- StreamData.term(),
+    check all(
+            pipeline <- StreamData.term(),
             entity_stream <- StreamData.term(),
             registry <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.PipelineIntegration.stream_entities(pipeline, entity_stream, registry, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.PipelineIntegration.stream_entities(
+          pipeline,
+          entity_stream,
+          registry,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "get_metrics/1 satisfies properties" do
-    check all pipeline <- StreamData.term() do
+    check all(pipeline <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.PipelineIntegration.get_metrics(pipeline)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_status/1 satisfies properties" do
-    check all pipeline <- StreamData.term() do
+    check all(pipeline <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.PipelineIntegration.get_status(pipeline)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

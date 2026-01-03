@@ -22,57 +22,49 @@ defmodule PrismaticMonteCarlo.Pipeline.ProducerPropertyTest do
 
   @tag :property
   property "start/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Producer.start(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do
-    check all producer <- StreamData.term() do
+    check all(producer <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Producer.get_stats(producer)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "pause/1 satisfies properties" do
-    check all producer <- StreamData.term() do
+    check all(producer <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Producer.pause(producer)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "resume/1 satisfies properties" do
-    check all producer <- StreamData.term() do
+    check all(producer <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Producer.resume(producer)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reset/2 satisfies properties" do
-    check all producer <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            producer <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Producer.reset(producer, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,37 +22,37 @@ defmodule PrismaticOsintSources.Adapters.Global.SpamhausPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Spamhaus.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "check_ip/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Spamhaus.check_ip(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "check_domain/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Spamhaus.check_domain(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,67 +22,55 @@ defmodule PrismaticPrisc.Vault.EncryptedPropertyTest do
 
   @tag :property
   property "cast/1 satisfies properties" do
-    check all value <- StreamData.term() do
+    check all(value <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.cast(value)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "cast/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.cast(_)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "dump/1 satisfies properties" do
-    check all value <- StreamData.term() do
+    check all(value <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.dump(value)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "dump/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.dump(_)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "load/1 satisfies properties" do
-    check all value <- StreamData.term() do
+    check all(value <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.load(value)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "load/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = String.load(_)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

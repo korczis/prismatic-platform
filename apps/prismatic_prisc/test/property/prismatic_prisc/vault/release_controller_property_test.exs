@@ -22,24 +22,22 @@ defmodule PrismaticPrisc.Vault.ReleaseControllerPropertyTest do
 
   @tag :property
   property "execute_phase_release/2 satisfies properties" do
-    check all phase <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            phase <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Vault.ReleaseController.execute_phase_release(phase, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "delivery_status/1 satisfies properties" do
-    check all secret_id <- non_empty_string() do
+    check all(secret_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Vault.ReleaseController.delivery_status(secret_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

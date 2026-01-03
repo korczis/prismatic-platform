@@ -22,73 +22,69 @@ defmodule PrismaticLogicProlog.KnowledgeBasePropertyTest do
 
   @tag :property
   property "assert_fact/2 satisfies properties" do
-    check all kb <- StreamData.term(),
-            fact <- StreamData.term() do
+    check all(
+            kb <- StreamData.term(),
+            fact <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticLogicProlog.KnowledgeBase.assert_fact(kb, fact)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "assert_rule/3 satisfies properties" do
-    check all kb <- StreamData.term(),
+    check all(
+            kb <- StreamData.term(),
             head <- StreamData.term(),
-            body <- StreamData.term() do
+            body <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticLogicProlog.KnowledgeBase.assert_rule(kb, head, body)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_clauses/3 satisfies properties" do
-    check all kb <- StreamData.term(),
+    check all(
+            kb <- StreamData.term(),
             functor <- StreamData.term(),
-            arity <- StreamData.term() do
+            arity <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticLogicProlog.KnowledgeBase.get_clauses(kb, functor, arity)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "retract/2 satisfies properties" do
-    check all kb <- StreamData.term(),
-            term <- StreamData.term() do
+    check all(
+            kb <- StreamData.term(),
+            term <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticLogicProlog.KnowledgeBase.retract(kb, term)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "clear/1 satisfies properties" do
-    check all kb <- StreamData.term() do
+    check all(kb <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticLogicProlog.KnowledgeBase.clear(kb)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "stats/1 satisfies properties" do
-    check all kb <- StreamData.term() do
+    check all(kb <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticLogicProlog.KnowledgeBase.stats(kb)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

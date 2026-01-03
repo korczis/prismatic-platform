@@ -22,254 +22,232 @@ defmodule PrismaticMonteCarlo.Distributions.TriangularPropertyTest do
 
   @tag :property
   property "new/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.new(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.validate(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "sample/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.sample(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "sample_n/2 satisfies properties" do
-    check all dist <- StreamData.term(),
-            n <- StreamData.term() do
+    check all(
+            dist <- StreamData.term(),
+            n <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.sample_n(dist, n)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "pdf/2 satisfies properties" do
-    check all arg <- StreamData.term(),
-            x <- StreamData.term() do
+    check all(
+            arg <- StreamData.term(),
+            x <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.pdf(arg, x)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "pdf/2 satisfies properties" do
-    check all arg <- StreamData.term(),
-            x <- StreamData.term() do
+    check all(
+            arg <- StreamData.term(),
+            x <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.pdf(arg, x)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "pdf/2 satisfies properties" do
-    check all arg <- StreamData.term(),
-            x <- StreamData.term() do
+    check all(
+            arg <- StreamData.term(),
+            x <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.pdf(arg, x)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "cdf/2 satisfies properties" do
-    check all arg <- StreamData.term(),
-            x <- StreamData.term() do
+    check all(
+            arg <- StreamData.term(),
+            x <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.cdf(arg, x)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "cdf/2 satisfies properties" do
-    check all arg <- StreamData.term(),
-            x <- StreamData.term() do
+    check all(
+            arg <- StreamData.term(),
+            x <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.cdf(arg, x)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "cdf/2 satisfies properties" do
-    check all arg <- StreamData.term(),
-            x <- StreamData.term() do
+    check all(
+            arg <- StreamData.term(),
+            x <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.cdf(arg, x)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "cdf/2 satisfies properties" do
-    check all arg <- StreamData.term(),
-            x <- StreamData.term() do
+    check all(
+            arg <- StreamData.term(),
+            x <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.cdf(arg, x)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "quantile/2 satisfies properties" do
-    check all arg <- StreamData.term(),
-            p <- StreamData.term() do
+    check all(
+            arg <- StreamData.term(),
+            p <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.quantile(arg, p)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "quantile/2 satisfies properties" do
-    check all arg <- StreamData.term(),
-            p <- StreamData.term() do
+    check all(
+            arg <- StreamData.term(),
+            p <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.quantile(arg, p)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "quantile/2 satisfies properties" do
-    check all arg <- StreamData.term(),
-            p <- StreamData.term() do
+    check all(
+            arg <- StreamData.term(),
+            p <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.quantile(arg, p)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "mean/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.mean(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "variance/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.variance(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "skewness/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.skewness(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "kurtosis/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.kurtosis(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "mode/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.mode(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "median/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.median(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "entropy/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.entropy(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "support/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Triangular.support(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

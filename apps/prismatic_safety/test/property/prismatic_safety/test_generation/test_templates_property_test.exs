@@ -22,79 +22,100 @@ defmodule PrismaticSafety.TestGeneration.TestTemplatesPropertyTest do
 
   @tag :property
   property "unit_test_template/5 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             function <- StreamData.term(),
             arity <- StreamData.term(),
             spec <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticSafety.TestGeneration.TestTemplates.unit_test_template(module, function, arity, spec, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticSafety.TestGeneration.TestTemplates.unit_test_template(
+          module,
+          function,
+          arity,
+          spec,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "property_test_template/4 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             function <- StreamData.term(),
             arity <- StreamData.term(),
-            spec <- StreamData.term() do
+            spec <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticSafety.TestGeneration.TestTemplates.property_test_template(module, function, arity, spec)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticSafety.TestGeneration.TestTemplates.property_test_template(
+          module,
+          function,
+          arity,
+          spec
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "integration_test_template/3 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             deps <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticSafety.TestGeneration.TestTemplates.integration_test_template(module, deps, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticSafety.TestGeneration.TestTemplates.integration_test_template(module, deps, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "contract_test_template/3 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             behaviour <- StreamData.term(),
-            callbacks <- StreamData.term() do
+            callbacks <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticSafety.TestGeneration.TestTemplates.contract_test_template(module, behaviour, callbacks)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticSafety.TestGeneration.TestTemplates.contract_test_template(
+          module,
+          behaviour,
+          callbacks
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "test_file_header/2 satisfies properties" do
-    check all module <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            module <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.TestGeneration.TestTemplates.test_file_header(module, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "doctest_template/1 satisfies properties" do
-    check all module <- StreamData.term() do
+    check all(module <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticSafety.TestGeneration.TestTemplates.doctest_template(module)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

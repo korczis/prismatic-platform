@@ -22,79 +22,71 @@ defmodule PrismaticSafety.EpistemologicalGuardrailsPropertyTest do
 
   @tag :property
   property "analyze_operation/1 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(operation <- StreamData.float(min: 0.0, max: 1.0)) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.EpistemologicalGuardrails.analyze_operation(operation)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "assess_operation/1 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(operation <- StreamData.float(min: 0.0, max: 1.0)) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.EpistemologicalGuardrails.assess_operation(operation)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "evaluate_cognitive_impact/1 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(operation <- StreamData.float(min: 0.0, max: 1.0)) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.EpistemologicalGuardrails.evaluate_cognitive_impact(operation)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "monitor_cognitive_load/2 satisfies properties" do
-    check all target_id <- gen_non_empty_string(),
-            operation <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(
+            target_id <- gen_non_empty_string(),
+            operation <- StreamData.float(min: 0.0, max: 1.0)
+          ) do
       # Type preservation: function returns without crashing
-      result = Prismatic.Safety.EpistemologicalGuardrails.monitor_cognitive_load(target_id, operation)
-      assert result != nil or is_nil(result)
+      result =
+        Prismatic.Safety.EpistemologicalGuardrails.monitor_cognitive_load(target_id, operation)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "check_reality_anchors/1 satisfies properties" do
-    check all context <- StreamData.string(:alphanumeric) do
+    check all(context <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.EpistemologicalGuardrails.check_reality_anchors(context)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "monitor_cognitive_load/1 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(operation <- StreamData.float(min: 0.0, max: 1.0)) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.EpistemologicalGuardrails.monitor_cognitive_load(operation)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "generate_recovery_protocol/1 satisfies properties" do
-    check all damage_assessment <- StreamData.term() do
+    check all(damage_assessment <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = Prismatic.Safety.EpistemologicalGuardrails.generate_recovery_protocol(damage_assessment)
-      assert result != nil or is_nil(result)
+      result =
+        Prismatic.Safety.EpistemologicalGuardrails.generate_recovery_protocol(damage_assessment)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

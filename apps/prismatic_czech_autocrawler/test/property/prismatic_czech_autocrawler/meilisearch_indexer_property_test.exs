@@ -22,49 +22,47 @@ defmodule PrismaticCzechAutocrawler.MeilisearchIndexerPropertyTest do
 
   @tag :property
   property "index_entity/3 satisfies properties" do
-    check all indexer <- non_neg_integer(),
+    check all(
+            indexer <- non_neg_integer(),
             entity <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.MeilisearchIndexer.index_entity(indexer, entity, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "index_entities_batch/3 satisfies properties" do
-    check all indexer <- non_neg_integer(),
+    check all(
+            indexer <- non_neg_integer(),
             entities <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.MeilisearchIndexer.index_entities_batch(indexer, entities, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.MeilisearchIndexer.index_entities_batch(indexer, entities, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "configure_search/1 satisfies properties" do
-    check all indexer <- non_neg_integer() do
+    check all(indexer <- non_neg_integer()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.MeilisearchIndexer.configure_search(indexer)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do
-    check all indexer <- non_neg_integer() do
+    check all(indexer <- non_neg_integer()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.MeilisearchIndexer.get_stats(indexer)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

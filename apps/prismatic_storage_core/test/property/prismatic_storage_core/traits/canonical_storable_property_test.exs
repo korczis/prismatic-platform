@@ -22,62 +22,78 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorablePropertyTest do
 
   @tag :property
   property "default_optimize_cache/2 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            canonical_id <- non_empty_string() do
+    check all(
+            adapter <- StreamData.term(),
+            canonical_id <- non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(adapter, canonical_id)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(
+          adapter,
+          canonical_id
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "default_refresh_semantics/2 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            canonical_id <- non_empty_string() do
+    check all(
+            adapter <- StreamData.term(),
+            canonical_id <- non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(adapter, canonical_id)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(
+          adapter,
+          canonical_id
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "default_validate_integrity/2 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            target <- StreamData.term() do
+    check all(
+            adapter <- StreamData.term(),
+            target <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(adapter, target)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(adapter, target)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "build_semantic_query/3 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric),
+    check all(
+            text <- StreamData.string(:alphanumeric),
             categories <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(text, categories, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(text, categories, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "build_relationship_query/2 satisfies properties" do
-    check all source_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            source_id <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Traits.CanonicalStorable.build_relationship_query(source_id, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.Traits.CanonicalStorable.build_relationship_query(source_id, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

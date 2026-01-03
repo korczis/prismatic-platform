@@ -22,52 +22,57 @@ defmodule PrismaticOsintSources.Adapters.Global.IpqualityscorePropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.IPQualityScore.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "check_ip/3 satisfies properties" do
-    check all ip <- StreamData.term(),
+    check all(
+            ip <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.IPQualityScore.check_ip(ip, opts, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "check_email/3 satisfies properties" do
-    check all email <- StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
+    check all(
+            email <-
+              StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email(email, opts, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email(email, opts, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "check_phone/3 satisfies properties" do
-    check all phone <- StreamData.term(),
+    check all(
+            phone <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.IPQualityScore.check_phone(phone, opts, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.IPQualityScore.check_phone(phone, opts, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

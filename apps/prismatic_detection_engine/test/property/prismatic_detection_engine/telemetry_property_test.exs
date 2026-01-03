@@ -22,14 +22,14 @@ defmodule PrismaticDetectionEngine.TelemetryPropertyTest do
 
   @tag :property
   property "with_telemetry/3 satisfies properties" do
-    check all event_prefix <- StreamData.term(),
+    check all(
+            event_prefix <- StreamData.term(),
             metadata <- StreamData.term(),
-            fun <- StreamData.term() do
+            fun <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticDetectionEngine.Telemetry.with_telemetry(event_prefix, metadata, fun)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

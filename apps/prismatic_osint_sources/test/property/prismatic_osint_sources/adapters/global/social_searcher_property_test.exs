@@ -22,39 +22,41 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcherPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.SocialSearcher.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search/3 satisfies properties" do
-    check all query <- StreamData.term(),
+    check all(
+            query <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.SocialSearcher.search(query, opts, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_user/3 satisfies properties" do
-    check all platform <- StreamData.term(),
+    check all(
+            platform <- StreamData.term(),
             username <- non_empty_string(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.SocialSearcher.get_user(platform, username, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.SocialSearcher.get_user(platform, username, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

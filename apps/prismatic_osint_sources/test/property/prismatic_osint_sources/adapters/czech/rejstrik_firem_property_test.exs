@@ -22,58 +22,52 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFiremPropertyTest do
 
   @tag :property
   property "get_company/1 satisfies properties" do
-    check all ico <- StreamData.term() do
+    check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_company(ico)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_ownership/1 satisfies properties" do
-    check all ico <- StreamData.term() do
+    check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_ownership(ico)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_executives/1 satisfies properties" do
-    check all ico <- StreamData.term() do
+    check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_executives(ico)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.RejstrikFirem.search(query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_details/2 satisfies properties" do
-    check all source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            source_id <- non_empty_string(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_details(source_id, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

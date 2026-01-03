@@ -22,12 +22,10 @@ defmodule PrismaticSafety.SingularityMonitorPropertyTest do
 
   @tag :property
   property "get_history/1 satisfies properties" do
-    check all count <- gen_non_neg_integer() do
+    check all(count <- gen_non_neg_integer()) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.SingularityMonitor.get_history(count)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

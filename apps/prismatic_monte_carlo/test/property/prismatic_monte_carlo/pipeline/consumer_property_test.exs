@@ -22,103 +22,91 @@ defmodule PrismaticMonteCarlo.Pipeline.ConsumerPropertyTest do
 
   @tag :property
   property "start/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Consumer.start(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_samples/1 satisfies properties" do
-    check all consumer <- StreamData.term() do
+    check all(consumer <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Consumer.get_samples(consumer)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_running_stats/1 satisfies properties" do
-    check all consumer <- StreamData.term() do
+    check all(consumer <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Consumer.get_running_stats(consumer)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_statistics/1 satisfies properties" do
-    check all consumer <- StreamData.term() do
+    check all(consumer <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Consumer.get_statistics(consumer)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_consumer_stats/1 satisfies properties" do
-    check all consumer <- StreamData.term() do
+    check all(consumer <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Consumer.get_consumer_stats(consumer)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "clear/1 satisfies properties" do
-    check all consumer <- StreamData.term() do
+    check all(consumer <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Consumer.clear(consumer)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_histogram/2 satisfies properties" do
-    check all consumer <- StreamData.term(),
-            bins <- StreamData.term() do
+    check all(
+            consumer <- StreamData.term(),
+            bins <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Consumer.get_histogram(consumer, bins)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_var/2 satisfies properties" do
-    check all consumer <- StreamData.term(),
-            confidence_level <- non_empty_string() do
+    check all(
+            consumer <- StreamData.term(),
+            confidence_level <- non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Consumer.get_var(consumer, confidence_level)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_cvar/2 satisfies properties" do
-    check all consumer <- StreamData.term(),
-            confidence_level <- non_empty_string() do
+    check all(
+            consumer <- StreamData.term(),
+            confidence_level <- non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Consumer.get_cvar(consumer, confidence_level)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

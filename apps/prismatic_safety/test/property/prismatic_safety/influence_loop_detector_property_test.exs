@@ -22,47 +22,43 @@ defmodule PrismaticSafety.InfluenceLoopDetectorPropertyTest do
 
   @tag :property
   property "analyze_operation/2 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0),
-            context <- StreamData.string(:alphanumeric) do
+    check all(
+            operation <- StreamData.float(min: 0.0, max: 1.0),
+            context <- StreamData.string(:alphanumeric)
+          ) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.InfluenceLoopDetector.analyze_operation(operation, context)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "detect_loop/1 satisfies properties" do
-    check all operation_history <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(operation_history <- StreamData.float(min: 0.0, max: 1.0)) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.InfluenceLoopDetector.detect_loop(operation_history)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "break_loop/2 satisfies properties" do
-    check all loop_context <- StreamData.string(:alphanumeric),
-            intervention_type <- StreamData.term() do
+    check all(
+            loop_context <- StreamData.string(:alphanumeric),
+            intervention_type <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.InfluenceLoopDetector.break_loop(loop_context, intervention_type)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_loop_history/1 satisfies properties" do
-    check all timeframe <- StreamData.term() do
+    check all(timeframe <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.InfluenceLoopDetector.get_loop_history(timeframe)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

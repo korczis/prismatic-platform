@@ -22,12 +22,10 @@ defmodule PrismaticTranscendence.AnticipationEnginePropertyTest do
 
   @tag :property
   property "execute_intervention/1 satisfies properties" do
-    check all prediction <- StreamData.term() do
+    check all(prediction <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticTranscendence.AnticipationEngine.execute_intervention(prediction)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

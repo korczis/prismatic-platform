@@ -22,117 +22,107 @@ defmodule PrismaticPrisc.Schema.GuardianVotePropertyTest do
 
   @tag :property
   property "changeset/2 satisfies properties" do
-    check all vote <- StreamData.term(),
-            attrs <- StreamData.term() do
+    check all(
+            vote <- StreamData.term(),
+            attrs <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.changeset(vote, attrs)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "pause_vote/2 satisfies properties" do
-    check all guardian <- StreamData.term(),
-            reason <- StreamData.term() do
+    check all(
+            guardian <- StreamData.term(),
+            reason <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.pause_vote(guardian, reason)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "action_vote/3 satisfies properties" do
-    check all guardian <- StreamData.term(),
+    check all(
+            guardian <- StreamData.term(),
             action <- StreamData.term(),
-            reason <- StreamData.term() do
+            reason <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.action_vote(guardian, action, reason)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "execute_changeset/2 satisfies properties" do
-    check all vote <- StreamData.term(),
-            result <- StreamData.term() do
+    check all(
+            vote <- StreamData.term(),
+            result <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.execute_changeset(vote, result)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "required_quorum/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "required_quorum/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "required_quorum/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "required_quorum/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "required_quorum/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.required_quorum(_)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "quorum_met?/2 satisfies properties" do
-    check all votes <- StreamData.term(),
-            vote_type <- StreamData.term() do
+    check all(
+            votes <- StreamData.term(),
+            vote_type <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.GuardianVote.quorum_met?(votes, vote_type)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

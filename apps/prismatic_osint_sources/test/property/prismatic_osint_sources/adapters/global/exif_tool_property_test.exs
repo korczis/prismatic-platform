@@ -22,25 +22,25 @@ defmodule PrismaticOsintSources.Adapters.Global.ExifToolPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.ExifTool.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_exif/2 satisfies properties" do
-    check all file_path <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            file_path <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.ExifTool.extract_exif(file_path, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

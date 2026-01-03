@@ -22,73 +22,73 @@ defmodule PrismaticOsintSources.Adapters.Global.UrlhausPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.URLhaus.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "lookup_url/2 satisfies properties" do
-    check all url <- StreamData.constant("https://example.com"),
-            state <- StreamData.term() do
+    check all(
+            url <- StreamData.constant("https://example.com"),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.URLhaus.lookup_url(url, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "lookup_host/2 satisfies properties" do
-    check all host <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            host <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.URLhaus.lookup_host(host, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "lookup_payload/2 satisfies properties" do
-    check all hash <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            hash <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.URLhaus.lookup_payload(hash, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_tag/2 satisfies properties" do
-    check all tag <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            tag <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.URLhaus.search_tag(tag, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_signature/2 satisfies properties" do
-    check all signature <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            signature <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.URLhaus.search_signature(signature, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

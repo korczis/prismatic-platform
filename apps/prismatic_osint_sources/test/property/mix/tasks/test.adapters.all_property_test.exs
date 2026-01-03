@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Test.adapters.allPropertyTest do
+defmodule Mix.Tasks.Test.adapters().allPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Test.adapters.all.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Test.adapters.allPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Test.adapters.all
+  alias Mix.Tasks.Test.adapters().all
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
@@ -22,12 +22,10 @@ defmodule Mix.Tasks.Test.adapters.allPropertyTest do
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all args <- StreamData.term() do
+    check all(args <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Test.Adapters.All.run(args)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

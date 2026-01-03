@@ -22,94 +22,88 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatuPropertyTest do
 
   @tag :property
   property "search/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.HlidacStatu.search(query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_details/2 satisfies properties" do
-    check all source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            source_id <- non_empty_string(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_details(source_id, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_company/1 satisfies properties" do
-    check all ico <- StreamData.term() do
+    check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_company(ico)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_contracts/2 satisfies properties" do
-    check all ico <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            ico <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_contracts(ico, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_politician_connections/1 satisfies properties" do
-    check all ico <- StreamData.term() do
+    check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_politician_connections(ico)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_subsidies/2 satisfies properties" do
-    check all ico <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            ico <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_subsidies(ico, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_criminal_records/2 satisfies properties" do
-    check all ico <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            ico <- StreamData.term(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_criminal_records(ico, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_company_profile/1 satisfies properties" do
-    check all ico <- StreamData.term() do
+    check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_company_profile(ico)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

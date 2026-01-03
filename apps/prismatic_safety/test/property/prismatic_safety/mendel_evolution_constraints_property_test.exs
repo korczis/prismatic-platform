@@ -22,61 +22,59 @@ defmodule PrismaticSafety.MendelEvolutionConstraintsPropertyTest do
 
   @tag :property
   property "evaluate_mutation/2 satisfies properties" do
-    check all mutation <- StreamData.term(),
-            context <- StreamData.string(:alphanumeric) do
+    check all(
+            mutation <- StreamData.term(),
+            context <- StreamData.string(:alphanumeric)
+          ) do
       # Type preservation: function returns without crashing
       result = Config.evaluate_mutation(mutation, context)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "constrained_fitness/3 satisfies properties" do
-    check all individual <- gen_non_empty_string(),
+    check all(
+            individual <- gen_non_empty_string(),
             base_fitness <- StreamData.term(),
-            session_id <- gen_non_empty_string() do
+            session_id <- gen_non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
       result = Config.constrained_fitness(individual, base_fitness, session_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "rollback_to_checkpoint/2 satisfies properties" do
-    check all checkpoint_id <- gen_non_empty_string(),
-            session_id <- gen_non_empty_string() do
+    check all(
+            checkpoint_id <- gen_non_empty_string(),
+            session_id <- gen_non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
       result = Config.rollback_to_checkpoint(checkpoint_id, session_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_audit_trail/2 satisfies properties" do
-    check all session_id <- gen_non_empty_string(),
-            filter <- StreamData.term() do
+    check all(
+            session_id <- gen_non_empty_string(),
+            filter <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = Config.get_audit_trail(session_id, filter)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "configure_constraints/1 satisfies properties" do
-    check all new_config <- StreamData.term() do
+    check all(new_config <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Config.configure_constraints(new_config)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

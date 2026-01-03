@@ -22,61 +22,61 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltwithPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BuiltWith.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "lookup/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BuiltWith.lookup(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "free_lookup/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BuiltWith.free_lookup(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_trends/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BuiltWith.get_trends(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_relationships/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BuiltWith.get_relationships(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

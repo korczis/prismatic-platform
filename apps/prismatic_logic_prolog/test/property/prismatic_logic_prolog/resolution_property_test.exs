@@ -22,15 +22,15 @@ defmodule PrismaticLogicProlog.ResolutionPropertyTest do
 
   @tag :property
   property "resolve/4 satisfies properties" do
-    check all kb <- StreamData.term(),
+    check all(
+            kb <- StreamData.term(),
             goals <- StreamData.term(),
             substitution <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticLogicProlog.Resolution.resolve(kb, goals, substitution, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

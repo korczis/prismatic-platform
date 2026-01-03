@@ -22,13 +22,13 @@ defmodule PrismaticOsintSocialMedia.ApplicationPropertyTest do
 
   @tag :property
   property "start/2 satisfies properties" do
-    check all _type <- StreamData.term(),
-            _args <- StreamData.term() do
+    check all(
+            _type <- StreamData.term(),
+            _args <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSocialMedia.Application.start(_type, _args)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

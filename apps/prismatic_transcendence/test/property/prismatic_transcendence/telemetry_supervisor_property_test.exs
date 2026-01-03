@@ -22,12 +22,10 @@ defmodule PrismaticTranscendence.TelemetrySupervisorPropertyTest do
 
   @tag :property
   property "child_spec/1 satisfies properties" do
-    check all _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(_opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticTranscendence.TelemetrySupervisor.child_spec(_opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

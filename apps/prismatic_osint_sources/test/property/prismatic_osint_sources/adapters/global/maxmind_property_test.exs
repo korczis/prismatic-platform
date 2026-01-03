@@ -22,49 +22,49 @@ defmodule PrismaticOsintSources.Adapters.Global.MaxmindPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.MaxMind.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "insights/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.MaxMind.insights(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "city/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.MaxMind.city(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "country/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.MaxMind.country(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

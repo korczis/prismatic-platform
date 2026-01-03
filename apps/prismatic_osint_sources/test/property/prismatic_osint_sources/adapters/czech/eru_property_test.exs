@@ -22,84 +22,82 @@ defmodule PrismaticOsintSources.Adapters.Czech.EruPropertyTest do
 
   @tag :property
   property "search/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Eru.search(query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_details/2 satisfies properties" do
-    check all source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            source_id <- non_empty_string(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Eru.get_details(source_id, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_license_holders/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Eru.search_license_holders(query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_license_details/1 satisfies properties" do
-    check all license_number <- StreamData.integer() do
+    check all(license_number <- StreamData.integer()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Eru.get_license_details(license_number)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_electricity_traders/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Eru.search_electricity_traders(query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_gas_traders/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Eru.search_gas_traders(query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_tariffs/2 satisfies properties" do
-    check all energy_type <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            energy_type <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Eru.get_tariffs(energy_type, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

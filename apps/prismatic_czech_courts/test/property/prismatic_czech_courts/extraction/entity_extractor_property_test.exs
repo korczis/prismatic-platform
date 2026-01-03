@@ -22,89 +22,73 @@ defmodule PrismaticCzechCourts.Extraction.EntityExtractorPropertyTest do
 
   @tag :property
   property "extract/1 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric) do
+    check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.EntityExtractor.extract(text)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_names/1 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric) do
+    check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.EntityExtractor.extract_names(text)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_companies/1 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric) do
+    check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.EntityExtractor.extract_companies(text)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_icos/1 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric) do
+    check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.EntityExtractor.extract_icos(text)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_addresses/1 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric) do
+    check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.EntityExtractor.extract_addresses(text)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_case_numbers/1 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric) do
+    check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.EntityExtractor.extract_case_numbers(text)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_dates/1 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric) do
+    check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.EntityExtractor.extract_dates(text)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_government_entities/1 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric) do
+    check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.EntityExtractor.extract_government_entities(text)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

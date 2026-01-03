@@ -22,23 +22,19 @@ defmodule PrismaticStorageCore.Traits.StorablePropertyTest do
 
   @tag :property
   property "associated_types/1 satisfies properties" do
-    check all _adapter_module <- StreamData.term() do
+    check all(_adapter_module <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Traits.Storable.associated_types(_adapter_module)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "associated_constants/1 satisfies properties" do
-    check all _adapter_module <- StreamData.term() do
+    check all(_adapter_module <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Traits.Storable.associated_constants(_adapter_module)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

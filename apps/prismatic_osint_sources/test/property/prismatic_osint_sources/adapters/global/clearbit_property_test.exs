@@ -22,49 +22,51 @@ defmodule PrismaticOsintSources.Adapters.Global.ClearbitPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Clearbit.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "enrich_company/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Clearbit.enrich_company(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "enrich_person/2 satisfies properties" do
-    check all email <- StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
-            state <- StreamData.term() do
+    check all(
+            email <-
+              StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Clearbit.enrich_person(email, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "enrich_combined/2 satisfies properties" do
-    check all email <- StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
-            state <- StreamData.term() do
+    check all(
+            email <-
+              StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Clearbit.enrich_combined(email, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

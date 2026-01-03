@@ -22,86 +22,96 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.SimulatorPropertyTest do
 
   @tag :property
   property "default_summarize/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "default_summarize/1 satisfies properties" do
-    check all results <- StreamData.term() do
+    check all(results <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(results)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "default_converged?/2 satisfies properties" do
-    check all results <- StreamData.term(),
-            _threshold <- StreamData.term() do
+    check all(
+            results <- StreamData.term(),
+            _threshold <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Core.Behaviours.Simulator.default_converged?(results, _threshold)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Core.Behaviours.Simulator.default_converged?(results, _threshold)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "default_converged?/2 satisfies properties" do
-    check all results <- StreamData.term(),
-            threshold <- StreamData.term() do
+    check all(
+            results <- StreamData.term(),
+            threshold <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Core.Behaviours.Simulator.default_converged?(results, threshold)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Core.Behaviours.Simulator.default_converged?(results, threshold)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "simulate_with_progress/3 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Core.Behaviours.Simulator.simulate_with_progress(module, params, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Core.Behaviours.Simulator.simulate_with_progress(module, params, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "simulate_until_converged/3 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Core.Behaviours.Simulator.simulate_until_converged(module, params, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Core.Behaviours.Simulator.simulate_until_converged(
+          module,
+          params,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "parallel_simulate/3 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Core.Behaviours.Simulator.parallel_simulate(module, params, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Core.Behaviours.Simulator.parallel_simulate(module, params, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

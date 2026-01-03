@@ -55,5 +55,4 @@ defmodule PrismaticSafety.MycelialSafetyBrakeTest do
     result = MycelialSafetyBrake.configure_brake(0.8)
     assert result != nil or is_nil(result)
   end
-
 end

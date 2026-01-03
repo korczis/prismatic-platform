@@ -22,122 +22,125 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewdnsPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.ViewDNS.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reverse_ip/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ip(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "dns_record/3 satisfies properties" do
-    check all domain <- StreamData.term(),
+    check all(
+            domain <- StreamData.term(),
             record_type <- StreamData.term(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(domain, record_type, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(domain, record_type, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "whois/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.ViewDNS.whois(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "ip_history/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.ViewDNS.ip_history(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reverse_whois/2 satisfies properties" do
-    check all email <- StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
-            state <- StreamData.term() do
+    check all(
+            email <-
+              StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_whois(email, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reverse_ns/2 satisfies properties" do
-    check all nameserver <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            nameserver <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ns(nameserver, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reverse_mx/2 satisfies properties" do
-    check all mailserver <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            mailserver <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_mx(mailserver, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "ip_location/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.ViewDNS.ip_location(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "port_scanner/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.ViewDNS.port_scanner(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

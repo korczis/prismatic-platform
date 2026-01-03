@@ -22,98 +22,99 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryedgePropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BinaryEdge.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "query_host/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "query_host_historical/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host_historical(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search/3 satisfies properties" do
-    check all query <- StreamData.term(),
+    check all(
+            query <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BinaryEdge.search(query, opts, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "subdomains/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BinaryEdge.subdomains(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "domain_dns/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BinaryEdge.domain_dns(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "dataleaks_email/2 satisfies properties" do
-    check all email <- StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
-            state <- StreamData.term() do
+    check all(
+            email <-
+              StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BinaryEdge.dataleaks_email(email, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "torrents_ip/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BinaryEdge.torrents_ip(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

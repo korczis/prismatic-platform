@@ -22,37 +22,37 @@ defmodule PrismaticOsintSources.Adapters.Global.CrunchbasePropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Crunchbase.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_organizations/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            query <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Crunchbase.search_organizations(query, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_organization/2 satisfies properties" do
-    check all permalink <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            permalink <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Crunchbase.get_organization(permalink, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,75 +22,77 @@ defmodule PrismaticCzechAutocrawler.L2Synthesis.EntityResolverPropertyTest do
 
   @tag :property
   property "resolve_entities/2 satisfies properties" do
-    check all pid <- non_empty_string(),
-            entities <- StreamData.term() do
+    check all(
+            pid <- non_empty_string(),
+            entities <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L2Synthesis.EntityResolver.resolve_entities(pid, entities)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L2Synthesis.EntityResolver.resolve_entities(pid, entities)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "add_entity/2 satisfies properties" do
-    check all pid <- non_empty_string(),
-            entity <- StreamData.term() do
+    check all(
+            pid <- non_empty_string(),
+            entity <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L2Synthesis.EntityResolver.add_entity(pid, entity)
       assert result != nil or is_nil(result)
-
-
     end
   end
-
 
   @tag :property
   property "find_duplicates/2 satisfies properties" do
-    check all pid <- non_empty_string(),
-            entity <- StreamData.term() do
+    check all(
+            pid <- non_empty_string(),
+            entity <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L2Synthesis.EntityResolver.find_duplicates(pid, entity)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "merge_entities/2 satisfies properties" do
-    check all pid <- non_empty_string(),
-            entities <- StreamData.term() do
+    check all(
+            pid <- non_empty_string(),
+            entities <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L2Synthesis.EntityResolver.merge_entities(pid, entities)
       assert result != nil or is_nil(result)
-
-
-
     end
   end
-
 
   @tag :property
   property "get_entity_relationships/2 satisfies properties" do
-    check all pid <- non_empty_string(),
-            entity_id <- non_empty_string() do
+    check all(
+            pid <- non_empty_string(),
+            entity_id <- non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L2Synthesis.EntityResolver.get_entity_relationships(pid, entity_id)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L2Synthesis.EntityResolver.get_entity_relationships(
+          pid,
+          entity_id
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "get_resolution_stats/1 satisfies properties" do
-    check all pid <- non_empty_string() do
+    check all(pid <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L2Synthesis.EntityResolver.get_resolution_stats(pid)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

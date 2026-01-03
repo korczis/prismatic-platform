@@ -22,39 +22,47 @@ defmodule PrismaticOsintSources.Adapters.Global.CrystalBlockchainPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CrystalBlockchain.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze_address/3 satisfies properties" do
-    check all asset <- StreamData.term(),
+    check all(
+            asset <- StreamData.term(),
             address <- StreamData.term(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(asset, address, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(
+          asset,
+          address,
+          state
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "get_entity/3 satisfies properties" do
-    check all asset <- StreamData.term(),
+    check all(
+            asset <- StreamData.term(),
             address <- StreamData.term(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.CrystalBlockchain.get_entity(asset, address, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.CrystalBlockchain.get_entity(asset, address, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

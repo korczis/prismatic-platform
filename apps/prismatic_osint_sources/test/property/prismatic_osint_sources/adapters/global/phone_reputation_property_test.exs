@@ -22,25 +22,25 @@ defmodule PrismaticOsintSources.Adapters.Global.PhoneReputationPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.PhoneReputation.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze_phone/2 satisfies properties" do
-    check all phone <- StreamData.term(),
-            _state <- StreamData.term() do
+    check all(
+            phone <- StreamData.term(),
+            _state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(phone, _state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

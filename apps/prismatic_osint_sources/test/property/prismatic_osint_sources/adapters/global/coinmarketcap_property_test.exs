@@ -22,60 +22,58 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinmarketcapPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CoinMarketCap.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_quotes/2 satisfies properties" do
-    check all symbol <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            symbol <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_quotes(symbol, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_info/2 satisfies properties" do
-    check all symbol <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            symbol <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_info(symbol, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_listings/2 satisfies properties" do
-    check all limit <- positive_integer(),
-            state <- StreamData.term() do
+    check all(
+            limit <- positive_integer(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_listings(limit, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_global_metrics/1 satisfies properties" do
-    check all state <- StreamData.term() do
+    check all(state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_global_metrics(state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,12 +22,10 @@ defmodule PrismaticLean.RunnerPropertyTest do
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all code <- StreamData.term() do
+    check all(code <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticLean.Runner.run(code)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

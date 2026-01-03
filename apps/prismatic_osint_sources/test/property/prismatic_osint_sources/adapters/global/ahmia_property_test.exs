@@ -22,36 +22,34 @@ defmodule PrismaticOsintSources.Adapters.Global.AhmiaPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Ahmia.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            query <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Ahmia.search(query, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do
-    check all state <- StreamData.term() do
+    check all(state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Ahmia.get_stats(state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

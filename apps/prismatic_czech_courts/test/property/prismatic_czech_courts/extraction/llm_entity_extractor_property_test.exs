@@ -22,37 +22,39 @@ defmodule PrismaticCzechCourts.Extraction.LlmEntityExtractorPropertyTest do
 
   @tag :property
   property "stream_extract/2 satisfies properties" do
-    check all documents <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            documents <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.LLMEntityExtractor.stream_extract(documents, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "flow_extract/2 satisfies properties" do
-    check all documents <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            documents <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.LLMEntityExtractor.flow_extract(documents, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_document/2 satisfies properties" do
-    check all document <- StreamData.term(),
-            config <- StreamData.term() do
+    check all(
+            document <- StreamData.term(),
+            config <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechCourts.Extraction.LLMEntityExtractor.extract_document(document, config)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechCourts.Extraction.LLMEntityExtractor.extract_document(document, config)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

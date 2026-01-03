@@ -22,71 +22,80 @@ defmodule PrismaticMonteCarlo.FlowPropertyTest do
 
   @tag :property
   property "simulate/3 satisfies properties" do
-    check all simulation_fn <- StreamData.term(),
+    check all(
+            simulation_fn <- StreamData.term(),
             params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Flow.simulate(simulation_fn, params, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "windowed_simulate/3 satisfies properties" do
-    check all simulation_fn <- StreamData.term(),
+    check all(
+            simulation_fn <- StreamData.term(),
             params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Flow.windowed_simulate(simulation_fn, params, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reduce_simulate/5 satisfies properties" do
-    check all simulation_fn <- StreamData.term(),
+    check all(
+            simulation_fn <- StreamData.term(),
             params <- StreamData.term(),
             reducer <- StreamData.term(),
             initial <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Flow.reduce_simulate(simulation_fn, params, reducer, initial, opts)
+      result =
+        PrismaticMonteCarlo.Flow.reduce_simulate(simulation_fn, params, reducer, initial, opts)
+
       assert result != nil or is_nil(result)
-
-
     end
   end
-
 
   @tag :property
   property "sensitivity_analysis/5 satisfies properties" do
-    check all simulation_fn <- StreamData.term(),
+    check all(
+            simulation_fn <- StreamData.term(),
             base_params <- StreamData.term(),
             param_key <- StreamData.term(),
             values <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Flow.sensitivity_analysis(simulation_fn, base_params, param_key, values, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Flow.sensitivity_analysis(
+          simulation_fn,
+          base_params,
+          param_key,
+          values,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "stream/3 satisfies properties" do
-    check all simulation_fn <- StreamData.term(),
+    check all(
+            simulation_fn <- StreamData.term(),
             params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Flow.stream(simulation_fn, params, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

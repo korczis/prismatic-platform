@@ -22,71 +22,65 @@ defmodule PrismaticOsintSources.Adapters.Czech.UohsPropertyTest do
 
   @tag :property
   property "search/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Uohs.search(query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_details/2 satisfies properties" do
-    check all source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            source_id <- non_empty_string(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Uohs.get_details(source_id, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_cases/3 satisfies properties" do
-    check all query <- StreamData.term(),
+    check all(
+            query <- StreamData.term(),
             case_type <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Uohs.search_cases(query, case_type, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_case_details/1 satisfies properties" do
-    check all case_number <- StreamData.integer() do
+    check all(case_number <- StreamData.integer()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Uohs.get_case_details(case_number)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_sanctions/1 satisfies properties" do
-    check all ico <- StreamData.term() do
+    check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Uohs.get_sanctions(ico)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_mergers/1 satisfies properties" do
-    check all company_name <- non_empty_string() do
+    check all(company_name <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Uohs.get_mergers(company_name)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

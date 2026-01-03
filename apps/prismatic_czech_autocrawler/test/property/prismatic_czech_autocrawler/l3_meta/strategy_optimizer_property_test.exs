@@ -22,72 +22,80 @@ defmodule PrismaticCzechAutocrawler.L3Meta.StrategyOptimizerPropertyTest do
 
   @tag :property
   property "optimize_strategy/2 satisfies properties" do
-    check all pid <- non_empty_string(),
-            current_stats <- StreamData.term() do
+    check all(
+            pid <- non_empty_string(),
+            current_stats <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.optimize_strategy(pid, current_stats)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.optimize_strategy(pid, current_stats)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "learn_from_results/3 satisfies properties" do
-    check all pid <- non_empty_string(),
+    check all(
+            pid <- non_empty_string(),
             strategy <- StreamData.term(),
-            results <- StreamData.term() do
+            results <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.learn_from_results(pid, strategy, results)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.learn_from_results(
+          pid,
+          strategy,
+          results
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "predict_performance/2 satisfies properties" do
-    check all pid <- non_empty_string(),
-            strategy <- StreamData.term() do
+    check all(
+            pid <- non_empty_string(),
+            strategy <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.predict_performance(pid, strategy)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.predict_performance(pid, strategy)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "detect_anomalies/2 satisfies properties" do
-    check all pid <- non_empty_string(),
-            current_stats <- StreamData.term() do
+    check all(
+            pid <- non_empty_string(),
+            current_stats <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.detect_anomalies(pid, current_stats)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.detect_anomalies(pid, current_stats)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "get_optimization_insights/1 satisfies properties" do
-    check all pid <- non_empty_string() do
+    check all(pid <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.get_optimization_insights(pid)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reset_learning_state/1 satisfies properties" do
-    check all pid <- non_empty_string() do
+    check all(pid <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L3Meta.StrategyOptimizer.reset_learning_state(pid)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

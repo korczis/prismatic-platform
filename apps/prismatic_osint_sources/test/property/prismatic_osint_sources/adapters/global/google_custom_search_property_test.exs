@@ -22,39 +22,41 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleCustomSearchPropertyTest d
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.GoogleCustomSearch.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search/3 satisfies properties" do
-    check all query <- StreamData.term(),
+    check all(
+            query <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.GoogleCustomSearch.search(query, opts, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "image_search/3 satisfies properties" do
-    check all query <- StreamData.term(),
+    check all(
+            query <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.GoogleCustomSearch.image_search(query, opts, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.GoogleCustomSearch.image_search(query, opts, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

@@ -22,12 +22,10 @@ defmodule PrismaticCzechCourts.TelemetryPropertyTest do
 
   @tag :property
   property "get_source_metrics/1 satisfies properties" do
-    check all source <- StreamData.term() do
+    check all(source <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Telemetry.get_source_metrics(source)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

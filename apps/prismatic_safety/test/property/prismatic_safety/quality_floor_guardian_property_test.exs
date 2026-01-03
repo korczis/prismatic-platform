@@ -22,23 +22,19 @@ defmodule PrismaticSafety.QualityFloorGuardianPropertyTest do
 
   @tag :property
   property "emergency_block/1 satisfies properties" do
-    check all reason <- StreamData.term() do
+    check all(reason <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.QualityFloorGuardian.emergency_block(reason)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "set_quality_ceiling/1 satisfies properties" do
-    check all ceiling <- StreamData.term() do
+    check all(ceiling <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.QualityFloorGuardian.set_quality_ceiling(ceiling)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

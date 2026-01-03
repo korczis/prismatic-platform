@@ -22,45 +22,37 @@ defmodule PrismaticSafety.ImmutableCorePropertyTest do
 
   @tag :property
   property "check_operation/1 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(operation <- StreamData.float(min: 0.0, max: 1.0)) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.ImmutableCore.check_operation(operation)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate_operation/1 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(operation <- StreamData.float(min: 0.0, max: 1.0)) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.ImmutableCore.validate_operation(operation)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate_operation/1 handles term input" do
-    check all input <- StreamData.term() do
+    check all(input <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.ImmutableCore.validate_operation(input)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "check_forbidden_patterns/1 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric) do
+    check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.ImmutableCore.check_forbidden_patterns(text)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

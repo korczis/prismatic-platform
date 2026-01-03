@@ -22,74 +22,82 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.ConvergencePropertyTest do
 
   @tag :property
   property "process/3 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             samples <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.Convergence.process(module, samples, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "converging_stream/3 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             sample_stream <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(module, sample_stream, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Core.Behaviours.Convergence.converging_stream(
+          module,
+          sample_stream,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "combine/1 satisfies properties" do
-    check all detectors <- StreamData.term() do
+    check all(detectors <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.Convergence.combine(detectors)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "with_consecutive_requirement/2 satisfies properties" do
-    check all module <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            module <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requirement(module, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Core.Behaviours.Convergence.with_consecutive_requirement(module, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "effective_sample_size/2 satisfies properties" do
-    check all samples <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            samples <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(samples, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Core.Behaviours.Convergence.effective_sample_size(samples, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "geweke_diagnostic/2 satisfies properties" do
-    check all samples <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            samples <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Core.Behaviours.Convergence.geweke_diagnostic(samples, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

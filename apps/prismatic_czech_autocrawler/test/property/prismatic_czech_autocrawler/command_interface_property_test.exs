@@ -22,25 +22,23 @@ defmodule PrismaticCzechAutocrawler.CommandInterfacePropertyTest do
 
   @tag :property
   property "execute_command/3 satisfies properties" do
-    check all interface <- StreamData.term(),
+    check all(
+            interface <- StreamData.term(),
             params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.CommandInterface.execute_command(interface, params, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_status/1 satisfies properties" do
-    check all interface <- StreamData.term() do
+    check all(interface <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.CommandInterface.get_status(interface)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

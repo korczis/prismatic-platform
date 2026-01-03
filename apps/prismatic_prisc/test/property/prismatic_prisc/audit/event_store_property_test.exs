@@ -22,56 +22,46 @@ defmodule PrismaticPrisc.Audit.EventStorePropertyTest do
 
   @tag :property
   property "append/1 satisfies properties" do
-    check all event <- StreamData.term() do
+    check all(event <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = State.append(event)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "log/1 satisfies properties" do
-    check all event <- StreamData.term() do
+    check all(event <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = State.log(event)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_since/1 satisfies properties" do
-    check all timestamp <- StreamData.term() do
+    check all(timestamp <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = State.get_since(timestamp)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_recent/1 satisfies properties" do
-    check all count <- non_neg_integer() do
+    check all(count <- non_neg_integer()) do
       # Type preservation: function returns without crashing
       result = State.get_recent(count)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "replay_from/1 satisfies properties" do
-    check all timestamp <- StreamData.term() do
+    check all(timestamp <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = State.replay_from(timestamp)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

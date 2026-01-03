@@ -22,58 +22,58 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligencePropertyTest do
 
   @tag :property
   property "new/2 satisfies properties" do
-    check all email_address <- StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            email_address <-
+              StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Canonical.EmailIntelligence.new(email_address, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "enrich/2 satisfies properties" do
-    check all profile <- StreamData.term(),
-            enrichment_data <- StreamData.term() do
+    check all(
+            profile <- StreamData.term(),
+            enrichment_data <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Canonical.EmailIntelligence.enrich(profile, enrichment_data)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate_email/1 satisfies properties" do
-    check all email_address <- StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end) do
+    check all(
+            email_address <-
+              StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end)
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Canonical.EmailIntelligence.validate_email(email_address)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "calculate_risk_score/1 satisfies properties" do
-    check all profile <- StreamData.term() do
+    check all(profile <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Canonical.EmailIntelligence.calculate_risk_score(profile)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_searchable_content/1 satisfies properties" do
-    check all profile <- StreamData.term() do
+    check all(profile <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Canonical.EmailIntelligence.extract_searchable_content(profile)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.Canonical.EmailIntelligence.extract_searchable_content(profile)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

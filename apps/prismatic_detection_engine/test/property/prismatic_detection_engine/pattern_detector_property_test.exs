@@ -22,61 +22,65 @@ defmodule PrismaticDetectionEngine.PatternDetectorPropertyTest do
 
   @tag :property
   property "detect_patterns/2 satisfies properties" do
-    check all data <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            data <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticDetectionEngine.PatternDetector.detect_patterns(data, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "detect_anomalies/2 satisfies properties" do
-    check all data <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            data <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticDetectionEngine.PatternDetector.detect_anomalies(data, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze_networks/2 satisfies properties" do
-    check all data <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            data <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticDetectionEngine.PatternDetector.analyze_networks(data, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze_time_series/2 satisfies properties" do
-    check all time_series_data <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            time_series_data <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticDetectionEngine.PatternDetector.analyze_time_series(time_series_data, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticDetectionEngine.PatternDetector.analyze_time_series(time_series_data, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "detect_fraud_patterns/2 satisfies properties" do
-    check all financial_data <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            financial_data <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticDetectionEngine.PatternDetector.detect_fraud_patterns(financial_data, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticDetectionEngine.PatternDetector.detect_fraud_patterns(financial_data, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

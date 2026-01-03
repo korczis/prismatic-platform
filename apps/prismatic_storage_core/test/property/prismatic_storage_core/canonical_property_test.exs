@@ -22,50 +22,57 @@ defmodule PrismaticStorageCore.CanonicalPropertyTest do
 
   @tag :property
   property "generate_canonical_id/2 satisfies properties" do
-    check all entity_type <- StreamData.term(),
-            primary_key <- StreamData.term() do
+    check all(
+            entity_type <- StreamData.term(),
+            primary_key <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Canonical.generate_canonical_id(entity_type, primary_key)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "new_timestamp/1 satisfies properties" do
-    check all precision <- StreamData.term() do
+    check all(precision <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Canonical.new_timestamp(precision)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "new_version_info/4 satisfies properties" do
-    check all version <- StreamData.term(),
+    check all(
+            version <- StreamData.term(),
             change_type <- StreamData.term(),
             summary <- StreamData.term(),
-            changed_fields <- StreamData.term() do
+            changed_fields <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Canonical.new_version_info(version, change_type, summary, changed_fields)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.Canonical.new_version_info(
+          version,
+          change_type,
+          summary,
+          changed_fields
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "generate_semantic_tags/2 satisfies properties" do
-    check all content <- StreamData.term(),
-            predefined_categories <- StreamData.term() do
+    check all(
+            content <- StreamData.term(),
+            predefined_categories <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Canonical.generate_semantic_tags(content, predefined_categories)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.Canonical.generate_semantic_tags(content, predefined_categories)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

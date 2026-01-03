@@ -22,60 +22,65 @@ defmodule PrismaticCzechCourts.Extraction.PdfExtractorPropertyTest do
 
   @tag :property
   property "extract_text/2 satisfies properties" do
-    check all pdf_path <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            pdf_path <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.PdfExtractor.extract_text(pdf_path, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_text_from_binary/2 satisfies properties" do
-    check all pdf_binary <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            pdf_binary <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechCourts.Extraction.PdfExtractor.extract_text_from_binary(pdf_binary, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechCourts.Extraction.PdfExtractor.extract_text_from_binary(pdf_binary, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "extract_with_entities/2 satisfies properties" do
-    check all pdf_path <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            pdf_path <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.PdfExtractor.extract_with_entities(pdf_path, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_with_entities_from_binary/2 satisfies properties" do
-    check all pdf_binary <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            pdf_binary <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechCourts.Extraction.PdfExtractor.extract_with_entities_from_binary(pdf_binary, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechCourts.Extraction.PdfExtractor.extract_with_entities_from_binary(
+          pdf_binary,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "extract_metadata/1 satisfies properties" do
-    check all pdf_path <- non_empty_string() do
+    check all(pdf_path <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Extraction.PdfExtractor.extract_metadata(pdf_path)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

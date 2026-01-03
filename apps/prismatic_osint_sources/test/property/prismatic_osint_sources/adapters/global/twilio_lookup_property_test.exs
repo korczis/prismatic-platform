@@ -22,25 +22,25 @@ defmodule PrismaticOsintSources.Adapters.Global.TwilioLookupPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.TwilioLookup.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "lookup_phone/2 satisfies properties" do
-    check all phone <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            phone <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.TwilioLookup.lookup_phone(phone, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

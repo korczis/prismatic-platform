@@ -22,23 +22,19 @@ defmodule PrismaticCzechCourts.Jobs.InfodeskaCrawlerJobPropertyTest do
 
   @tag :property
   property "perform/1 satisfies properties" do
-    check all struct <- StreamData.term() do
+    check all(struct <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Jobs.InfoDeskaCrawlerJob.perform(struct)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "schedule_all_courts/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Jobs.InfoDeskaCrawlerJob.schedule_all_courts(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,37 +22,35 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawlPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CommonCrawl.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_latest_index/1 satisfies properties" do
-    check all state <- StreamData.term() do
+    check all(state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CommonCrawl.get_latest_index(state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_index/3 satisfies properties" do
-    check all url <- StreamData.constant("https://example.com"),
+    check all(
+            url <- StreamData.constant("https://example.com"),
             index <- non_neg_integer(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CommonCrawl.search_index(url, index, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

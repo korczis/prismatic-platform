@@ -22,38 +22,40 @@ defmodule PrismaticOsintSources.Adapters.Global.EmailrepPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.EmailRep.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "query/2 satisfies properties" do
-    check all email <- StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
-            state <- StreamData.term() do
+    check all(
+            email <-
+              StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.EmailRep.query(email, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "report/3 satisfies properties" do
-    check all email <- StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
+    check all(
+            email <-
+              StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
             report_data <- StreamData.term(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.EmailRep.report(email, report_data, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

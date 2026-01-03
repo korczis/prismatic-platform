@@ -22,51 +22,51 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseipdbPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.AbuseIPDB.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "check/3 satisfies properties" do
-    check all ip <- StreamData.term(),
+    check all(
+            ip <- StreamData.term(),
             state <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.AbuseIPDB.check(ip, state, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "check_cidr/3 satisfies properties" do
-    check all cidr <- non_empty_string(),
+    check all(
+            cidr <- non_empty_string(),
             state <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.AbuseIPDB.check_cidr(cidr, state, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_blacklist/2 satisfies properties" do
-    check all state <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            state <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.AbuseIPDB.get_blacklist(state, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

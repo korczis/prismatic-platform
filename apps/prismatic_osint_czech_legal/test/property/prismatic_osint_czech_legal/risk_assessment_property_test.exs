@@ -22,12 +22,10 @@ defmodule PrismaticOsintCzechLegal.RiskAssessmentPropertyTest do
 
   @tag :property
   property "calculate/1 satisfies properties" do
-    check all profile <- StreamData.term() do
+    check all(profile <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintCzechLegal.RiskAssessment.calculate(profile)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

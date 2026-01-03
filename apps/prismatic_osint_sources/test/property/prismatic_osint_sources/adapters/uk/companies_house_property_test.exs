@@ -22,84 +22,86 @@ defmodule PrismaticOsintSources.Adapters.Uk.CompaniesHousePropertyTest do
 
   @tag :property
   property "search/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.UK.CompaniesHouse.search(query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_details/2 satisfies properties" do
-    check all source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            source_id <- non_empty_string(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_details(source_id, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_officers/2 satisfies properties" do
-    check all company_number <- StreamData.integer(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            company_number <- StreamData.integer(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(company_number, _opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_officers(company_number, _opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "get_psc/2 satisfies properties" do
-    check all company_number <- StreamData.integer(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            company_number <- StreamData.integer(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_psc(company_number, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_filings/2 satisfies properties" do
-    check all company_number <- StreamData.integer(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            company_number <- StreamData.integer(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filings(company_number, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_filing_history/2 satisfies properties" do
-    check all company_number <- StreamData.integer(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            company_number <- StreamData.integer(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filing_history(company_number, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.UK.CompaniesHouse.get_filing_history(company_number, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "cached?/1 satisfies properties" do
-    check all company_number <- StreamData.integer() do
+    check all(company_number <- StreamData.integer()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.UK.CompaniesHouse.cached?(company_number)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,12 +22,10 @@ defmodule PrismaticLean.CommandsPropertyTest do
 
   @tag :property
   property "run_lean_code/1 satisfies properties" do
-    check all code <- StreamData.term() do
+    check all(code <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticLean.Commands.run_lean_code(code)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

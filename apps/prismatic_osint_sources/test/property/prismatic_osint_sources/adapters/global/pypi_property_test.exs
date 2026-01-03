@@ -22,50 +22,50 @@ defmodule PrismaticOsintSources.Adapters.Global.PypiPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.PyPI.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_package/2 satisfies properties" do
-    check all name <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            name <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.PyPI.get_package(name, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_version/3 satisfies properties" do
-    check all name <- non_empty_string(),
+    check all(
+            name <- non_empty_string(),
             version <- StreamData.term(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.PyPI.get_version(name, version, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_downloads/2 satisfies properties" do
-    check all name <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            name <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.PyPI.get_downloads(name, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,14 +22,14 @@ defmodule PrismaticCrawlerCore.CrawlCoordinatorPropertyTest do
 
   @tag :property
   property "crawl_async/3 satisfies properties" do
-    check all crawler_module <- StreamData.term(),
+    check all(
+            crawler_module <- StreamData.term(),
             target <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCrawlerCore.CrawlCoordinator.crawl_async(crawler_module, target, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

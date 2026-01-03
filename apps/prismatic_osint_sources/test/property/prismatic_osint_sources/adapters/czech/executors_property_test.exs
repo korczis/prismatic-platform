@@ -22,47 +22,43 @@ defmodule PrismaticOsintSources.Adapters.Czech.ExecutorsPropertyTest do
 
   @tag :property
   property "search/2 satisfies properties" do
-    check all query <- StreamData.term(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            query <- StreamData.term(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Executors.search(query, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_details/2 satisfies properties" do
-    check all source_id <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            source_id <- non_empty_string(),
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Executors.get_details(source_id, _opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_debtor/1 satisfies properties" do
-    check all debtor_name <- non_empty_string() do
+    check all(debtor_name <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Executors.search_debtor(debtor_name)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_proceeding_details/1 satisfies properties" do
-    check all case_number <- StreamData.integer() do
+    check all(case_number <- StreamData.integer()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Czech.Executors.get_proceeding_details(case_number)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

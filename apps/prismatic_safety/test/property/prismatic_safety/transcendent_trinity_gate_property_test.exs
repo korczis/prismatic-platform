@@ -22,48 +22,48 @@ defmodule PrismaticSafety.TranscendentTrinityGatePropertyTest do
 
   @tag :property
   property "validate_transcendent_operation/2 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            operation <- StreamData.float(min: 0.0, max: 1.0),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = Prismatic.Safety.TranscendentTrinityGate.validate_transcendent_operation(operation, opts)
-      assert result != nil or is_nil(result)
+      result =
+        Prismatic.Safety.TranscendentTrinityGate.validate_transcendent_operation(operation, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "validate_layer/2 satisfies properties" do
-    check all layer <- StreamData.term(),
-            operation <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(
+            layer <- StreamData.term(),
+            operation <- StreamData.float(min: 0.0, max: 1.0)
+          ) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.TranscendentTrinityGate.validate_layer(layer, operation)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "emergency_halt/2 satisfies properties" do
-    check all reason <- StreamData.term(),
-            context <- StreamData.string(:alphanumeric) do
+    check all(
+            reason <- StreamData.term(),
+            context <- StreamData.string(:alphanumeric)
+          ) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.TranscendentTrinityGate.emergency_halt(reason, context)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "requires_human_oversight?/1 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(operation <- StreamData.float(min: 0.0, max: 1.0)) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.TranscendentTrinityGate.requires_human_oversight?(operation)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

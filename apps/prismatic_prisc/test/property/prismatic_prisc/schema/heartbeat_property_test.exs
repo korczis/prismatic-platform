@@ -22,36 +22,34 @@ defmodule PrismaticPrisc.Schema.HeartbeatPropertyTest do
 
   @tag :property
   property "changeset/2 satisfies properties" do
-    check all heartbeat <- StreamData.term(),
-            attrs <- StreamData.term() do
+    check all(
+            heartbeat <- StreamData.term(),
+            attrs <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.Heartbeat.changeset(heartbeat, attrs)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "from_heartbeat_struct/1 satisfies properties" do
-    check all heartbeat <- StreamData.term() do
+    check all(heartbeat <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.Heartbeat.from_heartbeat_struct(heartbeat)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "verify_changeset/2 satisfies properties" do
-    check all heartbeat <- StreamData.term(),
-            guardian <- StreamData.term() do
+    check all(
+            heartbeat <- StreamData.term(),
+            guardian <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.Heartbeat.verify_changeset(heartbeat, guardian)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

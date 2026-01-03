@@ -22,31 +22,40 @@ defmodule PrismaticStorageCore.Canonical.OsintReportPropertyTest do
 
   @tag :property
   property "new/4 satisfies properties" do
-    check all title <- StreamData.term(),
+    check all(
+            title <- StreamData.term(),
             analyst <- StreamData.term(),
             investigation_type <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Canonical.OsintReport.new(title, analyst, investigation_type, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.Canonical.OsintReport.new(title, analyst, investigation_type, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "add_finding/5 satisfies properties" do
-    check all report <- StreamData.term(),
+    check all(
+            report <- StreamData.term(),
             category <- StreamData.term(),
             title <- StreamData.term(),
             description <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Canonical.OsintReport.add_finding(report, category, title, description, opts)
+      result =
+        PrismaticStorageCore.Canonical.OsintReport.add_finding(
+          report,
+          category,
+          title,
+          description,
+          opts
+        )
+
       assert result != nil or is_nil(result)
-
-
     end
   end
-
 end

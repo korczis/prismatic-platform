@@ -22,35 +22,31 @@ defmodule PrismaticSafety.NmndCoordinatorPropertyTest do
 
   @tag :property
   property "emergency_shutdown/1 satisfies properties" do
-    check all reason <- StreamData.term() do
+    check all(reason <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.NMNDCoordinator.emergency_shutdown(reason)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "register_threat/2 satisfies properties" do
-    check all threat_description <- StreamData.term(),
-            severity <- StreamData.term() do
+    check all(
+            threat_description <- StreamData.term(),
+            severity <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.NMNDCoordinator.register_threat(threat_description, severity)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate_action/1 satisfies properties" do
-    check all action_description <- StreamData.term() do
+    check all(action_description <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.NMNDCoordinator.validate_action(action_description)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

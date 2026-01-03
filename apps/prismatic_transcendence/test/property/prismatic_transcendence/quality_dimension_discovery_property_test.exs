@@ -22,23 +22,23 @@ defmodule PrismaticTranscendence.QualityDimensionDiscoveryPropertyTest do
 
   @tag :property
   property "discover_dimensions/1 satisfies properties" do
-    check all codebase_state <- StreamData.term() do
+    check all(codebase_state <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticTranscendence.QualityDimensionDiscovery.discover_dimensions(codebase_state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticTranscendence.QualityDimensionDiscovery.discover_dimensions(codebase_state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "discover_dimensions/1 satisfies properties" do
-    check all _invalid_state <- non_empty_string() do
+    check all(_invalid_state <- non_empty_string()) do
       # Type preservation: function returns without crashing
-      result = PrismaticTranscendence.QualityDimensionDiscovery.discover_dimensions(_invalid_state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticTranscendence.QualityDimensionDiscovery.discover_dimensions(_invalid_state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

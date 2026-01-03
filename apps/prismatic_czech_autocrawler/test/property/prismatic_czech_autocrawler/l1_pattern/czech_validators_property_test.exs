@@ -22,261 +22,228 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.CzechValidatorsPropertyTest do
 
   @tag :property
   property "validate_ico/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_ico(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_ico/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
+    check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_ico(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_ico/1 satisfies properties" do
-    check all ico <- StreamData.term() do
+    check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_ico(ico)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate_ico/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_ico(_)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_dic/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_dic(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_dic/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
+    check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_dic(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_dic/1 satisfies properties" do
-    check all dic <- StreamData.term() do
+    check all(dic <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_dic(dic)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate_dic/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_dic(_)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_postal_code/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_postal_code(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_postal_code/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
+    check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_postal_code(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_postal_code/1 satisfies properties" do
-    check all postal_code <- StreamData.term() do
+    check all(postal_code <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_postal_code(postal_code)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_postal_code(postal_code)
 
+      assert result != nil or is_nil(result)
     end
   end
 
-
   @tag :property
   property "validate_postal_code/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_postal_code(_)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_phone_number/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_phone_number(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_phone_number/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
+    check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_phone_number(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_phone_number/1 satisfies properties" do
-    check all phone <- StreamData.term() do
+    check all(phone <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_phone_number(phone)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate_phone_number/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_phone_number(_)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_legal_form/1 satisfies properties" do
-    check all arg <- StreamData.atom(:alphanumeric) do
+    check all(arg <- StreamData.atom(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_legal_form(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_legal_form/1 satisfies properties" do
-    check all arg <- StreamData.string(:alphanumeric) do
+    check all(arg <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_legal_form(arg)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "validate_legal_form/1 satisfies properties" do
-    check all legal_form <- StreamData.term() do
+    check all(legal_form <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_legal_form(legal_form)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate_legal_form/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_legal_form(_)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "normalize_company_name/1 satisfies properties" do
-    check all name <- non_empty_string() do
+    check all(name <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.normalize_company_name(name)
       assert result != nil or is_nil(result)
 
       # Idempotency: f(f(x)) == f(x)
       result1 = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.normalize_company_name(name)
-      result2 = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.normalize_company_name(result1)
+
+      result2 =
+        PrismaticCzechAutocrawler.L1Pattern.CzechValidators.normalize_company_name(result1)
+
       assert result1 == result2
-
     end
   end
-
 
   @tag :property
   property "validate_entity/2 satisfies properties" do
-    check all entity <- StreamData.term(),
-            registry <- StreamData.term() do
+    check all(
+            entity <- StreamData.term(),
+            registry <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_entity(entity, registry)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_entity(entity, registry)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "validate_entity/2 satisfies properties" do
-    check all _entity <- StreamData.term(),
-            _registry <- StreamData.term() do
+    check all(
+            _entity <- StreamData.term(),
+            _registry <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_entity(_entity, _registry)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L1Pattern.CzechValidators.validate_entity(_entity, _registry)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

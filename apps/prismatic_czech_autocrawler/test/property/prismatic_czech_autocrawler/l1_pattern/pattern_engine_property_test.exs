@@ -22,90 +22,78 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.PatternEnginePropertyTest do
 
   @tag :property
   property "analyze_entity/2 satisfies properties" do
-    check all pid <- non_empty_string(),
-            entity_data <- StreamData.term() do
+    check all(
+            pid <- non_empty_string(),
+            entity_data <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.PatternEngine.analyze_entity(pid, entity_data)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate_ico/1 satisfies properties" do
-    check all ico <- StreamData.term() do
+    check all(ico <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.PatternEngine.validate_ico(ico)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate_dic/1 satisfies properties" do
-    check all dic <- StreamData.term() do
+    check all(dic <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.PatternEngine.validate_dic(dic)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze_html_structure/1 satisfies properties" do
-    check all html_content <- StreamData.term() do
+    check all(html_content <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L1Pattern.PatternEngine.analyze_html_structure(html_content)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L1Pattern.PatternEngine.analyze_html_structure(html_content)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "assess_data_quality/1 satisfies properties" do
-    check all data <- StreamData.term() do
+    check all(data <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.PatternEngine.assess_data_quality(data)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "process_czech_text/1 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric) do
+    check all(text <- StreamData.string(:alphanumeric)) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.PatternEngine.process_czech_text(text)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_pattern_stats/1 satisfies properties" do
-    check all pid <- non_empty_string() do
+    check all(pid <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.PatternEngine.get_pattern_stats(pid)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reset_pattern_cache/1 satisfies properties" do
-    check all pid <- non_empty_string() do
+    check all(pid <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.PatternEngine.reset_pattern_cache(pid)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,39 +22,56 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.SamplerPropertyTest do
 
   @tag :property
   property "default_sample_with_seed/3 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             distribution <- StreamData.term(),
-            seed <- StreamData.term() do
+            seed <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_seed(module, distribution, seed)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_with_seed(
+          module,
+          distribution,
+          seed
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "default_sample_stream/2 satisfies properties" do
-    check all module <- StreamData.term(),
-            distribution <- StreamData.term() do
+    check all(
+            module <- StreamData.term(),
+            distribution <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(module, distribution)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_stream(
+          module,
+          distribution
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "default_sample_n/3 satisfies properties" do
-    check all module <- StreamData.term(),
+    check all(
+            module <- StreamData.term(),
             distribution <- StreamData.term(),
-            n <- StreamData.term() do
+            n <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_n(module, distribution, n)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Distributions.Behaviours.Sampler.default_sample_n(
+          module,
+          distribution,
+          n
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

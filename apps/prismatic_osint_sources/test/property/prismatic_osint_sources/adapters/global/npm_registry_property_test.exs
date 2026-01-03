@@ -22,76 +22,78 @@ defmodule PrismaticOsintSources.Adapters.Global.NpmRegistryPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NPMRegistry.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_package/2 satisfies properties" do
-    check all name <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            name <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NPMRegistry.get_package(name, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_version/3 satisfies properties" do
-    check all name <- non_empty_string(),
+    check all(
+            name <- non_empty_string(),
             version <- StreamData.term(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NPMRegistry.get_version(name, version, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search/3 satisfies properties" do
-    check all query <- StreamData.term(),
+    check all(
+            query <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NPMRegistry.search(query, opts, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_analysis/2 satisfies properties" do
-    check all name <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            name <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NPMRegistry.get_analysis(name, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_downloads/3 satisfies properties" do
-    check all name <- non_empty_string(),
+    check all(
+            name <- non_empty_string(),
             period <- StreamData.term(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.NPMRegistry.get_downloads(name, period, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.NPMRegistry.get_downloads(name, period, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

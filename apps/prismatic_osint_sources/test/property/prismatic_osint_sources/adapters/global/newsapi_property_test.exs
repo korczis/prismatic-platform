@@ -22,38 +22,38 @@ defmodule PrismaticOsintSources.Adapters.Global.NewsapiPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NewsAPI.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_everything/3 satisfies properties" do
-    check all query <- StreamData.term(),
+    check all(
+            query <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NewsAPI.search_everything(query, opts, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "top_headlines/2 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+    check all(
+            opts <- StreamData.keyword_of(StreamData.term()),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NewsAPI.top_headlines(opts, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

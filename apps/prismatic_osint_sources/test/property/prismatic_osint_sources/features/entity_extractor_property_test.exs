@@ -22,67 +22,57 @@ defmodule PrismaticOsintSources.Features.EntityExtractorPropertyTest do
 
   @tag :property
   property "extract_features/1 satisfies properties" do
-    check all entity <- StreamData.term() do
+    check all(entity <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Features.EntityExtractor.extract_features(entity)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_threat_indicators/1 satisfies properties" do
-    check all entity <- StreamData.term() do
+    check all(entity <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Features.EntityExtractor.extract_threat_indicators(entity)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "calculate_relationship_score/1 satisfies properties" do
-    check all entity <- StreamData.term() do
+    check all(entity <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Features.EntityExtractor.calculate_relationship_score(entity)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze_temporal_patterns/1 satisfies properties" do
-    check all entity <- StreamData.term() do
+    check all(entity <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Features.EntityExtractor.analyze_temporal_patterns(entity)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "compute_confidence/1 satisfies properties" do
-    check all entity <- StreamData.term() do
+    check all(entity <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Features.EntityExtractor.compute_confidence(entity)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_behavioral_signatures/1 satisfies properties" do
-    check all entity <- StreamData.term() do
+    check all(entity <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Features.EntityExtractor.extract_behavioral_signatures(entity)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Features.EntityExtractor.extract_behavioral_signatures(entity)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

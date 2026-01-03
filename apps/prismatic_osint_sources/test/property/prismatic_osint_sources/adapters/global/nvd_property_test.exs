@@ -22,64 +22,64 @@ defmodule PrismaticOsintSources.Adapters.Global.NvdPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NVD.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_cve/2 satisfies properties" do
-    check all cve_id <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            cve_id <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NVD.get_cve(cve_id, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_keyword/3 satisfies properties" do
-    check all keyword <- StreamData.term(),
+    check all(
+            keyword <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NVD.search_keyword(keyword, opts, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_cpe/3 satisfies properties" do
-    check all cpe_name <- non_empty_string(),
+    check all(
+            cpe_name <- non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NVD.search_cpe(cpe_name, opts, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_severity/3 satisfies properties" do
-    check all severity <- StreamData.term(),
+    check all(
+            severity <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.NVD.search_severity(severity, opts, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

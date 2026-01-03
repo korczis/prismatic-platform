@@ -22,85 +22,85 @@ defmodule PrismaticOsintSources.Adapters.Global.RipestatPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.RIPEStat.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "geolocation/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.RIPEStat.geolocation(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "prefix_overview/2 satisfies properties" do
-    check all resource <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            resource <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.RIPEStat.prefix_overview(resource, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "asn_neighbours/2 satisfies properties" do
-    check all asn <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            asn <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.RIPEStat.asn_neighbours(asn, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "abuse_contact/2 satisfies properties" do
-    check all resource <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            resource <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.RIPEStat.abuse_contact(resource, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "network_info/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.RIPEStat.network_info(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "routing_status/2 satisfies properties" do
-    check all resource <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            resource <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.RIPEStat.routing_status(resource, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

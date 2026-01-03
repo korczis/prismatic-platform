@@ -22,80 +22,84 @@ defmodule PrismaticOsintSources.Adapters.Global.PulsedivePropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Pulsedive.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_indicator/2 satisfies properties" do
-    check all indicator <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            indicator <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator(indicator, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_indicator_by_id/2 satisfies properties" do
-    check all indicator_id <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            indicator_id <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id(indicator_id, state)
+      result =
+        PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id(indicator_id, state)
+
       assert result != nil or is_nil(result)
 
       # Ordering: result is sorted
-      result = PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id(indicator_id, state)
+      result =
+        PrismaticOsintSources.Adapters.Global.Pulsedive.get_indicator_by_id(indicator_id, state)
+
       if is_list(result) and length(result) > 1 do
         assert result == Enum.sort(result) or result == Enum.sort(result, :desc)
       end
-
     end
   end
-
 
   @tag :property
   property "get_threat/2 satisfies properties" do
-    check all threat_id <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            threat_id <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Pulsedive.get_threat(threat_id, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search/3 satisfies properties" do
-    check all query <- StreamData.term(),
+    check all(
+            query <- StreamData.term(),
             state <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Pulsedive.search(query, state, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_feed/2 satisfies properties" do
-    check all feed_id <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            feed_id <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Pulsedive.get_feed(feed_id, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

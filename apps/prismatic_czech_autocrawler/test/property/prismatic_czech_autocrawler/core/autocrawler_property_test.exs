@@ -22,34 +22,28 @@ defmodule PrismaticCzechAutocrawler.Core.AutocrawlerPropertyTest do
 
   @tag :property
   property "get_status/1 satisfies properties" do
-    check all crawl_id <- non_empty_string() do
+    check all(crawl_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.Core.Autocrawler.get_status(crawl_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "pause_crawl/1 satisfies properties" do
-    check all crawl_id <- non_empty_string() do
+    check all(crawl_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.Core.Autocrawler.pause_crawl(crawl_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "resume_crawl/1 satisfies properties" do
-    check all crawl_id <- non_empty_string() do
+    check all(crawl_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.Core.Autocrawler.resume_crawl(crawl_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

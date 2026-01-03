@@ -22,25 +22,27 @@ defmodule PrismaticOsintSources.Adapters.Global.BingVisualSearchPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.BingVisualSearch.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "visual_search/2 satisfies properties" do
-    check all image_url <- StreamData.constant("https://example.com"),
-            state <- StreamData.term() do
+    check all(
+            image_url <- StreamData.constant("https://example.com"),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.BingVisualSearch.visual_search(image_url, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.BingVisualSearch.visual_search(image_url, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

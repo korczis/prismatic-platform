@@ -22,61 +22,63 @@ defmodule PrismaticOsintSources.Adapters.Global.SpyonwebPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.SpyOnWeb.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "lookup_domain/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_domain(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "lookup_analytics/2 satisfies properties" do
-    check all analytics_id <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            analytics_id <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics(analytics_id, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_analytics(analytics_id, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "lookup_adsense/2 satisfies properties" do
-    check all adsense_id <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            adsense_id <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_adsense(adsense_id, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "lookup_ip/2 satisfies properties" do
-    check all ip <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            ip <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.SpyOnWeb.lookup_ip(ip, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

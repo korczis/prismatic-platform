@@ -22,61 +22,61 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.DocumentablePropertyTest 
 
   @tag :property
   property "generate_markdown/1 satisfies properties" do
-    check all module <- StreamData.term() do
+    check all(module <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_markdown(module)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "generate_moduledoc/1 satisfies properties" do
-    check all module <- StreamData.term() do
+    check all(module <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledoc(module)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Distributions.Behaviours.Documentable.generate_moduledoc(module)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "format_parameter_table/1 satisfies properties" do
-    check all params <- StreamData.term() do
+    check all(params <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(params)
+      result =
+        PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(params)
+
       assert result != nil or is_nil(result)
 
       # Idempotency: f(f(x)) == f(x)
-      result1 = PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(params)
-      result2 = PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(result1)
-      assert result1 == result2
+      result1 =
+        PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(params)
 
+      result2 =
+        PrismaticMonteCarlo.Distributions.Behaviours.Documentable.format_parameter_table(result1)
+
+      assert result1 == result2
     end
   end
-
 
   @tag :property
   property "quick_reference/1 satisfies properties" do
-    check all module <- StreamData.term() do
+    check all(module <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Distributions.Behaviours.Documentable.quick_reference(module)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "validate_documentation/1 satisfies properties" do
-    check all module <- StreamData.term() do
+    check all(module <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.Distributions.Behaviours.Documentable.validate_documentation(module)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.Distributions.Behaviours.Documentable.validate_documentation(module)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

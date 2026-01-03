@@ -22,25 +22,25 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleVisionPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.GoogleVision.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze_image/2 satisfies properties" do
-    check all image_url <- StreamData.constant("https://example.com"),
-            state <- StreamData.term() do
+    check all(
+            image_url <- StreamData.constant("https://example.com"),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.GoogleVision.analyze_image(image_url, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

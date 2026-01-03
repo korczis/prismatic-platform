@@ -22,45 +22,39 @@ defmodule PrismaticCzechAutocrawler.L1Pattern.HtmlAnalyzerPropertyTest do
 
   @tag :property
   property "analyze_structure/1 satisfies properties" do
-    check all html_content <- StreamData.term() do
+    check all(html_content <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer.analyze_structure(html_content)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze_structure/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer.analyze_structure(_)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_registry_data/1 satisfies properties" do
-    check all html_content <- StreamData.term() do
+    check all(html_content <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer.extract_registry_data(html_content)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer.extract_registry_data(html_content)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "detect_registry_type/1 satisfies properties" do
-    check all html_content <- StreamData.term() do
+    check all(html_content <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.L1Pattern.HTMLAnalyzer.detect_registry_type(html_content)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

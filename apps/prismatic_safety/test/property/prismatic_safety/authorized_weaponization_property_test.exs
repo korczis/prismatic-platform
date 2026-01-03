@@ -22,35 +22,36 @@ defmodule PrismaticSafety.AuthorizedWeaponizationPropertyTest do
 
   @tag :property
   property "request_capability/1 satisfies properties" do
-    check all request <- StreamData.term() do
+    check all(request <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.AuthorizedWeaponization.request_capability(request)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "execute_authorized/2 satisfies properties" do
-    check all capability_token <- StreamData.term(),
-            operation_details <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(
+            capability_token <- StreamData.term(),
+            operation_details <- StreamData.float(min: 0.0, max: 1.0)
+          ) do
       # Type preservation: function returns without crashing
-      result = Prismatic.Safety.AuthorizedWeaponization.execute_authorized(capability_token, operation_details)
-      assert result != nil or is_nil(result)
+      result =
+        Prismatic.Safety.AuthorizedWeaponization.execute_authorized(
+          capability_token,
+          operation_details
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "emergency_stop/1 satisfies properties" do
-    check all reason <- StreamData.term() do
+    check all(reason <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Prismatic.Safety.AuthorizedWeaponization.emergency_stop(reason)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

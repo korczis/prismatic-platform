@@ -22,23 +22,19 @@ defmodule PrismaticOsintCzechLegal.CorrelationPropertyTest do
 
   @tag :property
   property "correlate_results/1 satisfies properties" do
-    check all results <- StreamData.term() do
+    check all(results <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintCzechLegal.Correlation.correlate_results(results)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "correlate_all/1 satisfies properties" do
-    check all results <- StreamData.term() do
+    check all(results <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintCzechLegal.Correlation.correlate_all(results)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

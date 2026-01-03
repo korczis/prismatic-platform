@@ -1,4 +1,4 @@
-defmodule Mix.Tasks.Test.adapters.categoryPropertyTest do
+defmodule Mix.Tasks.Test.adapters().categoryPropertyTest do
   @moduledoc """
   Property-based tests for Mix.Tasks.Test.adapters.category.
 
@@ -13,7 +13,7 @@ defmodule Mix.Tasks.Test.adapters.categoryPropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias Mix.Tasks.Test.adapters.category
+  alias Mix.Tasks.Test.adapters().category
 
   # Generator helpers
   defp non_empty_string, do: StreamData.string(:alphanumeric, min_length: 1)
@@ -22,23 +22,19 @@ defmodule Mix.Tasks.Test.adapters.categoryPropertyTest do
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.term() do
+    check all(arg <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Test.Adapters.Category.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all arg <- StreamData.list_of(StreamData.term()) do
+    check all(arg <- StreamData.list_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = Mix.Tasks.Test.Adapters.Category.run(arg)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,39 +22,39 @@ defmodule PrismaticCzechCourts.Clients.ReqClientPropertyTest do
 
   @tag :property
   property "get/2 satisfies properties" do
-    check all url <- StreamData.constant("https://example.com"),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            url <- StreamData.constant("https://example.com"),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Clients.ReqClient.get(url, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "post/3 satisfies properties" do
-    check all url <- StreamData.constant("https://example.com"),
+    check all(
+            url <- StreamData.constant("https://example.com"),
             body <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Clients.ReqClient.post(url, body, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "download/3 satisfies properties" do
-    check all url <- StreamData.constant("https://example.com"),
+    check all(
+            url <- StreamData.constant("https://example.com"),
             local_path <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechCourts.Clients.ReqClient.download(url, local_path, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

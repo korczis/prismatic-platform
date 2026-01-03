@@ -22,37 +22,37 @@ defmodule PrismaticOsintSources.Adapters.Global.FullcontactPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.FullContact.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "enrich_person/2 satisfies properties" do
-    check all identifiers <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            identifiers <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.FullContact.enrich_person(identifiers, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "enrich_company/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.FullContact.enrich_company(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

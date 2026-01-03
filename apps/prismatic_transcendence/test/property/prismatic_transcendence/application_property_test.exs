@@ -22,24 +22,22 @@ defmodule PrismaticTranscendence.ApplicationPropertyTest do
 
   @tag :property
   property "start/2 satisfies properties" do
-    check all _type <- StreamData.term(),
-            _args <- StreamData.term() do
+    check all(
+            _type <- StreamData.term(),
+            _args <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticTranscendence.Application.start(_type, _args)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "stop/1 satisfies properties" do
-    check all _state <- StreamData.term() do
+    check all(_state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticTranscendence.Application.stop(_state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,48 +22,48 @@ defmodule PrismaticOsintSources.Benchmark.ReportGeneratorPropertyTest do
 
   @tag :property
   property "generate_markdown/2 satisfies properties" do
-    check all results <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            results <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.ReportGenerator.generate_markdown(results, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "generate_json/2 satisfies properties" do
-    check all results <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            results <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.ReportGenerator.generate_json(results, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_budget/1 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0) do
+    check all(operation <- StreamData.float(min: 0.0, max: 1.0)) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.ReportGenerator.get_budget(operation)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "within_budget?/2 satisfies properties" do
-    check all operation <- StreamData.float(min: 0.0, max: 1.0),
-            measurement_ms <- StreamData.term() do
+    check all(
+            operation <- StreamData.float(min: 0.0, max: 1.0),
+            measurement_ms <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Benchmark.ReportGenerator.within_budget?(operation, measurement_ms)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Benchmark.ReportGenerator.within_budget?(operation, measurement_ms)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

@@ -22,13 +22,13 @@ defmodule PrismaticStorageCore.AdapterPropertyTest do
 
   @tag :property
   property "verify_implementation/2 satisfies properties" do
-    check all env <- StreamData.term(),
-            _bytecode <- StreamData.term() do
+    check all(
+            env <- StreamData.term(),
+            _bytecode <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Adapter.verify_implementation(env, _bytecode)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

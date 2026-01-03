@@ -22,12 +22,10 @@ defmodule PrismaticOsintCzechLegal.EntityResolverPropertyTest do
 
   @tag :property
   property "resolve_person_entities/1 satisfies properties" do
-    check all results <- StreamData.term() do
+    check all(results <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintCzechLegal.EntityResolver.resolve_person_entities(results)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

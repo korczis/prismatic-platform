@@ -22,40 +22,36 @@ defmodule PrismaticCrawlerCore.ArtifactSerializerPropertyTest do
 
   @tag :property
   property "to_ir_result/3 satisfies properties" do
-    check all artifact <- StreamData.term(),
+    check all(
+            artifact <- StreamData.term(),
             run_id <- non_empty_string(),
-            agent_id <- non_empty_string() do
+            agent_id <- non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCrawlerCore.ArtifactSerializer.to_ir_result(artifact, run_id, agent_id)
       assert result != nil or is_nil(result)
-
-
     end
   end
-
 
   @tag :property
   property "to_ir_results/3 satisfies properties" do
-    check all artifacts <- StreamData.term(),
+    check all(
+            artifacts <- StreamData.term(),
             run_id <- non_empty_string(),
-            agent_id <- non_empty_string() do
+            agent_id <- non_empty_string()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCrawlerCore.ArtifactSerializer.to_ir_results(artifacts, run_id, agent_id)
       assert result != nil or is_nil(result)
-
-
     end
   end
-
 
   @tag :property
   property "validate_artifact/1 satisfies properties" do
-    check all artifact <- StreamData.term() do
+    check all(artifact <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCrawlerCore.ArtifactSerializer.validate_artifact(artifact)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

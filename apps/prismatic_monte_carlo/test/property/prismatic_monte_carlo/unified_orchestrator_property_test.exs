@@ -22,64 +22,76 @@ defmodule PrismaticMonteCarlo.UnifiedOrchestratorPropertyTest do
 
   @tag :property
   property "full_platform_verification/2 satisfies properties" do
-    check all request <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            request <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.UnifiedOrchestrator.full_platform_verification(request, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "evolutionary_optimize/3 satisfies properties" do
-    check all simulation_fn <- StreamData.term(),
+    check all(
+            simulation_fn <- StreamData.term(),
             initial_params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(simulation_fn, initial_params, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.UnifiedOrchestrator.evolutionary_optimize(
+          simulation_fn,
+          initial_params,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "cross_domain_analysis/3 satisfies properties" do
-    check all data <- StreamData.term(),
+    check all(
+            data <- StreamData.term(),
             domains <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.UnifiedOrchestrator.cross_domain_analysis(data, domains, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "hypothesis_test_suite/2 satisfies properties" do
-    check all data <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            data <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.UnifiedOrchestrator.hypothesis_test_suite(data, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "agent_coordinated_simulate/3 satisfies properties" do
-    check all simulation_fn <- StreamData.term(),
+    check all(
+            simulation_fn <- StreamData.term(),
             params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.UnifiedOrchestrator.agent_coordinated_simulate(simulation_fn, params, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.UnifiedOrchestrator.agent_coordinated_simulate(
+          simulation_fn,
+          params,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

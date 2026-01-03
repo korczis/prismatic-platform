@@ -22,35 +22,31 @@ defmodule PrismaticCrawlerCore.RevolutionaryPatternsPropertyTest do
 
   @tag :property
   property "predict_crawl_resources/2 satisfies properties" do
-    check all target <- StreamData.term(),
-            depth <- StreamData.term() do
+    check all(
+            target <- StreamData.term(),
+            depth <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCrawlerCore.RevolutionaryPatterns.predict_crawl_resources(target, depth)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "restore_checkpoint/1 satisfies properties" do
-    check all checkpoint_id <- non_empty_string() do
+    check all(checkpoint_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCrawlerCore.RevolutionaryPatterns.restore_checkpoint(checkpoint_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_latest_checkpoint/1 satisfies properties" do
-    check all crawler_id <- non_empty_string() do
+    check all(crawler_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticCrawlerCore.RevolutionaryPatterns.get_latest_checkpoint(crawler_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

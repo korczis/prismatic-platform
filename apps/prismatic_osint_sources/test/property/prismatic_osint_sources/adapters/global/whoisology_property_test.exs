@@ -22,61 +22,62 @@ defmodule PrismaticOsintSources.Adapters.Global.WhoisologyPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Whoisology.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "whois_lookup/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Whoisology.whois_lookup(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reverse_whois_email/2 satisfies properties" do
-    check all email <- StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
-            state <- StreamData.term() do
+    check all(
+            email <-
+              StreamData.string(:alphanumeric) |> StreamData.map(fn s -> s <> "@example.com" end),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_email(email, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reverse_whois_name/2 satisfies properties" do
-    check all name <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            name <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Whoisology.reverse_whois_name(name, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "whois_history/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Whoisology.whois_history(domain, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

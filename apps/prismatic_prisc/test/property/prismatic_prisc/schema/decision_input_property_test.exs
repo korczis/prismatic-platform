@@ -22,48 +22,46 @@ defmodule PrismaticPrisc.Schema.DecisionInputPropertyTest do
 
   @tag :property
   property "changeset/2 satisfies properties" do
-    check all input <- StreamData.term(),
-            attrs <- StreamData.term() do
+    check all(
+            input <- StreamData.term(),
+            attrs <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.DecisionInput.changeset(input, attrs)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "from_decision_input_struct/1 satisfies properties" do
-    check all input <- StreamData.term() do
+    check all(input <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.DecisionInput.from_decision_input_struct(input)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "verify_changeset/2 satisfies properties" do
-    check all input <- StreamData.term(),
-            guardian <- StreamData.term() do
+    check all(
+            input <- StreamData.term(),
+            guardian <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.DecisionInput.verify_changeset(input, guardian)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "process_changeset/2 satisfies properties" do
-    check all input <- StreamData.term(),
-            contribution <- StreamData.term() do
+    check all(
+            input <- StreamData.term(),
+            contribution <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.DecisionInput.process_changeset(input, contribution)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

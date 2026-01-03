@@ -22,58 +22,52 @@ defmodule PrismaticOsintSources.Benchmark.CorePropertyTest do
 
   @tag :property
   property "run_all/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Core.run_all(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "run_category/2 satisfies properties" do
-    check all category <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            category <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Core.run_category(category, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "run_adapter_benchmarks/2 satisfies properties" do
-    check all adapter <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            adapter <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Core.run_adapter_benchmarks(adapter, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "build_adapter_suites/1 satisfies properties" do
-    check all adapter <- StreamData.term() do
+    check all(adapter <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Core.build_adapter_suites(adapter)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "safe_execute/1 satisfies properties" do
-    check all fun <- StreamData.term() do
+    check all(fun <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Core.safe_execute(fun)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

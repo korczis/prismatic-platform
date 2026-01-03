@@ -22,60 +22,54 @@ defmodule PrismaticPrisc.Vault.SecretStoragePropertyTest do
 
   @tag :property
   property "store/5 satisfies properties" do
-    check all type <- StreamData.term(),
+    check all(
+            type <- StreamData.term(),
             payload <- StreamData.term(),
             recipient <- StreamData.term(),
             release_phase <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticPrisc.Vault.SecretStorage.store(type, payload, recipient, release_phase, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticPrisc.Vault.SecretStorage.store(type, payload, recipient, release_phase, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "get/1 satisfies properties" do
-    check all secret_id <- non_empty_string() do
+    check all(secret_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Vault.SecretStorage.get(secret_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "list_for_phase/1 satisfies properties" do
-    check all phase <- StreamData.term() do
+    check all(phase <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Vault.SecretStorage.list_for_phase(phase)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "list_for_recipient/1 satisfies properties" do
-    check all recipient <- StreamData.term() do
+    check all(recipient <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Vault.SecretStorage.list_for_recipient(recipient)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "release_for_phase/1 satisfies properties" do
-    check all phase <- StreamData.term() do
+    check all(phase <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Vault.SecretStorage.release_for_phase(phase)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

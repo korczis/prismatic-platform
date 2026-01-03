@@ -22,39 +22,47 @@ defmodule PrismaticOsintSources.Adapters.Global.EllipticPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Elliptic.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze_wallet/3 satisfies properties" do
-    check all blockchain <- StreamData.term(),
+    check all(
+            blockchain <- StreamData.term(),
             address <- StreamData.term(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(blockchain, address, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(blockchain, address, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "screen_transaction/3 satisfies properties" do
-    check all blockchain <- StreamData.term(),
+    check all(
+            blockchain <- StreamData.term(),
             tx_hash <- StreamData.term(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.Elliptic.screen_transaction(blockchain, tx_hash, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.Elliptic.screen_transaction(
+          blockchain,
+          tx_hash,
+          state
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

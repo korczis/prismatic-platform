@@ -22,102 +22,88 @@ defmodule PrismaticOsintSources.Benchmark.RunnerPropertyTest do
 
   @tag :property
   property "run_all/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Runner.run_all(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "run_quick/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Runner.run_quick(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "run_comprehensive/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Runner.run_comprehensive(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "run_category/2 satisfies properties" do
-    check all category <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            category <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Runner.run_category(category, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "category_stats/1 satisfies properties" do
-    check all category <- StreamData.term() do
+    check all(category <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Runner.category_stats(category)
       assert result != nil or is_nil(result)
-
     end
   end
 
-
   @tag :property
   property "analyze_percentiles/1 satisfies properties" do
-    check all results <- StreamData.term() do
+    check all(results <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(results)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze_percentiles/1 satisfies properties" do
-    check all _ <- StreamData.term() do
+    check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Runner.analyze_percentiles(_)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "run_all_adapters/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Runner.run_all_adapters(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "run_adapter_category/2 satisfies properties" do
-    check all category <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            category <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.Runner.run_adapter_category(category, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

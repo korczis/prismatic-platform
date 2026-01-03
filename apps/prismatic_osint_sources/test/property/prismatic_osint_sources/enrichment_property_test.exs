@@ -22,13 +22,13 @@ defmodule PrismaticOsintSources.EnrichmentPropertyTest do
 
   @tag :property
   property "batch_enrich/2 satisfies properties" do
-    check all data_items <- StreamData.list_of(StreamData.term()),
-            _client <- StreamData.term() do
+    check all(
+            data_items <- StreamData.list_of(StreamData.term()),
+            _client <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Enrichment.batch_enrich(data_items, _client)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,35 +22,31 @@ defmodule PrismaticCrawlerCore.GraphBuilderPropertyTest do
 
   @tag :property
   property "build_osint_graph/2 satisfies properties" do
-    check all artifacts <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            artifacts <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCrawlerCore.GraphBuilder.build_osint_graph(artifacts, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_entities/1 satisfies properties" do
-    check all artifact <- StreamData.term() do
+    check all(artifact <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCrawlerCore.GraphBuilder.extract_entities(artifact)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_relationships/1 satisfies properties" do
-    check all artifact <- StreamData.term() do
+    check all(artifact <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCrawlerCore.GraphBuilder.extract_relationships(artifact)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

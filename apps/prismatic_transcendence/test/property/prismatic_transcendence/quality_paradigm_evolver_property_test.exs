@@ -22,12 +22,10 @@ defmodule PrismaticTranscendence.QualityParadigmEvolverPropertyTest do
 
   @tag :property
   property "execute_paradigm_shift/1 satisfies properties" do
-    check all new_paradigm <- StreamData.term() do
+    check all(new_paradigm <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticTranscendence.QualityParadigmEvolver.execute_paradigm_shift(new_paradigm)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

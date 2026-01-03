@@ -22,57 +22,51 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligencePropertyTest do
 
   @tag :property
   property "new/2 satisfies properties" do
-    check all domain_name <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            domain_name <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Canonical.DomainIntelligence.new(domain_name, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze/1 satisfies properties" do
-    check all profile <- StreamData.term() do
+    check all(profile <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Canonical.DomainIntelligence.analyze(profile)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "calculate_risk_score/1 satisfies properties" do
-    check all profile <- StreamData.term() do
+    check all(profile <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Canonical.DomainIntelligence.calculate_risk_score(profile)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_subdomains/1 satisfies properties" do
-    check all profile <- StreamData.term() do
+    check all(profile <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Canonical.DomainIntelligence.extract_subdomains(profile)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "extract_searchable_content/1 satisfies properties" do
-    check all profile <- StreamData.term() do
+    check all(profile <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Canonical.DomainIntelligence.extract_searchable_content(profile)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.Canonical.DomainIntelligence.extract_searchable_content(profile)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

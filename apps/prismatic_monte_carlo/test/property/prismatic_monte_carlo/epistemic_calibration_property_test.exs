@@ -22,50 +22,52 @@ defmodule PrismaticMonteCarlo.EpistemicCalibrationPropertyTest do
 
   @tag :property
   property "calibrate_confidence/2 satisfies properties" do
-    check all belief_data <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            belief_data <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.EpistemicCalibration.calibrate_confidence(belief_data, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "propagate_uncertainty/2 satisfies properties" do
-    check all network <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            network <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.EpistemicCalibration.propagate_uncertainty(network, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "bayesian_update/3 satisfies properties" do
-    check all prior_belief <- StreamData.term(),
+    check all(
+            prior_belief <- StreamData.term(),
             evidence <- non_empty_string(),
-            _opts <- StreamData.keyword_of(StreamData.term()) do
+            _opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.EpistemicCalibration.bayesian_update(prior_belief, evidence, _opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.EpistemicCalibration.bayesian_update(prior_belief, evidence, _opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "assess_epistemic_risk/2 satisfies properties" do
-    check all portfolio <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            portfolio <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.EpistemicCalibration.assess_epistemic_risk(portfolio, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

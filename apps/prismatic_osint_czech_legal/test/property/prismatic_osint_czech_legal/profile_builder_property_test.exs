@@ -22,23 +22,19 @@ defmodule PrismaticOsintCzechLegal.ProfileBuilderPropertyTest do
 
   @tag :property
   property "build_comprehensive_profile/1 satisfies properties" do
-    check all data <- StreamData.term() do
+    check all(data <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintCzechLegal.ProfileBuilder.build_comprehensive_profile(data)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "build_company_profile/1 satisfies properties" do
-    check all correlated_data <- StreamData.term() do
+    check all(correlated_data <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintCzechLegal.ProfileBuilder.build_company_profile(correlated_data)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

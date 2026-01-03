@@ -22,46 +22,40 @@ defmodule PrismaticMonteCarlo.Pipeline.ProcessorPropertyTest do
 
   @tag :property
   property "start/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Processor.start(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_stats/1 satisfies properties" do
-    check all processor <- StreamData.term() do
+    check all(processor <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Processor.get_stats(processor)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_state/1 satisfies properties" do
-    check all processor <- StreamData.term() do
+    check all(processor <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Processor.get_state(processor)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "reset/2 satisfies properties" do
-    check all processor <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            processor <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Pipeline.Processor.reset(processor, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,77 +22,79 @@ defmodule PrismaticStorageCore.HealthPropertyTest do
 
   @tag :property
   property "check_adapter/3 satisfies properties" do
-    check all adapter_module <- StreamData.term(),
+    check all(
+            adapter_module <- StreamData.term(),
             adapter_instance <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Health.check_adapter(adapter_module, adapter_instance, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "check_all_adapters/2 satisfies properties" do
-    check all adapters <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            adapters <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Health.check_all_adapters(adapters, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "register_adapter/3 satisfies properties" do
-    check all name <- non_empty_string(),
+    check all(
+            name <- non_empty_string(),
             module <- StreamData.term(),
-            instance <- StreamData.term() do
+            instance <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Health.register_adapter(name, module, instance)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_healthy_adapter/2 satisfies properties" do
-    check all adapters <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            adapters <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Health.get_healthy_adapter(adapters, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "trigger_failover/4 satisfies properties" do
-    check all from_module <- StreamData.term(),
+    check all(
+            from_module <- StreamData.term(),
             to_module <- StreamData.term(),
             to_adapter <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Health.trigger_failover(from_module, to_module, to_adapter, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticStorageCore.Health.trigger_failover(from_module, to_module, to_adapter, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "get_adapter_status/2 satisfies properties" do
-    check all name <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            name <- non_empty_string(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Health.get_adapter_status(name, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

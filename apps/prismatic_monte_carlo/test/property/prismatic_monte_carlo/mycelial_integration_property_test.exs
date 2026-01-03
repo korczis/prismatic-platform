@@ -22,52 +22,66 @@ defmodule PrismaticMonteCarlo.MycelialIntegrationPropertyTest do
 
   @tag :property
   property "mycelial_ensemble_simulate/3 satisfies properties" do
-    check all simulation_fn <- StreamData.term(),
+    check all(
+            simulation_fn <- StreamData.term(),
             params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.MycelialIntegration.mycelial_ensemble_simulate(simulation_fn, params, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.MycelialIntegration.mycelial_ensemble_simulate(
+          simulation_fn,
+          params,
+          opts
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "propagate_simulation_pattern/3 satisfies properties" do
-    check all pattern_id <- non_empty_string(),
+    check all(
+            pattern_id <- non_empty_string(),
             simulation_config <- StreamData.term(),
-            success_metrics <- StreamData.term() do
+            success_metrics <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.MycelialIntegration.propagate_simulation_pattern(pattern_id, simulation_config, success_metrics)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.MycelialIntegration.propagate_simulation_pattern(
+          pattern_id,
+          simulation_config,
+          success_metrics
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "harvest_patterns/2 satisfies properties" do
-    check all domain <- StreamData.term(),
-            criteria <- StreamData.term() do
+    check all(
+            domain <- StreamData.term(),
+            criteria <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.MycelialIntegration.harvest_patterns(domain, criteria)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "apply_pattern/3 satisfies properties" do
-    check all pattern_id <- non_empty_string(),
+    check all(
+            pattern_id <- non_empty_string(),
             custom_params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticMonteCarlo.MycelialIntegration.apply_pattern(pattern_id, custom_params, opts)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticMonteCarlo.MycelialIntegration.apply_pattern(pattern_id, custom_params, opts)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

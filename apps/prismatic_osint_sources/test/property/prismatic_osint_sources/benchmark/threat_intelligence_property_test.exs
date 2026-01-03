@@ -22,34 +22,28 @@ defmodule PrismaticOsintSources.Benchmark.ThreatIntelligencePropertyTest do
 
   @tag :property
   property "run/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.ThreatIntelligence.run(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "run_quick/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.ThreatIntelligence.run_quick(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "run_comprehensive/1 satisfies properties" do
-    check all opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(opts <- StreamData.keyword_of(StreamData.term())) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Benchmark.ThreatIntelligence.run_comprehensive(opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,52 +22,62 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporatesPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.OpenCorporates.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_companies/3 satisfies properties" do
-    check all query <- StreamData.term(),
+    check all(
+            query <- StreamData.term(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(query, opts, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(query, opts, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "get_company/3 satisfies properties" do
-    check all jurisdiction_code <- StreamData.term(),
+    check all(
+            jurisdiction_code <- StreamData.term(),
             company_number <- StreamData.integer(),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(jurisdiction_code, company_number, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(
+          jurisdiction_code,
+          company_number,
+          state
+        )
 
+      assert result != nil or is_nil(result)
     end
   end
-
 
   @tag :property
   property "search_officers/3 satisfies properties" do
-    check all name <- non_empty_string(),
+    check all(
+            name <- non_empty_string(),
             opts <- StreamData.keyword_of(StreamData.term()),
-            state <- StreamData.term() do
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
-      result = PrismaticOsintSources.Adapters.Global.OpenCorporates.search_officers(name, opts, state)
-      assert result != nil or is_nil(result)
+      result =
+        PrismaticOsintSources.Adapters.Global.OpenCorporates.search_officers(name, opts, state)
 
+      assert result != nil or is_nil(result)
     end
   end
-
 end

@@ -22,13 +22,13 @@ defmodule PrismaticOsintSources.Adapters.Global.CensysPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Censys.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,67 +22,55 @@ defmodule PrismaticMonteCarlo.StreamingPropertyTest do
 
   @tag :property
   property "pause_stream/1 satisfies properties" do
-    check all stream_id <- non_empty_string() do
+    check all(stream_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Streaming.pause_stream(stream_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "resume_stream/1 satisfies properties" do
-    check all stream_id <- non_empty_string() do
+    check all(stream_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Streaming.resume_stream(stream_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_stream_state/1 satisfies properties" do
-    check all stream_id <- non_empty_string() do
+    check all(stream_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Streaming.get_stream_state(stream_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_statistics/1 satisfies properties" do
-    check all stream_id <- non_empty_string() do
+    check all(stream_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Streaming.get_statistics(stream_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "subscribe/1 satisfies properties" do
-    check all stream_id <- non_empty_string() do
+    check all(stream_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Streaming.subscribe(stream_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "unsubscribe/1 satisfies properties" do
-    check all stream_id <- non_empty_string() do
+    check all(stream_id <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticMonteCarlo.Streaming.unsubscribe(stream_id)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

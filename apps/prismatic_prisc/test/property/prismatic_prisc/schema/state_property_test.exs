@@ -22,63 +22,61 @@ defmodule PrismaticPrisc.Schema.StatePropertyTest do
 
   @tag :property
   property "changeset/2 satisfies properties" do
-    check all state <- StreamData.term(),
-            attrs <- StreamData.term() do
+    check all(
+            state <- StreamData.term(),
+            attrs <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.State.changeset(state, attrs)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "transition_changeset/3 satisfies properties" do
-    check all state <- StreamData.term(),
+    check all(
+            state <- StreamData.term(),
             new_state <- StreamData.term(),
-            attrs <- StreamData.term() do
+            attrs <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.State.transition_changeset(state, new_state, attrs)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "pause_changeset/4 satisfies properties" do
-    check all state <- StreamData.term(),
+    check all(
+            state <- StreamData.term(),
             guardian <- StreamData.term(),
             reason <- StreamData.term(),
-            expires_at <- StreamData.term() do
+            expires_at <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.State.pause_changeset(state, guardian, reason, expires_at)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "unpause_changeset/1 satisfies properties" do
-    check all state <- StreamData.term() do
+    check all(state <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.State.unpause_changeset(state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "heartbeat_changeset/2 satisfies properties" do
-    check all state <- StreamData.term(),
-            heartbeat_at <- StreamData.term() do
+    check all(
+            state <- StreamData.term(),
+            heartbeat_at <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.Schema.State.heartbeat_changeset(state, heartbeat_at)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

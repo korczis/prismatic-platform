@@ -22,38 +22,38 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtshPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CrtSh.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search/3 satisfies properties" do
-    check all domain <- StreamData.term(),
+    check all(
+            domain <- StreamData.term(),
             state <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CrtSh.search(domain, state, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_certificate/2 satisfies properties" do
-    check all cert_id <- non_empty_string(),
-            state <- StreamData.term() do
+    check all(
+            cert_id <- non_empty_string(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.CrtSh.get_certificate(cert_id, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

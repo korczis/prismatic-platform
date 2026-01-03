@@ -22,25 +22,25 @@ defmodule PrismaticOsintSources.Adapters.Global.PiplPropertyTest do
 
   @tag :property
   property "run/2 satisfies properties" do
-    check all subject <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            subject <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Pipl.run(subject, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "search_person/2 satisfies properties" do
-    check all params <- StreamData.term(),
-            state <- StreamData.term() do
+    check all(
+            params <- StreamData.term(),
+            state <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Adapters.Global.Pipl.search_person(params, state)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

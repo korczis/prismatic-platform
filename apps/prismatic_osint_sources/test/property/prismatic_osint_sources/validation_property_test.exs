@@ -22,12 +22,10 @@ defmodule PrismaticOsintSources.ValidationPropertyTest do
 
   @tag :property
   property "validate_osint_data/1 satisfies properties" do
-    check all data <- StreamData.term() do
+    check all(data <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticOsintSources.Validation.validate_osint_data(data)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end
