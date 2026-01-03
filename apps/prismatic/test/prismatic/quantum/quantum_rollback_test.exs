@@ -79,7 +79,7 @@ defmodule Prismatic.Quantum.QuantumRollbackTest do
 
       # Target is 100ms
       assert latency_ms < 100,
-        "Restoration took #{latency_ms}ms, exceeds 100ms target"
+             "Restoration took #{latency_ms}ms, exceeds 100ms target"
     end
 
     test "returns error for non-existent checkpoint" do
@@ -93,7 +93,8 @@ defmodule Prismatic.Quantum.QuantumRollbackTest do
       state2 = %{version: 2}
 
       {:ok, _id1} = QuantumRollback.create_checkpoint(state1)
-      Process.sleep(10)  # Ensure different timestamps
+      # Ensure different timestamps
+      Process.sleep(10)
       {:ok, _id2} = QuantumRollback.create_checkpoint(state2)
 
       {:ok, restored, _latency} = QuantumRollback.restore_latest()
@@ -103,7 +104,11 @@ defmodule Prismatic.Quantum.QuantumRollbackTest do
 
     test "returns error when no checkpoints exist" do
       # Clear any existing checkpoints by creating a fresh process
-      Supervisor.terminate_child(Prismatic.Quantum.QuantumRollbackTest.Supervisor, QuantumRollback)
+      Supervisor.terminate_child(
+        Prismatic.Quantum.QuantumRollbackTest.Supervisor,
+        QuantumRollback
+      )
+
       start_supervised!(QuantumRollback)
 
       assert {:error, :no_checkpoints} = QuantumRollback.restore_latest()
@@ -126,7 +131,8 @@ defmodule Prismatic.Quantum.QuantumRollbackTest do
       {:ok, checkpoint_id} = QuantumRollback.create_checkpoint(state)
       modified_state = %{value: 100}
 
-      assert {:error, :hash_mismatch} = QuantumRollback.validate_restoration(checkpoint_id, modified_state)
+      assert {:error, :hash_mismatch} =
+               QuantumRollback.validate_restoration(checkpoint_id, modified_state)
     end
   end
 

@@ -66,7 +66,8 @@ defmodule Prismatic.Quantum.SuperpositionTestingTest do
     test "correctly identifies invalid states" do
       states = [
         %{value: 10},
-        %{value: -5},  # Invalid
+        # Invalid
+        %{value: -5},
         %{value: 30}
       ]
 
@@ -109,22 +110,28 @@ defmodule Prismatic.Quantum.SuperpositionTestingTest do
 
       {:ok, superposition_id} = SuperpositionTesting.create_superposition(states)
 
-      assert {:ok, :all_valid} = SuperpositionTesting.assert_all_valid(superposition_id, fn _ -> true end)
+      assert {:ok, :all_valid} =
+               SuperpositionTesting.assert_all_valid(superposition_id, fn _ -> true end)
     end
 
     test "returns :some_invalid with indices when some fail" do
       states = [
-        %{value: 1},  # valid
-        %{value: 0},  # invalid
-        %{value: 2},  # valid
-        %{value: 0}   # invalid
+        # valid
+        %{value: 1},
+        # invalid
+        %{value: 0},
+        # valid
+        %{value: 2},
+        # invalid
+        %{value: 0}
       ]
 
       {:ok, superposition_id} = SuperpositionTesting.create_superposition(states)
 
       condition = fn state -> state.value > 0 end
 
-      {:ok, :some_invalid, invalid_indices} = SuperpositionTesting.assert_all_valid(superposition_id, condition)
+      {:ok, :some_invalid, invalid_indices} =
+        SuperpositionTesting.assert_all_valid(superposition_id, condition)
 
       assert 1 in invalid_indices
       assert 3 in invalid_indices
@@ -136,7 +143,8 @@ defmodule Prismatic.Quantum.SuperpositionTestingTest do
     test "collapses to highest fitness state" do
       states = [
         %{quality: 70},
-        %{quality: 95},  # Best
+        # Best
+        %{quality: 95},
         %{quality: 80}
       ]
 
@@ -154,7 +162,8 @@ defmodule Prismatic.Quantum.SuperpositionTestingTest do
 
       {:ok, superposition_id} = SuperpositionTesting.create_superposition(states)
 
-      {:ok, _optimal} = SuperpositionTesting.collapse_to_optimal(superposition_id, fn s -> s.v end)
+      {:ok, _optimal} =
+        SuperpositionTesting.collapse_to_optimal(superposition_id, fn s -> s.v end)
 
       {:ok, superposition} = SuperpositionTesting.get_superposition(superposition_id)
       assert superposition.collapsed == true
@@ -165,8 +174,11 @@ defmodule Prismatic.Quantum.SuperpositionTestingTest do
 
       {:ok, superposition_id} = SuperpositionTesting.create_superposition(states)
 
-      {:ok, optimal1} = SuperpositionTesting.collapse_to_optimal(superposition_id, fn s -> s.v end)
-      {:ok, optimal2} = SuperpositionTesting.collapse_to_optimal(superposition_id, fn s -> s.v end)
+      {:ok, optimal1} =
+        SuperpositionTesting.collapse_to_optimal(superposition_id, fn s -> s.v end)
+
+      {:ok, optimal2} =
+        SuperpositionTesting.collapse_to_optimal(superposition_id, fn s -> s.v end)
 
       assert optimal1 == optimal2
     end
@@ -177,7 +189,8 @@ defmodule Prismatic.Quantum.SuperpositionTestingTest do
       states = [
         %{valid: false, order: 1},
         %{valid: false, order: 2},
-        %{valid: true, order: 3},  # First valid
+        # First valid
+        %{valid: true, order: 3},
         %{valid: true, order: 4}
       ]
 
@@ -185,7 +198,8 @@ defmodule Prismatic.Quantum.SuperpositionTestingTest do
 
       validator = fn state -> state.valid end
 
-      {:ok, first_valid} = SuperpositionTesting.collapse_to_first_valid(superposition_id, validator)
+      {:ok, first_valid} =
+        SuperpositionTesting.collapse_to_first_valid(superposition_id, validator)
 
       assert first_valid.order == 3
     end
@@ -197,7 +211,8 @@ defmodule Prismatic.Quantum.SuperpositionTestingTest do
 
       validator = fn state -> state.valid end
 
-      assert {:error, :no_valid_states} = SuperpositionTesting.collapse_to_first_valid(superposition_id, validator)
+      assert {:error, :no_valid_states} =
+               SuperpositionTesting.collapse_to_first_valid(superposition_id, validator)
     end
   end
 

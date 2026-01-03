@@ -100,7 +100,8 @@ defmodule Prismatic.Evolution.EvolutionCoordinatorTest do
         strategy: :rolling
       }
 
-      assert {:error, {:unregistered_subsystems, _}} = EvolutionCoordinator.start_coordinated_evolution(config)
+      assert {:error, {:unregistered_subsystems, _}} =
+               EvolutionCoordinator.start_coordinated_evolution(config)
     end
   end
 
@@ -108,10 +109,11 @@ defmodule Prismatic.Evolution.EvolutionCoordinatorTest do
     test "returns status for valid coordination" do
       :ok = EvolutionCoordinator.register_subsystem(:status_test, StatusModule)
 
-      {:ok, coordination_id} = EvolutionCoordinator.start_coordinated_evolution(%{
-        subsystems: [:status_test],
-        strategy: :rolling
-      })
+      {:ok, coordination_id} =
+        EvolutionCoordinator.start_coordinated_evolution(%{
+          subsystems: [:status_test],
+          strategy: :rolling
+        })
 
       {:ok, status} = EvolutionCoordinator.get_coordination_status(coordination_id)
 
@@ -131,10 +133,11 @@ defmodule Prismatic.Evolution.EvolutionCoordinatorTest do
     test "cancels in-progress coordination" do
       :ok = EvolutionCoordinator.register_subsystem(:cancel_test, CancelModule)
 
-      {:ok, coordination_id} = EvolutionCoordinator.start_coordinated_evolution(%{
-        subsystems: [:cancel_test],
-        strategy: :rolling
-      })
+      {:ok, coordination_id} =
+        EvolutionCoordinator.start_coordinated_evolution(%{
+          subsystems: [:cancel_test],
+          strategy: :rolling
+        })
 
       # Cancel should work (may error if no checkpoint yet)
       result = EvolutionCoordinator.cancel_coordination(coordination_id)
@@ -157,6 +160,7 @@ defmodule Prismatic.Evolution.EvolutionCoordinatorTest do
       {:ok, results} = EvolutionCoordinator.force_health_check()
 
       assert is_list(results)
+
       Enum.each(results, fn status ->
         assert %DateTime{} = status.last_health_check
       end)
@@ -181,16 +185,18 @@ defmodule Prismatic.Evolution.EvolutionCoordinatorTest do
   describe "coordination strategies" do
     test "rolling strategy evolves one at a time" do
       for i <- 1..3 do
-        :ok = EvolutionCoordinator.register_subsystem(
-          String.to_atom("rolling_#{i}"),
-          String.to_atom("RollingModule#{i}")
-        )
+        :ok =
+          EvolutionCoordinator.register_subsystem(
+            String.to_atom("rolling_#{i}"),
+            String.to_atom("RollingModule#{i}")
+          )
       end
 
-      {:ok, coordination_id} = EvolutionCoordinator.start_coordinated_evolution(%{
-        subsystems: [:rolling_1, :rolling_2, :rolling_3],
-        strategy: :rolling
-      })
+      {:ok, coordination_id} =
+        EvolutionCoordinator.start_coordinated_evolution(%{
+          subsystems: [:rolling_1, :rolling_2, :rolling_3],
+          strategy: :rolling
+        })
 
       # Rolling should process sequentially
       {:ok, status} = EvolutionCoordinator.get_coordination_status(coordination_id)
@@ -199,16 +205,18 @@ defmodule Prismatic.Evolution.EvolutionCoordinatorTest do
 
     test "parallel strategy evolves all simultaneously" do
       for i <- 1..3 do
-        :ok = EvolutionCoordinator.register_subsystem(
-          String.to_atom("par_#{i}"),
-          String.to_atom("ParModule#{i}")
-        )
+        :ok =
+          EvolutionCoordinator.register_subsystem(
+            String.to_atom("par_#{i}"),
+            String.to_atom("ParModule#{i}")
+          )
       end
 
-      {:ok, coordination_id} = EvolutionCoordinator.start_coordinated_evolution(%{
-        subsystems: [:par_1, :par_2, :par_3],
-        strategy: :parallel
-      })
+      {:ok, coordination_id} =
+        EvolutionCoordinator.start_coordinated_evolution(%{
+          subsystems: [:par_1, :par_2, :par_3],
+          strategy: :parallel
+        })
 
       {:ok, status} = EvolutionCoordinator.get_coordination_status(coordination_id)
       assert status.strategy == :parallel

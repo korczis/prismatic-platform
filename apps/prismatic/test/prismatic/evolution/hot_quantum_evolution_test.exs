@@ -56,19 +56,23 @@ defmodule Prismatic.Evolution.HotQuantumEvolutionTest do
     end
 
     test "limits concurrent evolutions" do
-      plans = for i <- 1..5, do: %{
-        targets: [String.to_atom("TestModule#{i}")],
-        evolution_type: :state_migration
-      }
+      plans =
+        for i <- 1..5,
+            do: %{
+              targets: [String.to_atom("TestModule#{i}")],
+              evolution_type: :state_migration
+            }
 
-      results = Enum.map(plans, fn plan ->
-        HotQuantumEvolution.start_evolution(plan)
-      end)
+      results =
+        Enum.map(plans, fn plan ->
+          HotQuantumEvolution.start_evolution(plan)
+        end)
 
-      successful = Enum.count(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      successful =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
       # Should allow up to max_concurrent (default 3)
       assert successful >= 3
@@ -86,7 +90,16 @@ defmodule Prismatic.Evolution.HotQuantumEvolutionTest do
 
       assert {:ok, status} = HotQuantumEvolution.get_evolution_status(evolution_id)
       assert status.id == evolution_id
-      assert status.state in [:pending, :validating, :executing, :migrating, :verifying, :completed, :failed]
+
+      assert status.state in [
+               :pending,
+               :validating,
+               :executing,
+               :migrating,
+               :verifying,
+               :completed,
+               :failed
+             ]
     end
 
     test "returns error for unknown evolution" do
@@ -126,7 +139,7 @@ defmodule Prismatic.Evolution.HotQuantumEvolutionTest do
       case HotQuantumEvolution.await_evolution(evolution_id, 10_000) do
         {:ok, result} ->
           assert result.service_interruption_ms == 0,
-            "Expected zero service interruption, got #{result.service_interruption_ms}ms"
+                 "Expected zero service interruption, got #{result.service_interruption_ms}ms"
 
         {:error, :rolled_back} ->
           # Rollback is acceptable - still zero downtime
