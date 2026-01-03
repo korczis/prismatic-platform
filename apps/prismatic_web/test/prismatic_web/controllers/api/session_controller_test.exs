@@ -5,6 +5,7 @@ defmodule PrismaticWeb.API.SessionControllerTest do
   use PrismaticWeb.ConnCase, async: true
 
   alias PrismaticWeb.Accounts
+  alias PrismaticWeb.API.SessionController
 
   describe "GET /api/session (show)" do
     test "returns guest session when no authentication", %{conn: conn} do
@@ -15,7 +16,7 @@ defmodule PrismaticWeb.API.SessionControllerTest do
                "user" => %{
                  "id" => "00000000-0000-0000-0000-000000000001",
                  "email" => "guest@prismatic.local",
-                 "confirmed_at" => conn.assigns.current_user.confirmed_at |> NaiveDateTime.to_iso8601(),
+                 "confirmed_at" => NaiveDateTime.to_iso8601(conn.assigns.current_user.confirmed_at),
                  "guest" => true
                },
                "guest" => true,
@@ -27,7 +28,7 @@ defmodule PrismaticWeb.API.SessionControllerTest do
     test "returns authenticated session when user token present", %{conn: conn} do
       # Create a test user and session token
       user = user_fixture()
-      {token, user_token} = Accounts.create_user_session_token(user)
+      token = Accounts.generate_user_session_token(user)
 
       # Add session token to connection
       conn =
@@ -132,20 +133,20 @@ defmodule PrismaticWeb.API.SessionControllerTest do
   describe "OpenApiSpex integration" do
     test "all endpoints have valid OpenApiSpex operations" do
       # Test that our operations are properly defined
-      assert function_exported?(PrismaticWeb.API.SessionController, :show_operation, 0)
-      assert function_exported?(PrismaticWeb.API.SessionController, :create_guest_operation, 0)
-      assert function_exported?(PrismaticWeb.API.SessionController, :delete_operation, 0)
+      assert function_exported?(SessionController, :show_operation, 0)
+      assert function_exported?(SessionController, :create_guest_operation, 0)
+      assert function_exported?(SessionController, :delete_operation, 0)
 
       # Test operation structures
-      show_op = PrismaticWeb.API.SessionController.show_operation()
+      show_op = SessionController.show_operation()
       assert show_op.operationId == "getSession"
       assert show_op.summary == "Get current session"
 
-      guest_op = PrismaticWeb.API.SessionController.create_guest_operation()
+      guest_op = SessionController.create_guest_operation()
       assert guest_op.operationId == "createGuestSession"
       assert guest_op.summary == "Create guest session"
 
-      delete_op = PrismaticWeb.API.SessionController.delete_operation()
+      delete_op = SessionController.delete_operation()
       assert delete_op.operationId == "destroySession"
       assert delete_op.summary == "Destroy session"
     end
@@ -159,7 +160,7 @@ defmodule PrismaticWeb.API.SessionControllerTest do
       attrs
       |> Enum.into(%{
         email: unique_email,
-        password: "hello world!"
+        password: "ValidPassword123!"
       })
       |> Accounts.register_user()
 
