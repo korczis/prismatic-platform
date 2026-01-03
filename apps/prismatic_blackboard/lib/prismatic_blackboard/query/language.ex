@@ -129,28 +129,6 @@ defmodule PrismaticBlackboard.Query.Language do
     )
   end
 
-  @doc """
-  Parse a query from string format (MongoDB-like syntax).
-
-  ## Parameters
-  - `query_string` - Query in string format
-  - `opts` - Parsing options
-
-  ## Returns
-  - `{:ok, compiled_query}` - Successfully parsed query
-  - `{:error, reason}` - Parse error
-
-  ## Examples
-
-      {:ok, query} = Language.parse(~s|{
-        "type": "investigation",
-        "created_at": {"$gte": "2024-01-01"},
-        "$or": [
-          {"priority": {"$in": ["high", "critical"]}},
-          {"urgent": true}
-        ]
-      }|)
-  """
   @spec parse(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   @doc """
   Executes parse.
@@ -178,16 +156,6 @@ defmodule PrismaticBlackboard.Query.Language do
     end
   end
 
-  @doc """
-  Explain query execution plan without running it.
-
-  ## Parameters
-  - `query` - Query to explain
-  - `opts` - Explanation options
-
-  ## Returns
-  - `{:ok, explanation}` - Query execution plan and cost estimates
-  """
   @spec explain(Builder.t() | map(), keyword()) :: {:ok, map()}
   @doc """
   Executes explain.

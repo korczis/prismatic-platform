@@ -103,9 +103,6 @@ defmodule PrismaticBlackboard.Application do
     Application.get_all_env(:prismatic_blackboard)
   end
 
-  @doc """
-  Get specific configuration value.
-  """
   @spec config(atom(), term()) :: term()
   @doc """
   Executes config.

@@ -22,23 +22,19 @@ defmodule PrismaticBlackboard.HealthCheckPropertyTest do
 
   @tag :property
   property "comprehensive_health_check/1 satisfies properties" do
-    check all pid <- non_empty_string() do
+    check all(pid <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticBlackboard.HealthCheck.comprehensive_health_check(pid)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "quick_check/1 satisfies properties" do
-    check all pid <- non_empty_string() do
+    check all(pid <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticBlackboard.HealthCheck.quick_check(pid)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

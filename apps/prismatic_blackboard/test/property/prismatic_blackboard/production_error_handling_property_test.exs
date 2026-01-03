@@ -22,49 +22,47 @@ defmodule PrismaticBlackboard.ProductionErrorHandlingPropertyTest do
 
   @tag :property
   property "call_with_circuit_breaker/3 satisfies properties" do
-    check all pid <- non_empty_string(),
+    check all(
+            pid <- non_empty_string(),
             fun <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = CircuitBreaker.call_with_circuit_breaker(pid, fun, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "retry_with_backoff/2 satisfies properties" do
-    check all fun <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            fun <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = CircuitBreaker.retry_with_backoff(fun, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "enable_degraded_mode/2 satisfies properties" do
-    check all subsystem <- StreamData.term(),
-            reason <- StreamData.term() do
+    check all(
+            subsystem <- StreamData.term(),
+            reason <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = CircuitBreaker.enable_degraded_mode(subsystem, reason)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "disable_degraded_mode/1 satisfies properties" do
-    check all subsystem <- StreamData.term() do
+    check all(subsystem <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = CircuitBreaker.disable_degraded_mode(subsystem)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

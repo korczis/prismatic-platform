@@ -22,25 +22,23 @@ defmodule PrismaticBlackboard.Query.ExecutorPropertyTest do
 
   @tag :property
   property "plan/1 satisfies properties" do
-    check all query <- StreamData.term() do
+    check all(query <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticBlackboard.Query.Executor.plan(query)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "execute/3 satisfies properties" do
-    check all blackboard_pid <- non_empty_string(),
+    check all(
+            blackboard_pid <- non_empty_string(),
             execution_plan <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticBlackboard.Query.Executor.execute(blackboard_pid, execution_plan, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

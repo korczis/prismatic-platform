@@ -79,21 +79,6 @@ defmodule PrismaticBlackboard.Query.Optimizer do
           performance_hints: [String.t()]
         }
 
-  @doc """
-  Optimize a compiled query for efficient execution.
-
-  ## Parameters
-  - `query` - Compiled query from QueryBuilder
-  - `opts` - Optimization options
-
-  ## Returns
-  - `{:ok, optimized_query}` - Optimized query ready for execution
-  - `{:error, reason}` - Optimization failed
-
-  ## Examples
-
-      {:ok, optimized} = Optimizer.optimize(query, prefer_hot_tier: true)
-  """
   @spec optimize(map(), optimization_options()) :: {:ok, map()} | {:error, term()}
   @doc """
   Executes optimize.
@@ -133,20 +118,6 @@ defmodule PrismaticBlackboard.Query.Optimizer do
       {:error, {:optimization_failed, e}}
   end
 
-  @doc """
-  Create an execution plan from an optimized query.
-
-  ## Parameters
-  - `query` - Optimized query
-
-  ## Returns
-  - `{:ok, execution_plan}` - Detailed execution plan with cost estimates
-
-  ## Examples
-
-      {:ok, plan} = Optimizer.create_execution_plan(optimized_query)
-      IO.inspect(plan.estimated_cost)
-  """
   @spec create_execution_plan(map()) :: {:ok, execution_plan()}
   @doc """
   Creates execution plan given query.
@@ -188,21 +159,6 @@ defmodule PrismaticBlackboard.Query.Optimizer do
     {:ok, plan}
   end
 
-  @doc """
-  Explain why specific optimizations were applied.
-
-  ## Parameters
-  - `original_query` - Original unoptimized query
-  - `optimized_query` - Optimized query
-
-  ## Returns
-  - `{:ok, explanation}` - Detailed explanation of optimizations
-
-  ## Examples
-
-      {:ok, explanation} = Optimizer.explain_optimizations(original, optimized)
-      IO.puts(explanation.summary)
-  """
   @spec explain_optimizations(map(), map()) :: {:ok, map()}
   @doc """
   Executes explain optimizations.

@@ -44,29 +44,6 @@ defmodule PrismaticBlackboard.HealthCheck do
     circuit_breaker: 15
   }
 
-  @doc """
-  Perform comprehensive health check on the Blackboard system.
-
-  ## Parameters
-  - `pid` - Blackboard PID or registered name
-
-  ## Returns
-  - Health status map with score, status, and detailed check results
-
-  ## Examples
-
-      health = PrismaticBlackboard.HealthCheck.comprehensive_health_check(:blackboard)
-      # %{
-      #   status: :healthy,
-      #   score: 95,
-      #   checks: [
-      #     %{name: :ets_tables, status: :pass, details: %{count: 5, total_memory: 1024}},
-      #     %{name: :memory_usage, status: :pass, details: %{percent: 45}},
-      #     ...
-      #   ],
-      #   timestamp: ~U[2025-12-08 10:00:00Z]
-      # }
-  """
   @spec comprehensive_health_check(pid() | atom()) :: health_result()
   @doc """
   Executes comprehensive health check.
@@ -149,15 +126,6 @@ defmodule PrismaticBlackboard.HealthCheck do
     end
   end
 
-  @doc """
-  Quick health check - returns simple status without detailed information.
-
-  ## Parameters
-  - `pid` - Blackboard PID or registered name
-
-  ## Returns
-  - Health status atom: `:healthy`, `:degraded`, or `:unhealthy`
-  """
   @spec quick_check(pid() | atom()) :: health_status()
   @doc """
   Executes quick check.

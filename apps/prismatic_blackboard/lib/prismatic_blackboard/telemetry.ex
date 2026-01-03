@@ -77,14 +77,6 @@ defmodule PrismaticBlackboard.Telemetry do
 
   # Client API
 
-  @doc """
-  Start the Telemetry GenServer.
-
-  ## Options
-  - `:sampling_rate` - Sampling rate for events (default: 1.0)
-  - `:enable_prometheus` - Enable Prometheus metrics (default: false)
-  - `:enable_statsd` - Enable StatsD export (default: false)
-  """
   @spec start_link(keyword()) :: {:ok, pid()}
   @doc """
   Starts link.
@@ -102,19 +94,6 @@ defmodule PrismaticBlackboard.Telemetry do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  @doc """
-  Execute a telemetry event.
-
-  ## Parameters
-  - `event` - Event name (list of atoms)
-  - `measurements` - Numeric measurements (default: %{})
-  - `metadata` - Event metadata (default: %{})
-
-  ## Examples
-
-      Telemetry.execute([:blackboard, :query, :executed], %{duration: 1000})
-      Telemetry.execute([:blackboard, :error], %{}, %{type: :timeout})
-  """
   @spec execute(event(), measurements(), metadata()) :: :ok
   @doc """
   Executes execute.
@@ -137,23 +116,6 @@ defmodule PrismaticBlackboard.Telemetry do
     :ok
   end
 
-  @doc """
-  Measure the execution time of a function.
-
-  ## Parameters
-  - `event` - Event name for measurement
-  - `fun` - Function to measure
-  - `metadata` - Additional metadata (default: %{})
-
-  ## Returns
-  The result of the function
-
-  ## Examples
-
-      result = Telemetry.measure([:blackboard, :query], fn ->
-        Query.execute(query)
-      end)
-  """
   @spec measure(event(), (-> term()), metadata()) :: term()
   @doc """
   Executes measure.
@@ -454,7 +416,8 @@ defmodule PrismaticBlackboard.Telemetry do
   end
 
   @impl true
-  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @spec handle_call(atom(), term(), map() | term()) ::
+          {:reply, term(), term()} | {:noreply, term()}
   @doc """
   Handles call given  from and given state.
 

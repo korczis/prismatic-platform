@@ -22,25 +22,23 @@ defmodule PrismaticBlackboard.QueryPropertyTest do
 
   @tag :property
   property "execute/3 satisfies properties" do
-    check all blackboard <- StreamData.term(),
+    check all(
+            blackboard <- StreamData.term(),
             query <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticBlackboard.Query.execute(blackboard, query, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_performance_metrics/1 satisfies properties" do
-    check all blackboard <- StreamData.term() do
+    check all(blackboard <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticBlackboard.Query.get_performance_metrics(blackboard)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

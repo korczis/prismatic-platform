@@ -147,19 +147,6 @@ defmodule PrismaticBlackboard.Memory do
 
   # Client API
 
-  @doc """
-  Start the memory system.
-
-  ## Options
-  - `:name` - Registered name for the GenServer (default: `__MODULE__`)
-  - `:breathing_interval` - Breathing cycle interval in ms (default: 300_000)
-  - `:table_prefix` - Custom prefix for ETS table names (default: auto-generated)
-
-  ## Examples
-
-      {:ok, pid} = Memory.start_link([])
-      {:ok, pid} = Memory.start_link(name: :my_blackboard)
-  """
   @spec start_link(keyword()) :: GenServer.on_start()
   @doc """
   Starts link.
@@ -178,22 +165,6 @@ defmodule PrismaticBlackboard.Memory do
     GenServer.start_link(__MODULE__, opts, name: name)
   end
 
-  @doc """
-  Store a memory frame.
-
-  The frame will be stored in the hot tier by default. During breathing cycles,
-  it may be moved to warm or cold tiers based on age.
-
-  ## Examples
-
-      frame = %{
-        id: "task-123",
-        type: :task,
-        data: %{status: "completed"},
-        created_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      }
-      :ok = Memory.put(pid, frame)
-  """
   @spec put(GenServer.server(), memory_frame()) :: :ok | {:error, term()}
   @doc """
   Executes put.
@@ -211,17 +182,6 @@ defmodule PrismaticBlackboard.Memory do
     GenServer.call(server, {:put, frame}, 30_000)
   end
 
-  @doc """
-  Retrieve a memory frame by ID.
-
-  Searches all tiers (hot → warm → cold → pattern) until found.
-  Updates access count and last_accessed timestamp.
-
-  ## Examples
-
-      {:ok, frame} = Memory.get(pid, "task-123")
-      {:error, :not_found} = Memory.get(pid, "nonexistent")
-  """
   @spec get(GenServer.server(), String.t()) :: {:ok, memory_frame()} | {:error, :not_found}
   @doc """
   Executes get.
@@ -239,13 +199,6 @@ defmodule PrismaticBlackboard.Memory do
     GenServer.call(server, {:get, id}, 30_000)
   end
 
-  @doc """
-  Delete a memory frame by ID.
-
-  ## Examples
-
-      :ok = Memory.delete(pid, "task-123")
-  """
   @spec delete(GenServer.server(), String.t()) :: :ok
   @doc """
   Executes delete.
@@ -263,15 +216,6 @@ defmodule PrismaticBlackboard.Memory do
     GenServer.call(server, {:delete, id}, 30_000)
   end
 
-  @doc """
-  Trigger a breathing cycle manually.
-
-  Breathing cycles normally run automatically every 5 minutes.
-
-  ## Examples
-
-      :ok = Memory.trigger_breathing_cycle(pid)
-  """
   @spec trigger_breathing_cycle(GenServer.server()) :: :ok
   @doc """
   Executes trigger breathing cycle.
@@ -289,15 +233,6 @@ defmodule PrismaticBlackboard.Memory do
     GenServer.cast(server, :breathing_cycle)
   end
 
-  @doc """
-  Get memory system statistics.
-
-  ## Examples
-
-      stats = Memory.get_statistics(pid)
-      IO.inspect(stats.hot_count)
-      IO.inspect(stats.total_memory_bytes)
-  """
   @spec get_statistics(GenServer.server()) :: memory_statistics()
   @doc """
   Gets statistics given server.
@@ -315,13 +250,6 @@ defmodule PrismaticBlackboard.Memory do
     GenServer.call(server, :get_statistics, 30_000)
   end
 
-  @doc """
-  Clear all memory tiers (WARNING: destructive operation).
-
-  ## Examples
-
-      :ok = Memory.clear_all(pid)
-  """
   @spec clear_all(GenServer.server()) :: :ok
   @doc """
   Executes clear all.
@@ -339,19 +267,6 @@ defmodule PrismaticBlackboard.Memory do
     GenServer.call(server, :clear_all, 30_000)
   end
 
-  @doc """
-  Get the ETS table references for this Memory instance.
-
-  Returns a map with keys `:hot`, `:warm`, `:cold`, `:pattern`, `:stats`
-  mapping to the actual ETS table atoms.
-
-  Primarily useful for testing and debugging.
-
-  ## Examples
-
-      tables = Memory.get_tables(pid)
-      :ets.lookup(tables.hot, "frame-id")
-  """
   @spec get_tables(GenServer.server()) :: %{atom() => atom()}
   @doc """
   Gets tables given server.
@@ -493,7 +408,8 @@ defmodule PrismaticBlackboard.Memory do
   end
 
   @impl true
-  @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @spec handle_call(term(), term(), map() | term()) ::
+          {:reply, term(), term()} | {:noreply, term()}
   @doc """
   Handles call given  from and given state.
 

@@ -203,25 +203,6 @@ defmodule PrismaticBlackboard do
     end)
   end
 
-  @doc """
-  Get health status of the blackboard system.
-
-  ## Parameters
-  - `blackboard` - Blackboard PID or name
-
-  ## Returns
-  - Health status map with detailed metrics
-
-  ## Examples
-
-      health = PrismaticBlackboard.health(blackboard)
-      # %{
-      #   status: :healthy,
-      #   memory_usage: %{hot: 45000, warm: 120000, cold: 800000},
-      #   query_performance: %{avg_duration_ms: 15.5, success_rate: 0.99},
-      #   error_metrics: %{circuit_breakers_open: 0, recent_errors: 2}
-      # }
-  """
   @spec health(blackboard_pid()) :: map()
   @doc """
   Executes health.

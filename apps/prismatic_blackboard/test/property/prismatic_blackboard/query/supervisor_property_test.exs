@@ -22,12 +22,10 @@ defmodule PrismaticBlackboard.Query.SupervisorPropertyTest do
 
   @tag :property
   property "get_performance_metrics/1 satisfies properties" do
-    check all _pid <- non_empty_string() do
+    check all(_pid <- non_empty_string()) do
       # Type preservation: function returns without crashing
       result = PrismaticBlackboard.Query.Supervisor.get_performance_metrics(_pid)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -83,15 +83,6 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
     end
   end
 
-  @doc """
-  Retry function with exponential backoff.
-
-  ## Options
-  - `:max_retries` - Maximum retry attempts (default: 3)
-  - `:base_delay` - Base delay in ms (default: 100)
-  - `:max_delay` - Maximum delay in ms (default: 10_000)
-  - `:jitter` - Add jitter (default: true)
-  """
   @spec retry_with_backoff(function(), keyword()) :: {:ok, term()} | {:error, term()}
   @doc """
   Executes retry with backoff.
@@ -114,9 +105,6 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
     do_retry(fun, 0, max_retries, base_delay, max_delay, jitter)
   end
 
-  @doc """
-  Enable degraded mode.
-  """
   @spec enable_degraded_mode(atom(), atom()) :: :ok
   @doc """
   Executes enable degraded mode.
@@ -145,9 +133,6 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
     :ok
   end
 
-  @doc """
-  Disable degraded mode.
-  """
   @spec disable_degraded_mode(atom()) :: :ok
   @doc """
   Executes disable degraded mode.
@@ -198,7 +183,8 @@ defmodule PrismaticBlackboard.ProductionErrorHandling do
   end
 
   @impl true
-  @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @spec handle_call(atom(), term(), map() | term()) ::
+          {:reply, term(), term()} | {:noreply, term()}
   @doc """
   Handles call given  from and given state.
 

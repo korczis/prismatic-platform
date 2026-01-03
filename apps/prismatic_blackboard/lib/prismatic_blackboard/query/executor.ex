@@ -68,20 +68,6 @@ defmodule PrismaticBlackboard.Query.Executor do
           aggregations: map()
         }
 
-  @doc """
-  Create an execution plan from an optimized query.
-
-  ## Parameters
-  - `query` - Optimized query
-
-  ## Returns
-  - `{:ok, execution_plan}` - Execution plan ready for execution
-
-  ## Examples
-
-      {:ok, plan} = Executor.plan(optimized_query)
-      {:ok, results} = Executor.execute(blackboard_pid, plan)
-  """
   @spec plan(map()) :: {:ok, map()}
   @doc """
   Executes plan.
