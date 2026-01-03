@@ -25,7 +25,9 @@
       artifacts: true
       optional: true
   before_script:
-    - !reference [.elixir_setup]
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get --only ${MIX_ENV:-test}
   timeout: 8 minutes
   retry:
     max: 1
@@ -60,7 +62,10 @@ quality:comprehensive:
     - .ultra_quality_base
     - .services_database
   before_script:
-    - !reference [.system_deps]
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
     - mix ecto.create --quiet || true
     - mix ecto.migrate --quiet || true
   script:
@@ -86,7 +91,10 @@ quality:release:
     - .services_database
     - .non_interruptible
   before_script:
-    - !reference [.system_deps]
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
     - mix ecto.create --quiet || true
     - mix ecto.migrate --quiet || true
   script:
@@ -115,7 +123,10 @@ quality:scheduled:
     - .ultra_quality_base
     - .services_database
   before_script:
-    - !reference [.system_deps]
+    - apt-get update && apt-get install -y --no-install-recommends git build-essential postgresql-client
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - test -d deps || mix deps.get
     - mix ecto.create --quiet || true
     - mix ecto.migrate --quiet || true
   script:

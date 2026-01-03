@@ -154,6 +154,69 @@ warmup:ultra:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
   timeout: 8 minutes  # Aggressive timeout
 
+# Build Warmup (Standard - for backward compatibility)
+warmup:build:
+  stage: .pre
+  extends:
+    - .elixir_base
+    - .cache_deps_write
+  script:
+    - echo "=== BUILD WARMUP ==="
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mix deps.get
+    - mix compile
+    - echo "=== BUILD WARMUP COMPLETE ==="
+  artifacts:
+    name: "warmup-build-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - deps/
+      - _build/test
+      - _build/prod
+    expire_in: 2 days
+    exclude:
+      - _build/*/lib/*/consolidated/
+      - deps/*/src/
+      - deps/*/.git/
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  timeout: 10 minutes
+
+# PLT Warmup (Dialyzer)
+warmup:plt:
+  stage: .pre
+  extends:
+    - .elixir_base
+    - .cache_plt_write
+  needs:
+    - job: "warmup:build"
+      artifacts: true
+  script:
+    - echo "=== PLT WARMUP ==="
+    - mix local.hex --force --if-missing
+    - mix local.rebar --force --if-missing
+    - mkdir -p priv/plts
+    - |
+      if [ ! -f "priv/plts/dialyzer.plt" ] || [ "mix.lock" -nt "priv/plts/dialyzer.plt" ]; then
+        echo "Building PLT (this may take a while)..."
+        time mix dialyzer --plt
+      else
+        echo "PLT is up to date, skipping build"
+      fi
+    - echo "=== PLT WARMUP COMPLETE ==="
+  artifacts:
+    name: "warmup-plt-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - priv/plts/
+    expire_in: 7 days
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  allow_failure: true
+  timeout: 15 minutes
+
 # Cache Maintenance (scheduled cleanup)
 cache:maintenance:
   stage: .pre
