@@ -19,6 +19,11 @@ quality:check:
     - .elixir_base
     - .cache_deps_readonly
     - .rules_mr_and_main
+  timeout: 10 minutes
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
   needs:
     - job: "warmup:build"
       artifacts: true

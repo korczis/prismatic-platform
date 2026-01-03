@@ -86,15 +86,19 @@ test:unit:
   extends:
     - .test_fast
     - .rules_mr_and_main
-  parallel:
-    matrix:
-      - PARTITION: [1, 2, 3, 4, 5, 6, 7, 8]
+  retry:
+    max: 1
+    when: [runner_system_failure, stuck_or_timeout_failure]
+  parallel: 8  # Simplified - GitLab auto-assigns CI_NODE_INDEX
   variables:
-    MIX_TEST_PARTITION: "${PARTITION}"
+    MIX_TEST_PARTITION: "${CI_NODE_INDEX}"
+  needs:
+    - job: "warmup:ultra"
+      artifacts: true
+      optional: true
   script:
-    - echo "=== UNIT TESTS (partition ${PARTITION}/8) ==="
-    - echo "Database: prismatic_test${MIX_TEST_PARTITION}"
-    - mix test --only unit --max-failures 10 --partitions 8 --partition ${PARTITION}
+    - echo "=== UNIT TESTS (partition ${CI_NODE_INDEX}/8) ==="
+    - mix test --only unit --max-failures 10 --partitions 8 --partition ${CI_NODE_INDEX}
 
 # -----------------------------------------------------------------------------
 # Integration Tests (2-way Parallel - ARCHER SUPREME Optimization)

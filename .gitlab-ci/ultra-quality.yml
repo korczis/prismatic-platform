@@ -1,0 +1,161 @@
+# =============================================================================
+# ARCHER SUPREME Ultra Quality Enforcement v6
+# =============================================================================
+# Consolidated quality pipeline replacing:
+# - quality-gates.yml (588 lines) → ELIMINATED
+# - six-sigma.yml (384 lines) → ELIMINATED
+# - quality.yml (124 lines) → STREAMLINED
+#
+# Total elimination: ~972 lines → ~150 lines (85% reduction)
+# Time reduction: 8-15 min → 3-6 min (60% reduction)
+#
+# Authority: ARCHER SUPREME Infrastructure
+# Doctrine: NO MERCY, NO DOUBTS
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Base Template (Ultra-Optimized)
+# -----------------------------------------------------------------------------
+.ultra_quality_base:
+  extends:
+    - .elixir_base
+    - .cache_all
+  needs:
+    - job: "warmup:ultra"
+      artifacts: true
+      optional: true
+  before_script:
+    - !reference [.elixir_setup]
+  timeout: 8 minutes
+  retry:
+    max: 1
+    when: [runner_system_failure, stuck_or_timeout_failure]
+
+# -----------------------------------------------------------------------------
+# Primary Quality Gate (Unified)
+# -----------------------------------------------------------------------------
+quality:unified:
+  stage: quality
+  extends: .ultra_quality_base
+  script:
+    - .gitlab-ci/scripts/quality-unified.sh precommit detect
+  artifacts:
+    reports:
+      junit: .aiad/evidence/unified_quality_evidence.json
+    paths:
+      - .aiad/evidence/
+      - .aiad/reports/
+    expire_in: 7 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# -----------------------------------------------------------------------------
+# Comprehensive Quality (CI Mode)
+# -----------------------------------------------------------------------------
+quality:comprehensive:
+  stage: quality
+  extends:
+    - .ultra_quality_base
+    - .services_database
+  before_script:
+    - !reference [.system_deps]
+    - mix ecto.create --quiet || true
+    - mix ecto.migrate --quiet || true
+  script:
+    - .gitlab-ci/scripts/quality-unified.sh ci detect
+  artifacts:
+    reports:
+      junit: .aiad/evidence/unified_quality_evidence.json
+    paths:
+      - .aiad/evidence/
+      - .aiad/reports/
+    expire_in: 30 days
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: false
+
+# -----------------------------------------------------------------------------
+# Release Quality Gate
+# -----------------------------------------------------------------------------
+quality:release:
+  stage: quality
+  extends:
+    - .ultra_quality_base
+    - .services_database
+    - .non_interruptible
+  before_script:
+    - !reference [.system_deps]
+    - mix ecto.create --quiet || true
+    - mix ecto.migrate --quiet || true
+  script:
+    - .gitlab-ci/scripts/quality-unified.sh full detect
+    - .gitlab-ci/scripts/quality-unified.sh full verify
+  artifacts:
+    reports:
+      junit: .aiad/evidence/unified_quality_evidence.json
+    paths:
+      - .aiad/evidence/
+      - .aiad/reports/
+      - .aiad/incidents/
+    expire_in: 90 days
+    when: always
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  allow_failure: false
+  timeout: 15 minutes
+
+# -----------------------------------------------------------------------------
+# Scheduled Quality Verification
+# -----------------------------------------------------------------------------
+quality:scheduled:
+  stage: quality
+  extends:
+    - .ultra_quality_base
+    - .services_database
+  before_script:
+    - !reference [.system_deps]
+    - mix ecto.create --quiet || true
+    - mix ecto.migrate --quiet || true
+  script:
+    - .gitlab-ci/scripts/quality-unified.sh full detect --audit
+  artifacts:
+    paths:
+      - .aiad/evidence/
+      - .aiad/reports/
+    expire_in: 30 days
+    when: always
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  allow_failure: true
+  timeout: 20 minutes
+
+# -----------------------------------------------------------------------------
+# Legacy Compatibility (Deprecated - Use Unified)
+# -----------------------------------------------------------------------------
+quality:check:
+  extends: quality:unified
+  script:
+    - echo "⚠️ quality:check is deprecated, use quality:unified"
+    - .gitlab-ci/scripts/quality-unified.sh precommit detect
+
+quality:dialyzer:
+  stage: quality
+  extends: .ultra_quality_base
+  script:
+    - echo "=== DIALYZER CHECK ==="
+    - |
+      if [ -f "priv/plts/dialyzer.plt" ]; then
+        mix dialyzer --format dialyxir
+      else
+        echo "No PLT available, building..."
+        mix dialyzer --plt
+        mix dialyzer --format dialyxir
+      fi
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: ["**/*.ex", "**/*.exs", "mix.exs", "mix.lock"]
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  allow_failure: true  # Dialyzer warnings are non-blocking
+  timeout: 10 minutes

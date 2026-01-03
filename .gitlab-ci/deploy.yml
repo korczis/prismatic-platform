@@ -108,6 +108,7 @@ build:docker:
 deploy:canary:
   stage: deploy
   image: flyio/flyctl:latest
+  interruptible: false  # Never cancel deployment jobs
   variables:
     CANARY_PERCENTAGE: "10"
     HEALTH_CHECK_TIMEOUT: "300"
@@ -183,6 +184,7 @@ deploy:canary:
 deploy:production:
   stage: deploy
   image: flyio/flyctl:latest
+  interruptible: false  # Never cancel deployment jobs
   variables:
     FLY_APP: "prismatic-prod"
   before_script:
