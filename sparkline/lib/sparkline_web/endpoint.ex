@@ -43,10 +43,14 @@ defmodule SparklineWeb.Endpoint do
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
-  plug Plug.Parsers,
+  # Enable CORS for API endpoints (before parsers to handle OPTIONS requests)
+  plug SparklineWeb.Plugs.CORS
+
+  # Use SafeParsers instead of Plug.Parsers to handle parse errors gracefully
+  plug SparklineWeb.Plugs.SafeParsers,
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],
-    json_decoder: Phoenix.json_library(),
+    json_decoder: Jason,
     length: 12_582_912
 
   plug Plug.MethodOverride

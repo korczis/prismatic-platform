@@ -12,12 +12,23 @@ defmodule SparklineWeb.Api.V1.VisionAnalysisTest do
 
   use SparklineWeb.ConnCase, async: true
 
-  alias Sparkline.TestHelpers.Factory
+  import Sparkline.Factory
 
   setup %{conn: conn} do
-    # Create test workspace and API key
-    workspace = Factory.insert(:workspace)
-    api_key = Factory.insert(:api_key, workspace: workspace)
+    # Create test workspace with credits
+    workspace = insert(:workspace)
+
+    # Add credits to the workspace for testing
+    # Using the CreditLedgerRepository if it exists
+    if Code.ensure_loaded?(Sparkline.Billing.CreditLedgerRepository) do
+      {:ok, _} = Sparkline.Billing.CreditLedgerRepository.add_credit(
+        workspace.id,
+        100,
+        "Test setup credits"
+      )
+    end
+
+    api_key = insert(:api_key, workspace: workspace)
 
     conn =
       conn
@@ -40,9 +51,13 @@ defmodule SparklineWeb.Api.V1.VisionAnalysisTest do
       assert %{
         "data" => %{
           "id" => _id,
-          "status" => "accepted",
+          "status" => "pending",
           "input" => %{
-            "type" => "image"
+            "type" => "image",
+            "metadata" => %{
+              "has_vision" => true,
+              "vision_caption" => "Market growth chart"
+            }
           }
         }
       } = json_response(conn, 202)
@@ -120,7 +135,7 @@ defmodule SparklineWeb.Api.V1.VisionAnalysisTest do
   describe "GET /api/v1/analyses/:id with vision results" do
     test "returns vision analysis results when available", %{conn: conn, workspace: workspace} do
       # Create a completed analysis with vision results
-      analysis = Factory.insert(:analysis,
+      analysis = insert(:analysis,
         workspace: workspace,
         status: "completed",
         input_type: "image",
@@ -153,7 +168,7 @@ defmodule SparklineWeb.Api.V1.VisionAnalysisTest do
     end
 
     test "shows combined confidence for text+image analysis", %{conn: conn, workspace: workspace} do
-      analysis = Factory.insert(:analysis,
+      analysis = insert(:analysis,
         workspace: workspace,
         status: "completed",
         input_type: "combined",
@@ -178,7 +193,7 @@ defmodule SparklineWeb.Api.V1.VisionAnalysisTest do
     end
 
     test "includes cost breakdown for vision analysis", %{conn: conn, workspace: workspace} do
-      analysis = Factory.insert(:analysis,
+      analysis = insert(:analysis,
         workspace: workspace,
         status: "completed",
         input_type: "image",
@@ -207,7 +222,7 @@ defmodule SparklineWeb.Api.V1.VisionAnalysisTest do
 
   describe "Vision analysis error handling" do
     test "handles vision service failures gracefully", %{conn: conn, workspace: workspace} do
-      analysis = Factory.insert(:analysis,
+      analysis = insert(:analysis,
         workspace: workspace,
         status: "failed",
         input_type: "image",
@@ -228,7 +243,7 @@ defmodule SparklineWeb.Api.V1.VisionAnalysisTest do
     end
 
     test "enforces cost limits for vision analysis", %{conn: conn, workspace: workspace} do
-      analysis = Factory.insert(:analysis,
+      analysis = insert(:analysis,
         workspace: workspace,
         status: "failed",
         input_type: "image",

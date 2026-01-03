@@ -49,3 +49,7 @@ config :sparkline, :dev_api_bypass, false
 # Run analysis processing synchronously in test environment
 # This prevents DBConnection.OwnershipError with SQL Sandbox
 config :sparkline, :analysis_async, false
+
+# Use mock implementations for testing
+config :sparkline, :image_ingestor_impl, Sparkline.Image.IngestorMock
+config :sparkline, :vision_analyzer_impl, Sparkline.Vision.AnalyzerMock

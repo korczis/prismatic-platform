@@ -4,9 +4,12 @@ defmodule SparklineWeb.Api.V1.AuthController do
   """
   use SparklineWeb, :controller
   use OpenApiSpex.ControllerSpecs
+  alias SparklineWeb.JsonUtils
 
   alias Sparkline.Auth
   alias Sparkline.Auth.Guardian
+  alias Sparkline.Auth.UserToken
+  alias Sparkline.Repo
   alias Sparkline.Workspace
 
   # These aliases are used in OpenApiSpex operation specs as string references
@@ -115,13 +118,13 @@ defmodule SparklineWeb.Api.V1.AuthController do
         })
 
       {:error, :invalid_credentials} ->
-        {:error, :unauthorized}
+        {:error, :invalid_credentials}
 
       {:error, :account_locked} ->
-        conn
-        |> put_status(:locked)
-        |> put_view(json: SparklineWeb.ErrorJSON)
-        |> render(:"423", message: "Account is locked due to too many failed attempts")
+        {:error, :account_locked}
+
+      {:error, :unconfirmed_account} ->
+        {:error, :unconfirmed_account}
     end
   end
 
@@ -142,13 +145,16 @@ defmodule SparklineWeb.Api.V1.AuthController do
   """
   def refresh(conn, %{"refresh_token" => refresh_token}) do
     case Guardian.refresh_access_token(refresh_token) do
-      {:ok, access_token} ->
+      {:ok, access_token, new_refresh_token} ->
         conn
         |> put_status(:ok)
-        |> render(:refresh, %{access_token: access_token})
+        |> render(:refresh, %{
+          access_token: access_token,
+          refresh_token: new_refresh_token
+        })
 
       {:error, _reason} ->
-        {:error, :unauthorized}
+        {:error, :invalid_token}
     end
   end
 
@@ -172,7 +178,7 @@ defmodule SparklineWeb.Api.V1.AuthController do
     with {:ok, _} <- Guardian.revoke_token(token) do
       conn
       |> put_status(:ok)
-      |> json(%{message: "Successfully logged out"})
+      |> JsonUtils.safe_json(%{message: "Successfully logged out"})
     end
   end
 
@@ -189,22 +195,45 @@ defmodule SparklineWeb.Api.V1.AuthController do
   @doc """
   Request password reset.
   POST /api/v1/auth/forgot_password
+
+  FIX #10: Enhanced with config-gated dev token exposure
+  - Always returns 200 for anti-enumeration
+  - In dev/test environments, includes reset_password_token in response (if dev_routes enabled)
+  - Uses direct token generation instead of mailer (minimal, honest contract)
   """
   def forgot_password(conn, %{"email" => email}) do
-    if user = Auth.get_user_by_email(email) do
-      Auth.deliver_user_reset_password_instructions(
-        user,
-        &url(~p"/api/v1/auth/reset_password?token=#{&1}")
-      )
+    # Generate token for valid user, but always return success for anti-enumeration
+    reset_token = if user = Auth.get_user_by_email(email) do
+      # Direct token generation without mailer (FIX #10)
+      {encoded_token, user_token} = UserToken.build_email_token(user, "reset_password")
+      case Repo.insert(user_token) do
+        {:ok, _} -> encoded_token
+        {:error, _} -> nil
+      end
+    else
+      nil
+    end
+
+    # Base response (production-safe)
+    base_response = %{
+      message: "If your email is in our system, you will receive password reset instructions shortly"
+    }
+
+    # Add dev token exposure if configured (FIX #10 - config-gated)
+    response = if Application.get_env(:sparkline, :dev_routes, false) && reset_token do
+      Map.merge(base_response, %{
+        reset_password_token: reset_token,
+        reset_url: url(~p"/api/v1/auth/reset_password?token=#{reset_token}"),
+        dev_notice: "Token exposed for development testing only"
+      })
+    else
+      base_response
     end
 
     # Always return success to prevent email enumeration
     conn
     |> put_status(:ok)
-    |> json(%{
-      message:
-        "If your email is in our system, you will receive password reset instructions shortly"
-    })
+    |> JsonUtils.safe_json(response)
   end
 
   operation :reset_password,
@@ -222,6 +251,11 @@ defmodule SparklineWeb.Api.V1.AuthController do
   @doc """
   Reset password with token.
   POST /api/v1/auth/reset_password
+
+  FIX #10: Uses existing token validation and password reset logic
+  - Validates token via Auth.get_user_by_reset_password_token/1
+  - Updates password via Auth.reset_user_password/2 (includes token cleanup)
+  - Returns canonical errors via FallbackController
   """
   def reset_password(conn, %{"token" => token, "password" => password}) do
     if user = Auth.get_user_by_reset_password_token(token) do
@@ -229,12 +263,13 @@ defmodule SparklineWeb.Api.V1.AuthController do
         {:ok, _} ->
           conn
           |> put_status(:ok)
-          |> json(%{message: "Password reset successfully"})
+          |> JsonUtils.safe_json(%{message: "Password reset successfully"})
 
         {:error, changeset} ->
           {:error, changeset}
       end
     else
+      # Canonical error via FallbackController (FIX #7)
       {:error, :not_found}
     end
   end
@@ -263,7 +298,7 @@ defmodule SparklineWeb.Api.V1.AuthController do
 
     conn
     |> put_status(:ok)
-    |> json(%{
+    |> JsonUtils.safe_json(%{
       message: "If your email is in our system, you will receive confirmation instructions"
     })
   end
@@ -294,7 +329,7 @@ defmodule SparklineWeb.Api.V1.AuthController do
       {:ok, _} ->
         conn
         |> put_status(:ok)
-        |> json(%{message: "Email confirmed successfully"})
+        |> JsonUtils.safe_json(%{message: "Email confirmed successfully"})
 
       :error ->
         {:error, :not_found}

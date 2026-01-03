@@ -27,6 +27,10 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
   Detects weak signals in content based on features.
   """
   def detect(content, features) do
+    # Normalize content to ensure it's always a string
+    content = normalize_content(content)
+    features = features || %{}
+
     signals = []
 
     # Timing signals
@@ -52,6 +56,11 @@ defmodule Sparkline.Analysis.WeakSignalDetector do
     |> Enum.sort_by(& &1.confidence, :desc)
     |> Enum.take(10)
   end
+
+  # Ensure content is always a string for safe regex operations
+  defp normalize_content(nil), do: ""
+  defp normalize_content(content) when is_binary(content), do: content
+  defp normalize_content(content), do: to_string(content)
 
   defp detect_timing_signals(content) do
     signals = []

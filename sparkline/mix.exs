@@ -10,8 +10,7 @@ defmodule Sparkline.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
-      compilers: [:phoenix_live_view] ++ Mix.compilers(),
-      listeners: [Phoenix.CodeReloader]
+      compilers: Mix.compilers(),
     ]
   end
 
@@ -73,6 +72,9 @@ defmodule Sparkline.MixProject do
       {:redix, "~> 1.5"},
       {:cors_plug, "~> 3.0"},
 
+      # HTTP Client for secure image fetching
+      {:finch, "~> 0.18"},
+
       # JSON Schema Validation
       {:ex_json_schema, "~> 0.10"},
 
@@ -106,7 +108,10 @@ defmodule Sparkline.MixProject do
       {:prometheus_ecto, "~> 1.4"},
 
       # OpenAPI Documentation
-      {:open_api_spex, "~> 3.12"}
+      {:open_api_spex, "~> 3.12"},
+
+      # Image Processing with libvips
+      {:vix, "~> 0.26", optional: true}
     ]
   end
 

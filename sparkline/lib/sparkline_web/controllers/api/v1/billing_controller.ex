@@ -559,7 +559,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     formatted_plans =
       Enum.map(plans, fn {plan_id, plan} ->
         %{
-          id: Atom.to_string(plan_id),
+          id: safe_stringify(plan_id),
           name: plan.name,
           description: plan.description || "#{plan.name} plan",
           amount: plan.price_cents,
@@ -773,4 +773,9 @@ defmodule SparklineWeb.Api.V1.BillingController do
         |> JsonUtils.safe_json(%{error: "Failed to process refund"})
     end
   end
+
+  # Safe conversion helper that handles both atoms and strings
+  defp safe_stringify(value) when is_atom(value), do: Atom.to_string(value)
+  defp safe_stringify(value) when is_binary(value), do: value
+  defp safe_stringify(value), do: to_string(value)
 end

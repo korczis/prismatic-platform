@@ -26,6 +26,12 @@ defmodule Sparkline.Auth.User do
     field :sign_in_count, :integer, default: 0
     field :metadata, :map, default: %{}
 
+    # Virtual fields for token generation compatibility
+    field :confirmation_token, :string, virtual: true
+    field :confirmation_sent_at, :naive_datetime, virtual: true
+    field :reset_password_token, :string, virtual: true
+    field :reset_password_sent_at, :naive_datetime, virtual: true
+
     has_many :user_tokens, UserToken
     has_many :api_keys, Sparkline.Auth.ApiKey, foreign_key: :created_by_id
     has_many :workspace_memberships, Sparkline.Workspace.Membership
@@ -34,6 +40,66 @@ defmodule Sparkline.Auth.User do
   end
 
   ## Changesets
+
+  @doc """
+  Generic changeset function for compatibility with test fixtures and general updates.
+
+  This function provides a compatibility layer that:
+  - Delegates to specialized changesets when appropriate attributes are present
+  - Provides a minimal changeset for test fixtures that directly set fields
+  - Maintains backward compatibility without modifying business logic
+  """
+  @spec changeset(t(), map()) :: Ecto.Changeset.t()
+  def changeset(user, attrs) do
+    # Check if this is a registration scenario (has password but no hashed_password)
+    cond do
+      # Registration scenario - new user with password
+      Map.has_key?(attrs, :password) and not Map.has_key?(attrs, "hashed_password") ->
+        registration_changeset(user, attrs)
+
+      # Test fixture scenario - directly setting fields including hashed_password
+      Map.has_key?(attrs, :hashed_password) or Map.has_key?(attrs, "hashed_password") ->
+        # Basic changeset for test fixtures that set fields directly
+        user
+        |> cast(attrs, [
+          :email,
+          :hashed_password,
+          :confirmed_at,
+          :locked_at,
+          :failed_attempts,
+          :last_sign_in_at,
+          :last_sign_in_ip,
+          :current_sign_in_at,
+          :current_sign_in_ip,
+          :sign_in_count,
+          :metadata
+        ])
+        |> validate_required([:email])
+        |> validate_format(:email, ~r/^[^\s]+@[^\s]+$/, message: "must have the @ sign and no spaces")
+        |> validate_length(:email, max: 160)
+        |> unique_constraint(:email)
+
+      # Email update scenario
+      Map.has_key?(attrs, :email) and map_size(attrs) == 1 ->
+        email_changeset(user, attrs)
+
+      # Default scenario - basic update changeset
+      true ->
+        user
+        |> cast(attrs, [
+          :email,
+          :confirmed_at,
+          :locked_at,
+          :failed_attempts,
+          :last_sign_in_at,
+          :last_sign_in_ip,
+          :current_sign_in_at,
+          :current_sign_in_ip,
+          :sign_in_count,
+          :metadata
+        ])
+    end
+  end
 
   @doc """
   A user changeset for registration.

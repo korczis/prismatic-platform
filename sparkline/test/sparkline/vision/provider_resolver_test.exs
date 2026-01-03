@@ -36,12 +36,24 @@ defmodule Sparkline.Vision.ProviderResolverTest do
       System.delete_env("ANTHROPIC_API_KEY")
     end
 
-    test "returns :mock when no API keys are configured" do
+    test "returns error when no API keys are configured (strict mode)" do
       System.delete_env("ANTHROPIC_API_KEY")
       System.delete_env("OPENAI_API_KEY")
       System.delete_env("VISION_PROVIDER")
+      System.delete_env("VISION_ALLOW_MOCK")  # Ensure strict mode
+
+      assert ProviderResolver.resolve_provider() == {:error, :vision_provider_required}
+    end
+
+    test "returns :mock when explicitly allowed" do
+      System.delete_env("ANTHROPIC_API_KEY")
+      System.delete_env("OPENAI_API_KEY")
+      System.delete_env("VISION_PROVIDER")
+      System.put_env("VISION_ALLOW_MOCK", "1")  # Allow mock mode
 
       assert ProviderResolver.resolve_provider() == :mock
+
+      System.delete_env("VISION_ALLOW_MOCK")
     end
 
     test "returns :openai as fallback when only OPENAI_API_KEY is set" do
@@ -67,11 +79,15 @@ defmodule Sparkline.Vision.ProviderResolverTest do
 
     test "respects provider option override" do
       System.put_env("ANTHROPIC_API_KEY", "sk-ant-test-key")
+      System.put_env("OPENAI_API_KEY", "sk-test-key")
+      System.put_env("VISION_ALLOW_MOCK", "1")  # Allow mock mode for testing
 
       assert ProviderResolver.resolve_provider(provider: :openai) == :openai
       assert ProviderResolver.resolve_provider(provider: :mock) == :mock
 
       System.delete_env("ANTHROPIC_API_KEY")
+      System.delete_env("OPENAI_API_KEY")
+      System.delete_env("VISION_ALLOW_MOCK")
     end
   end
 
@@ -172,13 +188,25 @@ defmodule Sparkline.Vision.ProviderResolverTest do
       System.delete_env("OPENAI_API_KEY")
     end
 
-    test "falls back to mock when specified provider has no key" do
+    test "returns error when specified provider has no key (strict mode)" do
       System.put_env("VISION_PROVIDER", "anthropic")
       System.delete_env("ANTHROPIC_API_KEY")
+      System.delete_env("VISION_ALLOW_MOCK")  # Ensure strict mode
+
+      assert ProviderResolver.resolve_provider() == {:error, :anthropic_api_key_missing}
+
+      System.delete_env("VISION_PROVIDER")
+    end
+
+    test "falls back to mock when specified provider has no key (mock allowed)" do
+      System.put_env("VISION_PROVIDER", "anthropic")
+      System.delete_env("ANTHROPIC_API_KEY")
+      System.put_env("VISION_ALLOW_MOCK", "1")  # Allow mock mode
 
       assert ProviderResolver.resolve_provider() == :mock
 
       System.delete_env("VISION_PROVIDER")
+      System.delete_env("VISION_ALLOW_MOCK")
     end
   end
 end

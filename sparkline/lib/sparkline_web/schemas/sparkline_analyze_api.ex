@@ -21,13 +21,28 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
     Request schema for Sparkline CORE analysis.
 
     Provides comprehensive epistemic and engagement analysis with platform-specific context.
+    Supports text-only, image-only, and combined text+image analysis.
     """
 
     OpenApiSpex.schema(%{
       title: "SparklineAnalyzeRequest",
-      description: "Content analysis request for Sparkline CORE engine",
+      description: """
+      Content analysis request for Sparkline CORE engine with optional image support.
+
+      ## Supported Modes:
+      - **TEXT ONLY**: Provide 'content' field only
+      - **IMAGE ONLY**: Provide 'image_url' OR 'image_base64' only
+      - **COMBINED**: Provide 'content' AND ('image_url' OR 'image_base64')
+
+      ## Important Notes:
+      - `image_url` and `image_base64` are mutually exclusive (provide only one)
+      - At least one input (content, image_url, or image_base64) is required
+      - Image limits: max 10MB, max 4096x4096, max 12MP
+      - Image formats: PNG, JPEG, WebP only (GIFs not supported)
+      """,
       type: :object,
-      required: [:content],
+      # No required fields at schema level - controller validates based on mode
+      required: [],
       properties: %{
         content: %Schema{
           type: :string,
@@ -37,6 +52,41 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
           maxLength: 10_000,
           example:
             "🚀 Just launched our new AI-powered content optimization platform! After 18 months of development, we're finally ready to help content creators 10x their engagement. Built with cutting-edge machine learning algorithms that analyze millions of viral posts to predict what resonates with your audience."
+        },
+        image_url: %Schema{
+          type: :string,
+          format: :uri,
+          description: """
+          URL of image to analyze for visual content understanding.
+
+          Requirements:
+          - Must use HTTPS protocol
+          - Maximum file size: 10MB
+          - Maximum dimensions: 4096x4096 pixels
+          - Maximum total pixels: 12MP (12 million pixels)
+          - Supported formats: PNG, JPEG, WebP (GIFs not supported)
+
+          Note: Mutually exclusive with image_base64 - provide only one.
+          """,
+          pattern: "^https://.*",
+          example: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32"
+        },
+        image_base64: %Schema{
+          type: :string,
+          description: """
+          Raw base64-encoded image data for direct image upload.
+
+          Requirements:
+          - Raw base64 string (NOT a data URI - do not include 'data:image/png;base64,' prefix)
+          - Maximum encoded size: 6MB
+          - Maximum dimensions: 4096x4096 pixels
+          - Maximum total pixels: 12MP (12 million pixels)
+          - Supported formats when decoded: PNG, JPEG, WebP
+
+          Note: Mutually exclusive with image_url - provide only one.
+          """,
+          pattern: "^[A-Za-z0-9+/=]+$",
+          example: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
         },
         platform: %Schema{
           type: :string,
@@ -52,12 +102,8 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
           default: "now",
           example: "evening"
         }
-      },
-      example: %{
-        content:
-          "Test via Swagger UI. Verify CORE analysis and decision gates.",
-        platform: "x"
       }
+      # Removed single example - examples will be provided at the operation level
     })
   end
 
@@ -78,12 +124,12 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
         meta: %Schema{
           type: :object,
           description: "Analysis metadata and engine information",
-          required: [:engine_version, :request_id, :deterministic, :timestamp, :processing_time_ms, :deterministic_seed],
+          required: [:engine_version, :request_id, :deterministic, :timestamp, :processing_time_ms, :deterministic_seed, :input_type],
           properties: %{
             engine_version: %Schema{
               type: :string,
               description: "Sparkline CORE engine version",
-              example: "1.1.0"
+              example: "1.3.0"
             },
             request_id: %Schema{
               type: :string,
@@ -112,6 +158,125 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               type: :integer,
               description: "Seed used for deterministic analysis",
               example: 12345
+            },
+            input_type: %Schema{
+              type: :string,
+              enum: ["text", "image", "combined"],
+              description: "Type of input provided for analysis",
+              example: "combined"
+            },
+            vision_analyzed: %Schema{
+              type: :boolean,
+              description: "Whether vision analysis was performed",
+              example: true
+            },
+            vision: %Schema{
+              type: :object,
+              description: "Vision analysis metadata",
+              properties: %{
+                status: %Schema{
+                  type: :string,
+                  enum: ["success", "failed", "skipped"],
+                  description: "Vision analysis status (skipped for text-only)",
+                  example: "success"
+                },
+                provider: %Schema{
+                  type: [:string, :null],
+                  nullable: true,
+                  description: "Vision provider used (null if not analyzed)",
+                  example: "openai"
+                },
+                duration_ms: %Schema{
+                  type: [:integer, :null],
+                  nullable: true,
+                  minimum: 0,
+                  description: "Vision processing time in milliseconds",
+                  example: 1250
+                },
+                confidence: %Schema{
+                  type: [:number, :null],
+                  nullable: true,
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Vision analysis confidence score",
+                  example: 0.85
+                },
+                warning_code: %Schema{
+                  type: :string,
+                  description: "Warning code if vision failed (field only present on failure)",
+                  example: "vision_failed"
+                }
+              }
+            },
+            image: %Schema{
+              type: [:object, :null],
+              nullable: true,
+              description: "Image processing metadata and limits",
+              properties: %{
+                limits_applied: %Schema{
+                  type: :object,
+                  description: "Security and size limits applied to image",
+                  properties: %{
+                    max_bytes: %Schema{type: :integer, example: 6_291_456},
+                    max_width: %Schema{type: :integer, example: 4096},
+                    max_height: %Schema{type: :integer, example: 4096},
+                    max_pixels: %Schema{type: :integer, example: 12_000_000},
+                    allowed_formats: %Schema{
+                      type: :array,
+                      items: %Schema{type: :string},
+                      example: ["png", "jpeg", "webp"]
+                    },
+                    blocked_formats: %Schema{
+                      type: :array,
+                      items: %Schema{type: :string},
+                      example: ["gif", "svg", "tiff", "bmp"]
+                    }
+                  }
+                },
+                source: %Schema{
+                  type: :string,
+                  enum: ["url", "base64"],
+                  description: "Source of image data",
+                  example: "url"
+                },
+                validation_performed: %Schema{
+                  type: :boolean,
+                  description: "Whether image validation was performed",
+                  example: true
+                }
+              }
+            },
+            warnings: %Schema{
+              type: :array,
+              items: %Schema{
+                type: :object,
+                properties: %{
+                  code: %Schema{
+                    type: :string,
+                    description: "Warning code",
+                    example: "vision_failed"
+                  },
+                  message: %Schema{
+                    type: :string,
+                    description: "Human-readable warning message",
+                    example: "Vision analysis failed, proceeding with text-only analysis"
+                  },
+                  details: %Schema{
+                    type: [:object, :null],
+                    nullable: true,
+                    description: "Additional warning context",
+                    example: %{"error" => "provider_timeout"}
+                  }
+                }
+              },
+              description: "Structured warnings for graceful degradation",
+              example: [
+                %{
+                  "code" => "vision_failed",
+                  "message" => "Vision analysis failed, proceeding with text-only analysis",
+                  "details" => %{"error" => "provider_timeout"}
+                }
+              ]
             }
           }
         },
@@ -478,12 +643,20 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
       },
       example: %{
         meta: %{
-          engine_version: "1.1.0",
+          engine_version: "1.2.0",
           request_id: "sparkline_abc123",
           deterministic: true,
           timestamp: "2025-01-01T12:00:00Z",
           processing_time_ms: 8234,
-          deterministic_seed: 12345
+          deterministic_seed: 12345,
+          input_type: "combined",
+          vision_analyzed: true,
+          vision: %{
+            status: "success",
+            provider: "openai",
+            duration_ms: 1250,
+            confidence: 0.85
+          }
         },
         analysis: %{
           score: 85.5,
@@ -585,8 +758,24 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             code: %Schema{
               type: :string,
               description: "Machine-readable error code",
-              enum: ["invalid_content", "invalid_platform", "analysis_failed"],
-              example: "invalid_content"
+              enum: [
+                "missing_input",
+                "invalid_content",
+                "content_too_long",
+                "invalid_platform",
+                "analysis_failed",
+                "invalid_image_url",
+                "blocked_image_url",
+                "image_base64_invalid",
+                "image_too_large_bytes",
+                "image_too_large_dimensions",
+                "image_too_large_pixels",
+                "image_unsupported_mime",
+                "image_invalid_format",
+                "gif_not_supported",
+                "vision_failed"
+              ],
+              example: "missing_input"
             },
             message: %Schema{
               type: :string,

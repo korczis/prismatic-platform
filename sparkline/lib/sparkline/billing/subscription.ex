@@ -7,6 +7,7 @@ defmodule Sparkline.Billing.Subscription do
 
   @type t :: %__MODULE__{}
 
+  @derive {Jason.Encoder, except: [:__meta__, :workspace, :usage_events, :invoices]}
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 

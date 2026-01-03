@@ -158,6 +158,9 @@ defmodule Sparkline.Auth do
 
   @doc """
   Authenticates a user and generates JWT tokens.
+
+  Security Policy: Unconfirmed accounts cannot login (returns :unconfirmed_account error).
+  This is enforced before token generation to prevent security bypass.
   """
   def authenticate_user(email, password, ip_address \\ nil) do
     user = get_user_by_email(email)
@@ -172,10 +175,15 @@ defmodule Sparkline.Auth do
         {:error, :account_locked}
 
       User.valid_password?(user, password) ->
-        with {:ok, user} <- User.reset_failed_attempts(user),
-             {:ok, user} <- User.track_sign_in(user, ip_address),
-             {:ok, access_token, refresh_token} <- Guardian.generate_tokens(user) do
-          {:ok, user, access_token, refresh_token}
+        # Check confirmation status BEFORE generating tokens (security enforcement)
+        if user.confirmed_at == nil do
+          {:error, :unconfirmed_account}
+        else
+          with {:ok, user} <- User.reset_failed_attempts(user),
+               {:ok, user} <- User.track_sign_in(user, ip_address),
+               {:ok, access_token, refresh_token} <- Guardian.generate_tokens(user) do
+            {:ok, user, access_token, refresh_token}
+          end
         end
 
       true ->
@@ -366,6 +374,56 @@ defmodule Sparkline.Auth do
     |> case do
       {:ok, %{user: user}} -> {:ok, user}
       {:error, :user, changeset, _} -> {:error, changeset}
+    end
+  end
+
+  @doc """
+  Generates a confirmation token for a user and stores it in the database.
+
+  This function creates a hashed confirmation token using the existing UserToken
+  infrastructure and returns the user with virtual token fields populated for test compatibility.
+  """
+  @spec generate_confirmation_token(User.t()) :: {:ok, User.t()} | {:error, any()}
+  def generate_confirmation_token(%User{} = user) do
+    # Generate token using existing infrastructure
+    {encoded_token, user_token} = UserToken.build_email_token(user, "confirm")
+
+    case Repo.insert(user_token) do
+      {:ok, _token_record} ->
+        # Return user with virtual token fields populated for test compatibility
+        updated_user = %{user |
+          confirmation_token: encoded_token,
+          confirmation_sent_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+        }
+        {:ok, updated_user}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Generates a password reset token for a user and stores it in the database.
+
+  This function creates a hashed password reset token using the existing UserToken
+  infrastructure and returns the user with virtual token fields populated for test compatibility.
+  """
+  @spec generate_password_reset_token(User.t()) :: {:ok, User.t()} | {:error, any()}
+  def generate_password_reset_token(%User{} = user) do
+    # Generate token using existing infrastructure
+    {encoded_token, user_token} = UserToken.build_email_token(user, "reset_password")
+
+    case Repo.insert(user_token) do
+      {:ok, _token_record} ->
+        # Return user with virtual token fields populated for test compatibility
+        updated_user = %{user |
+          reset_password_token: encoded_token,
+          reset_password_sent_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+        }
+        {:ok, updated_user}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

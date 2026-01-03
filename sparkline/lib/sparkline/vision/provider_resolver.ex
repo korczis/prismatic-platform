@@ -17,6 +17,14 @@ defmodule Sparkline.Vision.ProviderResolver do
   Resolve which vision provider to use based on configuration.
 
   Returns atom: :anthropic, :openai, or :mock
+  Or {:error, reason} in strict mode when requirements aren't met
+
+  ## Strict Mode (VISION_NO_MOCK=1)
+
+  When VISION_NO_MOCK=1, this function returns an error if:
+  - No API key is configured
+  - Provider would resolve to :mock
+  - Explicit provider is requested but key is missing
 
   ## Examples
 
@@ -31,12 +39,24 @@ defmodule Sparkline.Vision.ProviderResolver do
       # No API keys configured
       iex> resolve_provider()
       :mock
+
+      # Strict mode with no keys
+      iex> System.put_env("VISION_NO_MOCK", "1")
+      iex> resolve_provider()
+      {:error, :vision_provider_required}
   """
-  @spec resolve_provider(keyword()) :: atom()
+  @spec resolve_provider(keyword()) :: atom() | {:error, atom()}
   def resolve_provider(opts \\ []) do
     # Check for explicit override in options
     if provider = opts[:provider] do
-      validate_and_return_provider(provider)
+      result = validate_and_return_provider(provider)
+
+      # In strict mode, verify non-mock provider has key
+      if strict_mode?() and result == :mock do
+        {:error, :vision_provider_required}
+      else
+        result
+      end
     else
       # Check environment configuration
       resolve_from_environment()
@@ -49,6 +69,18 @@ defmodule Sparkline.Vision.ProviderResolver do
   @spec fallback_enabled?() :: boolean()
   def fallback_enabled? do
     System.get_env("VISION_FALLBACK_ENABLED") == "true"
+  end
+
+  @doc """
+  Check if strict mode is enabled (no mock fallback).
+
+  When VISION_NO_MOCK=1, the system will fail hard instead of
+  falling back to mock provider.
+  """
+  @spec strict_mode?() :: boolean()
+  def strict_mode? do
+    # Default to strict mode unless explicitly disabled
+    System.get_env("VISION_ALLOW_MOCK") != "1"
   end
 
   @doc """
@@ -115,6 +147,12 @@ defmodule Sparkline.Vision.ProviderResolver do
 
   defp resolve_from_environment do
     vision_provider = System.get_env("VISION_PROVIDER")
+    is_strict = strict_mode?()
+
+    # Log strict mode at startup
+    if is_strict do
+      Logger.info("VISION STRICT MODE ENABLED - No mock fallback allowed")
+    end
 
     cond do
       # Explicit provider specified
@@ -123,8 +161,13 @@ defmodule Sparkline.Vision.ProviderResolver do
           Logger.info("Vision Provider: Anthropic (explicit configuration)")
           :anthropic
         else
-          Logger.warning("VISION_PROVIDER=anthropic but no ANTHROPIC_API_KEY found, using mock")
-          :mock
+          if is_strict do
+            Logger.error("VISION_PROVIDER=anthropic but no ANTHROPIC_API_KEY found - strict mode prevents fallback")
+            {:error, :anthropic_api_key_missing}
+          else
+            Logger.warning("VISION_PROVIDER=anthropic but no ANTHROPIC_API_KEY found, using mock")
+            :mock
+          end
         end
 
       vision_provider == "openai" ->
@@ -132,8 +175,13 @@ defmodule Sparkline.Vision.ProviderResolver do
           Logger.info("Vision Provider: OpenAI (explicit configuration)")
           :openai
         else
-          Logger.warning("VISION_PROVIDER=openai but no OPENAI_API_KEY found, using mock")
-          :mock
+          if is_strict do
+            Logger.error("VISION_PROVIDER=openai but no OPENAI_API_KEY found - strict mode prevents fallback")
+            {:error, :openai_api_key_missing}
+          else
+            Logger.warning("VISION_PROVIDER=openai but no OPENAI_API_KEY found, using mock")
+            :mock
+          end
         end
 
       # DEFAULT: Anthropic if key present
@@ -148,17 +196,56 @@ defmodule Sparkline.Vision.ProviderResolver do
 
       # No API keys available
       true ->
-        Logger.warning("Vision Provider: Mock mode (no API keys configured)")
-        :mock
+        if is_strict do
+          Logger.error("No vision API keys configured - strict mode prevents mock fallback")
+          {:error, :vision_provider_required}
+        else
+          Logger.warning("Vision Provider: Mock mode (no API keys configured)")
+          :mock
+        end
     end
   end
 
   defp validate_and_return_provider(provider) when is_atom(provider) do
-    if provider in [:anthropic, :openai, :mock] do
-      provider
-    else
-      Logger.warning("Invalid provider #{provider}, defaulting to mock")
-      :mock
+    cond do
+      provider == :mock ->
+        # In strict mode, :mock is never allowed
+        if strict_mode?() do
+          Logger.error("Mock provider requested but strict mode prevents it")
+          {:error, :vision_provider_required}
+        else
+          :mock
+        end
+
+      provider == :anthropic ->
+        # Verify key in strict mode
+        if strict_mode?() and not has_anthropic_key?() do
+          Logger.error("Anthropic provider requested but no API key - strict mode")
+          {:error, :anthropic_api_key_missing}
+        else
+          provider
+        end
+
+      provider == :openai ->
+        # Verify key in strict mode
+        if strict_mode?() and not has_openai_key?() do
+          Logger.error("OpenAI provider requested but no API key - strict mode")
+          {:error, :openai_api_key_missing}
+        else
+          provider
+        end
+
+      provider in [:anthropic, :openai] ->
+        provider
+
+      true ->
+        if strict_mode?() do
+          Logger.error("Invalid provider #{provider} - strict mode prevents fallback")
+          {:error, :vision_provider_required}
+        else
+          Logger.warning("Invalid provider #{provider}, defaulting to mock")
+          :mock
+        end
     end
   end
 
@@ -166,8 +253,13 @@ defmodule Sparkline.Vision.ProviderResolver do
     validate_and_return_provider(String.to_existing_atom(provider))
   rescue
     ArgumentError ->
-      Logger.warning("Unknown provider #{provider}, defaulting to mock")
-      :mock
+      if strict_mode?() do
+        Logger.error("Unknown provider #{provider} - strict mode prevents fallback")
+        {:error, :vision_provider_required}
+      else
+        Logger.warning("Unknown provider #{provider}, defaulting to mock")
+        :mock
+      end
   end
 
   defp has_anthropic_key? do

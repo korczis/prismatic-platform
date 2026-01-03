@@ -4,7 +4,7 @@ defmodule SparklineWeb.Plugs.ApiAuth do
   """
 
   import Plug.Conn
-  import Phoenix.Controller
+  alias SparklineWeb.JsonUtils
 
   alias Sparkline.Auth
 
@@ -31,49 +31,92 @@ defmodule SparklineWeb.Plugs.ApiAuth do
   defp authenticate_with_api_key(conn) do
     with {:ok, api_key} <- extract_api_key(conn),
          {:ok, key_data} <- Auth.validate_api_key(api_key),
-         :ok <- check_rate_limit(key_data) do
+         :ok <- check_rate_limit(key_data),
+         {:ok, workspace} <- load_workspace(key_data.workspace_id) do
       # Log API key usage
       Task.start(fn -> Auth.log_api_usage(key_data, conn) end)
 
       conn
       |> assign(:current_api_key, key_data)
       |> assign(:current_workspace_id, key_data.workspace_id)
+      |> assign(:current_workspace, workspace)
     else
       {:error, :missing_api_key} ->
         conn
         |> put_status(:unauthorized)
-        |> json(%{error: "Missing API key. Include 'Authorization: Bearer YOUR_API_KEY' header"})
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "missing_api_key",
+            message: "Missing API key. Include 'Authorization: Bearer YOUR_API_KEY' header"
+          }
+        })
         |> halt()
 
       {:error, :invalid_api_key} ->
         conn
         |> put_status(:unauthorized)
-        |> json(%{error: "Invalid API key"})
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "invalid_api_key",
+            message: "Invalid API key"
+          }
+        })
         |> halt()
 
       {:error, :expired_api_key} ->
         conn
         |> put_status(:unauthorized)
-        |> json(%{error: "API key has expired"})
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "expired_api_key",
+            message: "API key has expired"
+          }
+        })
         |> halt()
 
       {:error, :revoked_api_key} ->
         conn
         |> put_status(:unauthorized)
-        |> json(%{error: "API key has been revoked"})
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "revoked_api_key",
+            message: "API key has been revoked"
+          }
+        })
         |> halt()
 
       {:error, :rate_limit_exceeded} ->
         conn
         |> put_status(:too_many_requests)
         |> put_resp_header("retry-after", "60")
-        |> json(%{error: "Rate limit exceeded. Please try again later"})
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "rate_limit_exceeded",
+            message: "Rate limit exceeded. Please try again later"
+          }
+        })
+        |> halt()
+
+      {:error, :workspace_not_found} ->
+        conn
+        |> put_status(:unauthorized)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "workspace_not_found",
+            message: "Workspace not found"
+          }
+        })
         |> halt()
 
       {:error, reason} ->
         conn
         |> put_status(:unauthorized)
-        |> json(%{error: "Authentication failed: #{reason}"})
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "authentication_failed",
+            message: "Authentication failed: #{reason}"
+          }
+        })
         |> halt()
     end
   end
@@ -105,6 +148,8 @@ defmodule SparklineWeb.Plugs.ApiAuth do
   defp check_rate_limit(key_data) do
     case Auth.check_rate_limit(key_data.id) do
       :ok -> :ok
+      {:ok, :allowed} -> :ok  # Handle new RateLimiter response format
+      {:error, :rate_limited, _retry_after} -> {:error, :rate_limit_exceeded}
       {:error, _} = error -> error
     end
   end
@@ -113,5 +158,12 @@ defmodule SparklineWeb.Plugs.ApiAuth do
   # This will ONLY be true in dev environment with SPARKLINE_DEV_BYPASS_AUTH=true
   defp dev_bypass_enabled? do
     Application.get_env(:sparkline, :dev_api_bypass, false)
+  end
+
+  defp load_workspace(workspace_id) do
+    case Sparkline.Repo.get(Sparkline.Workspace.Workspace, workspace_id) do
+      nil -> {:error, :workspace_not_found}
+      workspace -> {:ok, workspace}
+    end
   end
 end

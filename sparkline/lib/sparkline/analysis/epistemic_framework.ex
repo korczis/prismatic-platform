@@ -10,7 +10,10 @@ defmodule Sparkline.Analysis.EpistemicFramework do
   Evaluates content using lite mode epistemic analysis.
   """
   def evaluate_lite(features, weak_signals) do
-    evidence = collect_evidence_lite(features, weak_signals)
+    # Normalize weak_signals to ensure it's always a list
+    normalized_signals = normalize_weak_signals(weak_signals)
+
+    evidence = collect_evidence_lite(features, normalized_signals)
     uncertainty = calculate_uncertainty(evidence)
     confidence = calculate_confidence(evidence, uncertainty)
 
@@ -18,7 +21,7 @@ defmodule Sparkline.Analysis.EpistemicFramework do
       evidence: evidence,
       uncertainty: uncertainty,
       confidence: confidence,
-      signals_strength: rate_signals(weak_signals),
+      signals_strength: rate_signals(normalized_signals),
       recommendation: generate_recommendation_lite(confidence, evidence)
     }
   end
@@ -27,7 +30,10 @@ defmodule Sparkline.Analysis.EpistemicFramework do
   Evaluates content using pro mode with AI insights.
   """
   def evaluate_pro(features, weak_signals, ai_insights) do
-    evidence = collect_evidence_pro(features, weak_signals, ai_insights)
+    # Normalize weak_signals to ensure it's always a list
+    normalized_signals = normalize_weak_signals(weak_signals)
+
+    evidence = collect_evidence_pro(features, normalized_signals, ai_insights)
     uncertainty = calculate_uncertainty(evidence)
     confidence = calculate_confidence(evidence, uncertainty)
     top_evidence = rank_evidence(evidence)
@@ -36,7 +42,7 @@ defmodule Sparkline.Analysis.EpistemicFramework do
       evidence: evidence,
       uncertainty: uncertainty,
       confidence: confidence,
-      signals_strength: rate_signals(weak_signals),
+      signals_strength: rate_signals(normalized_signals),
       ai_confidence: ai_insights[:confidence] || 0.5,
       combined_confidence: merge_confidence(confidence, ai_insights[:confidence]),
       top_evidence: Enum.take(top_evidence, 3),
@@ -51,7 +57,7 @@ defmodule Sparkline.Analysis.EpistemicFramework do
     # Length-based evidence - platform-specific thresholds (Wave 4 calibration)
     evidence =
       evidence ++
-        case {features[:platform], features.length} do
+        case {features[:platform], Map.get(features, :length, 0)} do
           # Instagram: 80-150 chars is PERFECT for caption + emoji aesthetic
           {"instagram", l} when l >= 80 and l <= 150 ->
             [%{type: :positive, strength: 0.9, reason: "Perfect Instagram caption length"}]
@@ -113,7 +119,7 @@ defmodule Sparkline.Analysis.EpistemicFramework do
     # Hashtag evidence - platform-aware (Wave 4 calibration)
     evidence =
       evidence ++
-        case {features[:platform], length(features.hashtags)} do
+        case {features[:platform], length(Map.get(features, :hashtags, []))} do
           # Instagram: 5-8 hashtags optimal, up to 30 allowed
           {"instagram", 0} ->
             [%{type: :negative, strength: 0.7, reason: "Add hashtags for Instagram discoverability"}]
@@ -157,16 +163,17 @@ defmodule Sparkline.Analysis.EpistemicFramework do
         end
 
     # Engagement triggers
+    engagement_triggers = Map.get(features, :engagement_triggers, [])
     evidence =
       evidence ++
-        Enum.map(features.engagement_triggers, fn trigger ->
+        Enum.map(engagement_triggers, fn trigger ->
           %{type: :positive, strength: 0.6, reason: "Contains #{trigger} trigger"}
         end)
 
     # Emoji evidence - platform-aware (Wave 4 calibration)
     evidence =
       evidence ++
-        case {features[:platform], length(features.emojis || [])} do
+        case {features[:platform], length(Map.get(features, :emojis, []))} do
           # Instagram/TikTok: Emojis enhance engagement
           {platform, n} when platform in ["instagram", "tiktok"] and n >= 2 and n <= 5 ->
             [%{type: :positive, strength: 0.8, reason: "Perfect emoji usage for visual platform"}]
@@ -341,4 +348,9 @@ defmodule Sparkline.Analysis.EpistemicFramework do
       true -> :very_low
     end
   end
+
+  # Type normalization helper for robust boundary handling
+  defp normalize_weak_signals(nil), do: []
+  defp normalize_weak_signals(list) when is_list(list), do: list
+  defp normalize_weak_signals(_other), do: []
 end

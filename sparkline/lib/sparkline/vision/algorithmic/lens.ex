@@ -641,9 +641,14 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
     scene = Map.get(perception_result, :scene_description, "")
     vision_result = Map.get(perception_result, :vision_result, %{})
 
-    String.contains?(String.downcase(scene), ["face", "person", "people", "portrait"]) ||
+    String.contains?(safe_downcase(scene), ["face", "person", "people", "portrait"]) ||
     Enum.any?(Map.get(vision_result, :objects_detected, []), &String.contains?(&1, "person"))
   end
+
+  # Helper to safely downcase strings, handling nil and non-binary values
+  defp safe_downcase(nil), do: ""
+  defp safe_downcase(s) when is_binary(s), do: String.downcase(s)
+  defp safe_downcase(_), do: ""
 
   defp count_faces(perception_result) do
     # Simple heuristic - in production would use actual face detection
@@ -660,17 +665,17 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
 
   defp has_eye_contact?(perception_result) do
     scene = Map.get(perception_result, :scene_description, "")
-    String.contains?(String.downcase(scene), ["looking at", "eye contact", "gazing", "direct look"])
+    String.contains?(safe_downcase(scene), ["looking at", "eye contact", "gazing", "direct look"])
   end
 
   defp has_emotional_content?(perception_result) do
     scene = Map.get(perception_result, :scene_description, "")
     emotion_words = ["happy", "sad", "angry", "excited", "surprised", "emotional", "crying", "laughing", "smiling"]
-    Enum.any?(emotion_words, &String.contains?(String.downcase(scene), &1))
+    Enum.any?(emotion_words, &String.contains?(safe_downcase(scene), &1))
   end
 
   defp detect_emotions(perception_result) do
-    scene = String.downcase(Map.get(perception_result, :scene_description, ""))
+    scene = safe_downcase(Map.get(perception_result, :scene_description, ""))
 
     emotions = []
     emotions = if String.contains?(scene, ["happy", "smiling", "joy"]), do: [:happy | emotions], else: emotions
@@ -683,7 +688,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
 
   defp has_bright_colors?(perception_result) do
     scene = Map.get(perception_result, :scene_description, "")
-    String.contains?(String.downcase(scene), ["bright", "vibrant", "colorful", "vivid", "saturated"])
+    String.contains?(safe_downcase(scene), ["bright", "vibrant", "colorful", "vivid", "saturated"])
   end
 
   defp has_text_overlay?(perception_result) do
@@ -691,7 +696,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
     ocr_regions = Map.get(perception_result, :text_regions, [])
     scene = Map.get(perception_result, :scene_description, "")
 
-    length(ocr_regions) > 0 || String.contains?(String.downcase(scene), ["text", "caption", "title", "headline"])
+    length(ocr_regions) > 0 || String.contains?(safe_downcase(scene), ["text", "caption", "title", "headline"])
   end
 
   defp assess_text_readability(perception_result) do
@@ -717,11 +722,11 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
   defp has_data_visualization?(perception_result) do
     scene = Map.get(perception_result, :scene_description, "")
     viz_terms = ["chart", "graph", "diagram", "infographic", "data", "statistics", "metrics"]
-    Enum.any?(viz_terms, &String.contains?(String.downcase(scene), &1))
+    Enum.any?(viz_terms, &String.contains?(safe_downcase(scene), &1))
   end
 
   defp detect_viz_types(perception_result) do
-    scene = String.downcase(Map.get(perception_result, :scene_description, ""))
+    scene = safe_downcase(Map.get(perception_result, :scene_description, ""))
 
     types = []
     types = if String.contains?(scene, ["bar chart", "bar graph"]), do: [:bar_chart | types], else: types
@@ -738,7 +743,7 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
 
     # Memes typically have text at top/bottom or recognizable formats
     has_top_bottom_text = length(text_regions) >= 2
-    mentions_meme = String.contains?(String.downcase(scene), ["meme", "comic", "reaction"])
+    mentions_meme = String.contains?(safe_downcase(scene), ["meme", "comic", "reaction"])
 
     has_top_bottom_text || mentions_meme
   end
@@ -775,8 +780,13 @@ defmodule Sparkline.Vision.Algorithmic.Lens do
       acc + length(String.split(text))
     end)
 
-    text_count < 20 && String.length(scene) > 0
+    # Use safe_string_length to handle nil or non-binary scenes
+    text_count < 20 && safe_string_length(scene) > 0
   end
+
+  defp safe_string_length(nil), do: 0
+  defp safe_string_length(s) when is_binary(s), do: String.length(s)
+  defp safe_string_length(_), do: 0
 
   defp adjust_weight_for_platform(base_weight, signal_key, platform) do
     # Platform-specific weight adjustments

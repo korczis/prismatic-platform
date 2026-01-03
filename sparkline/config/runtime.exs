@@ -62,6 +62,58 @@ config :sparkline, Sparkline.Vision,
   daily_cost_limit: System.get_env("VISION_DAILY_COST_LIMIT", "100.00") |> Decimal.new(),
   alert_at_cost_percentage: String.to_float(System.get_env("VISION_COST_ALERT_PERCENTAGE", "0.80"))
 
+# Feature Flags Configuration (All Environments)
+config :sparkline, :feature_flags, %{
+  vision_processing: %{
+    enabled: System.get_env("FF_VISION_ENABLED", "false") == "true",
+    rollout_percentage: String.to_integer(System.get_env("FF_VISION_ROLLOUT", "0")),
+    allowed_users: System.get_env("FF_VISION_USERS", "") |> String.split(",", trim: true),
+    allowed_workspaces: System.get_env("FF_VISION_WORKSPACES", "") |> String.split(",", trim: true),
+    description: "Vision processing with Vix/libvips backend"
+  },
+  image_preflight: %{
+    enabled: System.get_env("FF_PREFLIGHT_ENABLED", "false") == "true",
+    rollout_percentage: String.to_integer(System.get_env("FF_PREFLIGHT_ROLLOUT", "0")),
+    allowed_users: System.get_env("FF_PREFLIGHT_USERS", "") |> String.split(",", trim: true),
+    allowed_workspaces: System.get_env("FF_PREFLIGHT_WORKSPACES", "") |> String.split(",", trim: true),
+    description: "Image preflight validation"
+  },
+  anthropic_vision: %{
+    enabled: System.get_env("FF_ANTHROPIC_ENABLED", "true") == "true",
+    rollout_percentage: String.to_integer(System.get_env("FF_ANTHROPIC_ROLLOUT", "100")),
+    allowed_users: [],
+    allowed_workspaces: [],
+    description: "Anthropic Claude vision API"
+  }
+}
+
+# Monitoring Configuration
+config :sparkline, :telemetry,
+  reporting_interval: String.to_integer(System.get_env("TELEMETRY_INTERVAL", "60000")),  # 1 minute
+  error_threshold: String.to_float(System.get_env("ERROR_THRESHOLD", "0.5")),  # 50% triggers rollback
+  preflight_threshold: String.to_float(System.get_env("PREFLIGHT_THRESHOLD", "0.75"))  # 75% triggers rollback
+
+# Health Check Configuration
+config :sparkline, :health,
+  memory_limit_mb: String.to_integer(System.get_env("MEMORY_LIMIT_MB", "2048")),
+  disk_space_min_mb: String.to_integer(System.get_env("DISK_SPACE_MIN_MB", "100"))
+
+# Rollback Configuration
+config :sparkline, :rollback,
+  auto_rollback: System.get_env("AUTO_ROLLBACK", "true") == "true",
+  rollback_timeout: String.to_integer(System.get_env("ROLLBACK_TIMEOUT", "300000"))  # 5 minutes
+
+# External Services
+config :sparkline, :external_services,
+  datadog_api_key: System.get_env("DATADOG_API_KEY"),
+  pagerduty_key: System.get_env("PAGERDUTY_KEY"),
+  slack_webhook_url: System.get_env("SLACK_WEBHOOK_URL")
+
+# Redis Configuration (if used)
+if redis_url = System.get_env("REDIS_URL") do
+  config :sparkline, :redis_url, redis_url
+end
+
 if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||

@@ -88,8 +88,11 @@ defmodule Sparkline.Core.DistributionSimulator do
     target_audience = Keyword.get(options, :target_audience, "general")
     content_goal = Keyword.get(options, :content_goal, "engagement")
 
+    # Ensure we have a valid seed (default to hash of current time if nil)
+    valid_seed = deterministic_seed || :erlang.phash2({System.monotonic_time(), self()})
+
     # Initialize deterministic RNG
-    :rand.seed(:exsss, {deterministic_seed, deterministic_seed, deterministic_seed})
+    :rand.seed(:exsss, {valid_seed, valid_seed, valid_seed})
 
     # Run parallel simulations for performance
     # Ensure chunk_size is at least 1

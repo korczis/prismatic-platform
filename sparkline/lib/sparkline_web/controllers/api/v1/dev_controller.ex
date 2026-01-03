@@ -18,6 +18,7 @@ defmodule SparklineWeb.Api.V1.DevController do
   """
   use SparklineWeb, :controller
   use OpenApiSpex.ControllerSpecs
+  alias SparklineWeb.JsonUtils
 
   alias Sparkline.Auth
   alias Sparkline.Auth.UserToken
@@ -61,9 +62,11 @@ defmodule SparklineWeb.Api.V1.DevController do
         nil ->
           conn
           |> put_status(:not_found)
-          |> json(%{
-            error: "not_found",
-            message: "No user found with email: #{email}"
+          |> JsonUtils.safe_json(%{
+            error: %{
+              code: "not_found",
+              message: "No user found with email: #{email}"
+            }
           })
 
         user ->
@@ -73,7 +76,7 @@ defmodule SparklineWeb.Api.V1.DevController do
             {:ok, token, expires_at} ->
               conn
               |> put_status(:ok)
-              |> json(%{
+              |> JsonUtils.safe_json(%{
                 confirmation_token: token,
                 expires_at: DateTime.to_iso8601(expires_at),
                 message: "New confirmation token generated",
@@ -83,9 +86,11 @@ defmodule SparklineWeb.Api.V1.DevController do
             {:error, reason} ->
               conn
               |> put_status(:internal_server_error)
-              |> json(%{
-                error: "token_generation_failed",
-                message: "Failed to generate confirmation token: #{inspect(reason)}"
+              |> JsonUtils.safe_json(%{
+                error: %{
+                  code: "token_generation_failed",
+                  message: "Failed to generate confirmation token: #{inspect(reason)}"
+                }
               })
           end
       end
@@ -142,9 +147,11 @@ defmodule SparklineWeb.Api.V1.DevController do
         nil ->
           conn
           |> put_status(:not_found)
-          |> json(%{
-            error: "not_found",
-            message: "No user found with email: #{email}"
+          |> JsonUtils.safe_json(%{
+            error: %{
+              code: "not_found",
+              message: "No user found with email: #{email}"
+            }
           })
 
         user ->
@@ -157,7 +164,7 @@ defmodule SparklineWeb.Api.V1.DevController do
 
               conn
               |> put_status(:ok)
-              |> json(%{
+              |> JsonUtils.safe_json(%{
                 reset_token: encoded_token,
                 expires_at: DateTime.to_iso8601(expires_at),
                 message: "Password reset token generated",
@@ -167,9 +174,11 @@ defmodule SparklineWeb.Api.V1.DevController do
             {:error, reason} ->
               conn
               |> put_status(:internal_server_error)
-              |> json(%{
-                error: "token_generation_failed",
-                message: "Failed to generate reset token: #{inspect(reason)}"
+              |> JsonUtils.safe_json(%{
+                error: %{
+                  code: "token_generation_failed",
+                  message: "Failed to generate reset token: #{inspect(reason)}"
+                }
               })
           end
       end
@@ -180,13 +189,13 @@ defmodule SparklineWeb.Api.V1.DevController do
     def get_confirmation_token(conn, _params) do
       conn
       |> put_status(:not_found)
-      |> json(%{error: "not_found", message: "Endpoint not available"})
+      |> JsonUtils.safe_json(%{error: %{code: "not_found", message: "Endpoint not available"}})
     end
 
     def get_reset_token(conn, _params) do
       conn
       |> put_status(:not_found)
-      |> json(%{error: "not_found", message: "Endpoint not available"})
+      |> JsonUtils.safe_json(%{error: %{code: "not_found", message: "Endpoint not available"}})
     end
   end
 end

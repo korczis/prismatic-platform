@@ -7,7 +7,8 @@ RUN apk add --no-cache \
     build-base \
     npm \
     git \
-    python3
+    python3 \
+    vips-dev
 
 # Set environment variables
 ENV MIX_ENV=prod
@@ -52,7 +53,8 @@ RUN apk add --no-cache \
     openssl \
     ncurses-libs \
     libstdc++ \
-    libgcc
+    libgcc \
+    vips
 
 # Create app user
 RUN addgroup -g 1000 sparkline && \
@@ -72,7 +74,7 @@ USER sparkline
 
 # Set environment variables
 ENV HOME=/app \
-    PORT=4000 \
+    PORT=8080 \
     MIX_ENV=prod \
     REPLACE_OS_VARS=true
 
@@ -81,7 +83,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD /app/bin/sparkline eval "Sparkline.HealthCheck.healthy?()" || exit 1
 
 # Expose port
-EXPOSE 4000
+EXPOSE 8080
 
 # Start command
 CMD ["bin/sparkline", "start"]

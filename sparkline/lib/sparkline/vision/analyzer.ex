@@ -42,7 +42,7 @@ defmodule Sparkline.Vision.Analyzer do
 
   require Logger
 
-  alias Sparkline.Vision.{AnalysisResult, Perception, Limits}
+  alias Sparkline.Vision.{AnalysisResult, Perception, Limits, ImagePreflight}
   alias Sparkline.Vision.Safety.{HallucinationGuard, TruthLaundering}
   alias Sparkline.Vision.Integration.ConfidenceFusion
   alias Sparkline.Vision.Algorithmic.Lens, as: AlgorithmicLens
@@ -146,16 +146,29 @@ defmodule Sparkline.Vision.Analyzer do
   """
   @spec analyze(binary() | String.t(), keyword()) :: {:ok, AnalysisResult.t()} | {:error, term()}
   def analyze(image_data, opts \\ []) do
+    # Allow mock injection for testing
+    impl = Application.get_env(:sparkline, :vision_analyzer_impl)
+
+    if impl && impl != __MODULE__ do
+      impl.analyze(image_data, opts)
+    else
+      do_analyze(image_data, opts)
+    end
+  end
+
+  defp do_analyze(image_data, opts) do
     request_id = generate_request_id()
     start_time = System.monotonic_time(:millisecond)
 
-    # Extract epistemic parameters
-    base_confidence = Keyword.get(opts, :base_epistemic_confidence, 0.50)
-    epistemic_context = Keyword.get(opts, :epistemic_context, %{})
+    # ALPHA SQUAD: Ultimate safety wrapper
+    try do
+      # Extract epistemic parameters
+      base_confidence = Keyword.get(opts, :base_epistemic_confidence, 0.50)
+      epistemic_context = Keyword.get(opts, :epistemic_context, %{})
 
     with {:ok, validated_opts} <- validate_options(opts),
-         # ENFORCE SAFETY LIMITS BEFORE ANY PROCESSING
-         {:ok, safe_image_data, image_metadata} <- enforce_vision_limits(image_data, request_id),
+         # PREFLIGHT SAFETY CHECKS WITH AUTO-RESIZE
+         {:ok, safe_image_data, image_metadata} <- preflight_image_safety(image_data, request_id),
          # Run perception layer with safe image data
          {:ok, perception_result} <- run_perception_layer(safe_image_data, validated_opts),
          # Apply safety checks
@@ -208,78 +221,193 @@ defmodule Sparkline.Vision.Analyzer do
           reason: inspect(reason)
         )
         error
+      end
+    rescue
+      error ->
+        Logger.error("Vision analyzer crashed: #{inspect(error)}", request_id: request_id)
+        {:error, {:vision_rejected, {:analyzer_crash, %{
+          error_message: "Vision analysis failed",
+          crash_info: inspect(error),
+          request_id: request_id
+        }}}}
     end
   end
 
   # Private pipeline functions
 
-  defp enforce_vision_limits(image_data, request_id) when is_binary(image_data) do
+  defp preflight_image_safety(image_data, request_id) when is_binary(image_data) do
     case String.starts_with?(image_data, ["http://", "https://"]) do
       true ->
-        # URL provided, skip local validation (provider will handle)
-        Logger.debug("URL provided, skipping local vision limits", request_id: request_id)
-        {:ok, image_data, %{input_type: :url}}
+        # URL provided, skip local preflight (provider will handle)
+        Logger.debug("URL provided, skipping preflight validation", request_id: request_id)
+        {:ok, image_data, %{
+          input_type: :url,
+          vision_status: "accepted",
+          preflight_status: "skipped_url"
+        }}
 
       false ->
-        # Binary data, enforce limits
-        case Limits.validate_image(image_data) do
-          {:ok, :valid} ->
-            Logger.debug("Image passes all safety limits", request_id: request_id)
-            {:ok, image_data, %{
+        # Binary data, run preflight safety checks
+        Logger.debug("Running preflight safety checks for binary image", request_id: request_id)
+
+        case ImagePreflight.normalize_for_vision(image_data) do
+          {:ok, normalized_data, preflight_meta} ->
+            # Preflight success - image is safe for vision analysis
+            vision_status = case preflight_meta.status do
+              :accepted -> "accepted"
+              :resized -> "resized"
+              _ -> "processed"
+            end
+
+            metadata = %{
               input_type: :binary,
-              vision_status: :accepted,
-              original_size: byte_size(image_data)
-            }}
+              vision_status: vision_status,
+              preflight_status: "passed",
+              preflight_metadata: preflight_meta,
+              original_size: byte_size(image_data),
+              final_size: byte_size(normalized_data)
+            }
 
-          {:ok, :needs_downscale, dimensions} ->
-            # Attempt to downscale
-            Logger.info("Image needs downscaling from #{inspect(dimensions)}", request_id: request_id)
-            new_dimensions = Limits.calculate_downscale_dimensions(dimensions)
+            # Add resize-specific metadata if applicable
+            metadata = case preflight_meta do
+              %{status: :resized, original_dimensions: orig_dims, resize_duration_ms: duration} ->
+                Map.merge(metadata, %{
+                  was_resized: true,
+                  original_dimensions: orig_dims,
+                  target_dimensions: preflight_meta.dimensions,
+                  resize_duration_ms: duration
+                })
+              _ ->
+                Map.put(metadata, :was_resized, false)
+            end
 
-            # Downscale the image
-            {:ok, downscaled_data} = Limits.downscale_image(image_data, new_dimensions)
-            {:ok, downscaled_data, %{
-              input_type: :binary,
-              vision_status: :downscaled,
-              original_dimensions: dimensions,
-              target_dimensions: new_dimensions,
-              original_size: byte_size(image_data)
-            }}
+            Logger.debug("Preflight success: #{vision_status}", request_id: request_id)
+            {:ok, normalized_data, metadata}
 
-          {:error, reason} ->
-            # Hard rejection
-            {:error, {:vision_rejected, reason}}
+          {:rejected, reason, preflight_meta} ->
+            # Preflight rejection - do not proceed with vision analysis
+            Logger.warning("Preflight rejection: #{reason}", request_id: request_id)
+            {:error, {:vision_rejected, {reason, preflight_meta}}}
         end
     end
   end
 
-  defp enforce_vision_limits(_, _request_id) do
+  defp preflight_image_safety(_, _request_id) do
     {:error, {:vision_rejected, :invalid_input}}
   end
 
   defp build_rejection_result(reason, request_id, start_time) do
     processing_time = System.monotonic_time(:millisecond) - start_time
-    error_message = Limits.format_error(reason)
+
+    # Handle both old and new rejection reason formats
+    {rejection_code, error_message, preflight_meta} = case reason do
+      {preflight_reason, preflight_metadata} when is_map(preflight_metadata) ->
+        # New preflight rejection format
+        error_msg = Map.get(preflight_metadata, :error, "Image preflight failed")
+        {preflight_reason, error_msg, preflight_metadata}
+
+      legacy_reason ->
+        # Legacy rejection format
+        error_msg = Limits.format_error(legacy_reason)
+        {legacy_reason, error_msg, %{}}
+    end
+
+    # Build vision-rejected metadata with proper JSON serialization
+    vision_input_metadata = case preflight_meta do
+      %{} = meta when map_size(meta) > 0 ->
+        # Include preflight metadata, ensure JSON serializable
+        %{
+          preflight_status: "failed",
+          rejection_reason: rejection_code,
+          preflight_details: serialize_metadata_safely(meta)
+        }
+      _ ->
+        # Legacy or empty metadata
+        %{
+          preflight_status: "failed",
+          rejection_reason: rejection_code
+        }
+    end
 
     rejection_result = %{
       request_id: request_id,
-      vision_status: :rejected,
-      rejection_reason: reason,
+      vision_status: "rejected",  # String for API consistency
+      rejection_reason: rejection_code,
       error_message: error_message,
-      vision_input: nil,
+      vision_input: vision_input_metadata,
       timestamp: DateTime.utc_now(),
       processing_time_ms: processing_time,
-      recommendations: %{
-        for_users: [
-          "Please ensure your image is under #{Limits.max_file_size_mb()}MB",
-          "Maximum dimension allowed is #{Limits.max_dimension_px()}px",
-          "Supported formats: #{Enum.join(Limits.supported_formats(), ", ")}"
-        ]
-      }
+      recommendations: build_rejection_recommendations(rejection_code)
     }
 
     {:error, {:vision_rejected, rejection_result}}
   end
+
+  # Build user-friendly recommendations based on rejection reason
+  defp build_rejection_recommendations(reason) do
+    case reason do
+      :resize_timeout ->
+        %{
+          for_users: [
+            "Image resize timed out - please use a smaller image",
+            "Try manually resizing to #{ImagePreflight.max_dimension_px()}px or smaller",
+            "Maximum allowed dimension is #{ImagePreflight.max_dimension_px()}px"
+          ]
+        }
+
+      :resize_failed ->
+        %{
+          for_users: [
+            "Image processing failed - please try a different image",
+            "Manually resize to #{ImagePreflight.max_dimension_px()}px or smaller",
+            "Supported formats: PNG, JPEG, WebP"
+          ]
+        }
+
+      :invalid_format ->
+        %{
+          for_users: [
+            "Unsupported image format detected",
+            "Please use PNG, JPEG, or WebP format",
+            "Ensure the image file is not corrupted"
+          ]
+        }
+
+      _ ->
+        # Legacy recommendations
+        %{
+          for_users: [
+            "Please ensure your image is under #{Limits.max_file_size_mb()}MB",
+            "Maximum dimension allowed is #{Limits.max_dimension_px()}px",
+            "Supported formats: #{Enum.join(Limits.supported_formats(), ", ")}"
+          ]
+        }
+    end
+  end
+
+  # Safely serialize metadata for JSON output
+  defp serialize_metadata_safely(meta) when is_map(meta) do
+    meta
+    |> Enum.reduce(%{}, fn {key, value}, acc ->
+      safe_key = case key do
+        atom when is_atom(atom) -> Atom.to_string(atom)
+        str when is_binary(str) -> str
+        _ -> inspect(key)
+      end
+
+      safe_value = case value do
+        val when is_atom(val) -> Atom.to_string(val)
+        val when is_binary(val) or is_number(val) or is_boolean(val) -> val
+        {w, h} when is_integer(w) and is_integer(h) -> %{width: w, height: h}
+        val when is_map(val) -> serialize_metadata_safely(val)
+        _ -> inspect(value)
+      end
+
+      Map.put(acc, safe_key, safe_value)
+    end)
+  end
+
+  defp serialize_metadata_safely(value), do: inspect(value)
 
   defp run_perception_layer(image_data, opts) do
     # Check budget before expensive operations
@@ -292,6 +420,12 @@ defmodule Sparkline.Vision.Analyzer do
          ) do
       {:ok, perception_result}
     else
+      # Pass through strict mode errors directly
+      {:error, :vision_provider_required} = error -> error
+      {:error, :anthropic_api_key_missing} = error -> error
+      {:error, :openai_api_key_missing} = error -> error
+      {:error, :vision_provider_unavailable} = error -> error
+      # Wrap other errors
       {:error, reason} -> {:error, {:perception_failed, reason}}
     end
   end

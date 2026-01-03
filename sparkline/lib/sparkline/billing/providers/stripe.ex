@@ -282,9 +282,9 @@ defmodule Sparkline.Billing.Providers.Stripe do
       Repo.all(
         from i in Invoice,
           where: i.workspace_id == ^workspace.id,
-          where: i.created_at >= ^start_date,
-          where: i.created_at <= ^end_date,
-          order_by: [desc: i.created_at]
+          where: i.inserted_at >= ^start_date,
+          where: i.inserted_at <= ^end_date,
+          order_by: [desc: i.inserted_at]
       )
 
     {:ok, invoices}

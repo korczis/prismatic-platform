@@ -3,7 +3,7 @@ defmodule SparklineWeb.Plugs.RequestValidator do
   Input validation and sanitization plug.
   """
   import Plug.Conn
-  import Phoenix.Controller, only: [json: 2]
+  alias SparklineWeb.JsonUtils
 
   # 10MB
   @max_body_size 10_485_760
@@ -20,7 +20,12 @@ defmodule SparklineWeb.Plugs.RequestValidator do
       {:error, reason} ->
         conn
         |> put_status(400)
-        |> json(%{error: "Bad Request", message: reason})
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "bad_request",
+            message: reason
+          }
+        })
         |> halt()
     end
   end

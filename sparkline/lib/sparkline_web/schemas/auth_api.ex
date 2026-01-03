@@ -320,7 +320,7 @@ defmodule SparklineWeb.Schemas.AuthApi do
     @moduledoc """
     Response schema for successful token refresh.
 
-    Contains new access token information.
+    Contains new access and refresh tokens (token rotation).
     """
 
     OpenApiSpex.schema(%{
@@ -331,11 +331,16 @@ defmodule SparklineWeb.Schemas.AuthApi do
       properties: %{
         data: %Schema{
           type: :object,
-          required: [:access_token, :token_type, :expires_in],
+          required: [:access_token, :refresh_token, :token_type, :expires_in],
           properties: %{
             access_token: %Schema{
               type: :string,
               description: "New JWT access token",
+              example: "***REMOVED***"
+            },
+            refresh_token: %Schema{
+              type: :string,
+              description: "New JWT refresh token (token rotation)",
               example: "***REMOVED***"
             },
             token_type: %Schema{
@@ -354,6 +359,7 @@ defmodule SparklineWeb.Schemas.AuthApi do
       example: %{
         data: %{
           access_token: "***REMOVED***.newtoken.signature",
+          refresh_token: "***REMOVED***.newrefresh.signature",
           token_type: "Bearer",
           expires_in: 900
         }

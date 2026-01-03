@@ -5,6 +5,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   use SparklineWeb, :controller
   use OpenApiSpex.ControllerSpecs
+  alias SparklineWeb.JsonUtils
 
   alias Sparkline.Analysis
 
@@ -232,7 +233,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     workspace_id = conn.assigns.current_workspace_id
     stats = Analysis.get_statistics(workspace_id)
 
-    json(conn, %{
+    JsonUtils.safe_json(conn, %{
       data: %{
         total_analyses: stats.total || 0,
         completed: stats.completed || 0,

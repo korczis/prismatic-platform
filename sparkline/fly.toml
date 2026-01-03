@@ -1,0 +1,72 @@
+# Fly.io deployment configuration for Sparkline backend
+# Generated for Phoenix/Elixir application with PostgreSQL database
+
+app = "sparkline"
+primary_region = "sjc"
+kill_signal = "SIGTERM"
+
+[build]
+
+[deploy]
+  release_command = "bin/sparkline eval Sparkline.Release.migrate"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "15s"
+    method = "GET"
+    timeout = "10s"
+    path = "/health"
+
+[env]
+  PHX_SERVER = "true"
+  PHX_HOST = "sparkline.fly.dev"
+  PORT = "8080"
+  MIX_ENV = "prod"
+
+  # Feature flags for production (vision processing enabled)
+  FF_VISION_ENABLED = "true"
+  FF_VISION_ROLLOUT = "100"
+  FF_PREFLIGHT_ENABLED = "true"
+  FF_PREFLIGHT_ROLLOUT = "100"
+  FF_ANTHROPIC_ENABLED = "true"
+  FF_ANTHROPIC_ROLLOUT = "100"
+
+  # Vision configuration
+  VISION_ANALYSIS_ENABLED = "true"
+  VISION_PROVIDER = "anthropic"
+  VISION_FALLBACK_ENABLED = "true"
+  VISION_MAX_COST = "0.50"
+  VISION_RATE_LIMIT = "100"
+  VISION_MAX_CONCURRENT = "3"
+  VISION_DAILY_COST_LIMIT = "100.00"
+
+  # OCR Configuration
+  TESSERACT_PATH = "/usr/bin/tesseract"
+  TESSERACT_LANG = "eng"
+
+  # Safety and monitoring
+  OCR_CONFIDENCE_THRESHOLD = "0.70"
+  TRUTH_LAUNDERING_THRESHOLD = "0.50"
+  AUTO_ROLLBACK = "true"
+  MEMORY_LIMIT_MB = "2048"
+
+[[vm]]
+  memory = "2gb"
+  cpu_kind = "shared"
+  cpus = 2
+
+[[mounts]]
+  source = "sparkline_data"
+  destination = "/app/tmp"
+
+[metrics]
+  port = 9091
+  path = "/metrics"

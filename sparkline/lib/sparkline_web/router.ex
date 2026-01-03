@@ -55,6 +55,7 @@ defmodule SparklineWeb.Router do
   """
 
   use SparklineWeb, :router
+  import Plug.Conn
 
   pipeline :api_spec do
     plug OpenApiSpex.Plug.PutApiSpec, module: SparklineWeb.ApiSpec
@@ -67,6 +68,31 @@ defmodule SparklineWeb.Router do
     plug :put_root_layout, html: {SparklineWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug :fetch_current_user
+  end
+
+  pipeline :require_authenticated_user do
+    plug :ensure_authenticated
+  end
+
+  defp fetch_current_user(conn, _opts) do
+    if user_token = get_session(conn, :user_token) do
+      user = Sparkline.Auth.get_user_by_session_token(user_token)
+      assign(conn, :current_user, user)
+    else
+      assign(conn, :current_user, nil)
+    end
+  end
+
+  defp ensure_authenticated(conn, _opts) do
+    if conn.assigns[:current_user] do
+      conn
+    else
+      conn
+      |> put_flash(:error, "You must be logged in to access this page")
+      |> redirect(to: "/auth/log-in")
+      |> halt()
+    end
   end
 
   pipeline :api do
@@ -79,6 +105,12 @@ defmodule SparklineWeb.Router do
 
   pipeline :jwt_auth do
     plug SparklineWeb.Plugs.JwtAuth
+  end
+
+  # JWT auth with workspace loading for billing/workspace operations
+  pipeline :jwt_auth_with_workspace do
+    plug SparklineWeb.Plugs.JwtAuth
+    plug SparklineWeb.Plugs.LoadWorkspace
   end
 
   pipeline :security do
@@ -126,12 +158,34 @@ defmodule SparklineWeb.Router do
   scope "/", SparklineWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    # Landing page
+    live "/", LandingLive, :index
 
-    # Vision Analysis LiveView
+    # Authentication pages (no auth required)
+    scope "/auth" do
+      live "/sign-up", Auth.SignUpLive, :index
+      live "/log-in", Auth.LogInLive, :index
+      post "/register", UserSessionController, :register
+      post "/session", UserSessionController, :create
+      delete "/session", UserSessionController, :delete
+    end
+
+    # App pages (authentication required)
+    scope "/app" do
+      pipe_through :require_authenticated_user
+
+      live_session :authenticated,
+        on_mount: [{SparklineWeb.UserAuth, :ensure_authenticated}] do
+        live "/", App.HomeLive, :index
+        live "/usage", App.UsageLive, :index
+        live "/subscription", App.SubscriptionLive, :index
+        live "/settings", App.SettingsLive, :index
+      end
+    end
+
+    # Legacy routes (keeping for compatibility)
+    get "/legacy", PageController, :home
     live "/vision", VisionUploadLive, :index
-
-    # Vision Results Demo (Progressive Disclosure UI)
     live "/vision/demo", VisionDemoLive, :index
   end
 
@@ -184,18 +238,23 @@ defmodule SparklineWeb.Router do
     end
   end
 
-  # Authenticated endpoints with JWT
+  # Authenticated endpoints with JWT (no workspace needed)
   scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
     pipe_through [:api, :api_spec, :security, :jwt_auth]
 
     # Auth endpoints requiring authentication
     post "/auth/logout", AuthController, :logout
 
-    # User profile management
+    # User profile management (no workspace needed)
     get "/me", UserController, :me
     put "/me", UserController, :update
     put "/me/password", UserController, :change_password
     delete "/me", UserController, :delete
+  end
+
+  # Authenticated endpoints with JWT + Workspace context
+  scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
+    pipe_through [:api, :api_spec, :security, :jwt_auth_with_workspace]
 
     # Workspace management
     resources "/workspaces", WorkspaceController do
@@ -203,7 +262,7 @@ defmodule SparklineWeb.Router do
       resources "/api_keys", ApiKeyController
     end
 
-    # Billing management
+    # Billing management (requires workspace context)
     scope "/billing" do
       get "/subscription", BillingController, :subscription
       put "/subscription", BillingController, :update_subscription

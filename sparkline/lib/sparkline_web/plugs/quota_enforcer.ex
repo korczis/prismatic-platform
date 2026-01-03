@@ -15,7 +15,7 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
     * `:skip_if` - Function that receives the conn and returns true to skip quota check
   """
   import Plug.Conn
-  import Phoenix.Controller
+  alias SparklineWeb.JsonUtils
 
   alias Sparkline.Billing
   alias Sparkline.Billing.LedgerIntegration
@@ -53,7 +53,12 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
 
           conn
           |> put_status(:unauthorized)
-          |> json(%{error: "Workspace not found"})
+          |> JsonUtils.safe_json(%{
+            error: %{
+              code: "workspace_not_found",
+              message: "Workspace not found"
+            }
+          })
           |> halt()
 
         _ ->
@@ -100,14 +105,16 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
 
         conn
         |> put_status(:payment_required)
-        |> json(%{
-          error: "insufficient_credits",
-          message: "You don't have enough credits to perform this analysis",
-          details: %{
-            required_credits: 1,
-            event_type: event_type
-          },
-          upgrade_url: "/billing/plans"
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "insufficient_credits",
+            message: "You don't have enough credits to perform this analysis",
+            details: %{
+              required_credits: 1,
+              event_type: event_type,
+              upgrade_url: "/billing/plans"
+            }
+          }
         })
         |> halt()
 
@@ -116,7 +123,12 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
 
         conn
         |> put_status(:internal_server_error)
-        |> json(%{error: "Credit system temporarily unavailable"})
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "credit_system_unavailable",
+            message: "Credit system temporarily unavailable"
+          }
+        })
         |> halt()
     end
   end
@@ -134,11 +146,12 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
 
         conn
         |> put_status(:payment_required)
-        |> json(%{
-          error: "quota_exceeded",
-          message: "You have exceeded your #{event_type} quota for this billing period",
-          details: details,
-          upgrade_url: "/billing/upgrade"
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "quota_exceeded",
+            message: "You have exceeded your #{event_type} quota for this billing period",
+            details: Map.merge(details || %{}, %{upgrade_url: "/billing/upgrade"})
+          }
         })
         |> halt()
 
@@ -152,7 +165,12 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
 
         conn
         |> put_status(:internal_server_error)
-        |> json(%{error: "Failed to check quota"})
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "quota_check_failed",
+            message: "Failed to check quota"
+          }
+        })
         |> halt()
     end
   end

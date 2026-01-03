@@ -78,21 +78,29 @@ defmodule Sparkline.Vision.Perception do
       0.0
     end
 
-    vision_cost = if opts[:vision_enabled] != false do
-      # Use ProviderResolver to determine provider
-      provider = ProviderResolver.resolve_provider(opts)
-      estimate_vision_cost(provider, image_size)
-    else
-      0.0
-    end
+    # Check provider first to fail fast in strict mode
+    provider_result = ProviderResolver.resolve_provider(opts)
 
-    {:ok, %{
-      ocr_cost: ocr_cost,
-      vision_cost: vision_cost,
-      total_cost: ocr_cost + vision_cost,
-      currency: "USD",
-      provider: ProviderResolver.resolve_provider(opts)
-    }}
+    case provider_result do
+      {:error, reason} ->
+        # In strict mode with no provider, cost estimation fails
+        {:error, reason}
+
+      provider when is_atom(provider) ->
+        vision_cost = if opts[:vision_enabled] != false do
+          estimate_vision_cost(provider, image_size)
+        else
+          0.0
+        end
+
+        {:ok, %{
+          ocr_cost: ocr_cost,
+          vision_cost: vision_cost,
+          total_cost: ocr_cost + vision_cost,
+          currency: "USD",
+          provider: provider
+        }}
+    end
   end
 
   # Private functions
@@ -107,7 +115,7 @@ defmodule Sparkline.Vision.Perception do
       opts: opts,
       ocr_result: nil,
       vision_result: nil,
-      costs: %{ocr: 0.0, vision: 0.0},
+      costs: %{ocr: Decimal.new("0.0"), vision: Decimal.new("0.0")},
       started_at: System.monotonic_time(:millisecond)
     }}
   end
@@ -127,7 +135,7 @@ defmodule Sparkline.Vision.Perception do
       {:ok, ocr_result} ->
         {:ok, %{state |
           ocr_result: ocr_result,
-          costs: Map.put(state.costs, :ocr, ocr_result[:cost] || 0.0)
+          costs: Map.put(state.costs, :ocr, ensure_decimal(ocr_result[:cost], "0.0"))
         }}
 
       {:error, reason} ->
@@ -175,8 +183,18 @@ defmodule Sparkline.Vision.Perception do
 
   defp run_vision_llm(%{image_data: image_data, opts: opts} = state) do
     # Use ProviderResolver instead of custom logic
-    provider = ProviderResolver.resolve_provider(opts)
+    case ProviderResolver.resolve_provider(opts) do
+      {:error, reason} ->
+        # Strict mode error - fail hard
+        Logger.error("Vision provider resolution failed in strict mode: #{inspect(reason)}")
+        {:error, reason}
 
+      provider when is_atom(provider) ->
+        run_vision_llm_with_provider(state, provider, image_data, opts)
+    end
+  end
+
+  defp run_vision_llm_with_provider(state, provider, image_data, opts) do
     # Check budget before making expensive API call
     budget_check = if opts[:budget_limit] do
       # Better size checking for URLs vs binary data
@@ -188,12 +206,14 @@ defmodule Sparkline.Vision.Perception do
       end
 
       estimated_cost = estimate_vision_cost(provider, size_to_check)
-      current_total = Map.get(state.costs, :ocr, 0.0) + estimated_cost
+      ocr_cost = Map.get(state.costs, :ocr, Decimal.new("0.0"))
+      current_total = Decimal.add(ensure_decimal(ocr_cost, "0.0"), Decimal.from_float(estimated_cost))
 
-      if current_total > opts[:budget_limit] do
+      budget_limit_decimal = ensure_decimal(opts[:budget_limit], "999.99")
+      if Decimal.compare(current_total, budget_limit_decimal) == :gt do
         {:error, {:budget_exceeded, %{
           limit: opts[:budget_limit],
-          estimated: current_total
+          estimated: Decimal.to_float(current_total)
         }}}
       else
         :ok
@@ -208,27 +228,33 @@ defmodule Sparkline.Vision.Perception do
           {:ok, vision_result} ->
             {:ok, %{state |
               vision_result: vision_result,
-              costs: Map.put(state.costs, :vision, vision_result[:cost] || 0.0)
+              costs: Map.put(state.costs, :vision, ensure_decimal(vision_result[:cost], "0.0"))
             }}
 
           {:error, :missing_api_key} ->
-            # Check if fallback is enabled
-            if ProviderResolver.fallback_enabled?() do
-              # Try fallback provider if enabled
-              fallback_providers = ProviderResolver.available_providers() -- [provider]
+            # In strict mode, never fall back
+            cond do
+              ProviderResolver.strict_mode?() ->
+                Logger.error("API key missing and strict mode prevents fallback")
+                {:error, :anthropic_api_key_missing}
 
-              case try_fallback_providers(fallback_providers, image_data, opts) do
-                {:ok, vision_result} ->
-                  {:ok, %{state |
-                    vision_result: vision_result,
-                    costs: Map.put(state.costs, :vision, vision_result[:cost] || 0.0)
-                  }}
+              ProviderResolver.fallback_enabled?() ->
+                # Try fallback provider if enabled
+                fallback_providers = ProviderResolver.available_providers() -- [provider]
 
-                {:error, reason} ->
-                  handle_vision_failure(state, reason)
-              end
-            else
-              handle_vision_failure(state, :missing_api_key)
+                case try_fallback_providers(fallback_providers, image_data, opts) do
+                  {:ok, vision_result} ->
+                    {:ok, %{state |
+                      vision_result: vision_result,
+                      costs: Map.put(state.costs, :vision, ensure_decimal(vision_result[:cost], "0.0"))
+                    }}
+
+                  {:error, reason} ->
+                    handle_vision_failure(state, reason)
+                end
+
+              true ->
+                handle_vision_failure(state, :missing_api_key)
             end
 
           {:error, reason} ->
@@ -290,9 +316,15 @@ defmodule Sparkline.Vision.Perception do
         }}
 
       {:error, :missing_api_key} ->
-        # Fallback to a detailed mock if no API key
-        Logger.warning("OpenAI API key not configured, using detailed mock response")
-        perform_vision_analysis_mock(image_data, opts)
+        if ProviderResolver.strict_mode?() do
+          # In strict mode, never use mock
+          Logger.error("OpenAI API key not configured and strict mode prevents mock")
+          {:error, :missing_api_key}
+        else
+          # Fallback to a detailed mock if no API key
+          Logger.warning("OpenAI API key not configured, using detailed mock response")
+          perform_vision_analysis_mock(image_data, opts)
+        end
 
       {:error, reason} = error ->
         Logger.error("OpenAI vision analysis failed: #{inspect(reason)}")
@@ -434,9 +466,14 @@ defmodule Sparkline.Vision.Perception do
       ocr_confidence: extract_confidence(state.ocr_result),
       vision_confidence: extract_confidence(state.vision_result),
       cost_breakdown: %{
-        ocr: Map.get(state.costs, :ocr, 0.0),
-        vision: Map.get(state.costs, :vision, 0.0),
-        total: Map.get(state.costs, :ocr, 0.0) + Map.get(state.costs, :vision, 0.0),
+        ocr: Decimal.to_float(Map.get(state.costs, :ocr, Decimal.new("0.0"))),
+        vision: Decimal.to_float(Map.get(state.costs, :vision, Decimal.new("0.0"))),
+        total: Decimal.to_float(
+          Decimal.add(
+            Map.get(state.costs, :ocr, Decimal.new("0.0")),
+            Map.get(state.costs, :vision, Decimal.new("0.0"))
+          )
+        ),
         currency: "USD"
       },
       provider_metadata: %{
@@ -535,6 +572,19 @@ defmodule Sparkline.Vision.Perception do
     size_factor = image_size_bytes / (1024 * 1024)  # Per MB
     base_cost + (size_factor * 0.004)
   end
+
+  # Helper function to ensure a value is a Decimal
+  defp ensure_decimal(nil, default), do: Decimal.new(default)
+  defp ensure_decimal(%Decimal{} = decimal, _default), do: decimal
+  defp ensure_decimal(value, _default) when is_float(value), do: Decimal.from_float(value)
+  defp ensure_decimal(value, _default) when is_integer(value), do: Decimal.new(value)
+  defp ensure_decimal(value, default) when is_binary(value) do
+    case Decimal.parse(value) do
+      {decimal, _remaining} -> decimal
+      :error -> Decimal.new(default)
+    end
+  end
+  defp ensure_decimal(_value, default), do: Decimal.new(default)
 end
 
 # PerceptionResult is defined in separate file: perception_result.ex

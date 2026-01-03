@@ -296,6 +296,9 @@ defmodule Sparkline.Core.EpistemicSafety do
   end
 
   defp calculate_signal_strength(features, weak_signals) do
+    # Normalize weak_signals to ensure it's always a list
+    weak_signals = normalize_weak_signals_to_list(weak_signals)
+
     # Wave 4: More pragmatic signal calculation
 
     # Fast path: If we have content and platform, that's usually sufficient
@@ -521,4 +524,9 @@ defmodule Sparkline.Core.EpistemicSafety do
     # For now, we assume compliance
     :ok
   end
+
+  # Type normalization helper for robust boundary handling
+  defp normalize_weak_signals_to_list(nil), do: []
+  defp normalize_weak_signals_to_list(list) when is_list(list), do: list
+  defp normalize_weak_signals_to_list(_other), do: []
 end

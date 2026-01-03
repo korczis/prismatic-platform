@@ -22,12 +22,19 @@ defmodule Sparkline.Application do
       {DynamicSupervisor, strategy: :one_for_one, name: Sparkline.AnalysisSupervisor},
       {DynamicSupervisor, strategy: :one_for_one, name: Sparkline.WorkerSupervisor},
 
+      # Feature Flags & Monitoring (Production Deployment)
+      Sparkline.FeatureFlags,
+      Sparkline.Telemetry.VisionReporter,
+
       # Core Services
       Sparkline.Services.HealthCheck,
       Sparkline.Services.Telemetry,
 
       # Rate Limiter
       Sparkline.Auth.RateLimiter,
+
+      # HTTP Client for Image Ingestion
+      {Finch, name: SparklineFinch},
 
       # Background Jobs
       Sparkline.Jobs.UsageAggregator,

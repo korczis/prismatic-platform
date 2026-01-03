@@ -47,8 +47,19 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
       iex> Enum.at(guarded.text_regions, 1).text
       "[UNREADABLE]"
   """
-  @spec apply_guard(map()) :: {:ok, map()} | {:error, term()}
+  @spec apply_guard(map() | {:ok, map()} | {:error, term()}) :: {:ok, map()} | {:error, term()}
   def apply_guard(perception_result) do
+    # Normalize input: handle both direct map and {:ok, map} tuple
+    case normalize_perception_input(perception_result) do
+      {:ok, normalized_result} ->
+        apply_guard_to_result(normalized_result)
+
+      {:error, _reason} = error ->
+        error
+    end
+  end
+
+  defp apply_guard_to_result(perception_result) do
     guarded_regions = perception_result
     |> Map.get(:text_regions, [])
     |> Enum.map(&apply_threshold_enforcement/1)
@@ -73,6 +84,33 @@ defmodule Sparkline.Vision.Safety.HallucinationGuard do
     e ->
       Logger.error("Hallucination guard failed: #{inspect(e)}")
       {:error, {:guard_failure, e}}
+  end
+
+  # Normalize perception input to handle various formats
+  defp normalize_perception_input({:ok, result}) when is_map(result) do
+    # Unwrap tuple format
+    {:ok, result}
+  end
+
+  defp normalize_perception_input({:error, _reason} = error) do
+    # Pass through errors
+    error
+  end
+
+  defp normalize_perception_input(%Sparkline.Vision.PerceptionResult{} = result) do
+    # Already a PerceptionResult struct, convert to map
+    {:ok, Map.from_struct(result)}
+  end
+
+  defp normalize_perception_input(result) when is_map(result) do
+    # Direct map, use as-is
+    {:ok, result}
+  end
+
+  defp normalize_perception_input(other) do
+    # Invalid input type
+    Logger.error("Invalid perception input type: #{inspect(other)}")
+    {:error, {:invalid_perception_input, other}}
   end
 
   @doc """

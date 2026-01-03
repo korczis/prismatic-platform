@@ -56,6 +56,24 @@ defmodule Sparkline.Vision.Provider do
   @callback analyze(String.t(), keyword()) :: {:ok, map()} | {:error, any()}
 end
 
+defmodule Sparkline.Image.IngestorBehaviour do
+  @moduledoc """
+  Behaviour for image ingestion with security.
+  """
+
+  @callback ingest(String.t() | binary(), keyword()) ::
+              {:ok, binary()} | {:error, atom() | String.t()}
+end
+
+defmodule Sparkline.Vision.AnalyzerBehaviour do
+  @moduledoc """
+  Behaviour for vision analysis.
+  """
+
+  @callback analyze(binary() | String.t(), keyword()) ::
+              {:ok, map()} | {:error, term()}
+end
+
 defmodule Sparkline.Mocks do
   @moduledoc """
   Mock definitions for external services used in testing.
@@ -71,6 +89,10 @@ defmodule Sparkline.Mocks do
   Mox.defmock(Sparkline.Vision.Providers.Mock, for: Sparkline.Vision.Provider)
   Mox.defmock(Sparkline.Vision.Providers.OpenAI, for: Sparkline.Vision.Provider)
   Mox.defmock(Sparkline.Vision.Providers.Anthropic, for: Sparkline.Vision.Provider)
+
+  # Image ingestion mocks
+  Mox.defmock(Sparkline.Image.IngestorMock, for: Sparkline.Image.IngestorBehaviour)
+  Mox.defmock(Sparkline.Vision.AnalyzerMock, for: Sparkline.Vision.AnalyzerBehaviour)
 
   # Add a delegation to Mox.expect for convenience
   defdelegate expect(mock, name, code), to: Mox

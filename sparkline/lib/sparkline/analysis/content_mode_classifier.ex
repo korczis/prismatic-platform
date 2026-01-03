@@ -79,8 +79,8 @@ defmodule Sparkline.Analysis.ContentModeClassifier do
   """
   def get_scoring_strategy(content_mode, vision_status) do
     case {content_mode, vision_status} do
-      # Image-first with failed vision - apply generous heuristics
-      {:image_first, status} when status in [:failed, :provider_unavailable, :timeout] ->
+      # Image-first with failed/unavailable vision - apply generous heuristics
+      {:image_first, status} when status in [:failed, :provider_unavailable, :timeout, :not_applicable] ->
         %{
           base_confidence_boost: 0.15,  # Don't penalize for vision failure
           weak_caption_tolerance: true,  # Ignore weak caption signals

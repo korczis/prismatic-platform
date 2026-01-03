@@ -44,6 +44,8 @@ defmodule SparklineWeb do
 
       import Plug.Conn
 
+      import Phoenix.Controller
+
       unquote(verified_routes())
     end
   end

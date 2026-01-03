@@ -4,6 +4,7 @@ defmodule SparklineWeb.Api.V1.UserController do
   """
   use SparklineWeb, :controller
   use OpenApiSpex.ControllerSpecs
+  alias SparklineWeb.JsonUtils
 
   alias Sparkline.Auth
   alias Sparkline.Auth.Guardian
@@ -125,7 +126,7 @@ defmodule SparklineWeb.Api.V1.UserController do
 
       conn
       |> put_status(:ok)
-      |> json(%{message: "Account deleted successfully"})
+      |> JsonUtils.safe_json(%{message: "Account deleted successfully"})
     else
       {:error, :unauthorized}
     end

@@ -410,9 +410,9 @@ defmodule Sparkline.Billing do
   def list_invoices(%Workspace{id: workspace_id}, start_date, end_date) do
     from(i in Invoice,
       where: i.workspace_id == ^workspace_id,
-      where: i.created_at >= ^start_date,
-      where: i.created_at <= ^end_date,
-      order_by: [desc: i.created_at]
+      where: i.inserted_at >= ^start_date,
+      where: i.inserted_at <= ^end_date,
+      order_by: [desc: i.inserted_at]
     )
     |> Repo.all()
   end
@@ -585,6 +585,63 @@ defmodule Sparkline.Billing do
 
   defp get_workspace_for_payment_method(%PaymentMethod{workspace_id: workspace_id}) do
     Repo.get!(Workspace, workspace_id)
+  end
+
+  # ============================================================================
+  # Test-Friendly API Wrappers
+  # ============================================================================
+
+  @doc """
+  Creates a subscription with default payment method for testing.
+
+  Thin wrapper around create_subscription/3 with test-friendly defaults.
+  """
+  def create_subscription(%Workspace{} = workspace, attrs \\ %{}) do
+    plan_id = Map.get(attrs, :plan, "professional")
+    payment_method_id = Map.get(attrs, :payment_method_id, "pm_test_default")
+
+    create_subscription(workspace, plan_id, payment_method_id)
+  end
+
+  @doc """
+  Tracks usage event for testing with simplified interface.
+
+  Wrapper around record_usage/3 with test defaults.
+  """
+  def track_usage(%Workspace{} = workspace, attrs \\ %{}) do
+    event_type = Map.get(attrs, :event_type, "api_call")
+    metadata = Map.get(attrs, :metadata, %{})
+
+    record_usage(workspace, event_type, metadata)
+  end
+
+  @doc """
+  Creates an invoice for testing.
+
+  Creates a test invoice with the given attributes.
+  """
+  def create_invoice(%Workspace{} = workspace, attrs \\ %{}) do
+    invoice_attrs = %{
+      workspace_id: workspace.id,
+      stripe_invoice_id: Map.get(attrs, :stripe_invoice_id, "in_test_#{System.unique_integer()}"),
+      amount: Map.get(attrs, :amount, 2999),
+      status: Map.get(attrs, :status, "paid"),
+      period_start: Map.get(attrs, :period_start, DateTime.utc_now() |> DateTime.add(-30, :day)),
+      period_end: Map.get(attrs, :period_end, DateTime.utc_now()),
+      created_at: DateTime.utc_now(),
+      updated_at: DateTime.utc_now()
+    }
+
+    %Invoice{}
+    |> Invoice.changeset(invoice_attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Gets subscription for workspace - test helper.
+  """
+  def get_subscription(%Workspace{} = workspace) do
+    get_active_subscription(workspace) || {:error, :not_found}
   end
 end
 

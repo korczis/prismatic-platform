@@ -81,7 +81,7 @@ defmodule Sparkline.Analysis.MonteCarloEngine do
     |> :erlang.phash2()
   end
 
-  def generate_seed(_), do: :erlang.phash2(:os.timestamp())
+  def generate_seed(_), do: :erlang.phash2(:erlang.system_time(:microsecond))
 
   # Private functions
 
