@@ -506,7 +506,8 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
       |> Enum.map(&String.trim/1)
       |> Enum.map(&extract_predicate_name/1)
 
-    combined_name = safe_predicate_atom(Enum.join(Enum.map(predicates, &Atom.to_string/1), "_and_"))
+    combined_name =
+      safe_predicate_atom(Enum.join(Enum.map(predicates, &Atom.to_string/1), "_and_"))
 
     [
       {:rule, {:compound, combined_name, []},
@@ -523,7 +524,8 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
       |> Enum.map(&String.trim/1)
       |> Enum.map(&extract_predicate_name/1)
 
-    combined_name = safe_predicate_atom(Enum.join(Enum.map(predicates, &Atom.to_string/1), "_or_"))
+    combined_name =
+      safe_predicate_atom(Enum.join(Enum.map(predicates, &Atom.to_string/1), "_or_"))
 
     Enum.map(predicates, fn p ->
       {:rule, {:compound, combined_name, []}, [{:compound, p, []}]}
@@ -538,8 +540,7 @@ defmodule Prismatic.Formal.ProofInferenceBridge do
         exists_name = safe_predicate_atom("exists_#{pred_name}")
 
         [
-          {:rule, {:compound, exists_name, []},
-           [{:compound, pred_name, [{:atom, :witness}]}]}
+          {:rule, {:compound, exists_name, []}, [{:compound, pred_name, [{:atom, :witness}]}]}
         ]
 
       nil ->

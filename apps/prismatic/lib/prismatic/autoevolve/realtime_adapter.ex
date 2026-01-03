@@ -597,9 +597,7 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
 
     # Check safety threshold
     if plan.safety_score < 0.7 do
-      Logger.warning(
-        "[RealtimeAdapter] Hot-patch safety score too low: #{plan.safety_score}"
-      )
+      Logger.warning("[RealtimeAdapter] Hot-patch safety score too low: #{plan.safety_score}")
 
       {:error, {:safety_threshold_not_met, plan.safety_score}}
     else
@@ -1011,7 +1009,9 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
   end
 
   defp record_adaptation(state, {:ok, adaptation}) do
-    adaptations = [adaptation | state.adaptations] |> Enum.take(state.config.max_adaptations_history)
+    adaptations =
+      [adaptation | state.adaptations] |> Enum.take(state.config.max_adaptations_history)
+
     %{state | adaptations: adaptations}
   end
 

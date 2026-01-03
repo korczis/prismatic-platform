@@ -442,7 +442,9 @@ defmodule Prismatic.Mycelium.Living.EvidenceIntrospection do
       [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ | _] ->
         avg_per_hour = length(history) / 24
         current_hour = DateTime.utc_now().hour
-        current_hour_count = Enum.count(history, fn item -> item.timestamp.hour == current_hour end)
+
+        current_hour_count =
+          Enum.count(history, fn item -> item.timestamp.hour == current_hour end)
 
         if current_hour_count > avg_per_hour * 3 do
           [%{type: :high_activity, hour: current_hour, count: current_hour_count}]

@@ -141,7 +141,8 @@ defmodule Prismatic.Integration.EvolutionBridge do
   Registers a contribution from a squad.
   """
   @spec register_contribution(squad(), map()) :: :ok | {:error, term()}
-  def register_contribution(squad, contribution_data) when squad in [:alpha, :bravo, :charlie, :delta] do
+  def register_contribution(squad, contribution_data)
+      when squad in [:alpha, :bravo, :charlie, :delta] do
     GenServer.call(__MODULE__, {:register_contribution, squad, contribution_data})
   end
 
@@ -229,14 +230,19 @@ defmodule Prismatic.Integration.EvolutionBridge do
         {:ok, %{state | status: :active}}
 
       {:error, reason} ->
-        Logger.warning("[Evolution Bridge] Trinity Orchestrator not available: #{inspect(reason)}")
+        Logger.warning(
+          "[Evolution Bridge] Trinity Orchestrator not available: #{inspect(reason)}"
+        )
+
         {:ok, %{state | status: :standalone}}
     end
   end
 
   @impl true
   def handle_call({:register_contribution, squad, contribution_data}, _from, state) do
-    Logger.info("[Evolution Bridge] Registering contribution from #{squad}: #{inspect(contribution_data.type)}")
+    Logger.info(
+      "[Evolution Bridge] Registering contribution from #{squad}: #{inspect(contribution_data.type)}"
+    )
 
     contribution = %{
       type: Map.get(contribution_data, :type, :unknown),
@@ -251,7 +257,8 @@ defmodule Prismatic.Integration.EvolutionBridge do
     updated_squads = update_squad_activity(state.squads, squad)
 
     # Add contribution to history (with limit)
-    updated_contributions = [contribution | state.contributions] |> Enum.take(@max_contributions_history)
+    updated_contributions =
+      [contribution | state.contributions] |> Enum.take(@max_contributions_history)
 
     # Update metrics
     updated_metrics = update_contribution_metrics(state.metrics, squad, contribution)
@@ -280,7 +287,8 @@ defmodule Prismatic.Integration.EvolutionBridge do
       validation_result: validation_result
     }
 
-    updated_integrations = [integration_record | state.integrations] |> Enum.take(@max_contributions_history)
+    updated_integrations =
+      [integration_record | state.integrations] |> Enum.take(@max_contributions_history)
 
     new_state = %{state | integrations: updated_integrations}
 
@@ -358,7 +366,9 @@ defmodule Prismatic.Integration.EvolutionBridge do
 
   @impl true
   def handle_call({:coordinate_atomic_commit, deliverables}, _from, state) do
-    Logger.info("[Evolution Bridge] Coordinating atomic commit for #{length(deliverables)} deliverables...")
+    Logger.info(
+      "[Evolution Bridge] Coordinating atomic commit for #{length(deliverables)} deliverables..."
+    )
 
     # Validate all deliverables pass quality gates
     validation_results =
@@ -524,7 +534,9 @@ defmodule Prismatic.Integration.EvolutionBridge do
   defp validate_deliverable(deliverable, state) do
     # Check quality score
     if state.quality_score < @quality_threshold do
-      {:error, {:quality_violation, "Quality score #{state.quality_score} below threshold #{@quality_threshold}"}}
+      {:error,
+       {:quality_violation,
+        "Quality score #{state.quality_score} below threshold #{@quality_threshold}"}}
     else
       # Check deliverable structure
       required_keys = [:squad, :type, :files]

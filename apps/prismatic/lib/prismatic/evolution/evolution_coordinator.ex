@@ -84,7 +84,8 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   @ets_table :evolution_coordinator_state
   @subsystem_table :evolution_subsystems
   @health_check_interval_ms 2_000
-  @evolution_timeout_ms 600_000  # 10 minutes
+  # 10 minutes
+  @evolution_timeout_ms 600_000
 
   # Types
   @type coordination_id :: String.t()
@@ -95,26 +96,26 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   @type health_status :: :healthy | :degraded | :unhealthy | :unknown
 
   @type subsystem_status :: %{
-    id: subsystem_id(),
-    module: subsystem_module(),
-    health: health_status(),
-    evolution_state: atom(),
-    last_health_check: DateTime.t(),
-    metrics: map()
-  }
+          id: subsystem_id(),
+          module: subsystem_module(),
+          health: health_status(),
+          evolution_state: atom(),
+          last_health_check: DateTime.t(),
+          metrics: map()
+        }
 
   @type coordination_record :: %{
-    id: coordination_id(),
-    subsystems: [subsystem_id()],
-    strategy: coordination_strategy(),
-    state: coordination_state(),
-    evolution_ids: %{subsystem_id() => String.t()},
-    started_at: DateTime.t(),
-    completed_at: DateTime.t() | nil,
-    checkpoint_id: String.t() | nil,
-    error: term() | nil,
-    metrics: map()
-  }
+          id: coordination_id(),
+          subsystems: [subsystem_id()],
+          strategy: coordination_strategy(),
+          state: coordination_state(),
+          evolution_ids: %{subsystem_id() => String.t()},
+          started_at: DateTime.t(),
+          completed_at: DateTime.t() | nil,
+          checkpoint_id: String.t() | nil,
+          error: term() | nil,
+          metrics: map()
+        }
 
   defstruct [
     :coordinator_id,
@@ -200,7 +201,8 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   @doc """
   Get the status of a coordination.
   """
-  @spec get_coordination_status(coordination_id()) :: {:ok, coordination_record()} | {:error, :not_found}
+  @spec get_coordination_status(coordination_id()) ::
+          {:ok, coordination_record()} | {:error, :not_found}
   def get_coordination_status(coordination_id) do
     GenServer.call(__MODULE__, {:get_status, coordination_id}, 5_000)
   end
@@ -283,7 +285,8 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
       failed_coordinations: 0,
       health_monitor_ref: health_monitor_ref,
       config: %{
-        health_check_interval_ms: Keyword.get(opts, :health_interval_ms, @health_check_interval_ms),
+        health_check_interval_ms:
+          Keyword.get(opts, :health_interval_ms, @health_check_interval_ms),
         evolution_timeout_ms: Keyword.get(opts, :timeout_ms, @evolution_timeout_ms)
       }
     }
@@ -316,16 +319,21 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
 
   @impl true
   def handle_call({:unregister_subsystem, subsystem_id}, _from, state) do
-    result = case :ets.lookup(@subsystem_table, subsystem_id) do
-      [{^subsystem_id, _}] ->
-        :ets.delete(@subsystem_table, subsystem_id)
-        :ok
+    result =
+      case :ets.lookup(@subsystem_table, subsystem_id) do
+        [{^subsystem_id, _}] ->
+          :ets.delete(@subsystem_table, subsystem_id)
+          :ok
 
-      [] ->
-        {:error, :not_found}
-    end
+        [] ->
+          {:error, :not_found}
+      end
 
-    new_count = if result == :ok, do: max(0, state.registered_subsystems - 1), else: state.registered_subsystems
+    new_count =
+      if result == :ok,
+        do: max(0, state.registered_subsystems - 1),
+        else: state.registered_subsystems
+
     {:reply, result, %{state | registered_subsystems: new_count}}
   end
 
@@ -360,9 +368,12 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
         # Start coordination in background
         start_coordination_task(coordination_id, config)
 
-        Logger.info("[EvolutionCoordinator] Started coordination #{coordination_id} with strategy #{strategy}")
+        Logger.info(
+          "[EvolutionCoordinator] Started coordination #{coordination_id} with strategy #{strategy}"
+        )
 
-        {:reply, {:ok, coordination_id}, %{state | active_coordinations: state.active_coordinations + 1}}
+        {:reply, {:ok, coordination_id},
+         %{state | active_coordinations: state.active_coordinations + 1}}
 
       {:error, reason} ->
         {:reply, {:error, reason}, state}
@@ -371,10 +382,11 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
 
   @impl true
   def handle_call({:get_status, coordination_id}, _from, state) do
-    result = case :ets.lookup(@ets_table, coordination_id) do
-      [{^coordination_id, record}] -> {:ok, record}
-      [] -> {:error, :not_found}
-    end
+    result =
+      case :ets.lookup(@ets_table, coordination_id) do
+        [{^coordination_id, record}] -> {:ok, record}
+        [] -> {:error, :not_found}
+      end
 
     {:reply, result, state}
   end
@@ -386,10 +398,12 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
         # Trigger rollback
         result = perform_global_rollback(record)
 
-        updated = %{record |
-          state: :rolled_back,
-          completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        updated = %{
+          record
+          | state: :rolled_back,
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
         }
+
         :ets.insert(@ets_table, {coordination_id, updated})
 
         {:reply, result, %{state | active_coordinations: max(0, state.active_coordinations - 1)}}
@@ -401,7 +415,8 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
 
   @impl true
   def handle_call(:get_subsystem_health, _from, state) do
-    health = :ets.tab2list(@subsystem_table)
+    health =
+      :ets.tab2list(@subsystem_table)
       |> Enum.map(fn {_id, status} -> status end)
 
     {:reply, {:ok, health}, state}
@@ -412,11 +427,12 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
     stats = %{
       coordinator_id: state.coordinator_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       registered_subsystems: state.registered_subsystems,
       active_coordinations: state.active_coordinations,
       completed_coordinations: state.completed_coordinations,
@@ -430,7 +446,8 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
 
   @impl true
   def handle_call(:check_all_healthy, _from, state) do
-    all_healthy = :ets.tab2list(@subsystem_table)
+    all_healthy =
+      :ets.tab2list(@subsystem_table)
       |> Enum.all?(fn {_id, status} -> status.health == :healthy end)
 
     {:reply, all_healthy, state}
@@ -439,10 +456,17 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   @impl true
   def handle_call(:force_health_check, _from, state) do
     # Check all subsystems
-    results = :ets.tab2list(@subsystem_table)
+    results =
+      :ets.tab2list(@subsystem_table)
       |> Enum.map(fn {id, status} ->
         health = check_subsystem_health(id, status.module)
-        updated = %{status | health: health, last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)}
+
+        updated = %{
+          status
+          | health: health,
+            last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         :ets.insert(@subsystem_table, {id, updated})
         updated
       end)
@@ -457,7 +481,13 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
     |> Enum.each(fn {id, status} ->
       spawn(fn ->
         health = check_subsystem_health(id, status.module)
-        updated = %{status | health: health, last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)}
+
+        updated = %{
+          status
+          | health: health,
+            last_health_check: DateTime.utc_now() |> DateTime.truncate(:second)
+        }
+
         :ets.insert(@subsystem_table, {id, updated})
       end)
     end)
@@ -472,36 +502,42 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   def handle_info({:coordination_complete, coordination_id, result}, state) do
     case :ets.lookup(@ets_table, coordination_id) do
       [{^coordination_id, record}] ->
-        updated = case result do
-          :ok ->
-            %{record |
-              state: :completed,
-              completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-            }
+        updated =
+          case result do
+            :ok ->
+              %{
+                record
+                | state: :completed,
+                  completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+              }
 
-          {:error, reason} ->
-            %{record |
-              state: :failed,
-              completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
-              error: reason
-            }
-        end
+            {:error, reason} ->
+              %{
+                record
+                | state: :failed,
+                  completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+                  error: reason
+              }
+          end
 
         :ets.insert(@ets_table, {coordination_id, updated})
 
-        new_state = case result do
-          :ok ->
-            %{state |
-              active_coordinations: max(0, state.active_coordinations - 1),
-              completed_coordinations: state.completed_coordinations + 1
-            }
+        new_state =
+          case result do
+            :ok ->
+              %{
+                state
+                | active_coordinations: max(0, state.active_coordinations - 1),
+                  completed_coordinations: state.completed_coordinations + 1
+              }
 
-          _ ->
-            %{state |
-              active_coordinations: max(0, state.active_coordinations - 1),
-              failed_coordinations: state.failed_coordinations + 1
-            }
-        end
+            _ ->
+              %{
+                state
+                | active_coordinations: max(0, state.active_coordinations - 1),
+                  failed_coordinations: state.failed_coordinations + 1
+              }
+          end
 
         {:noreply, new_state}
 
@@ -516,9 +552,10 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
 
   @spec validate_subsystems([subsystem_id()]) :: :ok | {:error, term()}
   defp validate_subsystems(subsystems) do
-    missing = Enum.filter(subsystems, fn id ->
-      :ets.lookup(@subsystem_table, id) == []
-    end)
+    missing =
+      Enum.filter(subsystems, fn id ->
+        :ets.lookup(@subsystem_table, id) == []
+      end)
 
     if missing == [] do
       :ok
@@ -530,15 +567,17 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   @spec create_global_checkpoint([subsystem_id()]) :: {:ok, String.t()} | {:error, term()}
   defp create_global_checkpoint(subsystems) do
     # Capture state of all subsystems
-    states = Enum.map(subsystems, fn id ->
-      case :ets.lookup(@subsystem_table, id) do
-        [{^id, status}] ->
-          {id, capture_subsystem_state(status.module)}
+    states =
+      Enum.map(subsystems, fn id ->
+        case :ets.lookup(@subsystem_table, id) do
+          [{^id, status}] ->
+            {id, capture_subsystem_state(status.module)}
 
-        [] ->
-          {id, nil}
-      end
-    end) |> Map.new()
+          [] ->
+            {id, nil}
+        end
+      end)
+      |> Map.new()
 
     QuantumRollback.create_checkpoint(states, %{
       source: :evolution_coordinator,
@@ -578,13 +617,16 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
     strategy = Map.get(config, :strategy, :rolling)
     evolution_plans = Map.get(config, :evolution_plans, %{})
 
-    Logger.info("[EvolutionCoordinator] Executing coordination #{coordination_id} with strategy #{strategy}")
+    Logger.info(
+      "[EvolutionCoordinator] Executing coordination #{coordination_id} with strategy #{strategy}"
+    )
 
-    result = case strategy do
-      :rolling -> execute_rolling_evolution(coordination_id, subsystems, evolution_plans)
-      :parallel -> execute_parallel_evolution(coordination_id, subsystems, evolution_plans)
-      :sequential -> execute_sequential_evolution(coordination_id, subsystems, evolution_plans)
-    end
+    result =
+      case strategy do
+        :rolling -> execute_rolling_evolution(coordination_id, subsystems, evolution_plans)
+        :parallel -> execute_parallel_evolution(coordination_id, subsystems, evolution_plans)
+        :sequential -> execute_sequential_evolution(coordination_id, subsystems, evolution_plans)
+      end
 
     case result do
       :ok ->
@@ -592,7 +634,10 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
         :ok
 
       {:error, reason} ->
-        Logger.error("[EvolutionCoordinator] Coordination #{coordination_id} failed: #{inspect(reason)}")
+        Logger.error(
+          "[EvolutionCoordinator] Coordination #{coordination_id} failed: #{inspect(reason)}"
+        )
+
         emit_coordination_telemetry(:failed, coordination_id, strategy)
 
         # Attempt rollback
@@ -608,7 +653,8 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
     end
   end
 
-  @spec execute_rolling_evolution(coordination_id(), [subsystem_id()], map()) :: :ok | {:error, term()}
+  @spec execute_rolling_evolution(coordination_id(), [subsystem_id()], map()) ::
+          :ok | {:error, term()}
   defp execute_rolling_evolution(coordination_id, subsystems, evolution_plans) do
     Enum.reduce_while(subsystems, :ok, fn subsystem_id, _acc ->
       plan = Map.get(evolution_plans, subsystem_id, default_evolution_plan(subsystem_id))
@@ -625,16 +671,18 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
     end)
   end
 
-  @spec execute_parallel_evolution(coordination_id(), [subsystem_id()], map()) :: :ok | {:error, term()}
+  @spec execute_parallel_evolution(coordination_id(), [subsystem_id()], map()) ::
+          :ok | {:error, term()}
   defp execute_parallel_evolution(coordination_id, subsystems, evolution_plans) do
-    tasks = Enum.map(subsystems, fn subsystem_id ->
-      plan = Map.get(evolution_plans, subsystem_id, default_evolution_plan(subsystem_id))
+    tasks =
+      Enum.map(subsystems, fn subsystem_id ->
+        plan = Map.get(evolution_plans, subsystem_id, default_evolution_plan(subsystem_id))
 
-      Task.async(fn ->
-        result = evolve_subsystem(coordination_id, subsystem_id, plan)
-        {subsystem_id, result}
+        Task.async(fn ->
+          result = evolve_subsystem(coordination_id, subsystem_id, plan)
+          {subsystem_id, result}
+        end)
       end)
-    end)
 
     results = Task.await_many(tasks, @evolution_timeout_ms)
 
@@ -644,16 +692,19 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
       Enum.each(subsystems, fn id ->
         update_coordination_progress(coordination_id, id, :completed)
       end)
+
       :ok
     else
       Enum.each(failures, fn {id, _} ->
         update_coordination_progress(coordination_id, id, :failed)
       end)
+
       {:error, {:subsystems_failed, Enum.map(failures, &elem(&1, 0))}}
     end
   end
 
-  @spec execute_sequential_evolution(coordination_id(), [subsystem_id()], map()) :: :ok | {:error, term()}
+  @spec execute_sequential_evolution(coordination_id(), [subsystem_id()], map()) ::
+          :ok | {:error, term()}
   defp execute_sequential_evolution(coordination_id, subsystems, evolution_plans) do
     # Sequential is same as rolling but with dependency verification
     execute_rolling_evolution(coordination_id, subsystems, evolution_plans)
@@ -666,10 +717,11 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
         Logger.info("[EvolutionCoordinator] Evolving subsystem #{subsystem_id}")
 
         # Create subsystem-specific evolution plan
-        evolution_plan = Map.merge(plan, %{
-          targets: [status.module],
-          evolution_type: :hot_code_reload
-        })
+        evolution_plan =
+          Map.merge(plan, %{
+            targets: [status.module],
+            evolution_type: :hot_code_reload
+          })
 
         case HotQuantumEvolution.start_evolution(evolution_plan) do
           {:ok, evolution_id} ->
@@ -759,16 +811,17 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   defp update_coordination_progress(coordination_id, subsystem_id, status) do
     case :ets.lookup(@ets_table, coordination_id) do
       [{^coordination_id, record}] ->
-        new_metrics = case status do
-          :completed ->
-            Map.update(record.metrics, :completed, 1, &(&1 + 1))
+        new_metrics =
+          case status do
+            :completed ->
+              Map.update(record.metrics, :completed, 1, &(&1 + 1))
 
-          :failed ->
-            Map.update(record.metrics, :failed, 1, &(&1 + 1))
+            :failed ->
+              Map.update(record.metrics, :failed, 1, &(&1 + 1))
 
-          _ ->
-            record.metrics
-        end
+            _ ->
+              record.metrics
+          end
 
         updated = %{record | metrics: new_metrics}
         :ets.insert(@ets_table, {coordination_id, updated})
@@ -795,7 +848,11 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
   defp update_evolution_id(coordination_id, subsystem_id, evolution_id) do
     case :ets.lookup(@ets_table, coordination_id) do
       [{^coordination_id, record}] ->
-        updated = %{record | evolution_ids: Map.put(record.evolution_ids, subsystem_id, evolution_id)}
+        updated = %{
+          record
+          | evolution_ids: Map.put(record.evolution_ids, subsystem_id, evolution_id)
+        }
+
         :ets.insert(@ets_table, {coordination_id, updated})
         :ok
 
@@ -834,6 +891,7 @@ defmodule Prismatic.Evolution.EvolutionCoordinator do
       %{timestamp: System.monotonic_time(:millisecond)},
       %{status: status, coordination_id: coordination_id, strategy: strategy}
     )
+
     :ok
   end
 end

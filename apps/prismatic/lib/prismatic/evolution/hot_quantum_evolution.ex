@@ -81,28 +81,37 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
   # Configuration
   @ets_table :hot_quantum_evolution_state
   @max_concurrent_evolutions 3
-  @evolution_timeout_ms 300_000  # 5 minutes
+  # 5 minutes
+  @evolution_timeout_ms 300_000
   @health_check_interval_ms 1_000
 
   # Types
   @type evolution_id :: String.t()
   @type evolution_plan :: map()
-  @type evolution_state :: :pending | :validating | :executing | :migrating | :verifying | :completed | :rolled_back | :failed
+  @type evolution_state ::
+          :pending
+          | :validating
+          | :executing
+          | :migrating
+          | :verifying
+          | :completed
+          | :rolled_back
+          | :failed
   @type evolution_result :: {:ok, map()} | {:error, term()}
 
   @type evolution_record :: %{
-    id: evolution_id(),
-    plan: evolution_plan(),
-    state: evolution_state(),
-    checkpoint_id: String.t() | nil,
-    superposition_id: String.t() | nil,
-    started_at: DateTime.t(),
-    completed_at: DateTime.t() | nil,
-    service_interruption_ms: non_neg_integer(),
-    migration_duration_ms: non_neg_integer(),
-    rollback_required: boolean(),
-    error: term() | nil
-  }
+          id: evolution_id(),
+          plan: evolution_plan(),
+          state: evolution_state(),
+          checkpoint_id: String.t() | nil,
+          superposition_id: String.t() | nil,
+          started_at: DateTime.t(),
+          completed_at: DateTime.t() | nil,
+          service_interruption_ms: non_neg_integer(),
+          migration_duration_ms: non_neg_integer(),
+          rollback_required: boolean(),
+          error: term() | nil
+        }
 
   defstruct [
     :engine_id,
@@ -251,7 +260,8 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
       config: %{
         max_concurrent: Keyword.get(opts, :max_concurrent, @max_concurrent_evolutions),
         timeout_ms: Keyword.get(opts, :timeout_ms, @evolution_timeout_ms),
-        health_check_interval_ms: Keyword.get(opts, :health_interval_ms, @health_check_interval_ms)
+        health_check_interval_ms:
+          Keyword.get(opts, :health_interval_ms, @health_check_interval_ms)
       }
     }
 
@@ -307,6 +317,7 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
               rollback_required: record.rollback_required,
               completed_at: record.completed_at
             }
+
             {:reply, {:ok, result}, state}
 
           :failed ->
@@ -321,6 +332,7 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
               result = wait_for_evolution(evolution_id, timeout)
               GenServer.reply(from, result)
             end)
+
             {:noreply, state}
         end
 
@@ -331,10 +343,11 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
 
   @impl true
   def handle_call({:get_status, evolution_id}, _from, state) do
-    result = case :ets.lookup(@ets_table, evolution_id) do
-      [{^evolution_id, record}] -> {:ok, Map.drop(record, [:task_ref])}
-      [] -> {:error, :not_found}
-    end
+    result =
+      case :ets.lookup(@ets_table, evolution_id) do
+        [{^evolution_id, record}] -> {:ok, Map.drop(record, [:task_ref])}
+        [] -> {:error, :not_found}
+      end
 
     {:reply, result, state}
   end
@@ -346,11 +359,13 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
         # Trigger rollback
         result = perform_rollback(record)
 
-        updated = %{record |
-          state: :rolled_back,
-          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          rollback_required: true
+        updated = %{
+          record
+          | state: :rolled_back,
+            completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            rollback_required: true
         }
+
         :ets.insert(@ets_table, {evolution_id, updated})
 
         {:reply, result, %{state | active_evolutions: max(0, state.active_evolutions - 1)}}
@@ -362,7 +377,8 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
 
   @impl true
   def handle_call(:list_active, _from, state) do
-    active = :ets.tab2list(@ets_table)
+    active =
+      :ets.tab2list(@ets_table)
       |> Enum.filter(fn {_id, record} ->
         record.state in [:pending, :validating, :executing, :migrating, :verifying]
       end)
@@ -373,26 +389,35 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
 
   @impl true
   def handle_call(:get_stats, _from, state) do
-    avg_migration = if state.completed_evolutions > 0 do
-      state.total_migration_time_ms / state.completed_evolutions
-    else
-      0.0
-    end
+    avg_migration =
+      if state.completed_evolutions > 0 do
+        state.total_migration_time_ms / state.completed_evolutions
+      else
+        0.0
+      end
 
     stats = %{
       engine_id: state.engine_id,
       started_at: state.started_at,
-      uptime_seconds: DateTime.diff(
-        DateTime.utc_now() |> DateTime.truncate(:second),
-        state.started_at,
-        :second
-      ),
+      uptime_seconds:
+        DateTime.diff(
+          DateTime.utc_now() |> DateTime.truncate(:second),
+          state.started_at,
+          :second
+        ),
       active_evolutions: state.active_evolutions,
       completed_evolutions: state.completed_evolutions,
       failed_evolutions: state.failed_evolutions,
-      success_rate: if(state.completed_evolutions + state.failed_evolutions > 0,
-        do: Float.round(state.completed_evolutions / (state.completed_evolutions + state.failed_evolutions) * 100, 2),
-        else: 100.0),
+      success_rate:
+        if(state.completed_evolutions + state.failed_evolutions > 0,
+          do:
+            Float.round(
+              state.completed_evolutions / (state.completed_evolutions + state.failed_evolutions) *
+                100,
+              2
+            ),
+          else: 100.0
+        ),
       avg_migration_time_ms: Float.round(avg_migration, 2),
       max_service_interruption_ms: state.max_service_interruption_ms,
       zero_downtime_maintained: state.max_service_interruption_ms == 0,
@@ -413,49 +438,61 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
   def handle_info({:evolution_complete, evolution_id, result}, state) do
     case :ets.lookup(@ets_table, evolution_id) do
       [{^evolution_id, record}] ->
-        updated = case result do
-          {:ok, metrics} ->
-            %{record |
-              state: :completed,
-              completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
-              service_interruption_ms: Map.get(metrics, :service_interruption_ms, 0),
-              migration_duration_ms: Map.get(metrics, :migration_duration_ms, 0),
-              rollback_required: false
-            }
+        updated =
+          case result do
+            {:ok, metrics} ->
+              %{
+                record
+                | state: :completed,
+                  completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+                  service_interruption_ms: Map.get(metrics, :service_interruption_ms, 0),
+                  migration_duration_ms: Map.get(metrics, :migration_duration_ms, 0),
+                  rollback_required: false
+              }
 
-          {:error, reason} ->
-            %{record |
-              state: :failed,
-              completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
-              error: reason
-            }
+            {:error, reason} ->
+              %{
+                record
+                | state: :failed,
+                  completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+                  error: reason
+              }
 
-          {:rolled_back, reason} ->
-            %{record |
-              state: :rolled_back,
-              completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
-              rollback_required: true,
-              error: reason
-            }
-        end
+            {:rolled_back, reason} ->
+              %{
+                record
+                | state: :rolled_back,
+                  completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+                  rollback_required: true,
+                  error: reason
+              }
+          end
 
         :ets.insert(@ets_table, {evolution_id, updated})
 
-        new_state = case result do
-          {:ok, metrics} ->
-            %{state |
-              active_evolutions: max(0, state.active_evolutions - 1),
-              completed_evolutions: state.completed_evolutions + 1,
-              total_migration_time_ms: state.total_migration_time_ms + Map.get(metrics, :migration_duration_ms, 0),
-              max_service_interruption_ms: max(state.max_service_interruption_ms, Map.get(metrics, :service_interruption_ms, 0))
-            }
+        new_state =
+          case result do
+            {:ok, metrics} ->
+              %{
+                state
+                | active_evolutions: max(0, state.active_evolutions - 1),
+                  completed_evolutions: state.completed_evolutions + 1,
+                  total_migration_time_ms:
+                    state.total_migration_time_ms + Map.get(metrics, :migration_duration_ms, 0),
+                  max_service_interruption_ms:
+                    max(
+                      state.max_service_interruption_ms,
+                      Map.get(metrics, :service_interruption_ms, 0)
+                    )
+              }
 
-          _ ->
-            %{state |
-              active_evolutions: max(0, state.active_evolutions - 1),
-              failed_evolutions: state.failed_evolutions + 1
-            }
-        end
+            _ ->
+              %{
+                state
+                | active_evolutions: max(0, state.active_evolutions - 1),
+                  failed_evolutions: state.failed_evolutions + 1
+              }
+          end
 
         {:noreply, new_state}
 
@@ -478,16 +515,18 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
   defp start_evolution_task(evolution_id, plan) do
     parent = self()
 
-    task = Task.async(fn ->
-      result = execute_hot_evolution(evolution_id, plan)
-      send(parent, {:evolution_complete, evolution_id, result})
-      result
-    end)
+    task =
+      Task.async(fn ->
+        result = execute_hot_evolution(evolution_id, plan)
+        send(parent, {:evolution_complete, evolution_id, result})
+        result
+      end)
 
     task.ref
   end
 
-  @spec execute_hot_evolution(evolution_id(), evolution_plan()) :: {:ok, map()} | {:error, term()} | {:rolled_back, term()}
+  @spec execute_hot_evolution(evolution_id(), evolution_plan()) ::
+          {:ok, map()} | {:error, term()} | {:rolled_back, term()}
   defp execute_hot_evolution(evolution_id, plan) do
     start_time = System.monotonic_time(:millisecond)
 
@@ -506,7 +545,6 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
          {:ok, _optimal_state} <- execute_state_migration(plan, superposition_id),
          :ok <- update_evolution_state(evolution_id, :verifying),
          :ok <- verify_evolution_success(plan, checkpoint_id) do
-
       end_time = System.monotonic_time(:millisecond)
       migration_duration = end_time - start_time
 
@@ -515,14 +553,17 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
 
       emit_evolution_telemetry(:completed, evolution_id, migration_duration, service_interruption)
 
-      Logger.info("[HotQuantumEvolution] Evolution #{evolution_id} completed in #{migration_duration}ms with #{service_interruption}ms interruption")
+      Logger.info(
+        "[HotQuantumEvolution] Evolution #{evolution_id} completed in #{migration_duration}ms with #{service_interruption}ms interruption"
+      )
 
-      {:ok, %{
-        migration_duration_ms: migration_duration,
-        service_interruption_ms: service_interruption,
-        checkpoint_id: checkpoint_id,
-        superposition_id: superposition_id
-      }}
+      {:ok,
+       %{
+         migration_duration_ms: migration_duration,
+         service_interruption_ms: service_interruption,
+         checkpoint_id: checkpoint_id,
+         superposition_id: superposition_id
+       }}
     else
       {:error, reason} ->
         Logger.error("[HotQuantumEvolution] Evolution #{evolution_id} failed: #{inspect(reason)}")
@@ -633,9 +674,11 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
     %{
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       targets: targets,
-      target_states: Enum.map(targets, fn target ->
-        {target, capture_target_state(target)}
-      end) |> Map.new()
+      target_states:
+        Enum.map(targets, fn target ->
+          {target, capture_target_state(target)}
+        end)
+        |> Map.new()
     }
   end
 
@@ -707,13 +750,14 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
         [{^evolution_id, record}] ->
           case record.state do
             :completed ->
-              {:ok, %{
-                evolution_id: evolution_id,
-                service_interruption_ms: record.service_interruption_ms,
-                migration_duration_ms: record.migration_duration_ms,
-                rollback_required: record.rollback_required,
-                completed_at: record.completed_at
-              }}
+              {:ok,
+               %{
+                 evolution_id: evolution_id,
+                 service_interruption_ms: record.service_interruption_ms,
+                 migration_duration_ms: record.migration_duration_ms,
+                 rollback_required: record.rollback_required,
+                 completed_at: record.completed_at
+               }}
 
             :failed ->
               {:error, record.error}
@@ -794,10 +838,11 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
       testing_running = Process.whereis(SuperpositionTesting) != nil
 
       # Check quality preservation
-      quality_ok = case QualityPreservation.validate_runtime(%{quality_score: 100.0}) do
-        {:ok, :valid} -> true
-        _ -> false
-      end
+      quality_ok =
+        case QualityPreservation.validate_runtime(%{quality_score: 100.0}) do
+          {:ok, :valid} -> true
+          _ -> false
+        end
 
       rollback_running and testing_running and quality_ok
     rescue
@@ -812,13 +857,15 @@ defmodule Prismatic.Evolution.HotQuantumEvolution do
     "hot-evo-#{timestamp}-#{random}"
   end
 
-  @spec emit_evolution_telemetry(atom(), evolution_id(), non_neg_integer(), non_neg_integer()) :: :ok
+  @spec emit_evolution_telemetry(atom(), evolution_id(), non_neg_integer(), non_neg_integer()) ::
+          :ok
   defp emit_evolution_telemetry(status, evolution_id, duration_ms, interruption_ms) do
     :telemetry.execute(
       [:prismatic, :evolution, :hot_quantum],
       %{duration_ms: duration_ms, interruption_ms: interruption_ms},
       %{status: status, evolution_id: evolution_id, zero_downtime: interruption_ms == 0}
     )
+
     :ok
   end
 end

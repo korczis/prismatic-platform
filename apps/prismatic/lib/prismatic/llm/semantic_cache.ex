@@ -709,7 +709,10 @@ defmodule Prismatic.LLM.SemanticCache do
 
   defp check_equal_length_helper([], []), do: :equal
   defp check_equal_length_helper([_], [_]), do: :equal
-  defp check_equal_length_helper([_ | rest_a], [_ | rest_b]), do: check_equal_length_helper(rest_a, rest_b)
+
+  defp check_equal_length_helper([_ | rest_a], [_ | rest_b]),
+    do: check_equal_length_helper(rest_a, rest_b)
+
   defp check_equal_length_helper(_, _), do: :unequal
 
   defp dot_product(vec_a, vec_b) do
