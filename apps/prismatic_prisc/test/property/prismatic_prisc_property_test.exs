@@ -22,58 +22,52 @@ defmodule PrismaticPriscPropertyTest do
 
   @tag :property
   property "submit_heartbeat/1 satisfies properties" do
-    check all heartbeat <- StreamData.term() do
+    check all(heartbeat <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.submit_heartbeat(heartbeat)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "guardian_pause/2 satisfies properties" do
-    check all guardian_id <- non_empty_string(),
-            reason <- StreamData.term() do
+    check all(
+            guardian_id <- non_empty_string(),
+            reason <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.guardian_pause(guardian_id, reason)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "guardian_vote/2 satisfies properties" do
-    check all guardian_id <- non_empty_string(),
-            action <- StreamData.term() do
+    check all(
+            guardian_id <- non_empty_string(),
+            action <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.guardian_vote(guardian_id, action)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "submit_decision_input/1 satisfies properties" do
-    check all input <- StreamData.term() do
+    check all(input <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.submit_decision_input(input)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "replay_from/1 satisfies properties" do
-    check all timestamp <- StreamData.term() do
+    check all(timestamp <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticPrisc.replay_from(timestamp)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

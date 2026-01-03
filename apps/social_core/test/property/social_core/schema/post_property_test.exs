@@ -22,24 +22,22 @@ defmodule SocialCore.Schema.PostPropertyTest do
 
   @tag :property
   property "changeset/2 satisfies properties" do
-    check all post <- StreamData.term(),
-            attrs <- StreamData.term() do
+    check all(
+            post <- StreamData.term(),
+            attrs <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = SocialCore.Schema.Post.changeset(post, attrs)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "mark_deleted/1 satisfies properties" do
-    check all post <- StreamData.term() do
+    check all(post <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = SocialCore.Schema.Post.mark_deleted(post)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

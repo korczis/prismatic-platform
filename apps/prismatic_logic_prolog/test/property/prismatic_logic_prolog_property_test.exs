@@ -22,13 +22,13 @@ defmodule PrismaticLogicPrologPropertyTest do
 
   @tag :property
   property "assert/2 satisfies properties" do
-    check all kb <- StreamData.term(),
-            fact <- StreamData.term() do
+    check all(
+            kb <- StreamData.term(),
+            fact <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticLogicProlog.assert(kb, fact)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,13 +22,13 @@ defmodule PrismaticDetectionEnginePropertyTest do
 
   @tag :property
   property "analyze_findings/2 satisfies properties" do
-    check all findings <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            findings <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticDetectionEngine.analyze_findings(findings, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

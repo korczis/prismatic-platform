@@ -22,35 +22,31 @@ defmodule SocialCore.Schema.RelationshipPropertyTest do
 
   @tag :property
   property "changeset/2 satisfies properties" do
-    check all relationship <- StreamData.term(),
-            attrs <- StreamData.term() do
+    check all(
+            relationship <- StreamData.term(),
+            attrs <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = SocialCore.Schema.Relationship.changeset(relationship, attrs)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "mark_ended/1 satisfies properties" do
-    check all relationship <- StreamData.term() do
+    check all(relationship <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = SocialCore.Schema.Relationship.mark_ended(relationship)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "touch_last_seen/1 satisfies properties" do
-    check all relationship <- StreamData.term() do
+    check all(relationship <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = SocialCore.Schema.Relationship.touch_last_seen(relationship)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

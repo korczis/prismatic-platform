@@ -22,24 +22,22 @@ defmodule SocialCore.Schema.ProfilePropertyTest do
 
   @tag :property
   property "changeset/2 satisfies properties" do
-    check all profile <- StreamData.term(),
-            attrs <- StreamData.term() do
+    check all(
+            profile <- StreamData.term(),
+            attrs <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = SocialCore.Schema.Profile.changeset(profile, attrs)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "touch_last_seen/1 satisfies properties" do
-    check all profile <- StreamData.term() do
+    check all(profile <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = SocialCore.Schema.Profile.touch_last_seen(profile)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

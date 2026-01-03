@@ -22,110 +22,108 @@ defmodule PrismaticCzechAutocrawlerPropertyTest do
 
   @tag :property
   property "validate_entity/2 satisfies properties" do
-    check all entity <- StreamData.term(),
-            registry <- StreamData.term() do
+    check all(
+            entity <- StreamData.term(),
+            registry <- StreamData.term()
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.validate_entity(entity, registry)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "analyze_html/1 satisfies properties" do
-    check all html_content <- StreamData.term() do
+    check all(html_content <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.analyze_html(html_content)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "assess_quality/2 satisfies properties" do
-    check all entity <- StreamData.term(),
-            context <- StreamData.string(:alphanumeric) do
+    check all(
+            entity <- StreamData.term(),
+            context <- StreamData.string(:alphanumeric)
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.assess_quality(entity, context)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "process_text/2 satisfies properties" do
-    check all text <- StreamData.string(:alphanumeric),
-            context <- StreamData.string(:alphanumeric) do
+    check all(
+            text <- StreamData.string(:alphanumeric),
+            context <- StreamData.string(:alphanumeric)
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.process_text(text, context)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "resolve_entities/2 satisfies properties" do
-    check all entities <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            entities <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.resolve_entities(entities, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "map_relationships/2 satisfies properties" do
-    check all entity <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            entity <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.map_relationships(entity, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "optimize_strategy/2 satisfies properties" do
-    check all performance_data <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            performance_data <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.optimize_strategy(performance_data, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "process_entities_full/4 satisfies properties" do
-    check all pipeline <- StreamData.term(),
+    check all(
+            pipeline <- StreamData.term(),
             entities <- StreamData.term(),
             registry <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.process_entities_full(pipeline, entities, registry, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "execute_command/2 satisfies properties" do
-    check all params <- StreamData.term(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+    check all(
+            params <- StreamData.term(),
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = PrismaticCzechAutocrawler.execute_command(params, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end

@@ -22,66 +22,66 @@ defmodule SocialFbPropertyTest do
 
   @tag :property
   property "get_profile/3 satisfies properties" do
-    check all access_token <- StreamData.term(),
+    check all(
+            access_token <- StreamData.term(),
             user_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = SocialFb.get_profile(access_token, user_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_posts/3 satisfies properties" do
-    check all access_token <- StreamData.term(),
+    check all(
+            access_token <- StreamData.term(),
             user_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = SocialFb.get_posts(access_token, user_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_friends/3 satisfies properties" do
-    check all access_token <- StreamData.term(),
+    check all(
+            access_token <- StreamData.term(),
             user_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = SocialFb.get_friends(access_token, user_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_page/3 satisfies properties" do
-    check all access_token <- StreamData.term(),
+    check all(
+            access_token <- StreamData.term(),
             page_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = SocialFb.get_page(access_token, page_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 
   @tag :property
   property "get_page_posts/3 satisfies properties" do
-    check all access_token <- StreamData.term(),
+    check all(
+            access_token <- StreamData.term(),
             page_id <- non_empty_string(),
-            opts <- StreamData.keyword_of(StreamData.term()) do
+            opts <- StreamData.keyword_of(StreamData.term())
+          ) do
       # Type preservation: function returns without crashing
       result = SocialFb.get_page_posts(access_token, page_id, opts)
       assert result != nil or is_nil(result)
-
     end
   end
-
 end
