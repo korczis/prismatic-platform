@@ -7,10 +7,10 @@ defmodule Sparkline.Application do
 
   @impl true
   def start(_type, _args) do
-    children = [
+    # Build children list conditionally
+    base_children = [
       # Core Infrastructure
       SparklineWeb.Telemetry,
-      Sparkline.Repo,
       {DNSCluster, query: Application.get_env(:sparkline, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Sparkline.PubSub},
 
@@ -43,6 +43,14 @@ defmodule Sparkline.Application do
       # Start to serve requests, typically the last entry
       SparklineWeb.Endpoint
     ]
+
+    # Add Repo only if DATABASE_URL is configured
+    children =
+      if System.get_env("DATABASE_URL") do
+        [Sparkline.Repo | base_children]
+      else
+        base_children
+      end
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options

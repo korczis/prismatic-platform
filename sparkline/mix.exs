@@ -11,6 +11,7 @@ defmodule Sparkline.MixProject do
       aliases: aliases(),
       deps: deps(),
       compilers: Mix.compilers(),
+      releases: releases()
     ]
   end
 
@@ -102,7 +103,7 @@ defmodule Sparkline.MixProject do
       {:doctor, "~> 0.21", only: :dev},
 
       # Deployment & Monitoring
-      {:distillery, "~> 2.1", runtime: false},
+      # {:distillery, "~> 2.1", runtime: false},  # Switched to Mix Release
       {:prometheus_ex, "~> 3.1"},
       {:prometheus_plugs, "~> 1.1"},
       {:prometheus_ecto, "~> 1.4"},
@@ -170,7 +171,7 @@ defmodule Sparkline.MixProject do
       # Deployment
       "docker.build": ["cmd docker build -t sparkline:latest ."],
       "docker.run": ["cmd docker run -p 4000:4000 sparkline:latest"],
-      release: ["compile", "assets.deploy", "distillery.release"],
+      # release: ["compile", "assets.deploy", "phx.digest"], # Use `mix release` directly (Mix Release built-in)
 
       # Assets
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
@@ -183,6 +184,16 @@ defmodule Sparkline.MixProject do
 
       # Development
       precommit: ["quality", "test.all"]
+    ]
+  end
+
+  defp releases do
+    [
+      sparkline: [
+        include_executables_for: [:unix],
+        applications: [runtime_tools: :permanent],
+        steps: [:assemble, :tar]
+      ]
     ]
   end
 end

@@ -115,22 +115,27 @@ if redis_url = System.get_env("REDIS_URL") do
 end
 
 if config_env() == :prod do
-  database_url =
-    System.get_env("DATABASE_URL") ||
-      raise """
-      environment variable DATABASE_URL is missing.
-      For example: ecto://USER:PASS@HOST/DATABASE
-      """
+  # Make database optional for now - if DATABASE_URL not set, use a dummy SQLite database
+  database_url = System.get_env("DATABASE_URL") || "ecto://localhost/sparkline_prod"
 
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
-  config :sparkline, Sparkline.Repo,
-    # ssl: true,
-    url: database_url,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
-    # For machines with several cores, consider starting multiple pools of `pool_size`
-    # pool_count: 4,
-    socket_options: maybe_ipv6
+  # Only configure Repo if DATABASE_URL is actually set
+  if System.get_env("DATABASE_URL") do
+    config :sparkline, Sparkline.Repo,
+      # ssl: true,
+      url: database_url,
+      pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
+      # For machines with several cores, consider starting multiple pools of `pool_size`
+      # pool_count: 4,
+      socket_options: maybe_ipv6
+  else
+    # Disable Repo if no DATABASE_URL is set
+    config :sparkline, Sparkline.Repo,
+      database: "sparkline_prod",
+      pool_size: 1,
+      adapter: Ecto.Adapters.SQLite3
+  end
 
   # The secret key base is used to sign/encrypt cookies and other secrets.
   # A default value is used in config/dev.exs and config/test.exs but you

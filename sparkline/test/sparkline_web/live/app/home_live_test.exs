@@ -80,8 +80,9 @@ defmodule SparklineWeb.App.HomeLiveTest do
     end
 
     test "analyzes valid text content without image", %{view: view} do
-      # For now, skip this test as it requires complex mocking setup
-      # In production, the analysis would run through the actual Analyzer
+      # Mock the analysis to return success
+      expect(Sparkline.AnalysisMock, :analyze, fn _input ->
+        {:ok, %{
           confidence_score: 0.85,
           epistemic_metadata: %{epistemic_status: :high_confidence},
           distribution_simulation: %{viral_probability: 0.72},

@@ -31,19 +31,27 @@ RUN mix deps.get --only $MIX_ENV && \
 # Copy assets
 COPY assets assets
 
-# Build assets
-RUN cd assets && npm install && npm run deploy
+# Build assets (skip if package.json doesn't exist - for Phoenix without npm)
+RUN if [ -f assets/package.json ]; then \
+      cd assets && npm install && npm run deploy; \
+    else \
+      echo "No package.json found - skipping npm (API-only mode)"; \
+      mkdir -p /app/priv/static; \
+    fi
 
 # Copy source code
 COPY lib lib
 COPY priv priv
 
+# Copy Mix Release configuration (if exists)
+COPY rel rel
+
 # Compile application
 RUN mix compile
 
-# Build release
-RUN mix phx.digest && \
-    mix release
+# Build release using Mix Release (built-in to Elixir 1.15+)
+RUN mix phx.digest
+RUN MIX_ENV=prod mix release
 
 # Runtime stage
 FROM alpine:3.18 AS runtime

@@ -36,6 +36,7 @@ defmodule SparklineWeb.App.HomeLive do
         max_entries: 1,
         max_file_size: limits.max_image_bytes,
         auto_upload: true,
+        chunk_size: 6_291_456,
         progress: &handle_progress/3
       )
 
@@ -333,7 +334,10 @@ defmodule SparklineWeb.App.HomeLive do
   end
 
   # Handle upload progress events
-  defp handle_progress(:image, entry, socket) do
+  def handle_progress(:image, entry, socket) do
+    require Logger
+    Logger.debug("[UPLOAD PROGRESS] entry.done? = #{entry.done?}, progress = #{entry.progress}, client_size = #{entry.client_size}")
+
     # Update upload status
     socket = assign(socket, :upload_in_progress?, not entry.done?)
 
