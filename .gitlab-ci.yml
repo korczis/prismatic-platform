@@ -14,17 +14,66 @@
 # UNIVERSE ECHO ENHANCEMENT - Production Infrastructure Excellence (2025-12-05)
 # =============================================================================
 
+# =============================================================================
+# GitLab Security Templates (SAST, Dependency Scanning, Container Scanning)
+# =============================================================================
 include:
+  # GitLab Security Templates
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
+  # Platform-specific templates (ARCHER SUPREME v6 Ultra-Optimized)
   - local: '.gitlab-ci/templates.yml'
-  - local: '.gitlab-ci/quality.yml'
+  - local: '.gitlab-ci/ultra-quality.yml'     # Replaces quality.yml + quality-gates.yml + six-sigma.yml
   - local: '.gitlab-ci/test.yml'
   - local: '.gitlab-ci/integration.yml'
   - local: '.gitlab-ci/deploy.yml'
-  - local: '.gitlab-ci/monitoring.yml'
+  - local: '.gitlab-ci/ultra-monitoring.yml'    # Replaces monitoring.yml
   - local: '.gitlab-ci/evolution.yml'
-  - local: '.gitlab-ci/six-sigma.yml'
+  # ELIMINATED: six-sigma.yml (merged into ultra-quality.yml)
+  # ELIMINATED: quality-gates.yml (merged into ultra-quality.yml)
+  # ELIMINATED: quality.yml (replaced by ultra-quality.yml)
   - local: '.gitlab-ci/tamper-guard.yml'
   - local: '.gitlab-ci/no-verify-detector.yml'
+  - local: '.gitlab-ci/review-apps.yml'
+  - local: '.gitlab-ci/merge-trains.yml'
+  - local: '.gitlab-ci/pipeline-efficiency.yml'
+
+# =============================================================================
+# Workflow Configuration - Pipeline Optimization
+# =============================================================================
+# - Auto-cancel redundant pipelines on same branch
+# - Merge trains support for optimized MR handling
+# - Skip CI on documentation-only changes
+# =============================================================================
+workflow:
+  name: '$CI_COMMIT_REF_NAME | $CI_PIPELINE_SOURCE'
+  auto_cancel:
+    on_new_commit: interruptible
+    on_job_failure: none
+  rules:
+    # Skip pipeline for [skip ci] or [ci skip] in commit message
+    - if: $CI_COMMIT_MESSAGE =~ /\[(skip ci|ci skip)\]/i
+      when: never
+    # Skip for documentation-only changes
+    - if: $CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE != "merge_request_event"
+      changes:
+        - "**/*.md"
+        - "docs/**/*"
+        - ".aiad/docs/**/*"
+      when: never
+    # Merge request pipelines
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    # Branch pipelines for default branch
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    # Tag pipelines (releases)
+    - if: $CI_COMMIT_TAG
+    # Scheduled pipelines
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    # Web triggers
+    - if: $CI_PIPELINE_SOURCE == "web"
+    # API triggers
+    - if: $CI_PIPELINE_SOURCE == "api"
 
 # =============================================================================
 # Pipeline Stages
@@ -68,94 +117,59 @@ default:
   image: elixir:1.17-otp-27
 
 # =============================================================================
-# Consolidated Warmup Job (ARCHER SUPREME Optimization)
+# ARCHER SUPREME ULTRA WARMUP v6 (Revolutionary Performance)
 # =============================================================================
-# Single warmup job that:
-# 1. Fetches and compiles deps (read-write cache)
-# 2. Creates artifacts for downstream jobs
-# 3. Eliminates redundant deps.get across 20+ jobs
-# Target savings: 5-8 minutes per pipeline
+# Single ultra-optimized warmup job:
+# 1. Parallel system + Elixir setup
+# 2. Intelligent cache-aware dependency management
+# 3. Parallel compilation (deps + PLT + project)
+# 4. Optimized artifact generation
+# Target: 5-8 min → 2-3 min (60% reduction)
 # =============================================================================
 
-warmup:build:
+warmup:ultra:
   stage: .pre
   extends:
     - .elixir_base
-    - .cache_deps_readwrite
-  before_script:
-    - apt-get update && apt-get install -y --no-install-recommends git build-essential
-    - mix local.hex --force --if-missing
-    - mix local.rebar --force --if-missing
+    - .cache_deps_write
+    - .cache_plt_write
   script:
-    - echo "=== CONSOLIDATED WARMUP BUILD ==="
-    - echo "Branch: ${CI_COMMIT_REF_NAME}"
-    - echo "Commit: ${CI_COMMIT_SHORT_SHA}"
-    - echo ""
-    # Fetch dependencies
-    - echo "Step 1/3: Fetching dependencies..."
-    - time mix deps.get
-    # Compile dependencies (most expensive step)
-    - echo "Step 2/3: Compiling dependencies..."
-    - time mix deps.compile
-    # Compile project (creates _build artifacts)
-    - echo "Step 3/3: Compiling project..."
-    - time mix compile --warnings-as-errors || mix compile
-    - echo ""
-    - echo "=== WARMUP COMPLETE ==="
-    - du -sh deps/ _build/ || true
+    - .gitlab-ci/scripts/warmup-ultra.sh
   artifacts:
-    name: "warmup-build-${CI_COMMIT_SHORT_SHA}"
+    name: "warmup-ultra-${CI_COMMIT_SHORT_SHA}"
     paths:
       - deps/
-      - _build/
-    expire_in: 1 day
-    # Only share within same pipeline
-    exclude:
-      - _build/test/lib/*/consolidated/
-  rules:
-    # Always run on main branch
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    # Always run on MR pipelines
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    # Always run on schedules
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-
-# PLT Warmup (Dialyzer - separate because PLT is large and slow)
-warmup:plt:
-  stage: .pre
-  extends:
-    - .elixir_base
-    - .cache_plt_readwrite
-  needs:
-    - job: "warmup:build"
-      artifacts: true
-  before_script:
-    - mix local.hex --force --if-missing
-    - mix local.rebar --force --if-missing
-  script:
-    - echo "=== PLT WARMUP ==="
-    - mkdir -p priv/plts
-    # Only build PLT if missing or stale
-    - |
-      if [ ! -f "priv/plts/dialyzer.plt" ] || [ "mix.lock" -nt "priv/plts/dialyzer.plt" ]; then
-        echo "Building PLT (this may take a while)..."
-        time mix dialyzer --plt
-      else
-        echo "PLT is up to date, skipping build"
-      fi
-    - echo "=== PLT WARMUP COMPLETE ==="
-    - ls -la priv/plts/ || true
-  artifacts:
-    name: "warmup-plt-${CI_COMMIT_SHORT_SHA}"
-    paths:
+      - _build/test
+      - _build/prod
       - priv/plts/
-    expire_in: 7 days
+      - warmup_metrics.json
+    expire_in: 2 days  # Extended for feature branch support
+    exclude:
+      - _build/*/lib/*/consolidated/
+      - deps/*/src/
+      - deps/*/.git/
   rules:
-    # Only on main branch (PLT builds are expensive)
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    # On schedule for cache maintenance
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  timeout: 8 minutes  # Aggressive timeout
+
+# Cache Maintenance (scheduled cleanup)
+cache:maintenance:
+  stage: .pre
+  extends: .elixir_base
+  script:
+    - echo "=== CACHE MAINTENANCE ==="
+    - .gitlab-ci/scripts/cache-manager.sh full
+  artifacts:
+    paths:
+      - cache_performance.json
+    expire_in: 30 days
+    when: always
+  rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
   allow_failure: true
+  timeout: 10 minutes
 
 # =============================================================================
 # Audit Stage - Source Code Snapshots (HAWKEYE)
