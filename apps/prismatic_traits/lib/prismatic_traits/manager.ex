@@ -66,17 +66,26 @@ defmodule PrismaticTraits.Manager do
   end
 
   @doc """
-   Removes a trait from the collection.
+  Removes a trait from the collection.
 
-   ## Examples
+  ## Examples
 
-       iex> alias PrismaticTraits.Manager
-       iex> traits = Manager.new([{String, %{value: "test"}}, {:atom, %{active: true}}])
-       iex> updated = Manager.remove_trait(traits, String)
-       iex> Map.has_key?(updated, String)
-       false
-       iex> Map.size(updated)
-       1Updates a trait's state in the collection.
+      iex> alias PrismaticTraits.Manager
+      iex> traits = Manager.new([{String, %{value: "test"}}, {:atom, %{active: true}}])
+      iex> updated = Manager.remove_trait(traits, String)
+      iex> Map.has_key?(updated, String)
+      false
+      iex> Map.size(updated)
+      1
+
+  """
+  @spec remove_trait(trait_collection(), trait_module()) :: trait_collection()
+  def remove_trait(traits, module) do
+    Map.delete(traits, module)
+  end
+
+  @doc """
+  Updates a trait's state in the collection.
   """
   @spec update_trait(trait_collection(), trait_module(), trait_state()) :: trait_collection()
   def update_trait(traits, module, new_state) do
@@ -161,7 +170,35 @@ defmodule PrismaticTraits.Manager do
   end
 
   @doc """
-   Returns the dominant trait in the collection for a given context.Returns traits compatible with a given trait.
+  Returns the dominant trait in the collection for a given context.
+
+  The dominant trait is the one with the highest calculated weight.
+  Returns a tuple of `{module, weight}` or `nil` if collection is empty.
+
+  ## Examples
+
+      iex> alias PrismaticTraits.Manager
+      iex> traits = Manager.new([{String, %{value: "high"}}, {Integer, %{value: 1}}])
+      iex> {module, _weight} = Manager.dominant_trait(traits, %{})
+      iex> is_atom(module)
+      true
+
+  """
+  @spec dominant_trait(trait_collection(), context()) :: {trait_module(), float()} | nil
+  def dominant_trait(traits, _context) when map_size(traits) == 0, do: nil
+
+  def dominant_trait(traits, context) do
+    weights = calculate_weights(traits, context)
+
+    {module, weight} =
+      weights
+      |> Enum.max_by(fn {_module, weight} -> weight end)
+
+    {module, weight}
+  end
+
+  @doc """
+  Returns traits compatible with a given trait.
   """
   @spec compatible_with(trait_collection(), trait_module()) :: [trait_module()]
   def compatible_with(traits, target_module) do

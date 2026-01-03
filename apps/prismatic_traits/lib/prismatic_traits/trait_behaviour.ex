@@ -433,13 +433,31 @@ defmodule PrismaticTraits.TraitBehaviour do
       # ========== Introspection Functions ==========
 
       @doc """
-           Returns module metadata for introspection.
+      Returns module metadata for introspection.
 
-           ## Examples
+      ## Examples
 
-               iex> meta = #{__MODULE__}.__trait_info__()
-               iex> meta.trait_type
-               #{inspect(@trait_type)}Validates a state struct/map.
+          iex> meta = #{__MODULE__}.__trait_info__()
+          iex> is_map(meta)
+          true
+
+      """
+      def __trait_info__ do
+        %{
+          trait_type: @trait_type,
+          category: @category,
+          base_strength: @base_strength,
+          description: @description,
+          compatible_traits: @compatible_traits,
+          opposing_traits: @opposing_traits,
+          influence_aspects: @influence_aspects,
+          context_modifiers: @context_modifiers,
+          state_fields: @state_fields
+        }
+      end
+
+      @doc """
+      Validates a state struct/map.
       """
       @impl true
       def validate_state(state) do
