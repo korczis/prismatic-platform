@@ -430,7 +430,8 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   end
 
   @impl true
-  @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
+  @spec handle_call({atom(), term(), term()}, term(), map() | term()) ::
+          {:reply, term(), term()} | {:noreply, term()}
   @doc """
   Handles call from 3-element tuple and given  from and given state.
 
