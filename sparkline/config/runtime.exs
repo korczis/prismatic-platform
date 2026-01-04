@@ -103,6 +103,13 @@ config :sparkline, :rollback,
   auto_rollback: System.get_env("AUTO_ROLLBACK", "true") == "true",
   rollback_timeout: String.to_integer(System.get_env("ROLLBACK_TIMEOUT", "300000"))  # 5 minutes
 
+# Cloudinary Gateway Configuration
+config :sparkline, :cloudinary,
+  cloud_name: System.get_env("CLOUDINARY_CLOUD_NAME"),
+  gateway_enabled: System.get_env("CLOUDINARY_GATEWAY_ENABLED", "false") == "true",
+  secure: System.get_env("CLOUDINARY_SECURE", "true") != "false",
+  transformations: System.get_env("CLOUDINARY_TRANSFORMATIONS", "w_2048,f_auto,q_auto")
+
 # External Services
 config :sparkline, :external_services,
   datadog_api_key: System.get_env("DATADOG_API_KEY"),

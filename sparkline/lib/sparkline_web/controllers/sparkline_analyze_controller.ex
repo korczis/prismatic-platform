@@ -33,7 +33,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   alias SparklineWeb.JsonUtils
 
   alias Sparkline.Analysis.{Analysis, Analyzer, Decision, Input}
-  alias Sparkline.Image.Ingestor
+  alias Sparkline.Image.{CloudinaryGateway, Ingestor}
   alias Sparkline.Vision.Analyzer, as: VisionAnalyzer
   # Used in OpenApiSpex operation specs
   # credo:disable-for-next-line Credo.Check.Warning.UnusedAliases
@@ -504,6 +504,39 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           }
         })
 
+      {:error, :cloudinary_not_configured} ->
+        conn
+        |> put_status(:service_unavailable)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "cloudinary_not_configured",
+            message: "Image gateway configuration missing",
+            details: "CLOUDINARY_CLOUD_NAME environment variable is required for image processing"
+          }
+        })
+
+      {:error, :data_uri_not_supported} ->
+        conn
+        |> put_status(:bad_request)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "data_uri_not_supported",
+            message: "Data URIs are not supported in image_url field",
+            details: "Use image_base64 field for base64-encoded image data"
+          }
+        })
+
+      {:error, :image_gateway_failed} ->
+        conn
+        |> put_status(:bad_gateway)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "image_gateway_failed",
+            message: "Image gateway transformation failed",
+            details: "Unable to process image through optimization gateway. Please try again later."
+          }
+        })
+
       {:error, reason} ->
         Logger.error("Sparkline CORE analysis failed", error: reason)
 
@@ -533,162 +566,34 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     # Get image source
     case Input.get_image_source(input) do
       {:url, url} ->
+        # URLs MUST go through Cloudinary gateway
         ingest_and_analyze_image(input, url)
 
       {:base64, base64} ->
+        # Base64 images are processed directly (no gateway needed)
         # Convert raw base64 to data URI for Ingestor compatibility
         # Assume PNG if no mime type info (will be validated by Ingestor)
         data_uri = "data:image/png;base64,#{base64}"
-        ingest_and_analyze_image(input, data_uri)
+        # Process base64 directly through Ingestor (bypasses gateway check)
+        process_base64_image(input, data_uri)
 
       nil ->
         {:error, :no_image_provided}
     end
   end
 
-  defp ingest_and_analyze_image(input, image_source) do
-    Logger.info("Processing image for request #{input.request_id}")
+  # New helper for base64 images that don't need Cloudinary
+  defp process_base64_image(input, data_uri) do
+    Logger.info("Processing base64 image for request #{input.request_id}")
 
-    # ALPHA SQUAD: Safety wrapper for image ingestion
     try do
-      # Ingest image with security checks (pass request_id for correlation)
+      # Base64 images go directly to ingestion (no Cloudinary transformation)
       ingest_opts = [request_id: input.request_id]
 
-      case Ingestor.ingest(image_source, ingest_opts) do
+      case Ingestor.ingest(data_uri, ingest_opts) do
         {:ok, image_bytes} ->
-          # Track vision analysis telemetry
-          vision_start_time = System.monotonic_time(:native)
-          vision_metadata = %{
-            request_id: input.request_id,
-            provider: "openai", # or from config
-            platform: input.platform
-          }
-
-          :telemetry.execute(
-            [:sparkline, :vision, :start],
-            %{system_time: System.system_time(:second)},
-            vision_metadata
-          )
-
-          # Run vision analysis
-          vision_opts = [
-            base_epistemic_confidence: 0.75,
-            platform: input.platform,
-            include_ocr: true
-          ]
-
-          result = VisionAnalyzer.analyze(image_bytes, vision_opts)
-
-          # Calculate duration
-          vision_duration_ms = System.convert_time_unit(
-            System.monotonic_time() - vision_start_time,
-            :native,
-            :millisecond
-          )
-
-          case result do
-            {:ok, vision_result} ->
-              # Emit success telemetry
-              stop_metadata = Map.merge(vision_metadata, %{
-                duration_ms: vision_duration_ms,
-                confidence: Map.get(vision_result, :confidence, 0.5)
-              })
-
-              :telemetry.execute(
-                [:sparkline, :vision, :stop],
-                %{duration: vision_duration_ms},
-                stop_metadata
-              )
-
-              Logger.info("Vision analysis completed for #{input.request_id}",
-                request_id: input.request_id,
-                duration_ms: vision_duration_ms,
-                confidence: stop_metadata.confidence
-              )
-
-              # Enrich input with vision results
-              enriched_input = %{input |
-                input_metadata: Map.merge(input.input_metadata, %{
-                  "vision_results" => vision_result,
-                  "vision_status" => "success",
-                  "vision_duration_ms" => vision_duration_ms,
-                  "image_bytes_processed" => byte_size(image_bytes),
-                  "vision_analyzed" => true  # Important: vision provider was successfully called
-                })
-              }
-              {:ok, enriched_input}
-
-            {:error, {:vision_rejected, rejection_data}} ->
-              # ALPHA SQUAD: Vision rejected during preflight - EXPLICIT REJECTION, NO FALLBACK
-              # rejection_data is either {reason, meta} tuple or just meta map
-              {rejection_reason, rejection_meta} = case rejection_data do
-                {reason, meta} when is_atom(reason) and is_map(meta) ->
-                  {reason, meta}
-                %{} = meta ->
-                  {Map.get(meta, :rejection_reason, :unknown), meta}
-                _ ->
-                  {:unknown, %{}}
-              end
-
-              Logger.warning("Vision analysis rejected during preflight for #{input.request_id}: #{rejection_reason}",
-                request_id: input.request_id,
-                duration_ms: vision_duration_ms,
-                rejection_reason: rejection_reason
-              )
-
-              # Emit rejection telemetry
-              rejection_telemetry_meta = Map.merge(vision_metadata, %{
-                duration_ms: vision_duration_ms,
-                rejection_reason: rejection_reason,
-                preflight_failed: true
-              })
-
-              :telemetry.execute(
-                [:sparkline, :vision, :rejected],
-                %{duration: vision_duration_ms},
-                rejection_telemetry_meta
-              )
-
-              # PRODUCT DECISION: Return explicit rejection - NO FALLBACK to text-only analysis
-              # Map preflight rejection reasons to user-friendly error codes
-              error_code = case rejection_reason do
-                :resize_timeout -> :image_resize_timeout
-                :resize_failed -> :image_resize_failed
-                :resize_error -> :image_resize_failed
-                :invalid_format -> :image_invalid_format
-                :invalid_input -> :image_invalid_input
-                :preflight_crash -> :image_processing_failed
-                _ -> :image_analysis_rejected
-              end
-
-              # Build clear error message for API response (for logging if needed)
-              _error_message = Map.get(rejection_meta, :error, "Image analysis rejected during preflight")
-
-              {:error, error_code}
-
-            {:error, reason} ->
-              # ALPHA SQUAD: Vision provider failed - EXPLICIT REJECTION, NO FALLBACK
-              error_metadata = Map.merge(vision_metadata, %{
-                duration_ms: vision_duration_ms,
-                error_code: reason
-              })
-
-              :telemetry.execute(
-                [:sparkline, :vision, :error],
-                %{duration: vision_duration_ms},
-                error_metadata
-              )
-
-              Logger.error("Vision analysis failed for #{input.request_id}: #{inspect(reason)}",
-                request_id: input.request_id,
-                duration_ms: vision_duration_ms,
-                error: reason
-              )
-
-              # PRODUCT DECISION: Return explicit error - NO FALLBACK to text-only analysis
-              # Forward the vision provider error directly
-              {:error, reason}
-          end
+          # Run vision analysis (same as URL-based images)
+          analyze_vision(input, image_bytes)
 
         {:error, reason} = error ->
           Logger.error("Image ingestion failed for #{input.request_id}: #{inspect(reason)}",
@@ -696,6 +601,293 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             ingestion_error: reason
           )
           error
+      end
+    rescue
+      error ->
+        Logger.error("Image processing crashed: #{inspect(error)}", request_id: input.request_id)
+        {:error, :image_processing_failed}
+    end
+  end
+
+  # Extract vision analysis logic to reusable function
+  defp analyze_vision(input, image_bytes) do
+    # Track vision analysis telemetry
+    vision_start_time = System.monotonic_time(:native)
+    vision_metadata = %{
+      request_id: input.request_id,
+      provider: "openai", # or from config
+      platform: input.platform
+    }
+
+    :telemetry.execute(
+      [:sparkline, :vision, :start],
+      %{system_time: System.system_time(:second)},
+      vision_metadata
+    )
+
+    # Run vision analysis
+    vision_opts = [
+      base_epistemic_confidence: 0.75,
+      platform: input.platform,
+      include_ocr: true
+    ]
+
+    result = VisionAnalyzer.analyze(image_bytes, vision_opts)
+
+    # Calculate duration
+    vision_duration_ms = System.convert_time_unit(
+      System.monotonic_time() - vision_start_time,
+      :native,
+      :millisecond
+    )
+
+    case result do
+      {:ok, vision_result} ->
+        # Emit success telemetry
+        stop_metadata = Map.merge(vision_metadata, %{
+          duration_ms: vision_duration_ms,
+          confidence: Map.get(vision_result, :confidence, 0.5)
+        })
+
+        :telemetry.execute(
+          [:sparkline, :vision, :stop],
+          %{duration: vision_duration_ms},
+          stop_metadata
+        )
+
+        Logger.info("Vision analysis completed for #{input.request_id}",
+          request_id: input.request_id,
+          duration_ms: vision_duration_ms,
+          confidence: stop_metadata.confidence
+        )
+
+        # Enrich input with vision results
+        enriched_input = %{input |
+          input_metadata: Map.merge(input.input_metadata, %{
+            "vision_results" => vision_result,
+            "vision_status" => "success",
+            "vision_duration_ms" => vision_duration_ms,
+            "image_bytes_processed" => byte_size(image_bytes),
+            "vision_analyzed" => true
+          })
+        }
+        {:ok, enriched_input}
+
+      {:error, {:vision_rejected, rejection_data}} ->
+        handle_vision_rejection(input, rejection_data, vision_metadata, vision_duration_ms)
+
+      {:error, reason} ->
+        handle_vision_error(input, reason, vision_metadata, vision_duration_ms)
+    end
+  end
+
+  defp handle_vision_rejection(input, rejection_data, vision_metadata, vision_duration_ms) do
+    {rejection_reason, _rejection_meta} = case rejection_data do
+      {reason, meta} when is_atom(reason) and is_map(meta) ->
+        {reason, meta}
+      %{} = meta ->
+        {Map.get(meta, :rejection_reason, :unknown), meta}
+      _ ->
+        {:unknown, %{}}
+    end
+
+    Logger.warning("Vision analysis rejected during preflight for #{input.request_id}: #{rejection_reason}",
+      request_id: input.request_id,
+      duration_ms: vision_duration_ms,
+      rejection_reason: rejection_reason
+    )
+
+    # Emit rejection telemetry
+    rejection_telemetry_meta = Map.merge(vision_metadata, %{
+      duration_ms: vision_duration_ms,
+      rejection_reason: rejection_reason,
+      preflight_failed: true
+    })
+
+    :telemetry.execute(
+      [:sparkline, :vision, :rejected],
+      %{duration: vision_duration_ms},
+      rejection_telemetry_meta
+    )
+
+    # Map preflight rejection reasons to user-friendly error codes
+    error_code = case rejection_reason do
+      :resize_timeout -> :image_resize_timeout
+      :resize_failed -> :image_resize_failed
+      :resize_error -> :image_resize_failed
+      :invalid_format -> :image_invalid_format
+      :invalid_input -> :image_invalid_input
+      :preflight_crash -> :image_processing_failed
+      _ -> :image_analysis_rejected
+    end
+
+    {:error, error_code}
+  end
+
+  defp handle_vision_error(input, reason, vision_metadata, vision_duration_ms) do
+    error_metadata = Map.merge(vision_metadata, %{
+      duration_ms: vision_duration_ms,
+      error_code: reason
+    })
+
+    :telemetry.execute(
+      [:sparkline, :vision, :error],
+      %{duration: vision_duration_ms},
+      error_metadata
+    )
+
+    Logger.error("Vision analysis failed for #{input.request_id}: #{inspect(reason)}",
+      request_id: input.request_id,
+      duration_ms: vision_duration_ms,
+      error: reason
+    )
+
+    # Forward the vision provider error directly
+    {:error, reason}
+  end
+
+  defp ingest_and_analyze_image(input, image_source) do
+    Logger.info("Processing image for request #{input.request_id}")
+
+    # ALPHA SQUAD: Safety wrapper for image ingestion
+    try do
+      # STRICT ENFORCEMENT: Transform ALL HTTP(S) URLs through Cloudinary
+      transformed_source = case image_source do
+        # Data URIs starting with "data:" are rejected in strict mode
+        "data:" <> _ = _data_uri ->
+          Logger.error("Data URI not supported in image_url field",
+            request_id: input.request_id
+          )
+          {:cloudinary_error, :data_uri_not_supported}
+
+        # HTTP(S) URLs MUST go through Cloudinary - NO EXCEPTIONS
+        url when is_binary(url) ->
+          case CloudinaryGateway.transform_url(url, request_id: input.request_id) do
+            {:ok, cloudinary_url} ->
+              Logger.info("Using Cloudinary gateway for image",
+                request_id: input.request_id,
+                original_url: url,
+                cloudinary_url: cloudinary_url
+              )
+
+              # Emit telemetry for gateway usage
+              :telemetry.execute(
+                [:sparkline, :cloudinary, :gateway, :used],
+                %{count: 1},
+                %{
+                  request_id: input.request_id,
+                  platform: input.platform,
+                  original_url: url,
+                  transformed_url: cloudinary_url
+                }
+              )
+
+              cloudinary_url
+
+            {:error, :cloudinary_not_configured} ->
+              # Configuration error - return service unavailable
+              Logger.error("Cloudinary gateway not configured",
+                request_id: input.request_id
+              )
+
+              # Emit error telemetry
+              :telemetry.execute(
+                [:sparkline, :cloudinary, :gateway, :failed],
+                %{count: 1},
+                %{
+                  request_id: input.request_id,
+                  error: :cloudinary_not_configured
+                }
+              )
+
+              # Return special error marker
+              {:cloudinary_error, :cloudinary_not_configured}
+
+            {:error, :data_uri_not_supported} ->
+              # Data URI in image_url field - reject
+              Logger.error("Data URI not supported in image_url field",
+                request_id: input.request_id
+              )
+              {:cloudinary_error, :data_uri_not_supported}
+
+            {:error, :invalid_url} ->
+              # Invalid URL format
+              Logger.error("Invalid URL format",
+                request_id: input.request_id
+              )
+              {:cloudinary_error, :invalid_url}
+
+            {:error, reason} ->
+              # Other transformation error - NO FALLBACK
+              Logger.error("Cloudinary gateway transformation failed",
+                request_id: input.request_id,
+                error: reason
+              )
+
+              # Emit error telemetry
+              :telemetry.execute(
+                [:sparkline, :cloudinary, :gateway, :failed],
+                %{count: 1},
+                %{
+                  request_id: input.request_id,
+                  error: reason
+                }
+              )
+
+              # Return error marker
+              {:cloudinary_error, reason}
+          end
+
+        _ ->
+          # Invalid source type
+          {:cloudinary_error, :invalid_url}
+      end
+
+      # Check for Cloudinary transformation error
+      case transformed_source do
+        {:cloudinary_error, :cloudinary_not_configured} ->
+          # Configuration error - return service unavailable (503)
+          {:error, :cloudinary_not_configured}
+
+        {:cloudinary_error, :data_uri_not_supported} ->
+          # Data URI rejection - return bad request (400)
+          {:error, :data_uri_not_supported}
+
+        {:cloudinary_error, :invalid_url} ->
+          # Invalid URL - return bad request (400)
+          {:error, :invalid_url}
+
+        {:cloudinary_error, reason} ->
+          # Other transformation error - return bad gateway (502)
+          Logger.error("Cloudinary gateway error: #{inspect(reason)}",
+            request_id: input.request_id
+          )
+          {:error, :image_gateway_failed}
+
+        source when is_binary(source) ->
+          # Proceed with ingestion (transformed URL ONLY - no data URIs reach here)
+          # Ingest image with security checks (pass request_id for correlation)
+          ingest_opts = [request_id: input.request_id]
+
+          case Ingestor.ingest(image_source, ingest_opts) do
+            {:ok, image_bytes} ->
+              # Use shared vision analysis function
+              analyze_vision(input, image_bytes)
+
+            {:error, reason} = error ->
+              Logger.error("Image ingestion failed for #{input.request_id}: #{inspect(reason)}",
+                request_id: input.request_id,
+                ingestion_error: reason
+              )
+              error
+          end
+
+        {:error, reason} ->
+          # Direct error from transformation check
+          Logger.error("Image processing failed before ingestion: #{inspect(reason)}",
+            request_id: input.request_id
+          )
+          {:error, reason}
       end
     rescue
       error ->
