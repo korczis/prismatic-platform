@@ -118,16 +118,23 @@ if config_env() == :prod do
   # Make database optional for now - if DATABASE_URL not set, use a dummy SQLite database
   database_url = System.get_env("DATABASE_URL") || "ecto://localhost/sparkline_prod"
 
-  maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
+  maybe_ipv6 = [:inet6]  # Force IPv6 for Fly.io networking
 
   # Only configure Repo if DATABASE_URL is actually set
   if System.get_env("DATABASE_URL") do
     config :sparkline, Sparkline.Repo,
-      # ssl: true,
+      # Use DATABASE_URL directly for MPG compatibility
       url: database_url,
-      pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
-      # For machines with several cores, consider starting multiple pools of `pool_size`
-      # pool_count: 4,
+      pool_size: String.to_integer(System.get_env("POOL_SIZE") || "5"),
+      # SSL configuration for MPG pgbouncer
+      ssl: true,
+      ssl_opts: [
+        verify: :verify_none,
+        versions: [:"tlsv1.2", :"tlsv1.3"]
+      ],
+      # Connection pool configuration for pgbouncer
+      queue_target: 5000,
+      queue_interval: 10000,
       socket_options: maybe_ipv6
   else
     # Disable Repo if no DATABASE_URL is set

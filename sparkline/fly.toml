@@ -10,7 +10,7 @@ kill_signal = 'SIGTERM'
 [build]
 
 [deploy]
-  # release_command = '/app/bin/migrate'  # Temporarily disabled - will run manually after deploy
+  release_command = '/app/bin/sparkline eval "Sparkline.Release.migrate()"'
 
 [env]
   AUTO_ROLLBACK = 'true'
