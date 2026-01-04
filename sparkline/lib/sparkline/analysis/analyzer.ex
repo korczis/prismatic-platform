@@ -84,14 +84,18 @@ defmodule Sparkline.Analysis.Analyzer do
           # Run vision analysis with base epistemic confidence from text
           base_confidence = if analysis.input_content, do: 0.65, else: 0.5
 
-          # Fix: Properly resolve :auto provider based on API key availability
+          # ENFORCEMENT: Anthropic Claude Vision ONLY - NO other providers allowed
           vision_provider =
             case analysis.input_metadata["vision_provider"] do
               "anthropic" -> :anthropic
-              "openai" -> :openai
-              "auto" -> determine_best_vision_provider()
-              nil -> determine_best_vision_provider()
-              _ -> determine_best_vision_provider()
+              "openai" ->
+                Logger.error("OpenAI provider BLOCKED per security policy - only Anthropic allowed")
+                raise "OpenAI provider STRICTLY PROHIBITED - Anthropic Claude Vision ONLY"
+              "auto" -> determine_best_vision_provider() # Will enforce Anthropic only
+              nil -> determine_best_vision_provider() # Will enforce Anthropic only
+              other ->
+                Logger.error("Unknown vision provider '#{other}' BLOCKED - only Anthropic allowed")
+                raise "Vision provider '#{other}' STRICTLY PROHIBITED - Anthropic Claude Vision ONLY"
             end
 
           Vision.Analyzer.analyze(
@@ -467,33 +471,20 @@ defmodule Sparkline.Analysis.Analyzer do
 
   # Determines the best available vision provider based on API key availability.
   #
-  # Priority:
-  # 1. OpenAI (if OPENAI_API_KEY is set)
-  # 2. Anthropic (if ANTHROPIC_API_KEY is set)
-  # 3. Default to OpenAI (for graceful degradation)
-  #
-  # This ensures :auto provider resolution works correctly and prevents
-  # the {:unsupported_vision_provider, :auto} error.
+  # ENFORCEMENT: Anthropic Claude Vision ONLY
+  # NO fallbacks, NO OpenAI, NO exceptions
+  # As per zero-tolerance requirement: Anthropic is the ONLY supported provider
   defp determine_best_vision_provider do
-    openai_key = System.get_env("OPENAI_API_KEY") || Application.get_env(:sparkline, :openai_api_key)
     anthropic_key = System.get_env("ANTHROPIC_API_KEY") || Application.get_env(:sparkline, :anthropic_api_key)
 
-    cond do
-      # Prefer OpenAI if available (most stable)
-      openai_key && openai_key != "" ->
-        Logger.debug("Vision provider auto-resolved to :openai (API key available)")
-        :openai
-
-      # Fall back to Anthropic if available
-      anthropic_key && anthropic_key != "" ->
-        Logger.debug("Vision provider auto-resolved to :anthropic (API key available)")
-        :anthropic
-
-      # Default to OpenAI for graceful degradation
-      # The provider itself will handle the missing API key error
-      true ->
-        Logger.debug("Vision provider auto-resolved to :openai (default fallback)")
-        :openai
+    # STRICT ENFORCEMENT: Only Anthropic is allowed
+    if anthropic_key && anthropic_key != "" do
+      Logger.debug("Vision provider ENFORCED to :anthropic (ONLY supported provider)")
+      :anthropic
+    else
+      # FAIL HARD: No API key means no vision analysis
+      Logger.error("Vision provider BLOCKED: ANTHROPIC_API_KEY required (OpenAI STRICTLY PROHIBITED)")
+      raise "ANTHROPIC_API_KEY required - OpenAI provider STRICTLY PROHIBITED per security policy"
     end
   end
 end

@@ -21,6 +21,8 @@ defmodule Sparkline.Vision.FeatureFlags do
       end
   """
 
+  require Logger
+
   @doc """
   Check if vision analysis is enabled.
 
@@ -35,18 +37,15 @@ defmodule Sparkline.Vision.FeatureFlags do
   @doc """
   Get the default vision provider.
 
-  Returns :openai or :anthropic based on configuration.
-  Default: :openai
+  ENFORCEMENT: ALWAYS returns :anthropic per security policy.
+  NO other providers allowed.
   """
   @spec provider :: atom()
   def provider do
-    provider_string = Application.get_env(:sparkline, [Sparkline.Vision, :default_provider], "openai")
-
-    case provider_string do
-      "anthropic" -> :anthropic
-      "openai" -> :openai
-      _ -> :openai
-    end
+    # ENFORCEMENT: Anthropic Claude Vision ONLY
+    # Ignore all configuration and always return :anthropic
+    Logger.debug("Vision provider ENFORCED to :anthropic (ONLY supported provider via FeatureFlags)")
+    :anthropic
   end
 
   @doc """
