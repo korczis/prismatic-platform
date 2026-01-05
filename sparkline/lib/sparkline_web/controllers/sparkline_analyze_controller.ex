@@ -949,8 +949,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     # Track processing time
     start_time = System.monotonic_time(:millisecond)
 
-    # Check for test mock data (only in test environment)
-    result = if Mix.env() == :test and Application.get_env(:sparkline, :test_mock_analysis) do
+    # Check for test mock data (only when explicitly configured in tests)
+    result = if Application.get_env(:sparkline, :test_mock_analysis) do
       mock_result = Application.get_env(:sparkline, :test_mock_analysis)
       {:ok, mock_result}
     else
