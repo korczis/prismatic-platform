@@ -3,9 +3,9 @@ defmodule Sparkline.Vision.Perception do
   Perception layer coordinating OCR and Vision LLM.
   Tracks confidence and costs for each operation.
 
-  This module integrates multiple vision analysis providers:
+  This module integrates vision analysis using ONLY Anthropic Claude Vision.
   - OCR extraction (Tesseract or cloud services)
-  - Vision LLM analysis (GPT-4V, Claude Vision)
+  - Vision LLM analysis (Anthropic Claude Vision ONLY)
 
   All operations track confidence scores and costs for budget enforcement.
   """
@@ -14,6 +14,7 @@ defmodule Sparkline.Vision.Perception do
 
   alias Sparkline.Vision.PerceptionResult
   alias Sparkline.Vision.ProviderResolver
+  alias Sparkline.Vision.ProviderEnforcement
   alias Sparkline.Vision.Limits
   alias Sparkline.Vision.Safety.HallucinationGuard
 
@@ -66,7 +67,7 @@ defmodule Sparkline.Vision.Perception do
   @doc """
   Estimate the cost of a perception operation without executing it.
 
-  Returns the estimated cost breakdown for the given providers and options.
+  Returns the estimated cost breakdown for Anthropic vision provider.
   """
   @spec estimate_cost(binary(), keyword()) :: {:ok, map()} | {:error, term()}
   def estimate_cost(image_data, opts \\ []) do
@@ -78,17 +79,17 @@ defmodule Sparkline.Vision.Perception do
       0.0
     end
 
-    # Check provider first to fail fast in strict mode
-    provider_result = ProviderResolver.resolve_provider(opts)
+    # ENFORCEMENT: Always check for Anthropic provider
+    provider_result = ProviderResolver.resolve_provider([])
 
     case provider_result do
       {:error, reason} ->
-        # In strict mode with no provider, cost estimation fails
+        # No Anthropic API key - cost estimation fails
         {:error, reason}
 
-      provider when is_atom(provider) ->
+      :anthropic ->
         vision_cost = if opts[:vision_enabled] != false do
-          estimate_vision_cost(provider, image_size)
+          estimate_vision_cost(:anthropic, image_size)
         else
           0.0
         end
@@ -98,7 +99,7 @@ defmodule Sparkline.Vision.Perception do
           vision_cost: vision_cost,
           total_cost: ocr_cost + vision_cost,
           currency: "USD",
-          provider: provider
+          provider: :anthropic
         }}
     end
   end
@@ -182,19 +183,22 @@ defmodule Sparkline.Vision.Perception do
   end
 
   defp run_vision_llm(%{image_data: image_data, opts: opts} = state) do
-    # Use ProviderResolver instead of custom logic
-    case ProviderResolver.resolve_provider(opts) do
+    # ENFORCEMENT: Always use Anthropic, ignore any provider options
+    case ProviderResolver.resolve_provider([]) do
       {:error, reason} ->
-        # Strict mode error - fail hard
-        Logger.error("Vision provider resolution failed in strict mode: #{inspect(reason)}")
+        # No Anthropic API key - fail hard
+        Logger.error("Vision analysis blocked - Anthropic API key required: #{inspect(reason)}")
         {:error, reason}
 
-      provider when is_atom(provider) ->
-        run_vision_llm_with_provider(state, provider, image_data, opts)
+      :anthropic ->
+        # ENFORCEMENT: Assert provider is Anthropic
+        Logger.info("Vision analysis using enforced Anthropic Claude provider")
+        run_vision_llm_with_provider(state, :anthropic, image_data, opts)
     end
   end
 
-  defp run_vision_llm_with_provider(state, provider, image_data, opts) do
+  defp run_vision_llm_with_provider(state, :anthropic, image_data, opts) do
+    # ENFORCEMENT: Assert provider is Anthropic
     # Check budget before making expensive API call
     budget_check = if opts[:budget_limit] do
       # Better size checking for URLs vs binary data
@@ -205,7 +209,7 @@ defmodule Sparkline.Vision.Perception do
         byte_size(image_data)
       end
 
-      estimated_cost = estimate_vision_cost(provider, size_to_check)
+      estimated_cost = estimate_vision_cost(:anthropic, size_to_check)
       ocr_cost = Map.get(state.costs, :ocr, Decimal.new("0.0"))
       current_total = Decimal.add(ensure_decimal(ocr_cost, "0.0"), Decimal.from_float(estimated_cost))
 
@@ -224,7 +228,8 @@ defmodule Sparkline.Vision.Perception do
 
     case budget_check do
       :ok ->
-        case perform_vision_analysis(provider, image_data, opts) do
+        # ENFORCEMENT: Only use Anthropic provider
+        case perform_vision_analysis(:anthropic, image_data, opts) do
           {:ok, vision_result} ->
             {:ok, %{state |
               vision_result: vision_result,
@@ -232,30 +237,9 @@ defmodule Sparkline.Vision.Perception do
             }}
 
           {:error, :missing_api_key} ->
-            # In strict mode, never fall back
-            cond do
-              ProviderResolver.strict_mode?() ->
-                Logger.error("API key missing and strict mode prevents fallback")
-                {:error, :anthropic_api_key_missing}
-
-              ProviderResolver.fallback_enabled?() ->
-                # Try fallback provider if enabled
-                fallback_providers = ProviderResolver.available_providers() -- [provider]
-
-                case try_fallback_providers(fallback_providers, image_data, opts) do
-                  {:ok, vision_result} ->
-                    {:ok, %{state |
-                      vision_result: vision_result,
-                      costs: Map.put(state.costs, :vision, ensure_decimal(vision_result[:cost], "0.0"))
-                    }}
-
-                  {:error, reason} ->
-                    handle_vision_failure(state, reason)
-                end
-
-              true ->
-                handle_vision_failure(state, :missing_api_key)
-            end
+            # ENFORCEMENT: No fallback permitted
+            Logger.error("Anthropic API key missing - vision analysis blocked")
+            {:error, :anthropic_api_key_missing}
 
           {:error, reason} ->
             handle_vision_failure(state, reason)
@@ -264,6 +248,12 @@ defmodule Sparkline.Vision.Perception do
       {:error, _} = error ->
         error
     end
+  end
+
+  # ENFORCEMENT: Block any non-Anthropic provider attempts
+  defp run_vision_llm_with_provider(_state, provider, _image_data, _opts) do
+    Logger.error("SECURITY VIOLATION: Attempted to use non-Anthropic provider #{inspect(provider)} - BLOCKED")
+    {:error, :vision_provider_unavailable}
   end
 
   defp handle_vision_failure(state, reason) do
@@ -276,73 +266,34 @@ defmodule Sparkline.Vision.Perception do
     end
   end
 
-  defp try_fallback_providers([], _image_data, _opts) do
-    {:error, :all_providers_failed}
-  end
-
-  defp try_fallback_providers([provider | rest], image_data, opts) do
-    Logger.info("Attempting fallback to #{provider} provider")
-
-    case perform_vision_analysis(provider, image_data, opts) do
-      {:ok, result} -> {:ok, result}
-      {:error, _} -> try_fallback_providers(rest, image_data, opts)
-    end
-  end
-
-  defp perform_vision_analysis(:openai, image_data, opts) do
-    # Use the actual OpenAI provider for real vision analysis
-    Logger.info("Performing vision analysis via OpenAI GPT-4V")
-
-    # Build a perception-focused prompt that extracts text
-    vision_prompt = build_vision_prompt(opts)
-
-    # Call the actual OpenAI provider
-    case Sparkline.Vision.Providers.OpenAI.analyze(image_data, prompt: vision_prompt, detail: "high") do
-      {:ok, result} ->
-        # Extract text regions from the vision analysis
-        text_regions = extract_text_regions_from_vision(result)
-        extracted_text = Map.get(result, :text_summary, "") || ""
-
-        {:ok, %{
-          scene_description: Map.get(result, :scene_description, ""),
-          objects_detected: Map.get(result, :objects_detected, []),
-          text_summary: extracted_text,
-          extracted_text: extracted_text,  # Add explicit extracted text field
-          text_regions: text_regions,  # Add parsed text regions
-          confidence: Map.get(result, :confidence, 0.8),
-          cost: Map.get(result, :cost, calculate_openai_cost(byte_size(image_data))),
-          provider: :openai,
-          metadata: Map.get(result, :metadata, %{})
-        }}
-
-      {:error, :missing_api_key} ->
-        if ProviderResolver.strict_mode?() do
-          # In strict mode, never use mock
-          Logger.error("OpenAI API key not configured and strict mode prevents mock")
-          {:error, :missing_api_key}
-        else
-          # Fallback to a detailed mock if no API key
-          Logger.warning("OpenAI API key not configured, using detailed mock response")
-          perform_vision_analysis_mock(image_data, opts)
-        end
-
-      {:error, reason} = error ->
-        Logger.error("OpenAI vision analysis failed: #{inspect(reason)}")
-        error
-    end
-  end
-
   defp perform_vision_analysis(:anthropic, image_data, opts) do
-    Logger.info("Performing vision analysis via Anthropic Claude Vision")
+    # ENFORCEMENT: Runtime assertion
+    ProviderEnforcement.assert_provider!(:anthropic)
+
+    Logger.info("Performing vision analysis via Anthropic Claude Vision (enforced)")
 
     # Build a perception-focused prompt that extracts text
     vision_prompt = build_vision_prompt(opts)
 
-    # Call the Anthropic provider with standardized interface
-    case Sparkline.Vision.Providers.Anthropic.analyze(image_data, prompt: vision_prompt) do
+    # OPTIMIZED ROUTING: Check if image_data is a URL for direct analysis
+    analysis_result = case String.starts_with?(image_data, ["http://", "https://"]) do
+      true ->
+        # DIRECT URL ANALYSIS - No download, no base64 encoding
+        Logger.info("URL detected, using optimized Anthropic URL analysis")
+        Sparkline.Vision.Providers.Anthropic.analyze_image_url(image_data, prompt: vision_prompt)
+
+      false ->
+        # BINARY DATA - Traditional base64 analysis
+        Logger.info("Binary data detected, using traditional Anthropic analysis")
+        Sparkline.Vision.Providers.Anthropic.analyze(image_data, prompt: vision_prompt)
+    end
+
+    # Handle the result from either path
+    case analysis_result do
       {:ok, result} ->
-        # Result is already in standardized format from analyze_image/2
-        {:ok, result}
+        # ENFORCEMENT: Ensure provider is set correctly
+        enforced_result = Map.put(result, :provider, :anthropic)
+        {:ok, enforced_result}
 
       {:error, :missing_api_key} ->
         Logger.warning("Anthropic API key not configured")
@@ -354,17 +305,9 @@ defmodule Sparkline.Vision.Perception do
     end
   end
 
-  defp perform_vision_analysis(:mock, image_data, opts) do
-    Logger.info("Using mock vision provider")
-
-    # Use mock provider for testing/development
-    case Sparkline.Vision.Providers.Mock.analyze(image_data, opts) do
-      {:ok, result} -> {:ok, result}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
   defp perform_vision_analysis(provider, _image_data, _opts) do
+    # ENFORCEMENT: Any non-Anthropic provider is blocked
+    ProviderEnforcement.log_violation("unsupported_provider", %{provider: provider})
     {:error, {:unsupported_vision_provider, provider}}
   end
 
@@ -411,45 +354,7 @@ defmodule Sparkline.Vision.Perception do
     """
   end
 
-  defp extract_text_regions_from_vision(vision_result) do
-    # Parse the text_content or text_summary into regions
-    text = Map.get(vision_result, :text_content, "") || Map.get(vision_result, :text_summary, "") || ""
 
-    if text != "" do
-      # Split into lines/regions and create text region structs
-      text
-      |> String.split("\n", trim: true)
-      |> Enum.with_index()
-      |> Enum.map(fn {line, index} ->
-        %{
-          text: String.trim(line),
-          bbox: %{x: 0, y: index * 20, width: 100, height: 20},  # Approximate positioning
-          confidence: Map.get(vision_result, :confidence, 0.8)
-        }
-      end)
-      |> Enum.filter(fn region -> region.text != "" end)
-    else
-      []
-    end
-  end
-
-  defp perform_vision_analysis_mock(_image_data, _opts) do
-    # Detailed mock for when API is not available
-    {:ok, %{
-      scene_description: "Mock: Image analysis unavailable (no API key)",
-      objects_detected: ["text", "image"],
-      text_summary: "Mock: Text extraction requires OpenAI API key",
-      extracted_text: "",
-      text_regions: [],
-      confidence: 0.0,
-      cost: 0.0,
-      provider: :openai,
-      metadata: %{
-        mock: true,
-        reason: "missing_api_key"
-      }
-    }}
-  end
 
   defp build_result(state) do
     elapsed_ms = System.monotonic_time(:millisecond) - state.started_at
@@ -548,22 +453,15 @@ defmodule Sparkline.Vision.Perception do
   end
   defp estimate_ocr_cost(_, _), do: 0.001
 
-  defp estimate_vision_cost(:openai, size) do
-    calculate_openai_cost(size)
-  end
   defp estimate_vision_cost(:anthropic, size) do
     calculate_anthropic_cost(size)
   end
-  defp estimate_vision_cost(:mock, _size), do: 0.0
-  defp estimate_vision_cost(_, _), do: 0.01
-
-  defp calculate_openai_cost(image_size_bytes) do
-    # OpenAI GPT-4V pricing estimate
-    # Base cost + size-based scaling
-    base_cost = 0.01
-    size_factor = image_size_bytes / (1024 * 1024)  # Per MB
-    base_cost + (size_factor * 0.005)
+  defp estimate_vision_cost(provider, _size) do
+    # ENFORCEMENT: Any non-Anthropic cost estimation blocked
+    ProviderEnforcement.log_violation("cost_estimation", %{provider: provider})
+    0.0
   end
+
 
   defp calculate_anthropic_cost(image_size_bytes) do
     # Anthropic Claude Vision pricing estimate

@@ -431,6 +431,39 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             trait_confidence: 0.82
           }
         },
+        interpretation: %Schema{
+          type: :object,
+          description: "Human-readable interpretation of analysis results",
+          required: [:headline, :what_is_happening, :why_this_limits, :summary],
+          properties: %{
+            headline: %Schema{
+              type: :string,
+              description: "Brief analysis summary headline",
+              example: "Analysis complete: Approval (High confidence)"
+            },
+            what_is_happening: %Schema{
+              type: :string,
+              description: "Description of identified patterns in the content",
+              example: "No specific issues identified in content"
+            },
+            why_this_limits: %Schema{
+              type: :string,
+              description: "Explanation of how this impacts engagement potential",
+              example: "Content meets platform engagement patterns"
+            },
+            summary: %Schema{
+              type: :string,
+              description: "Concise overall summary of the analysis",
+              example: "Content analysis complete without identified issues"
+            }
+          },
+          example: %{
+            headline: "Analysis complete: Approval (High confidence)",
+            what_is_happening: "No specific issues identified in content",
+            why_this_limits: "Content meets platform engagement patterns",
+            summary: "Content analysis complete without identified issues"
+          }
+        },
         platform_intelligence: %Schema{
           type: :object,
           description: "Platform-specific intelligence and optimization insights",
@@ -696,6 +729,12 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             %{trait: "creativity", score: 0.85, category: "cognitive"}
           ],
           trait_confidence: 0.82
+        },
+        interpretation: %{
+          headline: "Analysis complete: Approval (High confidence)",
+          what_is_happening: "No specific issues identified in content",
+          why_this_limits: "Content meets platform engagement patterns",
+          summary: "Content analysis complete without identified issues"
         },
         platform_intelligence: %{
           platform: "x",

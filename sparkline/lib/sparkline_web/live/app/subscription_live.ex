@@ -167,179 +167,202 @@ defmodule SparklineWeb.App.SubscriptionLive do
   def render(assigns) do
     ~H"""
     <div class="space-y-6">
-      <h1 class="text-3xl font-bold">Subscription Management</h1>
+      <h1 class="text-3xl font-bold text-gray-900">Subscription Management</h1>
 
       <!-- Error Alert -->
-      <div :if={@error_message} class="alert alert-error">
-        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span><%= @error_message %></span>
-        <button phx-click="dismiss_error" class="btn btn-sm btn-ghost">✕</button>
+      <div :if={@error_message} class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex items-start">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div class="flex-1">
+            <h3 class="text-red-800 font-medium">Error</h3>
+            <p class="text-red-700 text-sm mt-1"><%= @error_message %></p>
+          </div>
+          <button phx-click="dismiss_error" class="ml-auto text-red-500 hover:text-red-700">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <!-- Current Plan -->
-      <div class="card bg-base-200">
-        <div class="card-body">
-          <h2 class="card-title mb-4">Current Plan</h2>
+      <!-- Current Plan Card -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-6">Current Plan</h2>
 
-          <div :if={@subscription} class="bg-base-100 p-6 rounded-lg">
-            <div class="flex justify-between items-start mb-4">
-              <div>
-                <h3 class="text-xl font-bold"><%= @subscription.limits.name %></h3>
-                <p class="text-base-content opacity-70"><%= @subscription.limits.description %></p>
-              </div>
-              <span class={"badge #{status_badge_class(@subscription.status)}"}>
-                <%= String.capitalize(@subscription.status) %>
-              </span>
+        <div :if={@subscription} class="bg-gray-50 rounded-lg p-6">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-xl font-bold text-gray-900"><%= @subscription.limits.name %></h3>
+              <p class="text-gray-600"><%= @subscription.limits.description %></p>
             </div>
+            <% status_class = case @subscription.status do
+              "active" -> "bg-green-100 text-green-800"
+              "trialing" -> "bg-blue-100 text-blue-800"
+              "past_due" -> "bg-yellow-100 text-yellow-800"
+              "canceled" -> "bg-red-100 text-red-800"
+              "paused" -> "bg-yellow-100 text-yellow-800"
+              _ -> "bg-gray-100 text-gray-800"
+            end %>
+            <span class={"px-3 py-1 rounded-full text-xs font-medium #{status_class}"}>
+              <%= String.capitalize(@subscription.status) %>
+            </span>
+          </div>
 
-            <div class="space-y-2 mb-4">
-              <div class="flex items-center">
-                <svg class="w-5 h-5 text-success mr-2" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                </svg>
-                <%= @subscription.limits.credits %> analysis credits per month
-              </div>
-              <div class="flex items-center">
-                <svg class="w-5 h-5 text-success mr-2" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                </svg>
-                API access included
-              </div>
-              <div :if={@subscription.next_renewal} class="flex items-center">
-                <svg class="w-5 h-5 text-info mr-2" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"></path>
-                </svg>
-                Next renewal: <%= @subscription.next_renewal %>
-              </div>
+          <div class="space-y-3 mb-6">
+            <div class="flex items-center">
+              <svg class="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+              </svg>
+              <span class="text-gray-700"><%= @subscription.limits.credits %> analysis credits per month</span>
             </div>
-
-            <div class="flex gap-2">
-              <button
-                phx-click="manage_billing"
-                disabled={@loading}
-                class="btn btn-primary flex-1"
-              >
-                <%= if @loading, do: "Loading...", else: "Manage Billing" %>
-              </button>
-              <button
-                :if={@subscription.plan_id != "enterprise"}
-                phx-click="change_plan"
-                phx-value-plan_id="professional"
-                disabled={@loading}
-                class="btn btn-outline flex-1"
-              >
-                <%= if @loading, do: "Loading...", else: "Change Plan" %>
-              </button>
+            <div class="flex items-center">
+              <svg class="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+              </svg>
+              <span class="text-gray-700">API access included</span>
+            </div>
+            <div :if={@subscription.next_renewal} class="flex items-center">
+              <svg class="w-5 h-5 text-blue-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"></path>
+              </svg>
+              <span class="text-gray-700">Next renewal: <%= @subscription.next_renewal %></span>
             </div>
           </div>
 
-          <div :if={!@subscription} class="bg-base-100 p-6 rounded-lg">
-            <div class="text-center">
-              <p class="text-base-content opacity-50 mb-4">No subscription found</p>
-              <button
-                phx-click="change_plan"
-                phx-value-plan_id="starter"
-                disabled={@loading}
-                class="btn btn-primary"
-              >
-                <%= if @loading, do: "Loading...", else: "Get Started" %>
-              </button>
-            </div>
+          <div class="flex gap-3">
+            <button
+              phx-click="manage_billing"
+              disabled={@loading}
+              class="flex-1 bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <%= if @loading, do: "Loading...", else: "Manage Billing" %>
+            </button>
+            <button
+              :if={@subscription.plan_id != "enterprise"}
+              phx-click="change_plan"
+              phx-value-plan_id="professional"
+              disabled={@loading}
+              class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-50 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <%= if @loading, do: "Loading...", else: "Change Plan" %>
+            </button>
+          </div>
+        </div>
+
+        <div :if={!@subscription} class="bg-gray-50 rounded-lg p-6">
+          <div class="text-center">
+            <p class="text-gray-500 mb-4">No subscription found</p>
+            <button
+              phx-click="change_plan"
+              phx-value-plan_id="starter"
+              disabled={@loading}
+              class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <%= if @loading, do: "Loading...", else: "Get Started" %>
+            </button>
           </div>
         </div>
       </div>
 
       <!-- Available Plans -->
-      <div class="card bg-base-200">
-        <div class="card-body">
-          <h2 class="card-title mb-4">Available Plans</h2>
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-6">Available Plans</h2>
 
-          <div class="grid md:grid-cols-3 gap-4">
-            <%= for {plan_id, plan} <- @plans do %>
-              <div class="card bg-base-100">
-                <div class="card-body">
-                  <div :if={plan_id == "starter"} class="badge badge-primary mb-2">Recommended</div>
-                  <h3 class="text-xl font-bold"><%= plan.name %></h3>
-                  <div class="text-2xl font-bold text-primary my-2">
-                    <%= if plan.price_cents == 0 do %>
-                      Free
-                    <% else %>
-                      $<%= div(plan.price_cents, 100) %><span class="text-base font-normal">/month</span>
-                    <% end %>
-                  </div>
-                  <ul class="space-y-2 mb-4">
-                    <li class="flex items-center text-sm">
-                      <svg class="w-4 h-4 text-success mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                      </svg>
-                      <%= plan.credits %> analysis credits/month
-                    </li>
-                    <li class="flex items-center text-sm">
-                      <svg class="w-4 h-4 text-success mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                      </svg>
-                      API access
-                    </li>
-                    <li class="flex items-center text-sm">
-                      <svg class="w-4 h-4 text-success mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                      </svg>
-                      <%= if plan.price_cents > 5000, do: "Priority", else: "Standard" %> support
-                    </li>
-                  </ul>
-                  <button
-                    phx-click="change_plan"
-                    phx-value-plan_id={to_string(plan_id)}
-                    disabled={@loading || (@subscription && @subscription.plan_id == to_string(plan_id))}
-                    class={"btn btn-sm btn-block #{if @subscription && @subscription.plan_id == to_string(plan_id), do: "btn-disabled", else: "btn-primary"}"}
-                  >
-                    <%= cond do %>
-                      <% @subscription && @subscription.plan_id == to_string(plan_id) -> %>
-                        Current Plan
-                      <% @loading -> %>
-                        Loading...
-                      <% true -> %>
-                        <%= if !@subscription || plan.price_cents > get_current_plan_price(@subscription, @plans), do: "Upgrade", else: "Switch" %>
-                    <% end %>
-                  </button>
+        <div class="grid md:grid-cols-3 gap-8">
+          <%= for {plan_id, plan} <- @plans do %>
+            <div class={"bg-white rounded-xl p-8 border #{if @subscription && @subscription.plan_id == to_string(plan_id), do: "border-2 border-red-600 shadow-xl relative", else: "border-gray-200"}"}>
+              <%= if @subscription && @subscription.plan_id == to_string(plan_id) do %>
+                <div class="absolute -top-3.5 left-1/2 transform -translate-x-1/2">
+                  <span class="px-4 py-1.5 text-sm font-medium text-white bg-red-600 rounded-full">
+                    Current Plan
+                  </span>
                 </div>
+              <% end %>
+              <%= if plan_id == :starter && (!@subscription || @subscription.plan_id != "starter") do %>
+                <div class="absolute -top-3.5 left-1/2 transform -translate-x-1/2">
+                  <span class="px-4 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-full">
+                    Recommended
+                  </span>
+                </div>
+              <% end %>
+              <h3 class="text-2xl font-bold text-gray-900 mb-6"><%= plan.name %></h3>
+              <div class="mb-8">
+                <%= if plan.price_cents == 0 do %>
+                  <span class="text-5xl font-bold text-gray-900">$0</span>
+                  <span class="text-base text-gray-600">/month</span>
+                <% else %>
+                  <span class="text-5xl font-bold text-gray-900">$<%= div(plan.price_cents, 100) %></span>
+                  <span class="text-base text-gray-600">/month</span>
+                <% end %>
               </div>
-            <% end %>
-          </div>
+              <ul class="space-y-4 mb-8">
+                <li class="flex items-start">
+                  <svg class="w-5 h-5 text-green-500 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                  </svg>
+                  <span class="text-gray-700"><%= plan.credits %> analysis credits/month</span>
+                </li>
+                <li class="flex items-start">
+                  <svg class="w-5 h-5 text-green-500 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                  </svg>
+                  <span class="text-gray-700">API access</span>
+                </li>
+                <li class="flex items-start">
+                  <svg class="w-5 h-5 text-green-500 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                  </svg>
+                  <span class="text-gray-700"><%= if plan.price_cents > 5000, do: "Priority", else: "Standard" %> support</span>
+                </li>
+              </ul>
+              <button
+                phx-click="change_plan"
+                phx-value-plan_id={to_string(plan_id)}
+                disabled={@loading || (@subscription && @subscription.plan_id == to_string(plan_id))}
+                class={"w-full py-3 rounded-lg transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 #{
+                  if @subscription && @subscription.plan_id == to_string(plan_id) do
+                    "bg-gray-100 text-gray-400 cursor-not-allowed"
+                  else
+                    "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                  end
+                }"}
+              >
+                <%= cond do %>
+                  <% @subscription && @subscription.plan_id == to_string(plan_id) -> %>
+                    Current Plan
+                  <% @loading -> %>
+                    Loading...
+                  <% true -> %>
+                    <%= if !@subscription || plan.price_cents > get_current_plan_price(@subscription, @plans), do: "Upgrade", else: "Switch" %>
+                <% end %>
+              </button>
+            </div>
+          <% end %>
         </div>
       </div>
 
       <!-- Billing Portal Link -->
-      <div class="card bg-base-200">
-        <div class="card-body">
-          <h2 class="card-title mb-4">Billing & Payment</h2>
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-6">Billing & Payment</h2>
 
-          <div class="bg-base-100 p-4 rounded-lg">
-            <p class="text-base-content opacity-70 mb-4">
-              Manage your payment methods, view invoices, and download receipts in the billing portal.
-            </p>
-            <button
-              phx-click="manage_billing"
-              disabled={@loading}
-              class="btn btn-primary btn-block"
-            >
-              <%= if @loading, do: "Loading...", else: "Open Billing Portal" %>
-            </button>
-          </div>
+        <div class="bg-gray-50 rounded-lg p-6">
+          <p class="text-gray-600 mb-4">
+            Manage your payment methods, view invoices, and download receipts in the billing portal.
+          </p>
+          <button
+            phx-click="manage_billing"
+            disabled={@loading}
+            class="w-full bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <%= if @loading, do: "Loading...", else: "Open Billing Portal" %>
+          </button>
         </div>
       </div>
     </div>
     """
   end
-
-  defp status_badge_class("active"), do: "badge-success"
-  defp status_badge_class("trialing"), do: "badge-info"
-  defp status_badge_class("past_due"), do: "badge-warning"
-  defp status_badge_class("canceled"), do: "badge-error"
-  defp status_badge_class("paused"), do: "badge-warning"
-  defp status_badge_class(_), do: "badge-ghost"
 
   defp get_current_plan_price(subscription, plans) do
     case Map.get(plans, String.to_atom(subscription.plan_id)) do

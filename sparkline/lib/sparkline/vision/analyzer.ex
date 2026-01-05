@@ -107,7 +107,6 @@ defmodule Sparkline.Vision.Analyzer do
     - `opts` - Keyword list of options:
       - `:base_epistemic_confidence` - Base confidence from epistemic analysis (0.0-1.0) - defaults to 0.50
       - `:epistemic_context` - Context about evidence quality and sources - defaults to %{}
-      - `:provider` - Vision provider (:openai | :anthropic | :auto) - defaults to :auto
       - `:include_ocr` - Whether to include OCR analysis - defaults to true
       - `:max_cost` - Override max cost (must be <= $0.30) - defaults to $0.30
       - `:skip_safety_checks` - Skip hallucination/laundering checks (not recommended) - defaults to false
@@ -412,10 +411,10 @@ defmodule Sparkline.Vision.Analyzer do
   defp run_perception_layer(image_data, opts) do
     # Check budget before expensive operations
     with {:ok, _} <- check_perception_budget(opts[:max_cost] || @max_cost_per_analysis),
-         # Run perception with OCR and Vision LLM
+         # ENFORCEMENT: Ignore provider option, always use Anthropic
          {:ok, perception_result} <- Perception.perceive(image_data,
            ocr_enabled: Keyword.get(opts, :include_ocr, true),
-           vision_provider: Keyword.get(opts, :provider, :openai),
+           # ENFORCEMENT: Provider option removed - always uses Anthropic internally
            budget_limit: Decimal.to_float(@max_cost_per_analysis)
          ) do
       {:ok, perception_result}
@@ -423,7 +422,6 @@ defmodule Sparkline.Vision.Analyzer do
       # Pass through strict mode errors directly
       {:error, :vision_provider_required} = error -> error
       {:error, :anthropic_api_key_missing} = error -> error
-      {:error, :openai_api_key_missing} = error -> error
       {:error, :vision_provider_unavailable} = error -> error
       # Wrap other errors
       {:error, reason} -> {:error, {:perception_failed, reason}}
@@ -766,7 +764,7 @@ defmodule Sparkline.Vision.Analyzer do
   @spec validate_options(keyword()) :: {:ok, keyword()} | {:error, term()}
   def validate_options(opts) do
     defaults = [
-      provider: :auto,
+      # ENFORCEMENT: Provider option removed - always uses Anthropic
       include_ocr: false,
       max_cost: @max_cost_per_analysis,
       metadata: %{}
@@ -774,13 +772,10 @@ defmodule Sparkline.Vision.Analyzer do
 
     merged = Keyword.merge(defaults, opts)
 
-    # Validate provider
-    provider = Keyword.get(merged, :provider)
-    if provider in [:openai, :anthropic, :auto] do
-      {:ok, merged}
-    else
-      {:error, {:invalid_provider, provider}}
-    end
+    # ENFORCEMENT: Remove any provider option if present
+    validated = Keyword.delete(merged, :provider)
+
+    {:ok, validated}
   end
 
   @doc """

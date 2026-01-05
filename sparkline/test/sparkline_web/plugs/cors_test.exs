@@ -13,6 +13,26 @@ defmodule SparklineWeb.Plugs.CORSTest do
       assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
+    test "allows requests from lovable.app domains", %{conn: conn} do
+      conn =
+        conn
+        |> put_req_header("origin", "https://id-preview.lovable.app")
+        |> CORS.call([])
+
+      assert get_resp_header(conn, "access-control-allow-origin") == ["https://id-preview.lovable.app"]
+      assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
+    end
+
+    test "allows requests from any lovable.app subdomain", %{conn: conn} do
+      conn =
+        conn
+        |> put_req_header("origin", "https://test-app.lovable.app")
+        |> CORS.call([])
+
+      assert get_resp_header(conn, "access-control-allow-origin") == ["https://test-app.lovable.app"]
+      assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
+    end
+
     test "allows requests from lovableproject.com preview domains", %{conn: conn} do
       conn =
         conn
@@ -45,7 +65,7 @@ defmodule SparklineWeb.Plugs.CORSTest do
       assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
-    test "handles OPTIONS preflight requests", %{conn: conn} do
+    test "handles OPTIONS preflight requests from lovableproject.com", %{conn: conn} do
       conn =
         conn
         |> put_req_header("origin", "https://app.lovableproject.com")
@@ -57,6 +77,22 @@ defmodule SparklineWeb.Plugs.CORSTest do
       assert get_resp_header(conn, "access-control-allow-origin") == ["https://app.lovableproject.com"]
       assert get_resp_header(conn, "access-control-allow-methods") ==
              ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
+    end
+
+    test "handles OPTIONS preflight requests from lovable.app", %{conn: conn} do
+      conn =
+        conn
+        |> put_req_header("origin", "https://id-preview.lovable.app")
+        |> Map.put(:method, "OPTIONS")
+        |> CORS.call([])
+
+      assert conn.status == 200
+      assert conn.halted == true
+      assert get_resp_header(conn, "access-control-allow-origin") == ["https://id-preview.lovable.app"]
+      assert get_resp_header(conn, "access-control-allow-methods") ==
+             ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
+      assert get_resp_header(conn, "access-control-allow-headers") ==
+             ["authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with"]
     end
 
     test "does not set CORS headers for non-allowed origins", %{conn: conn} do

@@ -47,8 +47,36 @@ defmodule Sparkline.Vision.Providers.Anthropic do
     end
   end
 
+  @doc """
+  Analyze image directly from URL without downloading.
+
+  This is the OPTIMIZED interface for Cloudinary URLs.
+  Claude API fetches the image directly, eliminating server-side downloads.
+  """
+  @spec analyze_image_url(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def analyze_image_url(image_url, opts \\ []) do
+    api_key = get_api_key()
+
+    if is_nil(api_key) do
+      {:error, :missing_api_key}
+    else
+      do_analyze_url(image_url, api_key, opts)
+    end
+  end
+
   defp do_analyze(image_data, api_key, opts) do
     request_body = build_request(image_data, opts)
+
+    case make_request(request_body, api_key, @max_retries) do
+      {:ok, response} ->
+        parse_response(response)
+      {:error, _reason} = error ->
+        error
+    end
+  end
+
+  defp do_analyze_url(image_url, api_key, opts) do
+    request_body = build_request_url(image_url, opts)
 
     case make_request(request_body, api_key, @max_retries) do
       {:ok, response} ->
@@ -75,6 +103,34 @@ defmodule Sparkline.Vision.Providers.Anthropic do
                 type: "base64",
                 media_type: detect_media_type(image_data),
                 data: base64_image
+              }
+            },
+            %{
+              type: "text",
+              text: prompt
+            }
+          ]
+        }
+      ],
+      temperature: opts[:temperature] || 0.7
+    }
+  end
+
+  defp build_request_url(image_url, opts) do
+    prompt = opts[:prompt] || default_prompt()
+
+    %{
+      model: @vision_model,
+      max_tokens: opts[:max_tokens] || 1024,
+      messages: [
+        %{
+          role: "user",
+          content: [
+            %{
+              type: "image",
+              source: %{
+                type: "url",
+                url: image_url
               }
             },
             %{
@@ -332,6 +388,8 @@ defmodule Sparkline.Vision.Providers.Anthropic do
       ocr_confidence: ocr_confidence,
       vision_confidence: raw_result[:confidence] || 0.85,
       warnings: build_warnings(raw_result),
+      # ENFORCEMENT: Always set provider as :anthropic (atom)
+      provider: :anthropic,
       provenance: %{
         provider: "anthropic",
         mode: "llm",
@@ -351,7 +409,9 @@ defmodule Sparkline.Vision.Providers.Anthropic do
           objects_detected: raw_result[:objects_detected] || [],
           has_extracted_text: extracted_text != "",
           text_regions_count: length(text_regions),
-          budget_used: raw_result[:cost] || 0.0
+          budget_used: raw_result[:cost] || 0.0,
+          # ENFORCEMENT: Add provider metadata
+          vision_provider: "anthropic"
         }
       )
     }

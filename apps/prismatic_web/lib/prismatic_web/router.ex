@@ -227,6 +227,9 @@ defmodule PrismaticWeb.Router do
       # CER-lite HR Screening - HR departments, compliance officers
       live "/hr-screening", Landing.HrScreeningLive, :index
     end
+
+    # Simple landing page controller for UI_PREVIEW mode (no database dependencies)
+    get "/", LandingController, :index
   end
 
   # Protected routes requiring authentication

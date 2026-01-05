@@ -212,19 +212,59 @@ if config_env() == :prod do
 
   # ## Configuring the mailer
   #
-  # In production you need to configure the mailer to use a different adapter.
-  # Here is an example configuration for Mailgun:
-  #
-  #     config :sparkline, Sparkline.Mailer,
-  #       adapter: Swoosh.Adapters.Mailgun,
-  #       api_key: System.get_env("MAILGUN_API_KEY"),
-  #       domain: System.get_env("MAILGUN_DOMAIN")
-  #
-  # Most non-SMTP adapters require an API client. Swoosh supports Req, Hackney,
-  # and Finch out-of-the-box. This configuration is typically done at
-  # compile-time in your config/prod.exs:
-  #
-  #     config :swoosh, :api_client, Swoosh.ApiClient.Req
-  #
-  # See https://hexdocs.pm/swoosh/Swoosh.html#module-installation for details.
+  # Production email configuration with multiple provider options
+  # Priority: 1. Mailgun (RECOMMENDED), 2. SendGrid, 3. Gmail SMTP
+
+  # Configure API client for HTTP-based email providers
+  config :swoosh, :api_client, Swoosh.ApiClient.Req
+
+  # Determine which email provider to use based on environment variables
+  cond do
+    # Option 1: Mailgun (RECOMMENDED - Free tier: 1,000 emails/month)
+    System.get_env("MAILGUN_API_KEY") && System.get_env("MAILGUN_DOMAIN") ->
+      config :sparkline, Sparkline.Mailer,
+        adapter: Swoosh.Adapters.Mailgun,
+        api_key: System.get_env("MAILGUN_API_KEY"),
+        domain: System.get_env("MAILGUN_DOMAIN"),
+        base_url: System.get_env("MAILGUN_BASE_URL", "https://api.mailgun.net/v3")
+
+    # Option 2: SendGrid (Alternative - Free tier: 100 emails/day)
+    System.get_env("SENDGRID_API_KEY") ->
+      config :sparkline, Sparkline.Mailer,
+        adapter: Swoosh.Adapters.Sendgrid,
+        api_key: System.get_env("SENDGRID_API_KEY")
+
+    # Option 3: Gmail SMTP (Simple fallback - requires app password)
+    System.get_env("GMAIL_USERNAME") && System.get_env("GMAIL_PASSWORD") ->
+      config :sparkline, Sparkline.Mailer,
+        adapter: Swoosh.Adapters.SMTP,
+        relay: "smtp.gmail.com",
+        username: System.get_env("GMAIL_USERNAME"),
+        password: System.get_env("GMAIL_PASSWORD"),
+        ssl: true,
+        tls: :always,
+        auth: :always,
+        port: 465,
+        retries: 2,
+        no_mx_lookups: false
+
+    # Option 4: Generic SMTP (for any SMTP provider)
+    System.get_env("SMTP_SERVER") ->
+      config :sparkline, Sparkline.Mailer,
+        adapter: Swoosh.Adapters.SMTP,
+        relay: System.get_env("SMTP_SERVER"),
+        username: System.get_env("SMTP_USERNAME"),
+        password: System.get_env("SMTP_PASSWORD"),
+        ssl: System.get_env("SMTP_SSL", "true") == "true",
+        tls: if(System.get_env("SMTP_TLS", "always") == "always", do: :always, else: :if_available),
+        auth: :always,
+        port: String.to_integer(System.get_env("SMTP_PORT", "465")),
+        retries: 2,
+        no_mx_lookups: false
+
+    # Fallback: Keep local adapter with warning
+    true ->
+      IO.puts("WARNING: No email provider configured. Using Local adapter (emails won't be sent).")
+      config :sparkline, Sparkline.Mailer, adapter: Swoosh.Adapters.Local
+  end
 end

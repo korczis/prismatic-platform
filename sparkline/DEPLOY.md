@@ -49,7 +49,7 @@ flyctl secrets set SECRET_KEY_BASE="$SECRET_KEY_BASE" \
 # Optional: Additional secrets for enhanced functionality
 flyctl secrets set \
   OPENAI_API_KEY="your_openai_key_here" \
-  CORS_ALLOWED_ORIGINS="https://app.lovable.dev,https://preview.lovable.dev" \
+  CORS_ALLOWED_ORIGINS="https://app.lovable.dev,https://preview.lovable.dev,https://*.lovableproject.com" \
   --app sparkline
 ```
 
@@ -92,7 +92,8 @@ open https://sparkline.fly.dev/api/swaggerui
 
 The application includes a custom CORS plug (`SparklineWeb.Plugs.CORS`) that allows:
 
-- **Lovable domains**: `*.lovable.dev`, `app.lovable.dev`, `preview.lovable.dev`
+- **Lovable production domains**: `*.lovable.dev`, `app.lovable.dev`, `preview.lovable.dev`
+- **Lovable preview domains**: `*.lovableproject.com` (including all preview subdomains)
 - **Development**: `localhost`, `127.0.0.1`
 - **Production**: `sparkline.fly.dev`, custom domains via `CORS_ALLOWED_ORIGINS`
 

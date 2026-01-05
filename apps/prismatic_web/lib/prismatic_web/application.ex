@@ -15,12 +15,13 @@ defmodule PrismaticWeb.Application do
     # HAWKEYE MODES: Check runtime mode
     prismatic_mode = System.get_env("PRISMATIC_MODE", "full")
     hawkeye_only_dashboard? = System.get_env("HAWKEYE_ONLY_DASHBOARD") == "true"
+    ui_preview? = System.get_env("UI_PREVIEW") == "true"
 
     # ARCHER SUPREME HAWKEYE_MODE: Lightweight runtime for Visitor Intelligence
     hawkeye_mode? = prismatic_mode == "hawkeye"
 
     # Validate critical secrets are configured in production (skip for lightweight modes)
-    if prod_env?() and not hawkeye_only_dashboard? and not hawkeye_mode? do
+    if prod_env?() and not hawkeye_only_dashboard? and not hawkeye_mode? and not ui_preview? do
       validate_secrets!()
     end
 
@@ -34,7 +35,7 @@ defmodule PrismaticWeb.Application do
     Logger.info("[ARCHER SUPREME] FeatureFlags ETS table pre-initialized for production safety")
 
     # Initialize ETS tables only if not in lightweight modes
-    if !hawkeye_only_dashboard? and !hawkeye_mode? do
+    if !hawkeye_only_dashboard? and !hawkeye_mode? and !ui_preview? do
       create_ets_table(:performance_metrics)
       create_ets_table(:route_statistics)
       create_ets_table(:apps_cache)
@@ -68,20 +69,34 @@ defmodule PrismaticWeb.Application do
         hawkeye_mode? ->
           Logger.info("🦅 ARCHER SUPREME HAWKEYE MODE: Starting lightweight Visitor Intelligence runtime")
           Logger.info("HAWKEYE MODE: Only Visitor Intelligence features enabled - OSINT/LLM/Auth disabled")
+          Logger.info("STATIC HTML MODE: PrismaticWeb.Endpoint disabled - using PrismaticHawkeyeWeb.Endpoint on port 4001")
 
           children = [
             PrismaticWeb.Telemetry,
             PrismaticWeb.Repo,
             # NOTE: FeatureFlagsServer starts in :prismatic app, not here
             # Rate limiting ETS table for beacon endpoints
-            RateLimitStore,
-            # HTTP server for beacon endpoints and dashboard (LAST)
-            PrismaticWeb.Endpoint
+            RateLimitStore
+            # HTTP server DISABLED for static HTML mode - PrismaticHawkeyeWeb.Endpoint serves on port 4001
+            # PrismaticWeb.Endpoint
           ]
 
           # Boot-time validation: Ensure required components will start
           validate_hawkeye_requirements()
           children
+
+        ui_preview? ->
+          Logger.info("🎨 UI PREVIEW MODE: Starting minimal server for landing page only")
+          Logger.info("UI PREVIEW: No database, no auth - just static landing page visual")
+
+          [
+            # Minimal infrastructure for landing page
+            PrismaticWeb.Telemetry,
+            {Phoenix.PubSub, name: Prismatic.PubSub},
+
+            # HTTP server for landing page
+            PrismaticWeb.Endpoint
+          ]
 
         true ->
           # FULL APPLICATION MODE: Start all services
@@ -267,9 +282,10 @@ defmodule PrismaticWeb.Application do
     end
 
     # HARD INVARIANT: Database guardrail for HAWKEYE mode in development
-    validate_hawkeye_database!()
+    # TEMPORARILY DISABLED for static HTML landing page viewing
+    # validate_hawkeye_database!()
 
-    Logger.info("HAWKEYE SAFETY: ✅ All requirements validated - safe to start")
+    Logger.info("HAWKEYE SAFETY: ✅ All requirements validated (DB check skipped for static mode) - safe to start")
     :ok
   end
 

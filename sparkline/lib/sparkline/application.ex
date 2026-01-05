@@ -7,6 +7,37 @@ defmodule Sparkline.Application do
 
   @impl true
   def start(_type, _args) do
+    require Logger
+
+    # Skip Sparkline entirely in HAWKEYE mode
+    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
+      Logger.info("[Sparkline] Skipping in HAWKEYE mode - not needed")
+      {:ok, self()}
+    # UI Preview mode - only endpoint, no database
+    else if System.get_env("UI_PREVIEW") == "true" do
+      Logger.info("[Sparkline] UI PREVIEW MODE - Starting minimal server for landing page")
+      start_ui_preview()
+    else
+      start_sparkline()
+    end
+    end
+  end
+
+  defp start_ui_preview do
+    children = [
+      # Minimal infrastructure for static HTML
+      SparklineWeb.Telemetry,
+      {Phoenix.PubSub, name: Sparkline.PubSub},
+
+      # HTTP server for landing page
+      SparklineWeb.Endpoint
+    ]
+
+    opts = [strategy: :one_for_one, name: Sparkline.Supervisor]
+    Supervisor.start_link(children, opts)
+  end
+
+  defp start_sparkline do
     # Build children list conditionally
     base_children = [
       # Core Infrastructure
@@ -44,13 +75,9 @@ defmodule Sparkline.Application do
       SparklineWeb.Endpoint
     ]
 
-    # Add Repo only if DATABASE_URL is configured
-    children =
-      if System.get_env("DATABASE_URL") do
-        [Sparkline.Repo | base_children]
-      else
-        base_children
-      end
+    # Always include Repo in development (dev.exs has config)
+    # In production, DATABASE_URL env var will override config
+    children = [Sparkline.Repo | base_children]
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options

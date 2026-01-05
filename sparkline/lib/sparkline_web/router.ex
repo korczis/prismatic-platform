@@ -158,8 +158,15 @@ defmodule SparklineWeb.Router do
   scope "/", SparklineWeb do
     pipe_through :browser
 
-    # Landing page
-    live "/", LandingLive, :index
+    # Landing page (classic controller, no LiveView)
+    get "/", PageController, :landing
+    get "/elegant", PageController, :landing_elegant
+
+    # Test route for development (NO AUTH - REMOVE IN PRODUCTION)
+    # TODO: Remove these routes before deploying to production
+    get "/test", TestAppController, :index
+    post "/test/analyze", TestAppController, :analyze
+    post "/test/clear", TestAppController, :clear
 
     # Authentication pages (no auth required)
     scope "/auth" do
@@ -174,9 +181,18 @@ defmodule SparklineWeb.Router do
     scope "/app" do
       pipe_through :require_authenticated_user
 
+      # Classic controller routes (non-LiveView)
+      get "/", AppHomeController, :index
+      post "/analyze", AppAnalyzeController, :analyze
+      post "/clear", AppHomeController, :clear
+
+      # UI-based analysis with file upload
+      get "/ui", UIAppController, :index
+      post "/ui/analyze", UIAppController, :analyze
+      post "/ui/clear", UIAppController, :clear
+
       live_session :authenticated,
         on_mount: [{SparklineWeb.UserAuth, :ensure_authenticated}] do
-        live "/", App.HomeLive, :index
         live "/usage", App.UsageLive, :index
         live "/subscription", App.SubscriptionLive, :index
         live "/settings", App.SettingsLive, :index
@@ -330,6 +346,16 @@ defmodule SparklineWeb.Router do
       post "/sparkline_console/logout", DevSparklineConsoleController, :logout
       post "/sparkline_console/grant_100", DevSparklineConsoleController, :grant_100
       post "/sparkline_console/analyze", DevSparklineConsoleController, :analyze
+
+      # UI Playground Routes - DEV ONLY
+      # Pure HEEx templates with Prismatic UI components for layout/spacing tuning
+      # NO authentication, NO database calls, hardcoded mock data only
+      get "/ui/landing", DevUIController, :landing
+      get "/ui/landing-alt", DevUIController, :landing_alt
+      get "/ui/auth", DevUIController, :auth
+      get "/ui/app", DevUIController, :app
+      get "/ui/analyze", DevUIController, :analyze
+      get "/ui/components", DevUIController, :components
     end
 
     # Development API endpoints for Swagger UI testing

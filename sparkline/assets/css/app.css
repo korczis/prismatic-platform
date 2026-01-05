@@ -104,6 +104,16 @@
 
 /* This file is for your main application CSS */
 
+/* Landing Page Brand Colors and Variables */
+:root {
+  --brand: #E10600;
+  --text: #0B0F18;
+  --muted: #6B7280;
+  --panel: #F3F4F6;
+  --white: #FFFFFF;
+  --border-light: #E5E7EB;
+}
+
 /* ============================================================
    SPARKLINE DARK MODE - LAYERED DARKNESS HIERARCHY
    Visual hierarchy through contrast, not color

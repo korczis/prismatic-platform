@@ -7,6 +7,7 @@ defmodule SparklineWeb.Plugs.CORS do
 
   Supports:
   - Lovable production domains (*.lovable.dev)
+  - Lovable app domains (*.lovable.app)
   - Lovable preview/project domains (*.lovableproject.com)
   - Localhost for development
   - Custom origins via CORS_ALLOWED_ORIGINS env var
@@ -36,6 +37,7 @@ defmodule SparklineWeb.Plugs.CORS do
       if origin && (String.contains?(origin, "localhost") or
                    String.contains?(origin, "127.0.0.1") or
                    String.contains?(origin, "lovable.dev") or
+                   String.contains?(origin, "lovable.app") or
                    String.contains?(origin, "lovableproject.com")) do
         conn
         |> put_resp_header("access-control-allow-origin", origin)
@@ -66,10 +68,16 @@ defmodule SparklineWeb.Plugs.CORS do
 
     # Add Lovable-specific origins
     lovable_origins = [
+      # Lovable main domains
       "https://lovable.dev",
       "https://*.lovable.dev",
       "https://app.lovable.dev",
       "https://preview.lovable.dev",
+      # Lovable app domains (for ID/registration services)
+      "https://lovable.app",
+      "https://*.lovable.app",
+      "https://id-preview.lovable.app",
+      # Lovable project domains
       "https://*.lovableproject.com",
       # Specific domain for immediate fix
       "https://1e316acd-3789-4da6-aa1e-e26c3a0fe4b9.lovableproject.com"
