@@ -32,7 +32,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   alias Sparkline.PlatformIntelligence.Builder, as: PlatformIntelligenceBuilder
   alias SparklineWeb.JsonUtils
 
-  alias Sparkline.Analysis.{Analysis, Analyzer, Decision, Input, InterpretationLayer, InterpretationLLM}
+  alias Sparkline.Analysis.{Analysis, Analyzer, Decision, Input, InterpretationLayer, InterpretationLLM, NonsenseDetector}
   alias Sparkline.Image.{CloudinaryGateway, Ingestor}
   alias Sparkline.Vision.Analyzer, as: VisionAnalyzer
   # Used in OpenApiSpex operation specs
@@ -152,6 +152,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     interpret = params["interpret"] == "true" || params["interpret"] == true
 
     with {:ok, validated_input} <- Input.validate(input),
+         :ok <- check_for_nonsense_input(validated_input),
          {:ok, enriched_input} <- process_image_if_present(validated_input),
          analysis <- build_analysis_from_input(enriched_input),
          {:ok, result} <- execute_analysis(analysis, enriched_input) do
@@ -161,6 +162,11 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       |> put_status(:ok)
       |> JsonUtils.safe_json(response)
     else
+      {:error, {:nonsense_input, reason}} ->
+        conn
+        |> put_status(:ok)
+        |> JsonUtils.safe_json(build_nonsense_response(reason, input, params))
+
       {:error, :invalid_content} ->
         conn
         |> put_status(:bad_request)
@@ -1908,5 +1914,86 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   defp format_llm_error_reason({:api_error, status}), do: "API error (status #{status})"
   defp format_llm_error_reason(reason) when is_atom(reason), do: to_string(reason)
   defp format_llm_error_reason(_), do: "unknown_error"
+
+  # Nonsense detection helper functions
+
+  defp check_for_nonsense_input(%Input{input_type: :image}), do: :ok  # Image-only is always OK
+
+  defp check_for_nonsense_input(%Input{content: content}) do
+    case NonsenseDetector.detect(content) do
+      {:ok, :valid} -> :ok
+      {:nonsense, reason} -> {:error, {:nonsense_input, reason}}
+    end
+  end
+
+  defp build_nonsense_response(reason, %Input{} = input, _params) do
+    request_id = input.request_id
+
+    # Build the nonsense interpretation
+    interpretation = NonsenseDetector.get_nonsense_interpretation(reason)
+
+    # Build warning about nonsense input
+    warning = %{
+      code: "nonsense_input",
+      message: "Input appears to be nonsense or meaningless text",
+      details: %{
+        reason: reason,
+        detection_type: get_nonsense_type(reason)
+      }
+    }
+
+    %{
+      meta: %{
+        engine_version: "1.3.0",
+        request_id: request_id,
+        deterministic: true,
+        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        processing_time_ms: 0,  # Minimal processing for nonsense
+        input_type: "text",
+        vision_analyzed: false,
+        warnings: [warning]
+      },
+      analysis: %{
+        score: nil,
+        confidence: 0.0,
+        uncertainty: 1.0,
+        decision: "needs_revision",  # As per requirements
+        decision_label: "Needs Revision",
+        epistemic_status: "nonsense_input"
+      },
+      interpretation: interpretation,
+      platform_intelligence: %{
+        decision_gates: %{
+          nonsense_detected: true,
+          reason: reason
+        }
+      },
+      counterfactuals: [
+        %{
+          change: "provide_meaningful_content",
+          delta: 0.0,
+          explanation: "Provide actual content with real words for analysis",
+          confidence: 1.0
+        }
+      ],
+      explanations: %{
+        why: ["Input detected as nonsense or meaningless text"],
+        assumptions: ["Analysis requires meaningful text content"],
+        limits: ["Cannot analyze nonsense or gibberish input"]
+      }
+    }
+  end
+
+  defp get_nonsense_type(reason) do
+    case reason do
+      "empty_input" -> "empty"
+      "input_too_short" -> "too_short"
+      "repetitive_characters" -> "repetitive"
+      "keyboard_mashing" -> "keyboard_mash"
+      "low_character_diversity" -> "low_diversity"
+      "random_gibberish" -> "gibberish"
+      _ -> "unknown"
+    end
+  end
 
 end

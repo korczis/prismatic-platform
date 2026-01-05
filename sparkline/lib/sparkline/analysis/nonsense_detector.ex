@@ -1,0 +1,190 @@
+defmodule Sparkline.Analysis.NonsenseDetector do
+  @moduledoc """
+  Detects nonsense or low-information input content.
+
+  This module identifies:
+  - Keyboard mashing (e.g., "asdfasdf", "qwerty")
+  - Repetitive characters (e.g., "bbbbbbb", "aaaaaaaa")
+  - Too-short content (< 10 meaningful characters)
+  - Random character sequences
+  - Low entropy content
+  """
+
+  @min_meaningful_length 10
+  @max_char_repeat_ratio 0.7  # If 70%+ of chars are the same, it's nonsense
+  @min_unique_char_ratio 0.15  # Need at least 15% unique characters
+  @keyboard_patterns ~w(qwerty asdf zxcv qwertyuiop asdfghjkl zxcvbnm 1234567890)
+
+  @doc """
+  Detects if input content appears to be nonsense or low-information.
+
+  Returns {:ok, :valid} for valid content or {:nonsense, reason} for nonsense.
+  """
+  @spec detect(String.t()) :: {:ok, :valid} | {:nonsense, String.t()}
+  def detect(nil), do: {:nonsense, "empty_input"}
+  def detect(""), do: {:nonsense, "empty_input"}
+
+  def detect(content) when is_binary(content) do
+    # Normalize content for analysis
+    normalized = content |> String.downcase() |> String.trim()
+    content_length = String.length(normalized)
+
+    cond do
+      # Check for empty or whitespace-only
+      normalized == "" ->
+        {:nonsense, "empty_input"}
+
+      # Check for too-short content (but check this AFTER repetitive check)
+      content_length < @min_meaningful_length and not is_repetitive?(normalized) ->
+        {:nonsense, "input_too_short"}
+
+      # Check for repetitive characters (e.g., "bbbbbb") - even if short
+      is_repetitive?(normalized) ->
+        {:nonsense, "repetitive_characters"}
+
+      # Check for keyboard mashing patterns
+      contains_keyboard_mash?(normalized) ->
+        {:nonsense, "keyboard_mashing"}
+
+      # Check for low character diversity
+      has_low_diversity?(normalized) ->
+        {:nonsense, "low_character_diversity"}
+
+      # Check for random character sequences (high entropy but no words)
+      is_random_gibberish?(normalized) ->
+        {:nonsense, "random_gibberish"}
+
+      # Check length again if nothing else caught it
+      content_length < @min_meaningful_length ->
+        {:nonsense, "input_too_short"}
+
+      true ->
+        {:ok, :valid}
+    end
+  end
+
+  # Private helper functions
+
+  defp is_repetitive?(content) do
+    chars = String.graphemes(content)
+    total_chars = length(chars)
+
+    # Count frequency of each character
+    char_frequencies = chars
+    |> Enum.frequencies()
+    |> Map.values()
+
+    # Find the most common character frequency
+    max_frequency = Enum.max(char_frequencies, fn -> 0 end)
+
+    # Check if any single character dominates
+    max_frequency / total_chars > @max_char_repeat_ratio
+  end
+
+  defp contains_keyboard_mash?(content) do
+    # Remove spaces for pattern matching
+    no_spaces = String.replace(content, ~r/\s+/, "")
+
+    # Check for keyboard patterns and their reverses
+    Enum.any?(@keyboard_patterns, fn pattern ->
+      String.contains?(no_spaces, pattern) or
+      String.contains?(no_spaces, String.reverse(pattern))
+    end)
+  end
+
+  defp has_low_diversity?(content) do
+    # Remove spaces for analysis
+    no_spaces = String.replace(content, ~r/\s+/, "")
+    chars = String.graphemes(no_spaces)
+    total_chars = length(chars)
+    unique_chars = chars |> Enum.uniq() |> length()
+
+    # Check if unique character ratio is too low
+    total_chars > 0 and unique_chars / total_chars < @min_unique_char_ratio
+  end
+
+  defp is_random_gibberish?(content) do
+    # Check if it's random characters without recognizable words
+    # Simple heuristic: check for common English words or letter patterns
+
+    # Remove all non-letter characters for word analysis
+    letters_only = String.replace(content, ~r/[^a-z\s]/, "")
+    words = String.split(letters_only, ~r/\s+/, trim: true)
+
+    # Check if we have any words that look like real words
+    # (at least 2 vowels and consonants in reasonable patterns)
+    valid_words = Enum.filter(words, &looks_like_word?/1)
+
+    # If less than 10% of "words" look valid AND we have multiple words, it's likely gibberish
+    # (more lenient threshold to avoid false positives)
+    total_words = length(words)
+    valid_word_count = length(valid_words)
+
+    total_words > 3 and valid_word_count / total_words < 0.1
+  end
+
+  defp looks_like_word?(word) do
+    # Simple heuristic: word should have vowels and consonants
+    vowels = ~w(a e i o u y)
+
+    # Too short or too long to be a word
+    word_length = String.length(word)
+
+    if word_length < 2 or word_length > 20 do
+      false
+    else
+      chars = String.graphemes(word)
+      vowel_count = Enum.count(chars, &(&1 in vowels))
+      consonant_count = word_length - vowel_count
+
+      # Should have both vowels and consonants
+      vowel_count > 0 and consonant_count > 0 and
+      # Reasonable vowel ratio (between 20% and 70%)
+      vowel_count / word_length > 0.2 and vowel_count / word_length < 0.7
+    end
+  end
+
+  @doc """
+  Generates an interpretation message for nonsense input.
+  """
+  @spec get_nonsense_interpretation(String.t()) :: map()
+  def get_nonsense_interpretation(reason) do
+    %{
+      headline: get_nonsense_headline(reason),
+      what_is_happening: get_nonsense_description(reason),
+      why_this_limits: "Content lacks substantive information for meaningful analysis",
+      summary: "Please provide actual content with real words and meaning for analysis"
+    }
+  end
+
+  defp get_nonsense_headline(reason) do
+    case reason do
+      "empty_input" -> "No content provided"
+      "input_too_short" -> "Content too brief for analysis"
+      "repetitive_characters" -> "Repetitive character pattern detected"
+      "keyboard_mashing" -> "Keyboard mashing detected"
+      "low_character_diversity" -> "Insufficient character variety"
+      "random_gibberish" -> "Random character sequence detected"
+      _ -> "Invalid input detected"
+    end
+  end
+
+  defp get_nonsense_description(reason) do
+    case reason do
+      "empty_input" ->
+        "The input appears to be empty or contains only whitespace"
+      "input_too_short" ->
+        "The input contains fewer than 10 meaningful characters"
+      "repetitive_characters" ->
+        "The input consists primarily of repeated characters (e.g., 'bbbbb')"
+      "keyboard_mashing" ->
+        "The input appears to be random keyboard strikes (e.g., 'asdfqwer')"
+      "low_character_diversity" ->
+        "The input uses too few unique characters to convey meaning"
+      "random_gibberish" ->
+        "The input appears to be random characters without recognizable words"
+      _ ->
+        "The input does not contain meaningful content for analysis"
+    end
+  end
+end
