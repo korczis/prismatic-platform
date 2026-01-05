@@ -4,6 +4,12 @@ defmodule SparklineWeb.Plugs.CORS do
 
   This plug handles CORS headers to enable the Sparkline API to be consumed
   by external frontend applications, particularly Lovable.
+
+  Supports:
+  - Lovable production domains (*.lovable.dev)
+  - Lovable preview/project domains (*.lovableproject.com)
+  - Localhost for development
+  - Custom origins via CORS_ALLOWED_ORIGINS env var
   """
 
   import Plug.Conn
@@ -26,8 +32,11 @@ defmodule SparklineWeb.Plugs.CORS do
       |> put_resp_header("access-control-allow-origin", origin)
       |> put_resp_header("access-control-allow-credentials", "true")
     else
-      # For development, allow localhost origins
-      if origin && (String.contains?(origin, "localhost") or String.contains?(origin, "127.0.0.1") or String.contains?(origin, "lovable.dev")) do
+      # For development, allow localhost origins and Lovable preview domains
+      if origin && (String.contains?(origin, "localhost") or
+                   String.contains?(origin, "127.0.0.1") or
+                   String.contains?(origin, "lovable.dev") or
+                   String.contains?(origin, "lovableproject.com")) do
         conn
         |> put_resp_header("access-control-allow-origin", origin)
         |> put_resp_header("access-control-allow-credentials", "true")
@@ -60,7 +69,10 @@ defmodule SparklineWeb.Plugs.CORS do
       "https://lovable.dev",
       "https://*.lovable.dev",
       "https://app.lovable.dev",
-      "https://preview.lovable.dev"
+      "https://preview.lovable.dev",
+      "https://*.lovableproject.com",
+      # Specific domain for immediate fix
+      "https://1e316acd-3789-4da6-aa1e-e26c3a0fe4b9.lovableproject.com"
     ]
 
     # Add environment-specific origins
