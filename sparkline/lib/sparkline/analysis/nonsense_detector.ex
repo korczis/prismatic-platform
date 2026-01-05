@@ -99,8 +99,33 @@ defmodule Sparkline.Analysis.NonsenseDetector do
     total_chars = length(chars)
     unique_chars = chars |> Enum.uniq() |> length()
 
-    # Check if unique character ratio is too low
-    total_chars > 0 and unique_chars / total_chars < @min_unique_char_ratio
+    # Skip diversity check for longer texts (> 200 chars) that likely contain real words
+    # Longer texts naturally have lower character diversity due to letter frequency
+    if total_chars > 200 do
+      # For long text, check if it has reasonable word structure instead
+      # If it has words that look legitimate, don't flag as low diversity
+      letters_only = String.replace(content, ~r/[^a-z\s]/, "")
+      words = String.split(letters_only, ~r/\s+/, trim: true)
+
+      # If we have multiple words and some look valid, it's probably legitimate
+      valid_words = Enum.filter(words, &looks_like_word?/1)
+      word_count = length(words)
+      valid_word_count = length(valid_words)
+
+      # Only flag as low diversity if we have very few valid-looking words
+      # (less than 30% valid words indicates possible nonsense)
+      word_count > 0 and valid_word_count / word_count < 0.3
+    else
+      # For shorter texts, use the original character diversity check
+      # but with a slightly more lenient threshold for medium-length texts
+      threshold = cond do
+        total_chars > 100 -> 0.10  # More lenient for 100-200 chars
+        total_chars > 50 -> 0.12   # Slightly lenient for 50-100 chars
+        true -> @min_unique_char_ratio  # Original 0.15 for short text
+      end
+
+      total_chars > 0 and unique_chars / total_chars < threshold
+    end
   end
 
   defp is_random_gibberish?(content) do

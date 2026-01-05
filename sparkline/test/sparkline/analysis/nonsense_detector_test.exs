@@ -54,6 +54,47 @@ defmodule Sparkline.Analysis.NonsenseDetectorTest do
       assert {:ok, :valid} = NonsenseDetector.detect("Sales increased by 25% this quarter.")
       assert {:ok, :valid} = NonsenseDetector.detect("Contact me at user@example.com")
     end
+
+    test "accepts valid long content (military text - regression test for false positive)" do
+      # This is the actual text that was incorrectly flagged as "low_character_diversity"
+      # Long texts naturally have lower character diversity due to letter frequency distribution
+      military_text = """
+      🇺🇸How US Special Forces Infiltrated Venezuela? Stealth design F-35 used instead of F-16 to counter the radar system Delta Forces rehearsed the mission until they could do it blind folded How did they find him? Simple. The CIA tracked his 'Pattern of Life'—what he ate, what he wore, and exactly where he slept. They didn't just guess; they knew. Back in the US, Delta Force built an exact replica of his safe house, rehearsing the raid until they could do it blindfolded. And the blowtorches? Those were for the panic room. Intelligence knew Maduro slept behind bank-vault-style steel doors. The team brought heavy-duty thermal cutters to burn him out. But in the end, speed was their weapon. Operators breached the room so fast, they caught him before he could even lock the door.
+      """
+
+      assert {:ok, :valid} = NonsenseDetector.detect(military_text)
+    end
+
+    test "accepts other legitimate long texts" do
+      # Essay text
+      essay = """
+      The impact of technology on society has been profound and far-reaching.
+      We see changes in communication patterns, educational methods, and commercial practices.
+      The digital revolution continues to reshape our world in unexpected ways,
+      affecting everything from how we work to how we socialize and entertain ourselves.
+      """
+      assert {:ok, :valid} = NonsenseDetector.detect(essay)
+
+      # Technical documentation
+      tech_doc = """
+      This module implements a sophisticated pattern detection algorithm that analyzes
+      input text for various characteristics. It uses multiple heuristics including
+      character frequency analysis, pattern matching, and entropy calculations to
+      determine whether the input contains meaningful content or is simply random noise.
+      """
+      assert {:ok, :valid} = NonsenseDetector.detect(tech_doc)
+    end
+
+    test "still detects long repetitive nonsense" do
+      # Long string of repeated characters should still be caught
+      long_repetitive = String.duplicate("a", 300)
+      assert {:nonsense, "repetitive_characters"} = NonsenseDetector.detect(long_repetitive)
+
+      # Medium-length low diversity text should still be caught if not meaningful
+      medium_nonsense = "ababababababababababababababababababababab"
+      assert {:nonsense, reason} = NonsenseDetector.detect(medium_nonsense)
+      assert reason in ["low_character_diversity", "repetitive_characters"]
+    end
   end
 
   describe "get_nonsense_interpretation/1" do
