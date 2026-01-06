@@ -238,7 +238,7 @@ defmodule SparklineWeb.Router do
   # result in a new version (v2). See docs/api-versioning.md for policy.
 
   scope "/api/sparkline/v1", SparklineWeb do
-    pipe_through [:api, :api_spec]
+    pipe_through [:api, :api_spec, :api_auth]
 
     post "/analyze", SparklineAnalyzeController, :analyze
 
