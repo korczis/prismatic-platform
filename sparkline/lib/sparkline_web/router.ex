@@ -61,6 +61,10 @@ defmodule SparklineWeb.Router do
     plug OpenApiSpex.Plug.PutApiSpec, module: SparklineWeb.ApiSpec
   end
 
+  pipeline :swagger_ui_auth do
+    plug SparklineWeb.Plugs.SwaggerBasicAuth
+  end
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -205,11 +209,18 @@ defmodule SparklineWeb.Router do
     live "/vision/demo", VisionDemoLive, :index
   end
 
-  # OpenAPI documentation endpoints (no auth required for testing)
+  # OpenAPI documentation endpoints
   scope "/api" do
     pipe_through [:api, :api_spec]
 
+    # OpenAPI spec endpoint (no auth - publicly accessible)
     get "/openapi", OpenApiSpex.Plug.RenderSpec, []
+  end
+
+  # Swagger UI endpoint (protected with basic auth in production)
+  scope "/api" do
+    pipe_through [:api, :api_spec, :swagger_ui_auth]
+
     get "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
       path: "/api/openapi",
       swagger_ui_opts: %{
@@ -230,6 +241,9 @@ defmodule SparklineWeb.Router do
     pipe_through [:api, :api_spec]
 
     post "/analyze", SparklineAnalyzeController, :analyze
+
+    # Email testing endpoint
+    post "/test-email", EmailTestController, :send_test
   end
 
   # Sparkline History API v1 (requires authentication)
