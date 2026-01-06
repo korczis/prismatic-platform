@@ -478,30 +478,16 @@ defmodule Sparkline.Billing.Providers.Dodo do
     {:ok,
      [
        %{
-         id: "free",
-         name: "Free Plan",
-         amount: Decimal.new("0"),
+         id: "basic",
+         name: "Basic Plan",
+         amount: Decimal.new("10"),
          currency: "USD",
          interval: "month"
        },
        %{
-         id: "starter",
-         name: "Starter Plan",
-         amount: Decimal.new("29"),
-         currency: "USD",
-         interval: "month"
-       },
-       %{
-         id: "professional",
-         name: "Professional Plan",
-         amount: Decimal.new("99"),
-         currency: "USD",
-         interval: "month"
-       },
-       %{
-         id: "enterprise",
-         name: "Enterprise Plan",
-         amount: Decimal.new("299"),
+         id: "standard",
+         name: "Standard Plan",
+         amount: Decimal.new("30"),
          currency: "USD",
          interval: "month"
        }
@@ -581,11 +567,9 @@ defmodule Sparkline.Billing.Providers.Dodo do
 
   defp get_plan_amount(plan_id) do
     case plan_id do
-      "free" -> Decimal.new("0")
-      "starter" -> Decimal.new("29")
-      "professional" -> Decimal.new("99")
-      "enterprise" -> Decimal.new("299")
-      _ -> Decimal.new("0")
+      "basic" -> Decimal.new("10")
+      "standard" -> Decimal.new("30")
+      _ -> Decimal.new("10")
     end
   end
 

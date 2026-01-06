@@ -15,8 +15,8 @@ defmodule Sparkline.Billing.LedgerIntegration do
 
   ## Plan Configuration
 
-  - `starter_6` - $10 for 6 analysis credits
-  - `pro_25` - $30 for 25 analysis credits
+  - `basic` - $10 for 6 analysis credits
+  - `standard` - $30 for 25 analysis credits
   """
 
   alias Sparkline.Billing.CreditLedgerRepository
@@ -28,14 +28,14 @@ defmodule Sparkline.Billing.LedgerIntegration do
 
   # Plan definitions with stable identifiers
   @plans %{
-    "starter_6" => %{
-      name: "Starter Plan",
+    basic: %{
+      name: "Basic Plan",
       price_cents: 1000,  # $10.00
       credits: 6,
       description: "Perfect for getting started with content analysis"
     },
-    "pro_25" => %{
-      name: "Professional Plan",
+    standard: %{
+      name: "Standard Plan",
       price_cents: 3000,  # $30.00
       credits: 25,
       description: "Ideal for regular content creators and marketers"

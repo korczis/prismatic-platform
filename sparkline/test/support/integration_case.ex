@@ -200,7 +200,7 @@ defmodule SparklineWeb.IntegrationCase do
   """
   def create_test_subscription(workspace, attrs \\ %{}) do
     default_attrs = %{
-      plan: "professional",
+      plan: "standard",
       status: "active",
       current_period_start: DateTime.utc_now() |> DateTime.add(-15, :day),
       current_period_end: DateTime.utc_now() |> DateTime.add(15, :day),

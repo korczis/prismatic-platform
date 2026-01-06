@@ -272,7 +272,7 @@ defmodule SparklineWeb.BillingTestHelpers do
   @doc """
   Create a test subscription for a workspace.
   """
-  def create_test_subscription(workspace_id, plan \\ "professional") do
+  def create_test_subscription(workspace_id, plan \\ "standard") do
     %{
       id: "sub_test_#{Ecto.UUID.generate()}",
       workspace_id: workspace_id,
@@ -294,8 +294,8 @@ defmodule SparklineWeb.BillingTestHelpers do
           "event_type" => "payment.succeeded",
           "workspace_id" => workspace_id,
           "payment_id" => "pay_#{Ecto.UUID.generate()}",
-          "plan_id" => "professional",
-          "amount" => 9900,
+          "plan_id" => "standard",
+          "amount" => 3000,
           "currency" => "usd"
         }
 
@@ -382,7 +382,7 @@ defmodule SparklineWeb.MockBillingProvider do
     {:ok, %{
       id: "sub_test_mock",
       status: "active",
-      plan_id: "professional"
+      plan_id: "standard"
     }}
   end
 

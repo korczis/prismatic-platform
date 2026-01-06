@@ -593,11 +593,9 @@ defmodule Sparkline.Billing.Providers.Stripe do
 
   defp get_stub_plan_amount(plan_id) do
     case plan_id do
-      id when id in ["free", "price_free"] -> Decimal.new("0")
-      id when id in ["starter", "price_starter"] -> Decimal.new("29")
-      id when id in ["professional", "price_professional"] -> Decimal.new("99")
-      id when id in ["enterprise", "price_enterprise"] -> Decimal.new("299")
-      _ -> Decimal.new("0")
+      id when id in ["basic", "price_basic"] -> Decimal.new("10")
+      id when id in ["standard", "price_standard"] -> Decimal.new("30")
+      _ -> Decimal.new("10")
     end
   end
 end

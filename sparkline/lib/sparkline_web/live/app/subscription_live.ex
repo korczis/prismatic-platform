@@ -240,9 +240,9 @@ defmodule SparklineWeb.App.SubscriptionLive do
               <%= if @loading, do: "Loading...", else: "Manage Billing" %>
             </button>
             <button
-              :if={@subscription.plan_id != "enterprise"}
+              :if={@subscription.plan_id != "standard"}
               phx-click="change_plan"
-              phx-value-plan_id="professional"
+              phx-value-plan_id="standard"
               disabled={@loading}
               class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-50 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -256,7 +256,7 @@ defmodule SparklineWeb.App.SubscriptionLive do
             <p class="text-gray-500 mb-4">No subscription found</p>
             <button
               phx-click="change_plan"
-              phx-value-plan_id="starter"
+              phx-value-plan_id="basic"
               disabled={@loading}
               class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -280,7 +280,7 @@ defmodule SparklineWeb.App.SubscriptionLive do
                   </span>
                 </div>
               <% end %>
-              <%= if plan_id == :starter && (!@subscription || @subscription.plan_id != "starter") do %>
+              <%= if plan_id == :basic && (!@subscription || @subscription.plan_id != "basic") do %>
                 <div class="absolute -top-3.5 left-1/2 transform -translate-x-1/2">
                   <span class="px-4 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-full">
                     Recommended

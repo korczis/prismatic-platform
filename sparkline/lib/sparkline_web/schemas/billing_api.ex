@@ -92,12 +92,12 @@ defmodule SparklineWeb.Schemas.BillingApi do
         plan_id: %Schema{
           type: :string,
           description: "Target plan identifier",
-          enum: ["free", "starter", "professional", "enterprise"],
-          example: "professional"
+          enum: ["basic", "standard"],
+          example: "standard"
         }
       },
       example: %{
-        plan_id: "professional"
+        plan_id: "standard"
       }
     })
   end
@@ -629,8 +629,8 @@ defmodule SparklineWeb.Schemas.BillingApi do
         plan_id: %Schema{
           type: :string,
           description: "Current plan identifier",
-          enum: ["free", "starter", "professional", "enterprise"],
-          example: "professional"
+          enum: ["basic", "standard"],
+          example: "standard"
         },
         status: %Schema{
           type: :string,

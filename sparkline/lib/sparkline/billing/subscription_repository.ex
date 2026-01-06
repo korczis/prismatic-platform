@@ -341,11 +341,9 @@ defmodule Sparkline.Billing.SubscriptionRepository do
 
   defp get_plan_limits(plan_id) do
     case plan_id do
-      "free" -> %{max_analyses: 10, max_api_calls: 1000}
-      "starter" -> %{max_analyses: 50, max_api_calls: 10000}
-      "professional" -> %{max_analyses: 500, max_api_calls: 100_000}
-      "enterprise" -> %{max_analyses: :unlimited, max_api_calls: :unlimited}
-      _ -> %{max_analyses: 10, max_api_calls: 1000}
+      "basic" -> %{max_analyses: 6, max_api_calls: 1000}
+      "standard" -> %{max_analyses: 25, max_api_calls: 5000}
+      _ -> %{max_analyses: 6, max_api_calls: 1000}
     end
   end
 end

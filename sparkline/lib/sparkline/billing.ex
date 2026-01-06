@@ -62,12 +62,12 @@ defmodule Sparkline.Billing do
   end
 
   @doc """
-  Creates a free-tier subscription for a workspace.
+  Creates a basic-tier subscription for a workspace.
   """
   def create_free_subscription(%Workspace{} = workspace) do
     attrs = %{
       workspace_id: workspace.id,
-      plan_id: "free",
+      plan_id: "basic",
       status: "active",
       current_period_start: DateTime.utc_now(),
       current_period_end: DateTime.utc_now() |> DateTime.add(30, :day),
@@ -325,30 +325,19 @@ defmodule Sparkline.Billing do
   defp get_quota_for_event(%Subscription{} = subscription, event_type) do
     # Define quotas based on plan
     quotas = %{
-      "free" => %{
-        # 1 per day
-        "analysis" => 1,
-        "api_call" => 100,
-        "enrichment" => 10
+      "basic" => %{
+        "analysis" => 6,
+        "api_call" => 1000,
+        "enrichment" => 50
       },
-      "starter" => %{
-        "analysis" => 100,
-        "api_call" => 10000,
-        "enrichment" => 1000
-      },
-      "professional" => %{
-        "analysis" => 1000,
-        "api_call" => 100_000,
-        "enrichment" => 10000
-      },
-      "enterprise" => %{
-        "analysis" => :unlimited,
-        "api_call" => :unlimited,
-        "enrichment" => :unlimited
+      "standard" => %{
+        "analysis" => 25,
+        "api_call" => 5000,
+        "enrichment" => 250
       }
     }
 
-    plan = (subscription && subscription.plan_id) || "free"
+    plan = (subscription && subscription.plan_id) || "basic"
     get_in(quotas, [plan, event_type])
   end
 
@@ -548,9 +537,8 @@ defmodule Sparkline.Billing do
 
     plan_multiplier =
       case subscription && subscription.plan_id do
-        "enterprise" -> Decimal.new("0.5")
-        "professional" -> Decimal.new("0.7")
-        "starter" -> Decimal.new("0.9")
+        "standard" -> Decimal.new("0.8")
+        "basic" -> Decimal.new("1.0")
         _ -> Decimal.new("1.0")
       end
 
@@ -597,7 +585,7 @@ defmodule Sparkline.Billing do
   Thin wrapper around create_subscription/3 with test-friendly defaults.
   """
   def create_subscription(%Workspace{} = workspace, attrs \\ %{}) do
-    plan_id = Map.get(attrs, :plan, "professional")
+    plan_id = Map.get(attrs, :plan, "standard")
     payment_method_id = Map.get(attrs, :payment_method_id, "pm_test_default")
 
     create_subscription(workspace, plan_id, payment_method_id)
