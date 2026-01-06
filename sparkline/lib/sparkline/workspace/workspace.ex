@@ -15,7 +15,7 @@ defmodule Sparkline.Workspace.Workspace do
     field :slug, :string
     field :owner_id, Ecto.UUID
     field :subscription_status, :string, default: "trial"
-    field :subscription_plan, :string, default: "basic"
+    field :subscription_plan, :string, default: "free"
     field :subscription_expires_at, :utc_datetime_usec
     field :trial_expires_at, :utc_datetime_usec
     field :settings, :map, default: %{}
@@ -61,7 +61,7 @@ defmodule Sparkline.Workspace.Workspace do
     |> validate_length(:name, min: 2, max: 100)
     |> maybe_generate_slug()
     |> unique_constraint(:slug)
-    |> validate_inclusion(:subscription_plan, ["basic", "standard"])
+    |> validate_inclusion(:subscription_plan, ["free", "basic", "standard", "pro", "team", "enterprise"])
     |> validate_inclusion(:subscription_status, ["trial", "active", "suspended", "cancelled"])
   end
 
