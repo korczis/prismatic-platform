@@ -14,8 +14,9 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
 
   alias Sparkline.Vision.{Analyzer, ImagePreflight}
 
-  @tag :performance
-  @tag timeout: 30_000
+  @moduletag :performance
+  @moduletag timeout: 30_000
+
   describe "resize performance" do
     test "resize completes within timeout for various sizes" do
       test_cases = [
@@ -70,12 +71,11 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
         assert elapsed < 200
 
         # Should get valid result
-        assert match?({:ok, _, _} | {:rejected, _, _}, result)
+        assert match?({:ok, _, _}, result) or match?({:rejected, _, _}, result)
       end
     end
   end
 
-  @tag :performance
   describe "memory usage" do
     test "releases memory after processing large images" do
       initial_memory = :erlang.memory(:binary)
@@ -144,7 +144,7 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
 
       # All should return valid results
       for result <- results do
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
 
       # Calculate success rate
@@ -185,11 +185,11 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
         case type do
           :small ->
             # Small images might succeed or be rejected
-            assert match?({:ok, _} | {:error, _}, result)
+            assert match?({:ok, _}, result) or match?({:error, _}, result)
 
           :large ->
             # Large images likely rejected or resized
-            assert match?({:ok, _} | {:error, _}, result)
+            assert match?({:ok, _}, result) or match?({:error, _}, result)
 
           :invalid ->
             # Invalid should always error
@@ -199,7 +199,6 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
     end
   end
 
-  @tag :performance
   describe "timeout enforcement" do
     test "enforces 100ms resize timeout strictly" do
       if Code.ensure_loaded?(Vix.Vips.Image) do
@@ -263,7 +262,6 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
     end
   end
 
-  @tag :performance
   describe "resource cleanup" do
     test "processes don't leak after timeouts" do
       initial_process_count = length(Process.list())

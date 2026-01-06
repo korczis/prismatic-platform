@@ -1,7 +1,10 @@
 defmodule SparklineWeb.App.HomeLiveTest do
   use SparklineWeb.ConnCase, async: false
   import Phoenix.LiveViewTest
+  import Mox
   alias Sparkline.Auth
+
+  setup :verify_on_exit!
 
   setup do
     # Create a test user for authentication with proper password format

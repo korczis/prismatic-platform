@@ -46,7 +46,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
       assert tuple_size(result) == 2
 
       # Should handle as either URL or invalid input
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
@@ -72,7 +72,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
 
       # Should handle any options gracefully
       assert is_tuple(result)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
@@ -109,7 +109,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
 
       # Should handle gracefully
       assert is_tuple(result)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
 
       # Should not leak internal errors
       case result do
@@ -134,7 +134,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
 
       # Should handle gracefully
       assert is_tuple(result)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
@@ -159,7 +159,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
       if is_number(cost) and cost > 0.30 do
         assert match?({:error, _}, result)
       else
-        assert match?({:ok, _} | {:error, _}, result)
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
     end
   end
@@ -178,7 +178,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
 
       # Should handle gracefully
       assert is_tuple(result)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
@@ -222,7 +222,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
 
       # Should handle gracefully regardless of skip flags
       assert is_tuple(result)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
@@ -250,7 +250,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
 
       # Should handle gracefully
       assert is_tuple(result)
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
 
       # Should not expose internal errors
       case result do

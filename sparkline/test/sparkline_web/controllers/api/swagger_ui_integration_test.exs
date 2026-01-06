@@ -251,7 +251,7 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       assert %{
         "meta" => %{
           "input_type" => "text_and_image",
-          "vision_analyzed" => _vision_analyzed
+          "vision_analyzed" => vision_analyzed
         }
       } = response
 

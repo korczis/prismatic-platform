@@ -115,9 +115,9 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
 
     test "dimensions are always JSON-safe" do
       test_cases = [
-        {width: 100, height: 100},
-        {width: 4878, height: 3252},
-        {width: nil, height: nil}  # Edge case
+        %{width: 100, height: 100},
+        %{width: 4878, height: 3252},
+        %{width: nil, height: nil}  # Edge case
       ]
 
       for dims <- test_cases do
@@ -279,7 +279,7 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
 
       # All should complete without interference
       for result <- results do
-        assert match?({:ok, _, _} | {:rejected, _, _}, result)
+        assert match?({:ok, _, _}, result) or match?({:rejected, _, _}, result)
       end
 
       # Results should be independent
