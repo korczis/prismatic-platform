@@ -111,10 +111,22 @@ defmodule Sparkline.Analysis.DecisionBrief do
     user_platform = gates[:user_requested_platform] || gates[:primary_platform] || "x"
     optimal_platform = gates[:optimal_platform] || user_platform
 
-    if user_platform == optimal_platform do
-      "Platform:\n- Selected: #{user_platform}"
+    # Normalize platform names for display (threads -> facebook)
+    display_platform = normalize_platform_name(user_platform)
+    display_optimal = normalize_platform_name(optimal_platform)
+
+    if display_platform == display_optimal do
+      "Platform:\n- Selected: #{display_platform}"
     else
-      "Platform:\n- Selected: #{user_platform}\n- Model-optimal: #{optimal_platform}"
+      "Platform:\n- Selected: #{display_platform}\n- Model-optimal: #{display_optimal}"
+    end
+  end
+
+  # Helper to normalize platform names for user-facing output
+  defp normalize_platform_name(platform) do
+    case String.downcase(to_string(platform)) do
+      "threads" -> "facebook"
+      other -> other
     end
   end
 
@@ -152,7 +164,7 @@ defmodule Sparkline.Analysis.DecisionBrief do
           |> Enum.max_by(fn {_p, s} -> s end, fn -> {"", 0} end)
 
         if best_score > 0.7 do
-          ["Strong fit for #{best_platform}" | strengths]
+          ["Strong fit for #{normalize_platform_name(best_platform)}" | strengths]
         else
           strengths
         end
@@ -227,7 +239,7 @@ defmodule Sparkline.Analysis.DecisionBrief do
 
         # Wave 4 fix: Only label as poor if score is below 0.35
         if user_score < 0.35 do
-          ["Poor platform fit for #{user_platform} (score #{format_score(user_score)} < 0.35 threshold)" | limitations]
+          ["Poor platform fit for #{normalize_platform_name(user_platform)} (score #{format_score(user_score)} < 0.35 threshold)" | limitations]
         else
           limitations
         end

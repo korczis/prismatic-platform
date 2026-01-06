@@ -158,6 +158,9 @@ defmodule SparklineWeb.SparklineAnalyzeController do
          {:ok, result} <- execute_analysis(analysis, enriched_input) do
       response = format_response(result, enriched_input, interpret)
 
+      # Save successful analysis to history if authenticated
+      save_analysis_to_history(conn, enriched_input, result, response)
+
       conn
       |> put_status(:ok)
       |> JsonUtils.safe_json(response)
@@ -1994,6 +1997,66 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       "random_gibberish" -> "gibberish"
       _ -> "unknown"
     end
+  end
+
+  defp save_analysis_to_history(conn, input, result, response) do
+    # Only save if we have a workspace context (authenticated via API key)
+    workspace_id = Map.get(conn.assigns, :current_workspace_id)
+
+    if workspace_id do
+      # Extract platform from input
+      platform = input.platform || "unknown"
+
+      # Build analysis attributes
+      attrs = %{
+        workspace_id: workspace_id,
+        user_id: Map.get(conn.assigns, :current_user_id),
+        api_key_id: get_in(conn.assigns, [:current_api_key, :id]),
+        input_type: to_string(input.input_type),
+        input_content: input.content || "[Image-only content]",
+        input_metadata: %{
+          "platform" => platform,
+          "timing" => input.timing,
+          "has_image" => input.has_image
+        },
+        status: "completed",
+        started_at: DateTime.utc_now(),
+        completed_at: DateTime.utc_now(),
+        processing_time_ms: Map.get(result, :processing_time_ms, 0),
+        confidence_score: get_in(response, [:analysis, :confidence]),
+        result_summary: generate_result_summary(response),
+        result_data: %{
+          "decision" => get_in(response, [:analysis, :decision]),
+          "score" => get_in(response, [:analysis, :score]),
+          "epistemic_status" => get_in(response, [:analysis, :epistemic_status])
+        }
+      }
+
+      # Save analysis with retention management (keeps only 10 most recent)
+      Task.start(fn ->
+        case Sparkline.Analysis.create_analysis_with_retention(attrs, workspace_id, 10) do
+          {:ok, _analysis} ->
+            Logger.info("Analysis saved to history for workspace #{workspace_id}")
+
+          {:error, reason} ->
+            Logger.error("Failed to save analysis to history: #{inspect(reason)}",
+              workspace_id: workspace_id
+            )
+        end
+      end)
+    end
+  end
+
+  defp generate_result_summary(response) do
+    decision = get_in(response, [:analysis, :decision_label])
+    score = get_in(response, [:analysis, :score])
+    confidence = get_in(response, [:analysis, :confidence])
+
+    score_str = if score, do: "score: #{Float.round(score * 100, 0)}%", else: nil
+    conf_str = if confidence, do: "confidence: #{Float.round(confidence * 100, 0)}%", else: nil
+
+    parts = [decision, score_str, conf_str] |> Enum.reject(&is_nil/1)
+    Enum.join(parts, ", ")
   end
 
 end

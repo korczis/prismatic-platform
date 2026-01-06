@@ -232,6 +232,15 @@ defmodule SparklineWeb.Router do
     post "/analyze", SparklineAnalyzeController, :analyze
   end
 
+  # Sparkline History API v1 (requires authentication)
+  scope "/api/sparkline/v1", SparklineWeb.Api.V1 do
+    pipe_through [:api, :api_spec, :api_auth]
+
+    # Analysis history endpoints
+    get "/history", AnalysisHistoryController, :index
+    delete "/history/:id", AnalysisHistoryController, :delete
+  end
+
   # Future v2 support (when breaking changes are needed)
   # scope "/api/sparkline/v2", SparklineWeb.Api.V2 do
   #   pipe_through [:api, :api_spec]

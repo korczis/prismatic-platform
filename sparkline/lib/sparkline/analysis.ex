@@ -205,10 +205,117 @@ defmodule Sparkline.Analysis do
   end
 
   @doc """
+  Deletes an analysis for a specific workspace.
+  Returns error if analysis doesn't exist or doesn't belong to workspace.
+  """
+  def delete_workspace_analysis(id, workspace_id) do
+    case get_analysis_for_workspace(id, workspace_id) do
+      nil ->
+        {:error, :not_found}
+
+      analysis ->
+        Repo.delete(analysis)
+    end
+  end
+
+  @doc """
   Archives an analysis (soft delete).
   """
   def archive_analysis(%Analysis{} = analysis) do
     update_analysis(analysis, %{archived_at: DateTime.utc_now()})
+  end
+
+  @doc """
+  Lists workspace analyses optimized for history endpoint.
+  Returns only successful analyses with relevant fields.
+
+  Options:
+    - :limit - Maximum number of results (default: 10, max: 100)
+  """
+  def list_workspace_analyses(workspace_id, opts \\ []) do
+    limit =
+      opts
+      |> Keyword.get(:limit, 10)
+      |> max(1)
+      |> min(100)
+
+    query =
+      from a in Analysis,
+        where: a.workspace_id == ^workspace_id,
+        where: a.status == "completed",
+        where: is_nil(a.archived_at),
+        order_by: [desc: a.inserted_at],
+        limit: ^limit,
+        select: %{
+          id: a.id,
+          input_type: a.input_type,
+          input_content: a.input_content,
+          platform: fragment("?->'platform'", a.input_metadata),
+          confidence_score: a.confidence_score,
+          result_summary: a.result_summary,
+          processing_time_ms: a.processing_time_ms,
+          created_at: a.inserted_at
+        }
+
+    Repo.all(query)
+  end
+
+  @doc """
+  Creates an analysis and manages retention.
+  After creating, keeps only the N most recent analyses for the workspace.
+  """
+  def create_analysis_with_retention(attrs, workspace_id, keep_count \\ 10) do
+    # Add workspace_id to attrs
+    attrs_with_workspace = Map.put(attrs, :workspace_id, workspace_id)
+
+    result =
+      %Analysis{}
+      |> Analysis.changeset(attrs_with_workspace)
+      |> Repo.insert()
+
+    case result do
+      {:ok, analysis} ->
+        # Cleanup old analyses in the background
+        Task.start(fn ->
+          cleanup_old_analyses(workspace_id, keep_count)
+        end)
+
+        {:ok, analysis}
+
+      error ->
+        error
+    end
+  end
+
+  @doc """
+  Cleans up old analyses for a workspace, keeping only the N most recent.
+  This is done efficiently in a single query.
+  """
+  def cleanup_old_analyses(workspace_id, keep_count \\ 10) do
+    # Subquery to find the IDs to keep (newest N)
+    keep_ids_query =
+      from a in Analysis,
+        where: a.workspace_id == ^workspace_id,
+        where: a.status == "completed",
+        where: is_nil(a.archived_at),
+        order_by: [desc: a.inserted_at],
+        limit: ^keep_count,
+        select: a.id
+
+    # Delete everything NOT in the keep list
+    delete_query =
+      from a in Analysis,
+        where: a.workspace_id == ^workspace_id,
+        where: a.status == "completed",
+        where: is_nil(a.archived_at),
+        where: a.id not in subquery(keep_ids_query)
+
+    case Repo.delete_all(delete_query) do
+      {deleted_count, _} when deleted_count > 0 ->
+        {:ok, deleted_count}
+      _ ->
+        {:ok, 0}
+    end
   end
 
   @doc """
