@@ -48,7 +48,7 @@ defmodule Sparkline.Vision.StrictModeIntegrationTest do
       image_data = "https://example.com/image.png"
 
       assert {:error, :anthropic_api_key_missing} =
-        Perception.perceive(image_data, provider: :anthropic)
+               Perception.perceive(image_data, provider: :anthropic)
     end
 
     test "Perception.estimate_cost fails in strict mode without API key" do
@@ -88,7 +88,7 @@ defmodule Sparkline.Vision.StrictModeIntegrationTest do
 
       # Try to explicitly use mock - should fail
       assert {:error, :vision_provider_required} =
-        Perception.perceive("test", provider: :mock)
+               Perception.perceive("test", provider: :mock)
     end
   end
 
@@ -166,11 +166,13 @@ defmodule Sparkline.Vision.StrictModeIntegrationTest do
       end
     end
 
-    @tag timeout: 30_000  # 30 second timeout for API call
+    # 30 second timeout for API call
+    @tag timeout: 30_000
     test "performs real vision analysis with Anthropic API" do
       # This test only runs if ANTHROPIC_API_KEY is set
       # Use a small test image URL that's publicly accessible
-      image_url = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/240px-PNG_transparency_demonstration_1.png"
+      image_url =
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/240px-PNG_transparency_demonstration_1.png"
 
       assert {:ok, result} = Perception.perceive(image_url)
 
@@ -182,7 +184,8 @@ defmodule Sparkline.Vision.StrictModeIntegrationTest do
     end
 
     test "real Analyzer.analyze with strict mode and Anthropic" do
-      image_url = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/240px-PNG_transparency_demonstration_1.png"
+      image_url =
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/240px-PNG_transparency_demonstration_1.png"
 
       assert {:ok, result} = Analyzer.analyze(image_url)
 

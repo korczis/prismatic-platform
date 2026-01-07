@@ -5,7 +5,8 @@ defmodule Sparkline.Vision.ImagePreflightBasicTest do
 
   describe "basic preflight functionality" do
     test "rejects non-image input (strings are binaries but not valid images)" do
-      assert {:rejected, :invalid_format, metadata} = ImagePreflight.normalize_for_vision("not binary")
+      assert {:rejected, :invalid_format, metadata} =
+               ImagePreflight.normalize_for_vision("not binary")
 
       assert metadata.status == :rejected
       assert metadata.rejection_reason == :invalid_format
@@ -31,7 +32,8 @@ defmodule Sparkline.Vision.ImagePreflightBasicTest do
     test "rejects invalid image format" do
       invalid_data = <<1, 2, 3, 4, 5, 6, 7, 8>>
 
-      assert {:rejected, :invalid_format, metadata} = ImagePreflight.normalize_for_vision(invalid_data)
+      assert {:rejected, :invalid_format, metadata} =
+               ImagePreflight.normalize_for_vision(invalid_data)
 
       assert metadata.status == :rejected
       assert metadata.rejection_reason == :invalid_format
@@ -55,7 +57,8 @@ defmodule Sparkline.Vision.ImagePreflightBasicTest do
       # Create oversized PNG
       oversized_png = create_minimal_png(5000, 4000)
 
-      assert {:rejected, :resize_failed, metadata} = ImagePreflight.normalize_for_vision(oversized_png)
+      assert {:rejected, :resize_failed, metadata} =
+               ImagePreflight.normalize_for_vision(oversized_png)
 
       assert metadata.status == :rejected
       assert metadata.rejection_reason == :resize_failed
@@ -105,19 +108,39 @@ defmodule Sparkline.Vision.ImagePreflightBasicTest do
     # PNG signature + IHDR header with correct dimensions
     <<
       # PNG signature
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
       # IHDR chunk length (13 bytes)
-      0x00, 0x00, 0x00, 0x0D,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
       # IHDR chunk type
-      0x49, 0x48, 0x44, 0x52,
+      0x49,
+      0x48,
+      0x44,
+      0x52,
       # Width (big-endian 32-bit)
       width::32,
       # Height (big-endian 32-bit)
       height::32,
       # Bit depth, color type, compression, filter, interlace
-      0x08, 0x02, 0x00, 0x00, 0x00,
+      0x08,
+      0x02,
+      0x00,
+      0x00,
+      0x00,
       # CRC (placeholder - in real PNG this would be calculated)
-      0x00, 0x00, 0x00, 0x00
+      0x00,
+      0x00,
+      0x00,
+      0x00
     >>
   end
 end

@@ -23,7 +23,7 @@ defmodule Sparkline.Analysis.ViralityScorerNilSafetyTest do
 
     test "generate_insights handles partial virality result" do
       partial_result = %{
-        viral_potential: 0.7,
+        viral_potential: 0.7
         # Missing dominant_category, subscores, modality_scores
       }
 

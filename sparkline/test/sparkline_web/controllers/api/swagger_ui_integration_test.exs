@@ -44,9 +44,9 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = put(conn, ~p"/api/v1/me/password", password_change)
 
       assert %{
-        "status" => "success",
-        "message" => "Password changed successfully"
-      } = json_response(conn, 200)
+               "status" => "success",
+               "message" => "Password changed successfully"
+             } = json_response(conn, 200)
     end
 
     test "PUT /api/v1/me/password - Invalid current password", %{conn: conn, user: user} do
@@ -60,11 +60,11 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = put(conn, ~p"/api/v1/me/password", password_change)
 
       assert %{
-        "error" => %{
-          "code" => "invalid_credentials",
-          "message" => "Current password is incorrect"
-        }
-      } = json_response(conn, 400)
+               "error" => %{
+                 "code" => "invalid_credentials",
+                 "message" => "Current password is incorrect"
+               }
+             } = json_response(conn, 400)
     end
 
     test "DELETE /api/v1/me - Delete user account", %{conn: conn, user: user} do
@@ -73,9 +73,9 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = delete(conn, ~p"/api/v1/me")
 
       assert %{
-        "status" => "success",
-        "message" => "Account deleted successfully"
-      } = json_response(conn, 200)
+               "status" => "success",
+               "message" => "Account deleted successfully"
+             } = json_response(conn, 200)
 
       # Verify user is actually deleted
       refute Accounts.get_user(user.id)
@@ -87,10 +87,10 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = get(conn, ~p"/api/v1/me")
 
       assert %{
-        "id" => user_id,
-        "email" => email,
-        "profile" => %{}
-      } = json_response(conn, 200)
+               "id" => user_id,
+               "email" => email,
+               "profile" => %{}
+             } = json_response(conn, 200)
 
       assert user_id == user.id
       assert email == user.email
@@ -108,11 +108,11 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = put(conn, ~p"/api/v1/me", profile_update)
 
       assert %{
-        "id" => user_id,
-        "first_name" => "John",
-        "last_name" => "Doe",
-        "company" => "Test Corp"
-      } = json_response(conn, 200)
+               "id" => user_id,
+               "first_name" => "John",
+               "last_name" => "Doe",
+               "company" => "Test Corp"
+             } = json_response(conn, 200)
 
       assert user_id == user.id
     end
@@ -121,11 +121,11 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = get(conn, ~p"/api/v1/me")
 
       assert %{
-        "error" => %{
-          "code" => "unauthorized",
-          "message" => "Authentication required"
-        }
-      } = json_response(conn, 401)
+               "error" => %{
+                 "code" => "unauthorized",
+                 "message" => "Authentication required"
+               }
+             } = json_response(conn, 401)
     end
   end
 
@@ -137,39 +137,40 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
 
     test "POST /api/sparkline/v1/analyze - Text-only analysis", %{conn: conn} do
       analysis_request = %{
-        "content" => "🚀 Just launched our new AI-powered content optimization platform! After 18 months of development, we're finally ready to help content creators 10x their engagement.",
+        "content" =>
+          "🚀 Just launched our new AI-powered content optimization platform! After 18 months of development, we're finally ready to help content creators 10x their engagement.",
         "platform" => "linkedin"
       }
 
       conn = post(conn, ~p"/api/sparkline/v1/analyze", analysis_request)
 
       assert %{
-        "meta" => %{
-          "engine_version" => "1.3.0",
-          "request_id" => request_id,
-          "deterministic" => true,
-          "timestamp" => timestamp,
-          "processing_time_ms" => processing_time,
-          "input_type" => "text_only",
-          "vision_analyzed" => false
-        },
-        "analysis" => %{
-          "score" => score,
-          "confidence" => confidence,
-          "uncertainty" => uncertainty,
-          "decision" => decision,
-          "decision_label" => decision_label,
-          "epistemic_status" => epistemic_status
-        },
-        "analysis_traits" => traits,
-        "platform_intelligence" => platform_intel,
-        "counterfactuals" => counterfactuals,
-        "explanations" => %{
-          "why" => explanations,
-          "assumptions" => assumptions,
-          "limits" => limits
-        }
-      } = json_response(conn, 200)
+               "meta" => %{
+                 "engine_version" => "1.3.0",
+                 "request_id" => request_id,
+                 "deterministic" => true,
+                 "timestamp" => timestamp,
+                 "processing_time_ms" => processing_time,
+                 "input_type" => "text_only",
+                 "vision_analyzed" => false
+               },
+               "analysis" => %{
+                 "score" => score,
+                 "confidence" => confidence,
+                 "uncertainty" => uncertainty,
+                 "decision" => decision,
+                 "decision_label" => decision_label,
+                 "epistemic_status" => epistemic_status
+               },
+               "analysis_traits" => traits,
+               "platform_intelligence" => platform_intel,
+               "counterfactuals" => counterfactuals,
+               "explanations" => %{
+                 "why" => explanations,
+                 "assumptions" => assumptions,
+                 "limits" => limits
+               }
+             } = json_response(conn, 200)
 
       # Validate meta information
       assert is_binary(request_id)
@@ -182,12 +183,20 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       assert is_float(uncertainty) and uncertainty >= 0.0 and uncertainty <= 1.0
       assert decision in ["post", "revise_content", "do_not_post"]
       assert is_binary(decision_label)
-      assert epistemic_status in ["insufficient_signal", "low_confidence", "moderate_confidence", "high_confidence"]
+
+      assert epistemic_status in [
+               "insufficient_signal",
+               "low_confidence",
+               "moderate_confidence",
+               "high_confidence"
+             ]
 
       # Validate traits (can be nil)
       if traits do
         assert is_map(traits)
-        assert Map.has_key?(traits, "personality_traits") or Map.has_key?(traits, "virality_score")
+
+        assert Map.has_key?(traits, "personality_traits") or
+                 Map.has_key?(traits, "virality_score")
       end
 
       # Validate platform intelligence
@@ -213,13 +222,13 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       response = json_response(conn, 200)
 
       assert %{
-        "meta" => %{
-          "input_type" => "image_only",
-          "vision_analyzed" => _vision_analyzed,
-          "vision" => vision_meta,
-          "image" => image_meta
-        }
-      } = response
+               "meta" => %{
+                 "input_type" => "image_only",
+                 "vision_analyzed" => _vision_analyzed,
+                 "vision" => vision_meta,
+                 "image" => image_meta
+               }
+             } = response
 
       # Vision metadata validation
       if vision_meta do
@@ -238,7 +247,8 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
 
     test "POST /api/sparkline/v1/analyze - Combined text and image", %{conn: conn} do
       analysis_request = %{
-        "content" => "Check out this amazing sunset from my latest adventure! 🌅 Nature never ceases to amaze me.",
+        "content" =>
+          "Check out this amazing sunset from my latest adventure! 🌅 Nature never ceases to amaze me.",
         "image_url" => "https://images.unsplash.com/photo-1506905925346-21bda4d32df4",
         "platform" => "instagram",
         "timing" => "evening"
@@ -249,11 +259,11 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       response = json_response(conn, 200)
 
       assert %{
-        "meta" => %{
-          "input_type" => "text_and_image",
-          "vision_analyzed" => vision_analyzed
-        }
-      } = response
+               "meta" => %{
+                 "input_type" => "text_and_image",
+                 "vision_analyzed" => vision_analyzed
+               }
+             } = response
 
       # Should have processed both text and image
       assert is_boolean(vision_analyzed)
@@ -261,19 +271,20 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
 
     test "POST /api/sparkline/v1/analyze - Invalid content error", %{conn: conn} do
       analysis_request = %{
-        "content" => "",  # Empty content
+        # Empty content
+        "content" => "",
         "platform" => "linkedin"
       }
 
       conn = post(conn, ~p"/api/sparkline/v1/analyze", analysis_request)
 
       assert %{
-        "error" => %{
-          "code" => "invalid_content",
-          "message" => "Content field is required and must be a non-empty string",
-          "details" => "Provide content text between 1 and 10,000 characters"
-        }
-      } = json_response(conn, 400)
+               "error" => %{
+                 "code" => "invalid_content",
+                 "message" => "Content field is required and must be a non-empty string",
+                 "details" => "Provide content text between 1 and 10,000 characters"
+               }
+             } = json_response(conn, 400)
     end
 
     test "POST /api/sparkline/v1/analyze - Invalid platform error", %{conn: conn} do
@@ -285,15 +296,16 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = post(conn, ~p"/api/sparkline/v1/analyze", analysis_request)
 
       assert %{
-        "error" => %{
-          "code" => "invalid_platform",
-          "message" => "Platform must be one of: linkedin, x, instagram, tiktok, threads"
-        }
-      } = json_response(conn, 400)
+               "error" => %{
+                 "code" => "invalid_platform",
+                 "message" => "Platform must be one of: linkedin, x, instagram, tiktok, facebook, threads"
+               }
+             } = json_response(conn, 400)
     end
 
     test "POST /api/sparkline/v1/analyze - Content too long error", %{conn: conn} do
-      long_content = String.duplicate("A", 10_001)  # Exceeds 10,000 char limit
+      # Exceeds 10,000 char limit
+      long_content = String.duplicate("A", 10_001)
 
       analysis_request = %{
         "content" => long_content,
@@ -303,12 +315,12 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = post(conn, ~p"/api/sparkline/v1/analyze", analysis_request)
 
       assert %{
-        "error" => %{
-          "code" => "content_too_long",
-          "message" => "Content exceeds maximum length",
-          "details" => "Content must be 10,000 characters or less"
-        }
-      } = json_response(conn, 400)
+               "error" => %{
+                 "code" => "content_too_long",
+                 "message" => "Content exceeds maximum length",
+                 "details" => "Content must be 10,000 characters or less"
+               }
+             } = json_response(conn, 400)
     end
 
     test "POST /api/sparkline/v1/analyze - Invalid image URL", %{conn: conn} do
@@ -320,12 +332,12 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = post(conn, ~p"/api/sparkline/v1/analyze", analysis_request)
 
       assert %{
-        "error" => %{
-          "code" => "invalid_image_url",
-          "message" => "Invalid image URL provided",
-          "details" => "URL must be valid HTTPS and publicly accessible"
-        }
-      } = json_response(conn, 400)
+               "error" => %{
+                 "code" => "invalid_image_url",
+                 "message" => "Invalid image URL provided",
+                 "details" => "URL must be valid HTTPS and publicly accessible"
+               }
+             } = json_response(conn, 400)
     end
   end
 
@@ -338,7 +350,8 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
 
     test "POST /api/v1/dev/billing/generate_invoice - Generate test invoice", %{conn: conn} do
       invoice_request = %{
-        "amount" => 2999,  # $29.99
+        # $29.99
+        "amount" => 2999,
         "description" => "Test invoice generation",
         "customer_email" => "test@example.com"
       }
@@ -346,13 +359,13 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = post(conn, ~p"/api/v1/dev/billing/generate_invoice", invoice_request)
 
       assert %{
-        "invoice" => %{
-          "id" => invoice_id,
-          "amount" => 2999,
-          "description" => "Test invoice generation",
-          "status" => "draft"
-        }
-      } = json_response(conn, 200)
+               "invoice" => %{
+                 "id" => invoice_id,
+                 "amount" => 2999,
+                 "description" => "Test invoice generation",
+                 "status" => "draft"
+               }
+             } = json_response(conn, 200)
 
       assert is_binary(invoice_id)
     end
@@ -361,19 +374,20 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = get(conn, ~p"/api/v1/dev/billing/test_cards")
 
       assert %{
-        "test_cards" => test_cards
-      } = json_response(conn, 200)
+               "test_cards" => test_cards
+             } = json_response(conn, 200)
 
       assert is_list(test_cards)
       assert length(test_cards) > 0
 
       # Check first test card structure
       first_card = List.first(test_cards)
+
       assert %{
-        "number" => number,
-        "brand" => brand,
-        "description" => description
-      } = first_card
+               "number" => number,
+               "brand" => brand,
+               "description" => description
+             } = first_card
 
       assert is_binary(number)
       assert is_binary(brand)
@@ -382,7 +396,8 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
 
     test "POST /api/v1/dev/billing/simulate_payment - Simulate payment completion", %{conn: conn} do
       payment_request = %{
-        "amount" => 1999,  # $19.99
+        # $19.99
+        "amount" => 1999,
         "payment_method" => "card_visa",
         "customer_id" => "test_customer_123"
       }
@@ -390,18 +405,21 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = post(conn, ~p"/api/v1/dev/billing/simulate_payment", payment_request)
 
       assert %{
-        "payment" => %{
-          "id" => payment_id,
-          "amount" => 1999,
-          "status" => "succeeded",
-          "payment_method" => "card_visa"
-        }
-      } = json_response(conn, 200)
+               "payment" => %{
+                 "id" => payment_id,
+                 "amount" => 1999,
+                 "status" => "succeeded",
+                 "payment_method" => "card_visa"
+               }
+             } = json_response(conn, 200)
 
       assert is_binary(payment_id)
     end
 
-    test "POST /api/v1/dev/billing/reset_subscription - Reset subscription to initial state", %{conn: conn, user: user} do
+    test "POST /api/v1/dev/billing/reset_subscription - Reset subscription to initial state", %{
+      conn: conn,
+      user: user
+    } do
       reset_request = %{
         "user_id" => user.id,
         "plan" => "starter"
@@ -410,17 +428,20 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = post(conn, ~p"/api/v1/dev/billing/reset_subscription", reset_request)
 
       assert %{
-        "subscription" => %{
-          "status" => "active",
-          "plan" => "starter",
-          "user_id" => user_id
-        }
-      } = json_response(conn, 200)
+               "subscription" => %{
+                 "status" => "active",
+                 "plan" => "starter",
+                 "user_id" => user_id
+               }
+             } = json_response(conn, 200)
 
       assert user_id == user.id
     end
 
-    test "POST /api/v1/dev/billing/simulate_usage - Simulate usage data", %{conn: conn, user: user} do
+    test "POST /api/v1/dev/billing/simulate_usage - Simulate usage data", %{
+      conn: conn,
+      user: user
+    } do
       usage_request = %{
         "user_id" => user.id,
         "api_calls" => 150,
@@ -430,12 +451,12 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = post(conn, ~p"/api/v1/dev/billing/simulate_usage", usage_request)
 
       assert %{
-        "usage" => %{
-          "api_calls" => 150,
-          "analysis_requests" => 25,
-          "period" => period
-        }
-      } = json_response(conn, 200)
+               "usage" => %{
+                 "api_calls" => 150,
+                 "analysis_requests" => 25,
+                 "period" => period
+               }
+             } = json_response(conn, 200)
 
       assert is_binary(period)
     end
@@ -446,16 +467,19 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       %{conn: build_conn()}
     end
 
-    test "GET /api/v1/dev/confirmation_token - Get confirmation token for development testing", %{conn: conn} do
-      user = insert(:user, confirmed_at: nil)  # Unconfirmed user
+    test "GET /api/v1/dev/confirmation_token - Get confirmation token for development testing", %{
+      conn: conn
+    } do
+      # Unconfirmed user
+      user = insert(:user, confirmed_at: nil)
 
       conn = get(conn, ~p"/api/v1/dev/confirmation_token?email=#{user.email}")
 
       assert %{
-        "token" => token,
-        "email" => email,
-        "expires_at" => expires_at
-      } = json_response(conn, 200)
+               "token" => token,
+               "email" => email,
+               "expires_at" => expires_at
+             } = json_response(conn, 200)
 
       assert is_binary(token)
       assert email == user.email
@@ -466,23 +490,25 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = get(conn, ~p"/api/v1/dev/confirmation_token?email=nonexistent@example.com")
 
       assert %{
-        "error" => %{
-          "code" => "user_not_found",
-          "message" => "User with email not found"
-        }
-      } = json_response(conn, 404)
+               "error" => %{
+                 "code" => "user_not_found",
+                 "message" => "User with email not found"
+               }
+             } = json_response(conn, 404)
     end
 
-    test "GET /api/v1/dev/reset_token - Get password reset token for development testing", %{conn: conn} do
+    test "GET /api/v1/dev/reset_token - Get password reset token for development testing", %{
+      conn: conn
+    } do
       user = insert(:user, confirmed_at: DateTime.utc_now())
 
       conn = get(conn, ~p"/api/v1/dev/reset_token?email=#{user.email}")
 
       assert %{
-        "token" => token,
-        "email" => email,
-        "expires_at" => expires_at
-      } = json_response(conn, 200)
+               "token" => token,
+               "email" => email,
+               "expires_at" => expires_at
+             } = json_response(conn, 200)
 
       assert is_binary(token)
       assert email == user.email
@@ -493,11 +519,11 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = get(conn, ~p"/api/v1/dev/reset_token?email=nonexistent@example.com")
 
       assert %{
-        "error" => %{
-          "code" => "user_not_found",
-          "message" => "User with email not found"
-        }
-      } = json_response(conn, 404)
+               "error" => %{
+                 "code" => "user_not_found",
+                 "message" => "User with email not found"
+               }
+             } = json_response(conn, 404)
     end
   end
 
@@ -526,9 +552,9 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = post(conn, ~p"/api/v1/billing/webhooks/dodo", webhook_payload)
 
       assert %{
-        "status" => "processed",
-        "event_id" => event_id
-      } = json_response(conn, 200)
+               "status" => "processed",
+               "event_id" => event_id
+             } = json_response(conn, 200)
 
       assert is_binary(event_id)
     end
@@ -545,11 +571,11 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = post(conn, ~p"/api/v1/billing/webhooks/dodo", webhook_payload)
 
       assert %{
-        "error" => %{
-          "code" => "invalid_signature",
-          "message" => "Webhook signature verification failed"
-        }
-      } = json_response(conn, 400)
+               "error" => %{
+                 "code" => "invalid_signature",
+                 "message" => "Webhook signature verification failed"
+               }
+             } = json_response(conn, 400)
     end
 
     test "POST /api/v1/billing/webhooks/dodo - Unsupported event type", %{conn: conn} do
@@ -562,9 +588,9 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = post(conn, ~p"/api/v1/billing/webhooks/dodo", webhook_payload)
 
       assert %{
-        "status" => "ignored",
-        "reason" => "unsupported_event_type"
-      } = json_response(conn, 200)
+               "status" => "ignored",
+               "reason" => "unsupported_event_type"
+             } = json_response(conn, 200)
     end
   end
 
@@ -577,13 +603,13 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       conn = get(conn, ~p"/api/openapi")
 
       assert %{
-        "openapi" => "3.0.0",
-        "info" => %{
-          "title" => title,
-          "version" => version
-        },
-        "paths" => paths
-      } = json_response(conn, 200)
+               "openapi" => "3.0.0",
+               "info" => %{
+                 "title" => title,
+                 "version" => version
+               },
+               "paths" => paths
+             } = json_response(conn, 200)
 
       assert is_binary(title)
       assert is_binary(version)
@@ -605,9 +631,10 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
   # Property-based tests for robustness
   describe "Property-based API tests" do
     property "Sparkline analysis handles various content lengths" do
-      check all content <- string(:printable, min_length: 1, max_length: 1000),
-                platform <- member_of(~w[linkedin x instagram tiktok threads]) do
-
+      check all(
+              content <- string(:printable, min_length: 1, max_length: 1000),
+              platform <- member_of(~w[linkedin x instagram tiktok threads])
+            ) do
         conn = build_conn()
 
         analysis_request = %{
@@ -623,10 +650,12 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
             result = json_response(response, 200)
             assert Map.has_key?(result, "meta")
             assert Map.has_key?(result, "analysis")
+
           400 ->
             error = json_response(response, 400)
             assert Map.has_key?(error, "error")
             assert Map.has_key?(error["error"], "code")
+
           _ ->
             flunk("Unexpected response status: #{response.status}")
         end
@@ -634,13 +663,15 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
     end
 
     property "User management endpoints handle various email formats" do
-      check all local <- string(:alphanumeric, min_length: 1, max_length: 20),
-                domain <- string(:alphanumeric, min_length: 1, max_length: 20),
-                tld <- member_of(~w[com org net edu]) do
-
+      check all(
+              local <- string(:alphanumeric, min_length: 1, max_length: 20),
+              domain <- string(:alphanumeric, min_length: 1, max_length: 20),
+              tld <- member_of(~w[com org net edu])
+            ) do
         email = "#{local}@#{domain}.#{tld}"
 
-        if String.length(email) <= 254 do  # Valid email length
+        # Valid email length
+        if String.length(email) <= 254 do
           user = insert(:user, email: email, confirmed_at: DateTime.utc_now())
           conn = authenticate(build_conn(), user)
 

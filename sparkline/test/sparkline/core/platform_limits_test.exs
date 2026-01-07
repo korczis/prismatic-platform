@@ -107,9 +107,12 @@ defmodule Sparkline.Core.PlatformLimitsTest do
       # Recommended (includes required)
       assert PlatformLimits.media_recommended?(:x)
       assert PlatformLimits.media_recommended?(:threads)
-      assert PlatformLimits.media_recommended?(:instagram)  # Also required
-      assert PlatformLimits.media_recommended?(:tiktok)     # Also required
-      refute PlatformLimits.media_recommended?(:linkedin)   # Not explicitly recommended
+      # Also required
+      assert PlatformLimits.media_recommended?(:instagram)
+      # Also required
+      assert PlatformLimits.media_recommended?(:tiktok)
+      # Not explicitly recommended
+      refute PlatformLimits.media_recommended?(:linkedin)
     end
   end
 
@@ -138,7 +141,8 @@ defmodule Sparkline.Core.PlatformLimitsTest do
       assert verdict.character_count == 100
       assert verdict.character_limit == 280
       assert verdict.within_limit == true
-      assert verdict.optimal_length == true  # 100 chars is between 50-150
+      # 100 chars is between 50-150
+      assert verdict.optimal_length == true
       assert verdict.media_status == :recommended_missing
       assert "Adding media would boost engagement on this platform" in verdict.recommendations
 
@@ -177,7 +181,8 @@ defmodule Sparkline.Core.PlatformLimitsTest do
       # Generate verdict multiple times - should be consistent
       verdict1 = PlatformLimits.get_verdict(:x, content)
       verdict2 = PlatformLimits.get_verdict(:x, content)
-      verdict3 = PlatformLimits.get_verdict("twitter", content)  # Alias
+      # Alias
+      verdict3 = PlatformLimits.get_verdict("twitter", content)
 
       # All verdicts should be identical
       assert verdict1.character_limit == verdict2.character_limit
@@ -194,7 +199,8 @@ defmodule Sparkline.Core.PlatformLimitsTest do
       verdict = PlatformLimits.get_verdict("unknown_platform", "test")
 
       assert verdict.error == "Unknown platform"
-      assert verdict.character_limit == 5000  # Default
+      # Default
+      assert verdict.character_limit == 5000
       assert verdict.recommendations == []
     end
   end
@@ -242,6 +248,7 @@ defmodule Sparkline.Core.PlatformLimitsTest do
 
       for {platform, content, expected_within} <- test_cases do
         verdict = PlatformLimits.get_verdict(platform, content)
+
         assert verdict.within_limit == expected_within,
                "Platform #{platform} with #{String.length(content)} chars should be within_limit=#{expected_within}"
 

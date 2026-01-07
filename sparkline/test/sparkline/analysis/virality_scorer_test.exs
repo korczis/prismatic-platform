@@ -90,9 +90,12 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
 
     test "counts active modalities correctly" do
       modality_expressions = %{
-        joy_expression: 0.5,  # Above 0.3 threshold
-        stress_expression: 0.2,  # Below 0.3 threshold
-        humor: 0.7  # Above 0.3 threshold
+        # Above 0.3 threshold
+        joy_expression: 0.5,
+        # Below 0.3 threshold
+        stress_expression: 0.2,
+        # Above 0.3 threshold
+        humor: 0.7
       }
 
       result = ViralityScorer.score(modality_expressions)
@@ -186,8 +189,10 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
         dominant_category: :emotional_contagion,
         subscores: %{
           emotional_contagion: 0.6,
-          social_amplification: 0.2,  # Weak
-          content_shareability: 0.25,  # Weak
+          # Weak
+          social_amplification: 0.2,
+          # Weak
+          content_shareability: 0.25,
           engagement_triggers: 0.5
         },
         modality_scores: %{}
@@ -228,7 +233,8 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
     test "reweights only present modalities - exact numerical assertion" do
       # Test the specific bug: weighted average should only include weights for present modalities
       partial_modalities = %{
-        storytelling: 0.6  # Only one modality present
+        # Only one modality present
+        storytelling: 0.6
       }
 
       result = ViralityScorer.score(partial_modalities)
@@ -259,8 +265,10 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
     test "weighted average math correctness with mixed modalities" do
       # Test mixed scenario to verify mathematical correctness
       modalities = %{
-        emotional_contagion: 0.8,  # emotional category
-        storytelling: 0.6          # shareability category
+        # emotional category
+        emotional_contagion: 0.8,
+        # shareability category
+        storytelling: 0.6
       }
 
       result = ViralityScorer.score(modalities)
@@ -283,8 +291,10 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
       # Case A: Mixed Present Modalities (0.0 + 1.0)
       # When a modality is present with 0.0, it should still contribute to weight normalization
       modalities = %{
-        emotional_contagion: 0.0,  # Present but scored zero
-        storytelling: 1.0           # Present and scored high
+        # Present but scored zero
+        emotional_contagion: 0.0,
+        # Present and scored high
+        storytelling: 1.0
       }
 
       result = ViralityScorer.score(modalities)
@@ -301,8 +311,10 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
 
       # Test with multiple modalities in same category
       modalities_multi = %{
-        storytelling: 0.0,      # Present but zero
-        humor: 1.0              # Present and scored high
+        # Present but zero
+        storytelling: 0.0,
+        # Present and scored high
+        humor: 1.0
       }
 
       result_multi = ViralityScorer.score(modalities_multi)
@@ -319,7 +331,8 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
 
       # Test 1: Only one modality present in category with multiple expected modalities
       modalities = %{
-        storytelling: 0.8  # Only this modality present (humor and metaphor_usage missing)
+        # Only this modality present (humor and metaphor_usage missing)
+        storytelling: 0.8
       }
 
       result = ViralityScorer.score(modalities)
@@ -347,12 +360,18 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
     test "handles all zero scores correctly when all modalities present" do
       # Case C: All Present with Zero - should properly weight even when all are 0.0
       modalities = %{
-        emotional_contagion: 0.0,   # emotional category
-        storytelling: 0.0,           # content_shareability category
-        humor: 0.0,                  # content_shareability category
-        metaphor_usage: 0.0,         # content_shareability category
-        influence_tactics: 0.0,      # social_amplification category
-        recognition_seeking: 0.0     # engagement_triggers category
+        # emotional category
+        emotional_contagion: 0.0,
+        # content_shareability category
+        storytelling: 0.0,
+        # content_shareability category
+        humor: 0.0,
+        # content_shareability category
+        metaphor_usage: 0.0,
+        # social_amplification category
+        influence_tactics: 0.0,
+        # engagement_triggers category
+        recognition_seeking: 0.0
       }
 
       result = ViralityScorer.score(modalities)
@@ -407,12 +426,14 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
         emotional_contagion: 0.0,
 
         # Content shareability - mixed: one zero, one high, one missing
-        storytelling: 0.0,      # Present but zero
-        humor: 0.9,             # Present and high
+        # Present but zero
+        storytelling: 0.0,
+        # Present and high
+        humor: 0.9,
         # metaphor_usage missing
 
         # Social amplification - high score
-        influence_tactics: 0.8,
+        influence_tactics: 0.8
 
         # Engagement triggers - missing entirely
         # recognition_seeking missing
@@ -445,7 +466,8 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
         storytelling: 0.7,
         emotional_contagion: 0.5,
         influence_tactics: 0.8,
-        question_formulation: 0.6  # Changed from recognition_seeking (which is social_amplification)
+        # Changed from recognition_seeking (which is social_amplification)
+        question_formulation: 0.6
       }
 
       result = ViralityScorer.score(modalities)
@@ -482,10 +504,14 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
 
     test "canonical mapping correctness" do
       modalities = %{
-        storytelling: 0.7,         # content_shareability -> share_score
-        emotional_contagion: 0.5,  # emotional_contagion -> comment_score
-        influence_tactics: 0.8,    # social_amplification -> reach_score
-        question_formulation: 0.6  # engagement_triggers -> 1.0 - risk_score (fixed: was recognition_seeking)
+        # content_shareability -> share_score
+        storytelling: 0.7,
+        # emotional_contagion -> comment_score
+        emotional_contagion: 0.5,
+        # social_amplification -> reach_score
+        influence_tactics: 0.8,
+        # engagement_triggers -> 1.0 - risk_score (fixed: was recognition_seeking)
+        question_formulation: 0.6
       }
 
       result = ViralityScorer.score(modalities)
@@ -558,7 +584,8 @@ defmodule Sparkline.Analysis.ViralityScorerTest do
       # Verify key limitations are documented (case-insensitive)
       limitations_text = result.limitations |> Enum.join(" ") |> String.downcase()
       assert limitations_text =~ "approximation"
-      assert limitations_text =~ "invert"  # matches "inverted"
+      # matches "inverted"
+      assert limitations_text =~ "invert"
       assert limitations_text =~ "zero score"
     end
 

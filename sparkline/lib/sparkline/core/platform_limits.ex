@@ -75,7 +75,8 @@ defmodule Sparkline.Core.PlatformLimits do
     "linkedin" => :linkedin,
     "instagram" => :instagram,
     "tiktok" => :tiktok,
-    "threads" => :facebook,  # DEPRECATED: threads now maps to facebook
+    # DEPRECATED: threads now maps to facebook
+    "threads" => :facebook,
     "facebook" => :facebook,
     "fb" => :facebook
   }
@@ -122,7 +123,9 @@ defmodule Sparkline.Core.PlatformLimits do
         require Logger
         Logger.warning("Platform :threads is deprecated, using :facebook instead")
         :facebook
-      other -> other
+
+      other ->
+        other
     end
   end
 
@@ -170,7 +173,8 @@ defmodule Sparkline.Core.PlatformLimits do
   def get_character_limit(platform) do
     case get_limits(platform) do
       %{characters: limit} -> limit
-      nil -> 5000  # Safe default for unknown platforms
+      # Safe default for unknown platforms
+      nil -> 5000
     end
   end
 
@@ -418,7 +422,9 @@ defmodule Sparkline.Core.PlatformLimits do
 
   defp resolve_platform_alias(platform_string) do
     case Map.fetch(@platform_aliases, platform_string) do
-      {:ok, platform} -> platform
+      {:ok, platform} ->
+        platform
+
       :error ->
         # Use to_existing_atom to prevent atom table exhaustion
         # Only known platform atoms should exist

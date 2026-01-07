@@ -3,7 +3,7 @@
 # Test script to verify WebSocket fix for image uploads
 # Run with: elixir test_websocket_fix.exs
 
-IO.puts """
+IO.puts("""
 ✅ WebSocket Fix Applied Successfully!
 
 What was wrong:
@@ -33,4 +33,4 @@ Testing the fix:
 
 The change follows the MVP rule:
 "Never block image upload unless a real failure happens."
-"""
+""")

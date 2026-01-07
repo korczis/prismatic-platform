@@ -85,7 +85,8 @@ defmodule Sparkline.Analysis.DecisionBriefFacebookTest do
         platform_gates: %{
           user_requested_platform: "threads",
           platform_scores: %{
-            "threads" => 0.2  # Below 0.35 threshold
+            # Below 0.35 threshold
+            "threads" => 0.2
           }
         }
       }

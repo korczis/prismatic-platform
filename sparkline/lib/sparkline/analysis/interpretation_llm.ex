@@ -17,16 +17,18 @@ defmodule Sparkline.Analysis.InterpretationLLM do
   require Logger
 
   @claude_api_url "https://api.anthropic.com/v1/messages"
-  @claude_model "claude-3-haiku-20240307"  # Fast, cost-effective model
-  @timeout_ms 5000  # 5 second timeout (middle of 4-6 second range)
+  # Fast, cost-effective model
+  @claude_model "claude-3-haiku-20240307"
+  # 5 second timeout (middle of 4-6 second range)
+  @timeout_ms 5000
 
   @type engine_response :: map()
   @type interpretation_result :: %{
-    headline: String.t(),
-    what_is_happening: String.t(),
-    why_this_limits: String.t(),
-    summary: String.t()
-  }
+          headline: String.t(),
+          what_is_happening: String.t(),
+          why_this_limits: String.t(),
+          summary: String.t()
+        }
 
   @doc """
   Interpret analysis results using Claude LLM.
@@ -138,8 +140,10 @@ defmodule Sparkline.Analysis.InterpretationLLM do
 
     body = %{
       model: @claude_model,
-      max_tokens: 300,  # Small response for interpretation
-      temperature: 0.3,  # Low temperature for consistency
+      # Small response for interpretation
+      max_tokens: 300,
+      # Low temperature for consistency
+      temperature: 0.3,
       messages: [
         %{
           role: "user",
@@ -153,9 +157,10 @@ defmodule Sparkline.Analysis.InterpretationLLM do
 
     # Single attempt with strict timeout
     case http_client.post(@claude_api_url,
-                  json: body,
-                  headers: headers,
-                  receive_timeout: @timeout_ms) do
+           json: body,
+           headers: headers,
+           receive_timeout: @timeout_ms
+         ) do
       {:ok, %{status: 200, body: response_body}} ->
         {:ok, response_body}
 
@@ -214,11 +219,12 @@ defmodule Sparkline.Analysis.InterpretationLLM do
     }
 
     # Validate each field is a string and not too long
-    validated = interpretation
-    |> Enum.map(fn {k, v} ->
-      {k, v |> to_string() |> String.slice(0, 500)}
-    end)
-    |> Map.new()
+    validated =
+      interpretation
+      |> Enum.map(fn {k, v} ->
+        {k, v |> to_string() |> String.slice(0, 500)}
+      end)
+      |> Map.new()
 
     {:ok, validated}
   end

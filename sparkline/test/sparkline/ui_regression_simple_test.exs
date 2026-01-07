@@ -31,14 +31,14 @@ defmodule Sparkline.UIRegressionSimpleTest do
     # UI Logic Test: When gates are present
     # 1. Should have best platform info
     assert decision_gates_summary_present["best_platform"] != nil,
-      "UI regression: best_platform must be present when gates available"
+           "UI regression: best_platform must be present when gates available"
 
     assert decision_gates_summary_present["best_platform"] == "linkedin",
-      "UI regression: best_platform should contain the platform name"
+           "UI regression: best_platform should contain the platform name"
 
     # 2. Should have gates data (not empty)
     assert decision_gates_present != %{},
-      "UI regression: decision_gates must not be empty to prevent fallback"
+           "UI regression: decision_gates must not be empty to prevent fallback"
 
     # Scenario 2: Without decision gates (fallback case)
     decision_gates_absent = %{}
@@ -46,10 +46,10 @@ defmodule Sparkline.UIRegressionSimpleTest do
 
     # When gates are absent, UI would show fallback
     assert decision_gates_absent == %{},
-      "When no gates, decision_gates is empty and UI shows fallback"
+           "When no gates, decision_gates is empty and UI shows fallback"
 
     assert decision_gates_summary_absent["best_platform"] == nil,
-      "When no gates, best_platform is nil and UI shows fallback"
+           "When no gates, best_platform is nil and UI shows fallback"
 
     # This test validates that the UI rendering logic:
     # - Shows best platform when data exists (✓)

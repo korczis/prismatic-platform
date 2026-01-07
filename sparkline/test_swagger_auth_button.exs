@@ -16,13 +16,16 @@ defmodule SwaggerAuthTest do
 
     # Test 1: Check OpenAPI spec for security schemes
     IO.puts("1. Testing OpenAPI spec security schemes...")
+
     case HTTPoison.get("#{@base_url}/api/openapi") do
       {:ok, %{status_code: 200, body: body}} ->
         case Jason.decode(body) do
           {:ok, spec} ->
             security_schemes = get_in(spec, ["components", "securitySchemes"])
+
             if security_schemes do
               IO.puts("   ✓ Security schemes found:")
+
               Enum.each(security_schemes, fn {name, _config} ->
                 IO.puts("     - #{name}")
               end)
@@ -40,13 +43,16 @@ defmodule SwaggerAuthTest do
 
     # Test 2: Check SwaggerUI HTML for Authorize button
     IO.puts("\n2. Testing SwaggerUI HTML for Authorize button...")
+
     case HTTPoison.get("#{@base_url}/api/swaggerui") do
       {:ok, %{status_code: 200, body: body}} ->
         cond do
           String.contains?(body, "authorize") || String.contains?(body, "Authorize") ->
             IO.puts("   ✓ 'Authorize' text found in HTML")
+
           String.contains?(body, "swagger-ui") ->
             IO.puts("   ⚠ SwaggerUI loaded but no 'Authorize' text found")
+
           true ->
             IO.puts("   ✗ SwaggerUI may not be loading properly")
         end

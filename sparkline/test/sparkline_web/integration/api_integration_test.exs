@@ -17,6 +17,7 @@ defmodule SparklineWeb.Integration.ApiIntegrationTest do
     if Code.ensure_loaded?(Billing.UsageEvent) do
       Repo.delete_all(Billing.UsageEvent)
     end
+
     :ok
   end
 

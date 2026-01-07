@@ -16,8 +16,8 @@
         </a>
       <% end %>
     </nav>
-
-    <!-- User Profile -->
+    
+<!-- User Profile -->
     <div class="absolute bottom-0 w-64 p-4 border-t border-gray-200 dark:border-gray-700">
       <div class="flex items-center">
         <img src={@user.avatar} alt={@user.name} class="w-10 h-10 rounded-full" />
@@ -28,8 +28,8 @@
       </div>
     </div>
   </div>
-
-  <!-- Main Content -->
+  
+<!-- Main Content -->
   <div class="flex-1">
     <!-- Top Header -->
     <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
@@ -37,8 +37,8 @@
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
       </div>
     </header>
-
-    <!-- Dashboard Content -->
+    
+<!-- Dashboard Content -->
     <main class="p-6">
       <!-- Stats Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -51,14 +51,17 @@
               </div>
               <div class={"text-sm font-medium #{if stat.trend == :up, do: "text-green-600", else: "text-red-600"}"}>
                 {stat.change}
-                <.icon name={if stat.trend == :up, do: "arrow-up", else: "arrow-down"} class="inline w-4 h-4" />
+                <.icon
+                  name={if stat.trend == :up, do: "arrow-up", else: "arrow-down"}
+                  class="inline w-4 h-4"
+                />
               </div>
             </div>
           </.card>
         <% end %>
       </div>
-
-      <!-- Recent Analyses -->
+      
+<!-- Recent Analyses -->
       <.card shadow={:regular} padding={:large}>
         <:title>Recent Analyses</:title>
         <:subtitle>Your latest image analysis results</:subtitle>
@@ -121,8 +124,8 @@
           </.ui_button>
         </:footer>
       </.card>
-
-      <!-- Upload Section -->
+      
+<!-- Upload Section -->
       <div class="mt-8">
         <.card shadow={:regular} padding={:large}>
           <:title>New Analysis</:title>

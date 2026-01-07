@@ -42,7 +42,8 @@ defmodule Sparkline.Vision.ImagePreflight do
 
   # Hard limits for preflight checks
   @max_dimension_px 4096
-  @target_dimension_px 4096  # Resize to exactly this size for longest edge
+  # Resize to exactly this size for longest edge
+  @target_dimension_px 4096
   @resize_timeout_ms 100
 
   @doc """
@@ -68,7 +69,7 @@ defmodule Sparkline.Vision.ImagePreflight do
     - `:error` - Error message for UI display
   """
   @spec normalize_for_vision(binary(), keyword()) ::
-    {:ok, binary(), map()} | {:rejected, atom(), map()}
+          {:ok, binary(), map()} | {:rejected, atom(), map()}
   def normalize_for_vision(image_data, opts \\ [])
 
   def normalize_for_vision(image_data, _opts) when is_binary(image_data) do
@@ -82,6 +83,7 @@ defmodule Sparkline.Vision.ImagePreflight do
           error: "Empty image data provided",
           resize_attempted: false
         }
+
         {:rejected, :invalid_input, metadata}
       else
         Logger.debug("Image preflight: checking #{byte_size(image_data)} bytes")
@@ -102,12 +104,14 @@ defmodule Sparkline.Vision.ImagePreflight do
               error: format_rejection_reason(reason),
               resize_attempted: false
             }
+
             Logger.debug("Image preflight rejected: #{reason}")
             {:rejected, reason, metadata}
 
           # Catch any unexpected patterns from with clause
           other ->
             Logger.warning("Image preflight unexpected pattern: #{inspect(other)}")
+
             metadata = %{
               status: :rejected,
               rejection_reason: :unexpected_error,
@@ -115,12 +119,14 @@ defmodule Sparkline.Vision.ImagePreflight do
               resize_attempted: false,
               debug_info: inspect(other)
             }
+
             {:rejected, :unexpected_error, metadata}
         end
       end
     rescue
       error ->
         Logger.error("Image preflight crashed: #{inspect(error)}")
+
         metadata = %{
           status: :rejected,
           rejection_reason: :preflight_crash,
@@ -128,16 +134,18 @@ defmodule Sparkline.Vision.ImagePreflight do
           resize_attempted: false,
           crash_info: inspect(error)
         }
+
         {:rejected, :preflight_crash, metadata}
     end
   end
 
   def normalize_for_vision(_, _) do
-    {:rejected, :invalid_input, %{
-      status: :rejected,
-      rejection_reason: :invalid_input,
-      error: "Invalid image data provided"
-    }}
+    {:rejected, :invalid_input,
+     %{
+       status: :rejected,
+       rejection_reason: :invalid_input,
+       error: "Invalid image data provided"
+     }}
   end
 
   # Fast dimension detection using lightweight header parsing
@@ -150,7 +158,9 @@ defmodule Sparkline.Vision.ImagePreflight do
   end
 
   # Detect dimensions for specific known formats only
-  defp detect_specific_format_dimensions(<<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A, _::binary>> = data) do
+  defp detect_specific_format_dimensions(
+         <<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A, _::binary>> = data
+       ) do
     # PNG format - delegate to existing logic
     Limits.detect_dimensions(data)
   end
@@ -182,18 +192,22 @@ defmodule Sparkline.Vision.ImagePreflight do
           dimensions: {width, height},
           resize_attempted: false
         }
+
         Logger.debug("Image preflight: accepted #{width}x#{height}")
         {:ok, {image_data, metadata}}
 
       max_dimension > @max_dimension_px ->
         # Image exceeds limits, attempt resize
         Logger.info("Image preflight: resizing from #{width}x#{height}")
+
         case attempt_resize_with_timeout(image_data, {width, height}) do
           {:ok, {resized_data, metadata}} ->
             {:ok, {resized_data, metadata}}
+
           {:error, {reason, metadata}} ->
             # Resize failed, reject the image entirely but preserve metadata
             {:error, {reason, metadata}}
+
           {:error, reason} ->
             # Fallback for simple error format
             {:error, reason}
@@ -216,9 +230,10 @@ defmodule Sparkline.Vision.ImagePreflight do
     )
 
     # Store task reference for cleanup
-    resize_task = Task.async(fn ->
-      resize_image_safe(image_data, target_dimensions)
-    end)
+    resize_task =
+      Task.async(fn ->
+        resize_image_safe(image_data, target_dimensions)
+      end)
 
     try do
       case Task.await(resize_task, @resize_timeout_ms) do
@@ -233,7 +248,10 @@ defmodule Sparkline.Vision.ImagePreflight do
             resize_attempted: true
           }
 
-          Logger.info("Image preflight: resized to #{elem(target_dimensions, 0)}x#{elem(target_dimensions, 1)} in #{duration_ms}ms")
+          Logger.info(
+            "Image preflight: resized to #{elem(target_dimensions, 0)}x#{elem(target_dimensions, 1)} in #{duration_ms}ms"
+          )
+
           {:ok, {resized_data, metadata}}
 
         {:error, reason} ->
@@ -299,7 +317,10 @@ defmodule Sparkline.Vision.ImagePreflight do
           original_dimensions: {width, height}
         }
 
-        Logger.error("Image preflight: resize error after #{duration_ms}ms - #{kind}: #{inspect(reason)}")
+        Logger.error(
+          "Image preflight: resize error after #{duration_ms}ms - #{kind}: #{inspect(reason)}"
+        )
+
         {:error, {:resize_error, metadata}}
     end
   end
@@ -353,7 +374,10 @@ defmodule Sparkline.Vision.ImagePreflight do
              scale <- target_width / width,
              {:ok, resized} <- Vix.Vips.Operation.resize(image, scale),
              {:ok, output_data} <- Vix.Vips.Image.write_to_buffer(resized, ".jpg[Q=85]") do
-          Logger.debug("Successfully resized from #{width}x#{height} to #{target_width}x#{target_height} using Vix")
+          Logger.debug(
+            "Successfully resized from #{width}x#{height} to #{target_width}x#{target_height} using Vix"
+          )
+
           {:ok, output_data}
         else
           error ->

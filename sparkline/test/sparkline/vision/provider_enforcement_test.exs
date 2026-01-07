@@ -25,8 +25,8 @@ defmodule Sparkline.Vision.ProviderEnforcementTest do
 
       # Should always return :anthropic
       assert ProviderResolver.resolve_provider() == :anthropic
-      assert ProviderResolver.resolve_provider([provider: :openai]) == :anthropic
-      assert ProviderResolver.resolve_provider([provider: :mock]) == :anthropic
+      assert ProviderResolver.resolve_provider(provider: :openai) == :anthropic
+      assert ProviderResolver.resolve_provider(provider: :mock) == :anthropic
 
       # Clean up
       System.delete_env("ANTHROPIC_API_KEY")
@@ -37,7 +37,9 @@ defmodule Sparkline.Vision.ProviderEnforcementTest do
       System.delete_env("ANTHROPIC_API_KEY")
 
       assert {:error, :anthropic_api_key_missing} = ProviderResolver.resolve_provider()
-      assert {:error, :anthropic_api_key_missing} = ProviderResolver.resolve_provider([provider: :openai])
+
+      assert {:error, :anthropic_api_key_missing} =
+               ProviderResolver.resolve_provider(provider: :openai)
     end
 
     test "strict mode is always enabled" do
@@ -97,15 +99,15 @@ defmodule Sparkline.Vision.ProviderEnforcementTest do
     test "validate_config enforces Anthropic provider" do
       # Valid config
       assert {:ok, %{provider: :anthropic}} =
-        ProviderEnforcement.validate_config(%{provider: :anthropic})
+               ProviderEnforcement.validate_config(%{provider: :anthropic})
 
       # Invalid provider
       assert {:error, :invalid_config} =
-        ProviderEnforcement.validate_config(%{provider: :openai})
+               ProviderEnforcement.validate_config(%{provider: :openai})
 
       # No provider specified - adds Anthropic
       assert {:ok, %{provider: :anthropic}} =
-        ProviderEnforcement.validate_config(%{})
+               ProviderEnforcement.validate_config(%{})
     end
 
     test "enforced_provider_name returns 'anthropic'" do
@@ -113,9 +115,10 @@ defmodule Sparkline.Vision.ProviderEnforcementTest do
     end
 
     test "log_violation logs security events" do
-      log = capture_log(fn ->
-        ProviderEnforcement.log_violation("test_violation", %{test: true})
-      end)
+      log =
+        capture_log(fn ->
+          ProviderEnforcement.log_violation("test_violation", %{test: true})
+        end)
 
       assert log =~ "SECURITY VIOLATION"
       assert log =~ "test_violation"
@@ -165,19 +168,21 @@ defmodule Sparkline.Vision.ProviderEnforcementTest do
 
   describe "Security violation logging" do
     test "attempting to use OpenAI logs security violation" do
-      log = capture_log(fn ->
-        # This would trigger in the actual flow
-        ProviderEnforcement.log_violation("openai_attempt", %{})
-      end)
+      log =
+        capture_log(fn ->
+          # This would trigger in the actual flow
+          ProviderEnforcement.log_violation("openai_attempt", %{})
+        end)
 
       assert log =~ "SECURITY VIOLATION"
       assert log =~ "openai_attempt"
     end
 
     test "attempting to use mock provider logs security violation" do
-      log = capture_log(fn ->
-        ProviderEnforcement.log_violation("mock_attempt", %{})
-      end)
+      log =
+        capture_log(fn ->
+          ProviderEnforcement.log_violation("mock_attempt", %{})
+        end)
 
       assert log =~ "SECURITY VIOLATION"
       assert log =~ "mock_attempt"

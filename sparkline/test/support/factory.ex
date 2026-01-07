@@ -35,10 +35,11 @@ defmodule Sparkline.Factory do
 
     default = %Sparkline.Auth.User{
       id: Ecto.UUID.generate(),
-      email: "test_#{:rand.uniform(999999)}@example.com",
+      email: "test_#{:rand.uniform(999_999)}@example.com",
       hashed_password: hash_password("password123"),
       confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
     }
+
     struct!(default, Enum.into(attrs, []))
   end
 
@@ -49,8 +50,12 @@ defmodule Sparkline.Factory do
     # If no owner_id provided, create a user and use its ID
     owner_id =
       case attrs do
-        %{owner_id: id} when not is_nil(id) -> id
-        %{owner: %{id: id}} when not is_nil(id) -> id
+        %{owner_id: id} when not is_nil(id) ->
+          id
+
+        %{owner: %{id: id}} when not is_nil(id) ->
+          id
+
         _ ->
           # Create and insert a user to get a valid owner_id
           user = insert(:user)
@@ -58,23 +63,25 @@ defmodule Sparkline.Factory do
       end
 
     # Remove owner from attrs if present, keep owner_id
-    attrs_clean = attrs
-    |> Map.delete(:owner)
-    |> Map.put(:owner_id, owner_id)
+    attrs_clean =
+      attrs
+      |> Map.delete(:owner)
+      |> Map.put(:owner_id, owner_id)
 
     # Handle monthly_quota and usage_count as virtual fields or metadata
     monthly_quota = Map.get(attrs, :monthly_quota)
     usage_count = Map.get(attrs, :usage_count, 0)
 
     # Remove these from attrs_clean to avoid struct errors
-    attrs_clean = attrs_clean
-    |> Map.delete(:monthly_quota)
-    |> Map.delete(:usage_count)
+    attrs_clean =
+      attrs_clean
+      |> Map.delete(:monthly_quota)
+      |> Map.delete(:usage_count)
 
     default = %Sparkline.Workspace.Workspace{
       id: Ecto.UUID.generate(),
       name: "Test Workspace",
-      slug: "test-workspace-#{:rand.uniform(999999)}",
+      slug: "test-workspace-#{:rand.uniform(999_999)}",
       owner_id: owner_id,
       max_api_calls_per_month: monthly_quota || 10_000,
       max_analyses_per_month: 1_000
@@ -90,12 +97,18 @@ defmodule Sparkline.Factory do
 
   def build(:pro_workspace, attrs) do
     # Build a workspace with pro-level quotas
-    build(:workspace, Map.merge(%{
-      name: "Pro Workspace",
-      max_api_calls_per_month: 100_000,
-      max_analyses_per_month: 10_000,
-      monthly_quota: Map.get(attrs, :monthly_quota, 100_000)
-    }, attrs))
+    build(
+      :workspace,
+      Map.merge(
+        %{
+          name: "Pro Workspace",
+          max_api_calls_per_month: 100_000,
+          max_analyses_per_month: 10_000,
+          monthly_quota: Map.get(attrs, :monthly_quota, 100_000)
+        },
+        attrs
+      )
+    )
   end
 
   def build(:api_key, attrs) do
@@ -107,8 +120,10 @@ defmodule Sparkline.Factory do
       case attrs do
         %{workspace_id: id} when not is_nil(id) ->
           id
+
         %{workspace: %{id: id}} when not is_nil(id) ->
           id
+
         _ ->
           # Create and insert a workspace to get a valid workspace_id
           workspace = insert(:workspace)
@@ -124,7 +139,9 @@ defmodule Sparkline.Factory do
     # Handle rate_limit as a shorthand for rate_limit_per_minute
     rate_limit = Map.get(attrs, :rate_limit)
     rate_limit_per_minute = Map.get(attrs, :rate_limit_per_minute, rate_limit || 60)
-    rate_limit_per_hour = Map.get(attrs, :rate_limit_per_hour, (rate_limit && rate_limit * 60) || 1000)
+
+    rate_limit_per_hour =
+      Map.get(attrs, :rate_limit_per_hour, (rate_limit && rate_limit * 60) || 1000)
 
     # Build the struct with required fields
     api_key_struct = %Sparkline.Auth.ApiKey{
@@ -138,15 +155,17 @@ defmodule Sparkline.Factory do
     }
 
     # Remove workspace and rate_limit from attrs if present, keep workspace_id
-    attrs_clean = attrs
-    |> Map.delete(:workspace)
-    |> Map.delete(:rate_limit)
-    |> Map.put(:workspace_id, workspace_id)
+    attrs_clean =
+      attrs
+      |> Map.delete(:workspace)
+      |> Map.delete(:rate_limit)
+      |> Map.put(:workspace_id, workspace_id)
 
     # Merge attrs and add the raw key as a virtual field for testing
     api_key_struct
     |> struct!(Enum.into(attrs_clean, []))
-    |> Map.put(:key, key)  # Add key as virtual field for tests
+    # Add key as virtual field for tests
+    |> Map.put(:key, key)
   end
 
   def build(:analysis, attrs) do
@@ -158,8 +177,10 @@ defmodule Sparkline.Factory do
       case attrs do
         %{workspace_id: id} when not is_nil(id) ->
           id
+
         %{workspace: %{id: id}} when not is_nil(id) ->
           id
+
         _ ->
           # Create and insert a workspace to get a valid workspace_id
           workspace = insert(:workspace)
@@ -167,9 +188,10 @@ defmodule Sparkline.Factory do
       end
 
     # Remove workspace from attrs if present, keep workspace_id
-    attrs_clean = attrs
-    |> Map.delete(:workspace)
-    |> Map.put(:workspace_id, workspace_id)
+    attrs_clean =
+      attrs
+      |> Map.delete(:workspace)
+      |> Map.put(:workspace_id, workspace_id)
 
     default = %Sparkline.Analysis.Analysis{
       id: Ecto.UUID.generate(),
@@ -186,44 +208,47 @@ defmodule Sparkline.Factory do
 
   # Vision Test Factories
   def vision_analysis_result_factory(attrs \\ %{}) do
-    Map.merge(%{
-      perception: %{
-        text: "Sample extracted text",
-        ocr_confidence: 0.85,
-        visual_elements: ["chart", "graph", "data table"],
-        visual_authority: 0.75,
-        visual_quality: 0.80,
-        element_count: 3
+    Map.merge(
+      %{
+        perception: %{
+          text: "Sample extracted text",
+          ocr_confidence: 0.85,
+          visual_elements: ["chart", "graph", "data table"],
+          visual_authority: 0.75,
+          visual_quality: 0.80,
+          element_count: 3
+        },
+        confidence: %{
+          base: 0.75,
+          final: 0.65,
+          ocr_impact: -0.05,
+          visual_impact: -0.03,
+          truth_laundering_penalty: 0.02,
+          total_penalty: 0.10
+        },
+        cost: %{
+          ocr: Decimal.new("0.02"),
+          vision: Decimal.new("0.08"),
+          total: Decimal.new("0.10"),
+          budget_enforced: false
+        },
+        truth_laundering: %{
+          detected: false,
+          indicators: [],
+          authority_gap: 0.0,
+          visual_authority: 0.75,
+          content_credibility: 0.70
+        },
+        hallucination_guard: %{
+          triggered: false,
+          confidence_threshold: 0.70,
+          marked_sections: [],
+          original_text: "Sample extracted text",
+          marked_text: "Sample extracted text"
+        }
       },
-      confidence: %{
-        base: 0.75,
-        final: 0.65,
-        ocr_impact: -0.05,
-        visual_impact: -0.03,
-        truth_laundering_penalty: 0.02,
-        total_penalty: 0.10
-      },
-      cost: %{
-        ocr: Decimal.new("0.02"),
-        vision: Decimal.new("0.08"),
-        total: Decimal.new("0.10"),
-        budget_enforced: false
-      },
-      truth_laundering: %{
-        detected: false,
-        indicators: [],
-        authority_gap: 0.0,
-        visual_authority: 0.75,
-        content_credibility: 0.70
-      },
-      hallucination_guard: %{
-        triggered: false,
-        confidence_threshold: 0.70,
-        marked_sections: [],
-        original_text: "Sample extracted text",
-        marked_text: "Sample extracted text"
-      }
-    }, attrs)
+      attrs
+    )
   end
 
   def high_quality_vision_result_factory do
@@ -313,15 +338,17 @@ defmodule Sparkline.Factory do
   def build(:subscription, attrs) do
     attrs = Enum.into(attrs, %{})
 
-    workspace_id = case attrs do
-      %{workspace_id: id} when not is_nil(id) -> id
-      %{workspace: %{id: id}} when not is_nil(id) -> id
-      _ -> Ecto.UUID.generate()
-    end
+    workspace_id =
+      case attrs do
+        %{workspace_id: id} when not is_nil(id) -> id
+        %{workspace: %{id: id}} when not is_nil(id) -> id
+        _ -> Ecto.UUID.generate()
+      end
 
-    attrs_clean = attrs
-    |> Map.delete(:workspace)
-    |> Map.put(:workspace_id, workspace_id)
+    attrs_clean =
+      attrs
+      |> Map.delete(:workspace)
+      |> Map.put(:workspace_id, workspace_id)
 
     default = %Sparkline.Billing.Subscription{
       id: Ecto.UUID.generate(),
@@ -341,21 +368,23 @@ defmodule Sparkline.Factory do
   def build(:invoice, attrs) do
     attrs = Enum.into(attrs, %{})
 
-    workspace_id = case attrs do
-      %{workspace_id: id} when not is_nil(id) -> id
-      %{workspace: %{id: id}} when not is_nil(id) -> id
-      _ -> Ecto.UUID.generate()
-    end
+    workspace_id =
+      case attrs do
+        %{workspace_id: id} when not is_nil(id) -> id
+        %{workspace: %{id: id}} when not is_nil(id) -> id
+        _ -> Ecto.UUID.generate()
+      end
 
-    attrs_clean = attrs
-    |> Map.delete(:workspace)
-    |> Map.put(:workspace_id, workspace_id)
+    attrs_clean =
+      attrs
+      |> Map.delete(:workspace)
+      |> Map.put(:workspace_id, workspace_id)
 
     default = %Sparkline.Billing.Invoice{
       id: Ecto.UUID.generate(),
       workspace_id: workspace_id,
       external_id: "inv_" <> Base.encode64(:crypto.strong_rand_bytes(8)),
-      invoice_number: "INV-" <> Integer.to_string(:rand.uniform(999999)),
+      invoice_number: "INV-" <> Integer.to_string(:rand.uniform(999_999)),
       status: "paid",
       amount_due: Decimal.new("29.99"),
       amount_paid: Decimal.new("29.99"),
@@ -387,6 +416,6 @@ defmodule Sparkline.Factory do
   end
 
   def generate_external_id do
-    "ext_" <> Integer.to_string(:rand.uniform(999999))
+    "ext_" <> Integer.to_string(:rand.uniform(999_999))
   end
 end

@@ -32,7 +32,8 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
             "character_count" => 100,
             "word_count" => 15
           },
-          "result" => nil  # Not completed yet
+          # Not completed yet
+          "result" => nil
         }
       }
 
@@ -62,10 +63,12 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
             "platform_intelligence" => %{
               "platform" => "x",
               "optimal_platform" => "linkedin",
-              "decision_gates_available" => true,  # CRITICAL: Must be true
+              # CRITICAL: Must be true
+              "decision_gates_available" => true,
               "platform_gates_mode" => "decision_gates",
               "decision_gates_summary" => %{
-                "best_platform" => "linkedin",  # CRITICAL: Must not be nil
+                # CRITICAL: Must not be nil
+                "best_platform" => "linkedin",
                 "best_platform_probability" => 0.82,
                 "viral_potential_detected" => true
               },
@@ -279,12 +282,15 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
           "id" => Ecto.UUID.generate(),
           "plan" => "professional",
           "status" => "active",
-          "current_period_start" => DateTime.utc_now() |> DateTime.add(-15, :day) |> DateTime.to_iso8601(),
-          "current_period_end" => DateTime.utc_now() |> DateTime.add(15, :day) |> DateTime.to_iso8601(),
+          "current_period_start" =>
+            DateTime.utc_now() |> DateTime.add(-15, :day) |> DateTime.to_iso8601(),
+          "current_period_end" =>
+            DateTime.utc_now() |> DateTime.add(15, :day) |> DateTime.to_iso8601(),
           "cancel_at_period_end" => false,
           "plan_details" => %{
             "name" => "Professional",
-            "price" => 9900,  # $99.00 in cents
+            # $99.00 in cents
+            "price" => 9900,
             "currency" => "usd",
             "features" => [
               "5000 analyses per month",
@@ -300,14 +306,18 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
         }
       }
 
-      assert_openapi_valid!(subscription_response, SparklineWeb.Schemas.BillingApi.SubscriptionResponse)
+      assert_openapi_valid!(
+        subscription_response,
+        SparklineWeb.Schemas.BillingApi.SubscriptionResponse
+      )
     end
 
     test "Usage response structure validation" do
       usage_response = %{
         "data" => %{
           "current_period" => %{
-            "start_date" => DateTime.utc_now() |> DateTime.add(-15, :day) |> DateTime.to_iso8601(),
+            "start_date" =>
+              DateTime.utc_now() |> DateTime.add(-15, :day) |> DateTime.to_iso8601(),
             "end_date" => DateTime.utc_now() |> DateTime.add(15, :day) |> DateTime.to_iso8601(),
             "analyses_used" => 234,
             "api_calls_used" => 12567
@@ -356,8 +366,12 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
         }
       }
 
-      assert completed["data"]["result"]["platform_intelligence"]["decision_gates_available"] == true
-      assert completed["data"]["result"]["platform_intelligence"]["decision_gates_summary"]["best_platform"] != nil
+      assert completed["data"]["result"]["platform_intelligence"]["decision_gates_available"] ==
+               true
+
+      assert completed["data"]["result"]["platform_intelligence"]["decision_gates_summary"][
+               "best_platform"
+             ] != nil
     end
 
     test "All error responses have consistent structure" do
@@ -400,16 +414,20 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
           "score" => 85.0,
           "confidence" => 0.85,
           "uncertainty" => 0.15,
-          "decision" => "post",  # CRITICAL: Must be canonical enum
-          "decision_label" => "Post",  # CRITICAL: Must be non-empty string
+          # CRITICAL: Must be canonical enum
+          "decision" => "post",
+          # CRITICAL: Must be non-empty string
+          "decision_label" => "Post",
           "epistemic_status" => "high_confidence"
         },
         "platform_intelligence" => %{
           "platform" => "x",
           "optimal_platform" => "linkedin",
-          "decision_gates_available" => true,  # CRITICAL: Must be true
+          # CRITICAL: Must be true
+          "decision_gates_available" => true,
           "platform_gates_mode" => "decision_gates",
-          "decision_gates" => %{  # CRITICAL: Must be non-empty map
+          # CRITICAL: Must be non-empty map
+          "decision_gates" => %{
             "x" => %{
               "probability" => 0.75,
               "score" => 7.5,
@@ -448,14 +466,17 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
       # Validate decision_label is present and non-empty
       assert is_binary(response["analysis"]["decision_label"]),
              "decision_label must be a string"
+
       assert response["analysis"]["decision_label"] != "",
              "decision_label must not be empty"
 
       # Validate platform_intelligence critical fields
       assert response["platform_intelligence"]["decision_gates_available"] == true,
              "decision_gates_available must be true"
+
       assert is_map(response["platform_intelligence"]["decision_gates"]),
              "decision_gates must be a map"
+
       assert map_size(response["platform_intelligence"]["decision_gates"]) > 0,
              "decision_gates must not be empty"
 
@@ -507,21 +528,24 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
       strategy = response["platform_intelligence"]["cross_posting_strategy"]
 
       # Collect non-nil platforms
-      platforms = [
-        strategy["primary"],
-        strategy["secondary"],
-        strategy["tertiary"]
-      ]
-      |> Enum.filter(&(&1 != nil))
+      platforms =
+        [
+          strategy["primary"],
+          strategy["secondary"],
+          strategy["tertiary"]
+        ]
+        |> Enum.filter(&(&1 != nil))
 
       # Check for duplicates
       unique_platforms = Enum.uniq(platforms)
+
       assert length(platforms) == length(unique_platforms),
              "Cross-posting strategy contains duplicate platforms: #{inspect(platforms)}"
 
       # Verify no platform appears more than once
       Enum.each(unique_platforms, fn platform ->
         count = Enum.count(platforms, &(&1 == platform))
+
         assert count == 1,
                "Platform #{platform} appears #{count} times in strategy"
       end)
@@ -571,7 +595,14 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
       }
 
       # Verify all required top-level keys
-      required_keys = ["meta", "analysis", "platform_intelligence", "counterfactuals", "explanations"]
+      required_keys = [
+        "meta",
+        "analysis",
+        "platform_intelligence",
+        "counterfactuals",
+        "explanations"
+      ]
+
       Enum.each(required_keys, fn key ->
         assert Map.has_key?(response, key),
                "Response missing required top-level key: #{key}"
@@ -582,7 +613,15 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
              "meta.engine_version must be '1.1.0', got: #{response["meta"]["engine_version"]}"
 
       # Verify analysis object has all required fields
-      required_analysis_fields = ["score", "confidence", "uncertainty", "decision", "decision_label", "epistemic_status"]
+      required_analysis_fields = [
+        "score",
+        "confidence",
+        "uncertainty",
+        "decision",
+        "decision_label",
+        "epistemic_status"
+      ]
+
       Enum.each(required_analysis_fields, fn field ->
         assert Map.has_key?(response["analysis"], field),
                "Analysis missing required field: #{field}"
@@ -617,8 +656,10 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
       # Verify gates is a non-empty map when decision_gates_available is true
       assert response["platform_intelligence"]["decision_gates_available"] == true,
              "decision_gates_available must be true"
+
       assert is_map(gates),
              "decision_gates must be a map"
+
       assert map_size(gates) > 0,
              "decision_gates must contain at least one platform gate"
 
@@ -631,6 +672,7 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
         if Map.has_key?(gate, "probability") do
           assert is_number(gate["probability"]),
                  "Gate probability must be a number for #{platform}"
+
           assert gate["probability"] >= 0.0 and gate["probability"] <= 1.0,
                  "Gate probability must be between 0 and 1 for #{platform}"
         end
@@ -678,11 +720,13 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
 
         # Verify label generation
         label = Decision.decision_label(decision)
+
         assert label == scenario["expected_label"],
                "Label mismatch for #{decision}: expected #{scenario["expected_label"]}, got #{label}"
 
         # Verify normalization is idempotent for canonical values
         normalized = Decision.normalize_decision(decision)
+
         assert normalized == decision,
                "Canonical decision should not change during normalization"
       end)
@@ -708,12 +752,14 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
       strategy = response["platform_intelligence"]["cross_posting_strategy"]
 
       # Verify timing is provided for non-nil platforms
-      non_nil_platforms = [strategy["primary"], strategy["secondary"], strategy["tertiary"]]
-                         |> Enum.filter(&(&1 != nil))
+      non_nil_platforms =
+        [strategy["primary"], strategy["secondary"], strategy["tertiary"]]
+        |> Enum.filter(&(&1 != nil))
 
       Enum.each(non_nil_platforms, fn platform ->
         if Map.has_key?(strategy["timing"], platform) do
           timing = strategy["timing"][platform]
+
           assert timing in ["now", "morning", "evening", "afternoon", "night"],
                  "Invalid timing '#{timing}' for platform #{platform}"
         end
@@ -723,6 +769,7 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
       if strategy["adaptations_needed"] do
         assert is_binary(strategy["reasoning"]),
                "Reasoning must be provided when adaptations are needed"
+
         assert String.length(strategy["reasoning"]) > 0,
                "Reasoning must not be empty when adaptations are needed"
       end
@@ -749,14 +796,16 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
       # Verify request_id format
       assert is_binary(meta["request_id"]),
              "request_id must be a string"
+
       assert String.starts_with?(meta["request_id"], "sparkline") or
-             String.starts_with?(meta["request_id"], "test"),
+               String.starts_with?(meta["request_id"], "test"),
              "request_id should start with 'sparkline' or 'test'"
 
       # Verify deterministic mode requires seed
       if meta["deterministic"] == true do
         assert is_integer(meta["deterministic_seed"]),
                "deterministic_seed must be an integer when deterministic is true"
+
         assert meta["deterministic_seed"] > 0,
                "deterministic_seed must be positive"
       end
@@ -767,6 +816,7 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
       # Verify processing time is reasonable
       assert is_integer(meta["processing_time_ms"]),
              "processing_time_ms must be an integer"
+
       assert meta["processing_time_ms"] >= 0,
              "processing_time_ms cannot be negative"
     end
@@ -791,12 +841,14 @@ defmodule SparklineWeb.Api.V1.SimpleContractTest do
 
         # Verify confidence + uncertainty = 1.0 (approximately)
         total = analysis["confidence"] + analysis["uncertainty"]
+
         assert abs(total - 1.0) < 0.01,
                "Confidence + uncertainty should equal 1.0, got: #{total}"
 
         # Verify epistemic status is non-empty
         assert is_binary(analysis["epistemic_status"]),
                "epistemic_status must be a string"
+
         assert String.length(analysis["epistemic_status"]) > 0,
                "epistemic_status must not be empty"
       end)

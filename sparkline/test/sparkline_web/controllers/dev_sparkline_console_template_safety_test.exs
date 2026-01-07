@@ -27,10 +27,11 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
 
     test "warning maps render as strings without HTML.Safe error", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       # Mock analyzer result with complex warning structures
       mock_result = create_complex_warning_result()
@@ -40,11 +41,12 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
       end)
 
       # Submit analysis with image
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Test content",
-        image: create_test_image_upload()
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Test content",
+          image: create_test_image_upload()
+        })
 
       # Should render without errors
       html = html_response(conn, 200)
@@ -58,10 +60,11 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
 
     test "template handles nil warnings gracefully", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       # Mock with nil warnings
       mock_result = %{
@@ -72,8 +75,10 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
         },
         "vision_analysis" => %{
           "status" => "completed",
-          "warnings" => nil,  # nil warnings should not crash
-          "perception" => nil  # nil perception should not crash
+          # nil warnings should not crash
+          "warnings" => nil,
+          # nil perception should not crash
+          "perception" => nil
         },
         "metadata" => %{"has_vision" => true}
       }
@@ -82,11 +87,12 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "linkedin",
-        content: "Test",
-        image: create_test_image_upload()
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "linkedin",
+          content: "Test",
+          image: create_test_image_upload()
+        })
 
       # Should render without errors
       assert html_response(conn, 200)
@@ -94,10 +100,11 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
 
     test "complex nested warning structures are normalized", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       # Create deeply nested warning structures
       mock_result = %{
@@ -147,11 +154,12 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Test",
-        image: create_test_image_upload()
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Test",
+          image: create_test_image_upload()
+        })
 
       html = html_response(conn, 200)
 
@@ -165,10 +173,11 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
 
     test "perception data renders safely as maps", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       # Mock with perception struct data
       mock_result = %{
@@ -206,11 +215,12 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "instagram",
-        content: "Test",
-        image: create_test_image_upload()
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "instagram",
+          content: "Test",
+          image: create_test_image_upload()
+        })
 
       html = html_response(conn, 200)
 
@@ -224,10 +234,11 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
 
     test "handles empty warning lists", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       mock_result = %{
         "analysis" => %{
@@ -237,7 +248,8 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
         },
         "vision_analysis" => %{
           "status" => "completed",
-          "warnings" => [],  # Empty list should be fine
+          # Empty list should be fine
+          "warnings" => [],
           "perception" => %{"scene_description" => "Test scene"}
         }
       }
@@ -246,11 +258,12 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Test",
-        image: create_test_image_upload()
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Test",
+          image: create_test_image_upload()
+        })
 
       # Should render without errors
       html = html_response(conn, 200)
@@ -261,10 +274,11 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
 
     test "handles mixed warning types in same list", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       mock_result = %{
         "analysis" => %{
@@ -303,11 +317,12 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Test",
-        image: create_test_image_upload()
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Test",
+          image: create_test_image_upload()
+        })
 
       # Should handle all types without crashing
       html = html_response(conn, 200)
@@ -318,10 +333,11 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
 
     test "renders confidence adjustments safely", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       mock_result = %{
         "analysis" => %{
@@ -360,11 +376,12 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Test",
-        image: create_test_image_upload()
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Test",
+          image: create_test_image_upload()
+        })
 
       html = html_response(conn, 200)
 
@@ -376,10 +393,11 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
 
     test "handles special characters in warnings", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       mock_result = %{
         "analysis" => %{
@@ -408,17 +426,20 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Test",
-        image: create_test_image_upload()
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Test",
+          image: create_test_image_upload()
+        })
 
       html = html_response(conn, 200)
 
       # Special characters should be escaped
-      refute html =~ "<script>"  # Should be escaped
-      assert html =~ "&lt;script&gt;" or html =~ "script"  # Escaped version
+      # Should be escaped
+      refute html =~ "<script>"
+      # Escaped version
+      assert html =~ "&lt;script&gt;" or html =~ "script"
       assert html =~ "quotes" or html =~ "&quot;"
       assert html =~ "ampersand" or html =~ "&amp;"
       # Unicode should work
@@ -427,19 +448,21 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
 
     test "renders large number of warnings without performance issues", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       # Generate many warnings
-      warnings = for i <- 1..100 do
-        case rem(i, 3) do
-          0 -> "String warning #{i}"
-          1 -> %{message: "Map warning #{i}", index: i}
-          2 -> %{"message" => "String key warning #{i}", "index" => i}
+      warnings =
+        for i <- 1..100 do
+          case rem(i, 3) do
+            0 -> "String warning #{i}"
+            1 -> %{message: "Map warning #{i}", index: i}
+            2 -> %{"message" => "String key warning #{i}", "index" => i}
+          end
         end
-      end
 
       mock_result = %{
         "analysis" => %{
@@ -457,11 +480,12 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Test",
-        image: create_test_image_upload()
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Test",
+          image: create_test_image_upload()
+        })
 
       # Should render without timeout or errors
       html = html_response(conn, 200)
@@ -474,10 +498,11 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
 
     test "handles malformed vision_analysis structure", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       test_cases = [
         # vision_analysis is nil
@@ -509,11 +534,12 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
           mock_result
         end)
 
-        conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-          platform: "x",
-          content: "Test",
-          image: create_test_image_upload()
-        })
+        conn =
+          post(conn, ~p"/dev/sparkline_console/analyze", %{
+            platform: "x",
+            content: "Test",
+            image: create_test_image_upload()
+          })
 
         # Should not crash
         assert html_response(conn, 200)
@@ -524,11 +550,12 @@ defmodule SparklineWeb.DevSparklineConsoleTemplateSafetyTest do
   # Helper functions
 
   defp create_user_with_workspace_and_credits(_context) do
-    {:ok, user} = Auth.register_user(%{
-      email: "test@example.com",
-      password: "password123",
-      password_confirmation: "password123"
-    })
+    {:ok, user} =
+      Auth.register_user(%{
+        email: "test@example.com",
+        password: "password123",
+        password_confirmation: "password123"
+      })
 
     {:ok, workspace} = Workspace.create_workspace(user, %{name: "Test Workspace"})
     {:ok, _} = CreditLedger.add_credits(workspace.id, 100, %{description: "Test credits"})

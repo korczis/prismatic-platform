@@ -20,13 +20,13 @@ defmodule SparklineWeb.Auth.LogInLive do
             <a href="/" class="flex items-center gap-3 justify-center mb-8">
               <div class="w-10 h-10 rounded-lg bg-red-600 flex items-center justify-center">
                 <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M7 2v11h3v9l7-12h-4l4-8z"/>
+                  <path d="M7 2v11h3v9l7-12h-4l4-8z" />
                 </svg>
               </div>
               <span class="text-2xl font-bold text-gray-900">Verdict</span>
             </a>
-
-            <!-- Page Title -->
+            
+    <!-- Page Title -->
             <h2 class="text-center text-3xl font-bold tracking-tight text-gray-900">
               Welcome back
             </h2>
@@ -34,12 +34,12 @@ defmodule SparklineWeb.Auth.LogInLive do
               Sign in to continue to your account
             </p>
           </div>
-
-          <!-- Authentication Form -->
+          
+    <!-- Authentication Form -->
           <form action="/auth/session" method="post" class="mt-8 space-y-6">
             <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
-
-            <!-- Email Input -->
+            
+    <!-- Email Input -->
             <div>
               <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
                 Email address
@@ -56,8 +56,8 @@ defmodule SparklineWeb.Auth.LogInLive do
                 aria-required="true"
               />
             </div>
-
-            <!-- Password Input -->
+            
+    <!-- Password Input -->
             <div>
               <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
                 Password
@@ -74,8 +74,8 @@ defmodule SparklineWeb.Auth.LogInLive do
                 aria-required="true"
               />
             </div>
-
-            <!-- Remember Me & Forgot Password -->
+            
+    <!-- Remember Me & Forgot Password -->
             <div class="flex items-center justify-between">
               <div class="flex items-center">
                 <input
@@ -90,13 +90,16 @@ defmodule SparklineWeb.Auth.LogInLive do
               </div>
 
               <div class="text-sm">
-                <a href="/auth/forgot-password" class="font-medium text-red-600 hover:text-red-500 transition-colors">
+                <a
+                  href="/auth/forgot-password"
+                  class="font-medium text-red-600 hover:text-red-500 transition-colors"
+                >
                   Forgot password?
                 </a>
               </div>
             </div>
-
-            <!-- Submit Button -->
+            
+    <!-- Submit Button -->
             <button
               type="submit"
               class="w-full bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
@@ -104,8 +107,8 @@ defmodule SparklineWeb.Auth.LogInLive do
               Sign in
             </button>
           </form>
-
-          <!-- Divider -->
+          
+    <!-- Divider -->
           <div class="relative mt-6">
             <div class="absolute inset-0 flex items-center" aria-hidden="true">
               <div class="w-full border-t border-gray-300"></div>
@@ -114,8 +117,8 @@ defmodule SparklineWeb.Auth.LogInLive do
               <span class="bg-white px-2 text-gray-500">Or</span>
             </div>
           </div>
-
-          <!-- Sign Up Link -->
+          
+    <!-- Sign Up Link -->
           <p class="text-center text-sm text-gray-600">
             Don't have an account?
             <.link
@@ -127,8 +130,8 @@ defmodule SparklineWeb.Auth.LogInLive do
           </p>
         </div>
       </div>
-
-      <!-- Right Side - Branding (Hidden on mobile) -->
+      
+    <!-- Right Side - Branding (Hidden on mobile) -->
       <div class="hidden lg:flex flex-1 bg-gradient-to-br from-gray-50 to-gray-100 items-center justify-center p-12">
         <div class="max-w-lg">
           <h3 class="text-4xl font-bold text-gray-900 mb-6">
@@ -138,24 +141,48 @@ defmodule SparklineWeb.Auth.LogInLive do
             Get AI-powered content analysis that tells you exactly whether to post—and why.
             Make confident decisions with actionable verdicts in seconds.
           </p>
-
-          <!-- Feature List -->
+          
+    <!-- Feature List -->
           <div class="space-y-4">
             <div class="flex items-start">
-              <svg class="w-5 h-5 mr-3 mt-0.5 flex-shrink-0 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              <svg
+                class="w-5 h-5 mr-3 mt-0.5 flex-shrink-0 text-green-500"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                  clip-rule="evenodd"
+                />
               </svg>
               <span class="text-gray-700">Instant content analysis</span>
             </div>
             <div class="flex items-start">
-              <svg class="w-5 h-5 mr-3 mt-0.5 flex-shrink-0 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              <svg
+                class="w-5 h-5 mr-3 mt-0.5 flex-shrink-0 text-green-500"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                  clip-rule="evenodd"
+                />
               </svg>
               <span class="text-gray-700">Clear post/don't post verdicts</span>
             </div>
             <div class="flex items-start">
-              <svg class="w-5 h-5 mr-3 mt-0.5 flex-shrink-0 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              <svg
+                class="w-5 h-5 mr-3 mt-0.5 flex-shrink-0 text-green-500"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                  clip-rule="evenodd"
+                />
               </svg>
               <span class="text-gray-700">Actionable improvement tips</span>
             </div>

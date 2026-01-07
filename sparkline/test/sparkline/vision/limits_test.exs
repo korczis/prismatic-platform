@@ -80,12 +80,36 @@ defmodule Sparkline.Vision.LimitsTest do
     test "detects PNG dimensions" do
       # Minimal valid PNG header with 100x50 dimensions
       png_data = <<
-        0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A,  # PNG signature
-        0x00, 0x00, 0x00, 0x0D,                # IHDR chunk length (13 bytes)
-        "IHDR",                                # IHDR chunk type
-        0x00, 0x00, 0x00, 0x64,                # Width (100)
-        0x00, 0x00, 0x00, 0x32,                # Height (50)
-        0x08, 0x02, 0x00, 0x00, 0x00          # Bit depth, color type, etc.
+        # PNG signature
+        0x89,
+        "PNG",
+        0x0D,
+        0x0A,
+        0x1A,
+        0x0A,
+        # IHDR chunk length (13 bytes)
+        0x00,
+        0x00,
+        0x00,
+        0x0D,
+        # IHDR chunk type
+        "IHDR",
+        # Width (100)
+        0x00,
+        0x00,
+        0x00,
+        0x64,
+        # Height (50)
+        0x00,
+        0x00,
+        0x00,
+        0x32,
+        # Bit depth, color type, etc.
+        0x08,
+        0x02,
+        0x00,
+        0x00,
+        0x00
       >>
 
       assert {:ok, {100, 50}} = Limits.detect_dimensions(png_data)
@@ -94,16 +118,37 @@ defmodule Sparkline.Vision.LimitsTest do
     test "detects JPEG dimensions" do
       # Minimal JPEG with SOF0 marker containing 200x150 dimensions
       jpeg_data = <<
-        0xFF, 0xD8,                            # JPEG SOI
-        0xFF, 0xC0,                            # SOF0 marker
-        0x00, 0x11,                            # Length (17 bytes)
-        0x08,                                  # Precision
-        0x00, 0x96,                            # Height (150)
-        0x00, 0xC8,                            # Width (200)
-        0x03,                                  # Components
-        0x01, 0x22, 0x00,                      # Component 1
-        0x02, 0x11, 0x01,                      # Component 2
-        0x03, 0x11, 0x01                       # Component 3
+        # JPEG SOI
+        0xFF,
+        0xD8,
+        # SOF0 marker
+        0xFF,
+        0xC0,
+        # Length (17 bytes)
+        0x00,
+        0x11,
+        # Precision
+        0x08,
+        # Height (150)
+        0x00,
+        0x96,
+        # Width (200)
+        0x00,
+        0xC8,
+        # Components
+        0x03,
+        # Component 1
+        0x01,
+        0x22,
+        0x00,
+        # Component 2
+        0x02,
+        0x11,
+        0x01,
+        # Component 3
+        0x03,
+        0x11,
+        0x01
       >>
 
       assert {:ok, {200, 150}} = Limits.detect_dimensions(jpeg_data)
@@ -114,13 +159,28 @@ defmodule Sparkline.Vision.LimitsTest do
       # Note: VP8 stores dimensions as little-endian 14-bit values
       webp_data = <<
         "RIFF",
-        0x00, 0x00, 0x00, 0x00,                # File size (not checked)
+        # File size (not checked)
+        0x00,
+        0x00,
+        0x00,
+        0x00,
         "WEBP",
         "VP8 ",
-        0x00, 0x00, 0x00, 0x00,                # Chunk size (not checked)
-        0x00, 0x00, 0x00,                      # Frame tag (3 bytes)
-        0x7F, 0x02,                            # Width - 1: 639 = 0x027F in little-endian 14 bits
-        0xDF, 0x01                             # Height - 1: 479 = 0x01DF in little-endian 14 bits
+        # Chunk size (not checked)
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        # Frame tag (3 bytes)
+        0x00,
+        0x00,
+        0x00,
+        # Width - 1: 639 = 0x027F in little-endian 14 bits
+        0x7F,
+        0x02,
+        # Height - 1: 479 = 0x01DF in little-endian 14 bits
+        0xDF,
+        0x01
       >>
 
       # Verify the detected dimensions
@@ -155,11 +215,13 @@ defmodule Sparkline.Vision.LimitsTest do
 
     test "rejects large dimensions over 4096px" do
       assert {:error, {:dimensions_too_large, {4097, 3000}}} =
-        Limits.validate_dimensions({4097, 3000})
+               Limits.validate_dimensions({4097, 3000})
+
       assert {:error, {:dimensions_too_large, {3000, 4097}}} =
-        Limits.validate_dimensions({3000, 4097})
+               Limits.validate_dimensions({3000, 4097})
+
       assert {:error, {:dimensions_too_large, {5000, 5000}}} =
-        Limits.validate_dimensions({5000, 5000})
+               Limits.validate_dimensions({5000, 5000})
     end
 
     test "handles edge cases at exact thresholds" do
@@ -168,15 +230,15 @@ defmodule Sparkline.Vision.LimitsTest do
 
       # Just over downscale threshold
       assert {:ok, :needs_downscale, {2049, 2048}} =
-        Limits.validate_dimensions({2049, 2048})
+               Limits.validate_dimensions({2049, 2048})
 
       # Exactly at max dimension
       assert {:ok, :needs_downscale, {4096, 4096}} =
-        Limits.validate_dimensions({4096, 4096})
+               Limits.validate_dimensions({4096, 4096})
 
       # Just over max dimension
       assert {:error, {:dimensions_too_large, {4097, 4096}}} =
-        Limits.validate_dimensions({4097, 4096})
+               Limits.validate_dimensions({4097, 4096})
     end
   end
 
@@ -218,12 +280,32 @@ defmodule Sparkline.Vision.LimitsTest do
     test "validates valid small PNG" do
       # Small valid PNG
       header = <<
-        0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A,
-        0x00, 0x00, 0x00, 0x0D,
+        0x89,
+        "PNG",
+        0x0D,
+        0x0A,
+        0x1A,
+        0x0A,
+        0x00,
+        0x00,
+        0x00,
+        0x0D,
         "IHDR",
-        0x00, 0x00, 0x03, 0xE8,                # Width (1000)
-        0x00, 0x00, 0x02, 0x58,                # Height (600)
-        0x08, 0x02, 0x00, 0x00, 0x00
+        # Width (1000)
+        0x00,
+        0x00,
+        0x03,
+        0xE8,
+        # Height (600)
+        0x00,
+        0x00,
+        0x02,
+        0x58,
+        0x08,
+        0x02,
+        0x00,
+        0x00,
+        0x00
       >>
 
       # Add some data to make non-trivial size
@@ -236,13 +318,34 @@ defmodule Sparkline.Vision.LimitsTest do
     test "detects image needing downscale" do
       # PNG with dimensions over 2048px
       header = <<
-        0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A,
-        0x00, 0x00, 0x00, 0x0D,
+        0x89,
+        "PNG",
+        0x0D,
+        0x0A,
+        0x1A,
+        0x0A,
+        0x00,
+        0x00,
+        0x00,
+        0x0D,
         "IHDR",
-        0x00, 0x00, 0x0B, 0xB8,                # Width (3000)
-        0x00, 0x00, 0x07, 0xD0,                # Height (2000)
-        0x08, 0x02, 0x00, 0x00, 0x00
+        # Width (3000)
+        0x00,
+        0x00,
+        0x0B,
+        0xB8,
+        # Height (2000)
+        0x00,
+        0x00,
+        0x07,
+        0xD0,
+        0x08,
+        0x02,
+        0x00,
+        0x00,
+        0x00
       >>
+
       data = :binary.copy(<<0>>, 1000)
       png_data = header <> data
 
@@ -258,13 +361,34 @@ defmodule Sparkline.Vision.LimitsTest do
     test "rejects image with dimensions too large" do
       # PNG with dimensions over 4096px
       header = <<
-        0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A,
-        0x00, 0x00, 0x00, 0x0D,
+        0x89,
+        "PNG",
+        0x0D,
+        0x0A,
+        0x1A,
+        0x0A,
+        0x00,
+        0x00,
+        0x00,
+        0x0D,
         "IHDR",
-        0x00, 0x00, 0x14, 0x00,                # Width (5120)
-        0x00, 0x00, 0x0F, 0x00,                # Height (3840)
-        0x08, 0x02, 0x00, 0x00, 0x00
+        # Width (5120)
+        0x00,
+        0x00,
+        0x14,
+        0x00,
+        # Height (3840)
+        0x00,
+        0x00,
+        0x0F,
+        0x00,
+        0x08,
+        0x02,
+        0x00,
+        0x00,
+        0x00
       >>
+
       data = :binary.copy(<<0>>, 1000)
       png_data = header <> data
 

@@ -10,10 +10,12 @@ defmodule SparklineWeb.AppAnalyzeControllerTest do
     setup do
       # Create a logged-in user session
       user = %{id: "user_123", email: "test@example.com"}
-      conn = build_conn()
-      |> init_test_session(%{})
-      |> put_session(:user_token, "valid_token")
-      |> assign(:current_user, user)
+
+      conn =
+        build_conn()
+        |> init_test_session(%{})
+        |> put_session(:user_token, "valid_token")
+        |> assign(:current_user, user)
 
       {:ok, conn: conn}
     end
@@ -21,20 +23,22 @@ defmodule SparklineWeb.AppAnalyzeControllerTest do
     test "analyzes text-only content successfully", %{conn: conn} do
       # Mock the analysis
       expect(Sparkline.MockAnalyzer, :analyze_core, fn _analysis ->
-        {:ok, %{
-          confidence_score: 0.85,
-          distribution_simulation: %{viral_probability: 0.65},
-          epistemic_metadata: %{epistemic_status: :high_confidence},
-          weak_signals: [%{description: "trending topic"}],
-          platform_gates: %{primary_platform: "x"},
-          counterfactuals: %{scenarios: []}
-        }}
+        {:ok,
+         %{
+           confidence_score: 0.85,
+           distribution_simulation: %{viral_probability: 0.65},
+           epistemic_metadata: %{epistemic_status: :high_confidence},
+           weak_signals: [%{description: "trending topic"}],
+           platform_gates: %{primary_platform: "x"},
+           counterfactuals: %{scenarios: []}
+         }}
       end)
 
-      conn = post(conn, "/app/analyze", %{
-        "content" => "Great content for social media",
-        "platform" => "x"
-      })
+      conn =
+        post(conn, "/app/analyze", %{
+          "content" => "Great content for social media",
+          "platform" => "x"
+        })
 
       assert redirected_to(conn) == "/app"
       assert get_flash(conn, :info) == "Analysis completed successfully"
@@ -59,21 +63,23 @@ defmodule SparklineWeb.AppAnalyzeControllerTest do
 
       # Mock core analyzer
       expect(Sparkline.MockAnalyzer, :analyze_core, fn _analysis ->
-        {:ok, %{
-          confidence_score: 0.9,
-          distribution_simulation: %{viral_probability: 0.75},
-          epistemic_metadata: %{epistemic_status: :high_confidence},
-          weak_signals: [],
-          platform_gates: %{},
-          counterfactuals: %{scenarios: []}
-        }}
+        {:ok,
+         %{
+           confidence_score: 0.9,
+           distribution_simulation: %{viral_probability: 0.75},
+           epistemic_metadata: %{epistemic_status: :high_confidence},
+           weak_signals: [],
+           platform_gates: %{},
+           counterfactuals: %{scenarios: []}
+         }}
       end)
 
-      conn = post(conn, "/app/analyze", %{
-        "content" => "Check out this image!",
-        "platform" => "instagram",
-        "image_url" => "https://example.com/image.jpg"
-      })
+      conn =
+        post(conn, "/app/analyze", %{
+          "content" => "Check out this image!",
+          "platform" => "instagram",
+          "image_url" => "https://example.com/image.jpg"
+        })
 
       assert redirected_to(conn) == "/app"
       assert get_flash(conn, :info) == "Analysis completed successfully"
@@ -97,22 +103,25 @@ defmodule SparklineWeb.AppAnalyzeControllerTest do
 
       # Mock core analyzer
       expect(Sparkline.MockAnalyzer, :analyze_core, fn _analysis ->
-        {:ok, %{
-          confidence_score: 0.88,
-          distribution_simulation: %{viral_probability: 0.7},
-          epistemic_metadata: %{epistemic_status: :moderate_confidence},
-          weak_signals: [],
-          platform_gates: %{},
-          counterfactuals: %{scenarios: []}
-        }}
+        {:ok,
+         %{
+           confidence_score: 0.88,
+           distribution_simulation: %{viral_probability: 0.7},
+           epistemic_metadata: %{epistemic_status: :moderate_confidence},
+           weak_signals: [],
+           platform_gates: %{},
+           counterfactuals: %{scenarios: []}
+         }}
       end)
 
-      conn = post(conn, "/app/analyze", %{
-        "content" => "Beautiful landscape",
-        "platform" => "instagram",
-        "image" => upload,
-        "image_url" => "https://example.com/ignored.jpg"  # Should be ignored
-      })
+      conn =
+        post(conn, "/app/analyze", %{
+          "content" => "Beautiful landscape",
+          "platform" => "instagram",
+          "image" => upload,
+          # Should be ignored
+          "image_url" => "https://example.com/ignored.jpg"
+        })
 
       assert redirected_to(conn) == "/app"
       assert get_flash(conn, :info) == "Analysis completed successfully"
@@ -131,11 +140,12 @@ defmodule SparklineWeb.AppAnalyzeControllerTest do
         filename: "sample.gif"
       }
 
-      conn = post(conn, "/app/analyze", %{
-        "content" => "Content with invalid image",
-        "platform" => "x",
-        "image" => upload
-      })
+      conn =
+        post(conn, "/app/analyze", %{
+          "content" => "Content with invalid image",
+          "platform" => "x",
+          "image" => upload
+        })
 
       assert redirected_to(conn) == "/app"
       assert get_flash(conn, :error) == "Only PNG, JPEG, and WebP images are supported"
@@ -153,11 +163,12 @@ defmodule SparklineWeb.AppAnalyzeControllerTest do
       # Simulate a file that's too large (over 10MB)
       File.write!("test/fixtures/large.jpg", String.duplicate("x", 11_000_000))
 
-      conn = post(conn, "/app/analyze", %{
-        "content" => "Content with large image",
-        "platform" => "x",
-        "image" => upload
-      })
+      conn =
+        post(conn, "/app/analyze", %{
+          "content" => "Content with large image",
+          "platform" => "x",
+          "image" => upload
+        })
 
       assert redirected_to(conn) == "/app"
       assert get_flash(conn, :error) == "File size exceeds maximum allowed"
@@ -174,21 +185,23 @@ defmodule SparklineWeb.AppAnalyzeControllerTest do
 
       # Mock text-only analysis
       expect(Sparkline.MockAnalyzer, :analyze_core, fn _analysis ->
-        {:ok, %{
-          confidence_score: 0.75,
-          distribution_simulation: %{viral_probability: 0.5},
-          epistemic_metadata: %{epistemic_status: :moderate_confidence},
-          weak_signals: [],
-          platform_gates: %{},
-          counterfactuals: %{scenarios: []}
-        }}
+        {:ok,
+         %{
+           confidence_score: 0.75,
+           distribution_simulation: %{viral_probability: 0.5},
+           epistemic_metadata: %{epistemic_status: :moderate_confidence},
+           weak_signals: [],
+           platform_gates: %{},
+           counterfactuals: %{scenarios: []}
+         }}
       end)
 
-      conn = post(conn, "/app/analyze", %{
-        "content" => "Content with broken image URL",
-        "platform" => "linkedin",
-        "image_url" => "https://broken.com/404.jpg"
-      })
+      conn =
+        post(conn, "/app/analyze", %{
+          "content" => "Content with broken image URL",
+          "platform" => "linkedin",
+          "image_url" => "https://broken.com/404.jpg"
+        })
 
       assert redirected_to(conn) == "/app"
       assert get_flash(conn, :info) == "Analysis completed successfully"
@@ -203,10 +216,11 @@ defmodule SparklineWeb.AppAnalyzeControllerTest do
         {:ok, %{}}
       end)
 
-      conn = post(conn, "/app/analyze", %{
-        "content" => "",
-        "platform" => "x"
-      })
+      conn =
+        post(conn, "/app/analyze", %{
+          "content" => "",
+          "platform" => "x"
+        })
 
       assert redirected_to(conn) == "/app"
       assert get_flash(conn, :error) == "Content is required and must be non-empty"
@@ -218,10 +232,11 @@ defmodule SparklineWeb.AppAnalyzeControllerTest do
         {:error, :analysis_failed}
       end)
 
-      conn = post(conn, "/app/analyze", %{
-        "content" => "Content that fails analysis",
-        "platform" => "x"
-      })
+      conn =
+        post(conn, "/app/analyze", %{
+          "content" => "Content that fails analysis",
+          "platform" => "x"
+        })
 
       assert redirected_to(conn) == "/app"
       assert get_flash(conn, :error) == "Analysis failed. Please try again."
@@ -231,10 +246,11 @@ defmodule SparklineWeb.AppAnalyzeControllerTest do
       # Create unauthenticated connection
       unauth_conn = build_conn()
 
-      unauth_conn = post(unauth_conn, "/app/analyze", %{
-        "content" => "Test content",
-        "platform" => "x"
-      })
+      unauth_conn =
+        post(unauth_conn, "/app/analyze", %{
+          "content" => "Test content",
+          "platform" => "x"
+        })
 
       assert redirected_to(unauth_conn) == "/auth/log-in"
       assert get_flash(unauth_conn, :error) == "You must be logged in to access this page"

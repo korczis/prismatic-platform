@@ -11,17 +11,19 @@ defmodule SparklineWeb.Plugs.LoadWorkspaceTest do
   describe "LoadWorkspace plug" do
     setup do
       # Create a test user
-      {:ok, user} = Auth.register_user(%{
-        email: "test@example.com",
-        password: "TestPassword123!",
-        password_confirmation: "TestPassword123!"
-      })
+      {:ok, user} =
+        Auth.register_user(%{
+          email: "test@example.com",
+          password: "TestPassword123!",
+          password_confirmation: "TestPassword123!"
+        })
 
       # Create a workspace for the user
-      {:ok, workspace} = Workspace.create_workspace(user, %{
-        name: "Test Workspace",
-        subscription_plan: "free"
-      })
+      {:ok, workspace} =
+        Workspace.create_workspace(user, %{
+          name: "Test Workspace",
+          subscription_plan: "free"
+        })
 
       {:ok, user: user, workspace: workspace}
     end
@@ -40,11 +42,12 @@ defmodule SparklineWeb.Plugs.LoadWorkspaceTest do
 
     test "handles user with no workspace", %{conn: conn} do
       # Create user with no workspace
-      {:ok, user_no_workspace} = Auth.register_user(%{
-        email: "noworkspace@example.com",
-        password: "TestPassword123!",
-        password_confirmation: "TestPassword123!"
-      })
+      {:ok, user_no_workspace} =
+        Auth.register_user(%{
+          email: "noworkspace@example.com",
+          password: "TestPassword123!",
+          password_confirmation: "TestPassword123!"
+        })
 
       conn =
         conn
@@ -64,10 +67,11 @@ defmodule SparklineWeb.Plugs.LoadWorkspaceTest do
 
     test "loads specific workspace when workspace_id provided", %{conn: conn, user: user} do
       # Create a second workspace
-      {:ok, workspace2} = Workspace.create_workspace(user, %{
-        name: "Second Workspace",
-        subscription_plan: "pro"
-      })
+      {:ok, workspace2} =
+        Workspace.create_workspace(user, %{
+          name: "Second Workspace",
+          subscription_plan: "pro"
+        })
 
       conn =
         conn
@@ -81,16 +85,18 @@ defmodule SparklineWeb.Plugs.LoadWorkspaceTest do
 
     test "rejects workspace_id user doesn't have access to", %{conn: conn, user: user} do
       # Create another user with their own workspace
-      {:ok, other_user} = Auth.register_user(%{
-        email: "other@example.com",
-        password: "TestPassword123!",
-        password_confirmation: "TestPassword123!"
-      })
+      {:ok, other_user} =
+        Auth.register_user(%{
+          email: "other@example.com",
+          password: "TestPassword123!",
+          password_confirmation: "TestPassword123!"
+        })
 
-      {:ok, other_workspace} = Workspace.create_workspace(other_user, %{
-        name: "Other Workspace",
-        subscription_plan: "free"
-      })
+      {:ok, other_workspace} =
+        Workspace.create_workspace(other_user, %{
+          name: "Other Workspace",
+          subscription_plan: "free"
+        })
 
       conn =
         conn
@@ -106,16 +112,18 @@ defmodule SparklineWeb.Plugs.LoadWorkspaceTest do
   describe "integration with billing controller" do
     setup do
       # Create user and workspace
-      {:ok, user} = Auth.register_user(%{
-        email: "billing@example.com",
-        password: "TestPassword123!",
-        password_confirmation: "TestPassword123!"
-      })
+      {:ok, user} =
+        Auth.register_user(%{
+          email: "billing@example.com",
+          password: "TestPassword123!",
+          password_confirmation: "TestPassword123!"
+        })
 
-      {:ok, workspace} = Workspace.create_workspace(user, %{
-        name: "Billing Test Workspace",
-        subscription_plan: "free"
-      })
+      {:ok, workspace} =
+        Workspace.create_workspace(user, %{
+          name: "Billing Test Workspace",
+          subscription_plan: "free"
+        })
 
       # Generate JWT token
       {:ok, token, _claims} = Guardian.encode_and_sign(user)
@@ -123,7 +131,10 @@ defmodule SparklineWeb.Plugs.LoadWorkspaceTest do
       {:ok, user: user, workspace: workspace, token: token}
     end
 
-    test "billing endpoint works with JWT auth and LoadWorkspace plug", %{conn: conn, token: token} do
+    test "billing endpoint works with JWT auth and LoadWorkspace plug", %{
+      conn: conn,
+      token: token
+    } do
       conn =
         conn
         |> put_req_header("authorization", "Bearer #{token}")

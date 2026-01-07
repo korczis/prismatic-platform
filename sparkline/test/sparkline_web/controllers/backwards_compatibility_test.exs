@@ -115,7 +115,7 @@ defmodule SparklineWeb.BackwardsCompatibilityTest do
     end
 
     test "platform validation unchanged", %{conn: conn} do
-      valid_platforms = ["linkedin", "x", "instagram", "tiktok", "threads"]
+      valid_platforms = ["linkedin", "x", "instagram", "tiktok", "threads", "facebook"]
 
       for platform <- valid_platforms do
         request_body = %{
@@ -135,7 +135,8 @@ defmodule SparklineWeb.BackwardsCompatibilityTest do
       # Invalid platform
       request_body = %{
         "content" => "Test content",
-        "platform" => "facebook"  # Not supported
+        # Not supported
+        "platform" => "facebook"
       }
 
       response =
@@ -232,7 +233,12 @@ defmodule SparklineWeb.BackwardsCompatibilityTest do
       # Trait structure unchanged
       if traits do
         # Main trait categories
-        for category <- ["personality_traits", "communication_traits", "cognitive_traits", "social_traits"] do
+        for category <- [
+              "personality_traits",
+              "communication_traits",
+              "cognitive_traits",
+              "social_traits"
+            ] do
           if Map.has_key?(traits, category) do
             assert is_map(traits[category])
           end
@@ -252,6 +258,7 @@ defmodule SparklineWeb.BackwardsCompatibilityTest do
         # Virality scoring
         if Map.has_key?(traits, "virality_score") do
           score = traits["virality_score"]
+
           if score do
             assert is_number(score)
             assert score >= 0.0 and score <= 1.0
@@ -375,7 +382,8 @@ defmodule SparklineWeb.BackwardsCompatibilityTest do
         |> json_response(200)
 
       assert response1["meta"]["input_type"] == "text_only"
-      refute response1["meta"]["input_type"] == "text"  # Not the old value
+      # Not the old value
+      refute response1["meta"]["input_type"] == "text"
 
       # Test 2: Image only should be "image_only"
       Sparkline.Image.IngestorMock
@@ -385,12 +393,13 @@ defmodule SparklineWeb.BackwardsCompatibilityTest do
 
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["test"]},
-          confidence: 0.85,
-          algorithmic_analysis: %{},
-          cost: Decimal.new("0.05")
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["test"]},
+           confidence: 0.85,
+           algorithmic_analysis: %{},
+           cost: Decimal.new("0.05")
+         }}
       end)
 
       response2 =
@@ -403,7 +412,8 @@ defmodule SparklineWeb.BackwardsCompatibilityTest do
         |> json_response(200)
 
       assert response2["meta"]["input_type"] == "image_only"
-      refute response2["meta"]["input_type"] == "text"  # Not hardcoded
+      # Not hardcoded
+      refute response2["meta"]["input_type"] == "text"
 
       # Test 3: Combined should be "combined"
       Sparkline.Image.IngestorMock
@@ -413,12 +423,13 @@ defmodule SparklineWeb.BackwardsCompatibilityTest do
 
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["test"]},
-          confidence: 0.85,
-          algorithmic_analysis: %{},
-          cost: Decimal.new("0.05")
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["test"]},
+           confidence: 0.85,
+           algorithmic_analysis: %{},
+           cost: Decimal.new("0.05")
+         }}
       end)
 
       response3 =
@@ -432,7 +443,8 @@ defmodule SparklineWeb.BackwardsCompatibilityTest do
         |> json_response(200)
 
       assert response3["meta"]["input_type"] == "combined"
-      refute response3["meta"]["input_type"] == "text"  # Not hardcoded
+      # Not hardcoded
+      refute response3["meta"]["input_type"] == "text"
     end
   end
 

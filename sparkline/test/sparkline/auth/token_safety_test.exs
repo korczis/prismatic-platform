@@ -17,10 +17,12 @@ defmodule Sparkline.Auth.TokenSafetyTest do
     setup do
       # Use both timestamp and random UUID for uniqueness
       unique_id = "#{System.unique_integer([:positive, :monotonic])}_#{Ecto.UUID.generate()}"
-      user = AuthFixtures.user_fixture(%{
-        email: "test_#{unique_id}@example.com",
-        confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
-      })
+
+      user =
+        AuthFixtures.user_fixture(%{
+          email: "test_#{unique_id}@example.com",
+          confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+        })
 
       {:ok, user: user}
     end
@@ -63,7 +65,10 @@ defmodule Sparkline.Auth.TokenSafetyTest do
     test "refresh token explicitly marked as refresh with typ claim works", %{user: user} do
       # Create a token with the typ claim set to refresh (new format)
       {:ok, valid_refresh, _claims} =
-        Guardian.encode_and_sign(user, %{"typ" => "refresh"}, token_type: "refresh", ttl: {7, :day})
+        Guardian.encode_and_sign(user, %{"typ" => "refresh"},
+          token_type: "refresh",
+          ttl: {7, :day}
+        )
 
       # Should work since it has typ=refresh
       {:ok, new_access, new_refresh} = Guardian.refresh_access_token(valid_refresh)

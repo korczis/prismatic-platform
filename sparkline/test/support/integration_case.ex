@@ -85,32 +85,39 @@ defmodule SparklineWeb.IntegrationCase do
     # Setup common test data if requested
     context = %{conn: conn}
 
-    context = if tags[:with_user] do
-      user = create_test_user()
-      Map.put(context, :user, user)
-    else
-      context
-    end
+    context =
+      if tags[:with_user] do
+        user = create_test_user()
+        Map.put(context, :user, user)
+      else
+        context
+      end
 
-    context = if tags[:with_workspace] do
-      user = context[:user] || create_test_user()
-      workspace = create_test_workspace(user)
-      context
-      |> Map.put(:user, user)
-      |> Map.put(:workspace, workspace)
-    else
-      context
-    end
+    context =
+      if tags[:with_workspace] do
+        user = context[:user] || create_test_user()
+        workspace = create_test_workspace(user)
 
-    context = if tags[:with_api_key] do
-      workspace = context[:workspace] || create_test_workspace(context[:user] || create_test_user())
-      api_key = create_test_api_key(workspace)
-      context
-      |> Map.put(:workspace, workspace)
-      |> Map.put(:api_key, api_key)
-    else
-      context
-    end
+        context
+        |> Map.put(:user, user)
+        |> Map.put(:workspace, workspace)
+      else
+        context
+      end
+
+    context =
+      if tags[:with_api_key] do
+        workspace =
+          context[:workspace] || create_test_workspace(context[:user] || create_test_user())
+
+        api_key = create_test_api_key(workspace)
+
+        context
+        |> Map.put(:workspace, workspace)
+        |> Map.put(:api_key, api_key)
+      else
+        context
+      end
 
     {:ok, context}
   end
@@ -144,11 +151,12 @@ defmodule SparklineWeb.IntegrationCase do
     # Extract confirmed_at since register_user doesn't handle it
     confirmed_at = attrs[:confirmed_at]
     # Convert DateTime to NaiveDateTime if needed and truncate to seconds
-    confirmed_at = case confirmed_at do
-      %DateTime{} = dt -> DateTime.to_naive(dt) |> NaiveDateTime.truncate(:second)
-      %NaiveDateTime{} = ndt -> NaiveDateTime.truncate(ndt, :second)
-      other -> other
-    end
+    confirmed_at =
+      case confirmed_at do
+        %DateTime{} = dt -> DateTime.to_naive(dt) |> NaiveDateTime.truncate(:second)
+        %NaiveDateTime{} = ndt -> NaiveDateTime.truncate(ndt, :second)
+        other -> other
+      end
 
     registration_attrs = Map.drop(attrs, [:confirmed_at])
 
@@ -169,6 +177,7 @@ defmodule SparklineWeb.IntegrationCase do
   """
   def create_test_workspace(user, attrs \\ %{}) do
     unique_id = System.unique_integer([:positive, :monotonic])
+
     default_attrs = %{
       name: "Test Workspace #{unique_id}",
       slug: "test-workspace-#{unique_id}"
@@ -318,6 +327,7 @@ defmodule SparklineWeb.IntegrationCase do
     assert is_list(response["data"]), "Data must be a list"
 
     metadata = response["metadata"]
+
     for key <- ["page", "per_page", "total_pages", "total_entries"] do
       assert Map.has_key?(metadata, key), "Metadata missing '#{key}'"
     end

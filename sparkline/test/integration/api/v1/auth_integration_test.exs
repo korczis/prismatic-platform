@@ -14,6 +14,7 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
     test "complete registration flow with database persistence", %{conn: conn} do
       # Prepare registration data
       email = unique_email()
+
       registration_data = %{
         "email" => email,
         "password" => "SecurePassword123!",
@@ -82,13 +83,14 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
       existing_user = create_test_user(%{email: existing_email})
 
       # Try to register with same email
-      conn = json_request(conn, :post, "/api/v1/auth/register", %{
-        "user" => %{
-          "email" => existing_email,
-          "password" => "SecurePassword123!",
-          "name" => "Duplicate User"
-        }
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/register", %{
+          "user" => %{
+            "email" => existing_email,
+            "password" => "SecurePassword123!",
+            "name" => "Duplicate User"
+          }
+        })
 
       response = assert_error_response(conn, 422)
       assert response["error"]["message"] =~ "already taken"
@@ -97,20 +99,22 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
 
   describe "POST /api/v1/auth/login - Full Integration" do
     setup %{conn: conn} do
-      user = create_test_user(%{
-        email: "login@example.com",
-        password: "TestPassword123!",
-        confirmed_at: DateTime.utc_now()
-      })
+      user =
+        create_test_user(%{
+          email: "login@example.com",
+          password: "TestPassword123!",
+          confirmed_at: DateTime.utc_now()
+        })
 
       {:ok, conn: conn, user: user}
     end
 
     test "successful login returns tokens and user data", %{conn: conn, user: user} do
-      conn = json_request(conn, :post, "/api/v1/auth/login", %{
-        "email" => "login@example.com",
-        "password" => "TestPassword123!"
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/login", %{
+          "email" => "login@example.com",
+          "password" => "TestPassword123!"
+        })
 
       response = assert_schema_valid(conn, 200, AuthApi.LoginResponse)
 
@@ -133,20 +137,22 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
     end
 
     test "login with incorrect password fails", %{conn: conn} do
-      conn = json_request(conn, :post, "/api/v1/auth/login", %{
-        "email" => "login@example.com",
-        "password" => "WrongPassword"
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/login", %{
+          "email" => "login@example.com",
+          "password" => "WrongPassword"
+        })
 
       response = assert_error_response(conn, 401)
       assert response["error"]["code"] == "invalid_credentials"
     end
 
     test "login with non-existent email fails", %{conn: conn} do
-      conn = json_request(conn, :post, "/api/v1/auth/login", %{
-        "email" => "nonexistent@example.com",
-        "password" => "TestPassword123!"
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/login", %{
+          "email" => "nonexistent@example.com",
+          "password" => "TestPassword123!"
+        })
 
       response = assert_error_response(conn, 401)
       assert response["error"]["code"] == "invalid_credentials"
@@ -154,16 +160,18 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
 
     test "login for unconfirmed account shows appropriate message", %{conn: conn} do
       # Create unconfirmed user
-      unconfirmed_user = create_test_user(%{
-        email: "unconfirmed@example.com",
-        password: "TestPassword123!",
-        confirmed_at: nil
-      })
+      unconfirmed_user =
+        create_test_user(%{
+          email: "unconfirmed@example.com",
+          password: "TestPassword123!",
+          confirmed_at: nil
+        })
 
-      conn = json_request(conn, :post, "/api/v1/auth/login", %{
-        "email" => "unconfirmed@example.com",
-        "password" => "TestPassword123!"
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/login", %{
+          "email" => "unconfirmed@example.com",
+          "password" => "TestPassword123!"
+        })
 
       response = assert_error_response(conn, 403)
       assert response["error"]["code"] == "email_not_confirmed"
@@ -179,9 +187,10 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
     end
 
     test "valid refresh token returns new tokens", %{conn: conn, refresh_token: refresh_token} do
-      conn = json_request(conn, :post, "/api/v1/auth/refresh", %{
-        "refresh_token" => refresh_token
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/refresh", %{
+          "refresh_token" => refresh_token
+        })
 
       response = assert_schema_valid(conn, 200, AuthApi.RefreshResponse)
 
@@ -192,9 +201,10 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
     end
 
     test "invalid refresh token fails", %{conn: conn} do
-      conn = json_request(conn, :post, "/api/v1/auth/refresh", %{
-        "refresh_token" => "invalid.token.here"
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/refresh", %{
+          "refresh_token" => "invalid.token.here"
+        })
 
       response = assert_error_response(conn, 401)
       assert response["error"]["code"] == "invalid_token"
@@ -210,9 +220,10 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
 
       {:ok, expired_token, _} = Guardian.encode_and_sign(user, claims)
 
-      conn = json_request(conn, :post, "/api/v1/auth/refresh", %{
-        "refresh_token" => expired_token
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/refresh", %{
+          "refresh_token" => expired_token
+        })
 
       response = assert_error_response(conn, 401)
       assert response["error"]["code"] == "token_expired"
@@ -230,9 +241,10 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
     end
 
     test "successful logout invalidates tokens", %{conn: conn, refresh_token: refresh_token} do
-      conn = json_request(conn, :post, "/api/v1/auth/logout", %{
-        "refresh_token" => refresh_token
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/logout", %{
+          "refresh_token" => refresh_token
+        })
 
       response = assert_schema_valid(conn, 200, AuthApi.LogoutResponse)
       assert response["message"] == "Successfully logged out"
@@ -256,9 +268,10 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
     end
 
     test "valid email sends reset instructions", %{conn: conn} do
-      conn = json_request(conn, :post, "/api/v1/auth/forgot_password", %{
-        "email" => "forgot@example.com"
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/forgot_password", %{
+          "email" => "forgot@example.com"
+        })
 
       response = assert_schema_valid(conn, 200, AuthApi.MessageResponse)
       assert response["message"] =~ "reset instructions"
@@ -270,9 +283,10 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
     end
 
     test "non-existent email returns success (security)", %{conn: conn} do
-      conn = json_request(conn, :post, "/api/v1/auth/forgot_password", %{
-        "email" => "nonexistent@example.com"
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/forgot_password", %{
+          "email" => "nonexistent@example.com"
+        })
 
       # Should return success to prevent email enumeration
       response = assert_schema_valid(conn, 200, AuthApi.MessageResponse)
@@ -291,28 +305,31 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
     test "valid token resets password", %{conn: conn, user: user} do
       new_password = "NewSecurePassword123!"
 
-      conn = json_request(conn, :post, "/api/v1/auth/reset_password", %{
-        "token" => user.reset_password_token,
-        "password" => new_password
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/reset_password", %{
+          "token" => user.reset_password_token,
+          "password" => new_password
+        })
 
       response = assert_schema_valid(conn, 200, AuthApi.MessageResponse)
       assert response["message"] =~ "password has been reset"
 
       # Verify can login with new password
-      login_conn = json_request(build_conn(), :post, "/api/v1/auth/login", %{
-        "email" => "reset@example.com",
-        "password" => new_password
-      })
+      login_conn =
+        json_request(build_conn(), :post, "/api/v1/auth/login", %{
+          "email" => "reset@example.com",
+          "password" => new_password
+        })
 
       assert login_conn.status == 200
     end
 
     test "invalid token fails", %{conn: conn} do
-      conn = json_request(conn, :post, "/api/v1/auth/reset_password", %{
-        "token" => "invalid-token",
-        "password" => "NewPassword123!"
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/reset_password", %{
+          "token" => "invalid-token",
+          "password" => "NewPassword123!"
+        })
 
       response = assert_error_response(conn, 400)
       assert response["error"]["code"] == "invalid_token"
@@ -326,10 +343,11 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
       })
       |> Repo.update!()
 
-      conn = json_request(conn, :post, "/api/v1/auth/reset_password", %{
-        "token" => user.reset_password_token,
-        "password" => "NewPassword123!"
-      })
+      conn =
+        json_request(conn, :post, "/api/v1/auth/reset_password", %{
+          "token" => user.reset_password_token,
+          "password" => "NewPassword123!"
+        })
 
       response = assert_error_response(conn, 400)
       assert response["error"]["code"] == "token_expired"
@@ -338,10 +356,12 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
 
   describe "GET /api/v1/auth/confirm - Email Confirmation" do
     setup %{conn: conn} do
-      user = create_test_user(%{
-        email: "confirm@example.com",
-        confirmed_at: nil
-      })
+      user =
+        create_test_user(%{
+          email: "confirm@example.com",
+          confirmed_at: nil
+        })
+
       {:ok, user} = Auth.generate_confirmation_token(user)
 
       {:ok, conn: conn, user: user}
@@ -379,13 +399,14 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
   describe "Authentication Integration Scenarios" do
     test "complete user journey from registration to authenticated request", %{conn: conn} do
       # Step 1: Register
-      reg_conn = json_request(conn, :post, "/api/v1/auth/register", %{
-        "user" => %{
-          "email" => "journey@example.com",
-          "password" => "JourneyPass123!",
-          "name" => "Journey User"
-        }
-      })
+      reg_conn =
+        json_request(conn, :post, "/api/v1/auth/register", %{
+          "user" => %{
+            "email" => "journey@example.com",
+            "password" => "JourneyPass123!",
+            "name" => "Journey User"
+          }
+        })
 
       reg_response = assert_schema_valid(reg_conn, 201, AuthApi.RegisterResponse)
       access_token = reg_response["data"]["access_token"]
@@ -414,26 +435,29 @@ defmodule SparklineWeb.Integration.Api.V1.AuthIntegrationTest do
     end
 
     test "account lockout after multiple failed attempts", %{conn: conn} do
-      user = create_test_user(%{
-        email: "lockout@example.com",
-        password: "CorrectPassword123!"
-      })
+      user =
+        create_test_user(%{
+          email: "lockout@example.com",
+          password: "CorrectPassword123!"
+        })
 
       # Make multiple failed login attempts
       for _ <- 1..5 do
-        fail_conn = json_request(build_conn(), :post, "/api/v1/auth/login", %{
-          "email" => "lockout@example.com",
-          "password" => "WrongPassword"
-        })
+        fail_conn =
+          json_request(build_conn(), :post, "/api/v1/auth/login", %{
+            "email" => "lockout@example.com",
+            "password" => "WrongPassword"
+          })
 
         assert fail_conn.status == 401
       end
 
       # Next attempt should show account locked
-      locked_conn = json_request(build_conn(), :post, "/api/v1/auth/login", %{
-        "email" => "lockout@example.com",
-        "password" => "CorrectPassword123!"
-      })
+      locked_conn =
+        json_request(build_conn(), :post, "/api/v1/auth/login", %{
+          "email" => "lockout@example.com",
+          "password" => "CorrectPassword123!"
+        })
 
       response = assert_error_response(locked_conn, 423)
       assert response["error"]["code"] == "account_locked"

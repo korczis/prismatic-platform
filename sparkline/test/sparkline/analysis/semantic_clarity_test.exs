@@ -21,7 +21,8 @@ defmodule Sparkline.Analysis.SemanticClarityTest do
 
       features = %{
         word_count: 10,
-        length: 53,  # Content length
+        # Content length
+        length: 53,
         sentences: 1,
         hashtags: ["#AI", "#Tech"],
         mentions: [],
@@ -29,7 +30,8 @@ defmodule Sparkline.Analysis.SemanticClarityTest do
         emojis: [],
         engagement_triggers: ["trending topic"],
         sentiment_indicators: %{positive_count: 1},
-        confidence_score: 0.75,  # Performance score
+        # Performance score
+        confidence_score: 0.75,
         quality_score: 0.8
       }
 
@@ -82,7 +84,8 @@ defmodule Sparkline.Analysis.SemanticClarityTest do
       mock_result_with_vision = %{
         "vision_analysis" => %{
           "confidence" => %{
-            "final" => 0.92  # High vision confidence
+            # High vision confidence
+            "final" => 0.92
           }
         },
         confidence_score: 0.5,
@@ -117,7 +120,8 @@ defmodule Sparkline.Analysis.SemanticClarityTest do
       }
 
       # Critical risk should maintain "Do not post"
-      assert get_in(mock_critical_risk, ["vision_analysis", "truth_laundering", "risk_level"]) == "critical"
+      assert get_in(mock_critical_risk, ["vision_analysis", "truth_laundering", "risk_level"]) ==
+               "critical"
 
       # Low risk with "Do not post" should be clarified to "Revise content"
       mock_low_risk = %{
@@ -143,11 +147,11 @@ defmodule Sparkline.Analysis.SemanticClarityTest do
       # Epistemic status should be based on epistemic_confidence
       # and should be one of the valid statuses
       assert analysis["epistemic_status"] in [
-        "high_confidence",
-        "moderate_confidence",
-        "low_confidence",
-        "insufficient_signal"
-      ]
+               "high_confidence",
+               "moderate_confidence",
+               "low_confidence",
+               "insufficient_signal"
+             ]
 
       # Status should align with epistemic confidence, not performance score
       cond do

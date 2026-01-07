@@ -18,7 +18,8 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
              permissions: ["read", "write"]
            }) do
         {:ok, key_struct, key_string} -> {key_struct, key_string}
-        {:ok, key_struct} -> {key_struct, key_struct.key}  # Fallback
+        # Fallback
+        {:ok, key_struct} -> {key_struct, key_struct.key}
       end
 
     # Create test analyses
@@ -33,8 +34,7 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
           confidence_score: 0.5 + i * 0.03,
           result_summary: "Test summary #{i}",
           processing_time_ms: 1000 + i * 100,
-          inserted_at:
-            NaiveDateTime.utc_now() |> NaiveDateTime.add(i * 3600, :second)
+          inserted_at: NaiveDateTime.utc_now() |> NaiveDateTime.add(i * 3600, :second)
         }
 
         {:ok, analysis} =

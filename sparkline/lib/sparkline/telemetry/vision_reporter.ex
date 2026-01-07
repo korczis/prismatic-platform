@@ -95,6 +95,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
     rescue
       _ -> :ok
     end
+
     {:noreply, state}
   end
 
@@ -107,21 +108,22 @@ defmodule Sparkline.Telemetry.VisionReporter do
   @impl true
   def handle_call(:get_metrics, _from, state) do
     # Gracefully handle missing or corrupted ETS table
-    metrics = case :ets.lookup(@metrics_table, :current) do
-      [{:current, nil}] ->
-        Metrics.new()
+    metrics =
+      case :ets.lookup(@metrics_table, :current) do
+        [{:current, nil}] ->
+          Metrics.new()
 
-      [{:current, metrics}] when is_struct(metrics, Metrics) ->
-        metrics
+        [{:current, metrics}] when is_struct(metrics, Metrics) ->
+          metrics
 
-      [] ->
-        new_metrics = Metrics.new()
-        :ets.insert(@metrics_table, {:current, new_metrics})
-        new_metrics
+        [] ->
+          new_metrics = Metrics.new()
+          :ets.insert(@metrics_table, {:current, new_metrics})
+          new_metrics
 
-      _ ->
-        Metrics.new()
-    end
+        _ ->
+          Metrics.new()
+      end
 
     snapshot = %{
       total_requests: metrics.total_requests || 0,
@@ -135,13 +137,15 @@ defmodule Sparkline.Telemetry.VisionReporter do
       p99_processing_time: calculate_percentile(metrics.processing_times || [], 0.99),
       avg_memory_mb: calculate_avg_memory(metrics.memory_usage || []),
       error_breakdown: metrics.error_types || %{},
-      uptime_seconds: if(metrics.last_reset, do: DateTime.diff(DateTime.utc_now(), metrics.last_reset), else: 0)
+      uptime_seconds:
+        if(metrics.last_reset, do: DateTime.diff(DateTime.utc_now(), metrics.last_reset), else: 0)
     }
 
     {:reply, snapshot, state}
   rescue
     error ->
       Logger.error("Error getting metrics: #{inspect(error)}")
+
       default_snapshot = %{
         total_requests: 0,
         successful_requests: 0,
@@ -156,16 +160,18 @@ defmodule Sparkline.Telemetry.VisionReporter do
         error_breakdown: %{},
         uptime_seconds: 0
       }
+
       {:reply, default_snapshot, state}
   end
 
   @impl true
   def handle_call(:check_rollback, _from, state) do
     # Safely get metrics with fallback
-    metrics = case :ets.lookup(@metrics_table, :current) do
-      [{:current, m}] when is_struct(m, Metrics) -> m
-      _ -> Metrics.new()
-    end
+    metrics =
+      case :ets.lookup(@metrics_table, :current) do
+        [{:current, m}] when is_struct(m, Metrics) -> m
+        _ -> Metrics.new()
+      end
 
     # Rollback thresholds with nil-safe access
     error_rate = calculate_error_rate(metrics)
@@ -174,25 +180,29 @@ defmodule Sparkline.Telemetry.VisionReporter do
     preflight_validations = metrics.preflight_validations || 0
     error_types = metrics.error_types || %{}
 
-    should_rollback = cond do
-      # More than 50% errors in last minute
-      error_rate > 0.5 and total_requests > 10 ->
-        Logger.error("Rollback triggered: Error rate #{error_rate * 100}% exceeds threshold")
-        true
+    should_rollback =
+      cond do
+        # More than 50% errors in last minute
+        error_rate > 0.5 and total_requests > 10 ->
+          Logger.error("Rollback triggered: Error rate #{error_rate * 100}% exceeds threshold")
+          true
 
-      # More than 75% preflight failures
-      preflight_failure_rate > 0.75 and preflight_validations > 10 ->
-        Logger.error("Rollback triggered: Preflight failure rate #{preflight_failure_rate * 100}% exceeds threshold")
-        true
+        # More than 75% preflight failures
+        preflight_failure_rate > 0.75 and preflight_validations > 10 ->
+          Logger.error(
+            "Rollback triggered: Preflight failure rate #{preflight_failure_rate * 100}% exceeds threshold"
+          )
 
-      # Specific critical errors
-      Map.get(error_types, :out_of_memory, 0) > 5 ->
-        Logger.error("Rollback triggered: Multiple OOM errors detected")
-        true
+          true
 
-      true ->
-        false
-    end
+        # Specific critical errors
+        Map.get(error_types, :out_of_memory, 0) > 5 ->
+          Logger.error("Rollback triggered: Multiple OOM errors detected")
+          true
+
+        true ->
+          false
+      end
 
     if should_rollback and not metrics.rollback_triggered do
       trigger_rollback(metrics)
@@ -208,26 +218,27 @@ defmodule Sparkline.Telemetry.VisionReporter do
   @impl true
   def handle_info(:report_metrics, state) do
     # Gracefully handle missing or corrupted ETS table
-    metrics = case :ets.lookup(@metrics_table, :current) do
-      [{:current, nil}] ->
-        Logger.warning("Metrics data is nil, using default")
-        Metrics.new()
+    metrics =
+      case :ets.lookup(@metrics_table, :current) do
+        [{:current, nil}] ->
+          Logger.warning("Metrics data is nil, using default")
+          Metrics.new()
 
-      [{:current, metrics}] when is_struct(metrics, Metrics) ->
-        metrics
+        [{:current, metrics}] when is_struct(metrics, Metrics) ->
+          metrics
 
-      [] ->
-        Logger.warning("No metrics found in ETS table, initializing")
-        new_metrics = Metrics.new()
-        :ets.insert(@metrics_table, {:current, new_metrics})
-        new_metrics
+        [] ->
+          Logger.warning("No metrics found in ETS table, initializing")
+          new_metrics = Metrics.new()
+          :ets.insert(@metrics_table, {:current, new_metrics})
+          new_metrics
 
-      _ ->
-        Logger.error("Corrupted metrics data, resetting")
-        new_metrics = Metrics.new()
-        :ets.insert(@metrics_table, {:current, new_metrics})
-        new_metrics
-    end
+        _ ->
+          Logger.error("Corrupted metrics data, resetting")
+          new_metrics = Metrics.new()
+          :ets.insert(@metrics_table, {:current, new_metrics})
+          new_metrics
+      end
 
     # Log metrics summary with nil-safe calculations
     Logger.info("""
@@ -313,7 +324,12 @@ defmodule Sparkline.Telemetry.VisionReporter do
     update_metric(:preflight_validations, &(&1 + 1))
   end
 
-  def handle_event([:sparkline, :vision, :preflight, :exception], _measurements, _metadata, _config) do
+  def handle_event(
+        [:sparkline, :vision, :preflight, :exception],
+        _measurements,
+        _metadata,
+        _config
+      ) do
     update_metric(:preflight_failures, &(&1 + 1))
   end
 
@@ -347,26 +363,37 @@ defmodule Sparkline.Telemetry.VisionReporter do
   end
 
   defp calculate_success_rate(%{total_requests: 0}), do: 1.0
+
   defp calculate_success_rate(%{total_requests: total, successful_requests: success}) do
     success / total
   end
 
   defp calculate_error_rate(%{total_requests: 0}), do: 0.0
+
   defp calculate_error_rate(%{total_requests: total, failed_requests: failed}) do
     failed / total
   end
 
   defp calculate_preflight_success_rate(%{preflight_validations: 0}), do: 1.0
-  defp calculate_preflight_success_rate(%{preflight_validations: total, preflight_failures: failed}) do
+
+  defp calculate_preflight_success_rate(%{
+         preflight_validations: total,
+         preflight_failures: failed
+       }) do
     (total - failed) / total
   end
 
   defp calculate_preflight_failure_rate(%{preflight_validations: 0}), do: 0.0
-  defp calculate_preflight_failure_rate(%{preflight_validations: total, preflight_failures: failed}) do
+
+  defp calculate_preflight_failure_rate(%{
+         preflight_validations: total,
+         preflight_failures: failed
+       }) do
     failed / total
   end
 
   defp calculate_avg_time([]), do: 0
+
   defp calculate_avg_time(times) do
     # Filter out nil values to prevent arithmetic errors
     valid_times = Enum.reject(times, &is_nil/1)
@@ -379,6 +406,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
   end
 
   defp calculate_percentile([], _), do: 0
+
   defp calculate_percentile(values, percentile) do
     # Filter out nil values before sorting
     valid_values = Enum.reject(values, &is_nil/1)
@@ -393,6 +421,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
   end
 
   defp calculate_avg_memory([]), do: 0
+
   defp calculate_avg_memory(memory) do
     # Filter out nil values to prevent arithmetic errors
     valid_memory = Enum.reject(memory, &is_nil/1)
@@ -410,6 +439,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
     |> List.last()
     |> String.to_atom()
   end
+
   defp classify_error(:exit, :timeout), do: :timeout
   defp classify_error(:exit, {:timeout, _}), do: :timeout
   defp classify_error(:error, :enomem), do: :out_of_memory
@@ -421,23 +451,29 @@ defmodule Sparkline.Telemetry.VisionReporter do
 
   # Total function: handles all input types gracefully
   defp format_time(nil), do: "0.00ms"
+
   defp format_time(ms) when is_integer(ms) and ms < 1000 do
     formatted = :io_lib.format("~.2f", [ms / 1.0]) |> to_string()
     "#{formatted}ms"
   end
+
   defp format_time(ms) when is_integer(ms) do
     formatted = :io_lib.format("~.2f", [ms / 1000.0]) |> to_string()
     "#{formatted}s"
   end
+
   defp format_time(ms) when is_float(ms) and ms < 1000 do
     formatted = :io_lib.format("~.2f", [ms]) |> to_string()
     "#{formatted}ms"
   end
+
   defp format_time(ms) when is_float(ms) do
     formatted = :io_lib.format("~.2f", [ms / 1000]) |> to_string()
     "#{formatted}s"
   end
-  defp format_time(_), do: "0.00ms"  # Fallback for any other type
+
+  # Fallback for any other type
+  defp format_time(_), do: "0.00ms"
 
   defp trigger_rollback(metrics) do
     Logger.error("TRIGGERING AUTOMATIC ROLLBACK")
@@ -477,16 +513,20 @@ defmodule Sparkline.Telemetry.VisionReporter do
   defp detect_anomalies(metrics) do
     # Detect sudden spike in errors
     total_requests = metrics.total_requests || 0
+
     if total_requests > 100 do
       recent_error_rate = calculate_error_rate(metrics)
 
       if recent_error_rate > 0.2 do
-        Logger.warning("Anomaly detected: High error rate #{format_percentage(recent_error_rate)}")
+        Logger.warning(
+          "Anomaly detected: High error rate #{format_percentage(recent_error_rate)}"
+        )
       end
     end
 
     # Detect memory leaks - nil-safe
     memory_usage = metrics.memory_usage || []
+
     if length(memory_usage) > 50 do
       recent = Enum.take(memory_usage, 10)
       older = Enum.slice(memory_usage, 40, 10)

@@ -86,7 +86,9 @@ defmodule SparklineWeb.DevSparklineConsoleSinglePersistenceTest do
 
         # Now verify the database state
         all_analyses = Repo.all(Analysis)
-        assert length(all_analyses) == initial_count + 1, "Should have created exactly one analysis"
+
+        assert length(all_analyses) == initial_count + 1,
+               "Should have created exactly one analysis"
 
         # Get the created analysis
         [analysis] = all_analyses -- initial_analyses
@@ -163,7 +165,8 @@ defmodule SparklineWeb.DevSparklineConsoleSinglePersistenceTest do
       end
     end
 
-    test "controller handles analysis errors without triggering background retry", %{conn: conn} = context do
+    test "controller handles analysis errors without triggering background retry",
+         %{conn: conn} = context do
       # Skip if not in dev mode
       if Map.has_key?(context, :user) do
         user = context.user

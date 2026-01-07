@@ -72,11 +72,20 @@ defmodule SparklineWeb.SparklineAnalyzeTraitsTest do
             # Validate category is one of the expected values (including new virality categories)
             expected_categories = [
               # Original trait categories
-              "personality", "communication", "cognitive", "social", "task", "other",
+              "personality",
+              "communication",
+              "cognitive",
+              "social",
+              "task",
+              "other",
               # New virality categories from real trait analysis
-              "emotional_contagion", "social_amplification", "content_shareability",
-              "engagement_triggers", "supporting"
+              "emotional_contagion",
+              "social_amplification",
+              "content_shareability",
+              "engagement_triggers",
+              "supporting"
             ]
+
             assert trait["category"] in expected_categories
           end
         end
@@ -114,7 +123,12 @@ defmodule SparklineWeb.SparklineAnalyzeTraitsTest do
       # If trait analysis is present, validate score ranges
       if analysis_traits = response["analysis_traits"] do
         # Check all trait scores are in valid range [0.0, 1.0]
-        for category <- ["personality_traits", "communication_traits", "cognitive_traits", "social_traits"] do
+        for category <- [
+              "personality_traits",
+              "communication_traits",
+              "cognitive_traits",
+              "social_traits"
+            ] do
           if traits = analysis_traits[category] do
             for {_trait_name, score} <- traits do
               if is_number(score) do
@@ -167,23 +181,34 @@ defmodule SparklineWeb.SparklineAnalyzeTraitsTest do
       # Verify analysis_traits field exists and is not null
       assert Map.has_key?(response, "analysis_traits")
       analysis_traits = response["analysis_traits"]
-      refute is_nil(analysis_traits), "analysis_traits should not be null for deterministic content"
+
+      refute is_nil(analysis_traits),
+             "analysis_traits should not be null for deterministic content"
 
       # Assert virality_score is a real number, not null
       assert Map.has_key?(analysis_traits, "virality_score")
       virality_score = analysis_traits["virality_score"]
       refute is_nil(virality_score), "virality_score should not be null"
       assert is_number(virality_score), "virality_score should be a number"
-      assert virality_score >= 0.0 and virality_score <= 1.0, "virality_score should be in [0.0, 1.0] range"
+
+      assert virality_score >= 0.0 and virality_score <= 1.0,
+             "virality_score should be in [0.0, 1.0] range"
 
       # Assert trait categories contain real values, not empty maps
-      for category <- ["personality_traits", "communication_traits", "cognitive_traits", "social_traits"] do
+      for category <- [
+            "personality_traits",
+            "communication_traits",
+            "cognitive_traits",
+            "social_traits"
+          ] do
         if Map.has_key?(analysis_traits, category) do
           trait_group = analysis_traits[category]
           assert is_map(trait_group), "#{category} should be a map"
           # Should have at least some traits populated
           trait_values = Map.values(trait_group) |> Enum.filter(&is_number/1)
-          assert length(trait_values) > 0, "#{category} should contain at least one numeric trait value"
+
+          assert length(trait_values) > 0,
+                 "#{category} should contain at least one numeric trait value"
         end
       end
 
@@ -191,7 +216,9 @@ defmodule SparklineWeb.SparklineAnalyzeTraitsTest do
       assert Map.has_key?(analysis_traits, "dominant_traits")
       dominant_traits = analysis_traits["dominant_traits"]
       assert is_list(dominant_traits), "dominant_traits should be a list"
-      assert length(dominant_traits) > 0, "dominant_traits should not be empty for deterministic content"
+
+      assert length(dominant_traits) > 0,
+             "dominant_traits should not be empty for deterministic content"
 
       # Verify each dominant trait has required fields with real values
       for trait <- dominant_traits do
@@ -201,7 +228,10 @@ defmodule SparklineWeb.SparklineAnalyzeTraitsTest do
 
         assert is_binary(trait["trait"]), "trait name should be a string"
         assert is_number(trait["score"]), "trait score should be a number"
-        assert trait["score"] > 0.0, "trait score should be greater than 0 for deterministic content"
+
+        assert trait["score"] > 0.0,
+               "trait score should be greater than 0 for deterministic content"
+
         assert is_binary(trait["category"]), "trait category should be a string"
       end
 
@@ -209,7 +239,9 @@ defmodule SparklineWeb.SparklineAnalyzeTraitsTest do
       assert Map.has_key?(analysis_traits, "trait_confidence")
       trait_confidence = analysis_traits["trait_confidence"]
       assert is_number(trait_confidence), "trait_confidence should be a number"
-      assert trait_confidence >= 0.0 and trait_confidence <= 1.0, "trait_confidence should be in [0.0, 1.0] range"
+
+      assert trait_confidence >= 0.0 and trait_confidence <= 1.0,
+             "trait_confidence should be in [0.0, 1.0] range"
     end
 
     test "preserves backward compatibility with existing fields", %{conn: conn} do
@@ -276,13 +308,16 @@ defmodule SparklineWeb.SparklineAnalyzeTraitsTest do
       assert Map.has_key?(analysis_traits, "dominant_traits")
       dominant_traits = analysis_traits["dominant_traits"]
       assert is_list(dominant_traits), "dominant_traits should be a list"
-      assert length(dominant_traits) > 0, "dominant_traits should not be empty for emotional content"
+
+      assert length(dominant_traits) > 0,
+             "dominant_traits should not be empty for emotional content"
 
       # Extract trait names from dominant_traits
       trait_names = Enum.map(dominant_traits, & &1["trait"])
 
       # Assert all trait names are unique (no duplicates)
       unique_trait_names = Enum.uniq(trait_names)
+
       assert length(trait_names) == length(unique_trait_names),
              "dominant_traits should contain unique trait names. Found traits: #{inspect(trait_names)}"
 

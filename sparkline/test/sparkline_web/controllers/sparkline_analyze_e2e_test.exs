@@ -100,7 +100,10 @@ defmodule SparklineWeb.SparklineAnalyzeE2ETest do
   end
 
   describe "POST /api/v1/analyze - oversized image handling" do
-    test "returns 200 with resized image metadata when Vix available", %{conn: conn, workspace: workspace} do
+    test "returns 200 with resized image metadata when Vix available", %{
+      conn: conn,
+      workspace: workspace
+    } do
       # Simulate oversized image
       large_png = create_valid_png(4878, 3252)
       image_b64 = Base.encode64(large_png)
@@ -125,6 +128,7 @@ defmodule SparklineWeb.SparklineAnalyzeE2ETest do
       # Check for resize metadata
       if response["vision_analyzed"] do
         assert response.metadata["vision_status"] in ["resized", "accepted"]
+
         if response.metadata["was_resized"] do
           assert Map.has_key?(response.metadata, "original_dimensions")
           assert Map.has_key?(response.metadata, "target_dimensions")
@@ -173,7 +177,10 @@ defmodule SparklineWeb.SparklineAnalyzeE2ETest do
   end
 
   describe "POST /api/v1/analyze - error scenarios" do
-    test "returns 200 with rejection for invalid image format", %{conn: conn, workspace: workspace} do
+    test "returns 200 with rejection for invalid image format", %{
+      conn: conn,
+      workspace: workspace
+    } do
       invalid_data = "Not a valid image"
       image_b64 = Base.encode64(invalid_data)
 
@@ -205,7 +212,8 @@ defmodule SparklineWeb.SparklineAnalyzeE2ETest do
         "inputs" => [
           %{
             "type" => "image",
-            "data" => "data:image/png;base64,"  # Empty base64
+            # Empty base64
+            "data" => "data:image/png;base64,"
           }
         ]
       }
@@ -253,8 +261,10 @@ defmodule SparklineWeb.SparklineAnalyzeE2ETest do
       # Try various inputs that might cause serialization issues
       test_cases = [
         create_valid_png(100, 100),
-        <<0, 1, 2, 3>>,  # Invalid binary
-        <<"FAKE", :crypto.strong_rand_bytes(50)::binary>>  # Random data
+        # Invalid binary
+        <<0, 1, 2, 3>>,
+        # Random data
+        <<"FAKE", :crypto.strong_rand_bytes(50)::binary>>
       ]
 
       for image_data <- test_cases do
@@ -287,7 +297,7 @@ defmodule SparklineWeb.SparklineAnalyzeE2ETest do
         if response["vision_analyzed"] == false do
           # Rejected images should have recommendations
           assert Map.has_key?(response, "recommendations") or
-                 Map.has_key?(response, "vision_rejection_reason")
+                   Map.has_key?(response, "vision_rejection_reason")
         end
       end
     end
@@ -317,32 +327,36 @@ defmodule SparklineWeb.SparklineAnalyzeE2ETest do
   describe "concurrent request handling" do
     test "handles multiple concurrent requests without crashes", %{workspace: workspace} do
       # Spawn multiple concurrent requests
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          conn = build_conn()
-          image_data = if rem(i, 2) == 0 do
-            create_valid_png(100, 100)
-          else
-            <<0, 1, 2, 3>>  # Invalid data
-          end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            conn = build_conn()
 
-          image_b64 = Base.encode64(image_data)
+            image_data =
+              if rem(i, 2) == 0 do
+                create_valid_png(100, 100)
+              else
+                # Invalid data
+                <<0, 1, 2, 3>>
+              end
 
-          payload = %{
-            "inputs" => [
-              %{
-                "type" => "image",
-                "data" => "data:image/png;base64,#{image_b64}"
-              }
-            ]
-          }
+            image_b64 = Base.encode64(image_data)
 
-          conn
-          |> put_req_header("content-type", "application/json")
-          |> put_req_header("x-workspace-id", workspace.external_id)
-          |> post("/api/v1/analyze", Jason.encode!(payload))
-        end)
-      end
+            payload = %{
+              "inputs" => [
+                %{
+                  "type" => "image",
+                  "data" => "data:image/png;base64,#{image_b64}"
+                }
+              ]
+            }
+
+            conn
+            |> put_req_header("content-type", "application/json")
+            |> put_req_header("x-workspace-id", workspace.external_id)
+            |> post("/api/v1/analyze", Jason.encode!(payload))
+          end)
+        end
 
       # Collect all results
       results = Task.await_many(tasks, 5000)
@@ -365,8 +379,10 @@ defmodule SparklineWeb.SparklineAnalyzeE2ETest do
 
       # Mock slow resize
       :meck.new(Vix.Vips.Operation, [:non_strict])
+
       :meck.expect(Vix.Vips.Operation, :resize, fn _img, _scale ->
-        Process.sleep(200)  # Longer than 100ms timeout
+        # Longer than 100ms timeout
+        Process.sleep(200)
         {:ok, :mock_resized}
       end)
 
@@ -394,7 +410,8 @@ defmodule SparklineWeb.SparklineAnalyzeE2ETest do
       assert response = json_response(conn, 200)
 
       # Should timeout and reject, completing quickly
-      assert elapsed < 500  # Should complete well under 500ms even with timeout
+      # Should complete well under 500ms even with timeout
+      assert elapsed < 500
       assert response["vision_analyzed"] == false
       assert response["vision_rejection_reason"] in ["resize_timeout", "resize_failed"]
 
@@ -417,17 +434,23 @@ defmodule SparklineWeb.SparklineAnalyzeE2ETest do
     ihdr_data = <<
       width::32,
       height::32,
-      8,         # Bit depth
-      2,         # Color type (RGB)
-      0,         # Compression
-      0,         # Filter
-      0          # Interlace
+      # Bit depth
+      8,
+      # Color type (RGB)
+      2,
+      # Compression
+      0,
+      # Filter
+      0,
+      # Interlace
+      0
     >>
 
     crc = :erlang.crc32(<<"IHDR", ihdr_data::binary>>)
 
     <<
-      13::32,              # Chunk length
+      # Chunk length
+      13::32,
       "IHDR",
       ihdr_data::binary,
       crc::32

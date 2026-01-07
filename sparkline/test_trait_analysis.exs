@@ -23,13 +23,14 @@ defmodule TraitAnalysisTest do
     IO.puts("1. Testing run_trait_analysis directly...")
     start = System.monotonic_time(:microsecond)
 
-    result = try do
-      Sparkline.Analysis.CoreEngine.run_trait_analysis(features, weak_signals)
-    rescue
-      error ->
-        IO.puts("❌ EXCEPTION: #{Exception.message(error)}")
-        %{status: :failed, error: Exception.message(error)}
-    end
+    result =
+      try do
+        Sparkline.Analysis.CoreEngine.run_trait_analysis(features, weak_signals)
+      rescue
+        error ->
+          IO.puts("❌ EXCEPTION: #{Exception.message(error)}")
+          %{status: :failed, error: Exception.message(error)}
+      end
 
     elapsed = (System.monotonic_time(:microsecond) - start) / 1000.0
 
@@ -81,13 +82,14 @@ defmodule TraitAnalysisTest do
       deterministic_seed: 12345
     }
 
-    full_result = try do
-      Sparkline.Analysis.CoreEngine.analyze(input, features, weak_signals)
-    rescue
-      error ->
-        IO.puts("❌ Full analyze failed: #{Exception.message(error)}")
-        nil
-    end
+    full_result =
+      try do
+        Sparkline.Analysis.CoreEngine.analyze(input, features, weak_signals)
+      rescue
+        error ->
+          IO.puts("❌ Full analyze failed: #{Exception.message(error)}")
+          nil
+      end
 
     if full_result do
       IO.puts("✅ Full analyze succeeded")

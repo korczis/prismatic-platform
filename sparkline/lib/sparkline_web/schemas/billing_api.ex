@@ -751,7 +751,15 @@ defmodule SparklineWeb.Schemas.BillingApi do
       title: "InvoiceData",
       description: "Invoice details",
       type: :object,
-      required: [:id, :invoice_number, :status, :amount_due, :currency, :period_start, :period_end],
+      required: [
+        :id,
+        :invoice_number,
+        :status,
+        :amount_due,
+        :currency,
+        :period_start,
+        :period_end
+      ],
       properties: %{
         id: %Schema{
           type: :string,

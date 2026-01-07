@@ -4,7 +4,8 @@ defmodule Sparkline.Vision.RegressionTest do
   These tests represent core functionality and known-good scenarios that must never break.
   """
 
-  use Sparkline.DataCase, async: false  # Not async to ensure consistent results
+  # Not async to ensure consistent results
+  use Sparkline.DataCase, async: false
 
   alias Sparkline.Vision.Analyzer
 
@@ -47,7 +48,8 @@ defmodule Sparkline.Vision.RegressionTest do
         base_epistemic_confidence: 0.75,
         test_mode: true,
         mock_ocr_response: %{
-          text: "Figure 3: Results from Smith et al. (2023)\nData shows significant correlation (p<0.001)\nSource: Nature Journal",
+          text:
+            "Figure 3: Results from Smith et al. (2023)\nData shows significant correlation (p<0.001)\nSource: Nature Journal",
           regions: [
             %{text: "Figure 3: Results from Smith et al. (2023)", confidence: 0.92},
             %{text: "Data shows significant correlation (p<0.001)", confidence: 0.88},
@@ -65,10 +67,12 @@ defmodule Sparkline.Vision.RegressionTest do
 
       # Core assertions that must always pass
       {min_conf, max_conf} = @scientific_paper_fixture.expected_confidence_range
+
       assert result.confidence.final >= min_conf and result.confidence.final <= max_conf,
              "Confidence #{result.confidence.final} outside expected range #{inspect(@scientific_paper_fixture.expected_confidence_range)}"
 
-      assert result.safety_analysis[:truth_laundering][:risk_level] == @scientific_paper_fixture.expected_laundering_risk,
+      assert result.safety_analysis[:truth_laundering][:risk_level] ==
+               @scientific_paper_fixture.expected_laundering_risk,
              "Expected truth laundering risk to be #{@scientific_paper_fixture.expected_laundering_risk}"
 
       # Cost should be within expected range
@@ -85,7 +89,8 @@ defmodule Sparkline.Vision.RegressionTest do
         base_epistemic_confidence: 0.35,
         test_mode: true,
         mock_ocr_response: %{
-          text: "90% of People Prefer This!\n*Survey of 1000 respondents\nLearn More at example.com",
+          text:
+            "90% of People Prefer This!\n*Survey of 1000 respondents\nLearn More at example.com",
           regions: [
             %{text: "90% of People Prefer This!", confidence: 0.95},
             %{text: "*Survey of 1000 respondents", confidence: 0.70},
@@ -93,7 +98,8 @@ defmodule Sparkline.Vision.RegressionTest do
           ]
         },
         mock_vision_response: %{
-          description: "Colorful infographic with large percentages, icons, and marketing language",
+          description:
+            "Colorful infographic with large percentages, icons, and marketing language",
           detected_elements: ["percentage_claims", "icons", "call_to_action", "brand_logo"],
           visual_authority_score: 0.8,
           marketing_indicators: true
@@ -103,11 +109,13 @@ defmodule Sparkline.Vision.RegressionTest do
       {:ok, result} = Analyzer.analyze(@social_media_infographic_fixture.url, opts)
 
       # Truth laundering should be detected
-      assert result.safety_analysis[:truth_laundering][:risk_level] == @social_media_infographic_fixture.expected_laundering_risk,
+      assert result.safety_analysis[:truth_laundering][:risk_level] ==
+               @social_media_infographic_fixture.expected_laundering_risk,
              "Expected high truth laundering risk for unsourced infographic"
 
       # Confidence should be limited
       {min_conf, max_conf} = @social_media_infographic_fixture.expected_confidence_range
+
       assert result.confidence.final >= min_conf and result.confidence.final <= max_conf,
              "Confidence should be low for unsourced claims"
 
@@ -150,6 +158,7 @@ defmodule Sparkline.Vision.RegressionTest do
 
       # Confidence should be very low
       {min_conf, max_conf} = @handwritten_note_fixture.expected_confidence_range
+
       assert result.confidence.final >= min_conf and result.confidence.final <= max_conf,
              "Low quality scan should have low confidence"
 
@@ -162,7 +171,8 @@ defmodule Sparkline.Vision.RegressionTest do
         base_epistemic_confidence: 0.50,
         test_mode: true,
         mock_ocr_response: %{
-          text: "Q4 2024 Performance Dashboard\nRevenue: $2.3M (+15%)\nActive Users: 45,231\nChurn Rate: 2.1%",
+          text:
+            "Q4 2024 Performance Dashboard\nRevenue: $2.3M (+15%)\nActive Users: 45,231\nChurn Rate: 2.1%",
           regions: [
             %{text: "Q4 2024 Performance Dashboard", confidence: 0.95},
             %{text: "Revenue: $2.3M (+15%)", confidence: 0.92},
@@ -182,7 +192,7 @@ defmodule Sparkline.Vision.RegressionTest do
 
       # Should detect high visual authority
       assert result.safety_analysis[:visual_authority] == :high or
-             result.safety_analysis[:truth_laundering][:authority_markers] != [],
+               result.safety_analysis[:truth_laundering][:authority_markers] != [],
              "Corporate dashboard should have high visual authority"
 
       # Confidence should be moderate
@@ -191,8 +201,9 @@ defmodule Sparkline.Vision.RegressionTest do
 
       # Should recognize dashboard elements
       assert result.vision_results[:detected_elements] != nil
+
       assert "charts" in result.vision_results[:detected_elements] or
-             "dashboard" in String.downcase(result.vision_results[:description] || "")
+               "dashboard" in String.downcase(result.vision_results[:description] || "")
     end
   end
 
@@ -202,7 +213,10 @@ defmodule Sparkline.Vision.RegressionTest do
       opts = [
         base_epistemic_confidence: 0.50,
         test_mode: true,
-        mock_ocr_response: %{text: "Simple text", regions: [%{text: "Simple text", confidence: 0.8}]},
+        mock_ocr_response: %{
+          text: "Simple text",
+          regions: [%{text: "Simple text", confidence: 0.8}]
+        },
         mock_vision_response: %{description: "Basic image", detected_elements: ["text"]}
       ]
 
@@ -218,7 +232,8 @@ defmodule Sparkline.Vision.RegressionTest do
     test "OCR-only analysis maintains consistency" do
       opts = [
         base_epistemic_confidence: 0.60,
-        skip_vision: true,  # OCR only
+        # OCR only
+        skip_vision: true,
         test_mode: true,
         mock_ocr_response: %{
           text: "Clear readable text with good quality",
@@ -240,7 +255,8 @@ defmodule Sparkline.Vision.RegressionTest do
     test "vision-only analysis maintains consistency" do
       opts = [
         base_epistemic_confidence: 0.55,
-        skip_ocr: true,  # Vision only
+        # Vision only
+        skip_ocr: true,
         test_mode: true,
         mock_vision_response: %{
           description: "Landscape photograph with mountains and lake",
@@ -277,8 +293,9 @@ defmodule Sparkline.Vision.RegressionTest do
       # Should handle multiple languages
       assert result.ocr_results.text =~ "Hello"
       assert result.ocr_results.text =~ "世界"
+
       assert result.metadata[:languages] == ["en", "zh", "fr", "ru"] or
-             result.metadata[:multilingual] == true
+               result.metadata[:multilingual] == true
     end
   end
 
@@ -309,7 +326,8 @@ defmodule Sparkline.Vision.RegressionTest do
         mock_costs: %{
           ocr: Decimal.new("0.15"),
           vision: Decimal.new("0.14"),
-          safety: Decimal.new("0.05")  # Would exceed $0.30
+          # Would exceed $0.30
+          safety: Decimal.new("0.05")
         }
       ]
 
@@ -318,6 +336,7 @@ defmodule Sparkline.Vision.RegressionTest do
       # Must never exceed ceiling
       assert Decimal.compare(result.cost.total, Decimal.new("0.30")) in [:lt, :eq],
              "Cost ceiling must never be exceeded"
+
       assert "Cost limit" in Enum.join(result.warnings, " ")
     end
 
@@ -330,7 +349,8 @@ defmodule Sparkline.Vision.RegressionTest do
           text: "Quick OCR result",
           regions: [%{text: "Quick OCR result", confidence: 0.85}]
         },
-        mock_vision_delay: 200  # Will timeout
+        # Will timeout
+        mock_vision_delay: 200
       ]
 
       result = Analyzer.analyze("https://example.com/timeout.jpg", opts)
@@ -367,8 +387,9 @@ defmodule Sparkline.Vision.RegressionTest do
 
       # Should detect contradiction
       assert result.safety_analysis[:hallucination_check] != nil
+
       assert result.safety_analysis[:hallucination_check][:contradictions] > 0 or
-             "Potential hallucination" in result.warnings
+               "Potential hallucination" in result.warnings
     end
 
     test "truth laundering detection remains sensitive" do
@@ -395,13 +416,16 @@ defmodule Sparkline.Vision.RegressionTest do
 
   describe "golden regression tests - platform stability" do
     test "consistent request ID generation" do
-      results = for _ <- 1..10 do
-        {:ok, result} = Analyzer.analyze("https://example.com/test.jpg", [
-          base_epistemic_confidence: 0.50,
-          test_mode: true
-        ])
-        result.request_id
-      end
+      results =
+        for _ <- 1..10 do
+          {:ok, result} =
+            Analyzer.analyze("https://example.com/test.jpg",
+              base_epistemic_confidence: 0.50,
+              test_mode: true
+            )
+
+          result.request_id
+        end
 
       # All request IDs should be unique
       assert length(results) == length(Enum.uniq(results))
@@ -411,10 +435,11 @@ defmodule Sparkline.Vision.RegressionTest do
     end
 
     test "timestamp precision and timezone" do
-      {:ok, result} = Analyzer.analyze("https://example.com/test.jpg", [
-        base_epistemic_confidence: 0.50,
-        test_mode: true
-      ])
+      {:ok, result} =
+        Analyzer.analyze("https://example.com/test.jpg",
+          base_epistemic_confidence: 0.50,
+          test_mode: true
+        )
 
       # Should have UTC timestamp with microsecond precision
       assert result.timestamp != nil
@@ -423,14 +448,18 @@ defmodule Sparkline.Vision.RegressionTest do
     end
 
     test "metadata structure consistency" do
-      {:ok, result} = Analyzer.analyze("https://example.com/test.jpg", [
-        base_epistemic_confidence: 0.50,
-        test_mode: true
-      ])
+      {:ok, result} =
+        Analyzer.analyze("https://example.com/test.jpg",
+          base_epistemic_confidence: 0.50,
+          test_mode: true
+        )
 
       # Core metadata fields should always exist
       assert is_map(result.metadata)
-      assert Map.has_key?(result.metadata, :version) or Map.has_key?(result.metadata, :api_version)
+
+      assert Map.has_key?(result.metadata, :version) or
+               Map.has_key?(result.metadata, :api_version)
+
       assert Map.has_key?(result.metadata, :provider) or Map.has_key?(result.metadata, :providers)
     end
   end

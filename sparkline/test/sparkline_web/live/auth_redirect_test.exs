@@ -9,7 +9,9 @@ defmodule SparklineWeb.AuthRedirectTest do
 
       conn = get(conn, "/app")
       assert redirected_to(conn) == "/auth/log-in"
-      assert Phoenix.Flash.get(conn.assigns.flash, :error) == "You must be logged in to access this page"
+
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) ==
+               "You must be logged in to access this page"
     end
 
     test "redirects unauthenticated users from /app/usage to login page", %{conn: conn} do
@@ -67,7 +69,8 @@ defmodule SparklineWeb.AuthRedirectTest do
   end
 
   defp create_user(attrs \\ %{}) do
-    unique_id = "#{System.unique_integer()}-#{:rand.uniform(999999)}-#{System.system_time(:millisecond)}"
+    unique_id =
+      "#{System.unique_integer()}-#{:rand.uniform(999_999)}-#{System.system_time(:millisecond)}"
 
     {:ok, user} =
       attrs

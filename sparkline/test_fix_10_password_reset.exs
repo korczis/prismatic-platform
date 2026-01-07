@@ -18,11 +18,12 @@ defmodule Fix10PasswordResetTest do
     # Step 1: Test forgot_password endpoint
     IO.puts("\n1️⃣  Testing forgot_password endpoint...")
 
-    forgot_response = HTTPoison.post(
-      "#{@base_url}/api/v1/auth/forgot_password",
-      Jason.encode!(%{email: "test@example.com"}),
-      [{"Content-Type", "application/json"}]
-    )
+    forgot_response =
+      HTTPoison.post(
+        "#{@base_url}/api/v1/auth/forgot_password",
+        Jason.encode!(%{email: "test@example.com"}),
+        [{"Content-Type", "application/json"}]
+      )
 
     case forgot_response do
       {:ok, %{status_code: 200, body: body}} ->
@@ -55,14 +56,15 @@ defmodule Fix10PasswordResetTest do
   def test_reset_password(token) do
     IO.puts("\n2️⃣  Testing reset_password endpoint...")
 
-    reset_response = HTTPoison.post(
-      "#{@base_url}/api/v1/auth/reset_password",
-      Jason.encode!(%{
-        token: token,
-        password: "NewSecurePassword123!"
-      }),
-      [{"Content-Type", "application/json"}]
-    )
+    reset_response =
+      HTTPoison.post(
+        "#{@base_url}/api/v1/auth/reset_password",
+        Jason.encode!(%{
+          token: token,
+          password: "NewSecurePassword123!"
+        }),
+        [{"Content-Type", "application/json"}]
+      )
 
     case reset_response do
       {:ok, %{status_code: 200, body: body}} ->

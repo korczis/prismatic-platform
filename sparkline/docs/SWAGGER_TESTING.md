@@ -222,7 +222,7 @@ Expected: Uses defaults (platform: "x", timing: current hour)
 {
   "error": {
     "code": "invalid_platform",
-    "message": "Platform must be one of: linkedin, x, instagram, tiktok",
+    "message": "Platform must be one of: linkedin, x, instagram, tiktok, facebook, threads",
     "details": "Use a supported social media platform identifier"
   }
 }
@@ -233,8 +233,9 @@ Expected: Uses defaults (platform: "x", timing: current hour)
 - Typo in platform name
 
 **How to fix:**
-- Use exactly one of: `"linkedin"`, `"x"`, `"instagram"`, `"tiktok"`
+- Use exactly one of: `"linkedin"`, `"x"`, `"instagram"`, `"tiktok"`, `"facebook"`, `"threads"`
 - Or leave it out to use default ("x")
+- Note: `"threads"` is accepted for backward compatibility but maps to `"facebook"`
 
 ### 500 Internal Server Error
 

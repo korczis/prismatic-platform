@@ -21,18 +21,22 @@ defmodule Sparkline.Analysis.Input do
   @type input_type :: :text | :image | :combined
 
   @type t :: %__MODULE__{
-    content: String.t() | nil,
-    image_url: String.t() | nil,
-    image_base64: String.t() | nil,
-    input_type: input_type(),
-    platform: String.t(),
-    timing: integer(),
-    input_metadata: map(),
-    has_image: boolean(),
-    request_id: String.t()
-  }
+          content: String.t() | nil,
+          image_url: String.t() | nil,
+          image_base64: String.t() | nil,
+          input_type: input_type(),
+          platform: String.t(),
+          timing: integer(),
+          input_metadata: map(),
+          has_image: boolean(),
+          request_id: String.t()
+        }
 
-  @valid_platforms ["x", "linkedin", "instagram", "tiktok", "threads"]
+  # Note: "threads" is accepted in input but canonicalized to "facebook"
+  # These are the canonical platform names after normalization
+  @canonical_platforms ["x", "linkedin", "instagram", "tiktok", "facebook"]
+  # These are the accepted input values (including aliases)
+  @valid_platforms ["x", "linkedin", "instagram", "tiktok", "facebook", "threads", "twitter", "fb"]
 
   @doc """
   Creates a canonical input from request parameters.
@@ -50,7 +54,9 @@ defmodule Sparkline.Analysis.Input do
     # Handle image input with backward compatibility
     {image_url, image_base64, legacy_warning} = parse_image_inputs(params)
 
-    platform = params["platform"] || "x"
+    # Canonicalize platform name (threads -> facebook)
+    raw_platform = params["platform"] || "x"
+    platform = Sparkline.Core.PlatformLimits.normalize_platform(raw_platform)
     timing = params["timing"] || "now"
 
     # Determine input type
@@ -64,8 +70,10 @@ defmodule Sparkline.Analysis.Input do
     request_id = Keyword.get(opts, :request_id, generate_request_id())
 
     # Build metadata - merge with any provided metadata
+    # Store both raw and canonical platform for telemetry/debugging
     base_metadata = %{
       "platform" => platform,
+      "raw_platform" => raw_platform,
       "current_hour" => timing_hour,
       "target_audience" => "professional",
       "content_goal" => "engagement",
@@ -76,11 +84,12 @@ defmodule Sparkline.Analysis.Input do
     }
 
     # Add legacy warning if present
-    base_metadata = if legacy_warning do
-      Map.put(base_metadata, "input_type_legacy", legacy_warning)
-    else
-      base_metadata
-    end
+    base_metadata =
+      if legacy_warning do
+        Map.put(base_metadata, "input_type_legacy", legacy_warning)
+      else
+        base_metadata
+      end
 
     # Merge in any custom metadata from params
     custom_metadata = Map.get(params, "metadata", %{})
@@ -141,6 +150,7 @@ defmodule Sparkline.Analysis.Input do
         else
           {:error, :invalid_platform}
         end
+
       error ->
         error
     end
@@ -158,6 +168,7 @@ defmodule Sparkline.Analysis.Input do
       {:ok, _} ->
         # Continue with standard validation
         validate_content_and_platform(input)
+
       error ->
         error
     end
@@ -168,7 +179,8 @@ defmodule Sparkline.Analysis.Input do
   end
 
   def validate(%__MODULE__{platform: platform} = input) do
-    if platform in @valid_platforms do
+    # Platform should already be canonicalized by from_params/2
+    if platform in @canonical_platforms do
       {:ok, input}
     else
       {:error, :invalid_platform}
@@ -180,7 +192,7 @@ defmodule Sparkline.Analysis.Input do
       is_binary(content) && String.length(content) > 10_000 ->
         {:error, :content_too_long}
 
-      platform not in @valid_platforms ->
+      platform not in @canonical_platforms ->
         {:error, :invalid_platform}
 
       true ->
@@ -201,6 +213,7 @@ defmodule Sparkline.Analysis.Input do
         case parse_data_uri(params["image_data"]) do
           {:ok, base64} ->
             {nil, base64, "image_data_deprecated"}
+
           {:error, _} ->
             {nil, nil, nil}
         end
@@ -211,16 +224,19 @@ defmodule Sparkline.Analysis.Input do
   end
 
   defp parse_base64(nil), do: nil
+
   defp parse_base64(base64) when is_binary(base64) do
     # Validate it's valid base64 (not a data URI)
     if String.starts_with?(base64, "data:") do
-      nil  # Reject data URIs in image_base64 field
+      # Reject data URIs in image_base64 field
+      nil
     else
       base64
     end
   end
 
   defp parse_data_uri(nil), do: {:error, :no_data}
+
   defp parse_data_uri(data) when is_binary(data) do
     if String.starts_with?(data, "data:image/") do
       # Extract base64 portion from data URI
@@ -241,7 +257,8 @@ defmodule Sparkline.Analysis.Input do
       has_content && has_image -> :combined
       has_content -> :text
       has_image -> :image
-      true -> :text  # Default fallback
+      # Default fallback
+      true -> :text
     end
   end
 
@@ -249,8 +266,10 @@ defmodule Sparkline.Analysis.Input do
     cond do
       is_binary(url) && is_binary(base64) ->
         {:error, :image_url_and_base64_exclusive}
+
       is_binary(url) || is_binary(base64) ->
         {:ok, %{}}
+
       true ->
         {:error, :no_image_provided}
     end

@@ -64,6 +64,7 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
             {num, ""} when num > 0 ->
               # Clamp to maximum of 100
               min(num, 100)
+
             _ ->
               10
           end

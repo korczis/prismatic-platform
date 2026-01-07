@@ -42,18 +42,22 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
       {:ok, features: features, epistemic: epistemic}
     end
 
-    test "accepts evidence as list and does not raise", %{features: features, epistemic: epistemic} do
+    test "accepts evidence as list and does not raise", %{
+      features: features,
+      epistemic: epistemic
+    } do
       # This exact structure caused the production crash
       platform_gates_as_list = [%{reason: "Platform analysis error occurred"}]
 
       # Should NOT raise, should return {:ok, result}
-      assert {:ok, result} = AlgorithmicLens.build(
-        features,
-        platform_gates_as_list,
-        epistemic,
-        0.75,
-        :post
-      )
+      assert {:ok, result} =
+               AlgorithmicLens.build(
+                 features,
+                 platform_gates_as_list,
+                 epistemic,
+                 0.75,
+                 :post
+               )
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -67,27 +71,38 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
       assert result.summary.overall_reach_probability <= 1.0
     end
 
-    test "handles platform_gates as list without crashing", %{features: features, epistemic: epistemic} do
+    test "handles platform_gates as list without crashing", %{
+      features: features,
+      epistemic: epistemic
+    } do
       # Various list structures that might appear
       test_cases = [
-        [],  # Empty list
-        [nil],  # List with nil
-        [%{reason: "error"}, %{reason: "another error"}],  # Multiple errors
-        [%{"reason" => "string key"}],  # String keys
-        ["string element"],  # Non-map elements
-        [123, 456],  # Numeric elements
-        [:atom1, :atom2]  # Atom elements
+        # Empty list
+        [],
+        # List with nil
+        [nil],
+        # Multiple errors
+        [%{reason: "error"}, %{reason: "another error"}],
+        # String keys
+        [%{"reason" => "string key"}],
+        # Non-map elements
+        ["string element"],
+        # Numeric elements
+        [123, 456],
+        # Atom elements
+        [:atom1, :atom2]
       ]
 
       for platform_gates <- test_cases do
         # None of these should raise
-        assert {:ok, result} = AlgorithmicLens.build(
-          features,
-          platform_gates,
-          epistemic,
-          0.8,
-          :post
-        )
+        assert {:ok, result} =
+                 AlgorithmicLens.build(
+                   features,
+                   platform_gates,
+                   epistemic,
+                   0.8,
+                   :post
+                 )
 
         assert is_map(result)
         assert Map.has_key?(result, :summary)
@@ -95,7 +110,10 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
       end
     end
 
-    test "returns {:ok, result} or {:error, reason} format", %{features: features, epistemic: epistemic} do
+    test "returns {:ok, result} or {:error, reason} format", %{
+      features: features,
+      epistemic: epistemic
+    } do
       # Valid case
       valid_platform_gates = %{
         verdict: :post,
@@ -119,21 +137,30 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
       assert is_map(data2)
     end
 
-    test "never raises exceptions with invalid inputs", %{features: features, epistemic: epistemic} do
+    test "never raises exceptions with invalid inputs", %{
+      features: features,
+      epistemic: epistemic
+    } do
       # Test various invalid inputs that should NOT raise
       invalid_inputs = [
-        {nil, nil, nil, nil, nil},  # All nil
-        {"string", 123, :atom, [], %{}},  # Wrong types for features/epistemic
-        {features, "invalid", epistemic, "not a number", :invalid_action},  # Wrong types
-        {%{}, %{}, %{}, -999.0, nil},  # Empty maps, out of range confidence
-        {features, %{platform_gates: "wrong"}, epistemic, 2.0, :post}  # Wrong structure
+        # All nil
+        {nil, nil, nil, nil, nil},
+        # Wrong types for features/epistemic
+        {"string", 123, :atom, [], %{}},
+        # Wrong types
+        {features, "invalid", epistemic, "not a number", :invalid_action},
+        # Empty maps, out of range confidence
+        {%{}, %{}, %{}, -999.0, nil},
+        # Wrong structure
+        {features, %{platform_gates: "wrong"}, epistemic, 2.0, :post}
       ]
 
       for input_tuple <- invalid_inputs do
-        {f, pg, e, c, a} = case input_tuple do
-          {f, pg, e, c, a} -> {f, pg, e, c, a}
-          _ -> {nil, nil, nil, nil, nil}
-        end
+        {f, pg, e, c, a} =
+          case input_tuple do
+            {f, pg, e, c, a} -> {f, pg, e, c, a}
+            _ -> {nil, nil, nil, nil, nil}
+          end
 
         # Should not raise any exception
         result = AlgorithmicLens.build(f, pg, e, c, a)
@@ -153,13 +180,15 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
       }
 
       # nil epistemic should not crash
-      assert {:ok, result} = AlgorithmicLens.build(
-        features,
-        platform_gates,
-        nil,  # nil epistemic
-        0.8,
-        :post
-      )
+      assert {:ok, result} =
+               AlgorithmicLens.build(
+                 features,
+                 platform_gates,
+                 # nil epistemic
+                 nil,
+                 0.8,
+                 :post
+               )
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -177,13 +206,14 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
         # Missing platform_scores
       }
 
-      assert {:ok, result} = AlgorithmicLens.build(
-        features,
-        platform_gates,
-        epistemic,
-        0.75,
-        :post
-      )
+      assert {:ok, result} =
+               AlgorithmicLens.build(
+                 features,
+                 platform_gates,
+                 epistemic,
+                 0.75,
+                 :post
+               )
 
       assert is_map(result)
       assert Map.has_key?(result, :platform_lens)
@@ -198,17 +228,19 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
         %{verdict: :post, platform_scores: "string"},
         %{verdict: :post, platform_scores: 123},
         %{verdict: :post, platform_scores: :atom},
-        %{verdict: :post, platform_scores: [{"x", 0.7}, {"linkedin", 0.8}]},  # List of tuples
+        # List of tuples
+        %{verdict: :post, platform_scores: [{"x", 0.7}, {"linkedin", 0.8}]}
       ]
 
       for platform_gates <- test_cases do
-        assert {:ok, result} = AlgorithmicLens.build(
-          features,
-          platform_gates,
-          epistemic,
-          0.8,
-          :post
-        )
+        assert {:ok, result} =
+                 AlgorithmicLens.build(
+                   features,
+                   platform_gates,
+                   epistemic,
+                   0.8,
+                   :post
+                 )
 
         assert is_map(result)
         assert Map.has_key?(result, :platform_lens)
@@ -217,23 +249,31 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
       end
     end
 
-    test "normalizes confidence values to valid range", %{features: features, epistemic: epistemic} do
+    test "normalizes confidence values to valid range", %{
+      features: features,
+      epistemic: epistemic
+    } do
       platform_gates = %{
         verdict: :post,
         platform_scores: %{
-          "x" => 2.5,  # Out of range
-          "linkedin" => -0.3,  # Negative
-          "instagram" => "not a number"  # Invalid type
+          # Out of range
+          "x" => 2.5,
+          # Negative
+          "linkedin" => -0.3,
+          # Invalid type
+          "instagram" => "not a number"
         }
       }
 
-      assert {:ok, result} = AlgorithmicLens.build(
-        features,
-        platform_gates,
-        epistemic,
-        999.0,  # Out of range confidence
-        :post
-      )
+      assert {:ok, result} =
+               AlgorithmicLens.build(
+                 features,
+                 platform_gates,
+                 epistemic,
+                 # Out of range confidence
+                 999.0,
+                 :post
+               )
 
       assert is_map(result)
 
@@ -249,15 +289,23 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
       end
     end
 
-    test "provides partial results even with internal processing errors", %{features: features, epistemic: epistemic} do
+    test "provides partial results even with internal processing errors", %{
+      features: features,
+      epistemic: epistemic
+    } do
       # Intentionally problematic data that might cause internal errors
       platform_gates = %{
-        verdict: :unknown_verdict,  # Unknown verdict type
+        # Unknown verdict type
+        verdict: :unknown_verdict,
         platform_scores: %{
-          "" => 0.5,  # Empty platform name
-          nil => 0.6,  # nil key
-          "x" => %{nested: "object"},  # Score is not a number
-          123 => 0.7,  # Non-string key
+          # Empty platform name
+          "" => 0.5,
+          # nil key
+          nil => 0.6,
+          # Score is not a number
+          "x" => %{nested: "object"},
+          # Non-string key
+          123 => 0.7
         }
       }
 
@@ -267,13 +315,16 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
         unknown_field: %{causes: "problems"}
       }
 
-      result = AlgorithmicLens.build(
-        features,
-        platform_gates,
-        epistemic_with_errors,
-        nil,  # nil confidence
-        "invalid_action"  # Invalid action
-      )
+      result =
+        AlgorithmicLens.build(
+          features,
+          platform_gates,
+          epistemic_with_errors,
+          # nil confidence
+          nil,
+          # Invalid action
+          "invalid_action"
+        )
 
       # Should return either {:ok, result} or {:error, reason} but not crash
       case result do
@@ -312,13 +363,14 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
       }
 
       # This exact combination caused BadMapError in production
-      assert {:ok, result} = AlgorithmicLens.build(
-        features,
-        platform_gates_error,
-        epistemic_partial,
-        0.65,
-        :post
-      )
+      assert {:ok, result} =
+               AlgorithmicLens.build(
+                 features,
+                 platform_gates_error,
+                 epistemic_partial,
+                 0.65,
+                 :post
+               )
 
       assert is_map(result)
       assert result.summary.overall_reach_probability >= 0.0
@@ -345,13 +397,14 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
         }
       ]
 
-      assert {:ok, result} = AlgorithmicLens.build(
-        features,
-        complex_error,
-        epistemic,
-        0.7,
-        :post
-      )
+      assert {:ok, result} =
+               AlgorithmicLens.build(
+                 features,
+                 complex_error,
+                 epistemic,
+                 0.7,
+                 :post
+               )
 
       assert is_map(result)
       assert Map.has_key?(result, :summary)
@@ -360,27 +413,37 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
       assert map_size(result.platform_lens) == 0
     end
 
-    test "handles mixed valid and invalid platform data", %{features: features, epistemic: epistemic} do
+    test "handles mixed valid and invalid platform data", %{
+      features: features,
+      epistemic: epistemic
+    } do
       # Some platforms valid, some not
       mixed_gates = %{
         verdict: :post,
         platform_scores: %{
-          "x" => 0.8,  # Valid
-          "linkedin" => "invalid",  # Invalid score type
-          "instagram" => nil,  # nil score
-          "facebook" => 0.6,  # Valid
-          nil => 0.5,  # nil key
-          123 => 0.7  # Invalid key type
+          # Valid
+          "x" => 0.8,
+          # Invalid score type
+          "linkedin" => "invalid",
+          # nil score
+          "instagram" => nil,
+          # Valid
+          "facebook" => 0.6,
+          # nil key
+          nil => 0.5,
+          # Invalid key type
+          123 => 0.7
         }
       }
 
-      assert {:ok, result} = AlgorithmicLens.build(
-        features,
-        mixed_gates,
-        epistemic,
-        0.75,
-        :post
-      )
+      assert {:ok, result} =
+               AlgorithmicLens.build(
+                 features,
+                 mixed_gates,
+                 epistemic,
+                 0.75,
+                 :post
+               )
 
       assert is_map(result)
       assert Map.has_key?(result, :platform_lens)
@@ -393,6 +456,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
       for {platform, analysis} <- result.platform_lens do
         assert is_binary(platform) or is_atom(platform)
         assert is_map(analysis)
+
         if Map.has_key?(analysis, :reach_score) do
           assert is_number(analysis.reach_score)
           assert analysis.reach_score >= 0.0
@@ -414,13 +478,14 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
       ]
 
       for platform_gates <- test_cases do
-        assert {:ok, result} = AlgorithmicLens.build(
-          features,
-          platform_gates,
-          epistemic,
-          0.7,
-          :post
-        )
+        assert {:ok, result} =
+                 AlgorithmicLens.build(
+                   features,
+                   platform_gates,
+                   epistemic,
+                   0.7,
+                   :post
+                 )
 
         # Summary must have at least overall_reach_probability
         assert Map.has_key?(result.summary, :overall_reach_probability)
@@ -431,18 +496,32 @@ defmodule Sparkline.Analysis.AlgorithmicLensRegressionTest do
 
         # Confidence level might be a string or atom
         confidence = result.summary[:confidence_level] || result.summary["confidence_level"]
+
         if confidence do
           assert confidence in [:high, :medium, :low, "high", "medium", "low"]
         end
 
         # Recommended action might be a string or atom
         action = result.summary[:recommended_action] || result.summary["recommended_action"]
+
         if action do
-          assert action in [:strong_post, :post, :review, :skip, "strong_post", "post", "review", "skip"]
+          assert action in [
+                   :strong_post,
+                   :post,
+                   :review,
+                   :skip,
+                   "strong_post",
+                   "post",
+                   "review",
+                   "skip"
+                 ]
         end
 
         # Platform analysis available might be string or boolean
-        available = result.summary[:platform_analysis_available] || result.summary["platform_analysis_available"]
+        available =
+          result.summary[:platform_analysis_available] ||
+            result.summary["platform_analysis_available"]
+
         if available != nil do
           assert is_boolean(available) or available in ["true", "false"]
         end

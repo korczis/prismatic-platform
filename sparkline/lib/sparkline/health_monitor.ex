@@ -122,10 +122,11 @@ defmodule Sparkline.HealthMonitor do
 
   @impl true
   def handle_call({:service_healthy?, service}, _from, state) do
-    healthy? = case Map.get(state.checks, service) do
-      %HealthCheck{status: :healthy} -> true
-      _ -> false
-    end
+    healthy? =
+      case Map.get(state.checks, service) do
+        %HealthCheck{status: :healthy} -> true
+        _ -> false
+      end
 
     {:reply, healthy?, state}
   end
@@ -154,20 +155,21 @@ defmodule Sparkline.HealthMonitor do
 
   @impl true
   def handle_cast({:record_metric, name, value, unit}, state) do
-    metric = Map.get(state.metrics, name, %{
-      count: 0,
-      sum: 0,
-      min: nil,
-      max: nil,
-      unit: unit
-    })
+    metric =
+      Map.get(state.metrics, name, %{
+        count: 0,
+        sum: 0,
+        min: nil,
+        max: nil,
+        unit: unit
+      })
 
     updated_metric = %{
-      metric |
-      count: metric.count + 1,
-      sum: metric.sum + value,
-      min: min(metric.min || value, value),
-      max: max(metric.max || value, value)
+      metric
+      | count: metric.count + 1,
+        sum: metric.sum + value,
+        min: min(metric.min || value, value),
+        max: max(metric.max || value, value)
     }
 
     new_state = put_in(state.metrics[name], updated_metric)
@@ -186,10 +188,10 @@ defmodule Sparkline.HealthMonitor do
     end
 
     new_state = %{
-      state |
-      status: new_status,
-      checks: checks,
-      last_check: DateTime.utc_now()
+      state
+      | status: new_status,
+        checks: checks,
+        last_check: DateTime.utc_now()
     }
 
     # Schedule next check
@@ -214,7 +216,7 @@ defmodule Sparkline.HealthMonitor do
     start_time = System.monotonic_time(:millisecond)
 
     try do
-      result = Repo.query!("SELECT 1", [])
+      _result = Repo.query!("SELECT 1", [])
       latency = System.monotonic_time(:millisecond) - start_time
 
       if latency < 100 do
@@ -364,13 +366,15 @@ defmodule Sparkline.HealthMonitor do
   end
 
   defp determine_overall_status(checks) do
-    unhealthy_count = Enum.count(checks, fn {_, check} ->
-      check.status == :unhealthy
-    end)
+    unhealthy_count =
+      Enum.count(checks, fn {_, check} ->
+        check.status == :unhealthy
+      end)
 
-    degraded_count = Enum.count(checks, fn {_, check} ->
-      check.status == :degraded
-    end)
+    degraded_count =
+      Enum.count(checks, fn {_, check} ->
+        check.status == :degraded
+      end)
 
     cond do
       unhealthy_count >= @unhealthy_threshold -> @status_unhealthy
@@ -381,12 +385,13 @@ defmodule Sparkline.HealthMonitor do
 
   defp format_checks(checks) do
     Map.new(checks, fn {name, check} ->
-      {name, %{
-        status: check.status,
-        message: check.message,
-        latency: check.latency,
-        last_success: check.last_success
-      }}
+      {name,
+       %{
+         status: check.status,
+         message: check.message,
+         latency: check.latency,
+         last_success: check.last_success
+       }}
     end)
   end
 
@@ -394,13 +399,14 @@ defmodule Sparkline.HealthMonitor do
     Map.new(metrics, fn {name, metric} ->
       avg = if metric.count > 0, do: Float.round(metric.sum / metric.count, 2), else: 0
 
-      {name, %{
-        count: metric.count,
-        average: avg,
-        min: metric.min,
-        max: metric.max,
-        unit: metric.unit
-      }}
+      {name,
+       %{
+         count: metric.count,
+         average: avg,
+         min: metric.min,
+         max: metric.max,
+         unit: metric.unit
+       }}
     end)
   end
 

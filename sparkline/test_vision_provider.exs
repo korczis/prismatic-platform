@@ -12,7 +12,11 @@ openai_key = System.get_env("OPENAI_API_KEY")
 vision_provider = System.get_env("VISION_PROVIDER")
 
 IO.puts("Environment Variables:")
-IO.puts("  ANTHROPIC_API_KEY: #{if anthropic_key, do: "✓ Set (#{String.slice(anthropic_key || "", 0..9)}...)", else: "✗ Not set"}")
+
+IO.puts(
+  "  ANTHROPIC_API_KEY: #{if anthropic_key, do: "✓ Set (#{String.slice(anthropic_key || "", 0..9)}...)", else: "✗ Not set"}"
+)
+
 IO.puts("  OPENAI_API_KEY: #{if openai_key, do: "✓ Set", else: "✗ Not set"}")
 IO.puts("  VISION_PROVIDER: #{vision_provider || "(not set - will auto-detect)"}")
 IO.puts("")

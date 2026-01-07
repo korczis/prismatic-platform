@@ -29,7 +29,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
     setup do
       # Set up telemetry handler
       test_pid = self()
-      handler_id = "vision_test_#{:rand.uniform(999999)}"
+      handler_id = "vision_test_#{:rand.uniform(999_999)}"
 
       events = [
         [:sparkline, :vision, :start],
@@ -65,17 +65,18 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
       # Mock successful vision analysis
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image_bytes, _opts ->
-        {:ok, %{
-          confidence: 0.85,
-          perception: %{
-            visual_elements: ["person", "outdoor"],
-            dominant_colors: ["blue", "green"]
-          },
-          algorithmic_analysis: %{
-            composition_score: 0.78,
-            visual_appeal: 0.82
-          }
-        }}
+        {:ok,
+         %{
+           confidence: 0.85,
+           perception: %{
+             visual_elements: ["person", "outdoor"],
+             dominant_colors: ["blue", "green"]
+           },
+           algorithmic_analysis: %{
+             composition_score: 0.78,
+             visual_appeal: 0.82
+           }
+         }}
       end)
 
       # Make API request with image
@@ -91,18 +92,18 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
       assert json_response(conn, 200)
 
       # Verify image ingestion events
-      assert_receive {:telemetry_event, [:sparkline, :image, :ingest, :start],
-                     _, %{request_id: img_request_id}}
+      assert_receive {:telemetry_event, [:sparkline, :image, :ingest, :start], _,
+                      %{request_id: img_request_id}}
 
-      assert_receive {:telemetry_event, [:sparkline, :image, :ingest, :stop],
-                     _, %{request_id: ^img_request_id}}
+      assert_receive {:telemetry_event, [:sparkline, :image, :ingest, :stop], _,
+                      %{request_id: ^img_request_id}}
 
       # Verify vision analysis events
-      assert_receive {:telemetry_event, [:sparkline, :vision, :start],
-                     %{system_time: _}, vision_start_metadata}
+      assert_receive {:telemetry_event, [:sparkline, :vision, :start], %{system_time: _},
+                      vision_start_metadata}
 
-      assert_receive {:telemetry_event, [:sparkline, :vision, :stop],
-                     %{duration: duration}, vision_stop_metadata}
+      assert_receive {:telemetry_event, [:sparkline, :vision, :stop], %{duration: duration},
+                      vision_stop_metadata}
 
       # Check vision metadata
       assert vision_start_metadata.provider == "openai"
@@ -138,8 +139,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
       assert response["meta"]["vision_analyzed"] == false
 
       # Verify vision error event
-      assert_receive {:telemetry_event, [:sparkline, :vision, :error],
-                     %{duration: duration}, metadata}
+      assert_receive {:telemetry_event, [:sparkline, :vision, :error], %{duration: duration},
+                      metadata}
 
       assert metadata.error_code == :vision_api_error
       assert metadata.duration_ms > 0
@@ -175,12 +176,12 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
       assert is_binary(request_id)
 
       # Image ingestion should have the request_id
-      assert_receive {:telemetry_event, [:sparkline, :image, :ingest, :start],
-                     _, %{request_id: image_req_id}}
+      assert_receive {:telemetry_event, [:sparkline, :image, :ingest, :start], _,
+                      %{request_id: image_req_id}}
 
       # Vision analysis should have the same base request_id
-      assert_receive {:telemetry_event, [:sparkline, :vision, :start],
-                     _, %{request_id: vision_req_id}}
+      assert_receive {:telemetry_event, [:sparkline, :vision, :start], _,
+                      %{request_id: vision_req_id}}
 
       # They should be related (same base ID)
       assert String.contains?(image_req_id, String.slice(request_id, 0..10))
@@ -192,7 +193,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
     setup do
       # Set up telemetry handler
       test_pid = self()
-      handler_id = "metadata_test_#{:rand.uniform(999999)}"
+      handler_id = "metadata_test_#{:rand.uniform(999_999)}"
 
       events = [
         [:sparkline, :vision, :start],
@@ -236,8 +237,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
 
       post(conn, "/api/sparkline/v1/analyze", params)
 
-      assert_receive {:telemetry_event, [:sparkline, :vision, :stop],
-                     _measurements, metadata}
+      assert_receive {:telemetry_event, [:sparkline, :vision, :stop], _measurements, metadata}
 
       # Verify all required fields
       required_fields = [:request_id, :provider, :platform, :duration_ms, :confidence]
@@ -267,8 +267,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
 
       post(conn, "/api/sparkline/v1/analyze", params)
 
-      assert_receive {:telemetry_event, [:sparkline, :vision, :error],
-                     _measurements, metadata}
+      assert_receive {:telemetry_event, [:sparkline, :vision, :error], _measurements, metadata}
 
       # Verify error event fields
       required_fields = [:request_id, :provider, :duration_ms, :error_code]
@@ -286,7 +285,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
     setup do
       # Set up telemetry handler
       test_pid = self()
-      handler_id = "perf_test_#{:rand.uniform(999999)}"
+      handler_id = "perf_test_#{:rand.uniform(999_999)}"
 
       events = [
         [:sparkline, :image, :ingest, :stop],
@@ -337,16 +336,17 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
 
       # Check telemetry events have duration
       assert_receive {:telemetry_event, [:sparkline, :image, :ingest, :stop],
-                     %{duration: img_duration}, %{duration_ms: img_duration_ms}}
+                      %{duration: img_duration}, %{duration_ms: img_duration_ms}}
 
-      assert_receive {:telemetry_event, [:sparkline, :vision, :stop],
-                     %{duration: vis_duration}, %{duration_ms: vis_duration_ms}}
+      assert_receive {:telemetry_event, [:sparkline, :vision, :stop], %{duration: vis_duration},
+                      %{duration_ms: vis_duration_ms}}
 
       # Durations should be positive
       assert img_duration > 0
       assert img_duration_ms > 0
       assert vis_duration > 0
-      assert vis_duration_ms >= 10  # We added 10ms sleep
+      # We added 10ms sleep
+      assert vis_duration_ms >= 10
     end
   end
 end

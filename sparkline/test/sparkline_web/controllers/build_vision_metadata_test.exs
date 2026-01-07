@@ -22,11 +22,11 @@ defmodule SparklineWeb.SparklineAnalyzeController.BuildVisionMetadataTest do
       result = apply_private(:build_vision_metadata, [input, nil])
 
       assert result == %{
-        status: "skipped",
-        provider: nil,
-        duration_ms: nil,
-        confidence: nil
-      }
+               status: "skipped",
+               provider: nil,
+               duration_ms: nil,
+               confidence: nil
+             }
     end
 
     test "handles image input with no vision results" do
@@ -38,11 +38,11 @@ defmodule SparklineWeb.SparklineAnalyzeController.BuildVisionMetadataTest do
       result = apply_private(:build_vision_metadata, [input, nil])
 
       assert result == %{
-        status: "skipped",
-        provider: nil,
-        duration_ms: nil,
-        confidence: nil
-      }
+               status: "skipped",
+               provider: nil,
+               duration_ms: nil,
+               confidence: nil
+             }
     end
 
     test "handles image input with Vision.AnalysisResult struct" do
@@ -79,11 +79,11 @@ defmodule SparklineWeb.SparklineAnalyzeController.BuildVisionMetadataTest do
       result = apply_private(:build_vision_metadata, [input, nil])
 
       assert result == %{
-        status: "success",
-        provider: "openai",
-        duration_ms: 1234,
-        confidence: 0.82
-      }
+               status: "success",
+               provider: "openai",
+               duration_ms: 1234,
+               confidence: 0.82
+             }
     end
 
     test "handles image input with plain map vision results" do
@@ -106,11 +106,11 @@ defmodule SparklineWeb.SparklineAnalyzeController.BuildVisionMetadataTest do
       result = apply_private(:build_vision_metadata, [input, nil])
 
       assert result == %{
-        status: "success",
-        provider: "openai",
-        duration_ms: 987,
-        confidence: 0.77
-      }
+               status: "success",
+               provider: "openai",
+               duration_ms: 987,
+               confidence: 0.77
+             }
     end
 
     test "handles vision failure with error message" do
@@ -126,12 +126,12 @@ defmodule SparklineWeb.SparklineAnalyzeController.BuildVisionMetadataTest do
       result = apply_private(:build_vision_metadata, [input, nil])
 
       assert result == %{
-        status: "failed",
-        provider: nil,
-        duration_ms: 100,
-        confidence: nil,
-        warning_code: "vision_failed"
-      }
+               status: "failed",
+               provider: nil,
+               duration_ms: 100,
+               confidence: nil,
+               warning_code: "vision_failed"
+             }
     end
 
     test "handles vision failure without error message" do
@@ -146,11 +146,11 @@ defmodule SparklineWeb.SparklineAnalyzeController.BuildVisionMetadataTest do
       result = apply_private(:build_vision_metadata, [input, nil])
 
       assert result == %{
-        status: "failed",
-        provider: nil,
-        duration_ms: 50,
-        confidence: nil
-      }
+               status: "failed",
+               provider: nil,
+               duration_ms: 50,
+               confidence: nil
+             }
     end
 
     test "handles malformed confidence values gracefully" do
@@ -170,11 +170,11 @@ defmodule SparklineWeb.SparklineAnalyzeController.BuildVisionMetadataTest do
       result = apply_private(:build_vision_metadata, [input, nil])
 
       assert result == %{
-        status: "success",
-        provider: "openai",
-        duration_ms: 500,
-        confidence: nil
-      }
+               status: "success",
+               provider: "openai",
+               duration_ms: 500,
+               confidence: nil
+             }
     end
 
     test "handles Vision.AnalysisResult with nil confidence" do
@@ -196,11 +196,11 @@ defmodule SparklineWeb.SparklineAnalyzeController.BuildVisionMetadataTest do
       result = apply_private(:build_vision_metadata, [input, nil])
 
       assert result == %{
-        status: "success",
-        provider: "openai",
-        duration_ms: 2000,
-        confidence: nil
-      }
+               status: "success",
+               provider: "openai",
+               duration_ms: 2000,
+               confidence: nil
+             }
     end
   end
 

@@ -19,7 +19,12 @@ defmodule Sparkline.Analysis.TraitAnalysisPerformanceTest do
       }
 
       weak_signals = [
-        %{type: :emotional, impact: :positive, confidence: 0.8, description: "High emotional intensity"},
+        %{
+          type: :emotional,
+          impact: :positive,
+          confidence: 0.8,
+          description: "High emotional intensity"
+        },
         %{type: :trend, impact: :positive, confidence: 0.7, description: "Trending topic"},
         %{type: :format, impact: :positive, confidence: 0.9, description: "List format"},
         %{type: :network, impact: :positive, confidence: 0.6, description: "Network effects"},
@@ -29,13 +34,18 @@ defmodule Sparkline.Analysis.TraitAnalysisPerformanceTest do
       {:ok, features: features, weak_signals: weak_signals}
     end
 
-    test "trait profile building completes under 5ms", %{features: features, weak_signals: weak_signals} do
-      times = for _ <- 1..100 do
-        start = System.monotonic_time(:microsecond)
-        _result = TraitProfileBuilder.build(features, weak_signals)
-        stop = System.monotonic_time(:microsecond)
-        (stop - start) / 1000  # Convert to milliseconds
-      end
+    test "trait profile building completes under 5ms", %{
+      features: features,
+      weak_signals: weak_signals
+    } do
+      times =
+        for _ <- 1..100 do
+          start = System.monotonic_time(:microsecond)
+          _result = TraitProfileBuilder.build(features, weak_signals)
+          stop = System.monotonic_time(:microsecond)
+          # Convert to milliseconds
+          (stop - start) / 1000
+        end
 
       avg_time = Enum.sum(times) / length(times)
       max_time = Enum.max(times)
@@ -51,7 +61,9 @@ defmodule Sparkline.Analysis.TraitAnalysisPerformanceTest do
     test "virality scoring completes under 5ms" do
       # Simulate modality expressions
       modality_expressions = %{
-        PrismaticModalities.EmotionalExpression.EmotionalContagionSusceptibility => %{expression_level: 0.8},
+        PrismaticModalities.EmotionalExpression.EmotionalContagionSusceptibility => %{
+          expression_level: 0.8
+        },
         PrismaticModalities.EmotionalExpression.JoyExpressionIntensity => %{expression_level: 0.7},
         PrismaticModalities.SocialInteraction.SocialInfluenceTactics => %{expression_level: 0.6},
         PrismaticModalities.SocialInteraction.SocialInitiationStyle => %{expression_level: 0.5},
@@ -61,12 +73,14 @@ defmodule Sparkline.Analysis.TraitAnalysisPerformanceTest do
         PrismaticModalities.TaskAchievement.CompetitionEngagement => %{expression_level: 0.45}
       }
 
-      times = for _ <- 1..100 do
-        start = System.monotonic_time(:microsecond)
-        _result = ViralityScorer.score(modality_expressions)
-        stop = System.monotonic_time(:microsecond)
-        (stop - start) / 1000  # Convert to milliseconds
-      end
+      times =
+        for _ <- 1..100 do
+          start = System.monotonic_time(:microsecond)
+          _result = ViralityScorer.score(modality_expressions)
+          stop = System.monotonic_time(:microsecond)
+          # Convert to milliseconds
+          (stop - start) / 1000
+        end
 
       avg_time = Enum.sum(times) / length(times)
       max_time = Enum.max(times)
@@ -79,30 +93,37 @@ defmodule Sparkline.Analysis.TraitAnalysisPerformanceTest do
       assert max_time < 10.0, "Max time #{max_time}ms exceeds 10ms limit"
     end
 
-    test "combined trait analysis pipeline completes under 15ms target", %{features: features, weak_signals: weak_signals} do
+    test "combined trait analysis pipeline completes under 15ms target", %{
+      features: features,
+      weak_signals: weak_signals
+    } do
       # Simulate the full pipeline with mock modality expressions
       modality_expressions = %{
-        PrismaticModalities.EmotionalExpression.EmotionalContagionSusceptibility => %{expression_level: 0.8},
+        PrismaticModalities.EmotionalExpression.EmotionalContagionSusceptibility => %{
+          expression_level: 0.8
+        },
         PrismaticModalities.EmotionalExpression.JoyExpressionIntensity => %{expression_level: 0.7},
         PrismaticModalities.SocialInteraction.SocialInfluenceTactics => %{expression_level: 0.6},
         PrismaticModalities.VerbalCommunication.NarrativeConstruction => %{expression_level: 0.9}
       }
 
-      times = for _ <- 1..100 do
-        start = System.monotonic_time(:microsecond)
+      times =
+        for _ <- 1..100 do
+          start = System.monotonic_time(:microsecond)
 
-        # Step 1: Build trait profile
-        trait_profile = TraitProfileBuilder.build(features, weak_signals)
+          # Step 1: Build trait profile
+          trait_profile = TraitProfileBuilder.build(features, weak_signals)
 
-        # Step 2: Score virality (simulating without actual PrismaticModalities call)
-        virality_scores = ViralityScorer.score(modality_expressions)
+          # Step 2: Score virality (simulating without actual PrismaticModalities call)
+          virality_scores = ViralityScorer.score(modality_expressions)
 
-        # Step 3: Generate insights
-        _insights = ViralityScorer.generate_insights(virality_scores)
+          # Step 3: Generate insights
+          _insights = ViralityScorer.generate_insights(virality_scores)
 
-        stop = System.monotonic_time(:microsecond)
-        (stop - start) / 1000  # Convert to milliseconds
-      end
+          stop = System.monotonic_time(:microsecond)
+          # Convert to milliseconds
+          (stop - start) / 1000
+        end
 
       avg_time = Enum.sum(times) / length(times)
       max_time = Enum.max(times)
@@ -133,10 +154,11 @@ defmodule Sparkline.Analysis.TraitAnalysisPerformanceTest do
       ]
 
       # Build multiple times and ensure results are identical (except timestamp)
-      results = for _ <- 1..10 do
-        TraitProfileBuilder.build(features, weak_signals)
-        |> Map.delete(:_timestamp)
-      end
+      results =
+        for _ <- 1..10 do
+          TraitProfileBuilder.build(features, weak_signals)
+          |> Map.delete(:_timestamp)
+        end
 
       first_result = List.first(results)
       assert Enum.all?(results, &(&1 == first_result)), "Trait analysis must be deterministic"
@@ -157,14 +179,15 @@ defmodule Sparkline.Analysis.TraitAnalysisPerformanceTest do
       engagement_triggers: [:question, :call_to_action, :urgency, :social_proof]
     }
 
-    large_signals = for i <- 1..50 do
-      %{
-        type: Enum.random([:emotional, :trend, :format, :network, :platform]),
-        impact: :positive,
-        confidence: :rand.uniform(),
-        description: "Signal #{i}"
-      }
-    end
+    large_signals =
+      for i <- 1..50 do
+        %{
+          type: Enum.random([:emotional, :trend, :format, :network, :platform]),
+          impact: :positive,
+          confidence: :rand.uniform(),
+          description: "Signal #{i}"
+        }
+      end
 
     start = System.monotonic_time(:millisecond)
     result = TraitProfileBuilder.build(large_features, large_signals)

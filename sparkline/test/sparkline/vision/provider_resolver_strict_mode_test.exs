@@ -49,7 +49,8 @@ defmodule Sparkline.Vision.ProviderResolverStrictModeTest do
     test "returns error when :mock provider is explicitly requested" do
       System.put_env("VISION_NO_MOCK", "1")
 
-      assert {:error, :vision_provider_required} = ProviderResolver.resolve_provider(provider: :mock)
+      assert {:error, :vision_provider_required} =
+               ProviderResolver.resolve_provider(provider: :mock)
     end
 
     test "returns anthropic when key is present" do

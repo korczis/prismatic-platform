@@ -392,7 +392,8 @@ defmodule Sparkline.Analysis.CoreEngineFixesTest do
 
       # Result should have some core fields even if trait analysis fails
       # Check for the existence of core analysis results
-      assert Map.has_key?(result, :result) || Map.has_key?(result, :analysis_type) || Map.has_key?(result, :distribution) || Map.has_key?(result, :platform_gates)
+      assert Map.has_key?(result, :result) || Map.has_key?(result, :analysis_type) ||
+               Map.has_key?(result, :distribution) || Map.has_key?(result, :platform_gates)
 
       # Should have confidence score somewhere
       if Map.has_key?(result, :result) && is_map(result.result) do

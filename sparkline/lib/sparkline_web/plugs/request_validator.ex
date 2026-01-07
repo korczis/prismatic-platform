@@ -67,9 +67,11 @@ defmodule SparklineWeb.Plugs.RequestValidator do
       %Plug.Conn.Unfetched{} ->
         # Params haven't been fetched yet, nothing to sanitize
         conn
+
       params when is_map(params) ->
         sanitized_params = sanitize_map(params)
         %{conn | params: sanitized_params}
+
       _ ->
         conn
     end

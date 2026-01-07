@@ -34,13 +34,16 @@ defmodule SparklineWeb.CannotAnalyzeResponseTest do
 
       # Mock vision analyzer to return preflight rejection for resize timeout
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _image_data, _opts ->
-        {:error, {:vision_rejected, {:resize_timeout, %{
-          status: :rejected,
-          rejection_reason: :resize_timeout,
-          error: "Image resize timed out after 100ms",
-          resize_attempted: true,
-          original_dimensions: {6000, 4000}
-        }}}}
+        {:error,
+         {:vision_rejected,
+          {:resize_timeout,
+           %{
+             status: :rejected,
+             rejection_reason: :resize_timeout,
+             error: "Image resize timed out after 100ms",
+             resize_attempted: true,
+             original_dimensions: {6000, 4000}
+           }}}}
       end)
 
       request_params = %{
@@ -97,13 +100,16 @@ defmodule SparklineWeb.CannotAnalyzeResponseTest do
 
       # Mock vision analyzer to return preflight rejection for resize failure
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _image_data, _opts ->
-        {:error, {:vision_rejected, {:resize_failed, %{
-          status: :rejected,
-          rejection_reason: :resize_failed,
-          error: "Failed to resize image: resize operation failed",
-          resize_attempted: true,
-          original_dimensions: {8000, 6000}
-        }}}}
+        {:error,
+         {:vision_rejected,
+          {:resize_failed,
+           %{
+             status: :rejected,
+             rejection_reason: :resize_failed,
+             error: "Failed to resize image: resize operation failed",
+             resize_attempted: true,
+             original_dimensions: {8000, 6000}
+           }}}}
       end)
 
       request_params = %{
@@ -140,13 +146,16 @@ defmodule SparklineWeb.CannotAnalyzeResponseTest do
 
       # Mock vision analyzer to return preflight rejection for resize timeout
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _image_data, _opts ->
-        {:error, {:vision_rejected, {:resize_timeout, %{
-          status: :rejected,
-          rejection_reason: :resize_timeout,
-          error: "Image resize timed out after 100ms",
-          resize_attempted: true,
-          original_dimensions: {5000, 4000}
-        }}}}
+        {:error,
+         {:vision_rejected,
+          {:resize_timeout,
+           %{
+             status: :rejected,
+             rejection_reason: :resize_timeout,
+             error: "Image resize timed out after 100ms",
+             resize_attempted: true,
+             original_dimensions: {5000, 4000}
+           }}}}
       end)
 
       request_params = %{
@@ -184,13 +193,16 @@ defmodule SparklineWeb.CannotAnalyzeResponseTest do
 
       # Mock vision analyzer to return preflight rejection
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _image_data, _opts ->
-        {:error, {:vision_rejected, {:resize_failed, %{
-          status: :rejected,
-          rejection_reason: :resize_failed,
-          error: "Failed to resize image: resize operation failed",
-          resize_attempted: true,
-          original_dimensions: {5500, 3500}
-        }}}}
+        {:error,
+         {:vision_rejected,
+          {:resize_failed,
+           %{
+             status: :rejected,
+             rejection_reason: :resize_failed,
+             error: "Failed to resize image: resize operation failed",
+             resize_attempted: true,
+             original_dimensions: {5500, 3500}
+           }}}}
       end)
 
       request_params = %{
@@ -240,13 +252,16 @@ defmodule SparklineWeb.CannotAnalyzeResponseTest do
 
       # Mock vision analyzer to return preflight rejection
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _image_data, _opts ->
-        {:error, {:vision_rejected, {:resize_timeout, %{
-          status: :rejected,
-          rejection_reason: :resize_timeout,
-          error: "Image resize timed out after 100ms",
-          resize_attempted: true,
-          original_dimensions: {7000, 5000}
-        }}}}
+        {:error,
+         {:vision_rejected,
+          {:resize_timeout,
+           %{
+             status: :rejected,
+             rejection_reason: :resize_timeout,
+             error: "Image resize timed out after 100ms",
+             resize_attempted: true,
+             original_dimensions: {7000, 5000}
+           }}}}
       end)
 
       request_params = %{
@@ -283,19 +298,39 @@ defmodule SparklineWeb.CannotAnalyzeResponseTest do
     # Create minimal valid PNG header with specified dimensions (will trigger resize)
     <<
       # PNG signature
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
       # IHDR chunk length (13 bytes)
-      0x00, 0x00, 0x00, 0x0D,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
       # IHDR chunk type
-      0x49, 0x48, 0x44, 0x52,
+      0x49,
+      0x48,
+      0x44,
+      0x52,
       # Width (big-endian 32-bit)
       width::32,
       # Height (big-endian 32-bit)
       height::32,
       # Bit depth, color type, compression, filter, interlace
-      0x08, 0x02, 0x00, 0x00, 0x00,
+      0x08,
+      0x02,
+      0x00,
+      0x00,
+      0x00,
       # CRC (placeholder)
-      0x00, 0x00, 0x00, 0x00
+      0x00,
+      0x00,
+      0x00,
+      0x00
     >>
   end
 

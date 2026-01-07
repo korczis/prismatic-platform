@@ -98,13 +98,16 @@ defmodule Sparkline.Vision.ImagePreflightVixTest do
       # Check dimensions
       {width, height} = metadata.dimensions
       assert max(width, height) == 4096
-      assert width == 4096  # Landscape, so width should be max
-      assert height == round(7500 * (4096 / 10000))  # Proportional height
+      # Landscape, so width should be max
+      assert width == 4096
+      # Proportional height
+      assert height == round(7500 * (4096 / 10000))
 
       # Should have timing info
       assert is_integer(metadata.resize_duration_ms)
       assert metadata.resize_duration_ms > 0
-      assert metadata.resize_duration_ms < 100  # Should be under timeout
+      # Should be under timeout
+      assert metadata.resize_duration_ms < 100
 
       Logger.info("✅ Huge image resized in #{metadata.resize_duration_ms}ms")
     end
@@ -119,7 +122,8 @@ defmodule Sparkline.Vision.ImagePreflightVixTest do
       elapsed = System.monotonic_time(:millisecond) - start_time
 
       # Should complete within reasonable bounds (timeout + overhead)
-      assert elapsed < 150  # 100ms timeout + 50ms overhead allowance
+      # 100ms timeout + 50ms overhead allowance
+      assert elapsed < 150
 
       case result do
         {:ok, _, metadata} ->
@@ -145,7 +149,8 @@ defmodule Sparkline.Vision.ImagePreflightVixTest do
       assert metadata.original_dimensions == {5000, 3750}
 
       # Output should be JPEG
-      assert resized_data =~ ~r/^\xFF\xD8/  # JPEG magic bytes
+      # JPEG magic bytes
+      assert resized_data =~ ~r/^\xFF\xD8/
 
       Logger.info("✅ JPEG image resized successfully")
     end
@@ -159,7 +164,8 @@ defmodule Sparkline.Vision.ImagePreflightVixTest do
       assert metadata.status == :resized
 
       # Even though input is PNG, output is JPEG for efficiency
-      assert resized_data =~ ~r/^\xFF\xD8/  # JPEG magic bytes
+      # JPEG magic bytes
+      assert resized_data =~ ~r/^\xFF\xD8/
 
       Logger.info("✅ PNG image resized to JPEG successfully")
     end
@@ -201,7 +207,8 @@ defmodule Sparkline.Vision.ImagePreflightVixTest do
 
       assert_receive {:telemetry, [:sparkline, :vision, :preflight_resize_attempted],
                       %{original_width: 6000, original_height: 4500},
-                      %{target_dimensions: {4096, _}}}, 1000
+                      %{target_dimensions: {4096, _}}},
+                     1000
 
       :telemetry.detach(handler_id)
       Logger.info("✅ Telemetry events properly emitted")

@@ -36,7 +36,7 @@ defmodule Sparkline.Vision.ImagePreflightTest do
       with_mocks([
         {Vix.Vips.Image, [],
          [
-           new_from_buffer: fn _ -> {:ok, %{width: 4878, height: 3252}} end,
+           new_from_buffer: fn _ -> {:ok, %{width: 4878, height: 3252}} end
          ]},
         {Vix.Vips.Operation, [],
          [
@@ -55,21 +55,23 @@ defmodule Sparkline.Vision.ImagePreflightTest do
         assert metadata.resize_attempted == true
         assert metadata.original_dimensions == {4878, 3252}
         assert is_integer(metadata.resize_duration_ms)
-        assert metadata.resize_duration_ms >= 100  # Should be around 100ms due to timeout
+        # Should be around 100ms due to timeout
+        assert metadata.resize_duration_ms >= 100
       end
     end
 
     test "successfully resizes oversized image within timeout" do
       # Create oversized image
       oversized_png = create_test_png(5000, 4000)
-      resized_data = create_test_png(4096, 3277)  # Aspect ratio preserved
+      # Aspect ratio preserved
+      resized_data = create_test_png(4096, 3277)
 
       # Mock successful Vix resize
       with_mocks([
         {Code, [], [ensure_loaded?: fn _ -> true end]},
         {Vix.Vips.Image, [],
          [
-           new_from_buffer: fn _ -> {:ok, %{width: 5000}} end,
+           new_from_buffer: fn _ -> {:ok, %{width: 5000}} end
          ]},
         {Vix.Vips.Operation, [],
          [
@@ -85,7 +87,8 @@ defmodule Sparkline.Vision.ImagePreflightTest do
         assert metadata.status == :resized
         assert metadata.resize_attempted == true
         assert metadata.original_dimensions == {5000, 4000}
-        assert metadata.dimensions == {4096, 3277}  # Longest edge = 4096
+        # Longest edge = 4096
+        assert metadata.dimensions == {4096, 3277}
         assert is_integer(metadata.resize_duration_ms)
         assert image_data == resized_data
       end
@@ -138,11 +141,16 @@ defmodule Sparkline.Vision.ImagePreflightTest do
       # Test various aspect ratios
       test_cases = [
         # {original, expected_target}
-        {{5000, 4000}, {4096, 3277}},  # Landscape
-        {{4000, 5000}, {3277, 4096}},  # Portrait
-        {{6000, 6000}, {4096, 4096}},  # Square
-        {{8000, 2000}, {4096, 1024}},  # Wide panorama
-        {{2000, 8000}, {1024, 4096}}   # Tall panorama
+        # Landscape
+        {{5000, 4000}, {4096, 3277}},
+        # Portrait
+        {{4000, 5000}, {3277, 4096}},
+        # Square
+        {{6000, 6000}, {4096, 4096}},
+        # Wide panorama
+        {{8000, 2000}, {4096, 1024}},
+        # Tall panorama
+        {{2000, 8000}, {1024, 4096}}
       ]
 
       for {{width, height}, {expected_w, expected_h}} <- test_cases do
@@ -177,6 +185,7 @@ defmodule Sparkline.Vision.ImagePreflightTest do
 
       # Setup telemetry capture
       test_pid = self()
+
       :telemetry.attach_many(
         "test-preflight",
         [
@@ -194,13 +203,17 @@ defmodule Sparkline.Vision.ImagePreflightTest do
       ImagePreflight.normalize_for_vision(oversized_png)
 
       # Should receive resize attempted event
-      assert_receive {:telemetry, [:sparkline, :vision, :preflight_resize_attempted], measurements, metadata}
+      assert_receive {:telemetry, [:sparkline, :vision, :preflight_resize_attempted],
+                      measurements, metadata}
+
       assert measurements.original_width == 5000
       assert measurements.original_height == 4000
       assert metadata.target_dimensions == {4096, 3277}
 
       # Should also receive timeout event
-      assert_receive {:telemetry, [:sparkline, :vision, :preflight_resize_timeout], timeout_measurements, timeout_metadata}
+      assert_receive {:telemetry, [:sparkline, :vision, :preflight_resize_timeout],
+                      timeout_measurements, timeout_metadata}
+
       assert is_integer(timeout_measurements.duration_ms)
       assert timeout_metadata.original_dimensions == {5000, 4000}
 
@@ -224,19 +237,39 @@ defmodule Sparkline.Vision.ImagePreflightTest do
     # This is a fake PNG that will pass dimension detection but won't actually be valid for image processing
     <<
       # PNG signature
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
       # IHDR chunk length (13 bytes)
-      0x00, 0x00, 0x00, 0x0D,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
       # IHDR chunk type
-      0x49, 0x48, 0x44, 0x52,
+      0x49,
+      0x48,
+      0x44,
+      0x52,
       # Width (32-bit big-endian)
       width::32,
       # Height (32-bit big-endian)
       height::32,
       # Bit depth, color type, compression, filter, interlace
-      0x08, 0x02, 0x00, 0x00, 0x00,
+      0x08,
+      0x02,
+      0x00,
+      0x00,
+      0x00,
       # CRC placeholder (would be calculated for real PNG)
-      0x00, 0x00, 0x00, 0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
       # Minimal rest of PNG
       "fake_png_data"
     >>
@@ -246,11 +279,14 @@ defmodule Sparkline.Vision.ImagePreflightTest do
     # Create a minimal JPEG header with specified dimensions
     <<
       # JPEG signature
-      0xFF, 0xD8,
+      0xFF,
+      0xD8,
       # SOF0 marker
-      0xFF, 0xC0,
+      0xFF,
+      0xC0,
       # Segment length (17 bytes)
-      0x00, 0x11,
+      0x00,
+      0x11,
       # Precision
       0x08,
       # Height (16-bit big-endian)
@@ -260,9 +296,12 @@ defmodule Sparkline.Vision.ImagePreflightTest do
       # Components (1 = grayscale)
       0x01,
       # Component info
-      0x01, 0x11, 0x00,
+      0x01,
+      0x11,
+      0x00,
       # End marker
-      0xFF, 0xD9
+      0xFF,
+      0xD9
     >>
   end
 

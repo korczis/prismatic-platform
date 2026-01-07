@@ -32,39 +32,44 @@ defmodule SparklineWeb.UIAppController do
     uploaded_file = params["image_file"]
 
     # Process uploaded image if present
-    image_url = if uploaded_file && uploaded_file.path do
-      case CloudinaryUploader.upload(uploaded_file.path) do
-        {:ok, url} ->
-          Logger.info("Image uploaded successfully", url: url)
-          url
-        {:error, reason} ->
-          Logger.error("Image upload failed", error: reason)
-          nil
+    image_url =
+      if uploaded_file && uploaded_file.path do
+        case CloudinaryUploader.upload(uploaded_file.path) do
+          {:ok, url} ->
+            Logger.info("Image uploaded successfully", url: url)
+            url
+
+          {:error, reason} ->
+            Logger.error("Image upload failed", error: reason)
+            nil
+        end
+      else
+        nil
       end
-    else
-      nil
-    end
 
     # Build input for analysis
     input = build_analysis_input(content, image_url, platform)
 
     # Run the actual core analysis
-    analysis_result = try do
-      # Extract features from input
-      features = extract_features(input)
-      weak_signals = []  # Start with empty weak signals
+    analysis_result =
+      try do
+        # Extract features from input
+        features = extract_features(input)
+        # Start with empty weak signals
+        weak_signals = []
 
-      # Call the real core engine
-      CoreEngine.analyze(input, features, weak_signals)
-    rescue
-      error ->
-        Logger.error("Analysis engine crashed", error: inspect(error))
-        %{
-          error: true,
-          message: "Analysis temporarily unavailable",
-          confidence_score: 0.0
-        }
-    end
+        # Call the real core engine
+        CoreEngine.analyze(input, features, weak_signals)
+      rescue
+        error ->
+          Logger.error("Analysis engine crashed", error: inspect(error))
+
+          %{
+            error: true,
+            message: "Analysis temporarily unavailable",
+            confidence_score: 0.0
+          }
+      end
 
     # Map engine result to UI-friendly format
     ui_result = UIMapper.map_result(analysis_result, platform)
@@ -102,8 +107,10 @@ defmodule SparklineWeb.UIAppController do
       word_count: length(String.split(content)),
       hashtags: Regex.scan(~r/#\w+/, content) |> Enum.map(&List.first/1),
       emojis: extract_emojis(content),
-      confidence_score: 0.5,  # Base confidence
-      quality_score: 0.5       # Base quality
+      # Base confidence
+      confidence_score: 0.5,
+      # Base quality
+      quality_score: 0.5
     }
   end
 

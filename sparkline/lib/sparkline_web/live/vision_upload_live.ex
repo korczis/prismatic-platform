@@ -12,7 +12,8 @@ defmodule SparklineWeb.VisionUploadLive do
 
   use SparklineWeb, :live_view
 
-  @max_file_size 10_000_000  # 10MB max
+  # 10MB max
+  @max_file_size 10_000_000
   @allowed_extensions ~w(.jpg .jpeg .png .gif .webp .bmp)
 
   @impl true
@@ -20,7 +21,8 @@ defmodule SparklineWeb.VisionUploadLive do
     {:ok,
      socket
      |> assign(:uploaded_files, [])
-     |> assign(:analysis_state, :idle)  # :idle, :uploading, :analyzing, :completed, :failed
+     # :idle, :uploading, :analyzing, :completed, :failed
+     |> assign(:analysis_state, :idle)
      |> assign(:analysis_result, nil)
      |> assign(:estimated_cost, nil)
      |> assign(:actual_cost, nil)
@@ -61,9 +63,18 @@ defmodule SparklineWeb.VisionUploadLive do
             ]}
           >
             <%= if @analysis_state == :idle do %>
-              <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              <svg
+                class="mx-auto h-12 w-12 text-gray-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                />
               </svg>
               <p class="mt-2 text-sm text-gray-600">
                 Drop an image here or click to browse
@@ -81,37 +92,68 @@ defmodule SparklineWeb.VisionUploadLive do
             <%= if @analysis_state == :analyzing do %>
               <div class="flex items-center justify-center">
                 <div class="animate-pulse">
-                  <svg class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  <svg
+                    class="h-8 w-8 text-indigo-600"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                    />
                   </svg>
                 </div>
                 <span class="ml-3 text-indigo-600">Analyzing image...</span>
               </div>
               <%= if @estimated_cost do %>
                 <p class="mt-2 text-xs text-gray-500">
-                  Estimated cost: $<%= Float.round(@estimated_cost, 3) %>
+                  Estimated cost: ${Float.round(@estimated_cost, 3)}
                 </p>
               <% end %>
             <% end %>
 
             <%= if @analysis_state == :completed do %>
-              <svg class="mx-auto h-12 w-12 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                class="mx-auto h-12 w-12 text-green-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <p class="mt-2 text-sm text-green-600">Analysis complete!</p>
             <% end %>
 
             <%= if @analysis_state == :failed do %>
-              <svg class="mx-auto h-12 w-12 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                class="mx-auto h-12 w-12 text-red-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <p class="mt-2 text-sm text-red-600">
-                <%= @error_message || "Analysis failed" %>
+                {@error_message || "Analysis failed"}
               </p>
               <button
                 phx-click="reset"
@@ -121,8 +163,8 @@ defmodule SparklineWeb.VisionUploadLive do
               </button>
             <% end %>
           </div>
-
-          <!-- Image Preview -->
+          
+    <!-- Image Preview -->
           <%= for entry <- @uploads.image.entries do %>
             <div class="mt-4 relative">
               <.live_img_preview entry={entry} class="max-w-full h-auto rounded-lg shadow-md" />
@@ -132,13 +174,18 @@ defmodule SparklineWeb.VisionUploadLive do
                 class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
               >
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </div>
           <% end %>
-
-          <!-- Results Display -->
+          
+    <!-- Results Display -->
           <%= if @analysis_result do %>
             <div class="mt-6 border-t pt-6">
               <div class="flex items-center justify-between mb-4">
@@ -147,23 +194,23 @@ defmodule SparklineWeb.VisionUploadLive do
                   phx-click="toggle-details"
                   class="text-sm text-blue-600 hover:text-blue-800"
                 >
-                  <%= if @show_details, do: "Hide Details", else: "Show Details" %>
+                  {if @show_details, do: "Hide Details", else: "Show Details"}
                 </button>
               </div>
-
-              <!-- Summary Results -->
+              
+    <!-- Summary Results -->
               <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="bg-gray-50 p-3 rounded-lg">
                   <p class="text-xs text-gray-600">Confidence</p>
                   <p class="text-lg font-semibold">
-                    <%= Float.round((@analysis_result["confidence_score"] || 0) * 100, 1) %>%
+                    {Float.round((@analysis_result["confidence_score"] || 0) * 100, 1)}%
                   </p>
                 </div>
 
                 <div class="bg-gray-50 p-3 rounded-lg">
                   <p class="text-xs text-gray-600">Cost</p>
                   <p class="text-lg font-semibold">
-                    $<%= Float.round(@actual_cost || 0, 3) %>
+                    ${Float.round(@actual_cost || 0, 3)}
                   </p>
                 </div>
 
@@ -182,13 +229,13 @@ defmodule SparklineWeb.VisionUploadLive do
                   <div class="bg-gray-50 p-3 rounded-lg">
                     <p class="text-xs text-gray-600">Warnings</p>
                     <p class="text-lg font-semibold">
-                      <%= length(get_in(@analysis_result, ["vision_analysis", "warnings"]) || []) %>
+                      {length(get_in(@analysis_result, ["vision_analysis", "warnings"]) || [])}
                     </p>
                   </div>
                 <% end %>
               </div>
-
-              <!-- Detailed Results (Progressive Disclosure) -->
+              
+    <!-- Detailed Results (Progressive Disclosure) -->
               <%= if @show_details do %>
                 <div class="mt-6 space-y-4">
                   <!-- Vision Analysis Details -->
@@ -200,7 +247,11 @@ defmodule SparklineWeb.VisionUploadLive do
                         <div class="mb-2">
                           <span class="text-sm font-medium text-gray-700">Extracted Text:</span>
                           <p class="text-sm text-gray-600 mt-1">
-                            <%= get_in(@analysis_result, ["vision_analysis", "perception", "visible_text"]) %>
+                            {get_in(@analysis_result, [
+                              "vision_analysis",
+                              "perception",
+                              "visible_text"
+                            ])}
                           </p>
                         </div>
                       <% end %>
@@ -210,27 +261,27 @@ defmodule SparklineWeb.VisionUploadLive do
                           <span class="text-sm font-medium text-gray-700">Warnings:</span>
                           <ul class="list-disc list-inside text-sm text-gray-600 mt-1">
                             <%= for warning <- get_in(@analysis_result, ["vision_analysis", "warnings"]) || [] do %>
-                              <li><%= warning %></li>
+                              <li>{warning}</li>
                             <% end %>
                           </ul>
                         </div>
                       <% end %>
                     </div>
                   <% end %>
-
-                  <!-- Recommendations -->
+                  
+    <!-- Recommendations -->
                   <%= if @analysis_result["recommendations"] do %>
                     <div class="bg-green-50 p-4 rounded-lg">
                       <h4 class="font-medium text-green-900 mb-2">Recommendations</h4>
                       <p class="text-sm text-gray-600">
-                        <%= Enum.join(@analysis_result["recommendations"] || [], ", ") %>
+                        {Enum.join(@analysis_result["recommendations"] || [], ", ")}
                       </p>
                     </div>
                   <% end %>
                 </div>
               <% end %>
-
-              <!-- Action Buttons -->
+              
+    <!-- Action Buttons -->
               <div class="mt-6 flex space-x-3">
                 <button
                   phx-click="analyze-another"
@@ -311,7 +362,8 @@ defmodule SparklineWeb.VisionUploadLive do
         socket =
           socket
           |> assign(:analysis_state, :analyzing)
-          |> assign(:estimated_cost, 0.25)  # Estimated cost
+          # Estimated cost
+          |> assign(:estimated_cost, 0.25)
 
         # Simulate API call to analysis endpoint
         # In production, this would call the actual API

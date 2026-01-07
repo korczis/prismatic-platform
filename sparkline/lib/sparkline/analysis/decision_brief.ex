@@ -5,9 +5,12 @@ defmodule Sparkline.Analysis.DecisionBrief do
   """
 
   # Coherence Validation Thresholds - ensures all limitations are justified
-  @weak_signal_min_threshold 3  # Minimum weak signals required
-  @epistemic_warning_threshold 1  # Minimum epistemic warnings for uncertainty flag
-  @confidence_uncertainty_threshold 0.4  # Below this triggers epistemic uncertainty
+  # Minimum weak signals required
+  @weak_signal_min_threshold 3
+  # Minimum epistemic warnings for uncertainty flag
+  @epistemic_warning_threshold 1
+  # Below this triggers epistemic uncertainty
+  @confidence_uncertainty_threshold 0.4
 
   @doc """
   Generates a decision brief from a CORE analysis result.
@@ -100,9 +103,11 @@ defmodule Sparkline.Analysis.DecisionBrief do
   def verdict_to_should_post(verdict) do
     case verdict do
       "Post" -> true
-      "Consider improvements before posting" -> true  # Rule: user can improve and post
+      # Rule: user can improve and post
+      "Consider improvements before posting" -> true
       verdict when verdict in ["Do not post", "Improve before posting"] -> false
-      _ -> false  # Conservative default
+      # Conservative default
+      _ -> false
     end
   end
 
@@ -224,7 +229,10 @@ defmodule Sparkline.Analysis.DecisionBrief do
 
     limitations =
       if signal_count < @weak_signal_min_threshold do
-        ["Weak signal detection (#{signal_count} signals, need #{@weak_signal_min_threshold})" | limitations]
+        [
+          "Weak signal detection (#{signal_count} signals, need #{@weak_signal_min_threshold})"
+          | limitations
+        ]
       else
         limitations
       end
@@ -239,7 +247,10 @@ defmodule Sparkline.Analysis.DecisionBrief do
 
         # Wave 4 fix: Only label as poor if score is below 0.35
         if user_score < 0.35 do
-          ["Poor platform fit for #{normalize_platform_name(user_platform)} (score #{format_score(user_score)} < 0.35 threshold)" | limitations]
+          [
+            "Poor platform fit for #{normalize_platform_name(user_platform)} (score #{format_score(user_score)} < 0.35 threshold)"
+            | limitations
+          ]
         else
           limitations
         end
@@ -252,19 +263,39 @@ defmodule Sparkline.Analysis.DecisionBrief do
 
     # Wave 4 fix: Platform-specific content length thresholds
     platform = gates[:user_requested_platform] || gates[:primary_platform] || "x"
-    content_threshold = case platform do
-      "instagram" -> 40  # Very lenient for visual platform
-      platform when platform in ["x", "twitter"] -> 20  # Mild threshold for Twitter
-      "linkedin" -> 60  # Strict for professional platform
-      _ -> 50  # Default
-    end
+
+    content_threshold =
+      case platform do
+        # Very lenient for visual platform
+        "instagram" -> 40
+        # Mild threshold for Twitter
+        platform when platform in ["x", "twitter"] -> 20
+        # Strict for professional platform
+        "linkedin" -> 60
+        # Default
+        _ -> 50
+      end
 
     limitations =
       if features[:word_count] && features[:word_count] < content_threshold do
         case platform do
-          "instagram" -> ["Content length below Instagram threshold (#{features[:word_count]} words, need #{content_threshold})" | limitations]
-          "linkedin" -> ["Content length below LinkedIn threshold (#{features[:word_count]} words, need #{content_threshold})" | limitations]
-          _ -> ["Content length below platform threshold (#{features[:word_count]} words, need #{content_threshold})" | limitations]
+          "instagram" ->
+            [
+              "Content length below Instagram threshold (#{features[:word_count]} words, need #{content_threshold})"
+              | limitations
+            ]
+
+          "linkedin" ->
+            [
+              "Content length below LinkedIn threshold (#{features[:word_count]} words, need #{content_threshold})"
+              | limitations
+            ]
+
+          _ ->
+            [
+              "Content length below platform threshold (#{features[:word_count]} words, need #{content_threshold})"
+              | limitations
+            ]
         end
       else
         limitations
@@ -276,14 +307,23 @@ defmodule Sparkline.Analysis.DecisionBrief do
     confidence_score = get_confidence_score(result)
 
     limitations =
-      if warning_count >= @epistemic_warning_threshold or confidence_score < @confidence_uncertainty_threshold do
+      if warning_count >= @epistemic_warning_threshold or
+           confidence_score < @confidence_uncertainty_threshold do
         cond do
           warning_count > 0 and confidence_score < @confidence_uncertainty_threshold ->
-            ["Epistemic uncertainty detected (#{warning_count} warnings, confidence #{format_score(confidence_score)} < #{@confidence_uncertainty_threshold})" | limitations]
+            [
+              "Epistemic uncertainty detected (#{warning_count} warnings, confidence #{format_score(confidence_score)} < #{@confidence_uncertainty_threshold})"
+              | limitations
+            ]
+
           warning_count > 0 ->
             ["Epistemic uncertainty detected (#{warning_count} warnings detected)" | limitations]
+
           true ->
-            ["Epistemic uncertainty detected (confidence #{format_score(confidence_score)} < #{@confidence_uncertainty_threshold})" | limitations]
+            [
+              "Epistemic uncertainty detected (confidence #{format_score(confidence_score)} < #{@confidence_uncertainty_threshold})"
+              | limitations
+            ]
         end
       else
         limitations
@@ -366,10 +406,12 @@ defmodule Sparkline.Analysis.DecisionBrief do
     recommendations = result[:recommendations] || %{}
 
     # Safely extract epistemic data (handle case where it's not a map)
-    epistemic = case result[:epistemic] do
-      map when is_map(map) -> map
-      _ -> %{}
-    end
+    epistemic =
+      case result[:epistemic] do
+        map when is_map(map) -> map
+        _ -> %{}
+      end
+
     epistemic_recommendation = epistemic[:recommendation] || %{}
 
     # SINGLE SOURCE-OF-TRUTH: Use verdict-based logic
@@ -385,7 +427,10 @@ defmodule Sparkline.Analysis.DecisionBrief do
           should_post_reason: "confidence_gate",
           gates: %{
             confidence_gate: %{verdict: verdict, should_post: confidence_should_post},
-            epistemic_gate: %{should_post: epistemic_should_post, confidence: epistemic[:confidence]}
+            epistemic_gate: %{
+              should_post: epistemic_should_post,
+              confidence: epistemic[:confidence]
+            }
           }
         }
       else

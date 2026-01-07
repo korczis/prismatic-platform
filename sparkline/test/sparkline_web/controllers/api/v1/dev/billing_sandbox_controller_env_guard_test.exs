@@ -83,8 +83,17 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxControllerEnvGuardTest do
   describe "compile-time verification" do
     test "BillingSandboxController uses compile-time guards" do
       # Read the source file to verify compile-time guards are in place
-      source_path = Path.join([File.cwd!(), "lib", "sparkline_web", "controllers",
-                               "api", "v1", "dev", "billing_sandbox_controller.ex"])
+      source_path =
+        Path.join([
+          File.cwd!(),
+          "lib",
+          "sparkline_web",
+          "controllers",
+          "api",
+          "v1",
+          "dev",
+          "billing_sandbox_controller.ex"
+        ])
 
       assert File.exists?(source_path)
 
@@ -110,11 +119,28 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxControllerEnvGuardTest do
 
     test "DevController pattern is followed" do
       # Compare with DevController to ensure pattern consistency
-      dev_controller_path = Path.join([File.cwd!(), "lib", "sparkline_web",
-                                       "controllers", "api", "v1", "dev_controller.ex"])
+      dev_controller_path =
+        Path.join([
+          File.cwd!(),
+          "lib",
+          "sparkline_web",
+          "controllers",
+          "api",
+          "v1",
+          "dev_controller.ex"
+        ])
 
-      billing_controller_path = Path.join([File.cwd!(), "lib", "sparkline_web", "controllers",
-                                           "api", "v1", "dev", "billing_sandbox_controller.ex"])
+      billing_controller_path =
+        Path.join([
+          File.cwd!(),
+          "lib",
+          "sparkline_web",
+          "controllers",
+          "api",
+          "v1",
+          "dev",
+          "billing_sandbox_controller.ex"
+        ])
 
       dev_content = File.read!(dev_controller_path)
       billing_content = File.read!(billing_controller_path)

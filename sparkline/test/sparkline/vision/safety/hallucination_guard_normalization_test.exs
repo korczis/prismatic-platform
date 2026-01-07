@@ -66,7 +66,7 @@ defmodule Sparkline.Vision.Safety.HallucinationGuardNormalizationTest do
       input = "not a map or tuple"
 
       assert {:error, {:invalid_perception_input, "not a map or tuple"}} =
-        HallucinationGuard.apply_guard(input)
+               HallucinationGuard.apply_guard(input)
     end
 
     test "marks low confidence text as unreadable" do

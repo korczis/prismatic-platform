@@ -31,16 +31,20 @@ defmodule Sparkline.Quality.CoherenceValidator do
       |> check_algorithmic_lens_coherence(analysis_result)
 
     case contradictions do
-      [] -> {:ok, analysis_result}
+      [] ->
+        {:ok, analysis_result}
+
       issues ->
         # Convert contradictions to list of error strings
-        error_messages = Enum.map(issues, fn issue ->
-          rule = issue[:rule] || ""
-          rule_prefix = if rule != "", do: "RULE #{rule}: ", else: ""
-          platform = if issue[:platform], do: " (#{issue[:platform]})", else: ""
+        error_messages =
+          Enum.map(issues, fn issue ->
+            rule = issue[:rule] || ""
+            rule_prefix = if rule != "", do: "RULE #{rule}: ", else: ""
+            platform = if issue[:platform], do: " (#{issue[:platform]})", else: ""
 
-          "#{rule_prefix}#{issue[:issue]}#{platform}"
-        end)
+            "#{rule_prefix}#{issue[:issue]}#{platform}"
+          end)
+
         {:error, error_messages}
     end
   end
@@ -56,25 +60,32 @@ defmodule Sparkline.Quality.CoherenceValidator do
       cond do
         # High score (>= 0.7) but negative reasoning
         score >= 0.7 and contains_negative_language?(reasoning) ->
-          [%{
-            type: :score_reasoning_mismatch,
-            platform: platform,
-            score: score,
-            reasoning: reasoning,
-            issue: "High score (#{score}) but reasoning contains negative language"
-          } | acc]
+          [
+            %{
+              type: :score_reasoning_mismatch,
+              platform: platform,
+              score: score,
+              reasoning: reasoning,
+              issue: "High score (#{score}) but reasoning contains negative language"
+            }
+            | acc
+          ]
 
         # Low score (< 0.35) but positive reasoning
         score < 0.35 and contains_positive_language?(reasoning) ->
-          [%{
-            type: :score_reasoning_mismatch,
-            platform: platform,
-            score: score,
-            reasoning: reasoning,
-            issue: "Low score (#{score}) but reasoning contains positive language"
-          } | acc]
+          [
+            %{
+              type: :score_reasoning_mismatch,
+              platform: platform,
+              score: score,
+              reasoning: reasoning,
+              issue: "Low score (#{score}) but reasoning contains positive language"
+            }
+            | acc
+          ]
 
-        true -> acc
+        true ->
+          acc
       end
     end)
   end
@@ -85,11 +96,14 @@ defmodule Sparkline.Quality.CoherenceValidator do
 
     Enum.reduce(limitations, contradictions, fn limitation, acc ->
       if is_unjustified_limitation?(limitation) do
-        [%{
-          type: :unjustified_limitation,
-          limitation: limitation,
-          issue: "Limitation lacks threshold justification"
-        } | acc]
+        [
+          %{
+            type: :unjustified_limitation,
+            limitation: limitation,
+            issue: "Limitation lacks threshold justification"
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -106,23 +120,30 @@ defmodule Sparkline.Quality.CoherenceValidator do
     cond do
       # Claims emojis present but none detected
       actual_emoji_count == 0 and mentions_emojis_positively?(emoji_reasoning) ->
-        [%{
-          type: :emoji_signal_mismatch,
-          actual_count: actual_emoji_count,
-          reasoning: emoji_reasoning,
-          issue: "Claims emojis enhance content but no emojis detected"
-        } | contradictions]
+        [
+          %{
+            type: :emoji_signal_mismatch,
+            actual_count: actual_emoji_count,
+            reasoning: emoji_reasoning,
+            issue: "Claims emojis enhance content but no emojis detected"
+          }
+          | contradictions
+        ]
 
       # Claims no emojis but emojis present
       actual_emoji_count > 0 and mentions_lack_of_emojis?(emoji_reasoning) ->
-        [%{
-          type: :emoji_signal_mismatch,
-          actual_count: actual_emoji_count,
-          reasoning: emoji_reasoning,
-          issue: "Claims lack of emojis but #{actual_emoji_count} emojis detected"
-        } | contradictions]
+        [
+          %{
+            type: :emoji_signal_mismatch,
+            actual_count: actual_emoji_count,
+            reasoning: emoji_reasoning,
+            issue: "Claims lack of emojis but #{actual_emoji_count} emojis detected"
+          }
+          | contradictions
+        ]
 
-      true -> contradictions
+      true ->
+        contradictions
     end
   end
 
@@ -137,13 +158,16 @@ defmodule Sparkline.Quality.CoherenceValidator do
       expected_band = get_confidence_band(confidence_score)
 
       if confidence_description_conflicts?(description, expected_band) do
-        [%{
-          type: :confidence_band_mismatch,
-          numeric_confidence: confidence_score,
-          expected_band: expected_band,
-          actual_description: description,
-          issue: "Confidence description doesn't match numeric confidence"
-        } | acc]
+        [
+          %{
+            type: :confidence_band_mismatch,
+            numeric_confidence: confidence_score,
+            expected_band: expected_band,
+            actual_description: description,
+            issue: "Confidence description doesn't match numeric confidence"
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -159,23 +183,28 @@ defmodule Sparkline.Quality.CoherenceValidator do
       reasoning = analysis[:reasoning] || ""
       limitations = decision_brief[:limitations] || []
 
-      is_optimized = String.contains?(reasoning, "optimized") or
-                     String.contains?(reasoning, "excellent fit") or
-                     String.contains?(reasoning, "perfect for")
+      is_optimized =
+        String.contains?(reasoning, "optimized") or
+          String.contains?(reasoning, "excellent fit") or
+          String.contains?(reasoning, "perfect for")
 
-      is_poor_fit = Enum.any?(limitations, fn limitation ->
-        String.contains?(limitation, "Poor fit for #{platform}") or
-        String.contains?(limitation, "Weak fit for #{platform}")
-      end)
+      is_poor_fit =
+        Enum.any?(limitations, fn limitation ->
+          String.contains?(limitation, "Poor fit for #{platform}") or
+            String.contains?(limitation, "Weak fit for #{platform}")
+        end)
 
       if is_optimized and is_poor_fit do
-        [%{
-          type: :optimization_contradiction,
-          platform: platform,
-          reasoning: reasoning,
-          limitations: Enum.filter(limitations, &String.contains?(&1, platform)),
-          issue: "Platform described as both optimized and poor fit"
-        } | acc]
+        [
+          %{
+            type: :optimization_contradiction,
+            platform: platform,
+            reasoning: reasoning,
+            limitations: Enum.filter(limitations, &String.contains?(&1, platform)),
+            issue: "Platform described as both optimized and poor fit"
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -192,22 +221,27 @@ defmodule Sparkline.Quality.CoherenceValidator do
       reasoning = analysis[:reasoning] || ""
       platform_edits = get_in(platform_gates, [:platform_specific_edits, platform]) || []
 
-      has_positive_reasoning = String.contains?(reasoning, "Reasonable fit") or
-                               String.contains?(reasoning, "Optimized for") or
-                               String.contains?(reasoning, "excellent fit")
+      has_positive_reasoning =
+        String.contains?(reasoning, "Reasonable fit") or
+          String.contains?(reasoning, "Optimized for") or
+          String.contains?(reasoning, "excellent fit")
 
-      has_low_compatibility_edit = Enum.any?(platform_edits, fn edit ->
-        String.contains?(edit, "Consider different platform - low compatibility score")
-      end)
+      has_low_compatibility_edit =
+        Enum.any?(platform_edits, fn edit ->
+          String.contains?(edit, "Consider different platform - low compatibility score")
+        end)
 
       if has_positive_reasoning and has_low_compatibility_edit do
-        [%{
-          type: :platform_edits_threshold_contradiction,
-          platform: platform,
-          reasoning: reasoning,
-          contradictory_edit: "Consider different platform - low compatibility score",
-          issue: "Platform reasoning indicates good fit but edits suggest switching platforms"
-        } | acc]
+        [
+          %{
+            type: :platform_edits_threshold_contradiction,
+            platform: platform,
+            reasoning: reasoning,
+            contradictory_edit: "Consider different platform - low compatibility score",
+            issue: "Platform reasoning indicates good fit but edits suggest switching platforms"
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -230,24 +264,30 @@ defmodule Sparkline.Quality.CoherenceValidator do
   # If verdict = "Do not post", NO platform in platform_lens should have risk = :low
   defp check_rule_7a_no_override_do_not_post(contradictions, analysis_result, algorithmic_lens) do
     # Check both possible verdict locations
-    verdict = get_in(analysis_result, [:verdict]) ||
-              get_in(analysis_result, [:decision_brief, :verdict]) || ""
+    verdict =
+      get_in(analysis_result, [:verdict]) ||
+        get_in(analysis_result, [:decision_brief, :verdict]) || ""
+
     platform_lens = algorithmic_lens[:platform_lens] || %{}
 
     if String.downcase(verdict) == "do not post" do
-      violating_platforms = Enum.filter(platform_lens, fn {_platform, lens_data} ->
-        lens_data[:risk] == :low
-      end)
+      violating_platforms =
+        Enum.filter(platform_lens, fn {_platform, lens_data} ->
+          lens_data[:risk] == :low
+        end)
 
       Enum.reduce(violating_platforms, contradictions, fn {platform, lens_data}, acc ->
-        [%{
-          type: :algorithmic_lens_coherence,
-          rule: "7A",
-          platform: platform,
-          issue: "Do not post verdict conflicts with low risk recommendation",
-          expected: "No :low risk platforms when verdict is 'Do not post'",
-          actual: "Platform #{platform} has risk: #{inspect(lens_data[:risk])}"
-        } | acc]
+        [
+          %{
+            type: :algorithmic_lens_coherence,
+            rule: "7A",
+            platform: platform,
+            issue: "Do not post verdict conflicts with low risk recommendation",
+            expected: "No :low risk platforms when verdict is 'Do not post'",
+            actual: "Platform #{platform} has risk: #{inspect(lens_data[:risk])}"
+          }
+          | acc
+        ]
       end)
     else
       contradictions
@@ -268,18 +308,23 @@ defmodule Sparkline.Quality.CoherenceValidator do
         "critical review"
       ]
 
-      has_warning = Enum.any?(required_phrases, fn phrase ->
-        String.contains?(String.downcase(disclaimer), phrase)
-      end)
+      has_warning =
+        Enum.any?(required_phrases, fn phrase ->
+          String.contains?(String.downcase(disclaimer), phrase)
+        end)
 
       if not has_warning do
-        [%{
-          type: :algorithmic_lens_coherence,
-          rule: "7B",
-          issue: "High divergence lacks explicit warning disclaimer",
-          expected: "Disclaimer must contain: 'significant disagreement', 'epistemic uncertainty', or 'proceed with caution'",
-          actual: "Disclaimer: #{disclaimer}"
-        } | contradictions]
+        [
+          %{
+            type: :algorithmic_lens_coherence,
+            rule: "7B",
+            issue: "High divergence lacks explicit warning disclaimer",
+            expected:
+              "Disclaimer must contain: 'significant disagreement', 'epistemic uncertainty', or 'proceed with caution'",
+            actual: "Disclaimer: #{disclaimer}"
+          }
+          | contradictions
+        ]
       else
         contradictions
       end
@@ -294,9 +339,10 @@ defmodule Sparkline.Quality.CoherenceValidator do
     platform_lens = algorithmic_lens[:platform_lens] || %{}
 
     # Collect all algorithm factors from all platforms
-    all_factors = Enum.flat_map(platform_lens, fn {_platform, lens_data} ->
-      lens_data[:algorithm_factors] || []
-    end)
+    all_factors =
+      Enum.flat_map(platform_lens, fn {_platform, lens_data} ->
+        lens_data[:algorithm_factors] || []
+      end)
 
     Enum.reduce(all_factors, contradictions, fn factor, acc ->
       type = factor[:type] || ""
@@ -305,43 +351,52 @@ defmodule Sparkline.Quality.CoherenceValidator do
 
       issues = []
 
-      issues = if String.trim(type) == "" do
-        ["missing type" | issues]
-      else
-        issues
-      end
-
-      issues = if String.trim(reason) == "" do
-        ["missing reason" | issues]
-      else
-        # Check for generic/unexplained factors
-        if String.contains?(String.downcase(reason), "engagement") and
-           String.length(reason) < 20 do
-          ["generic 'engagement' without specific reasoning" | issues]
+      issues =
+        if String.trim(type) == "" do
+          ["missing type" | issues]
         else
           issues
         end
-      end
 
-      issues = cond do
-        is_nil(strength) ->
-          ["missing strength" | issues]
-        not is_number(strength) ->
-          ["strength must be a number" | issues]
-        strength < 0.0 or strength > 1.0 ->
-          ["strength #{strength} outside 0.0-1.0 range" | issues]
-        true ->
-          issues
-      end
+      issues =
+        if String.trim(reason) == "" do
+          ["missing reason" | issues]
+        else
+          # Check for generic/unexplained factors
+          if String.contains?(String.downcase(reason), "engagement") and
+               String.length(reason) < 20 do
+            ["generic 'engagement' without specific reasoning" | issues]
+          else
+            issues
+          end
+        end
+
+      issues =
+        cond do
+          is_nil(strength) ->
+            ["missing strength" | issues]
+
+          not is_number(strength) ->
+            ["strength must be a number" | issues]
+
+          strength < 0.0 or strength > 1.0 ->
+            ["strength #{strength} outside 0.0-1.0 range" | issues]
+
+          true ->
+            issues
+        end
 
       if issues != [] do
-        [%{
-          type: :algorithmic_lens_coherence,
-          rule: "7C",
-          issue: "Algorithm factor not properly explainable",
-          expected: "Non-empty type, reason, and strength 0.0-1.0",
-          actual: "Factor has: #{Enum.join(issues, ", ")}"
-        } | acc]
+        [
+          %{
+            type: :algorithmic_lens_coherence,
+            rule: "7C",
+            issue: "Algorithm factor not properly explainable",
+            expected: "Non-empty type, reason, and strength 0.0-1.0",
+            actual: "Factor has: #{Enum.join(issues, ", ")}"
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -354,51 +409,64 @@ defmodule Sparkline.Quality.CoherenceValidator do
     platform_lens = algorithmic_lens[:platform_lens] || %{}
 
     # Collect all epistemic conflicts from all platforms
-    all_conflicts = Enum.flat_map(platform_lens, fn {_platform, lens_data} ->
-      lens_data[:epistemic_conflicts] || []
-    end)
+    all_conflicts =
+      Enum.flat_map(platform_lens, fn {_platform, lens_data} ->
+        lens_data[:epistemic_conflicts] || []
+      end)
 
     Enum.reduce(all_conflicts, contradictions, fn conflict, acc ->
       # Conflicts can be either strings or maps with threshold/current fields
-      has_threshold_reference = cond do
-        is_map(conflict) ->
-          # Check if map has threshold and current fields with numeric values
-          threshold = conflict[:threshold] || ""
-          current = conflict[:current] || ""
+      has_threshold_reference =
+        cond do
+          is_map(conflict) ->
+            # Check if map has threshold and current fields with numeric values
+            threshold = conflict[:threshold] || ""
+            current = conflict[:current] || ""
 
-          # Check if both contain numeric references
-          has_numeric?(threshold) and has_numeric?(current)
+            # Check if both contain numeric references
+            has_numeric?(threshold) and has_numeric?(current)
 
-        is_binary(conflict) ->
-          # Legacy string format - check for numeric patterns
-          threshold_patterns = [
-            ~r/\d+\.\d+/,           # Any decimal number
-            ~r/confidence.*\d/,      # Confidence with number
-            ~r/threshold.*\d/,       # Threshold with number
-            ~r/below.*\d/,          # Below with number
-            ~r/above.*\d/,          # Above with number
-            ~r/<.*\d/,              # Less than with number
-            ~r/>.*\d/               # Greater than with number
-          ]
+          is_binary(conflict) ->
+            # Legacy string format - check for numeric patterns
+            threshold_patterns = [
+              # Any decimal number
+              ~r/\d+\.\d+/,
+              # Confidence with number
+              ~r/confidence.*\d/,
+              # Threshold with number
+              ~r/threshold.*\d/,
+              # Below with number
+              ~r/below.*\d/,
+              # Above with number
+              ~r/above.*\d/,
+              # Less than with number
+              ~r/<.*\d/,
+              # Greater than with number
+              ~r/>.*\d/
+            ]
 
-          Enum.any?(threshold_patterns, fn pattern ->
-            Regex.match?(pattern, conflict)
-          end)
+            Enum.any?(threshold_patterns, fn pattern ->
+              Regex.match?(pattern, conflict)
+            end)
 
-        true ->
-          false
-      end
+          true ->
+            false
+        end
 
       if not has_threshold_reference do
         conflict_str = if is_map(conflict), do: inspect(conflict), else: conflict
 
-        [%{
-          type: :algorithmic_lens_coherence,
-          rule: "7D",
-          issue: "Epistemic conflict lacks specific threshold reference",
-          expected: "Must include specific threshold values (e.g., 'confidence 0.XX < threshold 0.YY')",
-          actual: "Conflict: #{conflict_str}"
-        } | acc]
+        [
+          %{
+            type: :algorithmic_lens_coherence,
+            rule: "7D",
+            issue: "Epistemic conflict lacks specific threshold reference",
+            expected:
+              "Must include specific threshold values (e.g., 'confidence 0.XX < threshold 0.YY')",
+            actual: "Conflict: #{conflict_str}"
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -416,14 +484,17 @@ defmodule Sparkline.Quality.CoherenceValidator do
       reach_score = get_in(platform_lens, [platform, :reach_score]) || 0.0
 
       if platform_score < 0.35 and reach_score >= 0.7 do
-        [%{
-          type: :algorithmic_lens_coherence,
-          rule: "7E",
-          platform: platform,
-          issue: "Reach score contradicts low platform compatibility",
-          expected: "Reach score < 0.7 when platform score < 0.35",
-          actual: "Platform score: #{platform_score}, Reach score: #{reach_score}"
-        } | acc]
+        [
+          %{
+            type: :algorithmic_lens_coherence,
+            rule: "7E",
+            platform: platform,
+            issue: "Reach score contradicts low platform compatibility",
+            expected: "Reach score < 0.7 when platform score < 0.35",
+            actual: "Platform score: #{platform_score}, Reach score: #{reach_score}"
+          }
+          | acc
+        ]
       else
         acc
       end
@@ -433,9 +504,18 @@ defmodule Sparkline.Quality.CoherenceValidator do
   # Helper functions for language detection
   defp contains_negative_language?(text) do
     negative_phrases = [
-      "poor fit", "weak fit", "not suitable", "inadequate",
-      "lacks", "missing", "insufficient", "too brief", "too long",
-      "problematic", "challenging", "difficult"
+      "poor fit",
+      "weak fit",
+      "not suitable",
+      "inadequate",
+      "lacks",
+      "missing",
+      "insufficient",
+      "too brief",
+      "too long",
+      "problematic",
+      "challenging",
+      "difficult"
     ]
 
     Enum.any?(negative_phrases, &String.contains?(String.downcase(text), &1))
@@ -443,8 +523,15 @@ defmodule Sparkline.Quality.CoherenceValidator do
 
   defp contains_positive_language?(text) do
     positive_phrases = [
-      "excellent fit", "great for", "perfect", "optimized",
-      "ideal", "strong", "effective", "suitable", "good match"
+      "excellent fit",
+      "great for",
+      "perfect",
+      "optimized",
+      "ideal",
+      "strong",
+      "effective",
+      "suitable",
+      "good match"
     ]
 
     Enum.any?(positive_phrases, &String.contains?(String.downcase(text), &1))
@@ -458,21 +545,31 @@ defmodule Sparkline.Quality.CoherenceValidator do
       ~r/below.*\d+/,
       ~r/above.*\d+/,
       ~r/over.*\d+/,
-      ~r/\d+.*words?/,  # "60 words", "100 words"
-      ~r/\d+.*characters?/,  # "150 characters"
+      # "60 words", "100 words"
+      ~r/\d+.*words?/,
+      # "150 characters"
+      ~r/\d+.*characters?/,
       ~r/below.*threshold/,
       ~r/\d+%/,
       ~r/0\.\d+/,
       # New patterns for coherence fix validations
-      ~r/\d+\s+signals,\s+need\s+\d+/,  # "0 signals, need 3"
-      ~r/\d+\s+words,\s+need\s+\d+/,    # "3 words, need 40"
-      ~r/confidence\s+\d+\.\d+\s*<\s*\d+\.\d+/,  # "confidence 0.22 < 0.4"
-      ~r/\d+\s+warnings\s+detected/,    # "1 warnings detected"
-      ~r/\d+\s+warnings,\s+confidence/,  # "1 warnings, confidence..."
+      # "0 signals, need 3"
+      ~r/\d+\s+signals,\s+need\s+\d+/,
+      # "3 words, need 40"
+      ~r/\d+\s+words,\s+need\s+\d+/,
+      # "confidence 0.22 < 0.4"
+      ~r/confidence\s+\d+\.\d+\s*<\s*\d+\.\d+/,
+      # "1 warnings detected"
+      ~r/\d+\s+warnings\s+detected/,
+      # "1 warnings, confidence..."
+      ~r/\d+\s+warnings,\s+confidence/,
       # Language discipline patterns
-      ~r/score\s+\d+\.\d+\s*<\s*\d+\.\d+\s+threshold/,  # "score 0.25 < 0.35 threshold"
-      ~r/below\s+\w+\s+threshold/,        # "below Instagram threshold"
-      ~r/for\s+\w+\s+\(score\s+\d+\.\d+\s*<\s*\d+\.\d+\s+threshold\)/  # "for linkedin (score 0.3 < 0.35 threshold)"
+      # "score 0.25 < 0.35 threshold"
+      ~r/score\s+\d+\.\d+\s*<\s*\d+\.\d+\s+threshold/,
+      # "below Instagram threshold"
+      ~r/below\s+\w+\s+threshold/,
+      # "for linkedin (score 0.3 < 0.35 threshold)"
+      ~r/for\s+\w+\s+\(score\s+\d+\.\d+\s*<\s*\d+\.\d+\s+threshold\)/
     ]
 
     not Enum.any?(justification_patterns, &Regex.match?(&1, limitation))
@@ -483,19 +580,26 @@ defmodule Sparkline.Quality.CoherenceValidator do
 
     # Look for specific positive emoji phrases
     positive_emoji_phrases = [
-      "excellent use of emojis", "emojis enhance", "good emoji usage",
-      "emojis add", "effective emoji", "engaging emojis"
+      "excellent use of emojis",
+      "emojis enhance",
+      "good emoji usage",
+      "emojis add",
+      "effective emoji",
+      "engaging emojis"
     ]
 
     # Must contain a specific positive emoji phrase AND positive language
     Enum.any?(positive_emoji_phrases, &String.contains?(reasoning_lower, &1)) and
-    contains_positive_language?(reasoning)
+      contains_positive_language?(reasoning)
   end
 
   defp mentions_lack_of_emojis?(reasoning) do
     patterns = [
-      "no emojis", "lacks emojis", "without emojis",
-      "missing emojis", "add emojis"
+      "no emojis",
+      "lacks emojis",
+      "without emojis",
+      "missing emojis",
+      "add emojis"
     ]
 
     Enum.any?(patterns, &String.contains?(String.downcase(reasoning), &1))
@@ -507,9 +611,10 @@ defmodule Sparkline.Quality.CoherenceValidator do
     decision_brief = get_in(analysis_result, [:decision_brief, :summary]) || ""
     epistemic_evidence = get_in(analysis_result, [:epistemic, :evidence]) || []
 
-    all_text = [decision_brief] ++
-               (platform_analyses |> Map.values() |> Enum.map(&(&1[:reasoning] || ""))) ++
-               (epistemic_evidence |> Enum.map(&(&1[:reason] || "")))
+    all_text =
+      [decision_brief] ++
+        (platform_analyses |> Map.values() |> Enum.map(&(&1[:reasoning] || ""))) ++
+        (epistemic_evidence |> Enum.map(&(&1[:reason] || "")))
 
     all_text
     |> Enum.join(" ")
@@ -524,19 +629,22 @@ defmodule Sparkline.Quality.CoherenceValidator do
     confidence_mentions = []
 
     # Look for confidence descriptions in decision brief
-    confidence_mentions = if String.contains?(decision_brief, "confidence") do
-      [decision_brief | confidence_mentions]
-    else
-      confidence_mentions
-    end
+    confidence_mentions =
+      if String.contains?(decision_brief, "confidence") do
+        [decision_brief | confidence_mentions]
+      else
+        confidence_mentions
+      end
 
     # Look for confidence descriptions in epistemic evidence
-    confidence_evidence = Enum.filter(epistemic_evidence, fn evidence ->
-      reason = evidence[:reason] || ""
-      String.contains?(reason, "confidence") or
-      String.contains?(reason, "certain") or
-      String.contains?(reason, "uncertain")
-    end)
+    confidence_evidence =
+      Enum.filter(epistemic_evidence, fn evidence ->
+        reason = evidence[:reason] || ""
+
+        String.contains?(reason, "confidence") or
+          String.contains?(reason, "certain") or
+          String.contains?(reason, "uncertain")
+      end)
 
     confidence_mentions ++ Enum.map(confidence_evidence, &(&1[:reason] || ""))
   end
@@ -552,15 +660,17 @@ defmodule Sparkline.Quality.CoherenceValidator do
     case expected_band do
       :high ->
         String.contains?(description_lower, "low confidence") or
-        String.contains?(description_lower, "uncertain") or
-        String.contains?(description_lower, "not confident")
+          String.contains?(description_lower, "uncertain") or
+          String.contains?(description_lower, "not confident")
 
       :low ->
         String.contains?(description_lower, "high confidence") or
-        String.contains?(description_lower, "very confident") or
-        String.contains?(description_lower, "certain")
+          String.contains?(description_lower, "very confident") or
+          String.contains?(description_lower, "certain")
 
-      _ -> false  # Medium and moderate bands are more flexible
+      # Medium and moderate bands are more flexible
+      _ ->
+        false
     end
   end
 
@@ -568,5 +678,6 @@ defmodule Sparkline.Quality.CoherenceValidator do
   defp has_numeric?(text) when is_binary(text) do
     Regex.match?(~r/\d+\.?\d*/, text)
   end
+
   defp has_numeric?(_), do: false
 end

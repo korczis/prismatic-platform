@@ -12,6 +12,7 @@ defmodule TestBillingAuth do
 
     # Test 1: Verify LoadWorkspace plug exists
     IO.puts("\n✓ Test 1: LoadWorkspace plug exists")
+
     if Code.ensure_loaded?(SparklineWeb.Plugs.LoadWorkspace) do
       IO.puts("  ✅ LoadWorkspace plug loaded successfully")
     else
@@ -37,6 +38,7 @@ defmodule TestBillingAuth do
 
     # Test 3: Verify Workspace.get_user_workspace function
     IO.puts("\n✓ Test 3: Workspace module functions")
+
     if function_exported?(Sparkline.Workspace, :get_user_workspace, 2) do
       IO.puts("  ✅ get_user_workspace/2 function exists")
     else

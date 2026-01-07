@@ -72,7 +72,8 @@ defmodule Sparkline.Analysis.ContentModeClassifierTest do
       analysis = %{
         has_image: true,
         input_type: "combined",
-        input_content: String.duplicate("This is a comprehensive analysis of the current situation. ", 30),
+        input_content:
+          String.duplicate("This is a comprehensive analysis of the current situation. ", 30),
         input_metadata: %{}
       }
 
@@ -83,7 +84,8 @@ defmodule Sparkline.Analysis.ContentModeClassifierTest do
       analysis = %{
         has_image: true,
         input_type: "combined",
-        input_content: "Here's an interesting perspective on recent events. What do you think about this approach?",
+        input_content:
+          "Here's an interesting perspective on recent events. What do you think about this approach?",
         input_metadata: %{
           "platform" => "facebook"
         }

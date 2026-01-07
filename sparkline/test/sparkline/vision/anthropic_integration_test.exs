@@ -68,10 +68,12 @@ defmodule Sparkline.Vision.AnthropicIntegrationTest do
       # The guard should normalize inputs properly
 
       # Create a mock perception result tuple (the problematic case)
-      perception_tuple = {:ok, %{
-        text_regions: [%{text: "test", confidence: 0.8}],
-        ocr_blocks: []
-      }}
+      perception_tuple =
+        {:ok,
+         %{
+           text_regions: [%{text: "test", confidence: 0.8}],
+           ocr_blocks: []
+         }}
 
       # The hallucination guard should handle this without crashing
       result = Sparkline.Vision.Safety.HallucinationGuard.apply_guard(perception_tuple)

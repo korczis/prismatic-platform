@@ -37,10 +37,12 @@ defmodule SparklineWeb.App.SubscriptionLive do
     case Workspace.list_user_workspaces(user) do
       [] ->
         # Create a default workspace for the user
-        {:ok, workspace} = Workspace.create_workspace(user, %{
-          name: "#{user.email}'s Workspace",
-          slug: generate_slug(user.email)
-        })
+        {:ok, workspace} =
+          Workspace.create_workspace(user, %{
+            name: "#{user.email}'s Workspace",
+            slug: generate_slug(user.email)
+          })
+
         workspace
 
       [{workspace, _role} | _] ->
@@ -93,13 +95,16 @@ defmodule SparklineWeb.App.SubscriptionLive do
     period_end
     |> Calendar.strftime("%B %d, %Y")
   end
+
   defp format_renewal_date(_), do: nil
 
   @impl true
   def handle_event("manage_billing", _params, socket) do
     socket = assign(socket, :loading, true)
 
-    provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+    provider =
+      Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+
     return_url = "#{get_base_url()}/app/subscription"
 
     case provider.create_portal_session(socket.assigns.workspace, return_url) do
@@ -123,11 +128,18 @@ defmodule SparklineWeb.App.SubscriptionLive do
   def handle_event("change_plan", %{"plan_id" => plan_id}, socket) do
     socket = assign(socket, :loading, true)
 
-    provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+    provider =
+      Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+
     success_url = "#{get_base_url()}/app/subscription?success=true"
     cancel_url = "#{get_base_url()}/app/subscription"
 
-    case provider.create_checkout_session(socket.assigns.workspace, plan_id, success_url, cancel_url) do
+    case provider.create_checkout_session(
+           socket.assigns.workspace,
+           plan_id,
+           success_url,
+           cancel_url
+         ) do
       {:ok, session} ->
         {:noreply, redirect(socket, external: session.url)}
 
@@ -168,66 +180,99 @@ defmodule SparklineWeb.App.SubscriptionLive do
     ~H"""
     <div class="space-y-6">
       <h1 class="text-3xl font-bold text-gray-900">Subscription Management</h1>
-
-      <!-- Error Alert -->
+      
+    <!-- Error Alert -->
       <div :if={@error_message} class="bg-red-50 border border-red-200 rounded-lg p-4">
         <div class="flex items-start">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 text-red-500 mt-0.5 mr-3 flex-shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
           <div class="flex-1">
             <h3 class="text-red-800 font-medium">Error</h3>
-            <p class="text-red-700 text-sm mt-1"><%= @error_message %></p>
+            <p class="text-red-700 text-sm mt-1">{@error_message}</p>
           </div>
           <button phx-click="dismiss_error" class="ml-auto text-red-500 hover:text-red-700">
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              />
             </svg>
           </button>
         </div>
       </div>
-
-      <!-- Current Plan Card -->
+      
+    <!-- Current Plan Card -->
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <h2 class="text-xl font-semibold text-gray-900 mb-6">Current Plan</h2>
 
         <div :if={@subscription} class="bg-gray-50 rounded-lg p-6">
           <div class="flex justify-between items-start mb-4">
             <div>
-              <h3 class="text-xl font-bold text-gray-900"><%= @subscription.limits.name %></h3>
-              <p class="text-gray-600"><%= @subscription.limits.description %></p>
+              <h3 class="text-xl font-bold text-gray-900">{@subscription.limits.name}</h3>
+              <p class="text-gray-600">{@subscription.limits.description}</p>
             </div>
-            <% status_class = case @subscription.status do
-              "active" -> "bg-green-100 text-green-800"
-              "trialing" -> "bg-blue-100 text-blue-800"
-              "past_due" -> "bg-yellow-100 text-yellow-800"
-              "canceled" -> "bg-red-100 text-red-800"
-              "paused" -> "bg-yellow-100 text-yellow-800"
-              _ -> "bg-gray-100 text-gray-800"
-            end %>
+            <% status_class =
+              case @subscription.status do
+                "active" -> "bg-green-100 text-green-800"
+                "trialing" -> "bg-blue-100 text-blue-800"
+                "past_due" -> "bg-yellow-100 text-yellow-800"
+                "canceled" -> "bg-red-100 text-red-800"
+                "paused" -> "bg-yellow-100 text-yellow-800"
+                _ -> "bg-gray-100 text-gray-800"
+              end %>
             <span class={"px-3 py-1 rounded-full text-xs font-medium #{status_class}"}>
-              <%= String.capitalize(@subscription.status) %>
+              {String.capitalize(@subscription.status)}
             </span>
           </div>
 
           <div class="space-y-3 mb-6">
             <div class="flex items-center">
               <svg class="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                <path
+                  fill-rule="evenodd"
+                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                  clip-rule="evenodd"
+                >
+                </path>
               </svg>
-              <span class="text-gray-700"><%= @subscription.limits.credits %> analysis credits per month</span>
+              <span class="text-gray-700">
+                {@subscription.limits.credits} analysis credits per month
+              </span>
             </div>
             <div class="flex items-center">
               <svg class="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                <path
+                  fill-rule="evenodd"
+                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                  clip-rule="evenodd"
+                >
+                </path>
               </svg>
               <span class="text-gray-700">API access included</span>
             </div>
             <div :if={@subscription.next_renewal} class="flex items-center">
               <svg class="w-5 h-5 text-blue-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"></path>
+                <path
+                  fill-rule="evenodd"
+                  d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
+                  clip-rule="evenodd"
+                >
+                </path>
               </svg>
-              <span class="text-gray-700">Next renewal: <%= @subscription.next_renewal %></span>
+              <span class="text-gray-700">Next renewal: {@subscription.next_renewal}</span>
             </div>
           </div>
 
@@ -237,7 +282,7 @@ defmodule SparklineWeb.App.SubscriptionLive do
               disabled={@loading}
               class="flex-1 bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <%= if @loading, do: "Loading...", else: "Manage Billing" %>
+              {if @loading, do: "Loading...", else: "Manage Billing"}
             </button>
             <button
               :if={@subscription.plan_id != "standard"}
@@ -246,7 +291,7 @@ defmodule SparklineWeb.App.SubscriptionLive do
               disabled={@loading}
               class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-50 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <%= if @loading, do: "Loading...", else: "Change Plan" %>
+              {if @loading, do: "Loading...", else: "Change Plan"}
             </button>
           </div>
         </div>
@@ -260,13 +305,13 @@ defmodule SparklineWeb.App.SubscriptionLive do
               disabled={@loading}
               class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <%= if @loading, do: "Loading...", else: "Get Started" %>
+              {if @loading, do: "Loading...", else: "Get Started"}
             </button>
           </div>
         </div>
       </div>
-
-      <!-- Available Plans -->
+      
+    <!-- Available Plans -->
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <h2 class="text-xl font-semibold text-gray-900 mb-6">Available Plans</h2>
 
@@ -287,34 +332,63 @@ defmodule SparklineWeb.App.SubscriptionLive do
                   </span>
                 </div>
               <% end %>
-              <h3 class="text-2xl font-bold text-gray-900 mb-6"><%= plan.name %></h3>
+              <h3 class="text-2xl font-bold text-gray-900 mb-6">{plan.name}</h3>
               <div class="mb-8">
                 <%= if plan.price_cents == 0 do %>
                   <span class="text-5xl font-bold text-gray-900">$0</span>
                   <span class="text-base text-gray-600">/month</span>
                 <% else %>
-                  <span class="text-5xl font-bold text-gray-900">$<%= div(plan.price_cents, 100) %></span>
+                  <span class="text-5xl font-bold text-gray-900">${div(plan.price_cents, 100)}</span>
                   <span class="text-base text-gray-600">/month</span>
                 <% end %>
               </div>
               <ul class="space-y-4 mb-8">
                 <li class="flex items-start">
-                  <svg class="w-5 h-5 text-green-500 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                  <svg
+                    class="w-5 h-5 text-green-500 mr-3 mt-0.5"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
                   </svg>
-                  <span class="text-gray-700"><%= plan.credits %> analysis credits/month</span>
+                  <span class="text-gray-700">{plan.credits} analysis credits/month</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-5 h-5 text-green-500 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                  <svg
+                    class="w-5 h-5 text-green-500 mr-3 mt-0.5"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
                   </svg>
                   <span class="text-gray-700">API access</span>
                 </li>
                 <li class="flex items-start">
-                  <svg class="w-5 h-5 text-green-500 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                  <svg
+                    class="w-5 h-5 text-green-500 mr-3 mt-0.5"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
                   </svg>
-                  <span class="text-gray-700"><%= if plan.price_cents > 5000, do: "Priority", else: "Standard" %> support</span>
+                  <span class="text-gray-700">
+                    {if plan.price_cents > 5000, do: "Priority", else: "Standard"} support
+                  </span>
                 </li>
               </ul>
               <button
@@ -335,15 +409,18 @@ defmodule SparklineWeb.App.SubscriptionLive do
                   <% @loading -> %>
                     Loading...
                   <% true -> %>
-                    <%= if !@subscription || plan.price_cents > get_current_plan_price(@subscription, @plans), do: "Upgrade", else: "Switch" %>
+                    {if !@subscription ||
+                          plan.price_cents > get_current_plan_price(@subscription, @plans),
+                        do: "Upgrade",
+                        else: "Switch"}
                 <% end %>
               </button>
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Billing Portal Link -->
+      
+    <!-- Billing Portal Link -->
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <h2 class="text-xl font-semibold text-gray-900 mb-6">Billing & Payment</h2>
 
@@ -356,7 +433,7 @@ defmodule SparklineWeb.App.SubscriptionLive do
             disabled={@loading}
             class="w-full bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <%= if @loading, do: "Loading...", else: "Open Billing Portal" %>
+            {if @loading, do: "Loading...", else: "Open Billing Portal"}
           </button>
         </div>
       </div>

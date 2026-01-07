@@ -148,7 +148,8 @@ defmodule SparklineWeb.Plugs.ApiAuth do
   defp check_rate_limit(key_data) do
     case Auth.check_rate_limit(key_data.id) do
       :ok -> :ok
-      {:ok, :allowed} -> :ok  # Handle new RateLimiter response format
+      # Handle new RateLimiter response format
+      {:ok, :allowed} -> :ok
       {:error, :rate_limited, _retry_after} -> {:error, :rate_limit_exceeded}
       {:error, _} = error -> error
     end

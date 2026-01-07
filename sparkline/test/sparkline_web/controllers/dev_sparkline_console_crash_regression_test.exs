@@ -14,7 +14,8 @@ defmodule SparklineWeb.DevSparklineConsoleCrashRegressionTest do
     test "handles vision_result with nil perception without crashing" do
       # Simulate the exact structure that was causing crashes
       vision_result = %AnalysisResult{
-        perception: nil,  # This was causing the crash
+        # This was causing the crash
+        perception: nil,
         ocr_results: %{text: "Some OCR text", confidence: 0.85},
         confidence: %{final: 0.75},
         cost: %{total: Decimal.new("0.05")},
@@ -24,10 +25,11 @@ defmodule SparklineWeb.DevSparklineConsoleCrashRegressionTest do
       }
 
       # This should not crash
-      perception_map = case Map.get(vision_result, :perception) do
-        nil -> nil
-        perception -> PerceptionResult.to_map(perception)
-      end
+      perception_map =
+        case Map.get(vision_result, :perception) do
+          nil -> nil
+          perception -> PerceptionResult.to_map(perception)
+        end
 
       assert perception_map == nil
     end
@@ -47,10 +49,11 @@ defmodule SparklineWeb.DevSparklineConsoleCrashRegressionTest do
         confidence: %{final: 0.8}
       }
 
-      perception_map = case Map.get(vision_result, :perception) do
-        nil -> nil
-        perception -> PerceptionResult.to_map(perception)
-      end
+      perception_map =
+        case Map.get(vision_result, :perception) do
+          nil -> nil
+          perception -> PerceptionResult.to_map(perception)
+        end
 
       assert is_map(perception_map)
       assert perception_map.scene_description == "A test scene"
@@ -71,10 +74,11 @@ defmodule SparklineWeb.DevSparklineConsoleCrashRegressionTest do
         confidence: 0.85
       }
 
-      perception_map = case Map.get(vision_result, :perception) do
-        nil -> nil
-        perception -> PerceptionResult.to_map(perception)
-      end
+      perception_map =
+        case Map.get(vision_result, :perception) do
+          nil -> nil
+          perception -> PerceptionResult.to_map(perception)
+        end
 
       assert is_map(perception_map)
       refute is_struct(perception_map)
@@ -93,9 +97,19 @@ defmodule SparklineWeb.DevSparklineConsoleCrashRegressionTest do
         {:tuple, "data"},
         ["list", "of", "items"],
         %URI{host: "example.com"},
-        %DateTime{year: 2024, month: 1, day: 1, hour: 12, minute: 0, second: 0,
-                  microsecond: {0, 0}, utc_offset: 0, std_offset: 0,
-                  time_zone: "Etc/UTC", zone_abbr: "UTC"}
+        %DateTime{
+          year: 2024,
+          month: 1,
+          day: 1,
+          hour: 12,
+          minute: 0,
+          second: 0,
+          microsecond: {0, 0},
+          utc_offset: 0,
+          std_offset: 0,
+          time_zone: "Etc/UTC",
+          zone_abbr: "UTC"
+        }
       ]
 
       for unexpected_input <- test_cases do
@@ -128,22 +142,29 @@ defmodule SparklineWeb.DevSparklineConsoleCrashRegressionTest do
 
       for {input, expected} <- test_cases do
         # Simulate what the controller does
-        actual = case input do
-          nil -> 0.0
-          vision_result ->
-            case Map.get(vision_result, :cost) do
-              nil -> 0.0
-              cost when is_map(cost) ->
-                case Map.get(cost, :total) do
-                  nil -> 0.0
-                  %Decimal{} = total -> Decimal.to_float(total)
-                  total when is_float(total) -> total
-                  total when is_integer(total) -> total / 1.0
-                  _ -> 0.0
-                end
-              _ -> 0.0
-            end
-        end
+        actual =
+          case input do
+            nil ->
+              0.0
+
+            vision_result ->
+              case Map.get(vision_result, :cost) do
+                nil ->
+                  0.0
+
+                cost when is_map(cost) ->
+                  case Map.get(cost, :total) do
+                    nil -> 0.0
+                    %Decimal{} = total -> Decimal.to_float(total)
+                    total when is_float(total) -> total
+                    total when is_integer(total) -> total / 1.0
+                    _ -> 0.0
+                  end
+
+                _ ->
+                  0.0
+              end
+          end
 
         assert_in_delta actual, expected, 0.001
       end
@@ -173,6 +194,7 @@ defmodule SparklineWeb.DevSparklineConsoleCrashRegressionTest do
         case result do
           nil ->
             assert Jason.encode(nil) == {:ok, "null"}
+
           map ->
             assert {:ok, json} = Jason.encode(map)
             assert is_binary(json)

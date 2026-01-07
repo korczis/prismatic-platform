@@ -27,14 +27,15 @@ defmodule SparklineWeb.App.HomeLiveUploadTest do
 
       # Click analyze while upload is at 10%
       # This should NOT crash - instead should show flash message
-      html = lv
+      html =
+        lv
         |> form("#analysis-form", %{content: "Test content", platform: "x"})
         |> render_submit()
 
       # Assert no crash and flash message shown
       assert html =~ "Uploading image... please wait." or
-             html =~ "Uploading image" or
-             html =~ "please wait"
+               html =~ "Uploading image" or
+               html =~ "please wait"
 
       # Complete the upload
       render_upload(file, "test.png", 100)
@@ -54,7 +55,8 @@ defmodule SparklineWeb.App.HomeLiveUploadTest do
       {:ok, lv, _html} = live(conn, "/app")
 
       # Submit form with just text content (no image)
-      html = lv
+      html =
+        lv
         |> form("#analysis-form", %{content: "Test content for analysis", platform: "x"})
         |> render_submit()
 
@@ -83,7 +85,8 @@ defmodule SparklineWeb.App.HomeLiveUploadTest do
       render_upload(file, "complete.png", 100)
 
       # Now analyze should work without issues
-      html = lv
+      html =
+        lv
         |> form("#analysis-form", %{content: "Test with image", platform: "x"})
         |> render_submit()
 

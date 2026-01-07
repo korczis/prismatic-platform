@@ -28,6 +28,7 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
       {:data, chunk} ->
         chunk_size = IO.iodata_length(chunk)
         new_size = acc.size + chunk_size
+
         if new_size <= acc.max_size do
           %{acc | body: [acc.body | chunk], size: new_size}
         else
@@ -39,6 +40,7 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
   defp finch_stream_callback_test_access(event, acc) do
     # Test implementation of Finch callback wrapper
     updated_acc = apply_stream_event_test_access(acc, event)
+
     case updated_acc.error do
       nil -> {:cont, updated_acc}
       _error -> {:halt, updated_acc}
@@ -81,7 +83,10 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
 
       for event <- events do
         result = apply_stream_event_test_access(acc, event)
-        assert is_map(result), "apply_stream_event/2 must ALWAYS return map, got: #{inspect(result)}"
+
+        assert is_map(result),
+               "apply_stream_event/2 must ALWAYS return map, got: #{inspect(result)}"
+
         refute match?({:cont, _}, result), "apply_stream_event/2 must never return {:cont, acc}"
         refute match?({:halt, _}, result), "apply_stream_event/2 must never return {:halt, acc}"
       end
@@ -106,8 +111,10 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
 
       for event <- events do
         result = finch_stream_callback_test_access(event, acc)
-        assert (match?({:cont, _}, result) or match?({:halt, _}, result)),
+
+        assert match?({:cont, _}, result) or match?({:halt, _}, result),
                "finch_stream_callback/2 must ALWAYS return control tuple, got: #{inspect(result)}"
+
         refute is_map(result), "finch_stream_callback/2 must never return bare map"
       end
     end
@@ -138,7 +145,8 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
         headers: [],
         body: [],
         size: 0,
-        max_size: 100, # Small limit to trigger error
+        # Small limit to trigger error
+        max_size: 100,
         error: nil
       }
 
@@ -149,7 +157,8 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
       # Should return map with error field set
       assert is_map(result)
       assert result.error == {:error, :size_exceeded}
-      assert result.size == 0  # Size not updated on error
+      # Size not updated on error
+      assert result.size == 0
     end
 
     test "finch_stream_callback error handling - halts on error" do
@@ -158,7 +167,8 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
         headers: [],
         body: [],
         size: 0,
-        max_size: 100, # Small limit to trigger error
+        # Small limit to trigger error
+        max_size: 100,
         error: nil
       }
 
@@ -203,7 +213,8 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
       # downstream code tries to access a leaked control tuple as a map
 
       # Simulate the exact leaked tuple from the crash report
-      leaked_tuple = {:cont, %{error: nil, size: 0, status: 200, max_size: 10485760, body: [], headers: []}}
+      leaked_tuple =
+        {:cont, %{error: nil, size: 0, status: 200, max_size: 10_485_760, body: [], headers: []}}
 
       # This is what downstream code would do, causing BadMapError:
       # It assumes the result is always a map with an :error field
@@ -218,23 +229,30 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
 
     test "verifies fixed boundary contract handling - NO CRASH" do
       # The fixed code handles leaked control tuples properly
-      leaked_tuple = {:cont, %{error: nil, size: 0, status: 200, max_size: 10485760, body: [], headers: []}}
+      leaked_tuple =
+        {:cont, %{error: nil, size: 0, status: 200, max_size: 10_485_760, body: [], headers: []}}
 
       # This is the fixed pattern match that handles leaked tuples
-      result = case leaked_tuple do
-        {:ok, %{error: error}} when not is_nil(error) ->
-          error
-        {:ok, %{status: status, body: body}} when status in 200..299 ->
-          {:ok, %{body: IO.iodata_to_binary(body)}}
-        {:ok, %{status: status}} ->
-          {:error, {:http_error, status}}
-        {:cont, leaked_acc} ->
-          {:error, :image_fetch_failed}
-        {:halt, leaked_acc} ->
-          {:error, :image_fetch_failed}
-        unexpected ->
-          {:error, :image_fetch_failed}
-      end
+      result =
+        case leaked_tuple do
+          {:ok, %{error: error}} when not is_nil(error) ->
+            error
+
+          {:ok, %{status: status, body: body}} when status in 200..299 ->
+            {:ok, %{body: IO.iodata_to_binary(body)}}
+
+          {:ok, %{status: status}} ->
+            {:error, {:http_error, status}}
+
+          {:cont, leaked_acc} ->
+            {:error, :image_fetch_failed}
+
+          {:halt, leaked_acc} ->
+            {:error, :image_fetch_failed}
+
+          unexpected ->
+            {:error, :image_fetch_failed}
+        end
 
       # Should return proper error instead of crashing
       assert result == {:error, :image_fetch_failed}
@@ -245,9 +263,10 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
       mock_acc = %{
         status: 200,
         headers: [{"content-type", "image/jpeg"}],
-        body: [<<0xFF, 0xD8, 0xFF>>], # JPEG magic bytes
+        # JPEG magic bytes
+        body: [<<0xFF, 0xD8, 0xFF>>],
         size: 3,
-        max_size: 10485760,
+        max_size: 10_485_760,
         error: nil
       }
 
@@ -255,9 +274,11 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
       case {:ok, mock_acc} do
         {:ok, %{error: error}} when not is_nil(error) ->
           flunk("Should not have error for successful case")
+
         {:ok, %{status: status, body: body}} when status in 200..299 ->
           assert status == 200
           assert is_list(body)
+
         _ ->
           flunk("Should match success pattern")
       end
@@ -270,19 +291,23 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
         headers: [{"content-type", "text/html"}],
         body: [],
         size: 0,
-        max_size: 10485760,
-        error: {:error, :invalid_content_type} # Error set by stream handler
+        max_size: 10_485_760,
+        # Error set by stream handler
+        error: {:error, :invalid_content_type}
       }
 
       # Test that error case is handled properly
-      result = case {:ok, mock_acc} do
-        {:ok, %{error: error}} when not is_nil(error) ->
-          error
-        {:ok, %{status: status, body: body}} when status in 200..299 ->
-          {:ok, %{body: IO.iodata_to_binary(body)}}
-        {:ok, %{status: status}} ->
-          {:error, {:http_error, status}}
-      end
+      result =
+        case {:ok, mock_acc} do
+          {:ok, %{error: error}} when not is_nil(error) ->
+            error
+
+          {:ok, %{status: status, body: body}} when status in 200..299 ->
+            {:ok, %{body: IO.iodata_to_binary(body)}}
+
+          {:ok, %{status: status}} ->
+            {:error, {:http_error, status}}
+        end
 
       # Should return clean error, not crash
       assert result == {:error, :invalid_content_type}
@@ -314,19 +339,22 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
         body: [],
         size: 0,
         max_size: 10_000_000,
-        error: nil  # Add error field to accumulator
+        # Add error field to accumulator
+        error: nil
       }
 
       # Process with valid content type
       chunks = [
         {:status, 200},
         {:headers, [{"content-type", "image/png"}]},
-        {:data, <<0x89, 0x50, 0x4E, 0x47>>}  # PNG magic bytes
+        # PNG magic bytes
+        {:data, <<0x89, 0x50, 0x4E, 0x47>>}
       ]
 
-      result = Enum.reduce_while(chunks, acc, fn chunk, acc ->
-        handle_stream_chunk_fixed(chunk, acc)
-      end)
+      result =
+        Enum.reduce_while(chunks, acc, fn chunk, acc ->
+          handle_stream_chunk_fixed(chunk, acc)
+        end)
 
       # Should remain a map
       assert is_map(result)
@@ -348,13 +376,15 @@ defmodule Sparkline.Image.IngestorStreamingFixTest do
 
       chunks = [
         {:status, 200},
-        {:headers, [{"content-type", "text/html"}]},  # Invalid
+        # Invalid
+        {:headers, [{"content-type", "text/html"}]},
         {:data, "html content"}
       ]
 
-      result = Enum.reduce_while(chunks, acc, fn chunk, acc ->
-        handle_stream_chunk_fixed(chunk, acc)
-      end)
+      result =
+        Enum.reduce_while(chunks, acc, fn chunk, acc ->
+          handle_stream_chunk_fixed(chunk, acc)
+        end)
 
       # Should still be a map, but with error field set
       assert is_map(result)

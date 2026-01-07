@@ -58,7 +58,10 @@ defmodule SparklineWeb.Plugs.LoadWorkspace do
       workspace_id = params["workspace_id"] ->
         case Workspace.get_user_workspace(user, workspace_id) do
           nil ->
-            Logger.warning("User #{user.id} tried to access workspace #{workspace_id} without permission")
+            Logger.warning(
+              "User #{user.id} tried to access workspace #{workspace_id} without permission"
+            )
+
             nil
 
           workspace ->
@@ -76,7 +79,11 @@ defmodule SparklineWeb.Plugs.LoadWorkspace do
           workspaces ->
             # Get first workspace (returns {workspace, role} tuple)
             {workspace, role} = List.first(workspaces)
-            Logger.debug("Loaded default workspace #{workspace.id} with role #{role} for user #{user.id}")
+
+            Logger.debug(
+              "Loaded default workspace #{workspace.id} with role #{role} for user #{user.id}"
+            )
+
             workspace
         end
     end

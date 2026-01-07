@@ -51,21 +51,21 @@ defmodule Sparkline.PlatformIntelligence.BuilderRegressionTest do
       # 1. Response HTML contains 'best platform' (or equivalent)
       # Check that the data structure has best_platform information
       assert result["decision_gates_summary"]["best_platform"] != nil,
-        "Regression: Must have best_platform in decision_gates_summary"
+             "Regression: Must have best_platform in decision_gates_summary"
 
       # The template will render this as "Best Platform: LINKEDIN"
       assert result["decision_gates_summary"]["best_platform"] == "linkedin",
-        "Regression: best_platform should be present and match expected value"
+             "Regression: best_platform should be present and match expected value"
 
       # 2. Does NOT show the legacy fallback message when decision_gates_available is true
       # The template shows fallback when decision_gates is empty or nil
       # So we verify that decision_gates has data (not empty)
       assert result["decision_gates"] != nil and result["decision_gates"] != %{},
-        "Regression: decision_gates must have data to prevent fallback message"
+             "Regression: decision_gates must have data to prevent fallback message"
 
       # Additional check: gates_summary should have data
       assert result["decision_gates_summary"] != nil,
-        "Regression: decision_gates_summary must be present"
+             "Regression: decision_gates_summary must be present"
 
       # When these conditions are met, the template will:
       # - Show "Best Platform: LINKEDIN" (requirement 1)
@@ -99,11 +99,11 @@ defmodule Sparkline.PlatformIntelligence.BuilderRegressionTest do
 
       # Verify best platform is present for X
       assert result["decision_gates_summary"]["best_platform"] == "x",
-        "Regression: X/Twitter must be shown as best platform"
+             "Regression: X/Twitter must be shown as best platform"
 
       # Verify gates data exists (prevents fallback)
       assert result["decision_gates"]["x"] != nil,
-        "Regression: X/Twitter gate data must be present"
+             "Regression: X/Twitter gate data must be present"
     end
 
     test "Builder correctly indicates when to show fallback (negative case)" do
@@ -123,12 +123,13 @@ defmodule Sparkline.PlatformIntelligence.BuilderRegressionTest do
       # In this case, there should be NO real decision_gates
       # This is when the UI would show "Decision gates not available"
       assert result["decision_gates"] == %{} or result["decision_gates"] == nil,
-        "When no real gates, decision_gates should be empty"
+             "When no real gates, decision_gates should be empty"
 
       # And no best_platform in summary (or empty summary)
       best_platform = get_in(result, ["decision_gates_summary", "best_platform"])
+
       assert best_platform == nil or best_platform == "",
-        "When no real gates, best_platform should be empty/nil"
+             "When no real gates, best_platform should be empty/nil"
     end
   end
 end

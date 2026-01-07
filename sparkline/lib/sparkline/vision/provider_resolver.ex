@@ -98,7 +98,10 @@ defmodule Sparkline.Vision.ProviderResolver do
 
   def get_provider_config(:openai) do
     # ENFORCEMENT: OpenAI is completely disabled
-    Logger.error("SECURITY VIOLATION: Attempted to access OpenAI provider configuration - BLOCKED")
+    Logger.error(
+      "SECURITY VIOLATION: Attempted to access OpenAI provider configuration - BLOCKED"
+    )
+
     {:error, :provider_disabled}
   end
 
@@ -110,7 +113,10 @@ defmodule Sparkline.Vision.ProviderResolver do
 
   def get_provider_config(provider) do
     # ENFORCEMENT: Unknown providers are blocked
-    Logger.error("SECURITY VIOLATION: Attempted to access unknown provider #{inspect(provider)} - BLOCKED")
+    Logger.error(
+      "SECURITY VIOLATION: Attempted to access unknown provider #{inspect(provider)} - BLOCKED"
+    )
+
     {:error, :provider_disabled}
   end
 

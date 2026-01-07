@@ -14,40 +14,48 @@ defmodule OpenApiRefFixer do
     # This regex finds patterns like: "application/json", ModuleName}
     pattern = ~r/("application\/json",)\s+([A-Z][A-Za-z0-9_]*)\}/
 
-    fixed_content = Regex.replace(pattern, content, fn full_match, json_part, module_name ->
-      # Convert module name to proper reference
-      # Map common module names to their schema names
-      schema_name = case module_name do
-        "RegisterRequest" -> "RegisterRequest"
-        "RegisterResponse" -> "RegisterResponse"
-        "LoginRequest" -> "LoginRequest"
-        "LoginResponse" -> "LoginResponse"
-        "RefreshRequest" -> "RefreshRequest"
-        "RefreshResponse" -> "RefreshResponse"
-        "ForgotPasswordRequest" -> "ForgotPasswordRequest"
-        "ResetPasswordRequest" -> "ResetPasswordRequest"
-        "MessageResponse" -> "MessageResponse"
-        "LogoutRequest" -> "LogoutRequest"
-        "LogoutResponse" -> "LogoutResponse"
-        "ErrorResponse" -> "AuthErrorResponse"
-        "AccountLockedResponse" -> "AccountLockedResponse"
-        _ -> module_name
-      end
+    fixed_content =
+      Regex.replace(pattern, content, fn full_match, json_part, module_name ->
+        # Convert module name to proper reference
+        # Map common module names to their schema names
+        schema_name =
+          case module_name do
+            "RegisterRequest" -> "RegisterRequest"
+            "RegisterResponse" -> "RegisterResponse"
+            "LoginRequest" -> "LoginRequest"
+            "LoginResponse" -> "LoginResponse"
+            "RefreshRequest" -> "RefreshRequest"
+            "RefreshResponse" -> "RefreshResponse"
+            "ForgotPasswordRequest" -> "ForgotPasswordRequest"
+            "ResetPasswordRequest" -> "ResetPasswordRequest"
+            "MessageResponse" -> "MessageResponse"
+            "LogoutRequest" -> "LogoutRequest"
+            "LogoutResponse" -> "LogoutResponse"
+            "ErrorResponse" -> "AuthErrorResponse"
+            "AccountLockedResponse" -> "AccountLockedResponse"
+            _ -> module_name
+          end
 
-      # Return the fixed reference
-      ~s(#{json_part}\n                   %OpenApiSpex.Reference{"$ref": "#/components/schemas/#{schema_name}"}})
-    end)
+        # Return the fixed reference
+        ~s(#{json_part}\n                   %OpenApiSpex.Reference{"$ref": "#/components/schemas/#{schema_name}"}})
+      end)
 
     # Special handling for responses array syntax
-    fixed_content = Regex.replace(~r/(\w+:)\s+\{"([^"]+)",\s+"application\/json",\s+([A-Z][A-Za-z0-9_]*)\}/, fixed_content, fn full_match, status, desc, module_name ->
-      schema_name = case module_name do
-        "ErrorResponse" -> "AuthErrorResponse"
-        other -> other
-      end
+    fixed_content =
+      Regex.replace(
+        ~r/(\w+:)\s+\{"([^"]+)",\s+"application\/json",\s+([A-Z][A-Za-z0-9_]*)\}/,
+        fixed_content,
+        fn full_match, status, desc, module_name ->
+          schema_name =
+            case module_name do
+              "ErrorResponse" -> "AuthErrorResponse"
+              other -> other
+            end
 
-      ~s(#{status} {"#{desc}", "application/json",
+          ~s(#{status} {"#{desc}", "application/json",
               %OpenApiSpex.Reference{"$ref": "#/components/schemas/#{schema_name}"}})
-    end)
+        end
+      )
 
     {file_path, fixed_content}
   end
@@ -81,4 +89,4 @@ IO.puts("Next steps:")
 IO.puts("1. Run: mix compile")
 IO.puts("2. Restart server: mix phx.server")
 IO.puts("3. Visit: http://localhost:4000/api/swaggerui")
-IO.puts("4. Verify Execute buttons are visible"
+IO.puts("4. Verify Execute buttons are visible")

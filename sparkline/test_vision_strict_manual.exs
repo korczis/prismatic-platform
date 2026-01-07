@@ -52,6 +52,7 @@ defmodule VisionStrictTest do
     System.delete_env("VISION_PROVIDER")
 
     IO.puts("Strict mode, no API keys:")
+
     case ProviderResolver.resolve_provider() do
       {:error, reason} -> IO.puts("  ✓ Got expected error: #{inspect(reason)}")
       provider -> IO.puts("  ✗ Unexpectedly got provider: #{inspect(provider)}")
@@ -60,6 +61,7 @@ defmodule VisionStrictTest do
     # Test non-strict mode without API keys
     System.delete_env("VISION_NO_MOCK")
     IO.puts("\nNon-strict mode, no API keys:")
+
     case ProviderResolver.resolve_provider() do
       :mock -> IO.puts("  ✓ Got mock provider as expected")
       other -> IO.puts("  ✗ Unexpected result: #{inspect(other)}")
@@ -68,6 +70,7 @@ defmodule VisionStrictTest do
     # Test with explicit provider request
     System.put_env("VISION_NO_MOCK", "1")
     IO.puts("\nStrict mode, explicit :mock request:")
+
     case ProviderResolver.resolve_provider(provider: :mock) do
       {:error, reason} -> IO.puts("  ✓ Got expected error: #{inspect(reason)}")
       provider -> IO.puts("  ✗ Unexpectedly got provider: #{inspect(provider)}")
@@ -88,6 +91,7 @@ defmodule VisionStrictTest do
     image_url = "https://example.com/test.png"
 
     IO.puts("Attempting perception in strict mode without API keys:")
+
     case Perception.perceive(image_url) do
       {:error, reason} ->
         IO.puts("  ✓ Got expected error: #{inspect(reason)}")
@@ -99,6 +103,7 @@ defmodule VisionStrictTest do
     # Test perception in non-strict mode
     System.delete_env("VISION_NO_MOCK")
     IO.puts("\nAttempting perception in non-strict mode without API keys:")
+
     case Perception.perceive(image_url) do
       {:ok, result} ->
         if result.provider_metadata.vision[:mock] == true do

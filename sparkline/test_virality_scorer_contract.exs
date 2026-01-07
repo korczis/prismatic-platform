@@ -7,6 +7,7 @@ IO.puts("\n=== VIRALITY SCORER CONTRACT VERIFICATION ===\n")
 
 # Test 1: Module key conversion (production format)
 IO.puts("TEST 1: Module key conversion from PrismaticModalities.Manager output")
+
 module_input = %{
   PrismaticModalities.SocialInteraction.SocialInitiationStyle => %{
     expression_level: 0.8,
@@ -22,10 +23,14 @@ module_input = %{
 result = Sparkline.Analysis.ViralityScorer.score(module_input)
 IO.puts("Input with module keys: #{inspect(module_input, pretty: true)}")
 IO.puts("\nModality scores (converted): #{inspect(result.modality_scores, pretty: true)}")
-IO.puts("Unknown module filtered: #{not Map.has_key?(result.modality_scores, :SomeUnknownModule)}")
+
+IO.puts(
+  "Unknown module filtered: #{not Map.has_key?(result.modality_scores, :SomeUnknownModule)}"
+)
 
 # Test 2: Atom key input (test format)
 IO.puts("\n---\nTEST 2: Direct atom key input (test format)")
+
 atom_input = %{
   emotional_contagion: 0.9,
   social_initiation: 0.7,
@@ -58,7 +63,15 @@ IO.puts("- social_amplification ✓")
 IO.puts("- content_shareability ✓")
 IO.puts("- engagement_triggers ✓")
 IO.puts("\nActual subscore keys: #{inspect(Map.keys(result2.subscores))}")
-correct_keys = Map.keys(result2.subscores) == [:content_shareability, :emotional_contagion, :engagement_triggers, :social_amplification]
+
+correct_keys =
+  Map.keys(result2.subscores) == [
+    :content_shareability,
+    :emotional_contagion,
+    :engagement_triggers,
+    :social_amplification
+  ]
+
 IO.puts("Keys match expected: #{correct_keys}")
 
 # Test 5: Scoring algorithm behavior
@@ -77,6 +90,7 @@ IO.puts("- Reweighting occurred: #{single_result.weights_applied.emotional_conta
 # Test 6: Coverage behavior
 IO.puts("\n---\nTEST 6: Coverage/confidence relationship")
 low_coverage = %{humor: 0.2}
+
 high_coverage = %{
   humor: 0.8,
   storytelling: 0.7,
@@ -95,10 +109,14 @@ IO.puts("- Active modalities: #{low_result.active_modalities}")
 IO.puts("\nHigh coverage (5 modalities):")
 IO.puts("- Confidence: #{high_result.confidence}")
 IO.puts("- Active modalities: #{high_result.active_modalities}")
-IO.puts("- Higher confidence with more modalities: #{high_result.confidence > low_result.confidence}")
+
+IO.puts(
+  "- Higher confidence with more modalities: #{high_result.confidence > low_result.confidence}"
+)
 
 # Test 7: Clamp verification
 IO.puts("\n---\nTEST 7: Score clamping (0.0-1.0 bounds)")
+
 test_cases = [
   %{emotional_contagion: 1.0, humor: 1.0, storytelling: 1.0},
   %{emotional_contagion: 0.0},
@@ -108,7 +126,10 @@ test_cases = [
 for input <- test_cases do
   result = Sparkline.Analysis.ViralityScorer.score(input)
   in_bounds = result.viral_potential >= 0.0 and result.viral_potential <= 1.0
-  IO.puts("Input: #{inspect(input, limit: 3)} → viral_potential: #{result.viral_potential} (in bounds: #{in_bounds})")
+
+  IO.puts(
+    "Input: #{inspect(input, limit: 3)} → viral_potential: #{result.viral_potential} (in bounds: #{in_bounds})"
+  )
 end
 
 IO.puts("\n=== CONTRACT VERIFICATION COMPLETE ===\n")

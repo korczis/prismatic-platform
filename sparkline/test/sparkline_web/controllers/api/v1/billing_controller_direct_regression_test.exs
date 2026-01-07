@@ -59,7 +59,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerDirectRegressionTest do
   test "safe_stringify handles other types correctly" do
     # Test with other types as fallback
     assert safe_stringify(123) == "123"
-    assert safe_stringify(nil) == "nil"  # to_string(nil) returns "nil"
+    # to_string(nil) returns "nil"
+    assert safe_stringify(nil) == "nil"
   end
 
   # Copy of the safe_stringify function from the controller

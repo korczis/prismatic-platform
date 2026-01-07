@@ -10,11 +10,12 @@ defmodule Sparkline.Analysis.TraitAnalysisWarningFixTest do
       metadata = %{"text" => "Some test content"}
 
       # Capture any logs during execution
-      log_output = capture_log(fn ->
-        result = CoreEngine.run_trait_analysis(features, nil, metadata)
-        assert is_map(result)
-        assert result.status in [:complete, :failed]
-      end)
+      log_output =
+        capture_log(fn ->
+          result = CoreEngine.run_trait_analysis(features, nil, metadata)
+          assert is_map(result)
+          assert result.status in [:complete, :failed]
+        end)
 
       # The log should NOT contain the ArgumentError warning
       refute String.contains?(log_output, "ArgumentError")
@@ -28,11 +29,12 @@ defmodule Sparkline.Analysis.TraitAnalysisWarningFixTest do
 
       # Test various non-list inputs
       for invalid_input <- ["string", %{}, 42, :atom] do
-        log_output = capture_log(fn ->
-          result = CoreEngine.run_trait_analysis(features, invalid_input, metadata)
-          assert is_map(result)
-          assert result.status in [:complete, :failed]
-        end)
+        log_output =
+          capture_log(fn ->
+            result = CoreEngine.run_trait_analysis(features, invalid_input, metadata)
+            assert is_map(result)
+            assert result.status in [:complete, :failed]
+          end)
 
         # Should handle gracefully without warnings
         refute String.contains?(log_output, "ArgumentError")
@@ -55,15 +57,16 @@ defmodule Sparkline.Analysis.TraitAnalysisWarningFixTest do
 
       metadata = %{"text" => "Test content with question?"}
 
-      log_output = capture_log(fn ->
-        result = CoreEngine.run_trait_analysis(features, weak_signals, metadata)
+      log_output =
+        capture_log(fn ->
+          result = CoreEngine.run_trait_analysis(features, weak_signals, metadata)
 
-        assert is_map(result)
-        assert result.status == :complete
-        assert is_map(result.trait_profile)
-        assert is_map(result.virality_scores)
-        assert is_list(result.insights)
-      end)
+          assert is_map(result)
+          assert result.status == :complete
+          assert is_map(result.trait_profile)
+          assert is_map(result.virality_scores)
+          assert is_list(result.insights)
+        end)
 
       # Should not have any warnings
       refute String.contains?(log_output, "[warning]")
@@ -75,25 +78,31 @@ defmodule Sparkline.Analysis.TraitAnalysisWarningFixTest do
 
       # Mix of valid and malformed entries
       weak_signals = [
-        %{type: :trend, confidence: 0.8},  # Valid
-        %{confidence: 0.5},                 # Missing type
-        %{type: :network},                  # Missing confidence
-        %{},                                 # Empty map
-        nil                                  # Nil entry (shouldn't happen but defensive)
+        # Valid
+        %{type: :trend, confidence: 0.8},
+        # Missing type
+        %{confidence: 0.5},
+        # Missing confidence
+        %{type: :network},
+        # Empty map
+        %{},
+        # Nil entry (shouldn't happen but defensive)
+        nil
       ]
 
       metadata = %{"text" => "Content"}
 
-      log_output = capture_log(fn ->
-        result = CoreEngine.run_trait_analysis(features, weak_signals, metadata)
+      log_output =
+        capture_log(fn ->
+          result = CoreEngine.run_trait_analysis(features, weak_signals, metadata)
 
-        assert is_map(result)
-        assert result.status in [:complete, :failed]
+          assert is_map(result)
+          assert result.status in [:complete, :failed]
 
-        if result.status == :complete do
-          assert is_map(result.trait_profile)
-        end
-      end)
+          if result.status == :complete do
+            assert is_map(result.trait_profile)
+          end
+        end)
 
       # Should handle gracefully without crashing
       refute String.contains?(log_output, "** (KeyError)")

@@ -34,11 +34,12 @@ defmodule SparklineWeb.Plugs.CORS do
       |> put_resp_header("access-control-allow-credentials", "true")
     else
       # For development, allow localhost origins and Lovable preview domains
-      if origin && (String.contains?(origin, "localhost") or
-                   String.contains?(origin, "127.0.0.1") or
-                   String.contains?(origin, "lovable.dev") or
-                   String.contains?(origin, "lovable.app") or
-                   String.contains?(origin, "lovableproject.com")) do
+      if origin &&
+           (String.contains?(origin, "localhost") or
+              String.contains?(origin, "127.0.0.1") or
+              String.contains?(origin, "lovable.dev") or
+              String.contains?(origin, "lovable.app") or
+              String.contains?(origin, "lovableproject.com")) do
         conn
         |> put_resp_header("access-control-allow-origin", origin)
         |> put_resp_header("access-control-allow-credentials", "true")
@@ -47,8 +48,14 @@ defmodule SparklineWeb.Plugs.CORS do
       end
     end
     |> put_resp_header("access-control-allow-methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-    |> put_resp_header("access-control-allow-headers", "authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with")
-    |> put_resp_header("access-control-expose-headers", "content-disposition, content-length, content-type")
+    |> put_resp_header(
+      "access-control-allow-headers",
+      "authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with"
+    )
+    |> put_resp_header(
+      "access-control-expose-headers",
+      "content-disposition, content-length, content-type"
+    )
     |> put_resp_header("access-control-max-age", "3600")
   end
 

@@ -11,7 +11,8 @@ defmodule SparklineWeb.Controllers.ImagePreflightIntegrationTest do
   end
 
   describe "image preflight integration" do
-    test "oversized JPEG with successful resize - vision_analyzed = true, input_type = combined", %{conn: conn} do
+    test "oversized JPEG with successful resize - vision_analyzed = true, input_type = combined",
+         %{conn: conn} do
       # Create oversized image (simulating 4878x3252)
       oversized_jpeg = create_large_jpeg()
 
@@ -27,19 +28,20 @@ defmodule SparklineWeb.Controllers.ImagePreflightIntegrationTest do
       conn = post(conn, ~p"/api/sparkline/v1/analyze", params)
 
       assert %{
-        "meta" => %{
-          "vision_analyzed" => true,
-          "input_type" => "combined",
-          "vision" => %{
-            "status" => "success",
-            "analyzed" => true,
-            "provider" => "openai"
-          }
-        }
-      } = json_response(conn, 200)
+               "meta" => %{
+                 "vision_analyzed" => true,
+                 "input_type" => "combined",
+                 "vision" => %{
+                   "status" => "success",
+                   "analyzed" => true,
+                   "provider" => "openai"
+                 }
+               }
+             } = json_response(conn, 200)
     end
 
-    test "oversized image with resize timeout - vision_analyzed = false, input_type != combined", %{conn: conn} do
+    test "oversized image with resize timeout - vision_analyzed = false, input_type != combined",
+         %{conn: conn} do
       # Create oversized image that will timeout during resize
       oversized_image = create_large_png()
 
@@ -57,20 +59,20 @@ defmodule SparklineWeb.Controllers.ImagePreflightIntegrationTest do
       response = json_response(conn, 200)
 
       assert %{
-        "meta" => %{
-          "vision_analyzed" => false,
-          "input_type" => input_type,
-          "vision" => %{
-            "status" => "rejected",
-            "analyzed" => false,
-            "warning_code" => "vision_rejected",
-            "details" => %{
-              "reason" => "resize_timeout",
-              "error" => error_message
-            }
-          }
-        }
-      } = response
+               "meta" => %{
+                 "vision_analyzed" => false,
+                 "input_type" => input_type,
+                 "vision" => %{
+                   "status" => "rejected",
+                   "analyzed" => false,
+                   "warning_code" => "vision_rejected",
+                   "details" => %{
+                     "reason" => "resize_timeout",
+                     "error" => error_message
+                   }
+                 }
+               }
+             } = response
 
       # input_type should NOT be "combined"
       refute input_type == "combined"
@@ -94,16 +96,16 @@ defmodule SparklineWeb.Controllers.ImagePreflightIntegrationTest do
       conn = post(conn, ~p"/api/sparkline/v1/analyze", params)
 
       assert %{
-        "meta" => %{
-          "vision_analyzed" => true,
-          "input_type" => "combined",
-          "vision" => %{
-            "status" => "success",
-            "analyzed" => true,
-            "provider" => "openai"
-          }
-        }
-      } = json_response(conn, 200)
+               "meta" => %{
+                 "vision_analyzed" => true,
+                 "input_type" => "combined",
+                 "vision" => %{
+                   "status" => "success",
+                   "analyzed" => true,
+                   "provider" => "openai"
+                 }
+               }
+             } = json_response(conn, 200)
     end
 
     test "invalid image format - vision_analyzed = false, proper metadata", %{conn: conn} do
@@ -121,20 +123,20 @@ defmodule SparklineWeb.Controllers.ImagePreflightIntegrationTest do
       response = json_response(conn, 200)
 
       assert %{
-        "meta" => %{
-          "vision_analyzed" => false,
-          "input_type" => input_type,
-          "vision" => %{
-            "status" => "rejected",
-            "analyzed" => false,
-            "warning_code" => "vision_rejected",
-            "details" => %{
-              "reason" => "invalid_format",
-              "error" => error_message
-            }
-          }
-        }
-      } = response
+               "meta" => %{
+                 "vision_analyzed" => false,
+                 "input_type" => input_type,
+                 "vision" => %{
+                   "status" => "rejected",
+                   "analyzed" => false,
+                   "warning_code" => "vision_rejected",
+                   "details" => %{
+                     "reason" => "invalid_format",
+                     "error" => error_message
+                   }
+                 }
+               }
+             } = response
 
       refute input_type == "combined"
       assert String.contains?(error_message, "Could not detect image format")
@@ -158,19 +160,19 @@ defmodule SparklineWeb.Controllers.ImagePreflightIntegrationTest do
       response = json_response(conn, 200)
 
       assert %{
-        "meta" => %{
-          "vision_analyzed" => false,
-          "input_type" => input_type,
-          "vision" => %{
-            "status" => "failed",
-            "analyzed" => false,
-            "warning_code" => "vision_failed",
-            "details" => %{
-              "error" => error_message
-            }
-          }
-        }
-      } = response
+               "meta" => %{
+                 "vision_analyzed" => false,
+                 "input_type" => input_type,
+                 "vision" => %{
+                   "status" => "failed",
+                   "analyzed" => false,
+                   "warning_code" => "vision_failed",
+                   "details" => %{
+                     "error" => error_message
+                   }
+                 }
+               }
+             } = response
 
       refute input_type == "combined"
       assert is_binary(error_message)
@@ -215,17 +217,17 @@ defmodule SparklineWeb.Controllers.ImagePreflightIntegrationTest do
       conn = post(conn, ~p"/api/sparkline/v1/analyze", params)
 
       assert %{
-        "meta" => %{
-          "vision_analyzed" => false,
-          "input_type" => "text",
-          "vision" => %{
-            "status" => "skipped",
-            "provider" => nil,
-            "duration_ms" => nil,
-            "confidence" => nil
-          }
-        }
-      } = json_response(conn, 200)
+               "meta" => %{
+                 "vision_analyzed" => false,
+                 "input_type" => "text",
+                 "vision" => %{
+                   "status" => "skipped",
+                   "provider" => nil,
+                   "duration_ms" => nil,
+                   "confidence" => nil
+                 }
+               }
+             } = json_response(conn, 200)
     end
   end
 
@@ -235,6 +237,7 @@ defmodule SparklineWeb.Controllers.ImagePreflightIntegrationTest do
 
       # Setup telemetry capture
       test_pid = self()
+
       :telemetry.attach_many(
         "test-integration-telemetry",
         [
@@ -270,32 +273,72 @@ defmodule SparklineWeb.Controllers.ImagePreflightIntegrationTest do
 
   defp create_large_jpeg do
     # Create JPEG header with large dimensions (4878x3252)
+    # Add some random data
     <<
-      0xFF, 0xD8,  # JPEG signature
-      0xFF, 0xC0,  # SOF0 marker
-      0x00, 0x11,  # Segment length
-      0x08,        # Precision
-      3252::16,    # Height
-      4878::16,    # Width
-      0x01,        # Components
-      0x01, 0x11, 0x00,  # Component info
-      0xFF, 0xD9   # End marker
-    >> <> :crypto.strong_rand_bytes(1000)  # Add some random data
+      # JPEG signature
+      0xFF,
+      0xD8,
+      # SOF0 marker
+      0xFF,
+      0xC0,
+      # Segment length
+      0x00,
+      0x11,
+      # Precision
+      0x08,
+      # Height
+      3252::16,
+      # Width
+      4878::16,
+      # Components
+      0x01,
+      # Component info
+      0x01,
+      0x11,
+      0x00,
+      # End marker
+      0xFF,
+      0xD9
+    >> <> :crypto.strong_rand_bytes(1000)
   end
 
   defp create_large_png do
     # Create PNG header with large dimensions (5000x4000)
     <<
       # PNG signature
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
       # IHDR chunk length
-      0x00, 0x00, 0x00, 0x0D,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
       # IHDR chunk type
-      0x49, 0x48, 0x44, 0x52,
-      5000::32,    # Width
-      4000::32,    # Height
-      0x08, 0x02, 0x00, 0x00, 0x00,  # PNG parameters
-      0x00, 0x00, 0x00, 0x00   # CRC placeholder
+      0x49,
+      0x48,
+      0x44,
+      0x52,
+      # Width
+      5000::32,
+      # Height
+      4000::32,
+      # PNG parameters
+      0x08,
+      0x02,
+      0x00,
+      0x00,
+      0x00,
+      # CRC placeholder
+      0x00,
+      0x00,
+      0x00,
+      0x00
     >> <> :crypto.strong_rand_bytes(500)
   end
 
@@ -303,15 +346,39 @@ defmodule SparklineWeb.Controllers.ImagePreflightIntegrationTest do
     # Create PNG header with small dimensions (800x600)
     <<
       # PNG signature
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
       # IHDR chunk length
-      0x00, 0x00, 0x00, 0x0D,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
       # IHDR chunk type
-      0x49, 0x48, 0x44, 0x52,
-      800::32,     # Width
-      600::32,     # Height
-      0x08, 0x02, 0x00, 0x00, 0x00,  # PNG parameters
-      0x00, 0x00, 0x00, 0x00   # CRC placeholder
+      0x49,
+      0x48,
+      0x44,
+      0x52,
+      # Width
+      800::32,
+      # Height
+      600::32,
+      # PNG parameters
+      0x08,
+      0x02,
+      0x00,
+      0x00,
+      0x00,
+      # CRC placeholder
+      0x00,
+      0x00,
+      0x00,
+      0x00
     >> <> :crypto.strong_rand_bytes(100)
   end
 

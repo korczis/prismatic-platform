@@ -26,45 +26,76 @@ defmodule Sparkline.Vision.ImagePreflightVixIntegrationTest do
 
   defp create_ihdr_chunk(width, height) do
     ihdr_data = <<
-      width::32,           # Width
-      height::32,          # Height
-      8,                   # Bit depth
-      2,                   # Color type (RGB)
-      0,                   # Compression
-      0,                   # Filter
-      0                    # Interlace
+      # Width
+      width::32,
+      # Height
+      height::32,
+      # Bit depth
+      8,
+      # Color type (RGB)
+      2,
+      # Compression
+      0,
+      # Filter
+      0,
+      # Interlace
+      0
     >>
 
     crc = :erlang.crc32(<<"IHDR", ihdr_data::binary>>)
 
     <<
-      13::32,              # Chunk length
-      "IHDR",              # Chunk type
-      ihdr_data::binary,   # Chunk data
-      crc::32              # CRC
+      # Chunk length
+      13::32,
+      # Chunk type
+      "IHDR",
+      # Chunk data
+      ihdr_data::binary,
+      # CRC
+      crc::32
     >>
   end
 
   defp create_test_jpeg(approx_width, approx_height) do
     # Minimal JPEG with SOF0 marker containing dimensions
     # Note: This is a simplified JPEG structure for testing
-    jpeg_header = <<0xFF, 0xD8>>  # SOI marker
-    app0 = <<0xFF, 0xE0, 0, 16, "JFIF", 0, 1, 1, 0, 0, 1, 0, 1, 0, 0>>  # APP0/JFIF
+    # SOI marker
+    jpeg_header = <<0xFF, 0xD8>>
+    # APP0/JFIF
+    app0 = <<0xFF, 0xE0, 0, 16, "JFIF", 0, 1, 1, 0, 0, 1, 0, 1, 0, 0>>
 
     # SOF0 (Start of Frame) with dimensions
     sof0 = <<
-      0xFF, 0xC0,                    # SOF0 marker
-      0, 17,                          # Length
-      8,                              # Precision
-      approx_height::16,              # Height
-      approx_width::16,               # Width
-      3,                              # Components
-      1, 0x11, 0,                     # Component 1
-      2, 0x11, 1,                     # Component 2
-      3, 0x11, 1                      # Component 3
+      # SOF0 marker
+      0xFF,
+      0xC0,
+      # Length
+      0,
+      17,
+      # Precision
+      8,
+      # Height
+      approx_height::16,
+      # Width
+      approx_width::16,
+      # Components
+      3,
+      # Component 1
+      1,
+      0x11,
+      0,
+      # Component 2
+      2,
+      0x11,
+      1,
+      # Component 3
+      3,
+      0x11,
+      1
     >>
 
-    eoi = <<0xFF, 0xD9>>  # EOI marker
+    # EOI marker
+    eoi = <<0xFF, 0xD9>>
 
     jpeg_header <> app0 <> sof0 <> eoi
   end
@@ -110,7 +141,8 @@ defmodule Sparkline.Vision.ImagePreflightVixIntegrationTest do
       assert metadata.status == :accepted
       assert metadata.dimensions == {800, 600}
       assert metadata.resize_attempted == false
-      assert unchanged_data == small_png  # Data unchanged
+      # Data unchanged
+      assert unchanged_data == small_png
     end
 
     test "handles exactly 4096px dimension without resize" do
@@ -130,6 +162,7 @@ defmodule Sparkline.Vision.ImagePreflightVixIntegrationTest do
     setup do
       # Mock Vix as unavailable
       :meck.new(Code, [:passthrough])
+
       :meck.expect(Code, :ensure_loaded?, fn
         Vix.Vips.Image -> false
         other -> :meck.passthrough([other])
@@ -174,10 +207,13 @@ defmodule Sparkline.Vision.ImagePreflightVixIntegrationTest do
       :meck.expect(Vix.Vips.Image, :new_from_buffer, fn _data ->
         {:ok, :mock_image}
       end)
+
       :meck.expect(Vix.Vips.Image, :width, fn _img -> 5000 end)
       :meck.expect(Vix.Vips.Image, :height, fn _img -> 3000 end)
+
       :meck.expect(Vix.Vips.Operation, :resize, fn _img, _scale ->
-        Process.sleep(200)  # Longer than 100ms timeout
+        # Longer than 100ms timeout
+        Process.sleep(200)
         {:ok, :mock_resized}
       end)
 
@@ -322,6 +358,7 @@ defmodule Sparkline.Vision.ImagePreflightVixIntegrationTest do
 
       # Mock Vix to fail
       :meck.new(Vix.Vips.Image, [:non_strict])
+
       :meck.expect(Vix.Vips.Image, :new_from_buffer, fn _data ->
         {:error, "Mock failure"}
       end)

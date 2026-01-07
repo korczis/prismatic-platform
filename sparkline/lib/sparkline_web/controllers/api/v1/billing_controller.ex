@@ -23,16 +23,23 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
   action_fallback SparklineWeb.FallbackController
 
-  operation :subscription,
+  operation(:subscription,
     summary: "Get current subscription",
     description: "Retrieve the current subscription for the workspace",
-    responses: %{ 200 => {"Subscription details", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/SubscriptionResponse"}}, 404 => {"No subscription found", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}, 401 => {"Not authenticated", "application/json",
-                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Subscription details", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/SubscriptionResponse"}},
+      404 =>
+        {"No subscription found", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Get current subscription for workspace.
@@ -49,14 +56,18 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :update_subscription,
+  operation(:update_subscription,
     summary: "Update subscription plan",
     description: "Upgrade or downgrade subscription plan",
     request_body: {"Subscription update", "application/json", UpdateSubscriptionRequest},
-    responses: %{ 200 => {"Subscription updated", "application/json", SubscriptionResponse}, 404 => {"Subscription not found", "application/json", ErrorResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    responses: %{
+      200 => {"Subscription updated", "application/json", SubscriptionResponse},
+      404 => {"Subscription not found", "application/json", ErrorResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Upgrade or downgrade subscription plan.
@@ -73,7 +84,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :cancel_subscription,
+  operation(:cancel_subscription,
     summary: "Cancel subscription",
     description: "Cancel the current subscription",
     parameters: [
@@ -90,10 +101,14 @@ defmodule SparklineWeb.Api.V1.BillingController do
         required: false
       ]
     ],
-    responses: %{ 200 => {"Subscription cancelled", "application/json", MessageResponse}, 404 => {"Subscription not found", "application/json", ErrorResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    responses: %{
+      200 => {"Subscription cancelled", "application/json", MessageResponse},
+      404 => {"Subscription not found", "application/json", ErrorResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Cancel subscription.
@@ -116,7 +131,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :usage,
+  operation(:usage,
     summary: "Get usage statistics",
     description: "Retrieve usage metrics for the workspace over a specified period",
     parameters: [
@@ -133,12 +148,17 @@ defmodule SparklineWeb.Api.V1.BillingController do
         required: false
       ]
     ],
-    responses: %{ 200 => {"Usage data", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/UsageResponse"}}, 401 => {"Not authenticated", "application/json",
-                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Usage data", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/UsageResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Get usage summary for current billing period.
@@ -158,10 +178,14 @@ defmodule SparklineWeb.Api.V1.BillingController do
           },
           usage: %{
             analysis: summary.recent_consumption || 0,
-            api_calls: 0,  # TODO: Track API calls
-            storage: 0,    # TODO: Track storage usage
-            uploads: 0,    # TODO: Track uploads
-            collaborators: 1  # TODO: Get actual collaborator count
+            # TODO: Track API calls
+            api_calls: 0,
+            # TODO: Track storage usage
+            storage: 0,
+            # TODO: Track uploads
+            uploads: 0,
+            # TODO: Get actual collaborator count
+            collaborators: 1
           },
           current_balance: summary.current_balance,
           recent_consumption: summary.recent_consumption,
@@ -175,7 +199,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :check_quota,
+  operation(:check_quota,
     summary: "Check quota status",
     description: "Check if workspace has remaining quota for a specific resource type",
     parameters: [
@@ -186,13 +210,20 @@ defmodule SparklineWeb.Api.V1.BillingController do
         required: true
       ]
     ],
-    responses: %{ 200 => {"Within quota", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/QuotaResponse"}}, 402 => {"Quota exceeded", "application/json",
-                        %OpenApiSpex.Reference{"$ref": "#/components/schemas/PaymentRequiredResponse"}}, 401 => {"Not authenticated", "application/json",
-                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Within quota", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/QuotaResponse"}},
+      402 =>
+        {"Quota exceeded", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/PaymentRequiredResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Check quota status for a specific resource.
@@ -201,12 +232,14 @@ defmodule SparklineWeb.Api.V1.BillingController do
     workspace = conn.assigns[:current_workspace]
 
     # For analysis events, check credit balance
-    required_credits = case event_type do
-      "analysis" -> 1
-      "image_analysis" -> 1
-      "video_analysis" -> 2  # Video analysis uses 2 credits
-      _ -> 0
-    end
+    required_credits =
+      case event_type do
+        "analysis" -> 1
+        "image_analysis" -> 1
+        # Video analysis uses 2 credits
+        "video_analysis" -> 2
+        _ -> 0
+      end
 
     case LedgerIntegration.check_quota(workspace.id, event_type, required_credits) do
       {:ok, :within_quota, details} ->
@@ -215,7 +248,9 @@ defmodule SparklineWeb.Api.V1.BillingController do
           status: "within_quota",
           details: %{
             limit: details[:limit] || 1000,
-            used: details[:used] || (details[:limit] || 1000) - (details[:remaining] || details.current_balance),
+            used:
+              details[:used] ||
+                (details[:limit] || 1000) - (details[:remaining] || details.current_balance),
             remaining: details[:remaining] || details.current_balance
           }
         })
@@ -238,7 +273,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :invoices,
+  operation(:invoices,
     summary: "List invoices",
     description: "Retrieve all invoices for the workspace within a date range",
     parameters: [
@@ -255,12 +290,17 @@ defmodule SparklineWeb.Api.V1.BillingController do
         required: false
       ]
     ],
-    responses: %{ 200 => {"Invoice list", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/InvoicesResponse"}}, 401 => {"Not authenticated", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Invoice list", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/InvoicesResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   List invoices for workspace.
@@ -274,7 +314,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     render(conn, "invoices.json", invoices: invoices)
   end
 
-  operation :invoice,
+  operation(:invoice,
     summary: "Get specific invoice",
     description: "Retrieve details for a specific invoice by ID",
     parameters: [
@@ -285,14 +325,23 @@ defmodule SparklineWeb.Api.V1.BillingController do
         required: true
       ]
     ],
-    responses: %{ 200 => {"Invoice details", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/InvoiceData"}}, 403 => {"Access forbidden", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ForbiddenResponse"}}, 404 => {"Invoice not found", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/NotFoundResponse"}}, 401 => {"Not authenticated", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Invoice details", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/InvoiceData"}},
+      403 =>
+        {"Access forbidden", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ForbiddenResponse"}},
+      404 =>
+        {"Invoice not found", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/NotFoundResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Get specific invoice.
@@ -309,7 +358,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :reconciliation_report,
+  operation(:reconciliation_report,
     summary: "Generate reconciliation report",
     description: "Generate detailed billing reconciliation report for accounting",
     parameters: [
@@ -326,12 +375,17 @@ defmodule SparklineWeb.Api.V1.BillingController do
         required: false
       ]
     ],
-    responses: %{ 200 => {"Reconciliation report", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ReconciliationReportResponse"}}, 401 => {"Not authenticated", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Reconciliation report", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ReconciliationReportResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Generate billing reconciliation report.
@@ -345,15 +399,20 @@ defmodule SparklineWeb.Api.V1.BillingController do
     JsonUtils.safe_json(conn, report)
   end
 
-  operation :payment_methods,
+  operation(:payment_methods,
     summary: "List payment methods",
     description: "Retrieve all payment methods for the workspace",
-    responses: %{ 200 => {"Payment methods list", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/PaymentMethodsResponse"}}, 401 => {"Not authenticated", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Payment methods list", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/PaymentMethodsResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   List payment methods.
@@ -370,7 +429,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :add_payment_method,
+  operation(:add_payment_method,
     summary: "Add payment method",
     description: "Add a new payment method to the workspace",
     request_body: {
@@ -378,13 +437,20 @@ defmodule SparklineWeb.Api.V1.BillingController do
       "application/json",
       %OpenApiSpex.Reference{"$ref": "#/components/schemas/PaymentMethodRequest"}
     },
-    responses: %{ 200 => {"Payment method added", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/PaymentMethodData"}}, 422 => {"Validation error", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ValidationErrorResponse"}}, 401 => {"Not authenticated", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Payment method added", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/PaymentMethodData"}},
+      422 =>
+        {"Validation error", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ValidationErrorResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Add a payment method.
@@ -397,7 +463,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :remove_payment_method,
+  operation(:remove_payment_method,
     summary: "Remove payment method",
     description: "Remove a payment method from the workspace",
     parameters: [
@@ -408,12 +474,18 @@ defmodule SparklineWeb.Api.V1.BillingController do
         required: true
       ]
     ],
-    responses: %{ 204 => "Payment method removed", 404 => {"Payment method not found", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/NotFoundResponse"}}, 401 => {"Not authenticated", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      204 => "Payment method removed",
+      404 =>
+        {"Payment method not found", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/NotFoundResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Remove a payment method.
@@ -430,7 +502,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :set_default_payment_method,
+  operation(:set_default_payment_method,
     summary: "Set default payment method",
     description: "Set a payment method as the default for the workspace",
     parameters: [
@@ -441,13 +513,20 @@ defmodule SparklineWeb.Api.V1.BillingController do
         required: true
       ]
     ],
-    responses: %{ 200 => {"Default payment method updated", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/PaymentMethodData"}}, 404 => {"Payment method not found", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/NotFoundResponse"}}, 401 => {"Not authenticated", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Default payment method updated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/PaymentMethodData"}},
+      404 =>
+        {"Payment method not found", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/NotFoundResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Set default payment method.
@@ -464,7 +543,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :create_checkout_session,
+  operation(:create_checkout_session,
     summary: "Create checkout session",
     description: "Create a checkout session for subscription plan upgrade or downgrade",
     request_body: {
@@ -472,13 +551,20 @@ defmodule SparklineWeb.Api.V1.BillingController do
       "application/json",
       %OpenApiSpex.Reference{"$ref": "#/components/schemas/CheckoutSessionRequest"}
     },
-    responses: %{ 200 => {"Checkout session created", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/CheckoutSessionResponse"}}, 422 => {"Invalid plan", "application/json",
-                            %OpenApiSpex.Reference{"$ref": "#/components/schemas/ValidationErrorResponse"}}, 401 => {"Not authenticated", "application/json",
-                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Checkout session created", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/CheckoutSessionResponse"}},
+      422 =>
+        {"Invalid plan", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ValidationErrorResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Create checkout session for plan upgrade.
@@ -503,7 +589,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :create_portal_session,
+  operation(:create_portal_session,
     summary: "Create customer portal session",
     description: "Create a customer portal session for managing billing details",
     request_body: {
@@ -511,12 +597,17 @@ defmodule SparklineWeb.Api.V1.BillingController do
       "application/json",
       %OpenApiSpex.Reference{"$ref": "#/components/schemas/PortalSessionRequest"}
     },
-    responses: %{ 200 => {"Portal session created", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/PortalSessionResponse"}}, 401 => {"Not authenticated", "application/json",
-                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Portal session created", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/PortalSessionResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Create customer portal session.
@@ -540,15 +631,20 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  operation :plans,
+  operation(:plans,
     summary: "Get available plans",
     description: "Retrieve all available subscription plans with features and pricing",
-    responses: %{ 200 => {"Available plans", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/PlansResponse"}}, 401 => {"Not authenticated", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Available plans", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/PlansResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"JwtAuth" => []}],
     tags: ["Billing"]
+  )
 
   @doc """
   Get available plans.
@@ -643,7 +739,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end)
   end
 
-  operation :process_dodo_webhook,
+  operation(:process_dodo_webhook,
     summary: "Process Dodo payment webhook",
     description: """
     Process webhook events from Dodo payment provider.
@@ -668,11 +764,16 @@ defmodule SparklineWeb.Api.V1.BillingController do
         required: false
       ]
     ],
-    responses: %{ 200 => {"Webhook processed", "application/json",
-          %OpenApiSpex.Reference{"$ref": "#/components/schemas/WebhookResponse"}}, 422 => {"Invalid webhook", "application/json",
-                 %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+    responses: %{
+      200 =>
+        {"Webhook processed", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/WebhookResponse"}},
+      422 =>
+        {"Invalid webhook", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     tags: ["Billing Webhooks"]
+  )
 
   @doc """
   Process Dodo webhook for payment events.
@@ -752,7 +853,12 @@ defmodule SparklineWeb.Api.V1.BillingController do
     refund_amount = Decimal.new(params["refund_amount"] || 0)
     reason = params["reason"] || "Refund requested"
 
-    case LedgerIntegration.process_refund!(workspace_id, original_payment_id, refund_amount, reason) do
+    case LedgerIntegration.process_refund!(
+           workspace_id,
+           original_payment_id,
+           refund_amount,
+           reason
+         ) do
       {:ok, %{credits_refunded: credits, new_balance: balance}} ->
         JsonUtils.safe_json(conn, %{
           status: "success",

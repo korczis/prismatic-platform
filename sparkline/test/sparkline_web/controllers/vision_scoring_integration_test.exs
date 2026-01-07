@@ -69,7 +69,8 @@ defmodule SparklineWeb.VisionScoringIntegrationTest do
 
     test "image-only analysis uses vision traits exclusively", %{conn: conn} do
       input_data = %{
-        "content" => ".",  # Minimal text content (API requires non-empty)
+        # Minimal text content (API requires non-empty)
+        "content" => ".",
         "platform" => "x",
         "metadata" => %{
           "input_type" => "image",
@@ -128,7 +129,8 @@ defmodule SparklineWeb.VisionScoringIntegrationTest do
         |> post(@endpoint_path, text_input)
         |> json_response(200)
 
-      text_creativity = get_in(text_response, ["analysis_traits", "cognitive_traits", "creativity"])
+      text_creativity =
+        get_in(text_response, ["analysis_traits", "cognitive_traits", "creativity"])
 
       # Now test with vision added
       combined_input = %{
@@ -156,7 +158,8 @@ defmodule SparklineWeb.VisionScoringIntegrationTest do
         |> post(@endpoint_path, combined_input)
         |> json_response(200)
 
-      combined_creativity = get_in(combined_response, ["analysis_traits", "cognitive_traits", "creativity"])
+      combined_creativity =
+        get_in(combined_response, ["analysis_traits", "cognitive_traits", "creativity"])
 
       # Combined creativity should be influenced by vision
       if text_creativity && combined_creativity do

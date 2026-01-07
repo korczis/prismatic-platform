@@ -11,8 +11,10 @@ defmodule Sparkline.Analysis.NonsenseDetector do
   """
 
   @min_meaningful_length 10
-  @max_char_repeat_ratio 0.7  # If 70%+ of chars are the same, it's nonsense
-  @min_unique_char_ratio 0.15  # Need at least 15% unique characters
+  # If 70%+ of chars are the same, it's nonsense
+  @max_char_repeat_ratio 0.7
+  # Need at least 15% unique characters
+  @min_unique_char_ratio 0.15
   @keyboard_patterns ~w(qwerty asdf zxcv qwertyuiop asdfghjkl zxcvbnm 1234567890)
 
   @doc """
@@ -70,9 +72,10 @@ defmodule Sparkline.Analysis.NonsenseDetector do
     total_chars = length(chars)
 
     # Count frequency of each character
-    char_frequencies = chars
-    |> Enum.frequencies()
-    |> Map.values()
+    char_frequencies =
+      chars
+      |> Enum.frequencies()
+      |> Map.values()
 
     # Find the most common character frequency
     max_frequency = Enum.max(char_frequencies, fn -> 0 end)
@@ -88,7 +91,7 @@ defmodule Sparkline.Analysis.NonsenseDetector do
     # Check for keyboard patterns and their reverses
     Enum.any?(@keyboard_patterns, fn pattern ->
       String.contains?(no_spaces, pattern) or
-      String.contains?(no_spaces, String.reverse(pattern))
+        String.contains?(no_spaces, String.reverse(pattern))
     end)
   end
 
@@ -118,11 +121,15 @@ defmodule Sparkline.Analysis.NonsenseDetector do
     else
       # For shorter texts, use the original character diversity check
       # but with a slightly more lenient threshold for medium-length texts
-      threshold = cond do
-        total_chars > 100 -> 0.10  # More lenient for 100-200 chars
-        total_chars > 50 -> 0.12   # Slightly lenient for 50-100 chars
-        true -> @min_unique_char_ratio  # Original 0.15 for short text
-      end
+      threshold =
+        cond do
+          # More lenient for 100-200 chars
+          total_chars > 100 -> 0.10
+          # Slightly lenient for 50-100 chars
+          total_chars > 50 -> 0.12
+          # Original 0.15 for short text
+          true -> @min_unique_char_ratio
+        end
 
       total_chars > 0 and unique_chars / total_chars < threshold
     end
@@ -163,9 +170,9 @@ defmodule Sparkline.Analysis.NonsenseDetector do
       consonant_count = word_length - vowel_count
 
       # Should have both vowels and consonants
-      vowel_count > 0 and consonant_count > 0 and
       # Reasonable vowel ratio (between 20% and 70%)
-      vowel_count / word_length > 0.2 and vowel_count / word_length < 0.7
+      vowel_count > 0 and consonant_count > 0 and
+        vowel_count / word_length > 0.2 and vowel_count / word_length < 0.7
     end
   end
 
@@ -198,16 +205,22 @@ defmodule Sparkline.Analysis.NonsenseDetector do
     case reason do
       "empty_input" ->
         "The input appears to be empty or contains only whitespace"
+
       "input_too_short" ->
         "The input contains fewer than 10 meaningful characters"
+
       "repetitive_characters" ->
         "The input consists primarily of repeated characters (e.g., 'bbbbb')"
+
       "keyboard_mashing" ->
         "The input appears to be random keyboard strikes (e.g., 'asdfqwer')"
+
       "low_character_diversity" ->
         "The input uses too few unique characters to convey meaning"
+
       "random_gibberish" ->
         "The input appears to be random characters without recognizable words"
+
       _ ->
         "The input does not contain meaningful content for analysis"
     end

@@ -16,8 +16,8 @@ defmodule SparklineWeb.App.SettingsLive do
     ~H"""
     <div class="space-y-6">
       <h1 class="text-3xl font-bold">Settings</h1>
-
-      <!-- Profile Settings -->
+      
+    <!-- Profile Settings -->
       <div class="card bg-base-200">
         <div class="card-body">
           <h2 class="card-title mb-4">Profile Information</h2>
@@ -50,8 +50,8 @@ defmodule SparklineWeb.App.SettingsLive do
           </form>
         </div>
       </div>
-
-      <!-- Password Settings -->
+      
+    <!-- Password Settings -->
       <div class="card bg-base-200">
         <div class="card-body">
           <h2 class="card-title mb-4">Change Password</h2>
@@ -84,15 +84,26 @@ defmodule SparklineWeb.App.SettingsLive do
           </form>
         </div>
       </div>
-
-      <!-- API Settings -->
+      
+    <!-- API Settings -->
       <div class="card bg-base-200">
         <div class="card-body">
           <h2 class="card-title mb-4">API Keys</h2>
 
           <div class="alert alert-info mb-4">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              class="stroke-current shrink-0 w-6 h-6"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              >
+              </path>
             </svg>
             <span>Upgrade to Pro plan to access API features</span>
           </div>
@@ -106,8 +117,8 @@ defmodule SparklineWeb.App.SettingsLive do
           </div>
         </div>
       </div>
-
-      <!-- Notification Settings -->
+      
+    <!-- Notification Settings -->
       <div class="card bg-base-200">
         <div class="card-body">
           <h2 class="card-title mb-4">Notifications</h2>
@@ -136,8 +147,8 @@ defmodule SparklineWeb.App.SettingsLive do
           </div>
         </div>
       </div>
-
-      <!-- Account Actions -->
+      
+    <!-- Account Actions -->
       <div class="card bg-base-200">
         <div class="card-body">
           <h2 class="card-title mb-4">Account Actions</h2>
@@ -157,8 +168,8 @@ defmodule SparklineWeb.App.SettingsLive do
           </div>
         </div>
       </div>
-
-      <!-- Danger Zone -->
+      
+    <!-- Danger Zone -->
       <div class="card bg-base-200 border-2 border-error">
         <div class="card-body">
           <h2 class="card-title mb-4 text-error">Danger Zone</h2>

@@ -10,7 +10,7 @@ defmodule Sparkline.Mailer do
     email =
       new()
       |> to({user.email, user.email})
-      |> from({"Sparkline", "noreply@sparkline.app"})
+      |> from({"Sparkline", "noreply@viral.expert"})
       |> subject("Confirm your Sparkline account")
       |> html_body("""
       <h2>Welcome to Sparkline!</h2>
@@ -40,7 +40,7 @@ defmodule Sparkline.Mailer do
     email =
       new()
       |> to({user.email, user.email})
-      |> from({"Sparkline", "noreply@sparkline.app"})
+      |> from({"Sparkline", "noreply@viral.expert"})
       |> subject("Reset your Sparkline password")
       |> html_body("""
       <h2>Password Reset Request</h2>

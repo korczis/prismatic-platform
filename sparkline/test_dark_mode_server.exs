@@ -3,7 +3,7 @@
 # Test script to verify dark mode input visibility
 # Run with: elixir test_dark_mode_server.exs
 
-IO.puts """
+IO.puts("""
 Dark Mode Input Visibility Test Summary
 =======================================
 
@@ -60,10 +60,11 @@ BRAND COMPLIANCE:
 ✅ Off-white text for readability
 ✅ No blue or purple elements
 ✅ Decisive "verdict" messaging instead of generic SaaS copy
-"""
+""")
 
 # Check if the CSS file exists and has our changes
 css_path = "assets/css/app.css"
+
 if File.exists?(css_path) do
   content = File.read!(css_path)
 
@@ -76,6 +77,7 @@ if File.exists?(css_path) do
   ]
 
   IO.puts("\nCSS Validation:")
+
   for {pattern, description} <- checks do
     if Regex.match?(pattern, content) do
       IO.puts("  ✓ #{description}")
@@ -85,7 +87,7 @@ if File.exists?(css_path) do
   end
 end
 
-IO.puts """
+IO.puts("""
 
 NEXT STEPS:
 1. Test the forms in a real browser
@@ -95,4 +97,4 @@ NEXT STEPS:
 
 The critical dark mode input visibility issues have been fixed.
 Users should now be able to see what they type in all forms.
-"""
+""")

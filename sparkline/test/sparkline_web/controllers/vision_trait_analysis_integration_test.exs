@@ -40,12 +40,14 @@ defmodule SparklineWeb.VisionTraitAnalysisIntegrationTest do
 
       # Create input that would trigger the issue
       input = %Input{
-        content: nil,  # This could be nil with image-only input
+        # This could be nil with image-only input
+        content: nil,
         image_url: "https://example.com/sunset.jpg",
         image_base64: nil,
         input_type: :image,
         platform: "instagram",
-        timing: 12,  # noon
+        # noon
+        timing: 12,
         input_metadata: %{
           "vision_traits" => %{
             "visual_appeal" => 0.9,
@@ -60,8 +62,10 @@ defmodule SparklineWeb.VisionTraitAnalysisIntegrationTest do
       features = %{
         hashtags: [],
         mentions: [],
-        word_count: 2,  # From extracted_text
-        content: ""  # Empty or nil content
+        # From extracted_text
+        word_count: 2,
+        # Empty or nil content
+        content: ""
       }
 
       # This should NOT crash with ArgumentError
@@ -89,36 +93,38 @@ defmodule SparklineWeb.VisionTraitAnalysisIntegrationTest do
       # Mock image ingestor
       expect(Sparkline.Image.IngestorMock, :ingest, fn _url, _opts ->
         # Return just the binary data, not a map
-        {:ok, <<137, 80, 78, 71, 13, 10, 26, 10>>} # PNG header
+        # PNG header
+        {:ok, <<137, 80, 78, 71, 13, 10, 26, 10>>}
       end)
 
       # Mock vision analyzer to return a result
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _url, _opts ->
-        {:ok, %AnalysisResult{
-          image_url: "https://example.com/cat.jpg",
-          perception: %{
-            scene_description: "A cat sitting on a keyboard",
-            detected_objects: ["cat", "keyboard", "computer"],
-            colors: ["gray", "black", "white"],
-            extracted_text: "",
-            text_regions: []
-          },
-          confidence: 0.92,
-          processing_time_ms: 850,
-          base_epistemic_confidence: 0.85,
-          epistemic_context: %{},
-          vision_input: nil,
-          ocr_results: nil,
-          vision_llm_results: nil,
-          hallucination_guard: nil,
-          truth_laundering: nil,
-          algorithmic_analysis: nil,
-          cost: nil,
-          warnings: [],
-          recommendations: [],
-          timestamp: DateTime.utc_now(),
-          request_id: "test-request-456"
-        }}
+        {:ok,
+         %AnalysisResult{
+           image_url: "https://example.com/cat.jpg",
+           perception: %{
+             scene_description: "A cat sitting on a keyboard",
+             detected_objects: ["cat", "keyboard", "computer"],
+             colors: ["gray", "black", "white"],
+             extracted_text: "",
+             text_regions: []
+           },
+           confidence: 0.92,
+           processing_time_ms: 850,
+           base_epistemic_confidence: 0.85,
+           epistemic_context: %{},
+           vision_input: nil,
+           ocr_results: nil,
+           vision_llm_results: nil,
+           hallucination_guard: nil,
+           truth_laundering: nil,
+           algorithmic_analysis: nil,
+           cost: nil,
+           warnings: [],
+           recommendations: [],
+           timestamp: DateTime.utc_now(),
+           request_id: "test-request-456"
+         }}
       end)
 
       # Make request with image URL only (no text content)
@@ -136,8 +142,8 @@ defmodule SparklineWeb.VisionTraitAnalysisIntegrationTest do
 
       # Verify trait analysis was attempted (even if it failed gracefully)
       assert Map.has_key?(response, "trait_analysis") or
-             Map.has_key?(response, "virality_analysis") or
-             Map.has_key?(response, "analysis")
+               Map.has_key?(response, "virality_analysis") or
+               Map.has_key?(response, "analysis")
     end
   end
 
@@ -147,9 +153,11 @@ defmodule SparklineWeb.VisionTraitAnalysisIntegrationTest do
         content: "Check out this amazing sunset! #photography #nature",
         image_url: "https://example.com/sunset2.jpg",
         image_base64: nil,
-        input_type: :combined,  # The correct enum value for mixed content
+        # The correct enum value for mixed content
+        input_type: :combined,
         platform: "instagram",
-        timing: 18,  # evening
+        # evening
+        timing: 18,
         input_metadata: %{
           "vision_traits" => %{
             "visual_appeal" => 0.95,
@@ -173,7 +181,8 @@ defmodule SparklineWeb.VisionTraitAnalysisIntegrationTest do
 
       # Build comprehensive trait profile
       trait_profile = Sparkline.Analysis.TraitProfileBuilder.build(features, weak_signals)
-      assert trait_profile.openness > 0.5  # Hashtags should increase openness
+      # Hashtags should increase openness
+      assert trait_profile.openness > 0.5
 
       # Run trait analysis with vision metadata
       result = CoreEngine.run_trait_analysis(features, weak_signals, input.input_metadata)

@@ -77,7 +77,9 @@ defmodule Sparkline.Analysis.CoreEngineGatesTest do
       }
 
       professional_result = CoreEngine.analyze(professional_request)
-      professional_linkedin_prob = professional_result[:platform_gates][:platforms][:linkedin][:gate_pass_probability]
+
+      professional_linkedin_prob =
+        professional_result[:platform_gates][:platforms][:linkedin][:gate_pass_probability]
 
       # Professional content should have higher LinkedIn probability
       assert professional_linkedin_prob > casual_x_prob
@@ -143,9 +145,10 @@ defmodule Sparkline.Analysis.CoreEngineGatesTest do
       summary = result[:platform_gates][:summary]
 
       # Calculate expected average
-      probabilities = platforms
+      probabilities =
+        platforms
         |> Map.values()
-        |> Enum.map(&(&1[:gate_pass_probability]))
+        |> Enum.map(& &1[:gate_pass_probability])
         |> Enum.filter(&is_float/1)
 
       expected_average = Enum.sum(probabilities) / length(probabilities)
@@ -254,7 +257,8 @@ defmodule Sparkline.Analysis.CoreEngineGatesTest do
       recommended = result[:platform_gates][:summary][:recommended_platforms]
 
       # Get probabilities for recommended platforms
-      recommended_probs = recommended
+      recommended_probs =
+        recommended
         |> Enum.map(fn p -> platforms[p][:gate_pass_probability] end)
 
       # Should be sorted in descending order
@@ -304,14 +308,16 @@ defmodule Sparkline.Analysis.CoreEngineGatesTest do
     test "handles evaluation errors gracefully" do
       # Simulate error condition with invalid input
       analysis_request = %{
-        content: nil,  # Invalid content
+        # Invalid content
+        content: nil,
         platform: "x"
       }
 
       # Should not crash but return default structure
-      result = capture_log(fn ->
-        CoreEngine.analyze(analysis_request)
-      end)
+      result =
+        capture_log(fn ->
+          CoreEngine.analyze(analysis_request)
+        end)
 
       # Even with error, should have basic structure
       refute is_nil(result)

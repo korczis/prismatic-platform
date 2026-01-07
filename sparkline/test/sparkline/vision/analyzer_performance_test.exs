@@ -20,10 +20,14 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
   describe "resize performance" do
     test "resize completes within timeout for various sizes" do
       test_cases = [
-        {1000, 1000, 50},   # Small image, should be very fast
-        {3000, 2000, 80},   # Medium image
-        {4500, 3000, 100},  # Large image, near timeout
-        {5000, 5000, 100}   # Very large, should timeout or complete fast
+        # Small image, should be very fast
+        {1000, 1000, 50},
+        # Medium image
+        {3000, 2000, 80},
+        # Large image, near timeout
+        {4500, 3000, 100},
+        # Very large, should timeout or complete fast
+        {5000, 5000, 100}
       ]
 
       for {width, height, max_time_ms} <- test_cases do
@@ -35,34 +39,38 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
         elapsed = System.monotonic_time(:millisecond) - start_time
 
         # Should either complete within time or reject
-        assert elapsed <= max_time_ms + 20  # Allow 20ms overhead
+        # Allow 20ms overhead
+        assert elapsed <= max_time_ms + 20
 
         case result do
           {:ok, _data, metadata} ->
             if metadata.status == :resized do
-              assert metadata.resize_duration_ms <= 100  # Hard limit
+              # Hard limit
+              assert metadata.resize_duration_ms <= 100
             end
 
           {:rejected, :resize_timeout, metadata} ->
             assert metadata.error =~ "timed out"
-            assert elapsed <= 120  # Should timeout quickly
+            # Should timeout quickly
+            assert elapsed <= 120
         end
       end
     end
 
     test "handles rapid successive resize requests" do
       # Create 10 resize tasks
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          png_data = create_test_png(4500 + i * 10, 3000)
-          start_time = System.monotonic_time(:millisecond)
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            png_data = create_test_png(4500 + i * 10, 3000)
+            start_time = System.monotonic_time(:millisecond)
 
-          result = ImagePreflight.normalize_for_vision(png_data)
-          elapsed = System.monotonic_time(:millisecond) - start_time
+            result = ImagePreflight.normalize_for_vision(png_data)
+            elapsed = System.monotonic_time(:millisecond) - start_time
 
-          {result, elapsed}
-        end)
-      end
+            {result, elapsed}
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -101,12 +109,13 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
       initial_memory = :erlang.memory(:total)
 
       # Spawn 20 concurrent analysis tasks
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          png_data = create_test_png(2000 + i * 50, 1500)
-          Analyzer.analyze(png_data)
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            png_data = create_test_png(2000 + i * 50, 1500)
+            Analyzer.analyze(png_data)
+          end)
+        end
 
       Task.await_many(tasks, 10_000)
 
@@ -129,12 +138,13 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
     test "handles 100 concurrent small image analyses" do
       start_time = System.monotonic_time(:second)
 
-      tasks = for i <- 1..100 do
-        Task.async(fn ->
-          png_data = create_test_png(100 + i, 100 + i)
-          Analyzer.analyze(png_data)
-        end)
-      end
+      tasks =
+        for i <- 1..100 do
+          Task.async(fn ->
+            png_data = create_test_png(100 + i, 100 + i)
+            Analyzer.analyze(png_data)
+          end)
+        end
 
       results = Task.await_many(tasks, 30_000)
       elapsed = System.monotonic_time(:second) - start_time
@@ -148,31 +158,34 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
       end
 
       # Calculate success rate
-      success_count = Enum.count(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      success_count =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
       IO.puts("Load test: #{success_count}/100 successful in #{elapsed}s")
     end
 
     test "handles mixed workload (small, large, invalid)" do
-      workload = for i <- 1..30 do
-        case rem(i, 3) do
-          0 -> {:small, create_test_png(500, 500)}
-          1 -> {:large, create_test_png(5000, 3000)}
-          2 -> {:invalid, <<0, 1, 2, 3>>}
+      workload =
+        for i <- 1..30 do
+          case rem(i, 3) do
+            0 -> {:small, create_test_png(500, 500)}
+            1 -> {:large, create_test_png(5000, 3000)}
+            2 -> {:invalid, <<0, 1, 2, 3>>}
+          end
         end
-      end
 
       start_time = System.monotonic_time(:millisecond)
 
-      tasks = Enum.map(workload, fn {type, data} ->
-        Task.async(fn ->
-          result = Analyzer.analyze(data)
-          {type, result}
+      tasks =
+        Enum.map(workload, fn {type, data} ->
+          Task.async(fn ->
+            result = Analyzer.analyze(data)
+            {type, result}
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 15_000)
       elapsed = System.monotonic_time(:millisecond) - start_time
@@ -204,8 +217,10 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
       if Code.ensure_loaded?(Vix.Vips.Image) do
         # Mock slow Vix operation
         :meck.new(Vix.Vips.Operation, [:non_strict])
+
         :meck.expect(Vix.Vips.Operation, :resize, fn _img, _scale ->
-          Process.sleep(150)  # Exceed 100ms timeout
+          # Exceed 100ms timeout
+          Process.sleep(150)
           {:ok, :mock_resized}
         end)
 
@@ -217,7 +232,8 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
         elapsed = System.monotonic_time(:millisecond) - start_time
 
         # Should timeout and not wait full 150ms
-        assert elapsed < 130  # Some overhead allowed
+        # Some overhead allowed
+        assert elapsed < 130
         assert {:rejected, :resize_timeout, _metadata} = result
 
         :meck.unload()
@@ -233,6 +249,7 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
       # Mock all to timeout
       if Code.ensure_loaded?(Vix.Vips.Image) do
         :meck.new(Vix.Vips.Operation, [:non_strict])
+
         :meck.expect(Vix.Vips.Operation, :resize, fn _img, _scale ->
           Process.sleep(200)
           {:ok, :mock}
@@ -241,20 +258,23 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
 
       start_time = System.monotonic_time(:millisecond)
 
-      results = Enum.map(timeout_pngs, fn png ->
-        ImagePreflight.normalize_for_vision(png)
-      end)
+      results =
+        Enum.map(timeout_pngs, fn png ->
+          ImagePreflight.normalize_for_vision(png)
+        end)
 
       total_elapsed = System.monotonic_time(:millisecond) - start_time
 
       # Should timeout each one quickly, not wait 200ms each
-      assert total_elapsed < 1000  # 5 × 100ms timeout + overhead
+      # 5 × 100ms timeout + overhead
+      assert total_elapsed < 1000
 
       for result <- results do
         case result do
           {:rejected, :resize_timeout, _} -> assert true
           {:rejected, :resize_failed, _} -> assert true
-          _ -> assert true  # Other results OK too
+          # Other results OK too
+          _ -> assert true
         end
       end
 
@@ -269,6 +289,7 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
       # Trigger multiple timeouts
       if Code.ensure_loaded?(Vix.Vips.Image) do
         :meck.new(Vix.Vips.Operation, [:non_strict])
+
         :meck.expect(Vix.Vips.Operation, :resize, fn _img, _scale ->
           Process.sleep(200)
           {:ok, :mock}
@@ -321,13 +342,18 @@ defmodule Sparkline.Vision.AnalyzerPerformanceTest do
     ihdr_data = <<
       width::32,
       height::32,
-      8, 2, 0, 0, 0
+      8,
+      2,
+      0,
+      0,
+      0
     >>
 
     crc = :erlang.crc32(<<"IHDR", ihdr_data::binary>>)
 
     ihdr_chunk = <<13::32, "IHDR", ihdr_data::binary, crc::32>>
-    idat_chunk = <<0::32, "IDAT", 0::32>>  # Empty data
+    # Empty data
+    idat_chunk = <<0::32, "IDAT", 0::32>>
     iend_chunk = <<0::32, "IEND", 0xAE, 0x42, 0x60, 0x82::32>>
 
     png_header <> ihdr_chunk <> idat_chunk <> iend_chunk

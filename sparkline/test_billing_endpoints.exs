@@ -6,20 +6,23 @@
 alias Sparkline.{Auth, Workspace, Billing, Repo}
 
 # Setup test data
-{:ok, user} = Auth.register_user(%{
-  "email" => "billing_test_#{System.unique_integer()}@example.com",
-  "password" => "Test123!@#",
-  "name" => "Test User"
-})
+{:ok, user} =
+  Auth.register_user(%{
+    "email" => "billing_test_#{System.unique_integer()}@example.com",
+    "password" => "Test123!@#",
+    "name" => "Test User"
+  })
 
-{:ok, workspace} = Workspace.create_workspace(user, %{
-  name: "Test Workspace"
-})
+{:ok, workspace} =
+  Workspace.create_workspace(user, %{
+    name: "Test Workspace"
+  })
 
-{:ok, api_key} = Workspace.create_api_key(workspace, %{
-  name: "Test Key",
-  scopes: ["read", "write", "billing"]
-})
+{:ok, api_key} =
+  Workspace.create_api_key(workspace, %{
+    name: "Test Key",
+    scopes: ["read", "write", "billing"]
+  })
 
 IO.puts("Created test data:")
 IO.puts("  User: #{user.email}")
@@ -41,18 +44,24 @@ endpoints = [
 ]
 
 IO.puts("\nTesting endpoints:")
+
 for {method, path, body} <- endpoints do
   url = base_url <> path
 
-  response = case method do
-    :get ->
-      HTTPoison.get!(url, headers)
-    :post ->
-      HTTPoison.post!(url, body || "{}", headers)
-  end
+  response =
+    case method do
+      :get ->
+        HTTPoison.get!(url, headers)
+
+      :post ->
+        HTTPoison.post!(url, body || "{}", headers)
+    end
 
   status_emoji = if response.status_code < 400, do: "✅", else: "❌"
-  IO.puts("  #{status_emoji} #{method |> to_string() |> String.upcase()} #{path} => #{response.status_code}")
+
+  IO.puts(
+    "  #{status_emoji} #{method |> to_string() |> String.upcase()} #{path} => #{response.status_code}"
+  )
 
   if response.status_code >= 400 do
     IO.puts("     Error: #{response.body}")

@@ -61,12 +61,12 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/subscription")
 
       assert %{
-        "subscription" => %{
-          "id" => _,
-          "plan_id" => _,
-          "status" => "active"
-        }
-      } = json_response(conn, 200)
+               "subscription" => %{
+                 "id" => _,
+                 "plan_id" => _,
+                 "status" => "active"
+               }
+             } = json_response(conn, 200)
     end
 
     test "creates new subscription when none exists", %{conn: conn, workspace: workspace} do
@@ -79,10 +79,10 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/subscription")
 
       assert %{
-        "subscription" => %{
-          "status" => "trialing"
-        }
-      } = json_response(conn, 200)
+               "subscription" => %{
+                 "status" => "trialing"
+               }
+             } = json_response(conn, 200)
     end
 
     test "handles billing service errors", %{conn: conn, workspace: workspace} do
@@ -121,10 +121,10 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = put(conn, "/api/v1/billing/subscription", %{"plan_id" => "professional"})
 
       assert %{
-        "subscription" => %{
-          "plan_id" => "professional"
-        }
-      } = json_response(conn, 200)
+               "subscription" => %{
+                 "plan_id" => "professional"
+               }
+             } = json_response(conn, 200)
     end
 
     test "returns 404 when no active subscription", %{conn: conn, workspace: workspace} do
@@ -175,16 +175,21 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = delete(conn, "/api/v1/billing/subscription?immediate=false&reason=user_requested")
 
       assert %{
-        "subscription" => %{
-          "status" => "canceled",
-          "cancel_at_period_end" => true
-        }
-      } = json_response(conn, 200)
+               "subscription" => %{
+                 "status" => "canceled",
+                 "cancel_at_period_end" => true
+               }
+             } = json_response(conn, 200)
     end
 
     test "cancels subscription immediately", %{conn: conn, workspace: workspace} do
       subscription = insert(:subscription, workspace: workspace)
-      canceled_subscription = %{subscription | status: "canceled", canceled_at: DateTime.utc_now()}
+
+      canceled_subscription = %{
+        subscription
+        | status: "canceled",
+          canceled_at: DateTime.utc_now()
+      }
 
       expect(Sparkline.BillingMock, :get_active_subscription, fn ^workspace ->
         subscription
@@ -198,10 +203,10 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = delete(conn, "/api/v1/billing/subscription?immediate=true")
 
       assert %{
-        "subscription" => %{
-          "status" => "canceled"
-        }
-      } = json_response(conn, 200)
+               "subscription" => %{
+                 "status" => "canceled"
+               }
+             } = json_response(conn, 200)
     end
 
     test "handles missing subscription", %{conn: conn, workspace: workspace} do
@@ -237,27 +242,33 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/usage")
 
       assert %{
-        "workspace_id" => _,
-        "period" => %{
-          "start" => _,
-          "end" => _
-        },
-        "usage" => %{
-          "analysis" => 150,
-          "api_calls" => 0,
-          "storage" => 0,
-          "uploads" => 0,
-          "collaborators" => 1
-        },
-        "current_balance" => 500,
-        "recent_consumption" => 150
-      } = json_response(conn, 200)
+               "workspace_id" => _,
+               "period" => %{
+                 "start" => _,
+                 "end" => _
+               },
+               "usage" => %{
+                 "analysis" => 150,
+                 "api_calls" => 0,
+                 "storage" => 0,
+                 "uploads" => 0,
+                 "collaborators" => 1
+               },
+               "current_balance" => 500,
+               "recent_consumption" => 150
+             } = json_response(conn, 200)
     end
 
     test "accepts custom date range", %{conn: conn, workspace: _workspace} do
       expect(Sparkline.Billing.LedgerIntegrationMock, :get_usage_summary, fn _, _ ->
-        {:ok, %{recent_consumption: 0, current_balance: 1000, recent_purchases: 0,
-                transaction_count: 0, recent_transactions: []}}
+        {:ok,
+         %{
+           recent_consumption: 0,
+           current_balance: 1000,
+           recent_purchases: 0,
+           transaction_count: 0,
+           recent_transactions: []
+         }}
       end)
 
       start_date = "2025-01-01T00:00:00Z"
@@ -266,11 +277,11 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/usage?start_date=#{start_date}&end_date=#{end_date}")
 
       assert %{
-        "period" => %{
-          "start" => ^start_date,
-          "end" => ^end_date
-        }
-      } = json_response(conn, 200)
+               "period" => %{
+                 "start" => ^start_date,
+                 "end" => ^end_date
+               }
+             } = json_response(conn, 200)
     end
 
     test "handles ledger service errors", %{conn: conn, workspace: _workspace} do
@@ -291,7 +302,9 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
         remaining: 750
       }
 
-      expect(Sparkline.Billing.LedgerIntegrationMock, :check_quota, fn workspace_id, "analysis", 1 ->
+      expect(Sparkline.Billing.LedgerIntegrationMock, :check_quota, fn workspace_id,
+                                                                       "analysis",
+                                                                       1 ->
         assert workspace_id == workspace.id
         {:ok, :within_quota, quota_details}
       end)
@@ -299,13 +312,13 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/quota/analysis")
 
       assert %{
-        "status" => "within_quota",
-        "details" => %{
-          "limit" => 1000,
-          "used" => 250,
-          "remaining" => 750
-        }
-      } = json_response(conn, 200)
+               "status" => "within_quota",
+               "details" => %{
+                 "limit" => 1000,
+                 "used" => 250,
+                 "remaining" => 750
+               }
+             } = json_response(conn, 200)
     end
 
     test "returns quota exceeded with upgrade URL", %{conn: conn, workspace: _workspace} do
@@ -322,14 +335,14 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/quota/video_analysis")
 
       assert %{
-        "status" => "quota_exceeded",
-        "details" => %{
-          "limit" => 1000,
-          "used" => 1000,
-          "remaining" => 0
-        },
-        "upgrade_url" => "/billing/upgrade"
-      } = json_response(conn, 402)
+               "status" => "quota_exceeded",
+               "details" => %{
+                 "limit" => 1000,
+                 "used" => 1000,
+                 "remaining" => 0
+               },
+               "upgrade_url" => "/billing/upgrade"
+             } = json_response(conn, 402)
     end
 
     test "validates event_type parameter", %{conn: conn} do
@@ -357,8 +370,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/payment_methods")
 
       assert %{
-        "payment_methods" => methods
-      } = json_response(conn, 200)
+               "payment_methods" => methods
+             } = json_response(conn, 200)
 
       assert length(methods) == 2
     end
@@ -371,8 +384,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/payment_methods")
 
       assert %{
-        "payment_methods" => []
-      } = json_response(conn, 200)
+               "payment_methods" => []
+             } = json_response(conn, 200)
     end
 
     test "handles billing service errors", %{conn: conn, workspace: workspace} do
@@ -401,15 +414,16 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
         {:ok, new_method}
       end)
 
-      conn = post(conn, "/api/v1/billing/payment_methods", %{
-        "payment_details" => payment_details
-      })
+      conn =
+        post(conn, "/api/v1/billing/payment_methods", %{
+          "payment_details" => payment_details
+        })
 
       assert %{
-        "payment_method" => %{
-          "type" => "card"
-        }
-      } = json_response(conn, 200)
+               "payment_method" => %{
+                 "type" => "card"
+               }
+             } = json_response(conn, 200)
     end
 
     test "adds bank account payment method", %{conn: conn, workspace: workspace} do
@@ -425,9 +439,10 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
         {:ok, new_method}
       end)
 
-      conn = post(conn, "/api/v1/billing/payment_methods", %{
-        "payment_details" => payment_details
-      })
+      conn =
+        post(conn, "/api/v1/billing/payment_methods", %{
+          "payment_details" => payment_details
+        })
 
       assert json_response(conn, 200)
     end
@@ -447,9 +462,10 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
         {:error, :invalid_card}
       end)
 
-      conn = post(conn, "/api/v1/billing/payment_methods", %{
-        "payment_details" => invalid_details
-      })
+      conn =
+        post(conn, "/api/v1/billing/payment_methods", %{
+          "payment_details" => invalid_details
+        })
 
       assert json_response(conn, 422)
     end
@@ -504,10 +520,10 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = put(conn, "/api/v1/billing/payment_methods/#{method_id}/default")
 
       assert %{
-        "payment_method" => %{
-          "is_default" => true
-        }
-      } = json_response(conn, 200)
+               "payment_method" => %{
+                 "is_default" => true
+               }
+             } = json_response(conn, 200)
     end
 
     test "handles non-existent payment method", %{conn: conn} do
@@ -543,8 +559,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/invoices")
 
       assert %{
-        "invoices" => invoice_list
-      } = json_response(conn, 200)
+               "invoices" => invoice_list
+             } = json_response(conn, 200)
 
       assert length(invoice_list) == 2
     end
@@ -583,10 +599,10 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/invoices/#{invoice_id}")
 
       assert %{
-        "invoice" => %{
-          "id" => ^invoice_id
-        }
-      } = json_response(conn, 200)
+               "invoice" => %{
+                 "id" => ^invoice_id
+               }
+             } = json_response(conn, 200)
     end
 
     test "prevents access to other workspace invoices", %{conn: conn, workspace: _workspace} do
@@ -621,6 +637,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
   describe "POST /api/v1/billing/checkout" do
     test "creates checkout session successfully", %{conn: conn, workspace: workspace} do
       plan_id = "professional"
+
       session = %{
         id: "cs_test_123456789",
         url: "https://checkout.stripe.com/pay/cs_test_123456789"
@@ -629,7 +646,10 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       # Mock the billing provider
       provider_mock = Sparkline.Billing.Providers.DodoMock
 
-      expect(provider_mock, :create_checkout_session, fn ^workspace, ^plan_id, success_url, cancel_url ->
+      expect(provider_mock, :create_checkout_session, fn ^workspace,
+                                                         ^plan_id,
+                                                         success_url,
+                                                         cancel_url ->
         assert String.contains?(success_url, "/billing/success")
         assert String.contains?(cancel_url, "/billing/cancel")
         {:ok, session}
@@ -638,16 +658,17 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       # Mock Application.get_env
       Application.put_env(:sparkline, :billing_provider, provider_mock)
 
-      conn = post(conn, "/api/v1/billing/checkout", %{
-        "plan_id" => plan_id,
-        "success_url" => "https://app.sparkline.ai/billing/success",
-        "cancel_url" => "https://app.sparkline.ai/billing/cancel"
-      })
+      conn =
+        post(conn, "/api/v1/billing/checkout", %{
+          "plan_id" => plan_id,
+          "success_url" => "https://app.sparkline.ai/billing/success",
+          "cancel_url" => "https://app.sparkline.ai/billing/cancel"
+        })
 
       assert %{
-        "session_id" => "cs_test_123456789",
-        "url" => "https://checkout.stripe.com/pay/cs_test_123456789"
-      } = json_response(conn, 200)
+               "session_id" => "cs_test_123456789",
+               "url" => "https://checkout.stripe.com/pay/cs_test_123456789"
+             } = json_response(conn, 200)
     end
 
     test "validates required plan_id", %{conn: conn} do
@@ -685,14 +706,15 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
 
       Application.put_env(:sparkline, :billing_provider, provider_mock)
 
-      conn = post(conn, "/api/v1/billing/portal", %{
-        "return_url" => "https://app.sparkline.ai/dashboard"
-      })
+      conn =
+        post(conn, "/api/v1/billing/portal", %{
+          "return_url" => "https://app.sparkline.ai/dashboard"
+        })
 
       assert %{
-        "session_id" => "bps_123456789",
-        "url" => "https://billing.stripe.com/session/bps_123456789"
-      } = json_response(conn, 200)
+               "session_id" => "bps_123456789",
+               "url" => "https://billing.stripe.com/session/bps_123456789"
+             } = json_response(conn, 200)
     end
 
     test "uses default return URL when not provided", %{conn: conn, workspace: _workspace} do
@@ -738,8 +760,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/plans")
 
       assert %{
-        "plans" => plan_list
-      } = json_response(conn, 200)
+               "plans" => plan_list
+             } = json_response(conn, 200)
 
       assert length(plan_list) == 2
 
@@ -747,7 +769,12 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       assert professional_plan["name"] == "Professional"
       assert professional_plan["amount"] == 2990
       assert professional_plan["currency"] == "usd"
-      assert professional_plan["features"] == ["500 analysis credits", "API access", "Standard support"]
+
+      assert professional_plan["features"] == [
+               "500 analysis credits",
+               "API access",
+               "Standard support"
+             ]
     end
 
     test "handles empty plans list", %{conn: conn} do
@@ -758,8 +785,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = get(conn, "/api/v1/billing/plans")
 
       assert %{
-        "plans" => []
-      } = json_response(conn, 200)
+               "plans" => []
+             } = json_response(conn, 200)
     end
   end
 
@@ -780,7 +807,9 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
         transactions: []
       }
 
-      expect(Sparkline.BillingMock, :generate_reconciliation_report, fn ^workspace, start_date, end_date ->
+      expect(Sparkline.BillingMock, :generate_reconciliation_report, fn ^workspace,
+                                                                        start_date,
+                                                                        end_date ->
         assert %DateTime{} = start_date
         assert %DateTime{} = end_date
         report
@@ -799,7 +828,9 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       start_date = "2025-01-01T00:00:00Z"
       end_date = "2025-01-31T23:59:59Z"
 
-      conn = get(conn, "/api/v1/billing/reconciliation?start_date=#{start_date}&end_date=#{end_date}")
+      conn =
+        get(conn, "/api/v1/billing/reconciliation?start_date=#{start_date}&end_date=#{end_date}")
+
       assert json_response(conn, 200)
     end
   end
@@ -811,6 +842,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
   describe "POST /api/v1/billing/webhooks/dodo" do
     test "processes successful payment webhook", %{conn: conn} do
       workspace_id = "550e8400-e29b-41d4-a716-446655440000"
+
       webhook_payload = %{
         "event_type" => "payment.succeeded",
         "workspace_id" => workspace_id,
@@ -823,9 +855,11 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
         new_balance: 750
       }
 
-      expect(Sparkline.Billing.LedgerIntegrationMock, :credit_purchase!,
-        fn ^workspace_id, "professional", "pay_123456789", [provider: "dodo"] ->
-          {:ok, credit_result}
+      expect(Sparkline.Billing.LedgerIntegrationMock, :credit_purchase!, fn ^workspace_id,
+                                                                            "professional",
+                                                                            "pay_123456789",
+                                                                            [provider: "dodo"] ->
+        {:ok, credit_result}
       end)
 
       conn =
@@ -834,11 +868,11 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
         |> post("/api/v1/billing/webhooks/dodo", webhook_payload)
 
       assert %{
-        "status" => "success",
-        "credits_added" => 500,
-        "new_balance" => 750,
-        "message" => "Credits successfully added to account"
-      } = json_response(conn, 200)
+               "status" => "success",
+               "credits_added" => 500,
+               "new_balance" => 750,
+               "message" => "Credits successfully added to account"
+             } = json_response(conn, 200)
     end
 
     test "processes payment failure webhook", %{conn: conn} do
@@ -852,12 +886,13 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = post(conn, "/api/v1/billing/webhooks/dodo", webhook_payload)
 
       assert %{
-        "status" => "acknowledged"
-      } = json_response(conn, 200)
+               "status" => "acknowledged"
+             } = json_response(conn, 200)
     end
 
     test "processes refund webhook", %{conn: conn} do
       workspace_id = "550e8400-e29b-41d4-a716-446655440000"
+
       webhook_payload = %{
         "event_type" => "payment.refunded",
         "workspace_id" => workspace_id,
@@ -871,20 +906,22 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
         new_balance: 500
       }
 
-      expect(Sparkline.Billing.LedgerIntegrationMock, :process_refund!,
-        fn ^workspace_id, "pay_original_123", amount, reason ->
-          assert Decimal.equal?(amount, Decimal.new("2500"))
-          assert reason == "requested_by_customer"
-          {:ok, refund_result}
+      expect(Sparkline.Billing.LedgerIntegrationMock, :process_refund!, fn ^workspace_id,
+                                                                           "pay_original_123",
+                                                                           amount,
+                                                                           reason ->
+        assert Decimal.equal?(amount, Decimal.new("2500"))
+        assert reason == "requested_by_customer"
+        {:ok, refund_result}
       end)
 
       conn = post(conn, "/api/v1/billing/webhooks/dodo", webhook_payload)
 
       assert %{
-        "status" => "success",
-        "credits_refunded" => 250,
-        "new_balance" => 500
-      } = json_response(conn, 200)
+               "status" => "success",
+               "credits_refunded" => 250,
+               "new_balance" => 500
+             } = json_response(conn, 200)
     end
 
     test "rejects invalid webhook events", %{conn: conn} do
@@ -896,8 +933,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = post(conn, "/api/v1/billing/webhooks/dodo", webhook_payload)
 
       assert %{
-        "error" => "Invalid webhook event"
-      } = json_response(conn, 422)
+               "error" => "Invalid webhook event"
+             } = json_response(conn, 422)
     end
 
     test "handles ledger integration failures", %{conn: conn} do
@@ -915,8 +952,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
       conn = post(conn, "/api/v1/billing/webhooks/dodo", webhook_payload)
 
       assert %{
-        "error" => "Failed to process payment"
-      } = json_response(conn, 422)
+               "error" => "Failed to process payment"
+             } = json_response(conn, 422)
     end
   end
 
@@ -926,11 +963,12 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
 
   describe "property-based tests" do
     property "subscription updates preserve workspace association" do
-      check all workspace_id <- uuid(),
-                original_plan <- member_of(["free", "starter", "professional", "enterprise"]),
-                new_plan <- member_of(["free", "starter", "professional", "enterprise"]),
-                original_plan != new_plan do
-
+      check all(
+              workspace_id <- uuid(),
+              original_plan <- member_of(["free", "starter", "professional", "enterprise"]),
+              new_plan <- member_of(["free", "starter", "professional", "enterprise"]),
+              original_plan != new_plan
+            ) do
         # Property: Workspace ID should never change during subscription updates
         workspace = build(:workspace, id: workspace_id)
         subscription = build(:subscription, workspace: workspace, plan_id: original_plan)
@@ -942,8 +980,10 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
     end
 
     property "quota calculations are consistent" do
-      check all limit <- StreamData.integer(1..10_000),
-                used <- StreamData.integer(0..10_000) do
+      check all(
+              limit <- StreamData.integer(1..10_000),
+              used <- StreamData.integer(0..10_000)
+            ) do
         # Ensure used doesn't exceed limit
         used = min(used, limit)
         remaining = limit - used
@@ -962,12 +1002,14 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
         }
 
         assert quota_response.status == expected_status
-        assert quota_response.details.limit == quota_response.details.used + quota_response.details.remaining
+
+        assert quota_response.details.limit ==
+                 quota_response.details.used + quota_response.details.remaining
       end
     end
 
     property "payment amounts are non-negative" do
-      check all amount <- StreamData.integer(0..1_000_000) do
+      check all(amount <- StreamData.integer(0..1_000_000)) do
         # Property: All payment amounts in the system must be non-negative
         payment_details = %{
           "type" => "card",
@@ -984,9 +1026,13 @@ defmodule SparklineWeb.Api.V1.BillingControllerComprehensiveTest do
   # ============================================================================
 
   defp uuid do
-    gen all segments <- {binary(length: 8), binary(length: 4), binary(length: 4),
-                        binary(length: 4), binary(length: 12)} do
+    gen all(
+          segments <-
+            {binary(length: 8), binary(length: 4), binary(length: 4), binary(length: 4),
+             binary(length: 12)}
+        ) do
       {seg1, seg2, seg3, seg4, seg5} = segments
+
       "#{Base.encode16(seg1, case: :lower)}-#{Base.encode16(seg2, case: :lower)}-#{Base.encode16(seg3, case: :lower)}-#{Base.encode16(seg4, case: :lower)}-#{Base.encode16(seg5, case: :lower)}"
     end
   end

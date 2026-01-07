@@ -43,12 +43,13 @@ defmodule SparklineWeb.ImageLimitsTest do
 
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["test"]},
-          confidence: 0.85,
-          algorithmic_analysis: %{},
-          cost: Decimal.new("0.05")
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["test"]},
+           confidence: 0.85,
+           algorithmic_analysis: %{},
+           cost: Decimal.new("0.05")
+         }}
       end)
 
       response =
@@ -109,7 +110,8 @@ defmodule SparklineWeb.ImageLimitsTest do
       # Mock dimension check failure
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _url, _opts ->
-        {:error, :size_exceeded}  # Dimensions too large
+        # Dimensions too large
+        {:error, :size_exceeded}
       end)
 
       response =
@@ -165,17 +167,19 @@ defmodule SparklineWeb.ImageLimitsTest do
       # Mock successful processing of max-dimension image
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _url, _opts ->
-        {:ok, <<0x89, 0x50, 0x4E, 0x47>>}  # PNG header
+        # PNG header
+        {:ok, <<0x89, 0x50, 0x4E, 0x47>>}
       end)
 
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["large"]},
-          confidence: 0.8,
-          algorithmic_analysis: %{},
-          cost: Decimal.new("0.05")
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["large"]},
+           confidence: 0.8,
+           algorithmic_analysis: %{},
+           cost: Decimal.new("0.05")
+         }}
       end)
 
       response =
@@ -196,7 +200,8 @@ defmodule SparklineWeb.ImageLimitsTest do
       # Simulate detection of decompression bomb
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _url, _opts ->
-        {:error, :size_exceeded}  # Detected zip bomb pattern
+        # Detected zip bomb pattern
+        {:error, :size_exceeded}
       end)
 
       response =
@@ -215,7 +220,8 @@ defmodule SparklineWeb.ImageLimitsTest do
       # Mock detection of invalid image format
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _data, _opts ->
-        {:error, :invalid_url}  # Can't parse as image
+        # Can't parse as image
+        {:error, :invalid_url}
       end)
 
       # Invalid image data (not a real image)
@@ -246,12 +252,13 @@ defmodule SparklineWeb.ImageLimitsTest do
 
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, 3, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["test"]},
-          confidence: 0.85,
-          algorithmic_analysis: %{},
-          cost: Decimal.new("0.05")
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["test"]},
+           confidence: 0.85,
+           algorithmic_analysis: %{},
+           cost: Decimal.new("0.05")
+         }}
       end)
 
       tasks =
@@ -301,7 +308,7 @@ defmodule SparklineWeb.ImageLimitsTest do
         assert response["error"]["code"] == "size_exceeded"
         # At least one of the patterns should match
         assert String.match?(response["error"]["details"], ~r/#{detail_match}/i) or
-               String.match?(response["error"]["message"], ~r/#{message_match}/i)
+                 String.match?(response["error"]["message"], ~r/#{message_match}/i)
       end
     end
   end
@@ -350,7 +357,8 @@ defmodule SparklineWeb.ImageLimitsTest do
       duration = System.monotonic_time(:millisecond) - start_time
 
       # Should fail quickly, not wait for full download
-      assert duration < 1000  # Less than 1 second
+      # Less than 1 second
+      assert duration < 1000
       assert response["error"]["code"] == "size_exceeded"
     end
   end

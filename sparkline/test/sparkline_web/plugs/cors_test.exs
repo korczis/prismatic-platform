@@ -19,7 +19,10 @@ defmodule SparklineWeb.Plugs.CORSTest do
         |> put_req_header("origin", "https://id-preview.lovable.app")
         |> CORS.call([])
 
-      assert get_resp_header(conn, "access-control-allow-origin") == ["https://id-preview.lovable.app"]
+      assert get_resp_header(conn, "access-control-allow-origin") == [
+               "https://id-preview.lovable.app"
+             ]
+
       assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
@@ -29,18 +32,25 @@ defmodule SparklineWeb.Plugs.CORSTest do
         |> put_req_header("origin", "https://test-app.lovable.app")
         |> CORS.call([])
 
-      assert get_resp_header(conn, "access-control-allow-origin") == ["https://test-app.lovable.app"]
+      assert get_resp_header(conn, "access-control-allow-origin") == [
+               "https://test-app.lovable.app"
+             ]
+
       assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
     test "allows requests from lovableproject.com preview domains", %{conn: conn} do
       conn =
         conn
-        |> put_req_header("origin", "https://1e316acd-3789-4da6-aa1e-e26c3a0fe4b9.lovableproject.com")
+        |> put_req_header(
+          "origin",
+          "https://1e316acd-3789-4da6-aa1e-e26c3a0fe4b9.lovableproject.com"
+        )
         |> CORS.call([])
 
       assert get_resp_header(conn, "access-control-allow-origin") ==
-             ["https://1e316acd-3789-4da6-aa1e-e26c3a0fe4b9.lovableproject.com"]
+               ["https://1e316acd-3789-4da6-aa1e-e26c3a0fe4b9.lovableproject.com"]
+
       assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
@@ -51,7 +61,8 @@ defmodule SparklineWeb.Plugs.CORSTest do
         |> CORS.call([])
 
       assert get_resp_header(conn, "access-control-allow-origin") ==
-             ["https://test-preview.lovableproject.com"]
+               ["https://test-preview.lovableproject.com"]
+
       assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
@@ -74,9 +85,13 @@ defmodule SparklineWeb.Plugs.CORSTest do
 
       assert conn.status == 200
       assert conn.halted == true
-      assert get_resp_header(conn, "access-control-allow-origin") == ["https://app.lovableproject.com"]
+
+      assert get_resp_header(conn, "access-control-allow-origin") == [
+               "https://app.lovableproject.com"
+             ]
+
       assert get_resp_header(conn, "access-control-allow-methods") ==
-             ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
+               ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
     end
 
     test "handles OPTIONS preflight requests from lovable.app", %{conn: conn} do
@@ -88,11 +103,18 @@ defmodule SparklineWeb.Plugs.CORSTest do
 
       assert conn.status == 200
       assert conn.halted == true
-      assert get_resp_header(conn, "access-control-allow-origin") == ["https://id-preview.lovable.app"]
+
+      assert get_resp_header(conn, "access-control-allow-origin") == [
+               "https://id-preview.lovable.app"
+             ]
+
       assert get_resp_header(conn, "access-control-allow-methods") ==
-             ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
+               ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
+
       assert get_resp_header(conn, "access-control-allow-headers") ==
-             ["authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with"]
+               [
+                 "authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with"
+               ]
     end
 
     test "does not set CORS headers for non-allowed origins", %{conn: conn} do
@@ -112,11 +134,16 @@ defmodule SparklineWeb.Plugs.CORSTest do
         |> CORS.call([])
 
       assert get_resp_header(conn, "access-control-allow-methods") ==
-             ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
+               ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
+
       assert get_resp_header(conn, "access-control-allow-headers") ==
-             ["authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with"]
+               [
+                 "authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with"
+               ]
+
       assert get_resp_header(conn, "access-control-expose-headers") ==
-             ["content-disposition, content-length, content-type"]
+               ["content-disposition, content-length, content-type"]
+
       assert get_resp_header(conn, "access-control-max-age") == ["3600"]
     end
   end

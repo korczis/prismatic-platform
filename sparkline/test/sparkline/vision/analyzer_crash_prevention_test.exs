@@ -93,7 +93,8 @@ defmodule Sparkline.Vision.AnalyzerCrashPreventionTest do
       # Should either reject or handle gracefully
       case result do
         {:error, {:vision_rejected, _}} -> assert true
-        {:ok, _result} -> assert true  # If it somehow processes, that's still OK
+        # If it somehow processes, that's still OK
+        {:ok, _result} -> assert true
         _ -> flunk("Unexpected result format")
       end
     end
@@ -137,11 +138,12 @@ defmodule Sparkline.Vision.AnalyzerCrashPreventionTest do
     end
 
     test "handles malformed options without crashing" do
-      result = Analyzer.analyze("https://example.com/image.jpg",
-        base_epistemic_confidence: "not_a_number",
-        max_cost: "invalid",
-        provider: 123
-      )
+      result =
+        Analyzer.analyze("https://example.com/image.jpg",
+          base_epistemic_confidence: "not_a_number",
+          max_cost: "invalid",
+          provider: 123
+        )
 
       # Should handle gracefully
       assert match?({:error, _}, result)
@@ -153,13 +155,18 @@ defmodule Sparkline.Vision.AnalyzerCrashPreventionTest do
     test "handles resize timeout without crashing (simulated)" do
       # Create a fake large image header that would trigger resize
       # Note: actual timeout is tested in preflight module
-      large_fake_png = <<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A>> <>
-                        <<0, 0, 0, 13>> <>  # IHDR chunk length
-                        <<"IHDR">> <>
-                        <<0, 0, 20, 0::32>> <>  # Width: 5120px
-                        <<0, 0, 15, 0::32>> <>  # Height: 3840px
-                        <<8, 2, 0, 0, 0>> <>    # Bit depth, color type, etc.
-                        :crypto.strong_rand_bytes(100)
+      # IHDR chunk length
+      # Width: 5120px
+      # Height: 3840px
+      # Bit depth, color type, etc.
+      large_fake_png =
+        <<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A>> <>
+          <<0, 0, 0, 13>> <>
+          <<"IHDR">> <>
+          <<0, 0, 20, 0::32>> <>
+          <<0, 0, 15, 0::32>> <>
+          <<8, 2, 0, 0, 0>> <>
+          :crypto.strong_rand_bytes(100)
 
       result = Analyzer.analyze(large_fake_png)
 
@@ -185,9 +192,10 @@ defmodule Sparkline.Vision.AnalyzerCrashPreventionTest do
 
     test "handles hallucination guard errors without crashing" do
       # Even with valid URL, if underlying services fail, should not crash
-      result = Analyzer.analyze("https://example.com/test.jpg",
-        skip_safety_checks: false
-      )
+      result =
+        Analyzer.analyze("https://example.com/test.jpg",
+          skip_safety_checks: false
+        )
 
       # Should handle gracefully (error or success, but no crash)
       assert match?({_, _}, result)

@@ -16,12 +16,17 @@ defmodule Sparkline.Vision.PerceptionAnthropicIntegrationTest do
 
       on_exit(fn ->
         # Restore original env
-        if original_anthropic, do: System.put_env("ANTHROPIC_API_KEY", original_anthropic),
-                              else: System.delete_env("ANTHROPIC_API_KEY")
-        if original_openai, do: System.put_env("OPENAI_API_KEY", original_openai),
-                           else: System.delete_env("OPENAI_API_KEY")
-        if original_provider, do: System.put_env("VISION_PROVIDER", original_provider),
-                             else: System.delete_env("VISION_PROVIDER")
+        if original_anthropic,
+          do: System.put_env("ANTHROPIC_API_KEY", original_anthropic),
+          else: System.delete_env("ANTHROPIC_API_KEY")
+
+        if original_openai,
+          do: System.put_env("OPENAI_API_KEY", original_openai),
+          else: System.delete_env("OPENAI_API_KEY")
+
+        if original_provider,
+          do: System.put_env("VISION_PROVIDER", original_provider),
+          else: System.delete_env("VISION_PROVIDER")
       end)
 
       :ok
@@ -118,20 +123,23 @@ defmodule Sparkline.Vision.PerceptionAnthropicIntegrationTest do
       low_confidence_result = %{
         text_regions: [
           %{text: "Clear text", confidence: 0.95},
-          %{text: "Fuzzy text", confidence: 0.45}  # Below threshold
+          # Below threshold
+          %{text: "Fuzzy text", confidence: 0.45}
         ],
         extracted_text: "Clear text\nFuzzy text",
         scene_description: "Mixed confidence document"
       }
 
       # Apply guard (in real pipeline this happens automatically)
-      {:ok, guarded} = Sparkline.Vision.Safety.HallucinationGuard.apply_guard(low_confidence_result)
+      {:ok, guarded} =
+        Sparkline.Vision.Safety.HallucinationGuard.apply_guard(low_confidence_result)
 
       # Low confidence text should be marked
       low_conf_region = Enum.find(guarded.text_regions, &(Map.get(&1, :confidence, 1.0) < 0.7))
       assert low_conf_region != nil
+
       assert Map.get(low_conf_region, :marked) == true ||
-             Map.get(low_conf_region, :text) == "[UNREADABLE]"
+               Map.get(low_conf_region, :text) == "[UNREADABLE]"
     end
   end
 
@@ -153,7 +161,8 @@ defmodule Sparkline.Vision.PerceptionAnthropicIntegrationTest do
       # Should use Anthropic pricing model
       assert estimate.provider == :anthropic
       # Anthropic base cost is slightly lower than OpenAI
-      assert estimate.vision_cost < 0.01  # Should be around 0.008
+      # Should be around 0.008
+      assert estimate.vision_cost < 0.01
     end
   end
 end

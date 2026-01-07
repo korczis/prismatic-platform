@@ -43,7 +43,9 @@ defmodule Sparkline.Image.CloudinaryGatewayTest do
 
       # Should encode special characters
       assert transformed =~ "https://res.cloudinary.com/test-cloud/image/fetch/"
-      assert transformed =~ "https%3A%2F%2Fexample.com%2Fpath%20with%20spaces%2Fimage.jpg%3Fparam%3Dvalue%26other%3Dtest"
+
+      assert transformed =~
+               "https%3A%2F%2Fexample.com%2Fpath%20with%20spaces%2Fimage.jpg%3Fparam%3Dvalue%26other%3Dtest"
     after
       System.delete_env("CLOUDINARY_CLOUD_NAME")
     end
@@ -51,7 +53,9 @@ defmodule Sparkline.Image.CloudinaryGatewayTest do
     test "REJECTS data URIs - no pass-through allowed" do
       System.put_env("CLOUDINARY_CLOUD_NAME", "test-cloud")
 
-      data_uri = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+      data_uri =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+
       {:error, :data_uri_not_supported} = CloudinaryGateway.transform_url(data_uri)
     after
       System.delete_env("CLOUDINARY_CLOUD_NAME")
@@ -110,8 +114,12 @@ defmodule Sparkline.Image.CloudinaryGatewayTest do
       url = "https://example.com/image.jpg"
       CloudinaryGateway.transform_url(url, request_id: "test-123")
 
-      assert_receive {:telemetry_event, [:sparkline, :cloudinary, :gateway, :transform, :start], _, %{request_id: "test-123"}}
-      assert_receive {:telemetry_event, [:sparkline, :cloudinary, :gateway, :transform, :stop], %{duration: _}, metadata}
+      assert_receive {:telemetry_event, [:sparkline, :cloudinary, :gateway, :transform, :start],
+                      _, %{request_id: "test-123"}}
+
+      assert_receive {:telemetry_event, [:sparkline, :cloudinary, :gateway, :transform, :stop],
+                      %{duration: _}, metadata}
+
       assert metadata.original_url == url
       assert metadata.transformation_applied == true
 
@@ -135,7 +143,9 @@ defmodule Sparkline.Image.CloudinaryGatewayTest do
       url = "https://example.com/image.jpg"
       {:error, _} = CloudinaryGateway.transform_url(url, request_id: "test-456")
 
-      assert_receive {:telemetry_error, [:sparkline, :cloudinary, :gateway, :transform, :error], %{duration: _}, metadata}
+      assert_receive {:telemetry_error, [:sparkline, :cloudinary, :gateway, :transform, :error],
+                      %{duration: _}, metadata}
+
       assert metadata.request_id == "test-456"
       assert metadata.error == :cloudinary_not_configured
 

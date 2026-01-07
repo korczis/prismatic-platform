@@ -17,19 +17,21 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
 
   setup do
     # Create a test user
-    {:ok, user} = Auth.register_user(%{
-      "email" => "ledger_test_#{System.unique_integer([:positive])}@example.com",
-      "password" => "TestPassword123!"
-    })
+    {:ok, user} =
+      Auth.register_user(%{
+        "email" => "ledger_test_#{System.unique_integer([:positive])}@example.com",
+        "password" => "TestPassword123!"
+      })
 
     # Create a test workspace
-    {:ok, workspace} = Repo.insert(%Workspace{
-      name: "Test Workspace",
-      slug: "test-workspace-#{System.unique_integer([:positive])}",
-      owner_id: user.id,
-      subscription_status: "active",
-      subscription_plan: "professional"
-    })
+    {:ok, workspace} =
+      Repo.insert(%Workspace{
+        name: "Test Workspace",
+        slug: "test-workspace-#{System.unique_integer([:positive])}",
+        owner_id: user.id,
+        subscription_status: "active",
+        subscription_plan: "professional"
+      })
 
     {:ok, user: user, workspace: workspace}
   end
@@ -42,7 +44,8 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
 
     test "returns correct balance after transactions", %{workspace: workspace} do
       # Add some credits
-      {:ok, _} = CreditLedgerRepository.add_credit(workspace.id, Decimal.new(1000), "Initial purchase")
+      {:ok, _} =
+        CreditLedgerRepository.add_credit(workspace.id, Decimal.new(1000), "Initial purchase")
 
       # Check balance
       assert {:ok, balance} = CreditLedgerRepository.get_balance(workspace.id)
@@ -62,27 +65,29 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
       amount = Decimal.new(500)
       description = "Plan upgrade bonus"
 
-      {:ok, new_balance} = CreditLedgerRepository.add_credit(
-        workspace.id,
-        amount,
-        description,
-        %{
-          reference_type: "purchase",
-          reference_id: "plan_upgrade_123",
-          metadata: %{
-            "plan" => "professional",
-            "bonus" => true
+      {:ok, new_balance} =
+        CreditLedgerRepository.add_credit(
+          workspace.id,
+          amount,
+          description,
+          %{
+            reference_type: "purchase",
+            reference_id: "plan_upgrade_123",
+            metadata: %{
+              "plan" => "professional",
+              "bonus" => true
+            }
           }
-        }
-      )
+        )
 
       assert Decimal.equal?(new_balance, amount)
 
       # Verify transaction was recorded correctly
-      transaction = Repo.get_by!(CreditTransaction,
-        workspace_id: workspace.id,
-        description: description
-      )
+      transaction =
+        Repo.get_by!(CreditTransaction,
+          workspace_id: workspace.id,
+          description: description
+        )
 
       assert transaction.transaction_type == "credit"
       assert Decimal.equal?(transaction.amount, amount)
@@ -99,22 +104,24 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
       amount = Decimal.new(100)
 
       # First attempt should succeed
-      {:ok, balance1} = CreditLedgerRepository.add_credit(
-        workspace.id,
-        amount,
-        "First attempt",
-        %{idempotency_key: idempotency_key}
-      )
+      {:ok, balance1} =
+        CreditLedgerRepository.add_credit(
+          workspace.id,
+          amount,
+          "First attempt",
+          %{idempotency_key: idempotency_key}
+        )
 
       assert Decimal.equal?(balance1, amount)
 
       # Second attempt with same key should fail
-      assert {:error, %Ecto.Changeset{} = changeset} = CreditLedgerRepository.add_credit(
-        workspace.id,
-        amount,
-        "Second attempt",
-        %{idempotency_key: idempotency_key}
-      )
+      assert {:error, %Ecto.Changeset{} = changeset} =
+               CreditLedgerRepository.add_credit(
+                 workspace.id,
+                 amount,
+                 "Second attempt",
+                 %{idempotency_key: idempotency_key}
+               )
 
       errors = Keyword.keys(changeset.errors)
       assert :idempotency_key in errors
@@ -142,36 +149,40 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
   describe "deduct_credit/4" do
     setup %{workspace: workspace} do
       # Add initial credits
-      {:ok, _} = CreditLedgerRepository.add_credit(
-        workspace.id,
-        Decimal.new(1000),
-        "Initial balance"
-      )
+      {:ok, _} =
+        CreditLedgerRepository.add_credit(
+          workspace.id,
+          Decimal.new(1000),
+          "Initial balance"
+        )
+
       :ok
     end
 
     test "successfully deducts credits", %{workspace: workspace} do
       amount = Decimal.new(300)
 
-      {:ok, new_balance} = CreditLedgerRepository.deduct_credit(
-        workspace.id,
-        amount,
-        "Analysis charge",
-        %{
-          reference_type: "invoice",
-          reference_id: "analysis_123",
-          metadata: %{"type" => "core_analysis"}
-        }
-      )
+      {:ok, new_balance} =
+        CreditLedgerRepository.deduct_credit(
+          workspace.id,
+          amount,
+          "Analysis charge",
+          %{
+            reference_type: "invoice",
+            reference_id: "analysis_123",
+            metadata: %{"type" => "core_analysis"}
+          }
+        )
 
       assert Decimal.equal?(new_balance, Decimal.new(700))
 
       # Verify transaction
-      transactions = Repo.all(
-        from(t in CreditTransaction,
-          where: t.workspace_id == ^workspace.id and t.transaction_type == "debit"
+      transactions =
+        Repo.all(
+          from(t in CreditTransaction,
+            where: t.workspace_id == ^workspace.id and t.transaction_type == "debit"
+          )
         )
-      )
 
       assert length(transactions) == 1
       transaction = hd(transactions)
@@ -185,11 +196,12 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
 
     test "prevents overdraft with insufficient_credits error", %{workspace: workspace} do
       # Try to deduct more than available
-      assert {:error, :insufficient_credits} = CreditLedgerRepository.deduct_credit(
-        workspace.id,
-        Decimal.new(1500),
-        "Should fail - overdraft"
-      )
+      assert {:error, :insufficient_credits} =
+               CreditLedgerRepository.deduct_credit(
+                 workspace.id,
+                 Decimal.new(1500),
+                 "Should fail - overdraft"
+               )
 
       # Balance should remain unchanged
       {:ok, balance} = CreditLedgerRepository.get_balance(workspace.id)
@@ -198,23 +210,25 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
 
     test "handles concurrent deductions correctly", %{workspace: workspace} do
       # Simulate concurrent deductions
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          CreditLedgerRepository.deduct_credit(
-            workspace.id,
-            Decimal.new(90),
-            "Concurrent deduction #{i}"
-          )
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            CreditLedgerRepository.deduct_credit(
+              workspace.id,
+              Decimal.new(90),
+              "Concurrent deduction #{i}"
+            )
+          end)
+        end
 
       results = Task.await_many(tasks)
 
       # Count successful deductions
-      successful = Enum.count(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      successful =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
       # With 1000 initial credits, we can do at most 11 deductions of 90
       # But we're only doing 10, so all should succeed
@@ -230,21 +244,23 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
     setup %{workspace: workspace} do
       # Create a series of transactions
       for i <- 1..5 do
-        {:ok, _} = CreditLedgerRepository.add_credit(
-          workspace.id,
-          Decimal.new(100 * i),
-          "Credit #{i}",
-          %{reference_type: "purchase"}
-        )
+        {:ok, _} =
+          CreditLedgerRepository.add_credit(
+            workspace.id,
+            Decimal.new(100 * i),
+            "Credit #{i}",
+            %{reference_type: "purchase"}
+          )
       end
 
       for i <- 1..3 do
-        {:ok, _} = CreditLedgerRepository.deduct_credit(
-          workspace.id,
-          Decimal.new(50 * i),
-          "Debit #{i}",
-          %{reference_type: "invoice"}
-        )
+        {:ok, _} =
+          CreditLedgerRepository.deduct_credit(
+            workspace.id,
+            Decimal.new(50 * i),
+            "Debit #{i}",
+            %{reference_type: "invoice"}
+          )
       end
 
       :ok
@@ -272,15 +288,19 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
     end
 
     test "filters by transaction type", %{workspace: workspace} do
-      {:ok, credits} = CreditLedgerRepository.get_transactions(workspace.id,
-        transaction_type: "credit"
-      )
+      {:ok, credits} =
+        CreditLedgerRepository.get_transactions(workspace.id,
+          transaction_type: "credit"
+        )
+
       assert length(credits) == 5
       assert Enum.all?(credits, &(&1.transaction_type == "credit"))
 
-      {:ok, debits} = CreditLedgerRepository.get_transactions(workspace.id,
-        transaction_type: "debit"
-      )
+      {:ok, debits} =
+        CreditLedgerRepository.get_transactions(workspace.id,
+          transaction_type: "debit"
+        )
+
       assert length(debits) == 3
       assert Enum.all?(debits, &(&1.transaction_type == "debit"))
     end
@@ -292,9 +312,10 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
       # Use the middle transaction's date as cutoff
       middle_date = Enum.at(all_transactions, 4).inserted_at
 
-      {:ok, recent} = CreditLedgerRepository.get_transactions(workspace.id,
-        start_date: middle_date
-      )
+      {:ok, recent} =
+        CreditLedgerRepository.get_transactions(workspace.id,
+          start_date: middle_date
+        )
 
       # Should get approximately half the transactions
       assert length(recent) <= 4
@@ -322,49 +343,58 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
 
       # Manually insert an inconsistent transaction (bypassing validations)
       # This simulates data corruption
-      {:ok, _} = Repo.insert(%CreditTransaction{
-        workspace_id: workspace.id,
-        transaction_type: "credit",
-        amount: Decimal.new(100),
-        balance_before: Decimal.new(500),
-        balance_after: Decimal.new(700), # Should be 600!
-        description: "Corrupt transaction"
-      }, skip_validation: true)
+      {:ok, _} =
+        Repo.insert(
+          %CreditTransaction{
+            workspace_id: workspace.id,
+            transaction_type: "credit",
+            amount: Decimal.new(100),
+            balance_before: Decimal.new(500),
+            # Should be 600!
+            balance_after: Decimal.new(700),
+            description: "Corrupt transaction"
+          },
+          skip_validation: true
+        )
 
       # Reconciliation should detect the issue
       assert {:error, {:balance_mismatch, _, _, _}} =
-        CreditLedgerRepository.reconcile_ledger(workspace.id)
+               CreditLedgerRepository.reconcile_ledger(workspace.id)
     end
   end
 
   describe "process_refund/4" do
     setup %{workspace: workspace} do
       # Create initial transaction to refund
-      {:ok, _} = CreditLedgerRepository.deduct_credit(
-        workspace.id,
-        Decimal.new(250),
-        "Original charge",
-        %{reference_id: "original_123"}
-      )
+      {:ok, _} =
+        CreditLedgerRepository.deduct_credit(
+          workspace.id,
+          Decimal.new(250),
+          "Original charge",
+          %{reference_id: "original_123"}
+        )
+
       {:ok, workspace: workspace}
     end
 
     test "processes refund correctly", %{workspace: workspace} do
-      {:ok, new_balance} = CreditLedgerRepository.process_refund(
-        workspace.id,
-        Decimal.new(250),
-        "original_123",
-        "Customer complaint"
-      )
+      {:ok, new_balance} =
+        CreditLedgerRepository.process_refund(
+          workspace.id,
+          Decimal.new(250),
+          "original_123",
+          "Customer complaint"
+        )
 
       # Balance should be back to 0
       assert Decimal.equal?(new_balance, Decimal.new(0))
 
       # Verify refund transaction
-      refund = Repo.get_by!(CreditTransaction,
-        workspace_id: workspace.id,
-        reference_type: "refund"
-      )
+      refund =
+        Repo.get_by!(CreditTransaction,
+          workspace_id: workspace.id,
+          reference_type: "refund"
+        )
 
       assert refund.transaction_type == "credit"
       assert Decimal.equal?(refund.amount, Decimal.new(250))
@@ -377,23 +407,26 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
   describe "transfer_credits/4" do
     setup %{workspace: from_workspace} do
       # Create second workspace
-      {:ok, user} = Auth.register_user(%{
-        "email" => "recipient_#{System.unique_integer()}@example.com",
-        "password" => "TestPassword123!"
-      })
+      {:ok, user} =
+        Auth.register_user(%{
+          "email" => "recipient_#{System.unique_integer()}@example.com",
+          "password" => "TestPassword123!"
+        })
 
-      {:ok, to_workspace} = Repo.insert(%Workspace{
-        name: "Recipient Workspace",
-        slug: "recipient-#{System.unique_integer()}",
-        owner_id: user.id
-      })
+      {:ok, to_workspace} =
+        Repo.insert(%Workspace{
+          name: "Recipient Workspace",
+          slug: "recipient-#{System.unique_integer()}",
+          owner_id: user.id
+        })
 
       # Add credits to source workspace
-      {:ok, _} = CreditLedgerRepository.add_credit(
-        from_workspace.id,
-        Decimal.new(1000),
-        "Initial balance"
-      )
+      {:ok, _} =
+        CreditLedgerRepository.add_credit(
+          from_workspace.id,
+          Decimal.new(1000),
+          "Initial balance"
+        )
 
       {:ok, from_workspace: from_workspace, to_workspace: to_workspace}
     end
@@ -401,12 +434,13 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
     test "transfers credits between workspaces", context do
       %{from_workspace: from_ws, to_workspace: to_ws} = context
 
-      {:ok, result} = CreditLedgerRepository.transfer_credits(
-        from_ws.id,
-        to_ws.id,
-        Decimal.new(300),
-        "Team collaboration transfer"
-      )
+      {:ok, result} =
+        CreditLedgerRepository.transfer_credits(
+          from_ws.id,
+          to_ws.id,
+          Decimal.new(300),
+          "Team collaboration transfer"
+        )
 
       assert Decimal.equal?(result.from_balance, Decimal.new(700))
       assert Decimal.equal?(result.to_balance, Decimal.new(300))
@@ -423,12 +457,13 @@ defmodule Sparkline.Billing.CreditLedgerIntegrationTest do
       %{from_workspace: from_ws, to_workspace: to_ws} = context
 
       # Try to transfer more than available
-      {:error, :insufficient_credits} = CreditLedgerRepository.transfer_credits(
-        from_ws.id,
-        to_ws.id,
-        Decimal.new(1500),
-        "Should fail"
-      )
+      {:error, :insufficient_credits} =
+        CreditLedgerRepository.transfer_credits(
+          from_ws.id,
+          to_ws.id,
+          Decimal.new(1500),
+          "Should fail"
+        )
 
       # Both balances should remain unchanged
       {:ok, from_balance} = CreditLedgerRepository.get_balance(from_ws.id)

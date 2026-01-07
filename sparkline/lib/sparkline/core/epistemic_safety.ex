@@ -160,9 +160,12 @@ defmodule Sparkline.Core.EpistemicSafety do
       if analysis_context != nil do
         features
         |> Map.put(:content, analysis_context[:input_content] || "")
-        |> Map.put(:platform, get_in(analysis_context, [:input_metadata, "platform"]) ||
-                              get_in(analysis_context, [:metadata, "platform"]) ||
-                              "unknown")
+        |> Map.put(
+          :platform,
+          get_in(analysis_context, [:input_metadata, "platform"]) ||
+            get_in(analysis_context, [:metadata, "platform"]) ||
+            "unknown"
+        )
       else
         features
       end
@@ -335,7 +338,15 @@ defmodule Sparkline.Core.EpistemicSafety do
         min(base_signal + feature_bonus + signal_bonus, 1.0)
       else
         # Missing essentials - use strict calculation
-        expected_features = [:content, :platform, :hashtags, :mentions, :urls, :engagement_triggers]
+        expected_features = [
+          :content,
+          :platform,
+          :hashtags,
+          :mentions,
+          :urls,
+          :engagement_triggers
+        ]
+
         present_features = Enum.count(expected_features, &Map.has_key?(features, &1))
         feature_score = present_features / length(expected_features)
 

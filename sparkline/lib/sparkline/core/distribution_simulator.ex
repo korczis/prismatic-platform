@@ -34,9 +34,9 @@ defmodule Sparkline.Core.DistributionSimulator do
     "twitter" => 1.2,
     # Professional, slower spread
     "linkedin" => 0.8,
-    # Moderate engagement
-    "threads" => 1.1,
-    # Declining organic reach
+    # Note: threads is canonicalized to facebook, keeping for backward compatibility
+    "threads" => 0.9,
+    # Facebook/Threads: moderate to declining organic reach
     "facebook" => 0.9
   }
 
@@ -449,6 +449,7 @@ defmodule Sparkline.Core.DistributionSimulator do
   defp validate_confidence(_), do: {:error, "Confidence must be float between 0.0 and 1.0"}
 
   defp validate_platform(platform)
+       # threads is kept for backward compatibility but canonicalized to facebook
        when platform in ["x", "twitter", "linkedin", "instagram", "tiktok", "threads", "facebook"],
        do: :ok
 

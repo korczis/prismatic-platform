@@ -4,10 +4,12 @@ defmodule SparklineWeb.AppHomeControllerTest do
   setup do
     # Create a logged-in user session
     user = %{id: "user_123", email: "test@example.com"}
-    conn = build_conn()
-    |> init_test_session(%{})
-    |> put_session(:user_token, "valid_token")
-    |> assign(:current_user, user)
+
+    conn =
+      build_conn()
+      |> init_test_session(%{})
+      |> put_session(:user_token, "valid_token")
+      |> assign(:current_user, user)
 
     {:ok, conn: conn, user: user}
   end
@@ -39,9 +41,10 @@ defmodule SparklineWeb.AppHomeControllerTest do
         "recommendations" => ["Add hashtags", "Post during peak hours"]
       }
 
-      conn = conn
-             |> put_session(:analysis_result, analysis_result)
-             |> get("/app")
+      conn =
+        conn
+        |> put_session(:analysis_result, analysis_result)
+        |> get("/app")
 
       assert html_response(conn, 200) =~ "Analysis Result"
       assert html_response(conn, 200) =~ "Post with confidence"
@@ -60,9 +63,10 @@ defmodule SparklineWeb.AppHomeControllerTest do
         "viral_potential" => 0.65
       }
 
-      conn = conn
-             |> put_session(:analysis_result, analysis_result)
-             |> get("/app")
+      conn =
+        conn
+        |> put_session(:analysis_result, analysis_result)
+        |> get("/app")
 
       # Result should be displayed
       assert html_response(conn, 200) =~ "Analysis Result"
@@ -74,9 +78,10 @@ defmodule SparklineWeb.AppHomeControllerTest do
 
   describe "clear" do
     test "clears session and redirects", %{conn: conn} do
-      conn = conn
-             |> put_session(:analysis_result, %{"some" => "data"})
-             |> post("/app/clear")
+      conn =
+        conn
+        |> put_session(:analysis_result, %{"some" => "data"})
+        |> post("/app/clear")
 
       assert redirected_to(conn) == "/app"
       assert get_session(conn, :analysis_result) == nil

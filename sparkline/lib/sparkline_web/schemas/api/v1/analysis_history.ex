@@ -33,7 +33,7 @@ defmodule SparklineWeb.Schemas.Api.V1.AnalysisHistory do
         },
         platform: %Schema{
           type: :string,
-          enum: ["linkedin", "x", "instagram", "tiktok", "threads", "unknown"],
+          enum: ["linkedin", "x", "instagram", "tiktok", "facebook", "unknown"],
           description: "Social media platform for optimization"
         },
         confidence_score: %Schema{
@@ -64,7 +64,8 @@ defmodule SparklineWeb.Schemas.Api.V1.AnalysisHistory do
       example: %{
         "id" => "550e8400-e29b-41d4-a716-446655440000",
         "input_type" => "text",
-        "input_content" => "Just launched our new AI-powered content optimization platform! After 18 months of development...",
+        "input_content" =>
+          "Just launched our new AI-powered content optimization platform! After 18 months of development...",
         "platform" => "linkedin",
         "confidence_score" => 0.87,
         "result_summary" => "High engagement potential with strong viral indicators",

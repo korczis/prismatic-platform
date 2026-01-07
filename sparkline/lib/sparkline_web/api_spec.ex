@@ -11,7 +11,8 @@ defmodule SparklineWeb.ApiSpec do
     AnalysisApi,
     AuthApi,
     BillingApi,
-    UserApi
+    UserApi,
+    EmailTestApi
   }
 
   @behaviour OpenApi
@@ -111,6 +112,11 @@ defmodule SparklineWeb.ApiSpec do
           "SparklineAnalyzeResponse" => SparklineAnalyzeApi.AnalyzeResponse.schema(),
           "SparklineErrorResponse" => SparklineAnalyzeApi.ErrorResponse.schema(),
 
+          # Email Testing schemas
+          "TestEmailRequest" => EmailTestApi.TestEmailRequest.schema(),
+          "TestEmailResponse" => EmailTestApi.TestEmailResponse.schema(),
+          "EmailTestErrorResponse" => EmailTestApi.ErrorResponse.schema(),
+
           # Analysis API schemas
           "AnalysisCreateRequest" => AnalysisApi.AnalysisCreateRequest.schema(),
           "PlatformIntelligence" => AnalysisApi.PlatformIntelligence.schema(),
@@ -207,6 +213,10 @@ defmodule SparklineWeb.ApiSpec do
         %{
           name: "User Management",
           description: "User profile and account management"
+        },
+        %{
+          name: "Email Testing",
+          description: "Email delivery testing and verification"
         }
       ]
     }

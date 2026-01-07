@@ -195,7 +195,8 @@ defmodule SparklineWeb.ImageSecurityTest do
         conn
         |> put_req_header("content-type", "application/json")
         |> post(@endpoint_path, %{
-          "image_url" => "https://example.com/sneaky.jpg", # Actually a GIF
+          # Actually a GIF
+          "image_url" => "https://example.com/sneaky.jpg",
           "platform" => "x"
         })
         |> json_response(400)
@@ -283,10 +284,14 @@ defmodule SparklineWeb.ImageSecurityTest do
 
       invalid_data_uris = [
         "data:image/png;base64,!!!invalid!!!",
-        "data:image/png;base64",  # Missing data
-        "data:;base64,SGVsbG8=",  # Missing MIME type
-        "image/png;base64,SGVsbG8=",  # Missing data: prefix
-        "data:image/png,notbase64"  # Not base64 encoded
+        # Missing data
+        "data:image/png;base64",
+        # Missing MIME type
+        "data:;base64,SGVsbG8=",
+        # Missing data: prefix
+        "image/png;base64,SGVsbG8=",
+        # Not base64 encoded
+        "data:image/png,notbase64"
       ]
 
       for data_uri <- invalid_data_uris do

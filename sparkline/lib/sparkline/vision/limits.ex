@@ -14,9 +14,12 @@ defmodule Sparkline.Vision.Limits do
   require Logger
 
   # Single source of truth for all limits
-  @max_file_size_bytes 10 * 1024 * 1024  # 10MB in bytes
-  @max_dimension_px 4096                  # Maximum allowed dimension
-  @downscale_threshold_px 2048            # Start downscaling above this
+  # 10MB in bytes
+  @max_file_size_bytes 10 * 1024 * 1024
+  # Maximum allowed dimension
+  @max_dimension_px 4096
+  # Start downscaling above this
+  @downscale_threshold_px 2048
 
   # Supported image formats
   @supported_formats ["image/png", "image/jpeg", "image/webp"]
@@ -58,6 +61,7 @@ defmodule Sparkline.Vision.Limits do
   def format_supported?(content_type) when is_binary(content_type) do
     content_type in @supported_formats
   end
+
   def format_supported?(_), do: false
 
   @doc """
@@ -72,9 +76,9 @@ defmodule Sparkline.Vision.Limits do
   - `{:error, :invalid_image}` - Invalid image data
   """
   @spec validate_image(binary(), keyword()) ::
-    {:ok, :valid} |
-    {:ok, :needs_downscale, {integer(), integer()}} |
-    {:error, term()}
+          {:ok, :valid}
+          | {:ok, :needs_downscale, {integer(), integer()}}
+          | {:error, term()}
   def validate_image(image_data, _opts \\ [])
 
   def validate_image(image_data, _opts) when is_binary(image_data) do
@@ -122,13 +126,21 @@ defmodule Sparkline.Vision.Limits do
   def detect_dimensions(<<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A, _::binary>> = data) do
     # PNG format - IHDR is always first chunk after signature
     case data do
-      <<_sig::binary-8, # PNG signature
-        _len::32,        # IHDR chunk length (always 13)
-        "IHDR",          # IHDR chunk type
-        width::32,       # Width
-        height::32,      # Height
-        _rest::binary>> ->
+      # PNG signature
+      <<
+        _sig::binary-8,
+        # IHDR chunk length (always 13)
+        _len::32,
+        # IHDR chunk type
+        "IHDR",
+        # Width
+        width::32,
+        # Height
+        height::32,
+        _rest::binary
+      >> ->
         {:ok, {width, height}}
+
       _ ->
         {:error, :invalid_png_header}
     end
@@ -156,13 +168,9 @@ defmodule Sparkline.Vision.Limits do
     case binary_part(data, pos, 2) do
       <<0xFF, marker>> when marker in [0xC0, 0xC1, 0xC2] ->
         # SOF0, SOF1, SOF2 markers contain dimensions
-        <<_::binary-size(pos),
-          0xFF, _marker,
-          _length::16,
-          _precision::8,
-          height::16,
-          width::16,
+        <<_::binary-size(pos), 0xFF, _marker, _length::16, _precision::8, height::16, width::16,
           _rest::binary>> = data
+
         {:ok, {width, height}}
 
       <<0xFF, _marker>> ->
@@ -183,18 +191,13 @@ defmodule Sparkline.Vision.Limits do
   # WebP dimension detection
   defp detect_webp_dimensions(<<"RIFF", _size::32-little, "WEBP", rest::binary>>) do
     case rest do
-      <<"VP8 ", _chunk_size::32-little, _::binary-3,
-        width_minus_1::14-little, _::2,
-        height_minus_1::14-little, _::2,
-        _::binary>> ->
+      <<"VP8 ", _chunk_size::32-little, _::binary-3, width_minus_1::14-little, _::2,
+        height_minus_1::14-little, _::2, _::binary>> ->
         {:ok, {width_minus_1 + 1, height_minus_1 + 1}}
 
-      <<"VP8L", _chunk_size::32-little,
-        _signature::8,
-        bits::32-little,
-        _::binary>> ->
+      <<"VP8L", _chunk_size::32-little, _signature::8, bits::32-little, _::binary>> ->
         width = (bits &&& 0x3FFF) + 1
-        height = ((bits >>> 14) &&& 0x3FFF) + 1
+        height = (bits >>> 14 &&& 0x3FFF) + 1
         {:ok, {width, height}}
 
       _ ->
@@ -214,17 +217,23 @@ defmodule Sparkline.Vision.Limits do
   - Accept as-is if both dimensions <= 2048px
   """
   @spec validate_dimensions({integer(), integer()}) ::
-    {:ok, :valid} |
-    {:ok, :needs_downscale, {integer(), integer()}} |
-    {:error, {:dimensions_too_large, {integer(), integer()}}}
+          {:ok, :valid}
+          | {:ok, :needs_downscale, {integer(), integer()}}
+          | {:error, {:dimensions_too_large, {integer(), integer()}}}
   def validate_dimensions({width, height}) when is_integer(width) and is_integer(height) do
     cond do
       width > @max_dimension_px or height > @max_dimension_px ->
-        Logger.warning("Image dimensions too large: #{width}x#{height} (max: #{@max_dimension_px}px)")
+        Logger.warning(
+          "Image dimensions too large: #{width}x#{height} (max: #{@max_dimension_px}px)"
+        )
+
         {:error, {:dimensions_too_large, {width, height}}}
 
       width > @downscale_threshold_px or height > @downscale_threshold_px ->
-        Logger.info("Image needs downscaling: #{width}x#{height} (threshold: #{@downscale_threshold_px}px)")
+        Logger.info(
+          "Image needs downscaling: #{width}x#{height} (threshold: #{@downscale_threshold_px}px)"
+        )
+
         {:ok, :needs_downscale, {width, height}}
 
       true ->
@@ -293,7 +302,10 @@ defmodule Sparkline.Vision.Limits do
   def downscale_image(image_data, {target_width, target_height}) do
     # TODO: Integrate with actual image processing library
     # For now, log and return original (providers will handle it)
-    Logger.warning("Image downscaling requested to #{target_width}x#{target_height} but not implemented yet")
+    Logger.warning(
+      "Image downscaling requested to #{target_width}x#{target_height} but not implemented yet"
+    )
+
     {:ok, image_data}
   end
 end

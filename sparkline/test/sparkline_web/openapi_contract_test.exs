@@ -47,15 +47,17 @@ defmodule SparklineWeb.OpenAPIContractTest do
     end
 
     test "spec generation completes within performance threshold (5 seconds)" do
-      {time_microseconds, spec} = :timer.tc(fn ->
-        SparklineWeb.ApiSpec.spec()
-      end)
+      {time_microseconds, spec} =
+        :timer.tc(fn ->
+          SparklineWeb.ApiSpec.spec()
+        end)
 
       time_seconds = time_microseconds / 1_000_000
 
       assert spec != nil
+
       assert time_seconds < 5.0,
-        "Spec generation took #{time_seconds}s, expected < 5s"
+             "Spec generation took #{time_seconds}s, expected < 5s"
     end
 
     test "spec contains required top-level fields" do
@@ -80,19 +82,19 @@ defmodule SparklineWeb.OpenAPIContractTest do
         schema = Map.get(schemas, schema_name)
 
         assert schema != nil,
-          "Critical schema #{schema_name} not found in spec"
+               "Critical schema #{schema_name} not found in spec"
 
         # Check it's not a generic string
         refute schema.type == :string,
-          "#{schema_name} should not be generic string type"
+               "#{schema_name} should not be generic string type"
 
         # For response schemas, ensure they have proper structure
         if String.contains?(schema_name, "Response") do
           assert schema.type == :object,
-            "#{schema_name} should be object with properties"
+                 "#{schema_name} should be object with properties"
 
           assert map_size(schema.properties || %{}) > 0,
-            "#{schema_name} should have defined properties"
+                 "#{schema_name} should have defined properties"
         end
       end
     end
@@ -104,7 +106,7 @@ defmodule SparklineWeb.OpenAPIContractTest do
       for {name, schema} <- schemas do
         # Check that schema is not just a reference to itself
         refute schema == %{"$ref" => "#/components/schemas/#{name}"},
-          "Schema #{name} is self-referential (circular reference)"
+               "Schema #{name} is self-referential (circular reference)"
       end
     end
 
@@ -112,7 +114,8 @@ defmodule SparklineWeb.OpenAPIContractTest do
       spec = SparklineWeb.ApiSpec.spec()
       schemas = spec.components.schemas
 
-      response_schemas = schemas
+      response_schemas =
+        schemas
         |> Enum.filter(fn {name, _} -> String.contains?(name, "Response") end)
         |> Enum.into(%{})
 
@@ -120,7 +123,7 @@ defmodule SparklineWeb.OpenAPIContractTest do
         # Skip error responses as they have different structure
         unless String.contains?(name, "Error") do
           assert schema.type == :object,
-            "Response schema #{name} should be an object"
+                 "Response schema #{name} should be an object"
         end
       end
     end
@@ -131,26 +134,28 @@ defmodule SparklineWeb.OpenAPIContractTest do
       spec = SparklineWeb.ApiSpec.spec()
       schemas = spec.components.schemas
 
-      schemas_with_examples = schemas
+      schemas_with_examples =
+        schemas
         |> Enum.filter(fn {_name, schema} ->
           Map.has_key?(schema, :example) ||
-          (Map.has_key?(schema, :properties) &&
-           Enum.any?(schema.properties || %{}, fn {_k, v} ->
-             Map.has_key?(v, :example)
-           end))
+            (Map.has_key?(schema, :properties) &&
+               Enum.any?(schema.properties || %{}, fn {_k, v} ->
+                 Map.has_key?(v, :example)
+               end))
         end)
 
       example_count = length(schemas_with_examples)
 
       assert example_count >= 15,
-        "Expected at least 15 schemas with examples, found #{example_count}"
+             "Expected at least 15 schemas with examples, found #{example_count}"
     end
 
     test "request schemas have meaningful examples" do
       spec = SparklineWeb.ApiSpec.spec()
       schemas = spec.components.schemas
 
-      request_schemas = schemas
+      request_schemas =
+        schemas
         |> Enum.filter(fn {name, _} -> String.contains?(name, "Request") end)
         |> Enum.into(%{})
 
@@ -158,13 +163,14 @@ defmodule SparklineWeb.OpenAPIContractTest do
         # Check that either the schema itself or its properties have examples
         has_top_level_example = Map.has_key?(schema, :example)
 
-        has_property_examples = case schema.properties do
-          nil -> false
-          props -> Enum.any?(props, fn {_k, v} -> Map.has_key?(v, :example) end)
-        end
+        has_property_examples =
+          case schema.properties do
+            nil -> false
+            props -> Enum.any?(props, fn {_k, v} -> Map.has_key?(v, :example) end)
+          end
 
         assert has_top_level_example || has_property_examples,
-          "Request schema #{name} should have examples"
+               "Request schema #{name} should have examples"
       end
     end
 
@@ -174,7 +180,7 @@ defmodule SparklineWeb.OpenAPIContractTest do
 
       for {name, schema} <- schemas do
         assert Map.has_key?(schema, :description) || Map.has_key?(schema, :title),
-          "Schema #{name} should have a description or title"
+               "Schema #{name} should have a description or title"
       end
     end
   end
@@ -187,11 +193,11 @@ defmodule SparklineWeb.OpenAPIContractTest do
       uuid_fields_found = find_fields_with_format(schemas, :uuid)
 
       assert length(uuid_fields_found) > 0,
-        "Should have at least one UUID field with format specification"
+             "Should have at least one UUID field with format specification"
 
       for {schema_name, field_name, field_spec} <- uuid_fields_found do
         assert Map.get(field_spec, :format) == :uuid,
-          "UUID field #{field_name} in #{schema_name} should have format: :uuid"
+               "UUID field #{field_name} in #{schema_name} should have format: :uuid"
       end
     end
 
@@ -199,7 +205,8 @@ defmodule SparklineWeb.OpenAPIContractTest do
       spec = SparklineWeb.ApiSpec.spec()
       schemas = spec.components.schemas
 
-      datetime_fields = find_fields_with_type(schemas, :string)
+      datetime_fields =
+        find_fields_with_type(schemas, :string)
         |> Enum.filter(fn {_schema, field_name, _spec} ->
           field_str = String.downcase(to_string(field_name))
           # More specific patterns to avoid false positives
@@ -211,7 +218,7 @@ defmodule SparklineWeb.OpenAPIContractTest do
       for {schema_name, field_name, field_spec} <- datetime_fields do
         if Map.get(field_spec, :format) do
           assert Map.get(field_spec, :format) in [:"date-time", "date-time"],
-            "DateTime field #{field_name} in #{schema_name} should have format: \"date-time\""
+                 "DateTime field #{field_name} in #{schema_name} should have format: \"date-time\""
         end
       end
     end
@@ -223,15 +230,16 @@ defmodule SparklineWeb.OpenAPIContractTest do
       enum_fields = find_fields_with_enum(schemas)
 
       assert length(enum_fields) > 0,
-        "Should have at least one field using enum for constrained values"
+             "Should have at least one field using enum for constrained values"
 
       # Check specific fields that should have enums
-      platform_field = Enum.find(enum_fields, fn {_s, field, _spec} ->
-        to_string(field) == "platform" || field == :platform
-      end)
+      platform_field =
+        Enum.find(enum_fields, fn {_s, field, _spec} ->
+          to_string(field) == "platform" || field == :platform
+        end)
 
       assert platform_field != nil,
-        "Platform field should use enum for constrained values"
+             "Platform field should use enum for constrained values"
     end
 
     test "email fields have proper format specification" do
@@ -243,7 +251,7 @@ defmodule SparklineWeb.OpenAPIContractTest do
       for {schema_name, field_name, field_spec} <- email_fields do
         if Map.get(field_spec, :format) do
           assert Map.get(field_spec, :format) == :email,
-            "Email field #{field_name} in #{schema_name} should have format: :email"
+                 "Email field #{field_name} in #{schema_name} should have format: :email"
         end
       end
     end
@@ -259,11 +267,17 @@ defmodule SparklineWeb.OpenAPIContractTest do
       assert response_schema.properties != nil
 
       # Check required fields exist
-      required_fields = ["meta", "analysis", "platform_intelligence", "counterfactuals", "explanations"]
+      required_fields = [
+        "meta",
+        "analysis",
+        "platform_intelligence",
+        "counterfactuals",
+        "explanations"
+      ]
 
       for field <- required_fields do
         assert Map.has_key?(response_schema.properties, String.to_atom(field)),
-          "SparklineAnalyzeResponse should have #{field} property"
+               "SparklineAnalyzeResponse should have #{field} property"
       end
     end
 
@@ -281,11 +295,12 @@ defmodule SparklineWeb.OpenAPIContractTest do
       spec = SparklineWeb.ApiSpec.spec()
       schemas = spec.components.schemas
 
-      string_only_schemas = schemas
+      string_only_schemas =
+        schemas
         |> Enum.filter(fn {_name, schema} ->
           Map.get(schema, :type) == :string &&
-          !Map.has_key?(schema, :enum) &&
-          !Map.has_key?(schema, :format)
+            !Map.has_key?(schema, :enum) &&
+            !Map.has_key?(schema, :format)
         end)
         |> Enum.map(fn {name, _} -> name end)
 
@@ -295,7 +310,7 @@ defmodule SparklineWeb.OpenAPIContractTest do
       unexpected_strings = string_only_schemas -- allowed_simple_strings
 
       assert length(unexpected_strings) == 0,
-        "Following schemas are simple strings but shouldn't be: #{inspect(unexpected_strings)}"
+             "Following schemas are simple strings but shouldn't be: #{inspect(unexpected_strings)}"
     end
 
     test "all required fields are marked as such" do
@@ -306,13 +321,15 @@ defmodule SparklineWeb.OpenAPIContractTest do
         if Map.get(schema, :type) == :object && Map.get(schema, :required) do
           # Verify that all required fields actually exist in properties
           for required_field <- Map.get(schema, :required, []) do
-            field_atom = if is_binary(required_field),
-              do: String.to_atom(required_field),
-              else: required_field
+            field_atom =
+              if is_binary(required_field),
+                do: String.to_atom(required_field),
+                else: required_field
 
             properties = Map.get(schema, :properties, %{})
+
             assert Map.has_key?(properties, field_atom),
-              "Schema #{name} marks #{required_field} as required but it's not in properties"
+                   "Schema #{name} marks #{required_field} as required but it's not in properties"
           end
         end
       end

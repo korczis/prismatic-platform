@@ -14,6 +14,7 @@ defmodule VixRealImageTest do
 
     # Test 1: Check Vix availability
     IO.puts("\n1️⃣ Checking Vix availability...")
+
     if Code.ensure_loaded?(Vix.Vips.Image) do
       IO.puts("✅ Vix module is loaded and available")
     else

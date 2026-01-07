@@ -66,14 +66,18 @@ defmodule SparklineWeb.DevSparklineConsoleUIRegressionTest do
       # These are the public functions in DevSparklineConsoleController
 
       # Normalize gate data for template
-      normalized_gates = DevSparklineConsoleController.normalize_gate_data(
-        analysis_result["platform_intelligence"]["decision_gates"]
-      )
+      normalized_gates =
+        DevSparklineConsoleController.normalize_gate_data(
+          analysis_result["platform_intelligence"]["decision_gates"]
+        )
 
       # Normalize recommended platforms
-      normalized_platforms = DevSparklineConsoleController.normalize_recommended_platforms(
-        analysis_result["platform_intelligence"]["decision_gates_summary"]["recommended_platforms"]
-      )
+      normalized_platforms =
+        DevSparklineConsoleController.normalize_recommended_platforms(
+          analysis_result["platform_intelligence"]["decision_gates_summary"][
+            "recommended_platforms"
+          ]
+        )
 
       # CRITICAL REGRESSION TEST ASSERTIONS
 
@@ -96,8 +100,12 @@ defmodule SparklineWeb.DevSparklineConsoleUIRegressionTest do
       assert analysis_result["platform_intelligence"]["decision_gates_available"] == true
 
       # 4. Verify the summary has the best platform
-      assert analysis_result["platform_intelligence"]["decision_gates_summary"]["best_platform"] == "linkedin"
-      assert analysis_result["platform_intelligence"]["decision_gates_summary"]["best_platform_probability"] == 0.94
+      assert analysis_result["platform_intelligence"]["decision_gates_summary"]["best_platform"] ==
+               "linkedin"
+
+      assert analysis_result["platform_intelligence"]["decision_gates_summary"][
+               "best_platform_probability"
+             ] == 0.94
 
       # 5. When decision_gates_available is true, the UI should NOT show fallback
       # This is implicitly validated by the normalization functions returning data
@@ -138,13 +146,17 @@ defmodule SparklineWeb.DevSparklineConsoleUIRegressionTest do
       }
 
       # Test normalization for X platform
-      normalized_gates = DevSparklineConsoleController.normalize_gate_data(
-        analysis_result["platform_intelligence"]["decision_gates"]
-      )
+      normalized_gates =
+        DevSparklineConsoleController.normalize_gate_data(
+          analysis_result["platform_intelligence"]["decision_gates"]
+        )
 
-      normalized_platforms = DevSparklineConsoleController.normalize_recommended_platforms(
-        analysis_result["platform_intelligence"]["decision_gates_summary"]["recommended_platforms"]
-      )
+      normalized_platforms =
+        DevSparklineConsoleController.normalize_recommended_platforms(
+          analysis_result["platform_intelligence"]["decision_gates_summary"][
+            "recommended_platforms"
+          ]
+        )
 
       # Core regression assertions for X/Twitter
       x_gate = Enum.find(normalized_gates, fn g -> g.platform == "x" end)
@@ -155,7 +167,9 @@ defmodule SparklineWeb.DevSparklineConsoleUIRegressionTest do
 
       assert "x" in normalized_platforms
       assert analysis_result["platform_intelligence"]["decision_gates_available"] == true
-      assert analysis_result["platform_intelligence"]["decision_gates_summary"]["best_platform"] == "x"
+
+      assert analysis_result["platform_intelligence"]["decision_gates_summary"]["best_platform"] ==
+               "x"
     end
 
     test "normalization handles missing data gracefully without crashes" do

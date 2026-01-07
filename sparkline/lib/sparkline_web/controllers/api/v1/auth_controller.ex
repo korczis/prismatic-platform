@@ -9,6 +9,7 @@ defmodule SparklineWeb.Api.V1.AuthController do
   alias Sparkline.Auth
   alias Sparkline.Auth.Guardian
   alias Sparkline.Auth.UserToken
+  alias Sparkline.Mailer
   alias Sparkline.Repo
   alias Sparkline.Workspace
 
@@ -96,6 +97,8 @@ defmodule SparklineWeb.Api.V1.AuthController do
   def register(conn, %{"user" => user_params}) do
     with {:ok, user} <- Auth.register_user(user_params),
          {:ok, workspace} <- create_default_workspace(user),
+         # Send confirmation email to new user
+         _ <- send_confirmation_email(user, conn),
          {:ok, access_token, refresh_token} <- Guardian.generate_tokens(user) do
       conn
       |> put_status(:created)
@@ -261,19 +264,25 @@ defmodule SparklineWeb.Api.V1.AuthController do
 
   FIX #10: Enhanced with config-gated dev token exposure
   - Always returns 200 for anti-enumeration
+  - Sends password reset email via Mailgun if user exists
   - In dev/test environments, includes reset_password_token in response (if dev_routes enabled)
-  - Uses direct token generation instead of mailer (minimal, honest contract)
   """
   def forgot_password(conn, %{"email" => email}) do
     # Generate token for valid user, but always return success for anti-enumeration
     reset_token =
       if user = Auth.get_user_by_email(email) do
-        # Direct token generation without mailer (FIX #10)
+        # Generate reset token
         {encoded_token, user_token} = UserToken.build_email_token(user, "reset_password")
 
         case Repo.insert(user_token) do
-          {:ok, _} -> encoded_token
-          {:error, _} -> nil
+          {:ok, _} ->
+            # Send password reset email via Mailgun
+            reset_url = url(~p"/api/v1/auth/reset_password?token=#{encoded_token}")
+            Sparkline.Mailer.deliver_reset_password_instructions(user, reset_url)
+            encoded_token
+
+          {:error, _} ->
+            nil
         end
       else
         nil
@@ -429,6 +438,17 @@ defmodule SparklineWeb.Api.V1.AuthController do
       subscription_plan: "free",
       trial_ends_at: DateTime.add(DateTime.utc_now(), 14, :day)
     })
+  end
+
+  defp send_confirmation_email(user, _conn) do
+    # Send confirmation email to newly registered user
+    # Using hardcoded URL for production environment
+    base_url = Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] || "sparkline.fly.dev"
+
+    Auth.deliver_user_confirmation_instructions(
+      user,
+      fn token -> "https://#{base_url}/api/v1/auth/confirm?token=#{token}" end
+    )
   end
 
   defp get_ip_address(conn) do

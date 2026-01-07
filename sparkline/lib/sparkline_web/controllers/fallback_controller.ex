@@ -20,10 +20,12 @@ defmodule SparklineWeb.FallbackController do
   def call(conn, {:error, %Ecto.Changeset{} = changeset}) do
     errors = changeset_errors(changeset)
     # Get specific error message if it exists
-    message = case errors do
-      %{email: ["has already been taken"]} -> "Email has already been taken"
-      _ -> "Validation failed"
-    end
+    message =
+      case errors do
+        %{email: ["has already been taken"]} -> "Email has already been taken"
+        _ -> "Validation failed"
+      end
+
     render_error(conn, 422, "validation_error", message, errors)
   end
 
@@ -64,7 +66,12 @@ defmodule SparklineWeb.FallbackController do
   end
 
   def call(conn, {:error, :unconfirmed_account}) do
-    render_error(conn, 403, "email_not_confirmed", "Please confirm your email address before logging in")
+    render_error(
+      conn,
+      403,
+      "email_not_confirmed",
+      "Please confirm your email address before logging in"
+    )
   end
 
   def call(conn, {:error, :not_implemented}) do
@@ -89,11 +96,12 @@ defmodule SparklineWeb.FallbackController do
     }
 
     # Add details only if present
-    error_response = if details do
-      put_in(error_response, [:error, :details], details)
-    else
-      error_response
-    end
+    error_response =
+      if details do
+        put_in(error_response, [:error, :details], details)
+      else
+        error_response
+      end
 
     conn
     |> put_status(status)
@@ -103,11 +111,13 @@ defmodule SparklineWeb.FallbackController do
   defp changeset_errors(changeset) do
     Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
       Enum.reduce(opts, msg, fn {key, value}, acc ->
-        value_string = case value do
-          v when is_atom(v) -> Atom.to_string(v)
-          v when is_binary(v) -> v
-          v -> inspect(v)
-        end
+        value_string =
+          case value do
+            v when is_atom(v) -> Atom.to_string(v)
+            v when is_binary(v) -> v
+            v -> inspect(v)
+          end
+
         String.replace(acc, "%{#{key}}", value_string)
       end)
     end)

@@ -43,17 +43,24 @@ defmodule SparklineWeb.Api.V1.BillingSmokeTest do
 
     test "all billing endpoints return 401 with malformed Bearer token", %{conn: _conn} do
       malformed_tokens = [
-        "Bearer",  # Missing token
-        "Bearer ",  # Empty token
-        "NotBearer xyz",  # Wrong scheme
-        "Bearer not.a.jwt",  # Invalid JWT format
-        "Bearer ***REMOVED***",  # Incomplete JWT
+        # Missing token
+        "Bearer",
+        # Empty token
+        "Bearer ",
+        # Wrong scheme
+        "NotBearer xyz",
+        # Invalid JWT format
+        "Bearer not.a.jwt",
+        # Incomplete JWT
+        "Bearer ***REMOVED***"
       ]
 
       for token <- malformed_tokens do
-        for {method, path} <- Enum.take(@protected_endpoints, 3) do  # Test subset to save time
+        # Test subset to save time
+        for {method, path} <- Enum.take(@protected_endpoints, 3) do
+          # Fresh conn for each request
           conn =
-            build_conn()  # Fresh conn for each request
+            build_conn()
             |> put_req_header("authorization", token)
             |> execute_request(method, path)
 
@@ -81,7 +88,9 @@ defmodule SparklineWeb.Api.V1.BillingSmokeTest do
 
       # Verify expected values
       assert error["code"] in ["unauthorized", "authentication_required", "invalid_token"]
-      assert error["message"] =~ "Authentication" or error["message"] =~ "authentication" or error["message"] =~ "Unauthorized"
+
+      assert error["message"] =~ "Authentication" or error["message"] =~ "authentication" or
+               error["message"] =~ "Unauthorized"
 
       # Details are optional
       if Map.has_key?(error, "details") do
@@ -97,7 +106,8 @@ defmodule SparklineWeb.Api.V1.BillingSmokeTest do
         conn
         |> put_req_header("authorization", "Bearer #{mock_token}")
         |> put_req_header("content-type", "application/json")
-        |> Map.put(:body_params, "{broken json")  # Bypass JSON encoding
+        # Bypass JSON encoding
+        |> Map.put(:body_params, "{broken json")
         |> put("/api/v1/billing/subscription", "{broken json")
 
       # May return 400 (bad request) or 401 (auth fails first)
@@ -160,9 +170,11 @@ defmodule SparklineWeb.Api.V1.BillingSmokeTest do
         |> put_req_header("content-type", "application/json")
         |> post("/api/v1/billing/webhooks/dodo", %{
           "event_type" => "payment.succeeded",
-          "workspace_id" => Ecto.UUID.generate(),  # Generate valid UUID
+          # Generate valid UUID
+          "workspace_id" => Ecto.UUID.generate(),
           "payment_id" => "pay_test_123",
-          "plan_id" => "starter_6"  # Use valid plan ID
+          # Use valid plan ID
+          "plan_id" => "starter_6"
         })
 
       # Should not return 401 (webhooks don't use Bearer auth)
@@ -177,9 +189,12 @@ defmodule SparklineWeb.Api.V1.BillingSmokeTest do
 
     test "webhook validates event structure", %{conn: _conn} do
       invalid_payloads = [
-        %{},  # Empty
-        %{"event_type" => "invalid.event"},  # Invalid event
-        %{"workspace_id" => "test"},  # Missing required fields
+        # Empty
+        %{},
+        # Invalid event
+        %{"event_type" => "invalid.event"},
+        # Missing required fields
+        %{"workspace_id" => "test"}
       ]
 
       for payload <- invalid_payloads do
@@ -188,7 +203,8 @@ defmodule SparklineWeb.Api.V1.BillingSmokeTest do
           |> put_req_header("content-type", "application/json")
           |> post("/api/v1/billing/webhooks/dodo", payload)
 
-        assert conn.status in [422, 400, 500]  # May get 500 if plan_id missing
+        # May get 500 if plan_id missing
+        assert conn.status in [422, 400, 500]
 
         # Check if response is JSON
         case Jason.decode(conn.resp_body) do
@@ -200,6 +216,7 @@ defmodule SparklineWeb.Api.V1.BillingSmokeTest do
               # Some error responses may just have a string error message
               assert is_binary(response["error"]) or is_binary(response["message"])
             end
+
           {:error, _} ->
             # Not JSON, that's okay for some errors
             :ok
@@ -211,10 +228,14 @@ defmodule SparklineWeb.Api.V1.BillingSmokeTest do
   describe "HTTP Method Validation" do
     test "endpoints reject incorrect HTTP methods", %{conn: _conn} do
       wrong_methods = [
-        {:post, "/api/v1/billing/subscription"},  # Should be GET/PUT/DELETE
-        {:get, "/api/v1/billing/checkout"},  # Should be POST
-        {:delete, "/api/v1/billing/plans"},  # Should be GET
-        {:put, "/api/v1/billing/invoices"},  # Should be GET
+        # Should be GET/PUT/DELETE
+        {:post, "/api/v1/billing/subscription"},
+        # Should be POST
+        {:get, "/api/v1/billing/checkout"},
+        # Should be GET
+        {:delete, "/api/v1/billing/plans"},
+        # Should be GET
+        {:put, "/api/v1/billing/invoices"}
       ]
 
       for {method, path} <- wrong_methods do
@@ -233,16 +254,22 @@ defmodule SparklineWeb.Api.V1.BillingSmokeTest do
 
   defp execute_request(conn, method, path, body \\ %{}) do
     case method do
-      :get -> get(conn, path)
+      :get ->
+        get(conn, path)
+
       :post ->
         conn
         |> put_req_header("content-type", "application/json")
         |> post(path, body)
+
       :put ->
         conn
         |> put_req_header("content-type", "application/json")
         |> put(path, body)
-      :delete -> delete(conn, path)
+
+      :delete ->
+        delete(conn, path)
+
       :patch ->
         conn
         |> put_req_header("content-type", "application/json")
@@ -262,12 +289,14 @@ defmodule SparklineWeb.Api.V1.BillingSmokeTest do
     # Must have code and message
     assert Map.has_key?(error, "code"),
            "Error missing 'code' key: #{inspect(error)}"
+
     assert Map.has_key?(error, "message"),
            "Error missing 'message' key: #{inspect(error)}"
 
     # Types must be strings
     assert is_binary(error["code"]),
            "Error code must be string: #{inspect(error["code"])}"
+
     assert is_binary(error["message"]),
            "Error message must be string: #{inspect(error["message"])}"
 

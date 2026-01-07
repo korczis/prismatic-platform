@@ -22,9 +22,11 @@ defmodule TestOpenApiSchema do
           {:ok, spec} ->
             IO.puts("✅ Successfully loaded OpenAPI spec from #{spec_path}")
             analyze_sparkline_schema(spec)
+
           {:error, error} ->
             IO.puts("❌ Failed to parse JSON: #{inspect(error)}")
         end
+
       {:error, reason} ->
         IO.puts("❌ Failed to read file: #{reason}")
     end
@@ -57,6 +59,7 @@ defmodule TestOpenApiSchema do
         # Check current structure
         IO.puts("\nCurrent Properties:")
         properties = analyze_schema["properties"] || %{}
+
         Enum.each(properties, fn {name, prop} ->
           type = prop["type"]
           required = name in (analyze_schema["required"] || [])
@@ -75,7 +78,10 @@ defmodule TestOpenApiSchema do
 
         IO.puts("\n=== IMAGE SUPPORT STATUS ===")
         IO.puts("  image_url field: #{if has_image_url, do: "✅ Present", else: "❌ Missing"}")
-        IO.puts("  image_base64 field: #{if has_image_base64, do: "✅ Present", else: "❌ Missing"}")
+
+        IO.puts(
+          "  image_base64 field: #{if has_image_base64, do: "✅ Present", else: "❌ Missing"}"
+        )
 
         # Check examples
         if request_body["content"]["application/json"]["examples"] do

@@ -32,6 +32,7 @@ defmodule Wave4FixTests do
       input_metadata: %{"platform" => "instagram"},
       analysis_type: "core"
     }
+
     {:ok, result} = Analyzer.analyze(analysis)
 
     # Check for mild penalty
@@ -40,7 +41,7 @@ defmodule Wave4FixTests do
 
     if instagram_brief do
       unless String.contains?(instagram_brief, "quite brief") or
-             String.contains?(instagram_brief, "Instagram") do
+               String.contains?(instagram_brief, "Instagram") do
         raise "Instagram should have mild penalty for short content"
       end
     end
@@ -51,6 +52,7 @@ defmodule Wave4FixTests do
       input_metadata: %{"platform" => "linkedin"},
       analysis_type: "core"
     }
+
     {:ok, result} = Analyzer.analyze(analysis)
 
     limitations = result.decision_brief.limitations || []
@@ -72,9 +74,11 @@ defmodule Wave4FixTests do
       input_metadata: %{"platform" => "x"},
       analysis_type: "core"
     }
+
     {:ok, result} = Analyzer.analyze(analysis)
 
     triggers = result.features[:engagement_triggers] || []
+
     if :question in triggers do
       raise "Should NOT detect question without literal '?'"
     end
@@ -85,9 +89,11 @@ defmodule Wave4FixTests do
       input_metadata: %{"platform" => "x"},
       analysis_type: "core"
     }
+
     {:ok, result} = Analyzer.analyze(analysis)
 
     triggers = result.features[:engagement_triggers] || []
+
     unless :question in triggers do
       raise "Should detect question with literal '?'"
     end
@@ -103,6 +109,7 @@ defmodule Wave4FixTests do
       input_metadata: %{"platform" => "instagram"},
       analysis_type: "core"
     }
+
     {:ok, result} = Analyzer.analyze(analysis)
 
     # Check platform reasoning
@@ -114,16 +121,18 @@ defmodule Wave4FixTests do
       end
 
       unless String.contains?(instagram_analysis.reasoning, "Reasonable fit") or
-             String.contains?(instagram_analysis.reasoning, "Moderate fit") or
-             String.contains?(instagram_analysis.reasoning, "Strong fit") do
+               String.contains?(instagram_analysis.reasoning, "Moderate fit") or
+               String.contains?(instagram_analysis.reasoning, "Strong fit") do
         raise "Platform with score >= 0.35 should have positive fit description"
       end
     end
 
     # Check decision brief doesn't say "Poor fit"
     limitations = result.decision_brief.limitations || []
+
     if Enum.any?(limitations, &String.contains?(&1, "Poor fit")) do
       score = result.platform_gates.platform_scores["instagram"]
+
       if score >= 0.35 do
         raise "Should not label as 'Poor fit' when score >= 0.35"
       end
@@ -140,6 +149,7 @@ defmodule Wave4FixTests do
       input_metadata: %{"platform" => "instagram"},
       analysis_type: "core"
     }
+
     {:ok, result} = Analyzer.analyze(analysis)
 
     # Check platform-specific edits

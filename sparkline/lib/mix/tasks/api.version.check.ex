@@ -195,7 +195,6 @@ defmodule Mix.Tasks.Api.Version.Check do
             Mix.shell().info("\n✅ No breaking changes detected.")
           end
         end
-
     end
   end
 

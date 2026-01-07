@@ -148,7 +148,12 @@ defmodule Sparkline.PlatformIntelligence.BuilderNormalizationTest do
       request_params = %{platform: "linkedin"}
       result = Builder.build(analysis_result, request_params)
 
-      assert result["decision_gates_summary"]["recommended_platforms"] == ["linkedin", "facebook", "instagram"]
+      assert result["decision_gates_summary"]["recommended_platforms"] == [
+               "linkedin",
+               "facebook",
+               "instagram"
+             ]
+
       assert result["decision_gates_summary"]["best_platform"] == "linkedin"
     end
 

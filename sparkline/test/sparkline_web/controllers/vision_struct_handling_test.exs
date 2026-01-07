@@ -141,7 +141,8 @@ defmodule SparklineWeb.SparklineAnalyzeController.VisionStructHandlingTest do
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image_bytes, _opts ->
         analysis_result = %AnalysisResult{
-          confidence: nil,  # This should not crash
+          # This should not crash
+          confidence: nil,
           perception: nil,
           timestamp: DateTime.utc_now(),
           request_id: "test-nil-confidence"

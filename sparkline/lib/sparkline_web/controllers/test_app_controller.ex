@@ -29,23 +29,23 @@ defmodule SparklineWeb.TestAppController do
       <h1>Test Analysis App</h1>
 
       #{if analysis_result = get_session(conn, :analysis_result) do
-        """
-        <div class="result">
-          <h2>Analysis Result</h2>
-          <p><strong>Verdict:</strong> #{Map.get(analysis_result, "verdict", "N/A")}</p>
-          <p><strong>Explanation:</strong> #{Map.get(analysis_result, "explanation", "N/A")}</p>
-          <p><strong>Confidence:</strong> #{Float.round(Map.get(analysis_result, "confidence", 0) * 100, 0)}%</p>
-          <p><strong>Viral Potential:</strong> #{Float.round(Map.get(analysis_result, "viral_potential", 0) * 100, 0)}%</p>
-          #{if recs = Map.get(analysis_result, "recommendations", []), do: "<p><strong>Recommendations:</strong><ul>#{Enum.map(recs, fn r -> "<li>#{r}</li>" end) |> Enum.join()}</ul></p>", else: ""}
-          <form action="/test/clear" method="post">
-            <input type="hidden" name="_csrf_token" value="#{get_csrf_token()}" />
-            <button type="submit">Clear Result</button>
-          </form>
-        </div>
-        """
-      else
-        ""
-      end}
+      """
+      <div class="result">
+        <h2>Analysis Result</h2>
+        <p><strong>Verdict:</strong> #{Map.get(analysis_result, "verdict", "N/A")}</p>
+        <p><strong>Explanation:</strong> #{Map.get(analysis_result, "explanation", "N/A")}</p>
+        <p><strong>Confidence:</strong> #{Float.round(Map.get(analysis_result, "confidence", 0) * 100, 0)}%</p>
+        <p><strong>Viral Potential:</strong> #{Float.round(Map.get(analysis_result, "viral_potential", 0) * 100, 0)}%</p>
+        #{if recs = Map.get(analysis_result, "recommendations", []), do: "<p><strong>Recommendations:</strong><ul>#{Enum.map(recs, fn r -> "<li>#{r}</li>" end) |> Enum.join()}</ul></p>", else: ""}
+        <form action="/test/clear" method="post">
+          <input type="hidden" name="_csrf_token" value="#{get_csrf_token()}" />
+          <button type="submit">Clear Result</button>
+        </form>
+      </div>
+      """
+    else
+      ""
+    end}
 
       <form action="/test/analyze" method="post">
         <input type="hidden" name="_csrf_token" value="#{get_csrf_token()}" />
@@ -62,7 +62,7 @@ defmodule SparklineWeb.TestAppController do
             <option value="linkedin">LinkedIn</option>
             <option value="instagram">Instagram</option>
             <option value="tiktok">TikTok</option>
-            <option value="threads">Threads</option>
+            <option value="facebook">Facebook</option>
           </select>
         </div>
 
@@ -86,7 +86,8 @@ defmodule SparklineWeb.TestAppController do
     # Use the same logic as AppAnalyzeController but for test route
     content = Map.get(params, "content", "")
     platform = Map.get(params, "platform", "x")
-    _image_url = Map.get(params, "image_url", "")  # TODO: Add image support
+    # TODO: Add image support
+    _image_url = Map.get(params, "image_url", "")
 
     # Simple text-only analysis for testing
     result = SparklineWeb.AppAnalyzeController.process_text_only(content, platform)
@@ -94,7 +95,10 @@ defmodule SparklineWeb.TestAppController do
     case result do
       {:ok, analysis_result} ->
         conn
-        |> put_session(:analysis_result, SparklineWeb.AppAnalyzeController.format_result(analysis_result))
+        |> put_session(
+          :analysis_result,
+          SparklineWeb.AppAnalyzeController.format_result(analysis_result)
+        )
         |> put_flash(:info, "Analysis completed successfully")
         |> redirect(to: "/test")
 

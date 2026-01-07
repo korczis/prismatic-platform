@@ -18,8 +18,6 @@ defmodule Sparkline.Vision.Perception do
   alias Sparkline.Vision.Limits
   alias Sparkline.Vision.Safety.HallucinationGuard
 
-
-
   @doc """
   Process an image through OCR and Vision LLM, returning unified perception result.
 
@@ -58,10 +56,13 @@ defmodule Sparkline.Vision.Perception do
 
   # Handle limit validation results
   defp handle_limit_validation({:ok, :valid}), do: :ok
+
   defp handle_limit_validation({:ok, :needs_downscale, dimensions}) do
     Logger.warning("Image needs downscaling: #{inspect(dimensions)}")
-    :ok  # Proceed anyway, providers will handle
+    # Proceed anyway, providers will handle
+    :ok
   end
+
   defp handle_limit_validation({:error, _} = error), do: error
 
   @doc """
@@ -73,11 +74,12 @@ defmodule Sparkline.Vision.Perception do
   def estimate_cost(image_data, opts \\ []) do
     image_size = byte_size(image_data)
 
-    ocr_cost = if opts[:ocr_enabled] != false do
-      estimate_ocr_cost(opts[:ocr_provider] || :tesseract, image_size)
-    else
-      0.0
-    end
+    ocr_cost =
+      if opts[:ocr_enabled] != false do
+        estimate_ocr_cost(opts[:ocr_provider] || :tesseract, image_size)
+      else
+        0.0
+      end
 
     # ENFORCEMENT: Always check for Anthropic provider
     provider_result = ProviderResolver.resolve_provider([])
@@ -88,19 +90,21 @@ defmodule Sparkline.Vision.Perception do
         {:error, reason}
 
       :anthropic ->
-        vision_cost = if opts[:vision_enabled] != false do
-          estimate_vision_cost(:anthropic, image_size)
-        else
-          0.0
-        end
+        vision_cost =
+          if opts[:vision_enabled] != false do
+            estimate_vision_cost(:anthropic, image_size)
+          else
+            0.0
+          end
 
-        {:ok, %{
-          ocr_cost: ocr_cost,
-          vision_cost: vision_cost,
-          total_cost: ocr_cost + vision_cost,
-          currency: "USD",
-          provider: :anthropic
-        }}
+        {:ok,
+         %{
+           ocr_cost: ocr_cost,
+           vision_cost: vision_cost,
+           total_cost: ocr_cost + vision_cost,
+           currency: "USD",
+           provider: :anthropic
+         }}
     end
   end
 
@@ -111,14 +115,15 @@ defmodule Sparkline.Vision.Perception do
   defp validate_budget(_), do: {:error, :invalid_budget_limit}
 
   defp initialize_perception(image_data, opts) do
-    {:ok, %{
-      image_data: image_data,
-      opts: opts,
-      ocr_result: nil,
-      vision_result: nil,
-      costs: %{ocr: Decimal.new("0.0"), vision: Decimal.new("0.0")},
-      started_at: System.monotonic_time(:millisecond)
-    }}
+    {:ok,
+     %{
+       image_data: image_data,
+       opts: opts,
+       ocr_result: nil,
+       vision_result: nil,
+       costs: %{ocr: Decimal.new("0.0"), vision: Decimal.new("0.0")},
+       started_at: System.monotonic_time(:millisecond)
+     }}
   end
 
   defp maybe_run_ocr(%{opts: opts} = state) do
@@ -134,10 +139,12 @@ defmodule Sparkline.Vision.Perception do
 
     case perform_ocr(provider, image_data, opts) do
       {:ok, ocr_result} ->
-        {:ok, %{state |
-          ocr_result: ocr_result,
-          costs: Map.put(state.costs, :ocr, ensure_decimal(ocr_result[:cost], "0.0"))
-        }}
+        {:ok,
+         %{
+           state
+           | ocr_result: ocr_result,
+             costs: Map.put(state.costs, :ocr, ensure_decimal(ocr_result[:cost], "0.0"))
+         }}
 
       {:error, reason} ->
         # OCR failure is non-fatal if vision LLM is enabled
@@ -156,18 +163,23 @@ defmodule Sparkline.Vision.Perception do
 
     # For now, we'll return minimal OCR since Tesseract isn't configured
     # This will be populated by the Vision LLM analysis instead
-    {:ok, %{
-      text: "",  # Will be extracted by Vision LLM
-      regions: [],  # Will be populated by Vision LLM
-      confidence: 0.0,  # Will use Vision confidence
-      cost: 0.0,  # No additional cost
-      provider: :tesseract,
-      metadata: %{
-        processing_time_ms: 0,
-        language: "eng",
-        note: "OCR via Vision LLM text extraction"
-      }
-    }}
+    {:ok,
+     %{
+       # Will be extracted by Vision LLM
+       text: "",
+       # Will be populated by Vision LLM
+       regions: [],
+       # Will use Vision confidence
+       confidence: 0.0,
+       # No additional cost
+       cost: 0.0,
+       provider: :tesseract,
+       metadata: %{
+         processing_time_ms: 0,
+         language: "eng",
+         note: "OCR via Vision LLM text extraction"
+       }
+     }}
   end
 
   defp perform_ocr(provider, _image_data, _opts) do
@@ -200,41 +212,51 @@ defmodule Sparkline.Vision.Perception do
   defp run_vision_llm_with_provider(state, :anthropic, image_data, opts) do
     # ENFORCEMENT: Assert provider is Anthropic
     # Check budget before making expensive API call
-    budget_check = if opts[:budget_limit] do
-      # Better size checking for URLs vs binary data
-      size_to_check = if is_binary(image_data) && String.starts_with?(image_data, ["http://", "https://"]) do
-        # For URLs, estimate a reasonable size
-        1024 * 100  # 100KB estimate
-      else
-        byte_size(image_data)
-      end
+    budget_check =
+      if opts[:budget_limit] do
+        # Better size checking for URLs vs binary data
+        size_to_check =
+          if is_binary(image_data) && String.starts_with?(image_data, ["http://", "https://"]) do
+            # For URLs, estimate a reasonable size
+            # 100KB estimate
+            1024 * 100
+          else
+            byte_size(image_data)
+          end
 
-      estimated_cost = estimate_vision_cost(:anthropic, size_to_check)
-      ocr_cost = Map.get(state.costs, :ocr, Decimal.new("0.0"))
-      current_total = Decimal.add(ensure_decimal(ocr_cost, "0.0"), Decimal.from_float(estimated_cost))
+        estimated_cost = estimate_vision_cost(:anthropic, size_to_check)
+        ocr_cost = Map.get(state.costs, :ocr, Decimal.new("0.0"))
 
-      budget_limit_decimal = ensure_decimal(opts[:budget_limit], "999.99")
-      if Decimal.compare(current_total, budget_limit_decimal) == :gt do
-        {:error, {:budget_exceeded, %{
-          limit: opts[:budget_limit],
-          estimated: Decimal.to_float(current_total)
-        }}}
+        current_total =
+          Decimal.add(ensure_decimal(ocr_cost, "0.0"), Decimal.from_float(estimated_cost))
+
+        budget_limit_decimal = ensure_decimal(opts[:budget_limit], "999.99")
+
+        if Decimal.compare(current_total, budget_limit_decimal) == :gt do
+          {:error,
+           {:budget_exceeded,
+            %{
+              limit: opts[:budget_limit],
+              estimated: Decimal.to_float(current_total)
+            }}}
+        else
+          :ok
+        end
       else
         :ok
       end
-    else
-      :ok
-    end
 
     case budget_check do
       :ok ->
         # ENFORCEMENT: Only use Anthropic provider
         case perform_vision_analysis(:anthropic, image_data, opts) do
           {:ok, vision_result} ->
-            {:ok, %{state |
-              vision_result: vision_result,
-              costs: Map.put(state.costs, :vision, ensure_decimal(vision_result[:cost], "0.0"))
-            }}
+            {:ok,
+             %{
+               state
+               | vision_result: vision_result,
+                 costs: Map.put(state.costs, :vision, ensure_decimal(vision_result[:cost], "0.0"))
+             }}
 
           {:error, :missing_api_key} ->
             # ENFORCEMENT: No fallback permitted
@@ -252,7 +274,10 @@ defmodule Sparkline.Vision.Perception do
 
   # ENFORCEMENT: Block any non-Anthropic provider attempts
   defp run_vision_llm_with_provider(_state, provider, _image_data, _opts) do
-    Logger.error("SECURITY VIOLATION: Attempted to use non-Anthropic provider #{inspect(provider)} - BLOCKED")
+    Logger.error(
+      "SECURITY VIOLATION: Attempted to use non-Anthropic provider #{inspect(provider)} - BLOCKED"
+    )
+
     {:error, :vision_provider_unavailable}
   end
 
@@ -276,17 +301,21 @@ defmodule Sparkline.Vision.Perception do
     vision_prompt = build_vision_prompt(opts)
 
     # OPTIMIZED ROUTING: Check if image_data is a URL for direct analysis
-    analysis_result = case String.starts_with?(image_data, ["http://", "https://"]) do
-      true ->
-        # DIRECT URL ANALYSIS - No download, no base64 encoding
-        Logger.info("URL detected, using optimized Anthropic URL analysis")
-        Sparkline.Vision.Providers.Anthropic.analyze_image_url(image_data, prompt: vision_prompt)
+    analysis_result =
+      case String.starts_with?(image_data, ["http://", "https://"]) do
+        true ->
+          # DIRECT URL ANALYSIS - No download, no base64 encoding
+          Logger.info("URL detected, using optimized Anthropic URL analysis")
 
-      false ->
-        # BINARY DATA - Traditional base64 analysis
-        Logger.info("Binary data detected, using traditional Anthropic analysis")
-        Sparkline.Vision.Providers.Anthropic.analyze(image_data, prompt: vision_prompt)
-    end
+          Sparkline.Vision.Providers.Anthropic.analyze_image_url(image_data,
+            prompt: vision_prompt
+          )
+
+        false ->
+          # BINARY DATA - Traditional base64 analysis
+          Logger.info("Binary data detected, using traditional Anthropic analysis")
+          Sparkline.Vision.Providers.Anthropic.analyze(image_data, prompt: vision_prompt)
+      end
 
     # Handle the result from either path
     case analysis_result do
@@ -354,8 +383,6 @@ defmodule Sparkline.Vision.Perception do
     """
   end
 
-
-
   defp build_result(state) do
     elapsed_ms = System.monotonic_time(:millisecond) - state.started_at
 
@@ -367,18 +394,20 @@ defmodule Sparkline.Vision.Perception do
     result = %PerceptionResult{
       text_regions: text_regions,
       scene_description: extract_scene_description(state),
-      extracted_text: extracted_text,  # Add extracted text field
+      # Add extracted text field
+      extracted_text: extracted_text,
       ocr_confidence: extract_confidence(state.ocr_result),
       vision_confidence: extract_confidence(state.vision_result),
       cost_breakdown: %{
         ocr: Decimal.to_float(Map.get(state.costs, :ocr, Decimal.new("0.0"))),
         vision: Decimal.to_float(Map.get(state.costs, :vision, Decimal.new("0.0"))),
-        total: Decimal.to_float(
-          Decimal.add(
-            Map.get(state.costs, :ocr, Decimal.new("0.0")),
-            Map.get(state.costs, :vision, Decimal.new("0.0"))
-          )
-        ),
+        total:
+          Decimal.to_float(
+            Decimal.add(
+              Map.get(state.costs, :ocr, Decimal.new("0.0")),
+              Map.get(state.costs, :vision, Decimal.new("0.0"))
+            )
+          ),
         currency: "USD"
       },
       provider_metadata: %{
@@ -395,15 +424,17 @@ defmodule Sparkline.Vision.Perception do
 
   defp extract_text_regions(state) do
     # Combine text regions from both OCR and Vision analysis
-    ocr_regions = case state.ocr_result do
-      %{regions: regions} when is_list(regions) -> regions
-      _ -> []
-    end
+    ocr_regions =
+      case state.ocr_result do
+        %{regions: regions} when is_list(regions) -> regions
+        _ -> []
+      end
 
-    vision_regions = case state.vision_result do
-      %{text_regions: regions} when is_list(regions) -> regions
-      _ -> []
-    end
+    vision_regions =
+      case state.vision_result do
+        %{text_regions: regions} when is_list(regions) -> regions
+        _ -> []
+      end
 
     # If we have vision regions, prefer those (they're from actual analysis)
     # Otherwise fall back to OCR regions
@@ -414,26 +445,30 @@ defmodule Sparkline.Vision.Perception do
     end
   end
 
-  defp extract_scene_description(%{vision_result: %{scene_description: desc}}) when is_binary(desc) do
+  defp extract_scene_description(%{vision_result: %{scene_description: desc}})
+       when is_binary(desc) do
     desc
   end
+
   defp extract_scene_description(_), do: nil
 
   # Add helper to extract the actual text content
   defp extract_text_content(state) do
     # Try to get extracted text from vision result first
-    vision_text = case state.vision_result do
-      %{extracted_text: text} when is_binary(text) and text != "" -> text
-      %{text_content: text} when is_binary(text) and text != "" -> text
-      %{text_summary: text} when is_binary(text) and text != "" -> text
-      _ -> nil
-    end
+    vision_text =
+      case state.vision_result do
+        %{extracted_text: text} when is_binary(text) and text != "" -> text
+        %{text_content: text} when is_binary(text) and text != "" -> text
+        %{text_summary: text} when is_binary(text) and text != "" -> text
+        _ -> nil
+      end
 
     # Fall back to OCR text if available
-    ocr_text = case state.ocr_result do
-      %{text: text} when is_binary(text) and text != "" -> text
-      _ -> nil
-    end
+    ocr_text =
+      case state.ocr_result do
+        %{text: text} when is_binary(text) and text != "" -> text
+        _ -> nil
+      end
 
     vision_text || ocr_text || ""
   end
@@ -447,28 +482,31 @@ defmodule Sparkline.Vision.Perception do
   # Cost estimation functions (based on provider pricing as of 2025)
 
   defp estimate_ocr_cost(:tesseract, _size), do: 0.0
+
   defp estimate_ocr_cost(:google_vision, _size) do
     # Google Cloud Vision pricing: ~$1.50 per 1000 images
     0.0015
   end
+
   defp estimate_ocr_cost(_, _), do: 0.001
 
   defp estimate_vision_cost(:anthropic, size) do
     calculate_anthropic_cost(size)
   end
+
   defp estimate_vision_cost(provider, _size) do
     # ENFORCEMENT: Any non-Anthropic cost estimation blocked
     ProviderEnforcement.log_violation("cost_estimation", %{provider: provider})
     0.0
   end
 
-
   defp calculate_anthropic_cost(image_size_bytes) do
     # Anthropic Claude Vision pricing estimate
     # Similar to OpenAI but slightly different rates
     base_cost = 0.008
-    size_factor = image_size_bytes / (1024 * 1024)  # Per MB
-    base_cost + (size_factor * 0.004)
+    # Per MB
+    size_factor = image_size_bytes / (1024 * 1024)
+    base_cost + size_factor * 0.004
   end
 
   # Helper function to ensure a value is a Decimal
@@ -476,12 +514,14 @@ defmodule Sparkline.Vision.Perception do
   defp ensure_decimal(%Decimal{} = decimal, _default), do: decimal
   defp ensure_decimal(value, _default) when is_float(value), do: Decimal.from_float(value)
   defp ensure_decimal(value, _default) when is_integer(value), do: Decimal.new(value)
+
   defp ensure_decimal(value, default) when is_binary(value) do
     case Decimal.parse(value) do
       {decimal, _remaining} -> decimal
       :error -> Decimal.new(default)
     end
   end
+
   defp ensure_decimal(_value, default), do: Decimal.new(default)
 end
 

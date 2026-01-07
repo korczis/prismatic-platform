@@ -48,14 +48,16 @@ defmodule SparklineWeb.Schemas.DevApi do
         confirmation_url: %Schema{
           type: :string,
           description: "Full URL to use for email confirmation",
-          example: "http://localhost:4000/api/v1/auth/confirm?token=***REMOVED***"
+          example:
+            "http://localhost:4000/api/v1/auth/confirm?token=***REMOVED***"
         }
       },
       example: %{
         confirmation_token: "***REMOVED***",
         expires_at: "2024-01-15T10:00:00Z",
         message: "New confirmation token generated",
-        confirmation_url: "http://localhost:4000/api/v1/auth/confirm?token=***REMOVED***"
+        confirmation_url:
+          "http://localhost:4000/api/v1/auth/confirm?token=***REMOVED***"
       }
     })
   end
@@ -90,14 +92,16 @@ defmodule SparklineWeb.Schemas.DevApi do
         reset_url: %Schema{
           type: :string,
           description: "Full URL to use for password reset",
-          example: "http://localhost:4000/api/v1/auth/reset_password?token=***REMOVED***"
+          example:
+            "http://localhost:4000/api/v1/auth/reset_password?token=***REMOVED***"
         }
       },
       example: %{
         reset_token: "***REMOVED***",
         expires_at: "2024-01-09T10:00:00Z",
         message: "Password reset token generated",
-        reset_url: "http://localhost:4000/api/v1/auth/reset_password?token=***REMOVED***"
+        reset_url:
+          "http://localhost:4000/api/v1/auth/reset_password?token=***REMOVED***"
       }
     })
   end

@@ -134,7 +134,8 @@ defmodule Sparkline.Core.CounterfactualEngine do
       x: %{range: 1..3, multiplier: 1.08, confidence: 0.85},
       linkedin: %{range: 3..5, multiplier: 1.12, confidence: 0.80},
       tiktok: %{range: 3..5, multiplier: 1.18, confidence: 0.78},
-      threads: %{range: 3..5, multiplier: 1.10, confidence: 0.70}
+      threads: %{range: 3..5, multiplier: 1.10, confidence: 0.70},
+      facebook: %{range: 3..5, multiplier: 1.10, confidence: 0.70}
     },
     "trending" => %{multiplier: 1.28, confidence: 0.75, effort: "medium"},
     "niche" => %{multiplier: 1.15, confidence: 0.82, effort: "low"},
@@ -155,7 +156,8 @@ defmodule Sparkline.Core.CounterfactualEngine do
   @platform_whitelist %{
     "linkedin" => :linkedin,
     "x" => :x,
-    "twitter" => :x,  # Map legacy twitter to x
+    # Map legacy twitter to x
+    "twitter" => :x,
     "instagram" => :instagram,
     "tiktok" => :tiktok,
     "threads" => :threads,
@@ -1162,5 +1164,4 @@ defmodule Sparkline.Core.CounterfactualEngine do
       _ -> String.capitalize(audience)
     end
   end
-
 end

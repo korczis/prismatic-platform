@@ -107,6 +107,7 @@ defmodule Sparkline.Analysis.ClaudeIntegration do
           after
             1000 * (retry_count + 1) -> :ok
           end
+
           make_claude_request(prompt, retry_count + 1)
 
         {:ok, %{status: status, body: body}} ->
@@ -118,6 +119,7 @@ defmodule Sparkline.Analysis.ClaudeIntegration do
             after
               500 -> :ok
             end
+
             make_claude_request(prompt, retry_count + 1)
           else
             {:error, reason}
@@ -192,9 +194,11 @@ defmodule Sparkline.Analysis.ClaudeIntegration do
   }
 
   defp safe_type_to_atom(nil), do: :neutral
+
   defp safe_type_to_atom(type) when is_binary(type) do
     Map.get(@type_whitelist, type, :unknown)
   end
+
   defp safe_type_to_atom(_), do: :unknown
 
   defp get_float(nil, default), do: default

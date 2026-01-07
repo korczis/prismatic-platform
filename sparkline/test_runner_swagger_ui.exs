@@ -27,7 +27,10 @@ defmodule SwaggerUITestRunner do
 
     IO.puts("\n📊 Test Results:")
     IO.puts("  Passed: #{passed}/#{total}")
-    IO.puts("  Status: #{if passed == total, do: "✅ ALL TESTS PASSED", else: "❌ SOME TESTS FAILED"}")
+
+    IO.puts(
+      "  Status: #{if passed == total, do: "✅ ALL TESTS PASSED", else: "❌ SOME TESTS FAILED"}"
+    )
 
     if passed == total do
       IO.puts("\n🎉 All Swagger UI endpoints are properly configured and functional!")
@@ -69,19 +72,22 @@ defmodule SwaggerUITestRunner do
       }
     ]
 
-    results = Enum.map(test_cases, fn test_case ->
-      case validate_request_structure(test_case.request) do
-        {:ok, _} when test_case.valid ->
-          IO.puts("  ✅ #{test_case.name}")
-          true
-        {:error, _} when not test_case.valid ->
-          IO.puts("  ✅ #{test_case.name} (correctly rejected)")
-          true
-        _ ->
-          IO.puts("  ❌ #{test_case.name}")
-          false
-      end
-    end)
+    results =
+      Enum.map(test_cases, fn test_case ->
+        case validate_request_structure(test_case.request) do
+          {:ok, _} when test_case.valid ->
+            IO.puts("  ✅ #{test_case.name}")
+            true
+
+          {:error, _} when not test_case.valid ->
+            IO.puts("  ✅ #{test_case.name} (correctly rejected)")
+            true
+
+          _ ->
+            IO.puts("  ❌ #{test_case.name}")
+            false
+        end
+      end)
 
     Enum.all?(results)
   end
@@ -96,16 +102,18 @@ defmodule SwaggerUITestRunner do
       %{path: "/api/v1/me", method: "PUT", description: "Update user profile"}
     ]
 
-    results = Enum.map(endpoints, fn endpoint ->
-      case validate_endpoint_structure(endpoint) do
-        :valid ->
-          IO.puts("  ✅ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
-          true
-        :invalid ->
-          IO.puts("  ❌ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
-          false
-      end
-    end)
+    results =
+      Enum.map(endpoints, fn endpoint ->
+        case validate_endpoint_structure(endpoint) do
+          :valid ->
+            IO.puts("  ✅ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
+            true
+
+          :invalid ->
+            IO.puts("  ❌ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
+            false
+        end
+      end)
 
     Enum.all?(results)
   end
@@ -114,23 +122,45 @@ defmodule SwaggerUITestRunner do
     IO.puts("💳 Testing Billing Sandbox endpoints structure...")
 
     endpoints = [
-      %{path: "/api/v1/dev/billing/generate_invoice", method: "POST", description: "Generate test invoice"},
-      %{path: "/api/v1/dev/billing/test_cards", method: "GET", description: "Get test credit cards"},
-      %{path: "/api/v1/dev/billing/simulate_payment", method: "POST", description: "Simulate payment completion"},
-      %{path: "/api/v1/dev/billing/reset_subscription", method: "POST", description: "Reset subscription to initial state"},
-      %{path: "/api/v1/dev/billing/simulate_usage", method: "POST", description: "Simulate usage data"}
+      %{
+        path: "/api/v1/dev/billing/generate_invoice",
+        method: "POST",
+        description: "Generate test invoice"
+      },
+      %{
+        path: "/api/v1/dev/billing/test_cards",
+        method: "GET",
+        description: "Get test credit cards"
+      },
+      %{
+        path: "/api/v1/dev/billing/simulate_payment",
+        method: "POST",
+        description: "Simulate payment completion"
+      },
+      %{
+        path: "/api/v1/dev/billing/reset_subscription",
+        method: "POST",
+        description: "Reset subscription to initial state"
+      },
+      %{
+        path: "/api/v1/dev/billing/simulate_usage",
+        method: "POST",
+        description: "Simulate usage data"
+      }
     ]
 
-    results = Enum.map(endpoints, fn endpoint ->
-      case validate_endpoint_structure(endpoint) do
-        :valid ->
-          IO.puts("  ✅ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
-          true
-        :invalid ->
-          IO.puts("  ❌ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
-          false
-      end
-    end)
+    results =
+      Enum.map(endpoints, fn endpoint ->
+        case validate_endpoint_structure(endpoint) do
+          :valid ->
+            IO.puts("  ✅ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
+            true
+
+          :invalid ->
+            IO.puts("  ❌ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
+            false
+        end
+      end)
 
     Enum.all?(results)
   end
@@ -139,20 +169,30 @@ defmodule SwaggerUITestRunner do
     IO.puts("🔧 Testing Development endpoints structure...")
 
     endpoints = [
-      %{path: "/api/v1/dev/confirmation_token", method: "GET", description: "Get confirmation token for development testing"},
-      %{path: "/api/v1/dev/reset_token", method: "GET", description: "Get password reset token for development testing"}
+      %{
+        path: "/api/v1/dev/confirmation_token",
+        method: "GET",
+        description: "Get confirmation token for development testing"
+      },
+      %{
+        path: "/api/v1/dev/reset_token",
+        method: "GET",
+        description: "Get password reset token for development testing"
+      }
     ]
 
-    results = Enum.map(endpoints, fn endpoint ->
-      case validate_endpoint_structure(endpoint) do
-        :valid ->
-          IO.puts("  ✅ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
-          true
-        :invalid ->
-          IO.puts("  ❌ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
-          false
-      end
-    end)
+    results =
+      Enum.map(endpoints, fn endpoint ->
+        case validate_endpoint_structure(endpoint) do
+          :valid ->
+            IO.puts("  ✅ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
+            true
+
+          :invalid ->
+            IO.puts("  ❌ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
+            false
+        end
+      end)
 
     Enum.all?(results)
   end
@@ -161,19 +201,25 @@ defmodule SwaggerUITestRunner do
     IO.puts("🔗 Testing Billing Webhooks endpoints structure...")
 
     endpoints = [
-      %{path: "/api/v1/billing/webhooks/dodo", method: "POST", description: "Process Dodo payment webhook"}
+      %{
+        path: "/api/v1/billing/webhooks/dodo",
+        method: "POST",
+        description: "Process Dodo payment webhook"
+      }
     ]
 
-    results = Enum.map(endpoints, fn endpoint ->
-      case validate_endpoint_structure(endpoint) do
-        :valid ->
-          IO.puts("  ✅ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
-          true
-        :invalid ->
-          IO.puts("  ❌ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
-          false
-      end
-    end)
+    results =
+      Enum.map(endpoints, fn endpoint ->
+        case validate_endpoint_structure(endpoint) do
+          :valid ->
+            IO.puts("  ✅ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
+            true
+
+          :invalid ->
+            IO.puts("  ❌ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
+            false
+        end
+      end)
 
     Enum.all?(results)
   end
@@ -186,16 +232,18 @@ defmodule SwaggerUITestRunner do
       %{path: "/api/swaggerui", method: "GET", description: "Swagger UI interface"}
     ]
 
-    results = Enum.map(endpoints, fn endpoint ->
-      case validate_endpoint_structure(endpoint) do
-        :valid ->
-          IO.puts("  ✅ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
-          true
-        :invalid ->
-          IO.puts("  ❌ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
-          false
-      end
-    end)
+    results =
+      Enum.map(endpoints, fn endpoint ->
+        case validate_endpoint_structure(endpoint) do
+          :valid ->
+            IO.puts("  ✅ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
+            true
+
+          :invalid ->
+            IO.puts("  ❌ #{endpoint.method} #{endpoint.path} - #{endpoint.description}")
+            false
+        end
+      end)
 
     Enum.all?(results)
   end
@@ -273,7 +321,14 @@ defmodule SwaggerUITestRunner do
   end
 
   defp validate_meta_structure(meta) when is_map(meta) do
-    required_meta_fields = ["engine_version", "request_id", "timestamp", "processing_time_ms", "input_type"]
+    required_meta_fields = [
+      "engine_version",
+      "request_id",
+      "timestamp",
+      "processing_time_ms",
+      "input_type"
+    ]
+
     Enum.all?(required_meta_fields, &Map.has_key?(meta, &1))
   end
 
@@ -373,16 +428,17 @@ defmodule SwaggerUITestRunner do
       {"Quality Standards", &validate_api_quality_standards/0}
     ]
 
-    results = Enum.map(validations, fn {name, validator} ->
-      IO.puts("\n#{String.duplicate("=", 60)}")
-      IO.puts("📋 #{name}")
-      IO.puts(String.duplicate("=", 60))
+    results =
+      Enum.map(validations, fn {name, validator} ->
+        IO.puts("\n#{String.duplicate("=", 60)}")
+        IO.puts("📋 #{name}")
+        IO.puts(String.duplicate("=", 60))
 
-      result = validator.()
-      IO.puts("\n✨ #{name}: #{if result, do: "PASSED", else: "NEEDS ATTENTION"}")
+        result = validator.()
+        IO.puts("\n✨ #{name}: #{if result, do: "PASSED", else: "NEEDS ATTENTION"}")
 
-      result
-    end)
+        result
+      end)
 
     total_passed = Enum.count(results, & &1)
     total_tests = length(results)
@@ -392,7 +448,11 @@ defmodule SwaggerUITestRunner do
     IO.puts(String.duplicate("=", 60))
     IO.puts("Total validations: #{total_tests}")
     IO.puts("Passed: #{total_passed}")
-    IO.puts("Status: #{if total_passed == total_tests, do: "🎉 ALL VALIDATIONS PASSED", else: "⚠️  SOME VALIDATIONS NEED ATTENTION"}")
+
+    IO.puts(
+      "Status: #{if total_passed == total_tests, do: "🎉 ALL VALIDATIONS PASSED", else: "⚠️  SOME VALIDATIONS NEED ATTENTION"}"
+    )
+
     IO.puts(String.duplicate("=", 60))
 
     total_passed == total_tests

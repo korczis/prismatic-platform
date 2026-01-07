@@ -163,20 +163,21 @@ defmodule SparklineWeb.Controllers.VisionHttpStatusTest do
 
     test "concurrent vision errors all return HTTP 200", %{conn: conn} do
       # Test multiple simultaneous errors don't cause 500s
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          image = if rem(i, 2) == 0, do: create_timeout_image(), else: create_invalid_image()
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            image = if rem(i, 2) == 0, do: create_timeout_image(), else: create_invalid_image()
 
-          params = %{
-            "content" => "Concurrent test #{i}",
-            "image_base64" => Base.encode64(image),
-            "platform" => "instagram"
-          }
+            params = %{
+              "content" => "Concurrent test #{i}",
+              "image_base64" => Base.encode64(image),
+              "platform" => "instagram"
+            }
 
-          conn = post(build_conn(), ~p"/api/sparkline/v1/analyze", params)
-          {conn.status, json_response(conn, conn.status)}
-        end)
-      end
+            conn = post(build_conn(), ~p"/api/sparkline/v1/analyze", params)
+            {conn.status, json_response(conn, conn.status)}
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -338,18 +339,19 @@ defmodule SparklineWeb.Controllers.VisionHttpStatusTest do
       ]
 
       for {image, _expected_type} <- test_cases do
-        params = if image do
-          %{
-            "content" => "Type test",
-            "image_base64" => Base.encode64(image),
-            "platform" => "instagram"
-          }
-        else
-          %{
-            "content" => "Type test",
-            "platform" => "instagram"
-          }
-        end
+        params =
+          if image do
+            %{
+              "content" => "Type test",
+              "image_base64" => Base.encode64(image),
+              "platform" => "instagram"
+            }
+          else
+            %{
+              "content" => "Type test",
+              "platform" => "instagram"
+            }
+          end
 
         conn = post(build_conn(), ~p"/api/sparkline/v1/analyze", params)
         response = json_response(conn, 200)
@@ -367,12 +369,33 @@ defmodule SparklineWeb.Controllers.VisionHttpStatusTest do
   defp create_timeout_image do
     # Large image that will timeout
     <<
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-      0x00, 0x00, 0x00, 0x0D,
-      0x49, 0x48, 0x44, 0x52,
-      6000::32, 5000::32,
-      0x08, 0x02, 0x00, 0x00, 0x00,
-      0x00, 0x00, 0x00, 0x00
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
+      0x49,
+      0x48,
+      0x44,
+      0x52,
+      6000::32,
+      5000::32,
+      0x08,
+      0x02,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x00
     >> <> :crypto.strong_rand_bytes(200)
   end
 
@@ -382,35 +405,79 @@ defmodule SparklineWeb.Controllers.VisionHttpStatusTest do
 
   defp create_valid_small_image do
     <<
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-      0x00, 0x00, 0x00, 0x0D,
-      0x49, 0x48, 0x44, 0x52,
-      100::32, 100::32,
-      0x08, 0x02, 0x00, 0x00, 0x00,
-      0x00, 0x00, 0x00, 0x00
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
+      0x49,
+      0x48,
+      0x44,
+      0x52,
+      100::32,
+      100::32,
+      0x08,
+      0x02,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x00
     >> <> :crypto.strong_rand_bytes(50)
   end
 
   defp create_massive_image_simulation do
     # Don't actually create massive data, just enough to trigger size checks
     <<
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-      0x00, 0x00, 0x00, 0x0D,
-      0x49, 0x48, 0x44, 0x52,
-      10000::32, 10000::32,
-      0x08, 0x02, 0x00, 0x00, 0x00,
-      0x00, 0x00, 0x00, 0x00
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
+      0x49,
+      0x48,
+      0x44,
+      0x52,
+      10000::32,
+      10000::32,
+      0x08,
+      0x02,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x00
     >> <> :crypto.strong_rand_bytes(1000)
   end
 
   defp mock_resize_timeout do
     Application.put_env(:sparkline, :vision_analyzer_impl, %{
       analyze: fn _image, _opts ->
-        {:error, {:vision_rejected, %{
-          vision_status: "rejected",
-          rejection_reason: :resize_timeout,
-          error_message: "Image resize timed out after 100ms"
-        }}}
+        {:error,
+         {:vision_rejected,
+          %{
+            vision_status: "rejected",
+            rejection_reason: :resize_timeout,
+            error_message: "Image resize timed out after 100ms"
+          }}}
       end
     })
   end

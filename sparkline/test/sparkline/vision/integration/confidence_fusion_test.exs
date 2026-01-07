@@ -21,11 +21,12 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
         score: 0.0
       }
 
-      {:ok, result} = ConfidenceFusion.fuse_confidence(
-        base_confidence,
-        vision_result,
-        truth_laundering_result
-      )
+      {:ok, result} =
+        ConfidenceFusion.fuse_confidence(
+          base_confidence,
+          vision_result,
+          truth_laundering_result
+        )
 
       assert result.final_confidence == base_confidence
       assert result.final_confidence <= result.base_confidence
@@ -45,11 +46,12 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
         score: 0.75
       }
 
-      {:ok, result} = ConfidenceFusion.fuse_confidence(
-        base_confidence,
-        vision_result,
-        truth_laundering_result
-      )
+      {:ok, result} =
+        ConfidenceFusion.fuse_confidence(
+          base_confidence,
+          vision_result,
+          truth_laundering_result
+        )
 
       # Should decrease by 0.15 for high risk
       expected = base_confidence - 0.15
@@ -76,11 +78,12 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
         score: 0.85
       }
 
-      {:ok, result} = ConfidenceFusion.fuse_confidence(
-        base_confidence,
-        vision_result,
-        truth_laundering_result
-      )
+      {:ok, result} =
+        ConfidenceFusion.fuse_confidence(
+          base_confidence,
+          vision_result,
+          truth_laundering_result
+        )
 
       # Should decrease by 0.20 for critical risk
       expected = base_confidence - 0.20
@@ -92,7 +95,8 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
       base_confidence = 0.75
 
       vision_result = %{
-        ocr_result: %{confidence: 0.50},  # Low OCR confidence
+        # Low OCR confidence
+        ocr_result: %{confidence: 0.50},
         visual_elements: %{charts: []}
       }
 
@@ -101,11 +105,12 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
         score: 0.0
       }
 
-      {:ok, result} = ConfidenceFusion.fuse_confidence(
-        base_confidence,
-        vision_result,
-        truth_laundering_result
-      )
+      {:ok, result} =
+        ConfidenceFusion.fuse_confidence(
+          base_confidence,
+          vision_result,
+          truth_laundering_result
+        )
 
       # Should decrease by (0.70 - 0.50) * 0.5 = 0.10
       expected = base_confidence - 0.10
@@ -113,7 +118,7 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
       assert result.final_confidence < result.base_confidence
 
       # Check OCR adjustment
-      ocr_adjustment = Enum.find(result.adjustments, & &1.source == :ocr)
+      ocr_adjustment = Enum.find(result.adjustments, &(&1.source == :ocr))
       assert ocr_adjustment
       assert ocr_adjustment.reason =~ "Low OCR confidence"
       assert_in_delta ocr_adjustment.impact, -0.10, 0.001
@@ -123,21 +128,25 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
       base_confidence = 0.85
 
       vision_result = %{
-        ocr_result: %{confidence: 0.55},  # Low OCR (-0.075)
-        hallucination_check: %{detected: true},  # Hallucination (-0.15)
+        # Low OCR (-0.075)
+        ocr_result: %{confidence: 0.55},
+        # Hallucination (-0.15)
+        hallucination_check: %{detected: true},
         visual_elements: %{charts: []}
       }
 
       truth_laundering_result = %{
-        risk_level: :medium,  # Medium risk (-0.10)
+        # Medium risk (-0.10)
+        risk_level: :medium,
         score: 0.60
       }
 
-      {:ok, result} = ConfidenceFusion.fuse_confidence(
-        base_confidence,
-        vision_result,
-        truth_laundering_result
-      )
+      {:ok, result} =
+        ConfidenceFusion.fuse_confidence(
+          base_confidence,
+          vision_result,
+          truth_laundering_result
+        )
 
       # Total decreases: 0.10 (truth) + 0.075 (OCR) + 0.15 (hallucination) = 0.325
       expected = base_confidence - 0.325
@@ -162,18 +171,19 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
         score: 0.0
       }
 
-      {:ok, result} = ConfidenceFusion.fuse_confidence(
-        base_confidence,
-        vision_result,
-        truth_laundering_result
-      )
+      {:ok, result} =
+        ConfidenceFusion.fuse_confidence(
+          base_confidence,
+          vision_result,
+          truth_laundering_result
+        )
 
       # Hallucination should decrease by 0.15
       expected = base_confidence - 0.15
       assert_in_delta result.final_confidence, expected, 0.001
 
       # Check for inconsistency adjustment
-      inconsistency_adj = Enum.find(result.adjustments, & &1.source == :inconsistency)
+      inconsistency_adj = Enum.find(result.adjustments, &(&1.source == :inconsistency))
       assert inconsistency_adj
       assert inconsistency_adj.reason =~ "hallucination"
     end
@@ -196,11 +206,12 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
         score: 0.0
       }
 
-      {:ok, result} = ConfidenceFusion.fuse_confidence(
-        base_confidence,
-        vision_result,
-        truth_laundering_result
-      )
+      {:ok, result} =
+        ConfidenceFusion.fuse_confidence(
+          base_confidence,
+          vision_result,
+          truth_laundering_result
+        )
 
       # Missing info should decrease by 0.05 (minor inconsistency)
       expected = base_confidence - 0.05
@@ -222,11 +233,12 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
         score: 0.55
       }
 
-      {:ok, result} = ConfidenceFusion.fuse_confidence(
-        base_confidence,
-        vision_result,
-        truth_laundering_result
-      )
+      {:ok, result} =
+        ConfidenceFusion.fuse_confidence(
+          base_confidence,
+          vision_result,
+          truth_laundering_result
+        )
 
       report = result.transparency_report
 
@@ -241,78 +253,96 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
 
     test "provides appropriate recommendations based on decrease" do
       # Major decrease (>= 0.20)
-      {:ok, result1} = ConfidenceFusion.fuse_confidence(
-        0.80,
-        %{ocr_result: %{confidence: 0.40}},  # -0.15
-        %{risk_level: :high, score: 0.75}  # -0.15
-      )
+      {:ok, result1} =
+        ConfidenceFusion.fuse_confidence(
+          0.80,
+          # -0.15
+          %{ocr_result: %{confidence: 0.40}},
+          # -0.15
+          %{risk_level: :high, score: 0.75}
+        )
+
       assert result1.transparency_report =~ "Exercise significant caution"
 
       # Moderate decrease (>= 0.10)
-      {:ok, result2} = ConfidenceFusion.fuse_confidence(
-        0.70,
-        %{ocr_result: %{confidence: 0.85}},
-        %{risk_level: :medium, score: 0.55}  # -0.10
-      )
+      {:ok, result2} =
+        ConfidenceFusion.fuse_confidence(
+          0.70,
+          %{ocr_result: %{confidence: 0.85}},
+          # -0.10
+          %{risk_level: :medium, score: 0.55}
+        )
+
       assert result2.transparency_report =~ "Be skeptical"
 
       # Minor decrease (>= 0.05)
-      {:ok, result3} = ConfidenceFusion.fuse_confidence(
-        0.60,
-        %{ocr_result: %{confidence: 0.85}},
-        %{risk_level: :low, score: 0.30}  # -0.05
-      )
+      {:ok, result3} =
+        ConfidenceFusion.fuse_confidence(
+          0.60,
+          %{ocr_result: %{confidence: 0.85}},
+          # -0.05
+          %{risk_level: :low, score: 0.30}
+        )
+
       assert result3.transparency_report =~ "Minor visual concerns"
     end
 
     test "handles edge cases gracefully" do
       # Very low base confidence
-      {:ok, result1} = ConfidenceFusion.fuse_confidence(
-        0.10,
-        %{ocr_result: %{confidence: 0.50}},
-        %{risk_level: :high, score: 0.80}
-      )
+      {:ok, result1} =
+        ConfidenceFusion.fuse_confidence(
+          0.10,
+          %{ocr_result: %{confidence: 0.50}},
+          %{risk_level: :high, score: 0.80}
+        )
+
       assert result1.final_confidence >= 0.0
       assert result1.final_confidence <= 0.10
 
       # Base confidence of 0
-      {:ok, result2} = ConfidenceFusion.fuse_confidence(
-        0.0,
-        %{ocr_result: %{confidence: 0.90}},
-        %{risk_level: :none, score: 0.0}
-      )
+      {:ok, result2} =
+        ConfidenceFusion.fuse_confidence(
+          0.0,
+          %{ocr_result: %{confidence: 0.90}},
+          %{risk_level: :none, score: 0.0}
+        )
+
       assert result2.final_confidence == 0.0
 
       # Base confidence of 1
-      {:ok, result3} = ConfidenceFusion.fuse_confidence(
-        1.0,
-        %{ocr_result: %{confidence: 0.50}},
-        %{risk_level: :critical, score: 0.90}
-      )
+      {:ok, result3} =
+        ConfidenceFusion.fuse_confidence(
+          1.0,
+          %{ocr_result: %{confidence: 0.50}},
+          %{risk_level: :critical, score: 0.90}
+        )
+
       assert result3.final_confidence < 1.0
     end
 
     test "returns error for invalid base confidence" do
       assert {:error, :invalid_base_confidence} =
-        ConfidenceFusion.fuse_confidence(
-          1.5,  # Invalid: > 1.0
-          %{},
-          %{}
-        )
+               ConfidenceFusion.fuse_confidence(
+                 # Invalid: > 1.0
+                 1.5,
+                 %{},
+                 %{}
+               )
 
       assert {:error, :invalid_base_confidence} =
-        ConfidenceFusion.fuse_confidence(
-          -0.1,  # Invalid: < 0.0
-          %{},
-          %{}
-        )
+               ConfidenceFusion.fuse_confidence(
+                 # Invalid: < 0.0
+                 -0.1,
+                 %{},
+                 %{}
+               )
 
       assert {:error, :invalid_base_confidence} =
-        ConfidenceFusion.fuse_confidence(
-          "not a number",
-          %{},
-          %{}
-        )
+               ConfidenceFusion.fuse_confidence(
+                 "not a number",
+                 %{},
+                 %{}
+               )
     end
 
     test "tracks all adjustments with proper provenance" do
@@ -333,11 +363,12 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
         score: 0.75
       }
 
-      {:ok, result} = ConfidenceFusion.fuse_confidence(
-        base_confidence,
-        vision_result,
-        truth_laundering_result
-      )
+      {:ok, result} =
+        ConfidenceFusion.fuse_confidence(
+          base_confidence,
+          vision_result,
+          truth_laundering_result
+        )
 
       # Should have multiple adjustments
       assert length(result.adjustments) >= 3
@@ -347,7 +378,8 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
         assert Map.has_key?(adj, :reason)
         assert Map.has_key?(adj, :impact)
         assert Map.has_key?(adj, :source)
-        assert adj.impact <= 0  # All impacts should be negative or zero
+        # All impacts should be negative or zero
+        assert adj.impact <= 0
       end)
 
       # Provenance should describe all adjustments
@@ -361,31 +393,31 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
     test "returns true when confidence would decrease" do
       # Truth laundering present
       assert ConfidenceFusion.would_decrease_confidence?(
-        %{ocr_result: %{confidence: 0.90}},
-        %{risk_level: :medium}
-      )
+               %{ocr_result: %{confidence: 0.90}},
+               %{risk_level: :medium}
+             )
 
       # Low OCR confidence
       assert ConfidenceFusion.would_decrease_confidence?(
-        %{ocr_result: %{confidence: 0.65}},
-        %{risk_level: :none}
-      )
+               %{ocr_result: %{confidence: 0.65}},
+               %{risk_level: :none}
+             )
 
       # Hallucination detected
       assert ConfidenceFusion.would_decrease_confidence?(
-        %{hallucination_check: %{detected: true}},
-        %{risk_level: :none}
-      )
+               %{hallucination_check: %{detected: true}},
+               %{risk_level: :none}
+             )
     end
 
     test "returns false when confidence would not decrease" do
       refute ConfidenceFusion.would_decrease_confidence?(
-        %{
-          ocr_result: %{confidence: 0.90},
-          hallucination_check: %{detected: false}
-        },
-        %{risk_level: :none}
-      )
+               %{
+                 ocr_result: %{confidence: 0.90},
+                 hallucination_check: %{detected: false}
+               },
+               %{risk_level: :none}
+             )
     end
   end
 
@@ -408,11 +440,12 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
         score: 0.0
       }
 
-      {:ok, result} = ConfidenceFusion.fuse_confidence(
-        base_confidence,
-        vision_result,
-        truth_laundering_result
-      )
+      {:ok, result} =
+        ConfidenceFusion.fuse_confidence(
+          base_confidence,
+          vision_result,
+          truth_laundering_result
+        )
 
       # Final must equal base (never higher)
       assert result.final_confidence == base_confidence
@@ -425,7 +458,8 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
 
       # Worst case scenario
       vision_result = %{
-        ocr_result: %{confidence: 0.0},  # Very bad OCR
+        # Very bad OCR
+        ocr_result: %{confidence: 0.0},
         hallucination_check: %{detected: true},
         visual_elements: %{
           charts: [
@@ -440,11 +474,12 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusionTest do
         score: 0.95
       }
 
-      {:ok, result} = ConfidenceFusion.fuse_confidence(
-        base_confidence,
-        vision_result,
-        truth_laundering_result
-      )
+      {:ok, result} =
+        ConfidenceFusion.fuse_confidence(
+          base_confidence,
+          vision_result,
+          truth_laundering_result
+        )
 
       # Should still have some minimal confidence
       assert result.final_confidence >= 0.0

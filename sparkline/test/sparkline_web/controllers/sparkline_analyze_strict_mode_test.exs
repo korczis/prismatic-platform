@@ -37,17 +37,19 @@ defmodule SparklineWeb.SparklineAnalyzeStrictModeTest do
         |> post("/api/sparkline/v1/analyze", Jason.encode!(request_body))
 
       assert %{
-        "error" => %{
-          "code" => "vision_provider_required",
-          "message" => "No vision provider available",
-          "details" => details
-        }
-      } = json_response(conn, 503)
+               "error" => %{
+                 "code" => "vision_provider_required",
+                 "message" => "No vision provider available",
+                 "details" => details
+               }
+             } = json_response(conn, 503)
 
       assert details =~ "strict mode enabled"
     end
 
-    test "returns 503 with anthropic_api_key_missing when explicit provider lacks key", %{conn: conn} do
+    test "returns 503 with anthropic_api_key_missing when explicit provider lacks key", %{
+      conn: conn
+    } do
       System.put_env("VISION_NO_MOCK", "1")
       System.put_env("VISION_PROVIDER", "anthropic")
       System.delete_env("ANTHROPIC_API_KEY")
@@ -63,12 +65,12 @@ defmodule SparklineWeb.SparklineAnalyzeStrictModeTest do
         |> post("/api/sparkline/v1/analyze", Jason.encode!(request_body))
 
       assert %{
-        "error" => %{
-          "code" => "anthropic_api_key_missing",
-          "message" => "Anthropic API key not configured",
-          "details" => details
-        }
-      } = json_response(conn, 503)
+               "error" => %{
+                 "code" => "anthropic_api_key_missing",
+                 "message" => "Anthropic API key not configured",
+                 "details" => details
+               }
+             } = json_response(conn, 503)
 
       assert details =~ "ANTHROPIC_API_KEY"
       assert details =~ "strict mode enabled"
@@ -90,12 +92,12 @@ defmodule SparklineWeb.SparklineAnalyzeStrictModeTest do
         |> post("/api/sparkline/v1/analyze", Jason.encode!(request_body))
 
       assert %{
-        "error" => %{
-          "code" => "openai_api_key_missing",
-          "message" => "OpenAI API key not configured",
-          "details" => details
-        }
-      } = json_response(conn, 503)
+               "error" => %{
+                 "code" => "openai_api_key_missing",
+                 "message" => "OpenAI API key not configured",
+                 "details" => details
+               }
+             } = json_response(conn, 503)
 
       assert details =~ "OPENAI_API_KEY"
       assert details =~ "strict mode enabled"

@@ -55,7 +55,7 @@ defmodule Sparkline.Analysis.VisionProviderTest do
         input_type: "image",
         analysis_type: "core",
         input_metadata: %{
-          "image_url" => "https://example.com/test.jpg",
+          "image_url" => "https://example.com/test.jpg"
           # No vision_provider specified
         },
         status: "processing",
@@ -66,10 +66,13 @@ defmodule Sparkline.Analysis.VisionProviderTest do
       result = Analyzer.analyze(analysis)
 
       case result do
-        {:ok, _} -> assert true
+        {:ok, _} ->
+          assert true
+
         {:error, reason} ->
           refute match?({:unsupported_vision_provider, _}, reason),
                  "Nil provider should have been resolved to a default"
+
           assert true
       end
     end
@@ -93,12 +96,15 @@ defmodule Sparkline.Analysis.VisionProviderTest do
         result = Analyzer.analyze(analysis)
 
         case result do
-          {:ok, _} -> assert true
+          {:ok, _} ->
+            assert true
+
           {:error, reason} ->
             # Explicit providers should work (or fail for other reasons like missing API key)
             # but should never fail with :unsupported_vision_provider
             refute match?({:unsupported_vision_provider, _}, reason),
                    "Explicit provider #{provider} should be supported"
+
             assert true
         end
       end

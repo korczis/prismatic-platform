@@ -9,10 +9,11 @@ defmodule SparklineWeb.App.HomeLiveSimpleTest do
 
   setup do
     # Create a test user with proper password requirements
-    {:ok, user} = Auth.register_user(%{
-      email: "test_#{System.unique_integer([:positive])}@example.com",
-      password: "TestPassword123!@#"
-    })
+    {:ok, user} =
+      Auth.register_user(%{
+        email: "test_#{System.unique_integer([:positive])}@example.com",
+        password: "TestPassword123!@#"
+      })
 
     %{user: user}
   end

@@ -56,7 +56,12 @@ defmodule SparklineWeb.DevUIController do
           name: "Enterprise",
           price: "Custom",
           period: "contact us",
-          features: ["Unlimited analyses", "Dedicated support", "Custom integration", "SLA guarantee"],
+          features: [
+            "Unlimited analyses",
+            "Dedicated support",
+            "Custom integration",
+            "SLA guarantee"
+          ],
           cta: "Contact Sales"
         }
       ]
@@ -65,13 +70,15 @@ defmodule SparklineWeb.DevUIController do
         %{
           author: "Jane Developer",
           role: "CTO at TechCorp",
-          content: "Sparkline has revolutionized our image analysis workflow. The accuracy is incredible!",
+          content:
+            "Sparkline has revolutionized our image analysis workflow. The accuracy is incredible!",
           rating: 5
         },
         %{
           author: "Bob Designer",
           role: "Creative Director",
-          content: "The insights we get from Sparkline help us make better design decisions every day.",
+          content:
+            "The insights we get from Sparkline help us make better design decisions every day.",
           rating: 5
         }
       ]
@@ -176,12 +183,13 @@ defmodule SparklineWeb.DevUIController do
     def analyze(conn, params) do
       mock_mode = params["mock"] || "1"
 
-      mock_result = case mock_mode do
-        "1" -> generate_pass_result()
-        "2" -> generate_warning_result()
-        "3" -> generate_fail_result()
-        _ -> generate_pass_result()
-      end
+      mock_result =
+        case mock_mode do
+          "1" -> generate_pass_result()
+          "2" -> generate_warning_result()
+          "3" -> generate_fail_result()
+          _ -> generate_pass_result()
+        end
 
       render(conn, :analyze,
         result: mock_result,
@@ -231,7 +239,12 @@ defmodule SparklineWeb.DevUIController do
           name: "Enterprise",
           price: "Custom",
           period: "contact us",
-          features: ["Unlimited analyses", "Dedicated support", "Custom integration", "SLA guarantee"],
+          features: [
+            "Unlimited analyses",
+            "Dedicated support",
+            "Custom integration",
+            "SLA guarantee"
+          ],
           cta: "Contact Sales"
         }
       ]
@@ -240,13 +253,15 @@ defmodule SparklineWeb.DevUIController do
         %{
           author: "Jane Developer",
           role: "CTO at TechCorp",
-          content: "Sparkline has revolutionized our image analysis workflow. The accuracy is incredible!",
+          content:
+            "Sparkline has revolutionized our image analysis workflow. The accuracy is incredible!",
           rating: 5
         },
         %{
           author: "Bob Designer",
           role: "Creative Director",
-          content: "The insights we get from Sparkline help us make better design decisions every day.",
+          content:
+            "The insights we get from Sparkline help us make better design decisions every day.",
           rating: 5
         }
       ]

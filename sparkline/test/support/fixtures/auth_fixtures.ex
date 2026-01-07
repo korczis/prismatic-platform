@@ -51,7 +51,8 @@ defmodule Sparkline.AuthFixtures do
     default_attrs = %{
       workspace_id: workspace.id,
       name: "Test API Key #{unique_id}",
-      key: "sk_test_#{unique_id}_#{:crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false)}",
+      key:
+        "sk_test_#{unique_id}_#{:crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false)}",
       key_hash: :crypto.hash(:sha256, "test_key_#{unique_id}") |> Base.encode64(),
       key_prefix: "sk_test_"
     }

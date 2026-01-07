@@ -7,17 +7,20 @@ defmodule SparklineWeb.App.UsageLiveTest do
 
   setup do
     # Create a test user with guaranteed unique email using timestamp + random
-    unique_id = "#{System.system_time(:microsecond)}_#{:rand.uniform(999999)}"
-    {:ok, user} = Auth.register_user(%{
-      email: "usage_test_#{unique_id}@example.com",
-      password: "TestPassword123!@#"
-    })
+    unique_id = "#{System.system_time(:microsecond)}_#{:rand.uniform(999_999)}"
+
+    {:ok, user} =
+      Auth.register_user(%{
+        email: "usage_test_#{unique_id}@example.com",
+        password: "TestPassword123!@#"
+      })
 
     # Create a workspace for the user
-    {:ok, workspace} = Workspace.create_workspace(user, %{
-      name: "Test Workspace",
-      slug: "test-workspace-#{unique_id}"
-    })
+    {:ok, workspace} =
+      Workspace.create_workspace(user, %{
+        name: "Test Workspace",
+        slug: "test-workspace-#{unique_id}"
+      })
 
     %{user: user, workspace: workspace}
   end
@@ -40,25 +43,27 @@ defmodule SparklineWeb.App.UsageLiveTest do
   describe "usage data display" do
     setup %{conn: conn, user: user, workspace: workspace} do
       # Add some test credits and transactions
-      {:ok, _} = CreditLedgerRepository.add_credit(
-        workspace.id,
-        Decimal.new(25),
-        "Initial credits purchase",
-        %{
-          reference_type: "purchase",
-          reference_id: "test_purchase_1"
-        }
-      )
+      {:ok, _} =
+        CreditLedgerRepository.add_credit(
+          workspace.id,
+          Decimal.new(25),
+          "Initial credits purchase",
+          %{
+            reference_type: "purchase",
+            reference_id: "test_purchase_1"
+          }
+        )
 
-      {:ok, _} = CreditLedgerRepository.deduct_credit(
-        workspace.id,
-        Decimal.new(1),
-        "Analysis performed",
-        %{
-          reference_type: "invoice",
-          reference_id: "test_analysis_1"
-        }
-      )
+      {:ok, _} =
+        CreditLedgerRepository.deduct_credit(
+          workspace.id,
+          Decimal.new(1),
+          "Analysis performed",
+          %{
+            reference_type: "invoice",
+            reference_id: "test_analysis_1"
+          }
+        )
 
       conn = log_in_user(conn, user)
       {:ok, view, _html} = live(conn, "/app/usage")
@@ -79,7 +84,8 @@ defmodule SparklineWeb.App.UsageLiveTest do
 
       # Should show recent consumption
       assert html =~ "Recent Usage"
-      assert html =~ "1"  # 1 credit consumed
+      # 1 credit consumed
+      assert html =~ "1"
       assert html =~ "Credits consumed"
     end
 
@@ -88,7 +94,8 @@ defmodule SparklineWeb.App.UsageLiveTest do
 
       # Should show recent purchases
       assert html =~ "Recent Purchases"
-      assert html =~ "25"  # 25 credits purchased
+      # 25 credits purchased
+      assert html =~ "25"
       assert html =~ "Credits added"
     end
 
@@ -139,11 +146,13 @@ defmodule SparklineWeb.App.UsageLiveTest do
   describe "error handling" do
     setup %{conn: conn} do
       # Create a user without workspace
-      unique_id = "#{System.system_time(:microsecond)}_#{:rand.uniform(999999)}"
-      {:ok, user} = Auth.register_user(%{
-        email: "no_workspace_user_#{unique_id}@example.com",
-        password: "TestPassword123!@#"
-      })
+      unique_id = "#{System.system_time(:microsecond)}_#{:rand.uniform(999_999)}"
+
+      {:ok, user} =
+        Auth.register_user(%{
+          email: "no_workspace_user_#{unique_id}@example.com",
+          password: "TestPassword123!@#"
+        })
 
       # Don't create a workspace for this user
       conn = log_in_user(conn, user)
@@ -165,19 +174,21 @@ defmodule SparklineWeb.App.UsageLiveTest do
   describe "data formatting" do
     setup %{conn: conn, user: user, workspace: workspace} do
       # Add various transactions to test formatting
-      {:ok, _} = CreditLedgerRepository.add_credit(
-        workspace.id,
-        Decimal.new("10.50"),
-        "Fractional credit test",
-        %{reference_type: "purchase", reference_id: "test_1"}
-      )
+      {:ok, _} =
+        CreditLedgerRepository.add_credit(
+          workspace.id,
+          Decimal.new("10.50"),
+          "Fractional credit test",
+          %{reference_type: "purchase", reference_id: "test_1"}
+        )
 
-      {:ok, _} = CreditLedgerRepository.deduct_credit(
-        workspace.id,
-        Decimal.new("2.25"),
-        "Partial credit usage",
-        %{reference_type: "invoice", reference_id: "test_2"}
-      )
+      {:ok, _} =
+        CreditLedgerRepository.deduct_credit(
+          workspace.id,
+          Decimal.new("2.25"),
+          "Partial credit usage",
+          %{reference_type: "invoice", reference_id: "test_2"}
+        )
 
       conn = log_in_user(conn, user)
       {:ok, view, _html} = live(conn, "/app/usage")
@@ -188,8 +199,10 @@ defmodule SparklineWeb.App.UsageLiveTest do
       html = render(view)
 
       # Should handle decimals properly
-      assert html =~ "10.5"  # Removes trailing zeros
-      assert html =~ "2.25"  # Keeps significant decimals
+      # Removes trailing zeros
+      assert html =~ "10.5"
+      # Keeps significant decimals
+      assert html =~ "2.25"
     end
 
     test "formats dates in readable format", %{view: view} do

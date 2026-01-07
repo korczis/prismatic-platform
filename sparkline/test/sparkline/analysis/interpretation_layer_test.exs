@@ -32,8 +32,13 @@ defmodule Sparkline.Analysis.InterpretationLayerTest do
       result = InterpretationLayer.interpret(input)
 
       assert result.headline == "Analysis complete: Rejection (High confidence)"
-      assert result.what_is_happening == "The post states facts without opening interpretation space"
-      assert result.why_this_limits == "Closed observations generate fewer responses than open questions"
+
+      assert result.what_is_happening ==
+               "The post states facts without opening interpretation space"
+
+      assert result.why_this_limits ==
+               "Closed observations generate fewer responses than open questions"
+
       assert result.summary == "Post written as statement rather than invitation"
     end
 
@@ -243,7 +248,8 @@ defmodule Sparkline.Analysis.InterpretationLayerTest do
       input = %{
         decision: :approve,
         confidence: 0.8,
-        platform: "twitter",  # Should be atom
+        # Should be atom
+        platform: "twitter",
         failure_reasons: []
       }
 
@@ -387,7 +393,9 @@ defmodule Sparkline.Analysis.InterpretationLayerTest do
 
       result = InterpretationLayer.interpret(input)
 
-      assert result.what_is_happening == "Content does not position reader in specific role or context"
+      assert result.what_is_happening ==
+               "Content does not position reader in specific role or context"
+
       assert result.why_this_limits == "Undefined roles reduce personal investment in content"
       assert result.summary == "Audience positioning absent"
     end

@@ -9,15 +9,19 @@ defmodule Sparkline.Vision.PerformanceTest do
   Run with: `mix test --only performance`
   """
 
-  use Sparkline.DataCase, async: false  # Performance tests should not run async
+  # Performance tests should not run async
+  use Sparkline.DataCase, async: false
 
   alias Sparkline.Vision.Analyzer
 
   # Performance test configuration
   @concurrent_requests 100
-  @stress_test_duration 30_000  # 30 seconds
-  @max_analysis_time 30_000  # 30 seconds per analysis
-  @acceptable_error_rate 0.05  # 5% error rate acceptable under stress
+  # 30 seconds
+  @stress_test_duration 30_000
+  # 30 seconds per analysis
+  @max_analysis_time 30_000
+  # 5% error rate acceptable under stress
+  @acceptable_error_rate 0.05
 
   describe "concurrent load handling" do
     @tag :performance
@@ -25,21 +29,23 @@ defmodule Sparkline.Vision.PerformanceTest do
       start_time = System.monotonic_time(:millisecond)
 
       # Launch concurrent analyses
-      tasks = for i <- 1..@concurrent_requests do
-        Task.async(fn ->
-          opts = [
-            base_epistemic_confidence: 0.50 + (i / 1000),  # Slight variation
-            test_mode: true,
-            request_id: "perf-concurrent-#{i}"
-          ]
+      tasks =
+        for i <- 1..@concurrent_requests do
+          Task.async(fn ->
+            opts = [
+              # Slight variation
+              base_epistemic_confidence: 0.50 + i / 1000,
+              test_mode: true,
+              request_id: "perf-concurrent-#{i}"
+            ]
 
-          start = System.monotonic_time(:millisecond)
-          result = Analyzer.analyze("https://example.com/perf#{i}.jpg", opts)
-          duration = System.monotonic_time(:millisecond) - start
+            start = System.monotonic_time(:millisecond)
+            result = Analyzer.analyze("https://example.com/perf#{i}.jpg", opts)
+            duration = System.monotonic_time(:millisecond) - start
 
-          {result, duration}
-        end)
-      end
+            {result, duration}
+          end)
+        end
 
       # Collect results with extended timeout
       results = Task.await_many(tasks, @max_analysis_time * 2)
@@ -80,41 +86,49 @@ defmodule Sparkline.Vision.PerformanceTest do
     test "maintains performance with varying complexity" do
       complexities = [:simple, :moderate, :complex]
 
-      results = for complexity <- complexities do
-        tasks = for i <- 1..20 do
-          Task.async(fn ->
-            opts = case complexity do
-              :simple -> [
-                base_epistemic_confidence: 0.50,
-                skip_safety_checks: true,
-                skip_algorithmic: true,
-                test_mode: true
-              ]
-              :moderate -> [
-                base_epistemic_confidence: 0.60,
-                include_ocr: true,
-                skip_algorithmic: true,
-                test_mode: true
-              ]
-              :complex -> [
-                base_epistemic_confidence: 0.70,
-                include_ocr: true,
-                skip_safety_checks: false,
-                skip_algorithmic: false,
-                test_mode: true
-              ]
+      results =
+        for complexity <- complexities do
+          tasks =
+            for i <- 1..20 do
+              Task.async(fn ->
+                opts =
+                  case complexity do
+                    :simple ->
+                      [
+                        base_epistemic_confidence: 0.50,
+                        skip_safety_checks: true,
+                        skip_algorithmic: true,
+                        test_mode: true
+                      ]
+
+                    :moderate ->
+                      [
+                        base_epistemic_confidence: 0.60,
+                        include_ocr: true,
+                        skip_algorithmic: true,
+                        test_mode: true
+                      ]
+
+                    :complex ->
+                      [
+                        base_epistemic_confidence: 0.70,
+                        include_ocr: true,
+                        skip_safety_checks: false,
+                        skip_algorithmic: false,
+                        test_mode: true
+                      ]
+                  end
+
+                start = System.monotonic_time(:millisecond)
+                _result = Analyzer.analyze("https://example.com/#{complexity}#{i}.jpg", opts)
+                System.monotonic_time(:millisecond) - start
+              end)
             end
 
-            start = System.monotonic_time(:millisecond)
-            _result = Analyzer.analyze("https://example.com/#{complexity}#{i}.jpg", opts)
-            System.monotonic_time(:millisecond) - start
-          end)
+          durations = Task.await_many(tasks, @max_analysis_time)
+          avg_duration = Enum.sum(durations) / length(durations)
+          {complexity, avg_duration}
         end
-
-        durations = Task.await_many(tasks, @max_analysis_time)
-        avg_duration = Enum.sum(durations) / length(durations)
-        {complexity, avg_duration}
-      end
 
       # Performance should degrade gracefully with complexity
       [simple_avg, moderate_avg, complex_avg] = Enum.map(results, fn {_, avg} -> avg end)
@@ -142,32 +156,36 @@ defmodule Sparkline.Vision.PerformanceTest do
 
   describe "sustained load testing" do
     @tag :performance
-    @tag timeout: 60_000  # 1 minute timeout for this test
-    @tag :skip  # Skip performance test in regular runs
+    # 1 minute timeout for this test
+    @tag timeout: 60_000
+    # Skip performance test in regular runs
+    @tag :skip
     test "handles sustained load for 30 seconds" do
       end_time = System.monotonic_time(:millisecond) + @stress_test_duration
 
       # Run sustained load test using Stream
-      results = Stream.repeatedly(fn ->
-        if System.monotonic_time(:millisecond) < end_time do
-          start = System.monotonic_time(:millisecond)
+      results =
+        Stream.repeatedly(fn ->
+          if System.monotonic_time(:millisecond) < end_time do
+            start = System.monotonic_time(:millisecond)
 
-          result = Analyzer.analyze("https://example.com/sustained.jpg", [
-            base_epistemic_confidence: 0.50,
-            test_mode: true,
-            timeout: 5000
-          ])
+            result =
+              Analyzer.analyze("https://example.com/sustained.jpg",
+                base_epistemic_confidence: 0.50,
+                test_mode: true,
+                timeout: 5000
+              )
 
-          duration = System.monotonic_time(:millisecond) - start
-          Process.sleep(10)
+            duration = System.monotonic_time(:millisecond) - start
+            Process.sleep(10)
 
-          {result, duration}
-        else
-          nil
-        end
-      end)
-      |> Stream.take_while(&(&1 != nil))
-      |> Enum.to_list()
+            {result, duration}
+          else
+            nil
+          end
+        end)
+        |> Stream.take_while(&(&1 != nil))
+        |> Enum.to_list()
 
       request_count = length(results)
       success_count = Enum.count(results, fn {res, _} -> match?({:ok, _}, res) end)
@@ -179,7 +197,7 @@ defmodule Sparkline.Vision.PerformanceTest do
       throughput = request_count / (@stress_test_duration / 1000)
 
       # Assertions
-      assert success_rate >= (1 - @acceptable_error_rate),
+      assert success_rate >= 1 - @acceptable_error_rate,
              "Success rate too low under sustained load: #{Float.round(success_rate * 100, 2)}%"
 
       assert avg_duration < 2000,
@@ -209,10 +227,11 @@ defmodule Sparkline.Vision.PerformanceTest do
 
       # Perform multiple analyses
       for i <- 1..50 do
-        {:ok, _result} = Analyzer.analyze("https://example.com/memory#{i}.jpg", [
-          base_epistemic_confidence: 0.50,
-          test_mode: true
-        ])
+        {:ok, _result} =
+          Analyzer.analyze("https://example.com/memory#{i}.jpg",
+            base_epistemic_confidence: 0.50,
+            test_mode: true
+          )
       end
 
       # Force garbage collection
@@ -240,31 +259,33 @@ defmodule Sparkline.Vision.PerformanceTest do
 
     @tag :performance
     test "no memory leaks with repeated analyses" do
-      memory_samples = for iteration <- 1..5 do
-        # Force GC before measurement
-        :erlang.garbage_collect()
-        Process.sleep(100)
+      memory_samples =
+        for iteration <- 1..5 do
+          # Force GC before measurement
+          :erlang.garbage_collect()
+          Process.sleep(100)
 
-        # Measure memory before batch
-        before = :erlang.memory(:total)
+          # Measure memory before batch
+          before = :erlang.memory(:total)
 
-        # Run batch of analyses
-        for i <- 1..20 do
-          {:ok, _} = Analyzer.analyze("https://example.com/leak-test#{iteration}-#{i}.jpg", [
-            base_epistemic_confidence: 0.50,
-            test_mode: true
-          ])
+          # Run batch of analyses
+          for i <- 1..20 do
+            {:ok, _} =
+              Analyzer.analyze("https://example.com/leak-test#{iteration}-#{i}.jpg",
+                base_epistemic_confidence: 0.50,
+                test_mode: true
+              )
+          end
+
+          # Force GC after batch
+          :erlang.garbage_collect()
+          Process.sleep(100)
+
+          # Measure memory after batch
+          after_mem = :erlang.memory(:total)
+
+          after_mem - before
         end
-
-        # Force GC after batch
-        :erlang.garbage_collect()
-        Process.sleep(100)
-
-        # Measure memory after batch
-        after_mem = :erlang.memory(:total)
-
-        after_mem - before
-      end
 
       # Memory usage should stabilize (not continuously grow)
       [first | rest] = memory_samples
@@ -279,23 +300,26 @@ defmodule Sparkline.Vision.PerformanceTest do
   describe "timeout and cancellation behavior" do
     @tag :performance
     test "analysis completes within timeout" do
-      timeouts = [1000, 5000, 10000, 30000]  # Various timeout values
+      # Various timeout values
+      timeouts = [1000, 5000, 10000, 30000]
 
       for timeout <- timeouts do
         start = System.monotonic_time(:millisecond)
 
-        result = Analyzer.analyze("https://example.com/timeout-test.jpg", [
-          base_epistemic_confidence: 0.50,
-          timeout: timeout,
-          test_mode: true
-        ])
+        result =
+          Analyzer.analyze("https://example.com/timeout-test.jpg",
+            base_epistemic_confidence: 0.50,
+            timeout: timeout,
+            test_mode: true
+          )
 
         duration = System.monotonic_time(:millisecond) - start
 
         # Should either complete or timeout appropriately
         case result do
           {:ok, _} ->
-            assert duration < timeout + 100,  # Small buffer for processing
+            # Small buffer for processing
+            assert duration < timeout + 100,
                    "Completed but took longer than timeout: #{duration}ms > #{timeout}ms"
 
           {:error, :timeout} ->
@@ -308,31 +332,35 @@ defmodule Sparkline.Vision.PerformanceTest do
     @tag :performance
     test "handles request cancellation gracefully" do
       # Start analyses and cancel them
-      tasks = for i <- 1..20 do
-        task = Task.async(fn ->
-          Analyzer.analyze("https://example.com/cancel#{i}.jpg", [
-            base_epistemic_confidence: 0.50,
-            test_mode: true,
-            simulate_long_processing: true  # Simulate long-running analysis
-          ])
-        end)
+      tasks =
+        for i <- 1..20 do
+          task =
+            Task.async(fn ->
+              Analyzer.analyze("https://example.com/cancel#{i}.jpg",
+                base_epistemic_confidence: 0.50,
+                test_mode: true,
+                # Simulate long-running analysis
+                simulate_long_processing: true
+              )
+            end)
 
-        # Cancel some tasks after a short delay
-        if rem(i, 2) == 0 do
-          Process.sleep(10)
-          Task.shutdown(task, :brutal_kill)
+          # Cancel some tasks after a short delay
+          if rem(i, 2) == 0 do
+            Process.sleep(10)
+            Task.shutdown(task, :brutal_kill)
+          end
+
+          task
         end
-
-        task
-      end
 
       # Collect results (some will be cancelled)
-      results = for task <- tasks do
-        case Task.yield(task, 100) || Task.shutdown(task) do
-          {:ok, result} -> result
-          nil -> {:error, :cancelled}
+      results =
+        for task <- tasks do
+          case Task.yield(task, 100) || Task.shutdown(task) do
+            {:ok, result} -> result
+            nil -> {:error, :cancelled}
+          end
         end
-      end
 
       cancelled_count = Enum.count(results, fn r -> r == {:error, :cancelled} end)
       assert cancelled_count > 0, "Some tasks should have been cancelled"
@@ -344,29 +372,36 @@ defmodule Sparkline.Vision.PerformanceTest do
     test "batch processing improves throughput" do
       # Single requests
       single_start = System.monotonic_time(:millisecond)
+
       for i <- 1..20 do
-        {:ok, _} = Analyzer.analyze("https://example.com/single#{i}.jpg", [
-          base_epistemic_confidence: 0.50,
-          test_mode: true
-        ])
+        {:ok, _} =
+          Analyzer.analyze("https://example.com/single#{i}.jpg",
+            base_epistemic_confidence: 0.50,
+            test_mode: true
+          )
       end
+
       single_duration = System.monotonic_time(:millisecond) - single_start
 
       # Batch/parallel requests
       batch_start = System.monotonic_time(:millisecond)
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          Analyzer.analyze("https://example.com/batch#{i}.jpg", [
-            base_epistemic_confidence: 0.50,
-            test_mode: true
-          ])
-        end)
-      end
+
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            Analyzer.analyze("https://example.com/batch#{i}.jpg",
+              base_epistemic_confidence: 0.50,
+              test_mode: true
+            )
+          end)
+        end
+
       _results = Task.await_many(tasks, @max_analysis_time)
       batch_duration = System.monotonic_time(:millisecond) - batch_start
 
       # Batch should be significantly faster
       speedup = single_duration / batch_duration
+
       assert speedup > 2.0,
              "Batch processing should provide at least 2x speedup, got #{Float.round(speedup, 2)}x"
 
@@ -385,23 +420,26 @@ defmodule Sparkline.Vision.PerformanceTest do
     @tag :performance
     test "enforces maximum concurrent analyses" do
       # Try to exceed concurrent limit
-      tasks = for i <- 1..200 do
-        Task.async(fn ->
-          {i, Analyzer.analyze("https://example.com/concurrent#{i}.jpg", [
-            base_epistemic_confidence: 0.50,
-            test_mode: true,
-            enforce_concurrency_limit: true
-          ])}
-        end)
-      end
+      tasks =
+        for i <- 1..200 do
+          Task.async(fn ->
+            {i,
+             Analyzer.analyze("https://example.com/concurrent#{i}.jpg",
+               base_epistemic_confidence: 0.50,
+               test_mode: true,
+               enforce_concurrency_limit: true
+             )}
+          end)
+        end
 
       results = Task.await_many(tasks, @max_analysis_time)
 
       # Count rejections due to concurrency
-      rejected = Enum.count(results, fn
-        {_, {:error, :too_many_concurrent_requests}} -> true
-        _ -> false
-      end)
+      rejected =
+        Enum.count(results, fn
+          {_, {:error, :too_many_concurrent_requests}} -> true
+          _ -> false
+        end)
 
       assert rejected > 0,
              "Should reject some requests when concurrency limit exceeded"
@@ -410,17 +448,18 @@ defmodule Sparkline.Vision.PerformanceTest do
     @tag :performance
     test "cost accumulation under high load" do
       # Track total costs under load
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          case Analyzer.analyze("https://example.com/cost#{i}.jpg", [
-            base_epistemic_confidence: 0.60,
-            test_mode: true
-          ]) do
-            {:ok, result} -> result.cost.total
-            _ -> Decimal.new("0")
-          end
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            case Analyzer.analyze("https://example.com/cost#{i}.jpg",
+                   base_epistemic_confidence: 0.60,
+                   test_mode: true
+                 ) do
+              {:ok, result} -> result.cost.total
+              _ -> Decimal.new("0")
+            end
+          end)
+        end
 
       costs = Task.await_many(tasks, @max_analysis_time)
       total_cost = Enum.reduce(costs, Decimal.new("0"), &Decimal.add/2)
@@ -428,8 +467,8 @@ defmodule Sparkline.Vision.PerformanceTest do
 
       # Each request should respect individual cost limit
       assert Enum.all?(costs, fn cost ->
-        Decimal.compare(cost, Decimal.new("0.30")) in [:lt, :eq]
-      end)
+               Decimal.compare(cost, Decimal.new("0.30")) in [:lt, :eq]
+             end)
 
       # Average should be reasonable
       assert Decimal.compare(avg_cost, Decimal.new("0.20")) == :lt,
@@ -477,14 +516,15 @@ defmodule Sparkline.Vision.PerformanceTest do
       opts = [base_epistemic_confidence: 0.50, test_mode: true, cache_enabled: true]
 
       # Concurrent requests for same URL
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          start = System.monotonic_time(:millisecond)
-          result = Analyzer.analyze(url, Keyword.put(opts, :request_id, "cache-#{i}"))
-          duration = System.monotonic_time(:millisecond) - start
-          {result, duration}
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            start = System.monotonic_time(:millisecond)
+            result = Analyzer.analyze(url, Keyword.put(opts, :request_id, "cache-#{i}"))
+            duration = System.monotonic_time(:millisecond) - start
+            {result, duration}
+          end)
+        end
 
       results = Task.await_many(tasks, @max_analysis_time)
 
@@ -493,7 +533,8 @@ defmodule Sparkline.Vision.PerformanceTest do
 
       # Most should be cache hits (fast)
       durations = Enum.map(results, fn {_, duration} -> duration end)
-      fast_responses = Enum.count(durations, fn d -> d < 100 end)  # Assuming cache hit < 100ms
+      # Assuming cache hit < 100ms
+      fast_responses = Enum.count(durations, fn d -> d < 100 end)
 
       assert fast_responses >= 15,
              "Most requests should hit cache and be fast"
@@ -504,17 +545,20 @@ defmodule Sparkline.Vision.PerformanceTest do
     @tag :performance
     test "graceful degradation under extreme load" do
       # Simulate extreme load
-      extreme_tasks = for i <- 1..500 do
-        Task.async(fn ->
-          Analyzer.analyze("https://example.com/extreme#{i}.jpg", [
-            base_epistemic_confidence: 0.50,
-            test_mode: true,
-            timeout: 2000  # Short timeout
-          ])
-        end)
-      end
+      extreme_tasks =
+        for i <- 1..500 do
+          Task.async(fn ->
+            Analyzer.analyze("https://example.com/extreme#{i}.jpg",
+              base_epistemic_confidence: 0.50,
+              test_mode: true,
+              # Short timeout
+              timeout: 2000
+            )
+          end)
+        end
 
-      results = Task.await_many(extreme_tasks, 60_000)  # 1 minute total
+      # 1 minute total
+      results = Task.await_many(extreme_tasks, 60_000)
 
       success_count = Enum.count(results, fn {status, _} -> status == :ok end)
       error_count = Enum.count(results, fn {status, _} -> status == :error end)
@@ -540,41 +584,47 @@ defmodule Sparkline.Vision.PerformanceTest do
     @tag :performance
     test "recovery after load spike" do
       # Normal load
-      before_tasks = for i <- 1..10 do
-        Task.async(fn ->
-          Analyzer.analyze("https://example.com/before#{i}.jpg", [
-            base_epistemic_confidence: 0.50,
-            test_mode: true
-          ])
-        end)
-      end
+      before_tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            Analyzer.analyze("https://example.com/before#{i}.jpg",
+              base_epistemic_confidence: 0.50,
+              test_mode: true
+            )
+          end)
+        end
+
       before_results = Task.await_many(before_tasks, @max_analysis_time)
       before_success = Enum.count(before_results, fn {status, _} -> status == :ok end)
 
       # Load spike
-      spike_tasks = for i <- 1..200 do
-        Task.async(fn ->
-          Analyzer.analyze("https://example.com/spike#{i}.jpg", [
-            base_epistemic_confidence: 0.50,
-            test_mode: true,
-            timeout: 1000
-          ])
-        end)
-      end
+      spike_tasks =
+        for i <- 1..200 do
+          Task.async(fn ->
+            Analyzer.analyze("https://example.com/spike#{i}.jpg",
+              base_epistemic_confidence: 0.50,
+              test_mode: true,
+              timeout: 1000
+            )
+          end)
+        end
+
       _spike_results = Task.await_many(spike_tasks, 30_000)
 
       # Wait for recovery
       Process.sleep(2000)
 
       # Normal load again
-      after_tasks = for i <- 1..10 do
-        Task.async(fn ->
-          Analyzer.analyze("https://example.com/after#{i}.jpg", [
-            base_epistemic_confidence: 0.50,
-            test_mode: true
-          ])
-        end)
-      end
+      after_tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            Analyzer.analyze("https://example.com/after#{i}.jpg",
+              base_epistemic_confidence: 0.50,
+              test_mode: true
+            )
+          end)
+        end
+
       after_results = Task.await_many(after_tasks, @max_analysis_time)
       after_success = Enum.count(after_results, fn {status, _} -> status == :ok end)
 

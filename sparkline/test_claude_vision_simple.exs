@@ -20,46 +20,54 @@ IO.puts("✅ API Key: #{String.slice(api_key, 0..20)}...")
 url = "https://api.anthropic.com/v1/messages"
 
 # Use a small public test image
-image_url = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/240px-PNG_transparency_demonstration_1.png"
+image_url =
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/240px-PNG_transparency_demonstration_1.png"
 
 # Fetch image data
 {image_data, 0} = System.cmd("curl", ["-s", image_url])
 image_base64 = Base.encode64(image_data)
 
-body = Jason.encode!(%{
-  "model" => "claude-3-haiku-20240307",
-  "max_tokens" => 200,
-  "messages" => [
-    %{
-      "role" => "user",
-      "content" => [
-        %{
-          "type" => "image",
-          "source" => %{
-            "type" => "base64",
-            "media_type" => "image/png",
-            "data" => image_base64
+body =
+  Jason.encode!(%{
+    "model" => "claude-3-haiku-20240307",
+    "max_tokens" => 200,
+    "messages" => [
+      %{
+        "role" => "user",
+        "content" => [
+          %{
+            "type" => "image",
+            "source" => %{
+              "type" => "base64",
+              "media_type" => "image/png",
+              "data" => image_base64
+            }
+          },
+          %{
+            "type" => "text",
+            "text" => "What do you see in this image? Describe it briefly."
           }
-        },
-        %{
-          "type" => "text",
-          "text" => "What do you see in this image? Describe it briefly."
-        }
-      ]
-    }
-  ]
-})
+        ]
+      }
+    ]
+  })
 
 # Make API request
-result = System.cmd("curl", [
-  "-s",
-  "-X", "POST",
-  "-H", "Content-Type: application/json",
-  "-H", "x-api-key: #{api_key}",
-  "-H", "anthropic-version: 2023-06-01",
-  "-d", body,
-  url
-])
+result =
+  System.cmd("curl", [
+    "-s",
+    "-X",
+    "POST",
+    "-H",
+    "Content-Type: application/json",
+    "-H",
+    "x-api-key: #{api_key}",
+    "-H",
+    "anthropic-version: 2023-06-01",
+    "-d",
+    body,
+    url
+  ])
 
 case result do
   {response, 0} ->

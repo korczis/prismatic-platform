@@ -24,6 +24,7 @@ IO.puts("Testing with request: #{inspect(test_request, pretty: true)}\n")
 
 # Test Orchestrator directly
 IO.puts("1. Testing Orchestrator.analyze/1...")
+
 case Sparkline.Core.Orchestrator.analyze(test_request) do
   {:ok, result} ->
     IO.puts("✅ Orchestrator succeeded")
@@ -84,15 +85,18 @@ if Map.has_key?(gates_result, :summary) do
 end
 
 IO.puts("\n3. Testing CoreEngine.analyze/3 directly...")
+
 input = %{
   content: "AI is transforming healthcare",
   platform: "linkedin"
 }
+
 features = %{
   length: 32,
   hashtags: [],
   platform: "linkedin"
 }
+
 weak_signals = []
 
 core_result = CoreEngine.analyze(input, features, weak_signals)
@@ -107,6 +111,7 @@ if Map.has_key?(core_result, :platform_gates) do
   if Map.has_key?(pg, :platform_scores) do
     IO.puts("⚠️ Has :platform_scores (LEGACY from evaluate_platform_gates)")
   end
+
   if Map.has_key?(pg, :cross_posting_strategy) do
     IO.puts("⚠️ Has :cross_posting_strategy (LEGACY from evaluate_platform_gates)")
   end

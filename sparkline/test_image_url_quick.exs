@@ -12,6 +12,7 @@ defmodule QuickImageURLTest do
     case URI.parse(url1) do
       %URI{scheme: scheme} when scheme in ["http", "https"] ->
         IO.puts("✅ Valid URL detected\n")
+
       _ ->
         IO.puts("❌ Invalid URL\n")
     end
@@ -23,6 +24,7 @@ defmodule QuickImageURLTest do
     case URI.parse(url2) do
       %URI{scheme: scheme} when scheme in ["http", "https"] ->
         IO.puts("❌ Should have been invalid\n")
+
       _ ->
         IO.puts("✅ Correctly rejected invalid URL\n")
     end
@@ -31,14 +33,17 @@ defmodule QuickImageURLTest do
     IO.puts("Testing Ingestor integration...")
 
     # Try to test with a simple data URI to avoid network calls
-    data_uri = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+    data_uri =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 
     case Sparkline.Image.Ingestor.ingest(data_uri) do
       {:ok, bytes} when is_binary(bytes) ->
         IO.puts("✅ Ingestor successfully processed data URI")
         IO.puts("   Bytes returned: #{byte_size(bytes)}")
+
       {:error, reason} ->
         IO.puts("⚠️  Ingestor returned error: #{inspect(reason)}")
+
       _ ->
         IO.puts("❌ Unexpected response from Ingestor")
     end

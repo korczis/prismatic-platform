@@ -41,17 +41,17 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       conn = post(conn, ~p"/api/v1/auth/register", user: user_params)
 
       assert %{
-        "user" => %{
-          "email" => "newuser@example.com",
-          "id" => user_id
-        },
-        "workspace" => %{
-          "name" => "newuser@example.com's Workspace",
-          "subscription_plan" => "free"
-        },
-        "access_token" => access_token,
-        "refresh_token" => refresh_token
-      } = json_response(conn, 201)
+               "user" => %{
+                 "email" => "newuser@example.com",
+                 "id" => user_id
+               },
+               "workspace" => %{
+                 "name" => "newuser@example.com's Workspace",
+                 "subscription_plan" => "free"
+               },
+               "access_token" => access_token,
+               "refresh_token" => refresh_token
+             } = json_response(conn, 201)
 
       assert is_binary(user_id)
       assert is_binary(access_token)
@@ -137,10 +137,11 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
 
   describe "🔑 POST /api/v1/auth/login - User Authentication" do
     setup do
-      user = user_fixture(%{
-        email: "logintest@example.com",
-        password: "LoginPass123!"
-      })
+      user =
+        user_fixture(%{
+          email: "logintest@example.com",
+          password: "LoginPass123!"
+        })
 
       # Confirm user
       Auth.confirm_user_by_id(user.id)
@@ -157,13 +158,13 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       conn = post(conn, ~p"/api/v1/auth/login", login_params)
 
       assert %{
-        "user" => %{
-          "email" => "logintest@example.com",
-          "id" => user_id
-        },
-        "access_token" => access_token,
-        "refresh_token" => refresh_token
-      } = json_response(conn, 200)
+               "user" => %{
+                 "email" => "logintest@example.com",
+                 "id" => user_id
+               },
+               "access_token" => access_token,
+               "refresh_token" => refresh_token
+             } = json_response(conn, 200)
 
       assert user_id == user.id
       assert is_binary(access_token)
@@ -192,13 +193,17 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       assert json_response(conn, 401)
     end
 
-    test "returns 423 for account lockout after multiple failed attempts", %{conn: conn, user: user} do
+    test "returns 423 for account lockout after multiple failed attempts", %{
+      conn: conn,
+      user: user
+    } do
       # Simulate multiple failed login attempts
       for _ <- 1..5 do
         login_params = %{
           email: user.email,
           password: "WrongPassword123!"
         }
+
         post(conn, ~p"/api/v1/auth/login", login_params)
       end
 
@@ -211,7 +216,7 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       conn = post(conn, ~p"/api/v1/auth/login", login_params)
 
       assert %{"message" => "Account is locked due to too many failed attempts"} =
-        json_response(conn, 423)
+               json_response(conn, 423)
     end
 
     test "includes IP address tracking", %{conn: conn, user: user} do
@@ -361,7 +366,11 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       post(conn, ~p"/api/v1/auth/forgot_password", forgot_params)
 
       # Verify token was created
-      tokens = Repo.all(from t in UserToken, where: t.user_id == ^user.id and t.context == "reset_password")
+      tokens =
+        Repo.all(
+          from t in UserToken, where: t.user_id == ^user.id and t.context == "reset_password"
+        )
+
       assert length(tokens) > 0
     end
 
@@ -465,7 +474,9 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       post(conn, ~p"/api/v1/auth/request_confirmation", confirm_params)
 
       # Verify token was created
-      tokens = Repo.all(from t in UserToken, where: t.user_id == ^user.id and t.context == "confirm")
+      tokens =
+        Repo.all(from t in UserToken, where: t.user_id == ^user.id and t.context == "confirm")
+
       assert length(tokens) > 0
     end
   end
@@ -528,6 +539,7 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
         build_conn()
         |> put_req_header("authorization", "Bearer #{access_token}")
         |> post(~p"/api/v1/auth/logout", %{})
+
       assert json_response(conn, 200)
 
       # 3. Login with same credentials
@@ -551,15 +563,19 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       assert json_response(conn, 200)
 
       # 3. Get reset token from database
-      token = Repo.one!(from t in UserToken,
-        where: t.user_id == ^user.id and t.context == "reset_password",
-        select: t.token)
+      token =
+        Repo.one!(
+          from t in UserToken,
+            where: t.user_id == ^user.id and t.context == "reset_password",
+            select: t.token
+        )
 
       # 4. Reset password
       reset_params = %{
         token: token,
         password: "NewResetPass123!"
       }
+
       conn = post(build_conn(), ~p"/api/v1/auth/reset_password", reset_params)
       assert json_response(conn, 200)
 
@@ -568,6 +584,7 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
         email: user.email,
         password: "NewResetPass123!"
       }
+
       conn = post(build_conn(), ~p"/api/v1/auth/login", login_params)
       assert %{"access_token" => _} = json_response(conn, 200)
     end
@@ -582,9 +599,12 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       assert json_response(conn, 200)
 
       # 3. Get confirmation token from database
-      token = Repo.one!(from t in UserToken,
-        where: t.user_id == ^user.id and t.context == "confirm",
-        select: t.token)
+      token =
+        Repo.one!(
+          from t in UserToken,
+            where: t.user_id == ^user.id and t.context == "confirm",
+            select: t.token
+        )
 
       # 4. Confirm email
       conn = get(build_conn(), ~p"/api/v1/auth/confirm?token=#{token}")
@@ -602,17 +622,20 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       existing_user = user_fixture(%{email: "existing@example.com"})
 
       # Time existing email
-      {time_existing, _} = :timer.tc(fn ->
-        post(conn, ~p"/api/v1/auth/forgot_password", %{email: existing_user.email})
-      end)
+      {time_existing, _} =
+        :timer.tc(fn ->
+          post(conn, ~p"/api/v1/auth/forgot_password", %{email: existing_user.email})
+        end)
 
       # Time non-existing email
-      {time_nonexisting, _} = :timer.tc(fn ->
-        post(build_conn(), ~p"/api/v1/auth/forgot_password", %{email: "nonexistent@example.com"})
-      end)
+      {time_nonexisting, _} =
+        :timer.tc(fn ->
+          post(build_conn(), ~p"/api/v1/auth/forgot_password", %{email: "nonexistent@example.com"})
+        end)
 
       # Response times should be similar (within 100ms)
-      time_diff = abs(time_existing - time_nonexisting) / 1000  # Convert to ms
+      # Convert to ms
+      time_diff = abs(time_existing - time_nonexisting) / 1000
       assert time_diff < 100
     end
 
@@ -620,18 +643,20 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       user = user_fixture(%{email: "ratelimit@example.com"})
 
       # Attempt multiple rapid logins
-      tasks = for _i <- 1..10 do
-        Task.async(fn ->
-          conn =
-            build_conn()
-            |> put_req_header("x-forwarded-for", "192.168.1.123")
-            |> post(~p"/api/v1/auth/login", %{
-              email: user.email,
-              password: "wrongpassword"
-            })
-          conn.status
-        end)
-      end
+      tasks =
+        for _i <- 1..10 do
+          Task.async(fn ->
+            conn =
+              build_conn()
+              |> put_req_header("x-forwarded-for", "192.168.1.123")
+              |> post(~p"/api/v1/auth/login", %{
+                email: user.email,
+                password: "wrongpassword"
+              })
+
+            conn.status
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -673,11 +698,13 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
         }),
 
         # XSS attempt
-        post(build_conn(), ~p"/api/v1/auth/register", user: %{
-          email: "<script>alert('xss')</script>@example.com",
-          password: "TestPass123!",
-          password_confirmation: "TestPass123!"
-        })
+        post(build_conn(), ~p"/api/v1/auth/register",
+          user: %{
+            email: "<script>alert('xss')</script>@example.com",
+            password: "TestPass123!",
+            password_confirmation: "TestPass123!"
+          }
+        )
       ]
 
       for conn <- error_responses do
@@ -705,66 +732,67 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       refresh_params = %{refresh_token: refresh_token}
 
       # Run benchmarks
-      Benchee.run(%{
-        "register_user" => fn ->
-          unique_email = "bench#{:rand.uniform(100000)}@example.com"
-          user_params = %{
-            email: unique_email,
-            password: "BenchPass123!",
-            password_confirmation: "BenchPass123!"
-          }
-          post(build_conn(), ~p"/api/v1/auth/register", user: user_params)
-        end,
+      Benchee.run(
+        %{
+          "register_user" => fn ->
+            unique_email = "bench#{:rand.uniform(100_000)}@example.com"
 
-        "login_user" => fn ->
-          post(build_conn(), ~p"/api/v1/auth/login", login_params)
-        end,
+            user_params = %{
+              email: unique_email,
+              password: "BenchPass123!",
+              password_confirmation: "BenchPass123!"
+            }
 
-        "refresh_token" => fn ->
-          post(build_conn(), ~p"/api/v1/auth/refresh", refresh_params)
-        end,
-
-        "logout_user" => fn ->
-          build_conn()
-          |> put_req_header("authorization", "Bearer #{access_token}")
-          |> post(~p"/api/v1/auth/logout", %{})
-        end,
-
-        "forgot_password" => fn ->
-          post(build_conn(), ~p"/api/v1/auth/forgot_password", %{email: user.email})
-        end
-      },
-      time: 5,
-      memory_time: 2,
-      formatters: [
-        Benchee.Formatters.HTML,
-        Benchee.Formatters.Console
-      ],
-      html: %{file: "tmp/auth_benchmarks.html"}
+            post(build_conn(), ~p"/api/v1/auth/register", user: user_params)
+          end,
+          "login_user" => fn ->
+            post(build_conn(), ~p"/api/v1/auth/login", login_params)
+          end,
+          "refresh_token" => fn ->
+            post(build_conn(), ~p"/api/v1/auth/refresh", refresh_params)
+          end,
+          "logout_user" => fn ->
+            build_conn()
+            |> put_req_header("authorization", "Bearer #{access_token}")
+            |> post(~p"/api/v1/auth/logout", %{})
+          end,
+          "forgot_password" => fn ->
+            post(build_conn(), ~p"/api/v1/auth/forgot_password", %{email: user.email})
+          end
+        },
+        time: 5,
+        memory_time: 2,
+        formatters: [
+          Benchee.Formatters.HTML,
+          Benchee.Formatters.Console
+        ],
+        html: %{file: "tmp/auth_benchmarks.html"}
       )
 
       # Performance assertions
-      assert true  # Benchmarks are for observation, not assertions
+      # Benchmarks are for observation, not assertions
+      assert true
     end
 
     @tag :load_test
     test "concurrent user registration load test" do
       # Test concurrent registrations
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          user_params = %{
-            email: "load#{i}@example.com",
-            password: "LoadPass123!",
-            password_confirmation: "LoadPass123!"
-          }
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            user_params = %{
+              email: "load#{i}@example.com",
+              password: "LoadPass123!",
+              password_confirmation: "LoadPass123!"
+            }
 
-          start_time = System.monotonic_time()
-          conn = post(build_conn(), ~p"/api/v1/auth/register", user: user_params)
-          end_time = System.monotonic_time()
+            start_time = System.monotonic_time()
+            conn = post(build_conn(), ~p"/api/v1/auth/register", user: user_params)
+            end_time = System.monotonic_time()
 
-          {conn.status, System.convert_time_unit(end_time - start_time, :native, :millisecond)}
-        end)
-      end
+            {conn.status, System.convert_time_unit(end_time - start_time, :native, :millisecond)}
+          end)
+        end
 
       results = Task.await_many(tasks, 10_000)
 
@@ -775,25 +803,30 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       max_response_time = Enum.max(response_times)
 
       # Performance assertions
-      assert successful >= 45  # At least 90% success rate
-      assert avg_response_time < 1000  # Average under 1 second
-      assert max_response_time < 3000  # Max under 3 seconds
+      # At least 90% success rate
+      assert successful >= 45
+      # Average under 1 second
+      assert avg_response_time < 1000
+      # Max under 3 seconds
+      assert max_response_time < 3000
 
-      IO.puts """
+      IO.puts("""
 
       🏋️ Load Test Results:
-      ✅ Successful registrations: #{successful}/50 (#{successful/50*100}%)
+      ✅ Successful registrations: #{successful}/50 (#{successful / 50 * 100}%)
       ⏱️  Average response time: #{Float.round(avg_response_time, 2)}ms
       🚀 Max response time: #{max_response_time}ms
-      """
+      """)
     end
   end
 
   describe "📊 Edge Cases and Boundary Tests" do
     test "handles extremely long email addresses", %{conn: conn} do
       # Test email at boundary limits
-      long_local = String.duplicate("a", 64)  # Max local part
-      long_domain = String.duplicate("b", 61) <> ".com"  # Long domain
+      # Max local part
+      long_local = String.duplicate("a", 64)
+      # Long domain
+      long_domain = String.duplicate("b", 61) <> ".com"
       long_email = "#{long_local}@#{long_domain}"
 
       user_params = %{
@@ -810,11 +843,16 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
 
     test "handles special characters in passwords", %{conn: conn} do
       special_passwords = [
-        "Pāşśwōrd123!",  # Unicode characters
-        "Pass@#$%^&*()_+{}|:<>?[]\\;'\",.word123!",  # All special chars
-        "🔒Password123!",  # Emoji
-        "Pass\tword123!",  # Tab character
-        "Pass\nword123!"   # Newline character
+        # Unicode characters
+        "Pāşśwōrd123!",
+        # All special chars
+        "Pass@#$%^&*()_+{}|:<>?[]\\;'\",.word123!",
+        # Emoji
+        "🔒Password123!",
+        # Tab character
+        "Pass\tword123!",
+        # Newline character
+        "Pass\nword123!"
       ]
 
       for password <- special_passwords do
@@ -834,9 +872,12 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
     test "handles boundary token lengths", %{conn: conn} do
       # Test various token lengths
       invalid_tokens = [
-        "",  # Empty token
-        "a",  # Too short
-        String.duplicate("a", 1000),  # Very long
+        # Empty token
+        "",
+        # Too short
+        "a",
+        # Very long
+        String.duplicate("a", 1000),
         "valid_token_length_but_invalid_content_xxxxxxxxx"
       ]
 
@@ -851,11 +892,12 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
       token = Auth.generate_user_session_token(user, "confirm")
 
       # Try to use same token concurrently
-      tasks = for _ <- 1..5 do
-        Task.async(fn ->
-          get(build_conn(), ~p"/api/v1/auth/confirm?token=#{token}")
-        end)
-      end
+      tasks =
+        for _ <- 1..5 do
+          Task.async(fn ->
+            get(build_conn(), ~p"/api/v1/auth/confirm?token=#{token}")
+          end)
+        end
 
       results = Task.await_many(tasks)
       statuses = Enum.map(results, & &1.status)
@@ -870,7 +912,8 @@ defmodule SparklineWeb.Api.V1.AuthControllerComprehensiveTest do
   defp assert_valid_token(token) do
     assert is_binary(token)
     assert String.length(token) > 20
-    assert String.starts_with?(token, "ey")  # JWT tokens start with 'ey'
+    # JWT tokens start with 'ey'
+    assert String.starts_with?(token, "ey")
   end
 
   defp assert_user_structure(user_data) do

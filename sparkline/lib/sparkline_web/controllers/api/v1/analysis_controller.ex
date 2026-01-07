@@ -23,15 +23,19 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   # Enforce quota before analysis actions
   plug SparklineWeb.Plugs.QuotaEnforcer, [event_type: "analysis"] when action in [:create, :retry]
 
-  operation :create,
+  operation(:create,
     summary: "Create content analysis",
     description: "Analyze text, image, or combined content with AI-powered insights",
     request_body: {"Analysis request", "application/json", AnalysisCreateRequest},
-    responses: %{ 202 => {"Analysis started", "application/json", AnalysisResponse}, 400 => {"Invalid request", "application/json", ErrorResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse},
+    responses: %{
+      202 => {"Analysis started", "application/json", AnalysisResponse},
+      400 => {"Invalid request", "application/json", ErrorResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse},
       too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
+  )
 
   @doc """
   POST /api/v1/analyze
@@ -47,7 +51,16 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
     analysis_params =
       params
-      |> Map.take(["content", "image_url", "caption", "platform", "mode", "metadata", "external_id", "title"])
+      |> Map.take([
+        "content",
+        "image_url",
+        "caption",
+        "platform",
+        "mode",
+        "metadata",
+        "external_id",
+        "title"
+      ])
       |> normalize_params()
       |> Map.put("workspace_id", workspace_id)
       |> Map.put("api_key_id", conn.assigns.current_api_key.id)
@@ -59,7 +72,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     end
   end
 
-  operation :show,
+  operation(:show,
     summary: "Get analysis result",
     description: "Retrieve a specific analysis by ID",
     parameters: [
@@ -70,10 +83,14 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         required: true
       ]
     ],
-    responses: %{ 200 => {"Analysis retrieved", "application/json", AnalysisResponse}, 404 => {"Analysis not found", "application/json", ErrorResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    responses: %{
+      200 => {"Analysis retrieved", "application/json", AnalysisResponse},
+      404 => {"Analysis not found", "application/json", ErrorResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
+  )
 
   @doc """
   GET /api/v1/analyses/:id
@@ -92,7 +109,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     end
   end
 
-  operation :index,
+  operation(:index,
     summary: "List analyses",
     description: "List all analyses for the workspace with pagination",
     parameters: [
@@ -109,10 +126,13 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         required: false
       ]
     ],
-    responses: %{ 200 => {"Analyses list", "application/json", AnalysisListResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    responses: %{
+      200 => {"Analyses list", "application/json", AnalysisListResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
+  )
 
   @doc """
   GET /api/v1/analyses
@@ -137,7 +157,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     |> render(:index, analyses: analyses, metadata: pagination)
   end
 
-  operation :delete,
+  operation(:delete,
     summary: "Delete analysis",
     description: "Archive an analysis (soft delete)",
     parameters: [
@@ -148,10 +168,14 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         required: true
       ]
     ],
-    responses: %{ 204 => "Analysis deleted", 404 => {"Analysis not found", "application/json", ErrorResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    responses: %{
+      204 => "Analysis deleted",
+      404 => {"Analysis not found", "application/json", ErrorResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
+  )
 
   @doc """
   DELETE /api/v1/analyses/:id
@@ -171,7 +195,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     end
   end
 
-  operation :retry,
+  operation(:retry,
     summary: "Retry failed analysis",
     description: "Retry a failed or cancelled analysis",
     parameters: [
@@ -182,11 +206,16 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         required: true
       ]
     ],
-    responses: %{ 202 => {"Retry started", "application/json", AnalysisResponse}, 404 => {"Analysis not found", "application/json", ErrorResponse}, 400 => {"Cannot retry", "application/json", ErrorResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse},
+    responses: %{
+      202 => {"Retry started", "application/json", AnalysisResponse},
+      404 => {"Analysis not found", "application/json", ErrorResponse},
+      400 => {"Cannot retry", "application/json", ErrorResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse},
       too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
+  )
 
   @doc """
   POST /api/v1/analyses/:id/retry
@@ -217,13 +246,16 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     end
   end
 
-  operation :stats,
+  operation(:stats,
     summary: "Get analysis statistics",
     description: "Retrieve workspace analysis statistics",
-    responses: %{ 200 => {"Statistics retrieved", "application/json", AnalysisStatsResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    responses: %{
+      200 => {"Statistics retrieved", "application/json", AnalysisStatsResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyAuth" => []}],
     tags: ["Analysis"]
+  )
 
   @doc """
   GET /api/v1/analyses/stats
@@ -308,7 +340,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       "linkedin" -> "linkedin"
       "facebook" -> "facebook"
       "fb" -> "facebook"
-      "threads" -> "threads"
+      "threads" -> "facebook"  # canonicalize threads to facebook
       other -> other
     end
   end

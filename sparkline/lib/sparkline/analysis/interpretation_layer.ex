@@ -179,7 +179,8 @@ defmodule Sparkline.Analysis.InterpretationLayer do
       raise ArgumentError, "Decision must be :approve, :reject, or :review"
     end
 
-    unless is_float(input[:confidence]) and input[:confidence] >= 0.0 and input[:confidence] <= 1.0 do
+    unless is_float(input[:confidence]) and input[:confidence] >= 0.0 and
+             input[:confidence] <= 1.0 do
       raise ArgumentError, "Confidence must be a float between 0.0 and 1.0"
     end
 
@@ -269,7 +270,9 @@ defmodule Sparkline.Analysis.InterpretationLayer do
   defp validate_output!(output) do
     Enum.each(output, fn {key, value} ->
       case validate_text(value) do
-        {:ok, _} -> :ok
+        {:ok, _} ->
+          :ok
+
         {:error, forbidden_words} ->
           raise "Output validation failed for #{key}. Forbidden words found: #{Enum.join(forbidden_words, ", ")}"
       end

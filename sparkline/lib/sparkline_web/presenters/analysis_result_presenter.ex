@@ -40,11 +40,14 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenter do
     analysis_total_confidence = safe_get_in(analysis, ["confidence", "total"])
 
     # Calculate epistemic confidence - prioritize vision confidence when available
-    epistemic_confidence = case {vision_final_confidence, analysis_total_confidence} do
-      {vc, _} when is_number(vc) -> vc  # Vision confidence is more direct/epistemic
-      {_, ac} when is_number(ac) -> ac  # Fall back to analysis confidence
-      _ -> nil
-    end
+    epistemic_confidence =
+      case {vision_final_confidence, analysis_total_confidence} do
+        # Vision confidence is more direct/epistemic
+        {vc, _} when is_number(vc) -> vc
+        # Fall back to analysis confidence
+        {_, ac} when is_number(ac) -> ac
+        _ -> nil
+      end
 
     # Performance score is always from analysis
     performance_score = analysis["score"]
@@ -53,7 +56,8 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenter do
     epistemic_status_calculated = calculate_epistemic_status(epistemic_confidence)
 
     # Confidence fallback logic for backward compatibility
-    {summary_confidence, confidence_source} = determine_summary_confidence_semantic(analysis, vision_analysis)
+    {summary_confidence, confidence_source} =
+      determine_summary_confidence_semantic(analysis, vision_analysis)
 
     %{
       # Vision Analysis Fields
@@ -66,7 +70,8 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenter do
 
       # Truth Laundering
       truth_laundering_risk: safe_get_in(vision_analysis, ["truth_laundering", "risk_level"]),
-      truth_laundering_message: safe_get_in(vision_analysis, ["truth_laundering", "warning_message"]),
+      truth_laundering_message:
+        safe_get_in(vision_analysis, ["truth_laundering", "warning_message"]),
 
       # Warnings
       warnings: normalize_warnings(vision_analysis["warnings"]),
@@ -79,9 +84,11 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenter do
       overall_confidence: analysis["confidence"],
       summary_confidence: summary_confidence,
       summary_confidence_source: confidence_source,
-      score: performance_score,  # Performance score (not epistemic confidence)
+      # Performance score (not epistemic confidence)
+      score: performance_score,
       decision: analysis["decision"],
-      epistemic_status: epistemic_status_calculated,  # Use calculated epistemic status
+      # Use calculated epistemic status
+      epistemic_status: epistemic_status_calculated,
 
       # Vision Status
       has_vision: not is_nil(vision_analysis) and map_size(vision_analysis) > 0,
@@ -110,6 +117,7 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenter do
   @spec format_credits_used(any()) :: String.t()
   def format_credits_used(credits) when is_number(credits) do
     normalized = max(0, credits)
+
     if normalized == 0 do
       "0.00"
     else
@@ -118,6 +126,7 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenter do
       "#{Float.round(float_val, 2)}"
     end
   end
+
   def format_credits_used(_), do: "0.00"
 
   @doc """
@@ -157,29 +166,33 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenter do
     end
   end
 
-
   defp safe_get_in(data, keys, default \\ nil)
   defp safe_get_in(nil, _keys, default), do: default
   defp safe_get_in(data, [], _default), do: data
+
   defp safe_get_in(data, [key | rest], default) when is_map(data) do
     case Map.get(data, key) do
       nil -> default
       value -> safe_get_in(value, rest, default)
     end
   end
+
   defp safe_get_in(_, _, default), do: default
 
   defp normalize_warnings(nil), do: []
+
   defp normalize_warnings(warnings) when is_list(warnings) do
     warnings
     |> Enum.map(&normalize_single_warning/1)
     |> Enum.reject(&is_nil/1)
   end
+
   defp normalize_warnings(_), do: []
 
   defp normalize_single_warning(warning) when is_binary(warning), do: warning
   defp normalize_single_warning(%{message: message}) when is_binary(message), do: message
   defp normalize_single_warning(%{"message" => message}) when is_binary(message), do: message
+
   defp normalize_single_warning(warning) when is_map(warning) do
     # Fallback: JSON encode complex warning structures
     case Jason.encode(warning) do
@@ -187,6 +200,7 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenter do
       _ -> nil
     end
   end
+
   defp normalize_single_warning(_), do: nil
 
   # Public helper functions for semantic clarity testing

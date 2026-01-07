@@ -15,7 +15,6 @@ defmodule SparklineWeb.CloudinaryStrictEnforcementTest do
   import Mox
   import ExUnit.CaptureLog
 
-
   setup :verify_on_exit!
 
   setup do
@@ -208,14 +207,15 @@ defmodule SparklineWeb.CloudinaryStrictEnforcementTest do
       }
 
       # Should return 503 Service Unavailable
-      log = capture_log(fn ->
-        conn = post(conn, "/api/sparkline/v1/analyze", params)
+      log =
+        capture_log(fn ->
+          conn = post(conn, "/api/sparkline/v1/analyze", params)
 
-        assert %{"error" => error} = json_response(conn, 503)
-        assert error["code"] == "cloudinary_not_configured"
-        assert error["message"] == "Image gateway configuration missing"
-        assert String.contains?(error["details"], "CLOUDINARY_CLOUD_NAME")
-      end)
+          assert %{"error" => error} = json_response(conn, 503)
+          assert error["code"] == "cloudinary_not_configured"
+          assert error["message"] == "Image gateway configuration missing"
+          assert String.contains?(error["details"], "CLOUDINARY_CLOUD_NAME")
+        end)
 
       assert log =~ "Cloudinary gateway not configured"
     end
@@ -298,7 +298,6 @@ defmodule SparklineWeb.CloudinaryStrictEnforcementTest do
     test "HTTP and HTTPS URLs both go through Cloudinary", %{conn: conn} do
       System.put_env("CLOUDINARY_CLOUD_NAME", "test-cloud")
 
-
       Sparkline.Image.IngestorMock
       |> expect(:ingest, 2, fn url, _opts ->
         # Must be Cloudinary URL
@@ -308,8 +307,10 @@ defmodule SparklineWeb.CloudinaryStrictEnforcementTest do
         cond do
           String.contains?(url, "http%3A%2F%2F") ->
             send(self(), {:protocol, :http})
+
           String.contains?(url, "https%3A%2F%2F") ->
             send(self(), {:protocol, :https})
+
           true ->
             flunk("Unknown protocol in URL: #{url}")
         end
@@ -352,7 +353,7 @@ defmodule SparklineWeb.CloudinaryStrictEnforcementTest do
 
       # Set up telemetry handler
       test_pid = self()
-      handler_id = "cloudinary_test_#{:rand.uniform(999999)}"
+      handler_id = "cloudinary_test_#{:rand.uniform(999_999)}"
 
       events = [
         [:sparkline, :cloudinary, :gateway, :used],
@@ -399,15 +400,15 @@ defmodule SparklineWeb.CloudinaryStrictEnforcementTest do
 
       # Verify telemetry events were emitted
       assert_receive {:telemetry_event, [:sparkline, :cloudinary, :gateway, :transform, :start],
-                     _, %{request_id: _}}
+                      _, %{request_id: _}}
 
-      assert_receive {:telemetry_event, [:sparkline, :cloudinary, :gateway, :transform, :stop],
-                     _, %{original_url: ^origin_url, transformed_url: cloudinary_url}}
+      assert_receive {:telemetry_event, [:sparkline, :cloudinary, :gateway, :transform, :stop], _,
+                      %{original_url: ^origin_url, transformed_url: cloudinary_url}}
 
       assert String.contains?(cloudinary_url, "res.cloudinary.com")
 
-      assert_receive {:telemetry_event, [:sparkline, :cloudinary, :gateway, :used],
-                     %{count: 1}, %{original_url: ^origin_url}}
+      assert_receive {:telemetry_event, [:sparkline, :cloudinary, :gateway, :used], %{count: 1},
+                      %{original_url: ^origin_url}}
     end
   end
 

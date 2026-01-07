@@ -92,7 +92,8 @@ defmodule Sparkline.Image.CloudinaryGatewayStrictTest do
       {:ok, result} = CloudinaryGateway.transform_url(url, opts)
 
       assert result =~ "w_500,h_500,c_fill"
-      refute result =~ "w_2048,f_auto,q_auto" # Default transformations not used
+      # Default transformations not used
+      refute result =~ "w_2048,f_auto,q_auto"
     end
 
     test "includes request_id in telemetry" do
@@ -101,6 +102,7 @@ defmodule Sparkline.Image.CloudinaryGatewayStrictTest do
 
       # Attach telemetry handler
       handler_id = "test-handler-#{System.unique_integer()}"
+
       events = [
         [:sparkline, :cloudinary, :gateway, :transform, :start],
         [:sparkline, :cloudinary, :gateway, :transform, :stop]

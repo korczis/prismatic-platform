@@ -63,7 +63,10 @@ defmodule SparklineWeb.Integration.TestSuite do
     """
 
     def report(results) do
-      IO.puts("\n" <> IO.ANSI.cyan() <> "═══════════════════════════════════════════" <> IO.ANSI.reset())
+      IO.puts(
+        "\n" <> IO.ANSI.cyan() <> "═══════════════════════════════════════════" <> IO.ANSI.reset()
+      )
+
       IO.puts(IO.ANSI.cyan() <> "  INTEGRATION TEST SUITE RESULTS" <> IO.ANSI.reset())
       IO.puts(IO.ANSI.cyan() <> "═══════════════════════════════════════════" <> IO.ANSI.reset())
 
@@ -92,6 +95,7 @@ defmodule SparklineWeb.Integration.TestSuite do
 
       if results.openapi_compliance do
         IO.puts("\n#{IO.ANSI.cyan()}OpenAPI Compliance:#{IO.ANSI.reset()}")
+
         Enum.each(results.openapi_compliance, fn {endpoint, status} ->
           icon = if status == :compliant, do: "✅", else: "❌"
           IO.puts("  #{icon} #{endpoint}")
@@ -106,7 +110,9 @@ defmodule SparklineWeb.Integration.TestSuite do
         IO.puts("  Slowest Endpoint: #{results.performance_metrics.slowest_endpoint}")
       end
 
-      IO.puts("\n" <> IO.ANSI.cyan() <> "═══════════════════════════════════════════" <> IO.ANSI.reset())
+      IO.puts(
+        "\n" <> IO.ANSI.cyan() <> "═══════════════════════════════════════════" <> IO.ANSI.reset()
+      )
 
       if failed == 0 do
         IO.puts(IO.ANSI.green() <> "  ✅ ALL INTEGRATION TESTS PASSED!" <> IO.ANSI.reset())
@@ -115,6 +121,7 @@ defmodule SparklineWeb.Integration.TestSuite do
 
         if results.failed_tests do
           IO.puts("\n#{IO.ANSI.red()}Failed Tests:#{IO.ANSI.reset()}")
+
           Enum.each(results.failed_tests, fn test ->
             IO.puts("  • #{test.module}.#{test.name}")
             IO.puts("    #{test.error}")
@@ -122,7 +129,9 @@ defmodule SparklineWeb.Integration.TestSuite do
         end
       end
 
-      IO.puts(IO.ANSI.cyan() <> "═══════════════════════════════════════════" <> IO.ANSI.reset() <> "\n")
+      IO.puts(
+        IO.ANSI.cyan() <> "═══════════════════════════════════════════" <> IO.ANSI.reset() <> "\n"
+      )
 
       # Return exit code
       if failed == 0, do: 0, else: 1
@@ -231,13 +240,17 @@ defmodule SparklineWeb.Integration.TestSuite do
       endpoints = extract_router_endpoints()
       tested_endpoints = extract_tested_endpoints()
 
-      untested = MapSet.difference(
-        MapSet.new(endpoints),
-        MapSet.new(tested_endpoints)
-      )
+      untested =
+        MapSet.difference(
+          MapSet.new(endpoints),
+          MapSet.new(tested_endpoints)
+        )
 
       if MapSet.size(untested) > 0 do
-        IO.puts(IO.ANSI.yellow() <> "\n⚠️  WARNING: Untested endpoints detected:" <> IO.ANSI.reset())
+        IO.puts(
+          IO.ANSI.yellow() <> "\n⚠️  WARNING: Untested endpoints detected:" <> IO.ANSI.reset()
+        )
+
         Enum.each(untested, fn endpoint ->
           IO.puts("  • #{endpoint}")
         end)
@@ -256,12 +269,16 @@ defmodule SparklineWeb.Integration.TestSuite do
       endpoints_with_specs = extract_openapi_operations()
       all_endpoints = extract_router_endpoints()
 
-      missing_specs = Enum.filter(all_endpoints, fn endpoint ->
-        not Enum.member?(endpoints_with_specs, endpoint)
-      end)
+      missing_specs =
+        Enum.filter(all_endpoints, fn endpoint ->
+          not Enum.member?(endpoints_with_specs, endpoint)
+        end)
 
       if length(missing_specs) > 0 do
-        IO.puts(IO.ANSI.yellow() <> "\n⚠️  WARNING: Endpoints missing OpenAPI specs:" <> IO.ANSI.reset())
+        IO.puts(
+          IO.ANSI.yellow() <> "\n⚠️  WARNING: Endpoints missing OpenAPI specs:" <> IO.ANSI.reset()
+        )
+
         Enum.each(missing_specs, fn endpoint ->
           IO.puts("  • #{endpoint}")
         end)
@@ -310,7 +327,8 @@ defmodule SparklineWeb.Integration.TestSuite do
 
     defp extract_openapi_operations do
       # Parse controller files for OpenAPISpex operations
-      controller_files = File.ls!("lib/sparkline_web/controllers")
+      controller_files =
+        File.ls!("lib/sparkline_web/controllers")
         |> Enum.filter(&String.ends_with?(&1, ".ex"))
         |> Enum.map(&"lib/sparkline_web/controllers/#{&1}")
 
@@ -329,8 +347,13 @@ defmodule SparklineWeb.Integration.TestSuite do
   # ============================================================================
 
   def run(opts \\ []) do
-    IO.puts("\n" <> IO.ANSI.bright() <> IO.ANSI.cyan() <>
-            "🚀 SPARKLINE INTEGRATION TEST SUITE" <> IO.ANSI.reset())
+    IO.puts(
+      "\n" <>
+        IO.ANSI.bright() <>
+        IO.ANSI.cyan() <>
+        "🚀 SPARKLINE INTEGRATION TEST SUITE" <> IO.ANSI.reset()
+    )
+
     IO.puts(IO.ANSI.cyan() <> "═══════════════════════════════════════════" <> IO.ANSI.reset())
 
     # Setup environment
@@ -349,21 +372,24 @@ defmodule SparklineWeb.Integration.TestSuite do
     duration = System.monotonic_time(:millisecond) - start_time
 
     # Validate coverage
-    coverage_report = if Keyword.get(opts, :coverage, true) do
-      Validator.validate_api_coverage()
-    end
+    coverage_report =
+      if Keyword.get(opts, :coverage, true) do
+        Validator.validate_api_coverage()
+      end
 
     # Validate OpenAPI compliance
-    compliance_report = if Keyword.get(opts, :validate_openapi, true) do
-      Validator.validate_openapi_compliance()
-    end
+    compliance_report =
+      if Keyword.get(opts, :validate_openapi, true) do
+        Validator.validate_openapi_compliance()
+      end
 
     # Prepare final report
-    final_results = Map.merge(results, %{
-      duration_ms: duration,
-      coverage: coverage_report,
-      openapi_compliance: compliance_report
-    })
+    final_results =
+      Map.merge(results, %{
+        duration_ms: duration,
+        coverage: coverage_report,
+        openapi_compliance: compliance_report
+      })
 
     # Generate report
     exit_code = Reporter.report(final_results)
@@ -401,26 +427,27 @@ defmodule SparklineWeb.Integration.TestSuite do
     )
 
     # Run each test file
-    test_results = Enum.map(files, fn file ->
-      if File.exists?(file) do
-        IO.puts("  • Running #{Path.basename(file)}...")
-        Code.require_file(file)
+    test_results =
+      Enum.map(files, fn file ->
+        if File.exists?(file) do
+          IO.puts("  • Running #{Path.basename(file)}...")
+          Code.require_file(file)
 
-        # Run the tests for this file
-        # Note: In real implementation, would capture ExUnit results
-        %{file: file, passed: true, tests: 0}
-      else
-        IO.puts("  ⚠️  Skipping #{file} (not found)")
-        %{file: file, skipped: true}
-      end
-    end)
+          # Run the tests for this file
+          # Note: In real implementation, would capture ExUnit results
+          %{file: file, passed: true, tests: 0}
+        else
+          IO.puts("  ⚠️  Skipping #{file} (not found)")
+          %{file: file, skipped: true}
+        end
+      end)
 
     # Aggregate results
     %{
       total: Enum.count(test_results, &(!&1[:skipped])),
-      passed: Enum.count(test_results, &(&1[:passed])),
-      failed: Enum.count(test_results, &(&1[:failed])),
-      skipped: Enum.count(test_results, &(&1[:skipped]))
+      passed: Enum.count(test_results, & &1[:passed]),
+      failed: Enum.count(test_results, & &1[:failed]),
+      skipped: Enum.count(test_results, & &1[:skipped])
     }
   end
 end
@@ -460,21 +487,22 @@ defmodule Mix.Tasks.Test.Integration do
   end
 
   defp parse_args(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        contract: :boolean,
-        api: :string,
-        perf: :boolean,
-        coverage: :boolean,
-        openapi: :boolean,
-        seed: :integer,
-        max_failures: :integer
-      ],
-      aliases: [
-        c: :contract,
-        p: :perf
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          contract: :boolean,
+          api: :string,
+          perf: :boolean,
+          coverage: :boolean,
+          openapi: :boolean,
+          seed: :integer,
+          max_failures: :integer
+        ],
+        aliases: [
+          c: :contract,
+          p: :perf
+        ]
+      )
 
     opts
   end

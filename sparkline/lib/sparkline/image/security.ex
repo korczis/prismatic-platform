@@ -11,8 +11,10 @@ defmodule Sparkline.Image.Security do
   # Image dimension and size limits
   @max_image_width 4096
   @max_image_height 4096
-  @max_image_pixels 12_000_000  # 12 megapixels
-  @max_image_bytes 6_291_456    # 6MB (6 * 1024 * 1024)
+  # 12 megapixels
+  @max_image_pixels 12_000_000
+  # 6MB (6 * 1024 * 1024)
+  @max_image_bytes 6_291_456
 
   # Allowed MIME types (whitelist)
   @allowed_mime_types [
@@ -33,14 +35,22 @@ defmodule Sparkline.Image.Security do
   # Blocked IP ranges (private, loopback, link-local, etc.)
   @blocked_ranges [
     # IPv4 ranges
-    {127, 0, 0, 0, 8},       # Loopback
-    {10, 0, 0, 0, 8},        # Private Class A
-    {172, 16, 0, 0, 12},     # Private Class B
-    {192, 168, 0, 0, 16},    # Private Class C
-    {169, 254, 0, 0, 16},    # Link-local
-    {0, 0, 0, 0, 8},         # This network
-    {224, 0, 0, 0, 4},       # Multicast
-    {240, 0, 0, 0, 4}        # Reserved
+    # Loopback
+    {127, 0, 0, 0, 8},
+    # Private Class A
+    {10, 0, 0, 0, 8},
+    # Private Class B
+    {172, 16, 0, 0, 12},
+    # Private Class C
+    {192, 168, 0, 0, 16},
+    # Link-local
+    {169, 254, 0, 0, 16},
+    # This network
+    {0, 0, 0, 0, 8},
+    # Multicast
+    {224, 0, 0, 0, 4},
+    # Reserved
+    {240, 0, 0, 0, 4}
   ]
 
   @doc """
@@ -142,15 +152,20 @@ defmodule Sparkline.Image.Security do
   defp ip_blocked?(ip_tuple) when tuple_size(ip_tuple) == 8 do
     # IPv6 - block common local addresses
     case ip_tuple do
-      {0, 0, 0, 0, 0, 0, 0, 1} -> true  # ::1 loopback
-      {0xFE80, _, _, _, _, _, _, _} -> true  # Link-local
-      {0xFC00, _, _, _, _, _, _, _} -> true  # Unique local
-      {0xFD00, _, _, _, _, _, _, _} -> true  # Unique local
+      # ::1 loopback
+      {0, 0, 0, 0, 0, 0, 0, 1} -> true
+      # Link-local
+      {0xFE80, _, _, _, _, _, _, _} -> true
+      # Unique local
+      {0xFC00, _, _, _, _, _, _, _} -> true
+      # Unique local
+      {0xFD00, _, _, _, _, _, _, _} -> true
       _ -> false
     end
   end
 
-  defp ip_blocked?(_), do: true  # Block unknown formats
+  # Block unknown formats
+  defp ip_blocked?(_), do: true
 
   defp in_range?({a, b, c, d}, {base_a, base_b, base_c, base_d, bits}) do
     import Bitwise
@@ -160,7 +175,7 @@ defmodule Sparkline.Image.Security do
     base_int = (base_a <<< 24) + (base_b <<< 16) + (base_c <<< 8) + base_d
 
     # Create mask
-    mask = (0xFFFFFFFF <<< (32 - bits)) &&& 0xFFFFFFFF
+    mask = 0xFFFFFFFF <<< (32 - bits) &&& 0xFFFFFFFF
 
     # Check if IP is in range
     (ip_int &&& mask) == (base_int &&& mask)

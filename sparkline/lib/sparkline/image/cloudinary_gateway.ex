@@ -70,11 +70,12 @@ defmodule Sparkline.Image.CloudinaryGateway do
     result = do_transform(url, opts, request_id)
 
     # Stop telemetry event
-    duration_ms = System.convert_time_unit(
-      System.monotonic_time() - start_time,
-      :native,
-      :millisecond
-    )
+    duration_ms =
+      System.convert_time_unit(
+        System.monotonic_time() - start_time,
+        :native,
+        :millisecond
+      )
 
     case result do
       {:ok, transformed_url} ->
@@ -156,6 +157,7 @@ defmodule Sparkline.Image.CloudinaryGateway do
         Logger.error("Cloudinary gateway: Data URI not supported",
           request_id: request_id
         )
+
         {:error, :data_uri_not_supported}
 
       # REJECT non-HTTP(S) URLs
@@ -164,6 +166,7 @@ defmodule Sparkline.Image.CloudinaryGateway do
           request_id: request_id,
           url_prefix: String.slice(url, 0, 20)
         )
+
         {:error, :invalid_url}
 
       # MANDATORY transformation for all HTTP(S) URLs
@@ -175,12 +178,14 @@ defmodule Sparkline.Image.CloudinaryGateway do
               original_url: url,
               transformed_url: cloudinary_url
             )
+
             {:ok, cloudinary_url}
 
           {:error, :not_configured} ->
             Logger.error("Cloudinary gateway: CLOUDINARY_CLOUD_NAME not configured",
               request_id: request_id
             )
+
             # Return specific error for missing configuration (503)
             {:error, :cloudinary_not_configured}
 
@@ -190,6 +195,7 @@ defmodule Sparkline.Image.CloudinaryGateway do
               original_url: url,
               error: reason
             )
+
             # Return transformation error (502)
             error
         end
@@ -200,6 +206,7 @@ defmodule Sparkline.Image.CloudinaryGateway do
     Logger.error("Cloudinary gateway: Invalid URL type",
       request_id: request_id
     )
+
     {:error, :invalid_url}
   end
 
@@ -216,7 +223,8 @@ defmodule Sparkline.Image.CloudinaryGateway do
       encoded_url = properly_encode_url(original_url)
 
       # Build Cloudinary fetch URL
-      cloudinary_url = "#{protocol}://res.cloudinary.com/#{cloud_name}/image/fetch/#{transformations}/#{encoded_url}"
+      cloudinary_url =
+        "#{protocol}://res.cloudinary.com/#{cloud_name}/image/fetch/#{transformations}/#{encoded_url}"
 
       Logger.debug("Cloudinary gateway: Built URL",
         request_id: request_id,

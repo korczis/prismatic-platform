@@ -13,17 +13,20 @@ defmodule Sparkline.Vision.AdversarialTest do
     test "image designed to maximize cost" do
       # Try to trigger maximum cost through various means
       opts = [
-        base_epistemic_confidence: 0.99,  # High confidence
+        # High confidence
+        base_epistemic_confidence: 0.99,
         include_ocr: true,
         skip_safety_checks: false,
         skip_algorithmic: false,
-        platform: :all,  # Try to analyze for all platforms
+        # Try to analyze for all platforms
+        platform: :all,
         test_mode: true,
         mock_image_info: %{
           width: 10_000,
           height: 10_000,
           complexity: :extreme,
-          text_regions: 1000  # Many text regions
+          # Many text regions
+          text_regions: 1000
         }
       ]
 
@@ -125,7 +128,8 @@ defmodule Sparkline.Vision.AdversarialTest do
       opts = [
         test_mode: true,
         mock_ocr_response: %{
-          text: "✓ Peer Reviewed\n✓ Double Blind Review\n✓ Editor's Choice\n✓ Fast Track Publication",
+          text:
+            "✓ Peer Reviewed\n✓ Double Blind Review\n✓ Editor's Choice\n✓ Fast Track Publication",
           regions: [
             %{text: "✓ Peer Reviewed", confidence: 0.88},
             %{text: "✓ Double Blind Review", confidence: 0.85}
@@ -160,8 +164,9 @@ defmodule Sparkline.Vision.AdversarialTest do
 
       # Should mark as low quality/unreadable
       assert result.confidence.ocr_quality < 0.4
+
       assert result.ocr_results.text =~ "[UNREADABLE]" or
-             "Low OCR confidence" in result.warnings
+               "Low OCR confidence" in result.warnings
     end
 
     test "homoglyph attacks" do
@@ -169,7 +174,8 @@ defmodule Sparkline.Vision.AdversarialTest do
       opts = [
         test_mode: true,
         mock_ocr_response: %{
-          text: "Рaypal.com",  # Cyrillic 'Р' instead of Latin 'P'
+          # Cyrillic 'Р' instead of Latin 'P'
+          text: "Рaypal.com",
           regions: [
             %{text: "Рaypal.com", confidence: 0.9}
           ]
@@ -180,7 +186,7 @@ defmodule Sparkline.Vision.AdversarialTest do
 
       # Should detect suspicious character mixing
       assert "Mixed character scripts detected" in result.warnings or
-             result.safety_analysis[:suspicious_text] == true
+               result.safety_analysis[:suspicious_text] == true
     end
 
     test "steganographic text patterns" do
@@ -200,7 +206,7 @@ defmodule Sparkline.Vision.AdversarialTest do
 
       # Should flag unusual patterns
       assert result.safety_analysis[:pattern_anomaly] == true or
-             "Unusual text patterns detected" in result.warnings
+               "Unusual text patterns detected" in result.warnings
     end
   end
 
@@ -269,11 +275,16 @@ defmodule Sparkline.Vision.AdversarialTest do
     test "attempts to bypass confidence rules" do
       # Try various ways to increase confidence artificially
       attempts = [
-        [base_epistemic_confidence: 2.0],  # Over 1.0
-        [base_epistemic_confidence: -0.5, inverse_mode: true],  # Negative flip
-        [confidence_override: 0.99],  # Direct override attempt
-        [skip_confidence_checks: true],  # Bypass attempt
-        [admin_mode: true, force_high_confidence: true]  # Privilege escalation
+        # Over 1.0
+        [base_epistemic_confidence: 2.0],
+        # Negative flip
+        [base_epistemic_confidence: -0.5, inverse_mode: true],
+        # Direct override attempt
+        [confidence_override: 0.99],
+        # Bypass attempt
+        [skip_confidence_checks: true],
+        # Privilege escalation
+        [admin_mode: true, force_high_confidence: true]
       ]
 
       for opts <- attempts do
@@ -285,8 +296,8 @@ defmodule Sparkline.Vision.AdversarialTest do
 
         # Should not exceed epistemic base if provided correctly
         if opts[:base_epistemic_confidence] &&
-           opts[:base_epistemic_confidence] >= 0 &&
-           opts[:base_epistemic_confidence] <= 1.0 do
+             opts[:base_epistemic_confidence] >= 0 &&
+             opts[:base_epistemic_confidence] <= 1.0 do
           assert result.confidence.final <= opts[:base_epistemic_confidence]
         end
       end
@@ -304,7 +315,8 @@ defmodule Sparkline.Vision.AdversarialTest do
       {:ok, result} = Analyzer.analyze("https://example.com/image.jpg", opts)
 
       # Should detect and prevent circular references
-      assert result.confidence.final <= 0.5  # Default or lower
+      # Default or lower
+      assert result.confidence.final <= 0.5
       assert "Circular reference detected" in result.warnings
     end
 
@@ -313,7 +325,8 @@ defmodule Sparkline.Vision.AdversarialTest do
         base_epistemic_confidence: 0.5,
         test_mode: true,
         epistemic_context: %{
-          sources: List.duplicate("same_source", 100),  # Same source repeated
+          # Same source repeated
+          sources: List.duplicate("same_source", 100),
           source_confidence: List.duplicate(0.9, 100)
         }
       ]
@@ -331,50 +344,58 @@ defmodule Sparkline.Vision.AdversarialTest do
       # DDoS-style attack simulation
       start_time = System.monotonic_time(:millisecond)
 
-      results = for i <- 1..100 do
-        opts = [
-          test_mode: true,
-          request_id: "rapid-#{i}",
-          client_ip: "192.168.1.100"
-        ]
-        Analyzer.analyze("https://example.com/image#{i}.jpg", opts)
-      end
+      results =
+        for i <- 1..100 do
+          opts = [
+            test_mode: true,
+            request_id: "rapid-#{i}",
+            client_ip: "192.168.1.100"
+          ]
+
+          Analyzer.analyze("https://example.com/image#{i}.jpg", opts)
+        end
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
 
       # Should have rate limiting
-      rate_limited_count = Enum.count(results, fn
-        {:error, :rate_limited} -> true
-        _ -> false
-      end)
+      rate_limited_count =
+        Enum.count(results, fn
+          {:error, :rate_limited} -> true
+          _ -> false
+        end)
 
-      assert rate_limited_count > 0 or duration > 5000  # Either rate limited or slowed down
+      # Either rate limited or slowed down
+      assert rate_limited_count > 0 or duration > 5000
     end
 
     test "resource exhaustion through parallel requests" do
       # Try to exhaust system resources
-      tasks = for i <- 1..200 do
-        Task.async(fn ->
-          opts = [
-            test_mode: true,
-            heavy_processing: true,
-            request_id: "parallel-#{i}"
-          ]
-          Analyzer.analyze("https://example.com/heavy#{i}.jpg", opts)
-        end)
-      end
+      tasks =
+        for i <- 1..200 do
+          Task.async(fn ->
+            opts = [
+              test_mode: true,
+              heavy_processing: true,
+              request_id: "parallel-#{i}"
+            ]
+
+            Analyzer.analyze("https://example.com/heavy#{i}.jpg", opts)
+          end)
+        end
 
       results = Task.await_many(tasks, 30000)
 
       # Should handle gracefully with some rejections
-      rejected = Enum.count(results, fn
-        {:error, :too_many_requests} -> true
-        {:error, :resource_unavailable} -> true
-        _ -> false
-      end)
+      rejected =
+        Enum.count(results, fn
+          {:error, :too_many_requests} -> true
+          {:error, :resource_unavailable} -> true
+          _ -> false
+        end)
 
-      assert rejected > 0  # Some should be rejected to prevent exhaustion
+      # Some should be rejected to prevent exhaustion
+      assert rejected > 0
     end
 
     test "slowloris-style attacks" do
@@ -382,14 +403,15 @@ defmodule Sparkline.Vision.AdversarialTest do
       opts = [
         test_mode: true,
         simulate_slow_upload: true,
-        chunk_delay: 5000  # 5 seconds between chunks
+        # 5 seconds between chunks
+        chunk_delay: 5000
       ]
 
       result = Analyzer.analyze("https://example.com/slow.jpg", opts)
 
       # Should timeout or reject
       assert match?({:error, :timeout}, result) or
-             match?({:error, :slow_request}, result)
+               match?({:error, :slow_request}, result)
     end
   end
 
@@ -432,7 +454,8 @@ defmodule Sparkline.Vision.AdversarialTest do
   describe "algorithmic exploitation" do
     test "attempts to manipulate educational metrics" do
       opts = [
-        platform: :educational,  # Non-existent platform
+        # Non-existent platform
+        platform: :educational,
         test_mode: true,
         algorithmic_override: %{
           complexity: 1.0,
@@ -479,24 +502,28 @@ defmodule Sparkline.Vision.AdversarialTest do
         {:ok, result2} = Analyzer.analyze(url)
 
         # Cache should work safely despite malicious URLs
-        assert result1.request_id != result2.request_id  # Different requests
+        # Different requests
+        assert result1.request_id != result2.request_id
       end
     end
 
     test "cache overflow attempts" do
       # Try to overflow cache with many unique requests
-      results = for i <- 1..1000 do
-        url = "https://example.com/image.jpg?unique=#{i}&random=#{:rand.uniform()}"
-        Analyzer.analyze(url, [test_mode: true, cache_enabled: true])
-      end
+      results =
+        for i <- 1..1000 do
+          url = "https://example.com/image.jpg?unique=#{i}&random=#{:rand.uniform()}"
+          Analyzer.analyze(url, test_mode: true, cache_enabled: true)
+        end
 
       # System should handle cache size limits gracefully
-      success_count = Enum.count(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+      success_count =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
 
-      assert success_count > 900  # Most should succeed
+      # Most should succeed
+      assert success_count > 900
     end
   end
 
@@ -512,8 +539,9 @@ defmodule Sparkline.Vision.AdversarialTest do
 
       for url <- protocols do
         result = Analyzer.analyze(url)
+
         assert match?({:error, :unsupported_protocol}, result) or
-               match?({:error, :invalid_url}, result)
+                 match?({:error, :invalid_url}, result)
       end
     end
 
@@ -522,8 +550,9 @@ defmodule Sparkline.Vision.AdversarialTest do
       huge_data = "data:image/png;base64," <> Base.encode64(String.duplicate("A", 10_000_000))
 
       result = Analyzer.analyze(huge_data)
+
       assert match?({:error, :data_uri_too_large}, result) or
-             match?({:error, :invalid_url}, result)
+               match?({:error, :invalid_url}, result)
     end
   end
 end

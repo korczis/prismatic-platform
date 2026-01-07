@@ -23,7 +23,8 @@ defmodule Sparkline.Core.EpistemicSafetyPlatformFixTest do
       analysis_context = %{
         input_content: "This is a great test post with sufficient content for analysis",
         input_metadata: %{
-          "platform" => "x"  # Platform provided as "x"
+          # Platform provided as "x"
+          "platform" => "x"
         }
       }
 
@@ -47,7 +48,8 @@ defmodule Sparkline.Core.EpistemicSafetyPlatformFixTest do
       }
 
       analysis_context = %{
-        input_content: "",  # Empty content
+        # Empty content
+        input_content: "",
         input_metadata: %{
           "platform" => "linkedin"
         }
@@ -90,9 +92,11 @@ defmodule Sparkline.Core.EpistemicSafetyPlatformFixTest do
 
       analysis_context = %{
         input_content: "Professional networking post",
-        input_metadata: %{},  # No platform in input_metadata
+        # No platform in input_metadata
+        input_metadata: %{},
         metadata: %{
-          "platform" => "linkedin"  # Platform in old metadata field
+          # Platform in old metadata field
+          "platform" => "linkedin"
         }
       }
 
@@ -115,8 +119,10 @@ defmodule Sparkline.Core.EpistemicSafetyPlatformFixTest do
 
       analysis_context = %{
         input_content: "Some content",
-        input_metadata: %{},  # No platform
-        metadata: %{}  # No platform
+        # No platform
+        input_metadata: %{},
+        # No platform
+        metadata: %{}
       }
 
       weak_signals = []
@@ -157,6 +163,7 @@ defmodule Sparkline.Core.EpistemicSafetyPlatformFixTest do
 
         refute insufficient,
                "Should not have insufficient signal for platform: #{inspect(platform)}"
+
         assert is_nil(message)
       end
     end
@@ -173,6 +180,7 @@ defmodule Sparkline.Core.EpistemicSafetyPlatformFixTest do
 
       # Without content/platform
       weak_signals = [%{confidence: 0.7}]
+
       {insufficient1, _} =
         EpistemicSafety.check_insufficient_signal(base_features, weak_signals)
 

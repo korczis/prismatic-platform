@@ -51,7 +51,8 @@ defmodule Sparkline.Image.IngestorErrorHandlingTest do
       defmodule ValidContentMock do
         def ingest(_url, _opts) do
           # Simulate successful image fetch
-          {:ok, <<137, 80, 78, 71, 13, 10, 26, 10>>} # PNG magic bytes
+          # PNG magic bytes
+          {:ok, <<137, 80, 78, 71, 13, 10, 26, 10>>}
         end
       end
 
@@ -331,7 +332,8 @@ defmodule Sparkline.Image.IngestorErrorHandlingTest do
             body: [],
             size: 0,
             max_size: 10_000_000,
-            error: {:error, :invalid_content_type} # Error is in the map
+            # Error is in the map
+            error: {:error, :invalid_content_type}
           }
 
           # The fix ensures we check for error field first

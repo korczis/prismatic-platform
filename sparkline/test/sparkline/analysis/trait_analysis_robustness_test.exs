@@ -22,22 +22,23 @@ defmodule Sparkline.Analysis.TraitAnalysisRobustnessTest do
       }
 
       # Pass nil as weak_signals to trigger the issue
-      log = capture_log(fn ->
-        result = CoreEngine.analyze(input, features, nil)
+      log =
+        capture_log(fn ->
+          result = CoreEngine.analyze(input, features, nil)
 
-        assert is_map(result)
-        assert Map.has_key?(result, :trait_analysis)
+          assert is_map(result)
+          assert Map.has_key?(result, :trait_analysis)
 
-        # Should have gracefully handled the nil
-        trait_analysis = result.trait_analysis
-        assert is_map(trait_analysis)
-        assert trait_analysis.status in [:complete, :failed]
+          # Should have gracefully handled the nil
+          trait_analysis = result.trait_analysis
+          assert is_map(trait_analysis)
+          assert trait_analysis.status in [:complete, :failed]
 
-        # Should not have nil virality_scores if status is complete
-        if trait_analysis.status == :complete do
-          assert is_map(trait_analysis.virality_scores)
-        end
-      end)
+          # Should not have nil virality_scores if status is complete
+          if trait_analysis.status == :complete do
+            assert is_map(trait_analysis.virality_scores)
+          end
+        end)
 
       # Should not have ArgumentError in logs
       refute log =~ "ArgumentError"
@@ -63,16 +64,17 @@ defmodule Sparkline.Analysis.TraitAnalysisRobustnessTest do
       # Pass a map instead of list
       invalid_weak_signals = %{type: :invalid}
 
-      log = capture_log(fn ->
-        result = CoreEngine.analyze(input, features, invalid_weak_signals)
+      log =
+        capture_log(fn ->
+          result = CoreEngine.analyze(input, features, invalid_weak_signals)
 
-        assert is_map(result)
-        assert Map.has_key?(result, :trait_analysis)
+          assert is_map(result)
+          assert Map.has_key?(result, :trait_analysis)
 
-        # Should have gracefully handled the invalid input
-        trait_analysis = result.trait_analysis
-        assert is_map(trait_analysis)
-      end)
+          # Should have gracefully handled the invalid input
+          trait_analysis = result.trait_analysis
+          assert is_map(trait_analysis)
+        end)
 
       # Should not have ArgumentError in logs
       refute log =~ "ArgumentError"
@@ -94,6 +96,7 @@ defmodule Sparkline.Analysis.TraitAnalysisRobustnessTest do
         length: 0,
         content: ""
       }
+
       weak_signals = []
 
       result = CoreEngine.analyze(input, features, weak_signals)

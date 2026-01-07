@@ -69,49 +69,55 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
     epistemic_confidence = get_epistemic_confidence(analysis_result)
 
     # Calculate emotional engagement strength
-    emotional_strength = calculate_emotional_strength(
-      emotional_signals,
-      trait_profile,
-      virality_scores
-    )
+    emotional_strength =
+      calculate_emotional_strength(
+        emotional_signals,
+        trait_profile,
+        virality_scores
+      )
 
     # Determine decision based on emotion-first hierarchy
-    base_decision = determine_emotion_first_decision(
-      virality_scores.viral_potential,
-      emotional_strength,
-      epistemic_confidence
-    )
+    base_decision =
+      determine_emotion_first_decision(
+        virality_scores.viral_potential,
+        emotional_strength,
+        epistemic_confidence
+      )
 
     # Check for counterfactual override opportunities
-    decision_with_counterfactuals = apply_counterfactual_override(
-      base_decision,
-      counterfactuals,
-      virality_scores.viral_potential
-    )
+    decision_with_counterfactuals =
+      apply_counterfactual_override(
+        base_decision,
+        counterfactuals,
+        virality_scores.viral_potential
+      )
 
     # Generate emotional hooks if applicable
-    suggested_hooks = generate_emotional_hooks(
-      analysis_result,
-      emotional_signals,
-      decision_with_counterfactuals.decision
-    )
+    suggested_hooks =
+      generate_emotional_hooks(
+        analysis_result,
+        emotional_signals,
+        decision_with_counterfactuals.decision
+      )
 
     # Apply confidence boosting based on emotional signals
-    boosted_confidence = calculate_boosted_confidence(
-      epistemic_confidence,
-      emotional_strength,
-      virality_scores.viral_potential
-    )
+    boosted_confidence =
+      calculate_boosted_confidence(
+        epistemic_confidence,
+        emotional_strength,
+        virality_scores.viral_potential
+      )
 
     # Build final decision
     %{
       decision: decision_with_counterfactuals.decision,
       confidence: boosted_confidence,
-      emotional_rationale: generate_emotional_rationale(
-        decision_with_counterfactuals.decision,
-        emotional_strength,
-        virality_scores.viral_potential
-      ),
+      emotional_rationale:
+        generate_emotional_rationale(
+          decision_with_counterfactuals.decision,
+          emotional_strength,
+          virality_scores.viral_potential
+        ),
       virality_score: virality_scores.viral_potential,
       emotional_triggers: Map.keys(emotional_signals),
       emotional_strength: emotional_strength,
@@ -152,6 +158,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
     else
       # Fallback: calculate from traits if available
       trait_profile = Map.get(trait_analysis, :trait_profile, %{})
+
       if map_size(trait_profile) > 0 do
         ViralityScorer.score_from_traits(trait_profile)
       else
@@ -177,45 +184,50 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
     signals = %{}
 
     # Check for curiosity gap (questions, incomplete info)
-    signals = if has_curiosity_gap?(features, content) do
-      Map.put(signals, :curiosity_gap, 0.9)
-    else
-      signals
-    end
+    signals =
+      if has_curiosity_gap?(features, content) do
+        Map.put(signals, :curiosity_gap, 0.9)
+      else
+        signals
+      end
 
     # Check for tension/conflict
-    signals = if has_tension?(content, weak_signals) do
-      Map.put(signals, :tension_arc, 0.85)
-    else
-      signals
-    end
+    signals =
+      if has_tension?(content, weak_signals) do
+        Map.put(signals, :tension_arc, 0.85)
+      else
+        signals
+      end
 
     # Check for surprise elements
-    signals = if has_surprise?(content, features) do
-      Map.put(signals, :surprise_element, 0.8)
-    else
-      signals
-    end
+    signals =
+      if has_surprise?(content, features) do
+        Map.put(signals, :surprise_element, 0.8)
+      else
+        signals
+      end
 
     # Check for strong polarity
-    signals = if has_polarity?(features, weak_signals) do
-      Map.put(signals, :polarity_strength, 0.75)
-    else
-      signals
-    end
+    signals =
+      if has_polarity?(features, weak_signals) do
+        Map.put(signals, :polarity_strength, 0.75)
+      else
+        signals
+      end
 
     # Check for tribal/in-group signaling
-    signals = if has_tribal_signals?(content, features) do
-      Map.put(signals, :tribal_signaling, 0.7)
-    else
-      signals
-    end
+    signals =
+      if has_tribal_signals?(content, features) do
+        Map.put(signals, :tribal_signaling, 0.7)
+      else
+        signals
+      end
 
     signals
   end
 
   defp has_curiosity_gap?(features, content) do
-    has_questions = :question in (Map.get(features, :engagement_triggers, []))
+    has_questions = :question in Map.get(features, :engagement_triggers, [])
     has_incomplete = String.contains?(content, ["but", "however", "revealed", "discovered"])
     has_teaser = String.contains?(content, ["you won't believe", "shocking", "secret"])
 
@@ -223,33 +235,41 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
   end
 
   defp has_tension?(content, weak_signals) do
-    has_conflict_words = String.match?(content, ~r/conflict|debate|controversy|argument|disagree/i)
+    has_conflict_words =
+      String.match?(content, ~r/conflict|debate|controversy|argument|disagree/i)
+
     has_opposing = String.contains?(content, ["vs", "versus", "against", "opposed"])
 
-    tension_signals = Enum.any?(weak_signals, fn signal ->
-      Map.get(signal, :type) == :tension or
-      String.contains?(Map.get(signal, :description, ""), "tension")
-    end)
+    tension_signals =
+      Enum.any?(weak_signals, fn signal ->
+        Map.get(signal, :type) == :tension or
+          String.contains?(Map.get(signal, :description, ""), "tension")
+      end)
 
     has_conflict_words or has_opposing or tension_signals
   end
 
   defp has_surprise?(content, features) do
-    surprise_words = String.match?(content, ~r/surprising|unexpected|shocking|incredible|unbelievable/i)
+    surprise_words =
+      String.match?(content, ~r/surprising|unexpected|shocking|incredible|unbelievable/i)
+
     has_exclamation = String.contains?(content, "!")
-    emoji_surprise = Enum.any?(Map.get(features, :emojis, []), fn emoji ->
-      emoji in ["😱", "🤯", "😲", "🤔", "💥"]
-    end)
+
+    emoji_surprise =
+      Enum.any?(Map.get(features, :emojis, []), fn emoji ->
+        emoji in ["😱", "🤯", "😲", "🤔", "💥"]
+      end)
 
     surprise_words or has_exclamation or emoji_surprise
   end
 
   defp has_polarity?(features, weak_signals) do
     # Strong positive or negative language
-    sentiment_signals = Enum.any?(weak_signals, fn signal ->
-      Map.get(signal, :type) == :sentiment and
-      Map.get(signal, :confidence, 0) > 0.7
-    end)
+    sentiment_signals =
+      Enum.any?(weak_signals, fn signal ->
+        Map.get(signal, :type) == :sentiment and
+          Map.get(signal, :confidence, 0) > 0.7
+      end)
 
     # Many hashtags indicate strong stance
     many_hashtags = length(Map.get(features, :hashtags, [])) > 3
@@ -260,9 +280,11 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
   defp has_tribal_signals?(content, features) do
     # In-group/out-group language
     tribal_words = String.match?(content, ~r/we|us|our|them|they|their/i)
-    community_hashtags = Enum.any?(Map.get(features, :hashtags, []), fn tag ->
-      String.match?(tag, ~r/community|team|squad|gang|family/i)
-    end)
+
+    community_hashtags =
+      Enum.any?(Map.get(features, :hashtags, []), fn tag ->
+        String.match?(tag, ~r/community|team|squad|gang|family/i)
+      end)
 
     tribal_words or community_hashtags
   end
@@ -279,19 +301,20 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
   defp get_epistemic_confidence(analysis_result) do
     # Try multiple sources for confidence
     Map.get(analysis_result, :confidence_score) ||
-    get_in(analysis_result, [:confidence_metrics, :overall_confidence]) ||
-    get_in(analysis_result, [:epistemic, :confidence]) ||
-    0.3
+      get_in(analysis_result, [:confidence_metrics, :overall_confidence]) ||
+      get_in(analysis_result, [:epistemic, :confidence]) ||
+      0.3
   end
 
   defp calculate_emotional_strength(emotional_signals, trait_profile, virality_scores) do
     # Base strength from detected signals
-    signal_strength = emotional_signals
-    |> Enum.map(fn {trigger, confidence} ->
-      weight = Map.get(@emotional_trigger_weights, trigger, 0.5)
-      confidence * weight
-    end)
-    |> Enum.sum()
+    signal_strength =
+      emotional_signals
+      |> Enum.map(fn {trigger, confidence} ->
+        weight = Map.get(@emotional_trigger_weights, trigger, 0.5)
+        confidence * weight
+      end)
+      |> Enum.sum()
 
     # Trait amplification
     trait_multiplier = calculate_trait_multiplier(trait_profile)
@@ -307,15 +330,15 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
   defp calculate_trait_multiplier(trait_profile) do
     multipliers = [
       # High neuroticism = emotional volatility
-      (Map.get(trait_profile, :neuroticism, 0.5) * 1.3),
+      Map.get(trait_profile, :neuroticism, 0.5) * 1.3,
       # High extraversion = social amplification
-      (Map.get(trait_profile, :extraversion, 0.5) * 1.2),
+      Map.get(trait_profile, :extraversion, 0.5) * 1.2,
       # High creativity = surprising content
-      (Map.get(trait_profile, :creativity, 0.5) * 1.15),
+      Map.get(trait_profile, :creativity, 0.5) * 1.15,
       # Low agreeableness = controversial
-      ((1.0 - Map.get(trait_profile, :agreeableness, 0.5)) * 1.1),
+      (1.0 - Map.get(trait_profile, :agreeableness, 0.5)) * 1.1,
       # High assertiveness = strong opinions
-      (Map.get(trait_profile, :assertiveness, 0.5) * 1.25)
+      Map.get(trait_profile, :assertiveness, 0.5) * 1.25
     ]
 
     # Average multiplier effect
@@ -335,14 +358,16 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
       emotional_strength >= 0.7 and virality_score >= @suggest_post_threshold ->
         %{
           decision: :post,
-          reason: "Strong emotional engagement (#{format_percent(emotional_strength)}) with good virality"
+          reason:
+            "Strong emotional engagement (#{format_percent(emotional_strength)}) with good virality"
         }
 
       # Moderate signals but worth trying
       virality_score >= @suggest_post_threshold ->
         %{
           decision: :post_with_caveats,
-          reason: "Moderate viral potential (#{format_percent(virality_score)}) suggests posting with improvements"
+          reason:
+            "Moderate viral potential (#{format_percent(virality_score)}) suggests posting with improvements"
         }
 
       # High confidence can still trigger post
@@ -356,7 +381,8 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
       virality_score >= @review_threshold ->
         %{
           decision: :needs_human_review,
-          reason: "Low viral potential (#{format_percent(virality_score)}) requires human judgment"
+          reason:
+            "Low viral potential (#{format_percent(virality_score)}) requires human judgment"
         }
 
       # Too low to recommend
@@ -372,13 +398,14 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
     scenarios = Map.get(counterfactuals, :scenarios, [])
 
     # Find high-impact counterfactuals
-    high_impact = Enum.find(scenarios, fn scenario ->
-      delta = Map.get(scenario, :predicted_improvement, 0)
-      confidence = Map.get(scenario, :confidence, 0)
+    high_impact =
+      Enum.find(scenarios, fn scenario ->
+        delta = Map.get(scenario, :predicted_improvement, 0)
+        confidence = Map.get(scenario, :confidence, 0)
 
-      delta >= @counterfactual_delta_threshold and
-      confidence >= @counterfactual_confidence_threshold
-    end)
+        delta >= @counterfactual_delta_threshold and
+          confidence >= @counterfactual_confidence_threshold
+      end)
 
     if high_impact do
       delta = Map.get(high_impact, :predicted_improvement, 0)
@@ -388,7 +415,8 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
       if new_virality >= @mandatory_post_threshold and base_decision.decision != :post do
         %{
           decision: :post_with_caveats,
-          reason: "Counterfactual shows #{format_percent(delta)} improvement would achieve viral threshold",
+          reason:
+            "Counterfactual shows #{format_percent(delta)} improvement would achieve viral threshold",
           counterfactual_delta: delta
         }
       else
@@ -406,9 +434,10 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
       platform = get_in(analysis_result, [:input_metadata, "platform"]) || "x"
 
       # Generate hooks based on detected emotional triggers
-      hooks = Enum.map(emotional_signals, fn {trigger, _confidence} ->
-        generate_hook_for_trigger(trigger, content, platform)
-      end)
+      hooks =
+        Enum.map(emotional_signals, fn {trigger, _confidence} ->
+          generate_hook_for_trigger(trigger, content, platform)
+        end)
 
       # Take top 3 hooks
       Enum.take(hooks, 3)
@@ -419,6 +448,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
 
   defp generate_hook_for_trigger(:curiosity_gap, content, _platform) do
     subject = extract_subject(content)
+
     %{
       type: :curiosity,
       text: "What nobody tells you about #{subject}",
@@ -429,6 +459,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
 
   defp generate_hook_for_trigger(:tension_arc, content, _platform) do
     subject = extract_subject(content)
+
     %{
       type: :tension,
       text: "The controversial truth about #{subject} that divides experts",
@@ -439,6 +470,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
 
   defp generate_hook_for_trigger(:surprise_element, content, _platform) do
     subject = extract_subject(content)
+
     %{
       type: :surprise,
       text: "You won't believe what just happened with #{subject}",
@@ -450,6 +482,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
   defp generate_hook_for_trigger(:tribal_signaling, content, platform) do
     community = platform_community(platform)
     subject = extract_subject(content)
+
     %{
       type: :tribal,
       text: "Why #{community} is talking about #{subject}",
@@ -460,6 +493,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
 
   defp generate_hook_for_trigger(_trigger, content, _platform) do
     subject = extract_subject(content)
+
     %{
       type: :generic,
       text: "The hidden story behind #{subject}",
@@ -470,9 +504,10 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
 
   defp extract_subject(content) do
     # Simple subject extraction - in production would use NLP
-    words = String.split(content, ~r/\s+/)
-    |> Enum.filter(&(String.length(&1) > 4))
-    |> Enum.take(3)
+    words =
+      String.split(content, ~r/\s+/)
+      |> Enum.filter(&(String.length(&1) > 4))
+      |> Enum.take(3)
 
     if length(words) > 0 do
       Enum.join(words, " ")
@@ -500,24 +535,25 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
 
     # Cap at 0.95 for honesty
     min(boosted, 0.95)
-    |> max(@emotion_boosted_floor)  # Never below emotion floor
+    # Never below emotion floor
+    |> max(@emotion_boosted_floor)
   end
 
   defp generate_emotional_rationale(decision, emotional_strength, virality_score) do
     case decision do
       :post ->
         "Content has #{describe_strength(virality_score)} viral potential " <>
-        "with #{describe_strength(emotional_strength)} emotional engagement. " <>
-        "Strong indicators suggest immediate posting will maximize reach."
+          "with #{describe_strength(emotional_strength)} emotional engagement. " <>
+          "Strong indicators suggest immediate posting will maximize reach."
 
       :post_with_caveats ->
         "Content shows #{describe_strength(virality_score)} viral potential " <>
-        "and #{describe_strength(emotional_strength)} emotional resonance. " <>
-        "Posting with suggested improvements could significantly boost engagement."
+          "and #{describe_strength(emotional_strength)} emotional resonance. " <>
+          "Posting with suggested improvements could significantly boost engagement."
 
       :needs_human_review ->
         "Content has #{describe_strength(virality_score)} viral signals " <>
-        "but may benefit from human editorial judgment to maximize impact."
+          "but may benefit from human editorial judgment to maximize impact."
 
       _ ->
         "Automated emotional analysis complete. Human review recommended."
@@ -532,17 +568,25 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
   defp generate_warnings(epistemic_confidence, boosted_confidence) do
     warnings = []
 
-    warnings = if epistemic_confidence < 0.3 do
-      ["Low epistemic confidence (#{format_percent(epistemic_confidence)}) - verify facts before posting" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if epistemic_confidence < 0.3 do
+        [
+          "Low epistemic confidence (#{format_percent(epistemic_confidence)}) - verify facts before posting"
+          | warnings
+        ]
+      else
+        warnings
+      end
 
-    warnings = if boosted_confidence - epistemic_confidence > 0.3 do
-      ["Confidence boosted by #{format_percent(boosted_confidence - epistemic_confidence)} due to emotional signals" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if boosted_confidence - epistemic_confidence > 0.3 do
+        [
+          "Confidence boosted by #{format_percent(boosted_confidence - epistemic_confidence)} due to emotional signals"
+          | warnings
+        ]
+      else
+        warnings
+      end
 
     warnings
   end
@@ -557,6 +601,7 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
     |> Enum.map(&format_trigger_name/1)
     |> Enum.join(", ")
   end
+
   defp format_emotional_triggers(_), do: "None detected"
 
   defp format_trigger_name(trigger) do
@@ -577,10 +622,12 @@ defmodule Sparkline.Decision.EmotionFirstPolicy do
     end)
     |> Enum.join("\n")
   end
+
   defp format_suggested_hooks(_), do: "No automated suggestions available"
 
   defp format_percent(value) when is_number(value) do
     "#{Float.round(value * 100, 1)}%"
   end
+
   defp format_percent(_), do: "N/A"
 end

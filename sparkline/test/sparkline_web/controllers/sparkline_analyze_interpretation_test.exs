@@ -25,21 +25,24 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
   end
 
   describe "interpret=false (default behavior)" do
-    test "returns template-based interpretation when interpret parameter is not provided", %{conn: conn} do
+    test "returns template-based interpretation when interpret parameter is not provided", %{
+      conn: conn
+    } do
       # Mock the analysis result
       mock_result = build_mock_analysis_result()
 
       with_mocked_analysis mock_result do
-        conn = post(conn, @analyze_endpoint, %{
-          "content" => "Test content for analysis",
-          "platform" => "x"
-        })
+        conn =
+          post(conn, @analyze_endpoint, %{
+            "content" => "Test content for analysis",
+            "platform" => "x"
+          })
 
         assert %{
-          "meta" => meta,
-          "analysis" => analysis,
-          "interpretation" => interpretation
-        } = json_response(conn, 200)
+                 "meta" => meta,
+                 "analysis" => analysis,
+                 "interpretation" => interpretation
+               } = json_response(conn, 200)
 
         # Should have deterministic template interpretation
         assert interpretation["headline"] =~ "Analysis complete"
@@ -57,15 +60,16 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
       mock_result = build_mock_analysis_result()
 
       with_mocked_analysis mock_result do
-        conn = post(conn, @analyze_endpoint <> "?interpret=false", %{
-          "content" => "Test content",
-          "platform" => "linkedin"
-        })
+        conn =
+          post(conn, @analyze_endpoint <> "?interpret=false", %{
+            "content" => "Test content",
+            "platform" => "linkedin"
+          })
 
         assert %{
-          "interpretation" => interpretation,
-          "meta" => %{"warnings" => warnings}
-        } = json_response(conn, 200)
+                 "interpretation" => interpretation,
+                 "meta" => %{"warnings" => warnings}
+               } = json_response(conn, 200)
 
         # Deterministic template response
         assert interpretation["headline"] =~ "Analysis complete"
@@ -89,23 +93,24 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
           assert opts[:json]["max_tokens"] == 300
 
           # Return a successful Claude response
-          {:ok, %{
-            status: 200,
-            body: %{
-              "content" => [
-                %{
-                  "text" => """
-                  {
-                    "headline": "LLM generated headline for high confidence post",
-                    "what_is_happening": "Strong engagement signals detected across multiple dimensions",
-                    "why_this_limits": "These patterns historically drive 3x engagement rates",
-                    "summary": "Content is optimized for viral reach on platform"
-                  }
-                  """
-                }
-              ]
-            }
-          }}
+          {:ok,
+           %{
+             status: 200,
+             body: %{
+               "content" => [
+                 %{
+                   "text" => """
+                   {
+                     "headline": "LLM generated headline for high confidence post",
+                     "what_is_happening": "Strong engagement signals detected across multiple dimensions",
+                     "why_this_limits": "These patterns historically drive 3x engagement rates",
+                     "summary": "Content is optimized for viral reach on platform"
+                   }
+                   """
+                 }
+               ]
+             }
+           }}
         end
       end
 
@@ -115,20 +120,26 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
       mock_result = build_mock_analysis_result()
 
       with_mocked_analysis mock_result do
-        conn = post(conn, @analyze_endpoint <> "?interpret=true", %{
-          "content" => "Amazing AI breakthrough just announced!",
-          "platform" => "x"
-        })
+        conn =
+          post(conn, @analyze_endpoint <> "?interpret=true", %{
+            "content" => "Amazing AI breakthrough just announced!",
+            "platform" => "x"
+          })
 
         assert %{
-          "interpretation" => interpretation,
-          "meta" => %{"warnings" => warnings}
-        } = json_response(conn, 200)
+                 "interpretation" => interpretation,
+                 "meta" => %{"warnings" => warnings}
+               } = json_response(conn, 200)
 
         # Should have LLM-generated interpretation
         assert interpretation["headline"] == "LLM generated headline for high confidence post"
-        assert interpretation["what_is_happening"] == "Strong engagement signals detected across multiple dimensions"
-        assert interpretation["why_this_limits"] == "These patterns historically drive 3x engagement rates"
+
+        assert interpretation["what_is_happening"] ==
+                 "Strong engagement signals detected across multiple dimensions"
+
+        assert interpretation["why_this_limits"] ==
+                 "These patterns historically drive 3x engagement rates"
+
         assert interpretation["summary"] == "Content is optimized for viral reach on platform"
 
         # No fallback warning
@@ -147,24 +158,25 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
       mock_result = build_mock_analysis_result()
 
       with_mocked_analysis mock_result do
-        conn = post(conn, @analyze_endpoint <> "?interpret=true", %{
-          "content" => "Test content",
-          "platform" => "linkedin"
-        })
+        conn =
+          post(conn, @analyze_endpoint <> "?interpret=true", %{
+            "content" => "Test content",
+            "platform" => "linkedin"
+          })
 
         assert %{
-          "interpretation" => interpretation,
-          "meta" => %{"warnings" => warnings}
-        } = json_response(conn, 200)
+                 "interpretation" => interpretation,
+                 "meta" => %{"warnings" => warnings}
+               } = json_response(conn, 200)
 
         # Should have fallback template interpretation
         assert interpretation["headline"] =~ "Analysis complete"
 
         # Should have warning about fallback
         assert Enum.any?(warnings, fn w ->
-          w["code"] == "interpretation_fallback" &&
-          w["details"]["reason"] == "API key not configured"
-        end)
+                 w["code"] == "interpretation_fallback" &&
+                   w["details"]["reason"] == "API key not configured"
+               end)
       end
     end
 
@@ -183,24 +195,25 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
       mock_result = build_mock_analysis_result()
 
       with_mocked_analysis mock_result do
-        conn = post(conn, @analyze_endpoint <> "?interpret=true", %{
-          "content" => "Test content",
-          "platform" => "instagram"
-        })
+        conn =
+          post(conn, @analyze_endpoint <> "?interpret=true", %{
+            "content" => "Test content",
+            "platform" => "instagram"
+          })
 
         assert %{
-          "interpretation" => interpretation,
-          "meta" => %{"warnings" => warnings}
-        } = json_response(conn, 200)
+                 "interpretation" => interpretation,
+                 "meta" => %{"warnings" => warnings}
+               } = json_response(conn, 200)
 
         # Should have fallback interpretation
         assert interpretation["headline"] =~ "Analysis complete"
 
         # Should have timeout warning
         assert Enum.any?(warnings, fn w ->
-          w["code"] == "interpretation_fallback" &&
-          w["details"]["reason"] == "Request timeout"
-        end)
+                 w["code"] == "interpretation_fallback" &&
+                   w["details"]["reason"] == "Request timeout"
+               end)
       end
     after
       Application.delete_env(:sparkline, :http_client)
@@ -212,16 +225,17 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
 
       defmodule InvalidJSONHTTPClient do
         def post(_url, _opts) do
-          {:ok, %{
-            status: 200,
-            body: %{
-              "content" => [
-                %{
-                  "text" => "This is not JSON, just plain text"
-                }
-              ]
-            }
-          }}
+          {:ok,
+           %{
+             status: 200,
+             body: %{
+               "content" => [
+                 %{
+                   "text" => "This is not JSON, just plain text"
+                 }
+               ]
+             }
+           }}
         end
       end
 
@@ -230,14 +244,15 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
       mock_result = build_mock_analysis_result()
 
       with_mocked_analysis mock_result do
-        conn = post(conn, @analyze_endpoint <> "?interpret=true", %{
-          "content" => "Test content",
-          "platform" => "tiktok"
-        })
+        conn =
+          post(conn, @analyze_endpoint <> "?interpret=true", %{
+            "content" => "Test content",
+            "platform" => "tiktok"
+          })
 
         assert %{
-          "interpretation" => interpretation
-        } = json_response(conn, 200)
+                 "interpretation" => interpretation
+               } = json_response(conn, 200)
 
         # Should still have valid interpretation (fallback)
         assert is_binary(interpretation["headline"])
@@ -257,10 +272,11 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
 
       with_mocked_analysis mock_result do
         # First request without interpret param
-        conn1 = post(conn, @analyze_endpoint, %{
-          "content" => "Test content",
-          "platform" => "x"
-        })
+        conn1 =
+          post(conn, @analyze_endpoint, %{
+            "content" => "Test content",
+            "platform" => "x"
+          })
 
         response1 = json_response(conn1, 200)
 
@@ -281,10 +297,11 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
       mock_result = build_mock_analysis_result()
 
       with_mocked_analysis mock_result do
-        conn = post(conn, @analyze_endpoint, %{
-          "content" => "Test content",
-          "platform" => "x"
-        })
+        conn =
+          post(conn, @analyze_endpoint, %{
+            "content" => "Test content",
+            "platform" => "x"
+          })
 
         assert %{"interpretation" => interpretation} = json_response(conn, 200)
 
@@ -313,11 +330,15 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
         assert json_response(conn1, 200)
 
         # String "false"
-        conn2 = post(build_conn(), @analyze_endpoint <> "?interpret=false", %{"content" => "Test"})
+        conn2 =
+          post(build_conn(), @analyze_endpoint <> "?interpret=false", %{"content" => "Test"})
+
         assert json_response(conn2, 200)
 
         # Invalid value treated as false
-        conn3 = post(build_conn(), @analyze_endpoint <> "?interpret=maybe", %{"content" => "Test"})
+        conn3 =
+          post(build_conn(), @analyze_endpoint <> "?interpret=maybe", %{"content" => "Test"})
+
         response = json_response(conn3, 200)
         # Should use default behavior (no LLM)
         warnings = get_in(response, ["meta", "warnings"]) || []
@@ -330,11 +351,13 @@ defmodule SparklineWeb.SparklineAnalyzeInterpretationTest do
 
       with_mocked_analysis mock_result do
         # interpret in body should be ignored - only query param matters
-        conn = post(conn, @analyze_endpoint, %{
-          "content" => "Test content",
-          "platform" => "x",
-          "interpret" => true  # This should be ignored
-        })
+        conn =
+          post(conn, @analyze_endpoint, %{
+            "content" => "Test content",
+            "platform" => "x",
+            # This should be ignored
+            "interpret" => true
+          })
 
         response = json_response(conn, 200)
 

@@ -11,7 +11,7 @@ defmodule Sparkline.AnalysisFixtures do
   def analysis_fixture(attrs \\ %{}) do
     workspace_id =
       attrs[:workspace_id] ||
-      Sparkline.WorkspaceFixtures.workspace_fixture().id
+        Sparkline.WorkspaceFixtures.workspace_fixture().id
 
     defaults = %{
       workspace_id: workspace_id,
@@ -47,12 +47,13 @@ defmodule Sparkline.AnalysisFixtures do
   """
   def analysis_list_fixture(count, workspace_id, base_attrs \\ %{}) do
     for i <- 1..count do
-      attrs = Map.merge(base_attrs, %{
-        workspace_id: workspace_id,
-        input_content: "Analysis #{i}",
-        # Stagger timestamps to test ordering
-        inserted_at: DateTime.utc_now() |> DateTime.add(i * 10, :second)
-      })
+      attrs =
+        Map.merge(base_attrs, %{
+          workspace_id: workspace_id,
+          input_content: "Analysis #{i}",
+          # Stagger timestamps to test ordering
+          inserted_at: DateTime.utc_now() |> DateTime.add(i * 10, :second)
+        })
 
       analysis_fixture(attrs)
     end

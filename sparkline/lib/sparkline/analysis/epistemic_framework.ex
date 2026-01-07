@@ -66,23 +66,56 @@ defmodule Sparkline.Analysis.EpistemicFramework do
             [%{type: :positive, strength: 0.7, reason: "Good brief Instagram caption"}]
 
           {"instagram", l} when l < 40 ->
-            [%{type: :negative, strength: 0.3, reason: "Very brief, consider adding more context"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.3,
+                reason: "Very brief, consider adding more context"
+              }
+            ]
 
           {"instagram", l} when l > 500 ->
-            [%{type: :negative, strength: 0.4, reason: "Consider breaking into carousel for better readability"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.4,
+                reason: "Consider breaking into carousel for better readability"
+              }
+            ]
 
           # Twitter/X: Check against centralized limits
           {platform, l} when platform in ["x", "twitter"] ->
             limit = PlatformLimits.get_character_limit(platform)
+
             if l > limit do
-              [%{type: :negative, strength: 0.8, reason: "Exceeds #{String.capitalize(platform)} character limit"}]
+              [
+                %{
+                  type: :negative,
+                  strength: 0.8,
+                  reason: "Exceeds #{String.capitalize(platform)} character limit"
+                }
+              ]
             else
               # Check optimal length
               case PlatformLimits.get_optimal_length(platform) do
                 {min, max} when l >= min and l <= max ->
-                  [%{type: :positive, strength: 0.9, reason: "Optimal #{String.capitalize(platform)} engagement length"}]
+                  [
+                    %{
+                      type: :positive,
+                      strength: 0.9,
+                      reason: "Optimal #{String.capitalize(platform)} engagement length"
+                    }
+                  ]
+
                 {_min, _max} when l < 20 ->
-                  [%{type: :negative, strength: 0.5, reason: "Too brief even for #{String.capitalize(platform)}"}]
+                  [
+                    %{
+                      type: :negative,
+                      strength: 0.5,
+                      reason: "Too brief even for #{String.capitalize(platform)}"
+                    }
+                  ]
+
                 _ ->
                   []
               end
@@ -90,7 +123,13 @@ defmodule Sparkline.Analysis.EpistemicFramework do
 
           # LinkedIn: Requires substantial content (100+ chars minimum)
           {"linkedin", l} when l < 100 ->
-            [%{type: :negative, strength: 0.9, reason: "Too brief for professional platform - needs substance"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.9,
+                reason: "Too brief for professional platform - needs substance"
+              }
+            ]
 
           {"linkedin", l} when l >= 200 and l <= 1000 ->
             [%{type: :positive, strength: 0.8, reason: "Professional content length"}]
@@ -100,7 +139,13 @@ defmodule Sparkline.Analysis.EpistemicFramework do
             [%{type: :positive, strength: 0.8, reason: "Perfect brief TikTok caption"}]
 
           {"tiktok", l} when l > 300 ->
-            [%{type: :negative, strength: 0.5, reason: "Too long for TikTok - let the video tell the story"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.5,
+                reason: "Too long for TikTok - let the video tell the story"
+              }
+            ]
 
           # Generic fallback for unknown platforms
           {_, l} when l < 50 ->
@@ -122,13 +167,25 @@ defmodule Sparkline.Analysis.EpistemicFramework do
         case {features[:platform], length(Map.get(features, :hashtags, []))} do
           # Instagram: 5-8 hashtags optimal, up to 30 allowed
           {"instagram", 0} ->
-            [%{type: :negative, strength: 0.7, reason: "Add hashtags for Instagram discoverability"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.7,
+                reason: "Add hashtags for Instagram discoverability"
+              }
+            ]
 
           {"instagram", n} when n >= 5 and n <= 8 ->
             [%{type: :positive, strength: 0.9, reason: "Perfect hashtag count for Instagram"}]
 
           {"instagram", n} when n > 15 ->
-            [%{type: :negative, strength: 0.4, reason: "Consider reducing hashtags for cleaner aesthetic"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.4,
+                reason: "Consider reducing hashtags for cleaner aesthetic"
+              }
+            ]
 
           # X/Twitter: 1-2 hashtags maximum
           {platform, n} when platform in ["x", "twitter"] and n > 3 ->
@@ -153,7 +210,13 @@ defmodule Sparkline.Analysis.EpistemicFramework do
             [%{type: :negative, strength: 0.4, reason: "Consider adding hashtags"}]
 
           {_, n} when n > 10 ->
-            [%{type: :negative, strength: 0.5, reason: "May appear spammy with too many hashtags"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.5,
+                reason: "May appear spammy with too many hashtags"
+              }
+            ]
 
           {_, n} when n >= 2 and n <= 5 ->
             [%{type: :positive, strength: 0.7, reason: "Good hashtag balance"}]
@@ -164,6 +227,7 @@ defmodule Sparkline.Analysis.EpistemicFramework do
 
     # Engagement triggers
     engagement_triggers = Map.get(features, :engagement_triggers, [])
+
     evidence =
       evidence ++
         Enum.map(engagement_triggers, fn trigger ->
@@ -183,7 +247,13 @@ defmodule Sparkline.Analysis.EpistemicFramework do
 
           # LinkedIn: Minimal emojis preferred
           {"linkedin", n} when n > 3 ->
-            [%{type: :negative, strength: 0.4, reason: "Too many emojis for professional platform"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.4,
+                reason: "Too many emojis for professional platform"
+              }
+            ]
 
           {"linkedin", n} when n == 1 ->
             [%{type: :positive, strength: 0.5, reason: "Subtle emoji usage appropriate"}]

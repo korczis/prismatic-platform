@@ -39,13 +39,17 @@ defmodule Sparkline.Analysis.NonsenseDetectorTest do
       # Very hard to detect true gibberish without false positives
       # These are better caught by other rules (low diversity, keyboard mash)
       # Removing overly strict test cases
-      assert {:nonsense, "random_gibberish"} = NonsenseDetector.detect("zxqp wqrt plkm nbvc dfgh zxqp wqrt plkm nbvc")
+      assert {:nonsense, "random_gibberish"} =
+               NonsenseDetector.detect("zxqp wqrt plkm nbvc dfgh zxqp wqrt plkm nbvc")
     end
 
     test "accepts valid content" do
       assert {:ok, :valid} = NonsenseDetector.detect("This is a valid sentence with meaning.")
       assert {:ok, :valid} = NonsenseDetector.detect("Hello world, how are you today?")
-      assert {:ok, :valid} = NonsenseDetector.detect("The quick brown fox jumps over the lazy dog")
+
+      assert {:ok, :valid} =
+               NonsenseDetector.detect("The quick brown fox jumps over the lazy dog")
+
       assert {:ok, :valid} = NonsenseDetector.detect("AI technology is advancing rapidly in 2024")
     end
 
@@ -73,6 +77,7 @@ defmodule Sparkline.Analysis.NonsenseDetectorTest do
       The digital revolution continues to reshape our world in unexpected ways,
       affecting everything from how we work to how we socialize and entertain ourselves.
       """
+
       assert {:ok, :valid} = NonsenseDetector.detect(essay)
 
       # Technical documentation
@@ -82,6 +87,7 @@ defmodule Sparkline.Analysis.NonsenseDetectorTest do
       character frequency analysis, pattern matching, and entropy calculations to
       determine whether the input contains meaningful content or is simply random noise.
       """
+
       assert {:ok, :valid} = NonsenseDetector.detect(tech_doc)
     end
 
@@ -117,8 +123,14 @@ defmodule Sparkline.Analysis.NonsenseDetectorTest do
     end
 
     test "all interpretations have required fields" do
-      reasons = ["empty_input", "input_too_short", "repetitive_characters",
-                 "keyboard_mashing", "low_character_diversity", "random_gibberish"]
+      reasons = [
+        "empty_input",
+        "input_too_short",
+        "repetitive_characters",
+        "keyboard_mashing",
+        "low_character_diversity",
+        "random_gibberish"
+      ]
 
       for reason <- reasons do
         interpretation = NonsenseDetector.get_nonsense_interpretation(reason)

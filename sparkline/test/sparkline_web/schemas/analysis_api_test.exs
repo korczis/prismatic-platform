@@ -52,7 +52,7 @@ defmodule SparklineWeb.Schemas.AnalysisApiTest do
 
       # Verify platform enum
       platform_prop = schema.properties[:platform]
-      assert platform_prop.enum == ["x", "linkedin", "instagram", "tiktok", "threads"]
+      assert platform_prop.enum == ["x", "linkedin", "instagram", "tiktok", "facebook"]
     end
 
     test "AnalysisResponse schema has correct structure" do

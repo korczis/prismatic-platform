@@ -75,7 +75,9 @@ defmodule Sparkline.Auth.User do
           :metadata
         ])
         |> validate_required([:email])
-        |> validate_format(:email, ~r/^[^\s]+@[^\s]+$/, message: "must have the @ sign and no spaces")
+        |> validate_format(:email, ~r/^[^\s]+@[^\s]+$/,
+          message: "must have the @ sign and no spaces"
+        )
         |> validate_length(:email, max: 160)
         |> unique_constraint(:email)
 
@@ -263,17 +265,19 @@ defmodule Sparkline.Auth.User do
     now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
 
     # Convert IP tuples to EctoNetwork.INET structs
-    current_ip = case ip_address do
-      nil -> nil
-      tuple when is_tuple(tuple) -> %Postgrex.INET{address: tuple}
-      _ -> nil
-    end
+    current_ip =
+      case ip_address do
+        nil -> nil
+        tuple when is_tuple(tuple) -> %Postgrex.INET{address: tuple}
+        _ -> nil
+      end
 
-    last_ip = case user.current_sign_in_ip do
-      nil -> current_ip
-      %Postgrex.INET{} = ip -> ip
-      _ -> current_ip
-    end
+    last_ip =
+      case user.current_sign_in_ip do
+        nil -> current_ip
+        %Postgrex.INET{} = ip -> ip
+        _ -> current_ip
+      end
 
     user
     |> change(%{

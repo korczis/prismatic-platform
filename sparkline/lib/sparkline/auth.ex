@@ -112,7 +112,8 @@ defmodule Sparkline.Auth do
       method: conn.method,
       ip_address: get_ip_address(conn),
       user_agent: get_user_agent(conn),
-      request_id: get_request_id(conn)
+      request_id: get_request_id(conn),
+      inserted_at: DateTime.utc_now()
     })
     |> Repo.insert()
 
@@ -391,10 +392,12 @@ defmodule Sparkline.Auth do
     case Repo.insert(user_token) do
       {:ok, _token_record} ->
         # Return user with virtual token fields populated for test compatibility
-        updated_user = %{user |
-          confirmation_token: encoded_token,
-          confirmation_sent_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+        updated_user = %{
+          user
+          | confirmation_token: encoded_token,
+            confirmation_sent_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
         }
+
         {:ok, updated_user}
 
       {:error, reason} ->
@@ -416,10 +419,12 @@ defmodule Sparkline.Auth do
     case Repo.insert(user_token) do
       {:ok, _token_record} ->
         # Return user with virtual token fields populated for test compatibility
-        updated_user = %{user |
-          reset_password_token: encoded_token,
-          reset_password_sent_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+        updated_user = %{
+          user
+          | reset_password_token: encoded_token,
+            reset_password_sent_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
         }
+
         {:ok, updated_user}
 
       {:error, reason} ->
@@ -480,8 +485,25 @@ defmodule Sparkline.Auth do
     forwarded_for = Plug.Conn.get_req_header(conn, "x-forwarded-for")
 
     case forwarded_for do
-      [h | _] -> h |> String.split(",") |> List.first() |> String.trim()
-      [] -> to_string(:inet.ntoa(conn.remote_ip))
+      [h | _] ->
+        h |> String.split(",") |> List.first() |> String.trim()
+
+      [] ->
+        # Convert tuple IP to string properly
+        case conn.remote_ip do
+          {a, b, c, d} ->
+            "#{a}.#{b}.#{c}.#{d}"
+
+          {a, b, c, d, e, f, g, h} ->
+            # Format IPv6 address
+            "#{Integer.to_string(a, 16)}:#{Integer.to_string(b, 16)}:#{Integer.to_string(c, 16)}:#{Integer.to_string(d, 16)}:#{Integer.to_string(e, 16)}:#{Integer.to_string(f, 16)}:#{Integer.to_string(g, 16)}:#{Integer.to_string(h, 16)}"
+
+          nil ->
+            "127.0.0.1"
+
+          _ ->
+            "127.0.0.1"
+        end
     end
   end
 

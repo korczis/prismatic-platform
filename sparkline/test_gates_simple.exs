@@ -20,8 +20,11 @@ distribution = %{
 follower_count = 5000
 
 IO.puts("Testing PlatformGates.evaluate_gates...")
+
 try do
-  result = Sparkline.Core.PlatformGates.evaluate_gates(distribution, follower_count: follower_count)
+  result =
+    Sparkline.Core.PlatformGates.evaluate_gates(distribution, follower_count: follower_count)
+
   IO.puts("✅ SUCCESS!")
   IO.inspect(result, label: "Result", limit: :infinity)
   IO.puts("\nKeys: #{inspect(Map.keys(result))}")

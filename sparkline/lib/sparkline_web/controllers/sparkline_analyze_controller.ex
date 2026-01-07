@@ -30,9 +30,19 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   use OpenApiSpex.ControllerSpecs
 
   alias Sparkline.PlatformIntelligence.Builder, as: PlatformIntelligenceBuilder
+  alias Sparkline.Billing.LedgerIntegration
   alias SparklineWeb.JsonUtils
 
-  alias Sparkline.Analysis.{Analysis, Analyzer, Decision, Input, InterpretationLayer, InterpretationLLM, NonsenseDetector}
+  alias Sparkline.Analysis.{
+    Analysis,
+    Analyzer,
+    Decision,
+    Input,
+    InterpretationLayer,
+    InterpretationLLM,
+    NonsenseDetector
+  }
+
   alias Sparkline.Image.{CloudinaryGateway, Ingestor}
   alias Sparkline.Vision.Analyzer, as: VisionAnalyzer
   # Used in OpenApiSpex operation specs
@@ -108,7 +118,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
            summary: "Text-only analysis",
            description: "Analyze text content for virality and engagement",
            value: %{
-             "content" => "🚀 Just launched our new AI-powered content optimization platform! After 18 months of development, we're finally ready to help content creators 10x their engagement.",
+             "content" =>
+               "🚀 Just launched our new AI-powered content optimization platform! After 18 months of development, we're finally ready to help content creators 10x their engagement.",
              "platform" => "linkedin"
            }
          },
@@ -124,7 +135,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
            summary: "Combined text + image (URL)",
            description: "Analyze both text and image together for comprehensive insights",
            value: %{
-             "content" => "Check out this amazing sunset from my latest adventure! 🌅 Nature never ceases to amaze me.",
+             "content" =>
+               "Check out this amazing sunset from my latest adventure! 🌅 Nature never ceases to amaze me.",
              "image_url" => "https://images.unsplash.com/photo-1506905925346-21bda4d32df4",
              "platform" => "instagram",
              "timing" => "evening"
@@ -135,18 +147,63 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       200 =>
         {"Analysis completed successfully", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineAnalyzeResponse"}},
-      400 => {"Invalid request", "application/json",
-              %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineErrorResponse"}},
-      422 => {"Validation error", "application/json",
-              %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineErrorResponse"}},
-      500 => {"Analysis failed", "application/json",
-              %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineErrorResponse"}}
+      400 =>
+        {"Invalid request", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineErrorResponse"}},
+      422 =>
+        {"Validation error", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineErrorResponse"}},
+      500 =>
+        {"Analysis failed", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineErrorResponse"}}
     }
   )
 
   def analyze(conn, params) do
-    # Create canonical input
-    input = Input.from_params(params)
+    # Get workspace from auth context
+    workspace_id = conn.assigns[:current_workspace_id]
+    request_id = Ecto.UUID.generate()
+
+    # SECURITY: Check credits before any processing
+    case LedgerIntegration.check_quota(workspace_id, "analysis", 1) do
+      {:ok, :within_quota, _} ->
+        # Consume credit atomically
+        try do
+          LedgerIntegration.consume_credits!(workspace_id, request_id)
+          # Continue with analysis...
+          perform_analysis(conn, params, request_id)
+        rescue
+          Sparkline.Billing.InsufficientCreditsException ->
+            conn
+            |> put_status(:payment_required)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "insufficient_credits",
+                message: "No credits available. Please purchase credits.",
+                upgrade_url: "/billing"
+              }
+            })
+            |> halt()
+        end
+
+      {:error, :quota_exceeded, _} ->
+        conn
+        |> put_status(:payment_required)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "insufficient_credits",
+            message: "No credits available. Please purchase credits.",
+            upgrade_url: "/billing"
+          }
+        })
+        |> halt()
+    end
+  end
+
+  # Extract main analysis logic to separate function
+  defp perform_analysis(conn, params, request_id) do
+    # Create canonical input with request_id
+    input = Input.from_params(params) |> Map.put(:request_id, request_id)
 
     # Check for interpret query parameter
     interpret = params["interpret"] == "true" || params["interpret"] == true
@@ -287,7 +344,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           error: %{
             code: "image_invalid_content_type",
             message: "Invalid Content-Type header",
-            details: "Server returned non-image Content-Type. Expected image/* or application/octet-stream"
+            details:
+              "Server returned non-image Content-Type. Expected image/* or application/octet-stream"
           }
         })
 
@@ -341,7 +399,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         |> JsonUtils.safe_json(%{
           error: %{
             code: "invalid_platform",
-            message: "Platform must be one of: linkedin, x, instagram, tiktok, threads",
+            message: "Platform must be one of: linkedin, x, instagram, tiktok, facebook, threads",
             details: "Use a supported social media platform identifier"
           }
         })
@@ -408,7 +466,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           error: %{
             code: "vision_provider_required",
             message: "No vision provider available",
-            details: "Vision analysis requires a configured provider with API key (strict mode enabled)"
+            details:
+              "Vision analysis requires a configured provider with API key (strict mode enabled)"
           }
         })
 
@@ -469,7 +528,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             decision: "cannot_analyze",
             decision_label: "Cannot Analyze",
             reason: "image_too_large",
-            message: "We attempted to resize your image for analysis, but it exceeded technical limits. Please upload an image with maximum dimension 4096px or smaller.",
+            message:
+              "We attempted to resize your image for analysis, but it exceeded technical limits. Please upload an image with maximum dimension 4096px or smaller.",
             score: nil,
             confidence: nil,
             uncertainty: nil
@@ -500,7 +560,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             decision: "cannot_analyze",
             decision_label: "Cannot Analyze",
             reason: "image_too_large",
-            message: "We attempted to resize your image for analysis, but it exceeded technical limits. Please upload an image with maximum dimension 4096px or smaller.",
+            message:
+              "We attempted to resize your image for analysis, but it exceeded technical limits. Please upload an image with maximum dimension 4096px or smaller.",
             score: nil,
             confidence: nil,
             uncertainty: nil
@@ -536,7 +597,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           error: %{
             code: "image_analysis_rejected",
             message: "Image analysis rejected",
-            details: "The image could not be analyzed. Please ensure it meets size and format requirements."
+            details:
+              "The image could not be analyzed. Please ensure it meets size and format requirements."
           }
         })
 
@@ -569,7 +631,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           error: %{
             code: "image_gateway_failed",
             message: "Image gateway transformation failed",
-            details: "Unable to process image through optimization gateway. Please try again later."
+            details:
+              "Unable to process image through optimization gateway. Please try again later."
           }
         })
 
@@ -636,6 +699,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             request_id: input.request_id,
             ingestion_error: reason
           )
+
           error
       end
     rescue
@@ -649,9 +713,11 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   defp analyze_vision(input, image_bytes) do
     # Track vision analysis telemetry
     vision_start_time = System.monotonic_time(:native)
+
     vision_metadata = %{
       request_id: input.request_id,
-      provider: "anthropic", # ENFORCEMENT: Always Anthropic
+      # ENFORCEMENT: Always Anthropic
+      provider: "anthropic",
       platform: input.platform
     }
 
@@ -671,19 +737,21 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     result = VisionAnalyzer.analyze(image_bytes, vision_opts)
 
     # Calculate duration
-    vision_duration_ms = System.convert_time_unit(
-      System.monotonic_time() - vision_start_time,
-      :native,
-      :millisecond
-    )
+    vision_duration_ms =
+      System.convert_time_unit(
+        System.monotonic_time() - vision_start_time,
+        :native,
+        :millisecond
+      )
 
     case result do
       {:ok, vision_result} ->
         # Emit success telemetry
-        stop_metadata = Map.merge(vision_metadata, %{
-          duration_ms: vision_duration_ms,
-          confidence: Map.get(vision_result, :confidence, 0.5)
-        })
+        stop_metadata =
+          Map.merge(vision_metadata, %{
+            duration_ms: vision_duration_ms,
+            confidence: Map.get(vision_result, :confidence, 0.5)
+          })
 
         :telemetry.execute(
           [:sparkline, :vision, :stop],
@@ -698,15 +766,18 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         )
 
         # Enrich input with vision results
-        enriched_input = %{input |
-          input_metadata: Map.merge(input.input_metadata, %{
-            "vision_results" => vision_result,
-            "vision_status" => "success",
-            "vision_duration_ms" => vision_duration_ms,
-            "image_bytes_processed" => byte_size(image_bytes),
-            "vision_analyzed" => true
-          })
+        enriched_input = %{
+          input
+          | input_metadata:
+              Map.merge(input.input_metadata, %{
+                "vision_results" => vision_result,
+                "vision_status" => "success",
+                "vision_duration_ms" => vision_duration_ms,
+                "image_bytes_processed" => byte_size(image_bytes),
+                "vision_analyzed" => true
+              })
         }
+
         {:ok, enriched_input}
 
       {:error, {:vision_rejected, rejection_data}} ->
@@ -718,27 +789,32 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   end
 
   defp handle_vision_rejection(input, rejection_data, vision_metadata, vision_duration_ms) do
-    {rejection_reason, _rejection_meta} = case rejection_data do
-      {reason, meta} when is_atom(reason) and is_map(meta) ->
-        {reason, meta}
-      %{} = meta ->
-        {Map.get(meta, :rejection_reason, :unknown), meta}
-      _ ->
-        {:unknown, %{}}
-    end
+    {rejection_reason, _rejection_meta} =
+      case rejection_data do
+        {reason, meta} when is_atom(reason) and is_map(meta) ->
+          {reason, meta}
 
-    Logger.warning("Vision analysis rejected during preflight for #{input.request_id}: #{rejection_reason}",
+        %{} = meta ->
+          {Map.get(meta, :rejection_reason, :unknown), meta}
+
+        _ ->
+          {:unknown, %{}}
+      end
+
+    Logger.warning(
+      "Vision analysis rejected during preflight for #{input.request_id}: #{rejection_reason}",
       request_id: input.request_id,
       duration_ms: vision_duration_ms,
       rejection_reason: rejection_reason
     )
 
     # Emit rejection telemetry
-    rejection_telemetry_meta = Map.merge(vision_metadata, %{
-      duration_ms: vision_duration_ms,
-      rejection_reason: rejection_reason,
-      preflight_failed: true
-    })
+    rejection_telemetry_meta =
+      Map.merge(vision_metadata, %{
+        duration_ms: vision_duration_ms,
+        rejection_reason: rejection_reason,
+        preflight_failed: true
+      })
 
     :telemetry.execute(
       [:sparkline, :vision, :rejected],
@@ -747,24 +823,26 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     )
 
     # Map preflight rejection reasons to user-friendly error codes
-    error_code = case rejection_reason do
-      :resize_timeout -> :image_resize_timeout
-      :resize_failed -> :image_resize_failed
-      :resize_error -> :image_resize_failed
-      :invalid_format -> :image_invalid_format
-      :invalid_input -> :image_invalid_input
-      :preflight_crash -> :image_processing_failed
-      _ -> :image_analysis_rejected
-    end
+    error_code =
+      case rejection_reason do
+        :resize_timeout -> :image_resize_timeout
+        :resize_failed -> :image_resize_failed
+        :resize_error -> :image_resize_failed
+        :invalid_format -> :image_invalid_format
+        :invalid_input -> :image_invalid_input
+        :preflight_crash -> :image_processing_failed
+        _ -> :image_analysis_rejected
+      end
 
     {:error, error_code}
   end
 
   defp handle_vision_error(input, reason, vision_metadata, vision_duration_ms) do
-    error_metadata = Map.merge(vision_metadata, %{
-      duration_ms: vision_duration_ms,
-      error_code: reason
-    })
+    error_metadata =
+      Map.merge(vision_metadata, %{
+        duration_ms: vision_duration_ms,
+        error_code: reason
+      })
 
     :telemetry.execute(
       [:sparkline, :vision, :error],
@@ -788,96 +866,100 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     # ALPHA SQUAD: Safety wrapper for image ingestion
     try do
       # STRICT ENFORCEMENT: Transform ALL HTTP(S) URLs through Cloudinary
-      transformed_source = case image_source do
-        # Data URIs starting with "data:" are rejected in strict mode
-        "data:" <> _ = _data_uri ->
-          Logger.error("Data URI not supported in image_url field",
-            request_id: input.request_id
-          )
-          {:cloudinary_error, :data_uri_not_supported}
+      transformed_source =
+        case image_source do
+          # Data URIs starting with "data:" are rejected in strict mode
+          "data:" <> _ = _data_uri ->
+            Logger.error("Data URI not supported in image_url field",
+              request_id: input.request_id
+            )
 
-        # HTTP(S) URLs MUST go through Cloudinary - NO EXCEPTIONS
-        url when is_binary(url) ->
-          case CloudinaryGateway.transform_url(url, request_id: input.request_id) do
-            {:ok, cloudinary_url} ->
-              Logger.info("Using Cloudinary gateway for image",
-                request_id: input.request_id,
-                original_url: url,
-                cloudinary_url: cloudinary_url
-              )
+            {:cloudinary_error, :data_uri_not_supported}
 
-              # Emit telemetry for gateway usage
-              :telemetry.execute(
-                [:sparkline, :cloudinary, :gateway, :used],
-                %{count: 1},
-                %{
+          # HTTP(S) URLs MUST go through Cloudinary - NO EXCEPTIONS
+          url when is_binary(url) ->
+            case CloudinaryGateway.transform_url(url, request_id: input.request_id) do
+              {:ok, cloudinary_url} ->
+                Logger.info("Using Cloudinary gateway for image",
                   request_id: input.request_id,
-                  platform: input.platform,
                   original_url: url,
-                  transformed_url: cloudinary_url
-                }
-              )
+                  cloudinary_url: cloudinary_url
+                )
 
-              cloudinary_url
+                # Emit telemetry for gateway usage
+                :telemetry.execute(
+                  [:sparkline, :cloudinary, :gateway, :used],
+                  %{count: 1},
+                  %{
+                    request_id: input.request_id,
+                    platform: input.platform,
+                    original_url: url,
+                    transformed_url: cloudinary_url
+                  }
+                )
 
-            {:error, :cloudinary_not_configured} ->
-              # Configuration error - return service unavailable
-              Logger.error("Cloudinary gateway not configured",
-                request_id: input.request_id
-              )
+                cloudinary_url
 
-              # Emit error telemetry
-              :telemetry.execute(
-                [:sparkline, :cloudinary, :gateway, :failed],
-                %{count: 1},
-                %{
-                  request_id: input.request_id,
-                  error: :cloudinary_not_configured
-                }
-              )
+              {:error, :cloudinary_not_configured} ->
+                # Configuration error - return service unavailable
+                Logger.error("Cloudinary gateway not configured",
+                  request_id: input.request_id
+                )
 
-              # Return special error marker
-              {:cloudinary_error, :cloudinary_not_configured}
+                # Emit error telemetry
+                :telemetry.execute(
+                  [:sparkline, :cloudinary, :gateway, :failed],
+                  %{count: 1},
+                  %{
+                    request_id: input.request_id,
+                    error: :cloudinary_not_configured
+                  }
+                )
 
-            {:error, :data_uri_not_supported} ->
-              # Data URI in image_url field - reject
-              Logger.error("Data URI not supported in image_url field",
-                request_id: input.request_id
-              )
-              {:cloudinary_error, :data_uri_not_supported}
+                # Return special error marker
+                {:cloudinary_error, :cloudinary_not_configured}
 
-            {:error, :invalid_url} ->
-              # Invalid URL format
-              Logger.error("Invalid URL format",
-                request_id: input.request_id
-              )
-              {:cloudinary_error, :invalid_url}
+              {:error, :data_uri_not_supported} ->
+                # Data URI in image_url field - reject
+                Logger.error("Data URI not supported in image_url field",
+                  request_id: input.request_id
+                )
 
-            {:error, reason} ->
-              # Other transformation error - NO FALLBACK
-              Logger.error("Cloudinary gateway transformation failed",
-                request_id: input.request_id,
-                error: reason
-              )
+                {:cloudinary_error, :data_uri_not_supported}
 
-              # Emit error telemetry
-              :telemetry.execute(
-                [:sparkline, :cloudinary, :gateway, :failed],
-                %{count: 1},
-                %{
+              {:error, :invalid_url} ->
+                # Invalid URL format
+                Logger.error("Invalid URL format",
+                  request_id: input.request_id
+                )
+
+                {:cloudinary_error, :invalid_url}
+
+              {:error, reason} ->
+                # Other transformation error - NO FALLBACK
+                Logger.error("Cloudinary gateway transformation failed",
                   request_id: input.request_id,
                   error: reason
-                }
-              )
+                )
 
-              # Return error marker
-              {:cloudinary_error, reason}
-          end
+                # Emit error telemetry
+                :telemetry.execute(
+                  [:sparkline, :cloudinary, :gateway, :failed],
+                  %{count: 1},
+                  %{
+                    request_id: input.request_id,
+                    error: reason
+                  }
+                )
 
-        _ ->
-          # Invalid source type
-          {:cloudinary_error, :invalid_url}
-      end
+                # Return error marker
+                {:cloudinary_error, reason}
+            end
+
+          _ ->
+            # Invalid source type
+            {:cloudinary_error, :invalid_url}
+        end
 
       # Check for Cloudinary transformation error
       case transformed_source do
@@ -898,6 +980,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           Logger.error("Cloudinary gateway error: #{inspect(reason)}",
             request_id: input.request_id
           )
+
           {:error, :image_gateway_failed}
 
         source when is_binary(source) ->
@@ -915,6 +998,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
                 request_id: input.request_id,
                 ingestion_error: reason
               )
+
               error
           end
 
@@ -923,6 +1007,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           Logger.error("Image processing failed before ingestion: #{inspect(reason)}",
             request_id: input.request_id
           )
+
           {:error, reason}
       end
     rescue
@@ -936,11 +1021,12 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   defp build_analysis_from_input(%Input{} = input) do
     # Create Analysis struct from canonical input
     # For image-only input, provide a minimal placeholder content
-    content = case {input.content, input.input_type} do
-      {nil, :image} -> "[Image-only content]"
-      {"", :image} -> "[Image-only content]"
-      {c, _} -> c || ""
-    end
+    content =
+      case {input.content, input.input_type} do
+        {nil, :image} -> "[Image-only content]"
+        {"", :image} -> "[Image-only content]"
+        {c, _} -> c || ""
+      end
 
     %Analysis{
       input_content: content,
@@ -959,23 +1045,26 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     start_time = System.monotonic_time(:millisecond)
 
     # Check for test mock data (only when explicitly configured in tests)
-    result = if Application.get_env(:sparkline, :test_mock_analysis) do
-      mock_result = Application.get_env(:sparkline, :test_mock_analysis)
-      {:ok, mock_result}
-    else
-      # Always execute CORE analysis with input context
-      analysis_with_vision = maybe_inject_vision_results(analysis, input)
-      Analyzer.analyze_core(analysis_with_vision)
-    end
+    result =
+      if Application.get_env(:sparkline, :test_mock_analysis) do
+        mock_result = Application.get_env(:sparkline, :test_mock_analysis)
+        {:ok, mock_result}
+      else
+        # Always execute CORE analysis with input context
+        analysis_with_vision = maybe_inject_vision_results(analysis, input)
+        Analyzer.analyze_core(analysis_with_vision)
+      end
 
     # Add processing time to result
     case result do
       {:ok, analysis_result} ->
         processing_time = System.monotonic_time(:millisecond) - start_time
-        enriched_result = analysis_result
-        |> Map.put(:processing_time_ms, processing_time)
-        |> Map.put(:input_type, input.input_type)
-        |> Map.put(:had_vision, input.input_metadata["vision_status"] == "success")
+
+        enriched_result =
+          analysis_result
+          |> Map.put(:processing_time_ms, processing_time)
+          |> Map.put(:input_type, input.input_type)
+          |> Map.put(:had_vision, input.input_metadata["vision_status"] == "success")
 
         {:ok, enriched_result}
 
@@ -992,9 +1081,10 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         # Extract traits from vision if available
         vision_traits = extract_vision_traits(vision_results)
 
-        updated_metadata = analysis.input_metadata
-        |> Map.put("vision_traits", vision_traits)
-        |> Map.put("has_vision", true)
+        updated_metadata =
+          analysis.input_metadata
+          |> Map.put("vision_traits", vision_traits)
+          |> Map.put("has_vision", true)
 
         %{analysis | input_metadata: updated_metadata}
 
@@ -1020,6 +1110,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           "confidence" => safe_get_confidence(results),
           "algorithmic_signals" => Map.get(results, :algorithmic_analysis, %{})
         }
+
       _ ->
         # Return safe defaults for nil or invalid input
         %{
@@ -1033,9 +1124,11 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
   # Helper to safely get nested map values
   defp safe_map_get(nil, _key, default), do: default
+
   defp safe_map_get(map, key, default) when is_map(map) do
     Map.get(map, key, default)
   end
+
   defp safe_map_get(_, _, default), do: default
 
   # Helper to safely get confidence with default
@@ -1046,6 +1139,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       _ -> 0.5
     end
   end
+
   defp safe_get_confidence(_), do: 0.5
 
   # Fix input_type correctness based on actual vision analysis results
@@ -1106,73 +1200,93 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         vision_analyzed = get_in(input.input_metadata, ["vision_analyzed"]) || false
 
         # Normalize vision status according to requirements
-        normalized_status = case {vision_status, vision_analyzed} do
-          {"success", true} -> "success"    # Provider ran and returned output
-          {"rejected", false} -> "rejected" # Preflight rejection (dimensions, format, etc.)
-          {"failed", true} -> "failed"      # Provider runtime error (was called but failed)
-          {_, false} -> "rejected"          # Any other case where vision didn't run
-          {status, _} -> status             # Fallback to original status
-        end
+        normalized_status =
+          case {vision_status, vision_analyzed} do
+            # Provider ran and returned output
+            {"success", true} -> "success"
+            # Preflight rejection (dimensions, format, etc.)
+            {"rejected", false} -> "rejected"
+            # Provider runtime error (was called but failed)
+            {"failed", true} -> "failed"
+            # Any other case where vision didn't run
+            {_, false} -> "rejected"
+            # Fallback to original status
+            {status, _} -> status
+          end
 
         # Get vision confidence if available
-        vision_confidence = case Map.get(input.input_metadata, "vision_results") do
-          nil ->
-            nil
-          %Sparkline.Vision.AnalysisResult{confidence: confidence} when is_number(confidence) ->
-            # Handle direct number confidence
-            confidence
-          %Sparkline.Vision.AnalysisResult{confidence: confidence_map} when is_map(confidence_map) ->
-            # Access the final confidence from the confidence map
-            Map.get(confidence_map, :final)
-          %Sparkline.Vision.AnalysisResult{confidence: nil} ->
-            # Handle struct with nil confidence
-            nil
-          %Sparkline.Vision.AnalysisResult{} = result ->
-            # Handle any other struct case (shouldn't happen, but be safe)
-            try do
-              case result.confidence do
-                conf when is_number(conf) -> conf
-                conf when is_map(conf) -> Map.get(conf, :final)
+        vision_confidence =
+          case Map.get(input.input_metadata, "vision_results") do
+            nil ->
+              nil
+
+            %Sparkline.Vision.AnalysisResult{confidence: confidence} when is_number(confidence) ->
+              # Handle direct number confidence
+              confidence
+
+            %Sparkline.Vision.AnalysisResult{confidence: confidence_map}
+            when is_map(confidence_map) ->
+              # Access the final confidence from the confidence map
+              Map.get(confidence_map, :final)
+
+            %Sparkline.Vision.AnalysisResult{confidence: nil} ->
+              # Handle struct with nil confidence
+              nil
+
+            %Sparkline.Vision.AnalysisResult{} = result ->
+              # Handle any other struct case (shouldn't happen, but be safe)
+              try do
+                case result.confidence do
+                  conf when is_number(conf) -> conf
+                  conf when is_map(conf) -> Map.get(conf, :final)
+                  _ -> nil
+                end
+              rescue
                 _ -> nil
               end
-            rescue
-              _ -> nil
-            end
-          vision_results when is_map(vision_results) and not is_struct(vision_results) ->
-            # Handle case where it's a plain map (not a struct)
-            case Map.get(vision_results, :confidence) || Map.get(vision_results, "confidence") do
-              nil -> nil
-              conf when is_number(conf) -> conf
-              conf when is_map(conf) -> Map.get(conf, :final) || Map.get(conf, "final")
-              _ -> nil
-            end
-          _ ->
-            nil
-        end
+
+            vision_results when is_map(vision_results) and not is_struct(vision_results) ->
+              # Handle case where it's a plain map (not a struct)
+              case Map.get(vision_results, :confidence) || Map.get(vision_results, "confidence") do
+                nil -> nil
+                conf when is_number(conf) -> conf
+                conf when is_map(conf) -> Map.get(conf, :final) || Map.get(conf, "final")
+                _ -> nil
+              end
+
+            _ ->
+              nil
+          end
 
         # Build warning metadata with JSON-serializable details
-        warning_metadata = case normalized_status do
-          "rejected" ->
-            rejection_reason = get_in(input.input_metadata, ["rejection_reason"])
-            %{
-              warning_code: "vision_rejected",
-              details: %{
-                reason: if(is_atom(rejection_reason), do: Atom.to_string(rejection_reason), else: rejection_reason),
-                error: get_in(input.input_metadata, ["vision_error"])
-              }
-            }
+        warning_metadata =
+          case normalized_status do
+            "rejected" ->
+              rejection_reason = get_in(input.input_metadata, ["rejection_reason"])
 
-          "failed" ->
-            %{
-              warning_code: "vision_failed",
-              details: %{
-                error: get_in(input.input_metadata, ["vision_error"])
+              %{
+                warning_code: "vision_rejected",
+                details: %{
+                  reason:
+                    if(is_atom(rejection_reason),
+                      do: Atom.to_string(rejection_reason),
+                      else: rejection_reason
+                    ),
+                  error: get_in(input.input_metadata, ["vision_error"])
+                }
               }
-            }
 
-          _ ->
-            %{}
-        end
+            "failed" ->
+              %{
+                warning_code: "vision_failed",
+                details: %{
+                  error: get_in(input.input_metadata, ["vision_error"])
+                }
+              }
+
+            _ ->
+              %{}
+          end
 
         base_meta = %{
           status: normalized_status,
@@ -1230,33 +1344,36 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     }
 
     # Generate interpretation based on interpret flag
-    {interpretation, final_warnings} = if interpret do
-      # Try LLM interpretation
-      case InterpretationLLM.interpret(core_analysis) do
-        {:ok, llm_interpretation} ->
-          # Success - use LLM interpretation
-          {llm_interpretation, initial_warnings}
+    {interpretation, final_warnings} =
+      if interpret do
+        # Try LLM interpretation
+        case InterpretationLLM.interpret(core_analysis) do
+          {:ok, llm_interpretation} ->
+            # Success - use LLM interpretation
+            {llm_interpretation, initial_warnings}
 
-        {:error, reason} ->
-          # Failed - use fallback and add warning
-          Logger.debug("LLM interpretation failed: #{inspect(reason)}, using fallback")
+          {:error, reason} ->
+            # Failed - use fallback and add warning
+            Logger.debug("LLM interpretation failed: #{inspect(reason)}, using fallback")
 
-          # Add warning about LLM failure
-          warning = %{
-            code: "interpretation_fallback",
-            message: "LLM interpretation unavailable, using template-based fallback",
-            details: %{reason: format_llm_error_reason(reason)}
-          }
+            # Add warning about LLM failure
+            warning = %{
+              code: "interpretation_fallback",
+              message: "LLM interpretation unavailable, using template-based fallback",
+              details: %{reason: format_llm_error_reason(reason)}
+            }
 
-          # Use the deterministic fallback
-          fallback = generate_interpretation(canonical_decision, confidence, input, analysis_result)
-          {fallback, initial_warnings ++ [warning]}
+            # Use the deterministic fallback
+            fallback =
+              generate_interpretation(canonical_decision, confidence, input, analysis_result)
+
+            {fallback, initial_warnings ++ [warning]}
+        end
+      else
+        # interpret=false - use deterministic template
+        fallback = generate_interpretation(canonical_decision, confidence, input, analysis_result)
+        {fallback, initial_warnings}
       end
-    else
-      # interpret=false - use deterministic template
-      fallback = generate_interpretation(canonical_decision, confidence, input, analysis_result)
-      {fallback, initial_warnings}
-    end
 
     # Build the final response
     %{
@@ -1368,9 +1485,9 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       platform: input.platform,
       timing: input.timing
     }
+
     PlatformIntelligenceBuilder.build(analysis_result, params)
   end
-
 
   defp format_counterfactuals(analysis_result) do
     scenarios = get_in(analysis_result, [:counterfactuals, :scenarios]) || []
@@ -1424,8 +1541,10 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     reasons =
       if primary_platform do
+        # Canonicalize platform name (threads -> facebook)
+        display_platform = Sparkline.Core.PlatformLimits.normalize_platform(to_string(primary_platform))
         reasons ++
-          ["Content optimized for #{primary_platform} based on platform-specific signals"]
+          ["Content optimized for #{display_platform} based on platform-specific signals"]
       else
         reasons
       end
@@ -1545,7 +1664,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   defp extract_analysis_traits(analysis_result) do
     case Map.get(analysis_result, :trait_analysis) do
       %{trait_profile: trait_profile, virality_scores: virality_scores} = trait_analysis
-        when is_map(trait_profile) and is_map(virality_scores) ->
+      when is_map(trait_profile) and is_map(virality_scores) ->
         # NEW: Full trait analysis with virality scores (real values)
         %{
           virality_score: normalize_score(virality_scores[:viral_potential]),
@@ -1554,7 +1673,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           cognitive_traits: extract_cognitive_traits(trait_profile),
           social_traits: extract_social_traits(trait_profile),
           dominant_traits: extract_dominant_traits_from_virality(virality_scores, trait_profile),
-          trait_confidence: calculate_trait_confidence_from_virality(virality_scores, trait_profile),
+          trait_confidence:
+            calculate_trait_confidence_from_virality(virality_scores, trait_profile),
           # Debug information (can be removed in production)
           debug: %{
             status: trait_analysis[:status],
@@ -1628,21 +1748,31 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     |> Map.new()
   end
 
-
   defp categorize_trait(trait) when is_atom(trait) do
     trait_str = to_string(trait)
 
     cond do
-      trait_str in ["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"] ->
+      trait_str in [
+        "openness",
+        "conscientiousness",
+        "extraversion",
+        "agreeableness",
+        "neuroticism"
+      ] ->
         "personality"
+
       trait_str in ["assertiveness", "enthusiasm", "warmth"] ->
         "communication"
+
       trait_str in ["analytical_thinking", "creativity", "curiosity"] ->
         "cognitive"
+
       trait_str in ["social_confidence", "empathy", "leadership"] ->
         "social"
+
       trait_str in ["achievement_orientation", "persistence", "risk_taking"] ->
         "task"
+
       true ->
         "other"
     end
@@ -1653,31 +1783,35 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     modality_scores = virality_scores[:modality_scores] || %{}
 
     # Map all modalities to traits with scores
-    trait_candidates = modality_scores
-    |> Enum.map(fn {modality, score} ->
-      trait_name = map_modality_to_trait(modality)
-      category = categorize_modality(modality)
-      %{
-        trait: to_string(trait_name),
-        score: Float.round(score, 3),
-        category: category
-      }
-    end)
+    trait_candidates =
+      modality_scores
+      |> Enum.map(fn {modality, score} ->
+        trait_name = map_modality_to_trait(modality)
+        category = categorize_modality(modality)
+
+        %{
+          trait: to_string(trait_name),
+          score: Float.round(score, 3),
+          category: category
+        }
+      end)
 
     # Deduplicate by trait name, keeping highest score
     # If scores are tied, prefer non-"supporting" categories
-    unique_traits = trait_candidates
-    |> Enum.group_by(& &1.trait)
-    |> Enum.map(fn {_trait_name, duplicates} ->
-      # Sort by: score desc, then by category preference (non-supporting first), then by trait name
-      duplicates
-      |> Enum.sort_by(fn item ->
-        {-item.score, (if item.category == "supporting", do: 1, else: 0), item.trait}
+    unique_traits =
+      trait_candidates
+      |> Enum.group_by(& &1.trait)
+      |> Enum.map(fn {_trait_name, duplicates} ->
+        # Sort by: score desc, then by category preference (non-supporting first), then by trait name
+        duplicates
+        |> Enum.sort_by(fn item ->
+          {-item.score, if(item.category == "supporting", do: 1, else: 0), item.trait}
+        end)
+        |> List.first()
       end)
-      |> List.first()
-    end)
-    |> Enum.sort_by(fn item -> {-item.score, item.trait} end)  # Deterministic ordering: highest scores first, then alphabetical
-    |> Enum.take(3)
+      # Deterministic ordering: highest scores first, then alphabetical
+      |> Enum.sort_by(fn item -> {-item.score, item.trait} end)
+      |> Enum.take(3)
 
     # Fallback to trait profile if no modality scores
     if Enum.empty?(unique_traits) do
@@ -1737,14 +1871,40 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   defp categorize_modality(modality) do
     # Categorize modalities into virality categories
     case modality do
-      m when m in [:emotional_contagion, :emotional_authenticity, :joy_expression, :surprise_reactions, :energy_display] ->
+      m
+      when m in [
+             :emotional_contagion,
+             :emotional_authenticity,
+             :joy_expression,
+             :surprise_reactions,
+             :energy_display
+           ] ->
         "emotional_contagion"
-      m when m in [:social_initiation, :influence_tactics, :group_contribution, :trust_building, :recognition_seeking] ->
+
+      m
+      when m in [
+             :social_initiation,
+             :influence_tactics,
+             :group_contribution,
+             :trust_building,
+             :recognition_seeking
+           ] ->
         "social_amplification"
-      m when m in [:storytelling, :humor, :wisdom_expression, :teaching_approach, :metaphor_usage] ->
+
+      m
+      when m in [:storytelling, :humor, :wisdom_expression, :teaching_approach, :metaphor_usage] ->
         "content_shareability"
-      m when m in [:question_formulation, :alternative_consideration, :problem_reframing, :competition_engagement, :creative_risk_taking] ->
+
+      m
+      when m in [
+             :question_formulation,
+             :alternative_consideration,
+             :problem_reframing,
+             :competition_engagement,
+             :creative_risk_taking
+           ] ->
         "engagement_triggers"
+
       _ ->
         "supporting"
     end
@@ -1757,15 +1917,18 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
   defp calculate_trait_confidence_from_profile(trait_profile) do
     # Calculate confidence based on trait score consistency (fallback method)
-    values = trait_profile
-    |> Map.values()
-    |> Enum.filter(&is_number/1)
+    values =
+      trait_profile
+      |> Map.values()
+      |> Enum.filter(&is_number/1)
 
     if length(values) > 0 do
       mean = Enum.sum(values) / length(values)
-      variance = Enum.reduce(values, 0, fn v, acc ->
-        acc + :math.pow(v - mean, 2)
-      end) / length(values)
+
+      variance =
+        Enum.reduce(values, 0, fn v, acc ->
+          acc + :math.pow(v - mean, 2)
+        end) / length(values)
 
       # Lower variance = higher confidence (more consistent traits)
       # Max variance is ~0.25 (when values are 0 and 1), normalize to 0-1 scale
@@ -1817,6 +1980,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             error: get_in(input.input_metadata, ["vision_error"])
           }
         }
+
         warnings ++ [warning]
       else
         warnings
@@ -1833,6 +1997,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             replacement: "image_base64"
           }
         }
+
         warnings ++ [warning]
       else
         warnings
@@ -1840,17 +2005,21 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     # Check for epistemic warnings
     epistemic_warnings = Map.get(analysis_result, :epistemic_warnings, [])
-    formatted_epistemic = Enum.map(epistemic_warnings, fn warning ->
-      %{
-        code: "epistemic_warning",
-        message: warning,
-        details: nil
-      }
-    end)
+
+    formatted_epistemic =
+      Enum.map(epistemic_warnings, fn warning ->
+        %{
+          code: "epistemic_warning",
+          message: warning,
+          details: nil
+        }
+      end)
+
     warnings = warnings ++ formatted_epistemic
 
     # Check for low confidence warning
     confidence = extract_confidence(analysis_result)
+
     warnings =
       if confidence < 0.5 do
         warning = %{
@@ -1861,6 +2030,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             threshold: 0.5
           }
         }
+
         warnings ++ [warning]
       else
         warnings
@@ -1872,19 +2042,22 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
   defp generate_interpretation(canonical_decision, confidence, input, _analysis_result) do
     # Map canonical decision to interpretation layer format
-    decision_atom = case canonical_decision do
-      "post" -> :approve
-      "revise_content" -> :review
-      "do_not_post" -> :reject
-      _ -> :review  # fallback
-    end
+    decision_atom =
+      case canonical_decision do
+        "post" -> :approve
+        "revise_content" -> :review
+        "do_not_post" -> :reject
+        # fallback
+        _ -> :review
+      end
 
     # Build interpretation input
     interpretation_input = %{
       decision: decision_atom,
       confidence: confidence,
       platform: input.platform,
-      failure_reasons: []  # Empty for now - can be populated from weak_signals if needed
+      # Empty for now - can be populated from weak_signals if needed
+      failure_reasons: []
     }
 
     # Call interpretation layer with error handling
@@ -1920,7 +2093,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
   # Nonsense detection helper functions
 
-  defp check_for_nonsense_input(%Input{input_type: :image}), do: :ok  # Image-only is always OK
+  # Image-only is always OK
+  defp check_for_nonsense_input(%Input{input_type: :image}), do: :ok
 
   defp check_for_nonsense_input(%Input{content: content}) do
     case NonsenseDetector.detect(content) do
@@ -1951,7 +2125,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         request_id: request_id,
         deterministic: true,
         timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-        processing_time_ms: 0,  # Minimal processing for nonsense
+        # Minimal processing for nonsense
+        processing_time_ms: 0,
         input_type: "text",
         vision_analyzed: false,
         warnings: [warning]
@@ -1960,7 +2135,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         score: nil,
         confidence: 0.0,
         uncertainty: 1.0,
-        decision: "needs_revision",  # As per requirements
+        # As per requirements
+        decision: "needs_revision",
         decision_label: "Needs Revision",
         epistemic_status: "nonsense_input"
       },
@@ -2058,5 +2234,4 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     parts = [decision, score_str, conf_str] |> Enum.reject(&is_nil/1)
     Enum.join(parts, ", ")
   end
-
 end

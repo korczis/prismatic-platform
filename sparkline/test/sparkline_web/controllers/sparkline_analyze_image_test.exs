@@ -128,7 +128,8 @@ defmodule SparklineWeb.SparklineAnalyzeImageTest do
 
     test "analyzes base64 image data", %{conn: conn} do
       # 1x1 red pixel PNG
-      base64_image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=="
+      base64_image =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=="
 
       request_body = %{
         "image_data" => base64_image,
@@ -304,17 +305,19 @@ defmodule SparklineWeb.SparklineAnalyzeImageTest do
       # Mock successful image ingestion
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _url, _opts ->
-        {:ok, <<0xFF, 0xD8, 0xFF, 0xE0>>}  # JPEG magic bytes
+        # JPEG magic bytes
+        {:ok, <<0xFF, 0xD8, 0xFF, 0xE0>>}
       end)
 
       # Mock vision to return high creativity signals
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["artistic", "unique", "vibrant"]},
-          confidence: 0.9,
-          algorithmic_analysis: %{visual_complexity: 0.8}
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["artistic", "unique", "vibrant"]},
+           confidence: 0.9,
+           algorithmic_analysis: %{visual_complexity: 0.8}
+         }}
       end)
 
       request_body = %{
@@ -388,7 +391,8 @@ defmodule Sparkline.Image.IngestorStub do
 
   @impl true
   def ingest("https://example.com/test.jpg", _opts) do
-    {:ok, <<0xFF, 0xD8, 0xFF, 0xE0>>}  # JPEG magic bytes
+    # JPEG magic bytes
+    {:ok, <<0xFF, 0xD8, 0xFF, 0xE0>>}
   end
 
   @impl true
@@ -408,7 +412,8 @@ defmodule Sparkline.Image.IngestorStub do
 
   @impl true
   def ingest("data:image/png;base64," <> _, _opts) do
-    {:ok, <<0x89, 0x50, 0x4E, 0x47>>}  # PNG magic bytes
+    # PNG magic bytes
+    {:ok, <<0x89, 0x50, 0x4E, 0x47>>}
   end
 
   @impl true
@@ -422,19 +427,20 @@ defmodule Sparkline.Vision.AnalyzerStub do
 
   @impl true
   def analyze(_image_bytes, _opts) do
-    {:ok, %{
-      perception: %{
-        visual_elements: ["landscape", "sunset", "nature"],
-        detected_objects: ["sun", "sky", "horizon"]
-      },
-      ocr_results: %{text: ""},
-      confidence: 0.85,
-      algorithmic_analysis: %{
-        visual_complexity: 0.6,
-        color_diversity: 0.7,
-        warm_colors: 0.8
-      },
-      cost: Decimal.new("0.05")
-    }}
+    {:ok,
+     %{
+       perception: %{
+         visual_elements: ["landscape", "sunset", "nature"],
+         detected_objects: ["sun", "sky", "horizon"]
+       },
+       ocr_results: %{text: ""},
+       confidence: 0.85,
+       algorithmic_analysis: %{
+         visual_complexity: 0.6,
+         color_diversity: 0.7,
+         warm_colors: 0.8
+       },
+       cost: Decimal.new("0.05")
+     }}
   end
 end

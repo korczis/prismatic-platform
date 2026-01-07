@@ -82,7 +82,9 @@ defmodule SparklineWeb.ErrorJSON do
   # Default handler for other status codes
   def render(template, _assigns) do
     status_message = Phoenix.Controller.status_message_from_template(template)
-    code = template |> String.replace(".json", "") |> String.downcase() |> String.replace(" ", "_")
+
+    code =
+      template |> String.replace(".json", "") |> String.downcase() |> String.replace(" ", "_")
 
     %{
       error: %{

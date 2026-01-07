@@ -34,21 +34,35 @@ defmodule Sparkline.Analysis.TraitProfileBuilderNilSafetyTest do
 
       trait_keys = [
         # Core personality traits
-        :openness, :conscientiousness, :extraversion, :agreeableness, :neuroticism,
+        :openness,
+        :conscientiousness,
+        :extraversion,
+        :agreeableness,
+        :neuroticism,
         # Communication traits
-        :assertiveness, :enthusiasm, :warmth,
+        :assertiveness,
+        :enthusiasm,
+        :warmth,
         # Cognitive traits
-        :analytical_thinking, :creativity, :curiosity,
+        :analytical_thinking,
+        :creativity,
+        :curiosity,
         # Social traits
-        :social_confidence, :empathy, :leadership,
+        :social_confidence,
+        :empathy,
+        :leadership,
         # Task traits
-        :achievement_orientation, :persistence, :risk_taking
+        :achievement_orientation,
+        :persistence,
+        :risk_taking
       ]
 
       Enum.each(trait_keys, fn key ->
         value = Map.get(result, key)
+
         assert is_float(value) or is_integer(value),
                "#{key} should be numeric, got: #{inspect(value)}"
+
         assert value >= 0 and value <= 1,
                "#{key} should be between 0 and 1, got: #{value}"
       end)
@@ -81,7 +95,8 @@ defmodule Sparkline.Analysis.TraitProfileBuilderNilSafetyTest do
       result = TraitProfileBuilder.build(features, weak_signals)
 
       assert is_map(result)
-      assert Map.get(result, :openness) > 0.5  # Hashtags should increase openness
+      # Hashtags should increase openness
+      assert Map.get(result, :openness) > 0.5
     end
   end
 end

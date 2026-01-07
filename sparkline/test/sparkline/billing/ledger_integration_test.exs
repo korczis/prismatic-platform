@@ -19,15 +19,17 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
   setup do
     # Create and insert a test user first (unique email per test)
     unique_id = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+
     user_attrs = %{
       email: "test-#{unique_id}@example.com",
       password: "Password123!",
       confirmed_at: ~N[2023-01-01 00:00:00]
     }
 
-    {:ok, user} = %User{}
-    |> User.registration_changeset(user_attrs)
-    |> Repo.insert()
+    {:ok, user} =
+      %User{}
+      |> User.registration_changeset(user_attrs)
+      |> Repo.insert()
 
     # Create and insert a test workspace with the proper owner FK
     workspace_attrs = %{
@@ -38,9 +40,10 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
       subscription_plan: "professional"
     }
 
-    {:ok, workspace} = %Workspace{}
-    |> Workspace.changeset(workspace_attrs)
-    |> Repo.insert()
+    {:ok, workspace} =
+      %Workspace{}
+      |> Workspace.changeset(workspace_attrs)
+      |> Repo.insert()
 
     {:ok, user: user, workspace: workspace}
   end
@@ -55,12 +58,13 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
       payment_id = "pay_123_#{System.unique_integer([:positive])}"
       plan_id = "starter_6"
 
-      assert {:ok, result} = LedgerIntegration.credit_purchase!(
-        workspace.id,
-        plan_id,
-        payment_id,
-        provider: "dodo"
-      )
+      assert {:ok, result} =
+               LedgerIntegration.credit_purchase!(
+                 workspace.id,
+                 plan_id,
+                 payment_id,
+                 provider: "dodo"
+               )
 
       assert result.credits_added == Decimal.new(6)
       assert {:ok, balance} = LedgerIntegration.get_balance(workspace.id)
@@ -72,20 +76,22 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
       plan_id = "starter_6"
 
       # First purchase
-      assert {:ok, _result} = LedgerIntegration.credit_purchase!(
-        workspace.id,
-        plan_id,
-        payment_id,
-        provider: "dodo"
-      )
+      assert {:ok, _result} =
+               LedgerIntegration.credit_purchase!(
+                 workspace.id,
+                 plan_id,
+                 payment_id,
+                 provider: "dodo"
+               )
 
       # Second purchase with same payment_id should not double credit
-      assert {:error, _changeset} = LedgerIntegration.credit_purchase!(
-        workspace.id,
-        plan_id,
-        payment_id,
-        provider: "dodo"
-      )
+      assert {:error, _changeset} =
+               LedgerIntegration.credit_purchase!(
+                 workspace.id,
+                 plan_id,
+                 payment_id,
+                 provider: "dodo"
+               )
 
       # Balance should still be 6, not 12
       assert {:ok, balance} = LedgerIntegration.get_balance(workspace.id)
@@ -132,13 +138,17 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
     test "consume_credits! throws exception on insufficient credits", %{workspace: workspace} do
       # Consume all credits first
       unique_base = System.unique_integer([:positive])
+
       for i <- 1..6 do
         LedgerIntegration.consume_credits!(workspace.id, "req_#{unique_base}_#{i}")
       end
 
       # Next consumption should fail
       assert_raise Sparkline.Billing.InsufficientCreditsException, fn ->
-        LedgerIntegration.consume_credits!(workspace.id, "req_fail_#{System.unique_integer([:positive])}")
+        LedgerIntegration.consume_credits!(
+          workspace.id,
+          "req_fail_#{System.unique_integer([:positive])}"
+        )
       end
 
       # Balance should be zero
@@ -161,11 +171,12 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
     end
 
     test "check_quota succeeds with sufficient credits", %{workspace: workspace} do
-      assert {:ok, :within_quota, details} = LedgerIntegration.check_quota(
-        workspace.id,
-        "analysis",
-        1
-      )
+      assert {:ok, :within_quota, details} =
+               LedgerIntegration.check_quota(
+                 workspace.id,
+                 "analysis",
+                 1
+               )
 
       assert Decimal.equal?(details.current_balance, Decimal.new(25))
       assert Decimal.equal?(details.required, Decimal.new(1))
@@ -173,11 +184,13 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
     end
 
     test "check_quota fails with insufficient credits", %{workspace: workspace} do
-      assert {:error, :quota_exceeded, details} = LedgerIntegration.check_quota(
-        workspace.id,
-        "analysis",
-        30  # More than available (25)
-      )
+      assert {:error, :quota_exceeded, details} =
+               LedgerIntegration.check_quota(
+                 workspace.id,
+                 "analysis",
+                 # More than available (25)
+                 30
+               )
 
       assert Decimal.equal?(details.current_balance, Decimal.new(25))
       assert Decimal.equal?(details.required, Decimal.new(30))
@@ -240,7 +253,8 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
       assert Decimal.equal?(summary.current_balance, Decimal.new(23))
       assert Decimal.equal?(summary.recent_consumption, Decimal.new(2))
       assert Decimal.equal?(summary.recent_purchases, Decimal.new(25))
-      assert summary.transaction_count == 3  # 1 credit + 2 debits
+      # 1 credit + 2 debits
+      assert summary.transaction_count == 3
     end
   end
 
@@ -261,12 +275,13 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
       refund_amount = Decimal.new(3)
       reason = "Customer requested refund"
 
-      assert {:ok, result} = LedgerIntegration.process_refund!(
-        workspace.id,
-        "original_pay_123_#{System.unique_integer([:positive])}",
-        refund_amount,
-        reason
-      )
+      assert {:ok, result} =
+               LedgerIntegration.process_refund!(
+                 workspace.id,
+                 "original_pay_123_#{System.unique_integer([:positive])}",
+                 refund_amount,
+                 reason
+               )
 
       assert Decimal.equal?(result.credits_refunded, Decimal.new(3))
       assert Decimal.equal?(result.new_balance, Decimal.new(9))
@@ -290,7 +305,10 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
       fake_workspace_id = Ecto.UUID.generate()
 
       assert_raise RuntimeError, fn ->
-        LedgerIntegration.consume_credits!(fake_workspace_id, "req_invalid_#{System.unique_integer([:positive])}")
+        LedgerIntegration.consume_credits!(
+          fake_workspace_id,
+          "req_invalid_#{System.unique_integer([:positive])}"
+        )
       end
     end
   end
@@ -315,7 +333,12 @@ defmodule Sparkline.Billing.LedgerIntegrationTest do
           Task.async(fn ->
             try do
               unique_base = System.unique_integer([:positive])
-              LedgerIntegration.consume_credits!(workspace.id, "concurrent_req_#{unique_base}_#{i}")
+
+              LedgerIntegration.consume_credits!(
+                workspace.id,
+                "concurrent_req_#{unique_base}_#{i}"
+              )
+
               :success
             rescue
               Sparkline.Billing.InsufficientCreditsException ->

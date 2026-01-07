@@ -61,10 +61,14 @@ defmodule Sparkline.Analysis.TraitProfileBuilderEdgeCasesTest do
 
     test "handles weak_signals with missing fields" do
       features = %{word_count: 100}
+
       weak_signals = [
-        %{type: :trend},  # Missing confidence and description
-        %{confidence: 0.8},  # Missing type
-        %{}  # Completely empty
+        # Missing confidence and description
+        %{type: :trend},
+        # Missing type
+        %{confidence: 0.8},
+        # Completely empty
+        %{}
       ]
 
       # Should not raise an error
@@ -92,9 +96,12 @@ defmodule Sparkline.Analysis.TraitProfileBuilderEdgeCasesTest do
       result = TraitProfileBuilder.build(features, weak_signals)
 
       assert is_map(result)
-      assert result.openness > 0.5  # Should be boosted by hashtags, emojis, question, and trend
-      assert result.conscientiousness > 0.5  # Should be boosted by word count and sentence structure
-      assert result.social_confidence > 0.5  # Should be boosted by network signal
+      # Should be boosted by hashtags, emojis, question, and trend
+      assert result.openness > 0.5
+      # Should be boosted by word count and sentence structure
+      assert result.conscientiousness > 0.5
+      # Should be boosted by network signal
+      assert result.social_confidence > 0.5
     end
   end
 end

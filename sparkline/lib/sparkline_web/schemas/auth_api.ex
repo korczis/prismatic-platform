@@ -132,7 +132,8 @@ defmodule SparklineWeb.Schemas.AuthApi do
         }
       },
       example: %{
-        refresh_token: "***REMOVED***"
+        refresh_token:
+          "***REMOVED***"
       }
     })
   end

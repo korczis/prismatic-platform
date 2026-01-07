@@ -26,7 +26,7 @@ defmodule SparklineWeb.Api.V1.DevController do
 
   # Only compile these functions in development
   if Application.compile_env(:sparkline, :dev_routes) do
-    operation :get_confirmation_token,
+    operation(:get_confirmation_token,
       summary: "Get confirmation token for development testing",
       description: """
       Retrieves the latest email confirmation token for a user.
@@ -45,11 +45,16 @@ defmodule SparklineWeb.Api.V1.DevController do
           example: "test@example.com"
         ]
       ],
-      responses: %{ 200 => {"Token retrieved successfully", "application/json",
-             %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevConfirmationTokenResponse"}}, 404 => {"User or token not found", "application/json",
-                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevErrorResponse"}}
+      responses: %{
+        200 =>
+          {"Token retrieved successfully", "application/json",
+           %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevConfirmationTokenResponse"}},
+        404 =>
+          {"User or token not found", "application/json",
+           %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevErrorResponse"}}
       },
       tags: ["Development"]
+    )
 
     @doc """
     Retrieves the confirmation token for a user's email address.
@@ -115,7 +120,7 @@ defmodule SparklineWeb.Api.V1.DevController do
       end
     end
 
-    operation :get_reset_token,
+    operation(:get_reset_token,
       summary: "Get password reset token for development testing",
       description: """
       Retrieves or generates a password reset token for a user.
@@ -131,11 +136,16 @@ defmodule SparklineWeb.Api.V1.DevController do
           example: "test@example.com"
         ]
       ],
-      responses: %{ 200 => {"Token retrieved successfully", "application/json",
-             %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevResetTokenResponse"}}, 404 => {"User not found", "application/json",
-                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevErrorResponse"}}
+      responses: %{
+        200 =>
+          {"Token retrieved successfully", "application/json",
+           %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevResetTokenResponse"}},
+        404 =>
+          {"User not found", "application/json",
+           %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevErrorResponse"}}
       },
       tags: ["Development"]
+    )
 
     @doc """
     Retrieves or generates a password reset token for testing.
@@ -183,7 +193,6 @@ defmodule SparklineWeb.Api.V1.DevController do
           end
       end
     end
-
   else
     # Production build - endpoints return 404
     def get_confirmation_token(conn, _params) do

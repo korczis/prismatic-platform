@@ -209,7 +209,10 @@ defmodule SparklineWeb.Api.V1.AuthControllerContractTest do
       {:ok, user: user, refresh_token: refresh}
     end
 
-    test "successful token refresh returns valid RefreshResponse", %{conn: conn, refresh_token: refresh_token} do
+    test "successful token refresh returns valid RefreshResponse", %{
+      conn: conn,
+      refresh_token: refresh_token
+    } do
       request_body = %{
         "refresh_token" => refresh_token
       }
@@ -280,7 +283,10 @@ defmodule SparklineWeb.Api.V1.AuthControllerContractTest do
       {:ok, user: user, access_token: access_token}
     end
 
-    test "successful logout returns valid LogoutResponse", %{conn: conn, access_token: access_token} do
+    test "successful logout returns valid LogoutResponse", %{
+      conn: conn,
+      access_token: access_token
+    } do
       conn =
         conn
         |> put_req_header("authorization", "Bearer #{access_token}")
@@ -377,7 +383,10 @@ defmodule SparklineWeb.Api.V1.AuthControllerContractTest do
       {:ok, user: user, reset_token: reset_token}
     end
 
-    test "successful password reset returns valid MessageResponse", %{conn: conn, reset_token: reset_token} do
+    test "successful password reset returns valid MessageResponse", %{
+      conn: conn,
+      reset_token: reset_token
+    } do
       request_body = %{
         "token" => reset_token,
         "password" => "NewSecurePass123!",
@@ -489,11 +498,12 @@ defmodule SparklineWeb.Api.V1.AuthControllerContractTest do
       }
 
       # Make multiple rapid requests
-      results = for _i <- 1..20 do
-        conn
-        |> put_req_header("content-type", "application/json")
-        |> post("/api/v1/auth/login", request_body)
-      end
+      results =
+        for _i <- 1..20 do
+          conn
+          |> put_req_header("content-type", "application/json")
+          |> post("/api/v1/auth/login", request_body)
+        end
 
       # At least one should be rate limited
       rate_limited = Enum.any?(results, &(&1.status == 429))
@@ -504,8 +514,9 @@ defmodule SparklineWeb.Api.V1.AuthControllerContractTest do
 
         # Validate rate limit response
         assert Map.has_key?(response, "error")
+
         assert response["error"]["message"] =~ "Too many requests" or
-               response["error"]["message"] =~ "rate limit"
+                 response["error"]["message"] =~ "rate limit"
       end
     end
   end

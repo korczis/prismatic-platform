@@ -15,7 +15,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   alias Sparkline.Vision.Analyzer
 
   property "analyzer never crashes with random binary input" do
-    check all binary_data <- binary(min_length: 0, max_length: 10_000) do
+    check all(binary_data <- binary(min_length: 0, max_length: 10_000)) do
       result = Analyzer.analyze(binary_data)
 
       # Should always return a tuple
@@ -39,7 +39,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   end
 
   property "analyzer never crashes with random string input" do
-    check all string_data <- string(:printable, min_length: 0, max_length: 1_000) do
+    check all(string_data <- string(:printable, min_length: 0, max_length: 1_000)) do
       result = Analyzer.analyze(string_data)
 
       assert is_tuple(result)
@@ -51,7 +51,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   end
 
   property "analyzer never crashes with any term as input" do
-    check all term <- term() do
+    check all(term <- term()) do
       result = Analyzer.analyze(term)
 
       # Should handle gracefully
@@ -62,12 +62,14 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   end
 
   property "analyzer handles random options without crashing" do
-    check all opts <- list_of(tuple({atom(:alphanumeric), term()}), max_length: 10),
-              input <- one_of([
+    check all(
+            opts <- list_of(tuple({atom(:alphanumeric), term()}), max_length: 10),
+            input <-
+              one_of([
                 constant("https://example.com/image.jpg"),
                 binary(min_length: 10, max_length: 100)
-              ]) do
-
+              ])
+          ) do
       result = Analyzer.analyze(input, opts)
 
       # Should handle any options gracefully
@@ -77,7 +79,7 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   end
 
   property "rejection data is always JSON-serializable" do
-    check all binary_data <- binary(min_length: 0, max_length: 1_000) do
+    check all(binary_data <- binary(min_length: 0, max_length: 1_000)) do
       case Analyzer.analyze(binary_data) do
         {:error, {:vision_rejected, rejection_data}} when is_map(rejection_data) ->
           # Should be JSON-safe
@@ -97,13 +99,18 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   end
 
   property "analyzer handles image-like headers with random data" do
-    check all header <- one_of([
-                constant(<<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A>>),  # PNG
-                constant(<<0xFF, 0xD8>>),  # JPEG
-                constant(<<"RIFF", 0::32, "WEBP">>)  # WebP
+    check all(
+            header <-
+              one_of([
+                # PNG
+                constant(<<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A>>),
+                # JPEG
+                constant(<<0xFF, 0xD8>>),
+                # WebP
+                constant(<<"RIFF", 0::32, "WEBP">>)
               ]),
-              garbage <- binary(min_length: 0, max_length: 1_000) do
-
+            garbage <- binary(min_length: 0, max_length: 1_000)
+          ) do
       fake_image = header <> garbage
       result = Analyzer.analyze(fake_image)
 
@@ -121,14 +128,16 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   end
 
   property "analyzer handles various epistemic confidence values" do
-    check all confidence <- one_of([
+    check all(
+            confidence <-
+              one_of([
                 float(min: 0.0, max: 1.0),
                 integer(-100..200),
                 constant(nil),
                 constant("not_a_number"),
                 constant(:atom)
-              ]) do
-
+              ])
+          ) do
       opts = [base_epistemic_confidence: confidence]
       result = Analyzer.analyze("https://example.com/image.jpg", opts)
 
@@ -139,7 +148,9 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   end
 
   property "analyzer handles various max_cost values" do
-    check all cost <- one_of([
+    check all(
+            cost <-
+              one_of([
                 float(min: 0.0, max: 10.0),
                 integer(0..1000),
                 constant(Decimal.new("0.15")),
@@ -147,8 +158,8 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
                 constant(nil),
                 constant("invalid"),
                 constant(:free)
-              ]) do
-
+              ])
+          ) do
       opts = [max_cost: cost]
       result = Analyzer.analyze("https://example.com/image.jpg", opts)
 
@@ -165,14 +176,16 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   end
 
   property "analyzer handles malformed base64 data URLs" do
-    check all prefix <- one_of([
+    check all(
+            prefix <-
+              one_of([
                 constant("data:image/png;base64,"),
                 constant("data:image/jpeg;base64,"),
                 constant("data:;base64,"),
                 constant("data:text/plain;base64,")
               ]),
-              garbage <- string(:alphanumeric, min_length: 0, max_length: 100) do
-
+            garbage <- string(:alphanumeric, min_length: 0, max_length: 100)
+          ) do
       data_url = prefix <> garbage
       result = Analyzer.analyze(data_url)
 
@@ -183,7 +196,9 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   end
 
   property "concurrent analyze calls don't interfere" do
-    check all inputs <- list_of(
+    check all(
+            inputs <-
+              list_of(
                 one_of([
                   binary(min_length: 10, max_length: 100),
                   constant("https://example.com/image.jpg"),
@@ -191,12 +206,13 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
                 ]),
                 min_length: 2,
                 max_length: 5
-              ) do
-
+              )
+          ) do
       # Run analyses concurrently
-      tasks = Enum.map(inputs, fn input ->
-        Task.async(fn -> Analyzer.analyze(input) end)
-      end)
+      tasks =
+        Enum.map(inputs, fn input ->
+          Task.async(fn -> Analyzer.analyze(input) end)
+        end)
 
       results = Task.await_many(tasks, 5000)
 
@@ -209,9 +225,10 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   end
 
   property "analyzer respects skip flags in options" do
-    check all skip_safety <- boolean(),
-              skip_algorithmic <- boolean() do
-
+    check all(
+            skip_safety <- boolean(),
+            skip_algorithmic <- boolean()
+          ) do
       opts = [
         skip_safety_checks: skip_safety,
         skip_algorithmic: skip_algorithmic
@@ -227,23 +244,27 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
   end
 
   property "analyzer handles extreme dimension values in fake headers" do
-    check all width <- one_of([
+    check all(
+            width <-
+              one_of([
                 integer(0..10),
                 integer(4000..5000),
                 integer(10_000..100_000),
                 constant(0),
                 constant(-1),
-                constant(4_294_967_295)  # Max uint32
+                # Max uint32
+                constant(4_294_967_295)
               ]),
-              height <- one_of([
+            height <-
+              one_of([
                 integer(0..10),
                 integer(3000..4000),
                 integer(10_000..100_000),
                 constant(0),
                 constant(-1),
                 constant(4_294_967_295)
-              ]) do
-
+              ])
+          ) do
       # Create fake PNG with specified dimensions
       fake_png = create_fake_png_with_dims(width, height)
       result = Analyzer.analyze(fake_png)
@@ -254,11 +275,15 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
 
       # Should not expose internal errors
       case result do
-        {:error, {:vision_rejected, _}} -> assert true
+        {:error, {:vision_rejected, _}} ->
+          assert true
+
         {:error, reason} ->
           refute String.contains?(inspect(reason), "badmatch")
           refute String.contains?(inspect(reason), "FunctionClauseError")
-        _ -> assert true
+
+        _ ->
+          assert true
       end
     end
   end
@@ -274,7 +299,11 @@ defmodule Sparkline.Vision.AnalyzerPropertyTest do
     ihdr_data = <<
       safe_width::32,
       safe_height::32,
-      8, 2, 0, 0, 0
+      8,
+      2,
+      0,
+      0,
+      0
     >>
 
     # Don't worry about valid CRC for testing

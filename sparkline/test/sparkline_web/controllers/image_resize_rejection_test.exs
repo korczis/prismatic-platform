@@ -22,15 +22,19 @@ defmodule SparklineWeb.ImageResizeRejectionTest do
 
       # Mock the VisionAnalyzer to return preflight rejection
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _image_data, _opts ->
-        {:error, {:vision_rejected, {:invalid_format, %{
-          status: :rejected,
-          rejection_reason: :invalid_format,
-          error: "Could not detect image format"
-        }}}}
+        {:error,
+         {:vision_rejected,
+          {:invalid_format,
+           %{
+             status: :rejected,
+             rejection_reason: :invalid_format,
+             error: "Could not detect image format"
+           }}}}
       end)
 
       # Make request with invalid image
-      response = conn
+      response =
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", %{
           "content" => "Check this out!",
@@ -55,15 +59,19 @@ defmodule SparklineWeb.ImageResizeRejectionTest do
 
       # Mock the VisionAnalyzer to return preflight rejection for empty data
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _image_data, _opts ->
-        {:error, {:vision_rejected, {:invalid_input, %{
-          status: :rejected,
-          rejection_reason: :invalid_input,
-          error: "Empty image data provided"
-        }}}}
+        {:error,
+         {:vision_rejected,
+          {:invalid_input,
+           %{
+             status: :rejected,
+             rejection_reason: :invalid_input,
+             error: "Empty image data provided"
+           }}}}
       end)
 
       # Make request with empty base64
-      response = conn
+      response =
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", %{
           "content" => "Look at this!",
@@ -89,15 +97,19 @@ defmodule SparklineWeb.ImageResizeRejectionTest do
 
       # Mock the VisionAnalyzer to return preflight rejection
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _image_data, _opts ->
-        {:error, {:vision_rejected, {:invalid_format, %{
-          status: :rejected,
-          rejection_reason: :invalid_format,
-          error: "Could not detect image format"
-        }}}}
+        {:error,
+         {:vision_rejected,
+          {:invalid_format,
+           %{
+             status: :rejected,
+             rejection_reason: :invalid_format,
+             error: "Could not detect image format"
+           }}}}
       end)
 
       # Combined text + invalid image request
-      response = conn
+      response =
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", %{
           "content" => "This is great text content that could be analyzed independently!",
@@ -126,15 +138,19 @@ defmodule SparklineWeb.ImageResizeRejectionTest do
 
       # Mock the VisionAnalyzer to return preflight rejection
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _image_data, _opts ->
-        {:error, {:vision_rejected, {:invalid_format, %{
-          status: :rejected,
-          rejection_reason: :invalid_format,
-          error: "Could not detect image format"
-        }}}}
+        {:error,
+         {:vision_rejected,
+          {:invalid_format,
+           %{
+             status: :rejected,
+             rejection_reason: :invalid_format,
+             error: "Could not detect image format"
+           }}}}
       end)
 
       # Image-only request (no text content) with invalid image
-      response = conn
+      response =
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", %{
           "image_base64" => Base.encode64("not_an_image"),
@@ -163,17 +179,21 @@ defmodule SparklineWeb.ImageResizeRejectionTest do
 
       # Mock the VisionAnalyzer to simulate resize timeout
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _image_data, _opts ->
-        {:error, {:vision_rejected, {:resize_timeout, %{
-          status: :rejected,
-          rejection_reason: :resize_timeout,
-          error: "Image resize timed out after 100ms",
-          resize_attempted: true,
-          original_dimensions: {5000, 5000}
-        }}}}
+        {:error,
+         {:vision_rejected,
+          {:resize_timeout,
+           %{
+             status: :rejected,
+             rejection_reason: :resize_timeout,
+             error: "Image resize timed out after 100ms",
+             resize_attempted: true,
+             original_dimensions: {5000, 5000}
+           }}}}
       end)
 
       # Make request with oversized image
-      response = conn
+      response =
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", %{
           "content" => "Check out this high-res photo!",
@@ -199,16 +219,20 @@ defmodule SparklineWeb.ImageResizeRejectionTest do
 
       # Mock the VisionAnalyzer to simulate resize failure
       expect(Sparkline.Vision.AnalyzerMock, :analyze, fn _image_data, _opts ->
-        {:error, {:vision_rejected, {:resize_failed, %{
-          status: :rejected,
-          rejection_reason: :resize_failed,
-          error: "Failed to resize image: Vix operation failed",
-          resize_attempted: true
-        }}}}
+        {:error,
+         {:vision_rejected,
+          {:resize_failed,
+           %{
+             status: :rejected,
+             rejection_reason: :resize_failed,
+             error: "Failed to resize image: Vix operation failed",
+             resize_attempted: true
+           }}}}
       end)
 
       # Make request
-      response = conn
+      response =
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", %{
           "content" => "Beautiful sunset!",
@@ -232,10 +256,13 @@ defmodule SparklineWeb.ImageResizeRejectionTest do
     signature = <<137, 80, 78, 71, 13, 10, 26, 10>>
 
     # IHDR chunk for 5000x5000 image
-    width = <<0, 0, 19, 136>>  # 5000 in big-endian
-    height = <<0, 0, 19, 136>> # 5000 in big-endian
+    # 5000 in big-endian
+    width = <<0, 0, 19, 136>>
+    # 5000 in big-endian
+    height = <<0, 0, 19, 136>>
     bit_depth = <<8>>
-    color_type = <<2>>  # RGB
+    # RGB
+    color_type = <<2>>
     compression = <<0>>
     filter = <<0>>
     interlace = <<0>>

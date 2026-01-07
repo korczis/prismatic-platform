@@ -70,7 +70,8 @@ defmodule SparklineWeb.UIMapper do
   defp extract_viral_probability(result) do
     # Extract viral probability from distribution simulation
     case get_in(result, [:distribution_simulation, :viral_probability]) do
-      nil -> 0.3  # Default
+      # Default
+      nil -> 0.3
       prob when is_number(prob) -> prob
       _ -> 0.3
     end
@@ -113,26 +114,30 @@ defmodule SparklineWeb.UIMapper do
     parts = []
 
     # Add top reasons if available
-    parts = if length(reasons) > 0 do
-      parts ++ ["Key factors: " <> Enum.join(Enum.take(reasons, 2), "; ")]
-    else
-      parts
-    end
+    parts =
+      if length(reasons) > 0 do
+        parts ++ ["Key factors: " <> Enum.join(Enum.take(reasons, 2), "; ")]
+      else
+        parts
+      end
 
     # Add platform fit
     platform_score = get_platform_score(result, platform)
-    parts = if platform_score do
-      parts ++ ["Platform fit for #{platform}: #{format_percentage(platform_score)}"]
-    else
-      parts
-    end
+
+    parts =
+      if platform_score do
+        parts ++ ["Platform fit for #{platform}: #{format_percentage(platform_score)}"]
+      else
+        parts
+      end
 
     # Add warnings about weak signals
-    parts = if length(weak_signals) > 0 do
-      parts ++ ["Note: #{length(weak_signals)} uncertainty factors detected"]
-    else
-      parts
-    end
+    parts =
+      if length(weak_signals) > 0 do
+        parts ++ ["Note: #{length(weak_signals)} uncertainty factors detected"]
+      else
+        parts
+      end
 
     Enum.join(parts, ". ")
   end

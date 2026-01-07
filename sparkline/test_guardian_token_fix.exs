@@ -20,17 +20,18 @@ defmodule GuardianTokenFixTest do
 
     unique_email = "guardiantest_#{System.system_time(:microsecond)}@example.com"
 
-    register_response = HTTPoison.post(
-      "#{@base_url}/api/v1/auth/register",
-      Jason.encode!(%{
-        user: %{
-          email: unique_email,
-          password: "SecurePassword123!",
-          name: "Guardian Test"
-        }
-      }),
-      [{"Content-Type", "application/json"}]
-    )
+    register_response =
+      HTTPoison.post(
+        "#{@base_url}/api/v1/auth/register",
+        Jason.encode!(%{
+          user: %{
+            email: unique_email,
+            password: "SecurePassword123!",
+            name: "Guardian Test"
+          }
+        }),
+        [{"Content-Type", "application/json"}]
+      )
 
     case register_response do
       {:ok, %{status_code: 201, body: body}} ->
@@ -62,11 +63,12 @@ defmodule GuardianTokenFixTest do
   def test_refresh_flow(refresh_token, access_token) do
     IO.puts("\n2️⃣  Testing refresh token flow...")
 
-    refresh_response = HTTPoison.post(
-      "#{@base_url}/api/v1/auth/refresh",
-      Jason.encode!(%{refresh_token: refresh_token}),
-      [{"Content-Type", "application/json"}]
-    )
+    refresh_response =
+      HTTPoison.post(
+        "#{@base_url}/api/v1/auth/refresh",
+        Jason.encode!(%{refresh_token: refresh_token}),
+        [{"Content-Type", "application/json"}]
+      )
 
     case refresh_response do
       {:ok, %{status_code: 200, body: body}} ->
@@ -100,11 +102,12 @@ defmodule GuardianTokenFixTest do
   def test_access_token_rejected_as_refresh(access_token) do
     IO.puts("\n3️⃣  Testing security: access token rejected as refresh token...")
 
-    security_response = HTTPoison.post(
-      "#{@base_url}/api/v1/auth/refresh",
-      Jason.encode!(%{refresh_token: access_token}),
-      [{"Content-Type", "application/json"}]
-    )
+    security_response =
+      HTTPoison.post(
+        "#{@base_url}/api/v1/auth/refresh",
+        Jason.encode!(%{refresh_token: access_token}),
+        [{"Content-Type", "application/json"}]
+      )
 
     case security_response do
       {:ok, %{status_code: 401, body: body}} ->

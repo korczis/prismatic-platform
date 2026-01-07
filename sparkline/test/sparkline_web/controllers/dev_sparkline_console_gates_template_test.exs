@@ -23,10 +23,11 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
 
     test "renders Platform Decision Gates section with complete data", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       # Mock analyzer result with platform gates
       mock_result = create_gates_analysis_result()
@@ -36,10 +37,11 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
       end)
 
       # Submit analysis
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Test content for gates"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Test content for gates"
+        })
 
       html = html_response(conn, 200)
 
@@ -50,11 +52,13 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
       # Verify summary display
       assert html =~ "Best Platform:"
       assert html =~ "X/Twitter"
-      assert html =~ "88%" # best_platform_probability
+      # best_platform_probability
+      assert html =~ "88%"
       assert html =~ "Viral Potential:"
       assert html =~ "✓ Detected"
       assert html =~ "Average Gate Probability:"
-      assert html =~ "74%" # average_gate_probability
+      # average_gate_probability
+      assert html =~ "74%"
 
       # Verify recommended platforms
       assert html =~ "Recommended:"
@@ -75,10 +79,11 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
 
     test "renders empty state when no platform gates data", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       # Mock result without platform gates
       mock_result = %{
@@ -101,10 +106,11 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "linkedin",
-        content: "Test without gates"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "linkedin",
+          content: "Test without gates"
+        })
 
       html = html_response(conn, 200)
 
@@ -112,16 +118,18 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
       assert html =~ "Platform Decision Gates"
 
       # Should show empty state indicators
-      assert html =~ "—" # em dash for missing values
+      # em dash for missing values
+      assert html =~ "—"
       assert html =~ "No platform gates data available"
     end
 
     test "handles partial gate data gracefully", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       # Mock result with partial data
       mock_result = %{
@@ -134,7 +142,7 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
           "decision_gates" => %{
             "x" => %{
               "gate_type" => "retweet_velocity",
-              "gate_pass_probability" => 0.9,
+              "gate_pass_probability" => 0.9
               # Missing other fields
             }
           },
@@ -150,27 +158,31 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Partial data test"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Partial data test"
+        })
 
       html = html_response(conn, 200)
 
       # Should render what's available
       assert html =~ "X/Twitter"
-      assert html =~ "90%" # gate_pass_probability
+      # gate_pass_probability
+      assert html =~ "90%"
 
       # Should show em dash for missing values
-      assert html =~ "—" # for missing multiplier
+      # for missing multiplier
+      assert html =~ "—"
     end
 
     test "formats gate types with proper capitalization", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       mock_result = %{
         "analysis" => %{
@@ -182,7 +194,10 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
           "decision_gates" => %{
             "x" => %{"gate_type" => "retweet_velocity", "gate_pass_probability" => 0.85},
             "linkedin" => %{"gate_type" => "engagement_ratio", "gate_pass_probability" => 0.75},
-            "instagram" => %{"gate_type" => "early_engagement_window", "gate_pass_probability" => 0.65},
+            "instagram" => %{
+              "gate_type" => "early_engagement_window",
+              "gate_pass_probability" => 0.65
+            },
             "tiktok" => %{"gate_type" => "performance_score", "gate_pass_probability" => 0.55}
           },
           "decision_gates_summary" => %{}
@@ -193,10 +208,11 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Gate types test"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Gate types test"
+        })
 
       html = html_response(conn, 200)
 
@@ -209,10 +225,11 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
 
     test "displays platform-specific features correctly", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       mock_result = %{
         "analysis" => %{
@@ -255,10 +272,11 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "linkedin",
-        content: "Platform features test"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "linkedin",
+          content: "Platform features test"
+        })
 
       html = html_response(conn, 200)
 
@@ -277,10 +295,11 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
 
     test "gates section uses collapsible component", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "password123"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "password123"
+        })
 
       mock_result = create_gates_analysis_result()
 
@@ -288,10 +307,11 @@ defmodule SparklineWeb.DevSparklineConsoleGatesTemplateTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Collapse test"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Collapse test"
+        })
 
       html = html_response(conn, 200)
 

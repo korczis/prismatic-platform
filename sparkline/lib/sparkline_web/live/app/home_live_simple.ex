@@ -86,8 +86,10 @@ defmodule SparklineWeb.App.HomeLiveSimple do
       cond do
         String.trim(socket.assigns.content_text) == "" ->
           Map.put(errors, :content, "Content is required")
+
         String.length(socket.assigns.content_text) > 10_000 ->
           Map.put(errors, :content, "Content must be 10,000 characters or less")
+
         true ->
           errors
       end
@@ -95,7 +97,9 @@ defmodule SparklineWeb.App.HomeLiveSimple do
     # Validate image upload if present
     errors =
       case socket.assigns.uploads.image.entries do
-        [] -> errors
+        [] ->
+          errors
+
         [entry | _] ->
           errors
           |> validate_image_size(entry)
@@ -138,7 +142,8 @@ defmodule SparklineWeb.App.HomeLiveSimple do
 
     mock_result = %{
       verdict: get_mock_verdict(content_length),
-      explanation: "Analysis shows #{:rand.uniform(100)}% viral probability based on content structure and platform alignment.",
+      explanation:
+        "Analysis shows #{:rand.uniform(100)}% viral probability based on content structure and platform alignment.",
       recommendations: get_mock_recommendations(socket.assigns.selected_platform),
       confidence: 0.5 + :rand.uniform() * 0.4,
       viral_potential: 0.3 + :rand.uniform() * 0.5
@@ -163,14 +168,16 @@ defmodule SparklineWeb.App.HomeLiveSimple do
   defp get_mock_recommendations(platform) do
     base = ["Add relevant hashtags", "Post during peak hours"]
 
-    platform_specific = case platform do
-      "linkedin" -> ["Use professional tone", "Include industry keywords"]
-      "x" -> ["Keep it concise", "Use thread format for longer content"]
-      "instagram" -> ["Focus on visual storytelling", "Use location tags"]
-      "tiktok" -> ["Hook viewers in first 3 seconds", "Use trending sounds"]
-      "threads" -> ["Engage with replies", "Share personal insights"]
-      _ -> []
-    end
+    platform_specific =
+      case platform do
+        "linkedin" -> ["Use professional tone", "Include industry keywords"]
+        "x" -> ["Keep it concise", "Use thread format for longer content"]
+        "instagram" -> ["Focus on visual storytelling", "Use location tags"]
+        "tiktok" -> ["Hook viewers in first 3 seconds", "Use trending sounds"]
+        "facebook" -> ["Engage with replies", "Share personal insights"]  # threads canonicalized to facebook
+        # "threads" canonicalized to facebook - no longer a separate case
+        _ -> []
+      end
 
     Enum.take(base ++ platform_specific, 3)
   end
@@ -183,7 +190,9 @@ defmodule SparklineWeb.App.HomeLiveSimple do
 
   defp clear_uploads(socket) do
     case socket.assigns.uploads.image.entries do
-      [] -> socket
+      [] ->
+        socket
+
       entries ->
         Enum.reduce(entries, socket, fn entry, acc ->
           cancel_upload(acc, :image, entry.ref)
@@ -207,7 +216,13 @@ defmodule SparklineWeb.App.HomeLiveSimple do
               <h2 class="card-title mb-4">Analysis Result</h2>
               <button phx-click="clear_result" class="btn btn-ghost btn-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  >
+                  </path>
                 </svg>
               </button>
             </div>
@@ -217,35 +232,39 @@ defmodule SparklineWeb.App.HomeLiveSimple do
               <div>
                 <h3 class="font-semibold mb-2">Verdict</h3>
                 <div class="alert alert-info">
-                  <span><%= @analysis_result.verdict %></span>
+                  <span>{@analysis_result.verdict}</span>
                 </div>
               </div>
-
-              <!-- Explanation -->
+              
+    <!-- Explanation -->
               <div>
                 <h3 class="font-semibold mb-2">Analysis</h3>
-                <p class="text-sm"><%= @analysis_result.explanation %></p>
+                <p class="text-sm">{@analysis_result.explanation}</p>
               </div>
-
-              <!-- Metrics -->
+              
+    <!-- Metrics -->
               <div class="stats stats-vertical lg:stats-horizontal shadow">
                 <div class="stat">
                   <div class="stat-title">Confidence</div>
-                  <div class="stat-value text-primary"><%= Float.round(@analysis_result.confidence * 100, 0) %>%</div>
+                  <div class="stat-value text-primary">
+                    {Float.round(@analysis_result.confidence * 100, 0)}%
+                  </div>
                 </div>
                 <div class="stat">
                   <div class="stat-title">Viral Potential</div>
-                  <div class="stat-value text-secondary"><%= Float.round(@analysis_result.viral_potential * 100, 0) %>%</div>
+                  <div class="stat-value text-secondary">
+                    {Float.round(@analysis_result.viral_potential * 100, 0)}%
+                  </div>
                 </div>
               </div>
-
-              <!-- Recommendations -->
+              
+    <!-- Recommendations -->
               <%= if length(@analysis_result.recommendations) > 0 do %>
                 <div>
                   <h3 class="font-semibold mb-2">Recommendations</h3>
                   <ul class="list-disc list-inside space-y-1">
                     <%= for rec <- @analysis_result.recommendations do %>
-                      <li class="text-sm"><%= rec %></li>
+                      <li class="text-sm">{rec}</li>
                     <% end %>
                   </ul>
                 </div>
@@ -259,12 +278,12 @@ defmodule SparklineWeb.App.HomeLiveSimple do
           <div class="card bg-base-200">
             <div class="card-body">
               <h2 class="card-title mb-4">Analyze Content</h2>
-
-              <!-- Content Text (Required) -->
+              
+    <!-- Content Text (Required) -->
               <div class="form-control">
                 <label class="label">
                   <span class="label-text">Content Text <span class="text-error">*</span></span>
-                  <span class="label-text-alt"><%= String.length(@content_text) %>/10,000</span>
+                  <span class="label-text-alt">{String.length(@content_text)}/10,000</span>
                 </label>
                 <textarea
                   name="content"
@@ -275,94 +294,122 @@ defmodule SparklineWeb.App.HomeLiveSimple do
                 />
                 <%= if @validation_errors[:content] do %>
                   <label class="label">
-                    <span class="label-text-alt text-error"><%= @validation_errors[:content] %></span>
+                    <span class="label-text-alt text-error">{@validation_errors[:content]}</span>
                   </label>
                 <% end %>
               </div>
-
-              <!-- Platform Selection -->
+              
+    <!-- Platform Selection -->
               <div class="form-control">
                 <label class="label">
                   <span class="label-text">Target Platform</span>
                 </label>
                 <select name="platform" class="select select-bordered">
                   <option value="x" selected={@selected_platform == "x"}>X (Twitter)</option>
-                  <option value="linkedin" selected={@selected_platform == "linkedin"}>LinkedIn</option>
-                  <option value="instagram" selected={@selected_platform == "instagram"}>Instagram</option>
+                  <option value="linkedin" selected={@selected_platform == "linkedin"}>
+                    LinkedIn
+                  </option>
+                  <option value="instagram" selected={@selected_platform == "instagram"}>
+                    Instagram
+                  </option>
                   <option value="tiktok" selected={@selected_platform == "tiktok"}>TikTok</option>
-                  <option value="threads" selected={@selected_platform == "threads"}>Threads</option>
+                  <option value="facebook" selected={@selected_platform == "facebook"}>Facebook</option>
                 </select>
               </div>
-
-              <!-- Image Upload (Optional) -->
+              
+    <!-- Image Upload (Optional) -->
               <div class="form-control">
                 <label class="label">
                   <span class="label-text">Image (Optional)</span>
                 </label>
 
-                <div class={"border-2 border-dashed rounded-lg p-6 text-center #{if @validation_errors[:image], do: "border-error", else: "border-base-300"}"}
-                     phx-drop-target={@uploads.image.ref}>
-
+                <div
+                  class={"border-2 border-dashed rounded-lg p-6 text-center #{if @validation_errors[:image], do: "border-error", else: "border-base-300"}"}
+                  phx-drop-target={@uploads.image.ref}
+                >
                   <%= for entry <- @uploads.image.entries do %>
                     <div class="mb-4">
                       <div class="flex items-center justify-between p-2 bg-base-100 rounded">
-                        <span class="text-sm"><%= entry.client_name %></span>
-                        <button type="button"
-                                phx-click="cancel-upload"
-                                phx-value-ref={entry.ref}
-                                class="btn btn-ghost btn-xs">
+                        <span class="text-sm">{entry.client_name}</span>
+                        <button
+                          type="button"
+                          phx-click="cancel-upload"
+                          phx-value-ref={entry.ref}
+                          class="btn btn-ghost btn-xs"
+                        >
                           Remove
                         </button>
                       </div>
                       <%= for err <- upload_errors(@uploads.image, entry) do %>
-                        <p class="text-error text-xs mt-1"><%= error_to_string(err) %></p>
+                        <p class="text-error text-xs mt-1">{error_to_string(err)}</p>
                       <% end %>
                     </div>
                   <% end %>
 
                   <%= if length(@uploads.image.entries) == 0 do %>
-                    <svg class="mx-auto h-12 w-12 text-base-content opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    <svg
+                      class="mx-auto h-12 w-12 text-base-content opacity-50"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                      >
+                      </path>
                     </svg>
                     <p class="mt-2">
                       <label class="btn btn-primary btn-sm">
-                        Choose Image
-                        <.live_file_input upload={@uploads.image} class="hidden" />
+                        Choose Image <.live_file_input upload={@uploads.image} class="hidden" />
                       </label>
                     </p>
                   <% end %>
 
                   <p class="text-xs opacity-70 mt-2">
-                    PNG, JPEG, WebP • Max <%= Float.round(@image_limits.max_image_bytes / 1_048_576, 1) %>MB •
-                    Max <%= @image_limits.max_image_width %>×<%= @image_limits.max_image_height %>px
+                    PNG, JPEG, WebP • Max {Float.round(@image_limits.max_image_bytes / 1_048_576, 1)}MB •
+                    Max {@image_limits.max_image_width}×{@image_limits.max_image_height}px
                   </p>
                 </div>
 
                 <%= if @validation_errors[:image] do %>
                   <label class="label">
-                    <span class="label-text-alt text-error"><%= @validation_errors[:image] %></span>
+                    <span class="label-text-alt text-error">{@validation_errors[:image]}</span>
                   </label>
                 <% end %>
               </div>
-
-              <!-- Error Message -->
+              
+    <!-- Error Message -->
               <%= if @error_message do %>
                 <div class="alert alert-error">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="stroke-current shrink-0 h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
-                  <span><%= @error_message %></span>
+                  <span>{@error_message}</span>
                 </div>
               <% end %>
-
-              <!-- Submit Button -->
+              
+    <!-- Submit Button -->
               <div class="card-actions justify-end">
-                <button type="submit"
-                        class="btn btn-primary"
-                        disabled={@analyzing? || @validation_errors != %{}}>
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  disabled={@analyzing? || @validation_errors != %{}}
+                >
                   <%= if @analyzing? do %>
-                    <span class="loading loading-spinner"></span>
-                    Analyzing...
+                    <span class="loading loading-spinner"></span> Analyzing...
                   <% else %>
                     Analyze Content
                   <% end %>

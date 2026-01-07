@@ -41,7 +41,14 @@ defmodule Sparkline.Vision.Debug do
     available = ProviderResolver.available_providers()
 
     # Determine selection logic
-    logic = determine_selection_logic(anthropic_key, openai_key, vision_provider, app_anthropic, app_openai)
+    logic =
+      determine_selection_logic(
+        anthropic_key,
+        openai_key,
+        vision_provider,
+        app_anthropic,
+        app_openai
+      )
 
     %{
       selected_provider: selected,
@@ -93,14 +100,22 @@ defmodule Sparkline.Vision.Debug do
 
   defp mask_key(nil), do: "not set"
   defp mask_key(""), do: "empty string"
+
   defp mask_key(key) when is_binary(key) do
     len = String.length(key)
     prefix = String.slice(key, 0, 6)
     "#{prefix}...#{len} chars total"
   end
+
   defp mask_key(_), do: "invalid"
 
-  defp determine_selection_logic(anthropic_key, openai_key, vision_provider, app_anthropic, app_openai) do
+  defp determine_selection_logic(
+         anthropic_key,
+         openai_key,
+         vision_provider,
+         app_anthropic,
+         app_openai
+       ) do
     cond do
       vision_provider == "anthropic" && (anthropic_key || app_anthropic) ->
         "VISION_PROVIDER=anthropic (explicit override)"
@@ -129,11 +144,12 @@ defmodule Sparkline.Vision.Debug do
   end
 
   defp determine_key_source(provider, key) do
-    env_key = case provider do
-      :anthropic -> System.get_env("ANTHROPIC_API_KEY")
-      :openai -> System.get_env("OPENAI_API_KEY")
-      _ -> nil
-    end
+    env_key =
+      case provider do
+        :anthropic -> System.get_env("ANTHROPIC_API_KEY")
+        :openai -> System.get_env("OPENAI_API_KEY")
+        _ -> nil
+      end
 
     cond do
       env_key && env_key == key -> "environment variable"

@@ -9,16 +9,19 @@ defmodule SparklineWeb.App.SubscriptionLiveTest do
   setup do
     # Create a test user with a strong password and unique email
     unique_id = :rand.uniform(999_999_999)
-    {:ok, user} = Auth.register_user(%{
-      email: "test_#{unique_id}@example.com",
-      password: "Password123!@#"
-    })
+
+    {:ok, user} =
+      Auth.register_user(%{
+        email: "test_#{unique_id}@example.com",
+        password: "Password123!@#"
+      })
 
     # Create a workspace for the user
-    {:ok, workspace} = Workspace.create_workspace(user, %{
-      name: "Test Workspace",
-      slug: "test-workspace-#{unique_id}"
-    })
+    {:ok, workspace} =
+      Workspace.create_workspace(user, %{
+        name: "Test Workspace",
+        slug: "test-workspace-#{unique_id}"
+      })
 
     %{user: user, workspace: workspace}
   end
@@ -74,7 +77,8 @@ defmodule SparklineWeb.App.SubscriptionLiveTest do
       {:ok, view, html} = live(conn, "/app/subscription")
 
       # Should have buttons for changing plans
-      assert html =~ "phx-click=\"change_plan\"" || has_element?(view, "[phx-click='change_plan']")
+      assert html =~ "phx-click=\"change_plan\"" ||
+               has_element?(view, "[phx-click='change_plan']")
     end
   end
 

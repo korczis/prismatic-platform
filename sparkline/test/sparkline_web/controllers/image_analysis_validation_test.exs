@@ -34,7 +34,8 @@ defmodule SparklineWeb.ImageAnalysisValidationTest do
 
     test "accepts valid base64 data URI", %{conn: conn} do
       # 1x1 transparent PNG
-      valid_data_uri = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+      valid_data_uri =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 
       request_body = %{
         "content" => "Check out this image!",
@@ -133,7 +134,8 @@ defmodule SparklineWeb.ImageAnalysisValidationTest do
 
       limits = image_meta["limits_applied"]
       assert is_map(limits)
-      assert limits["max_bytes"] == 10_485_760  # 10MB
+      # 10MB
+      assert limits["max_bytes"] == 10_485_760
       assert limits["max_width"] == 4096
       assert limits["max_height"] == 4096
       assert limits["max_pixels"] == 12_000_000
@@ -209,7 +211,11 @@ defmodule SparklineWeb.ImageAnalysisValidationTest do
         |> json_response(400)
 
       assert response["error"]["code"] == "invalid_platform"
-      assert String.contains?(response["error"]["message"], "linkedin, x, instagram, tiktok, threads")
+
+      assert String.contains?(
+               response["error"]["message"],
+               "linkedin, x, instagram, tiktok, threads"
+             )
     end
 
     test "engine version reflects updates", %{conn: conn} do

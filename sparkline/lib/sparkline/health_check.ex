@@ -23,9 +23,10 @@ defmodule Sparkline.HealthCheck do
     all_healthy = Enum.all?(checks, fn {_, status} -> status == :ok end)
 
     if not all_healthy do
-      failed = checks
-               |> Enum.filter(fn {_, status} -> status != :ok end)
-               |> Enum.map(fn {component, _} -> component end)
+      failed =
+        checks
+        |> Enum.filter(fn {_, status} -> status != :ok end)
+        |> Enum.map(fn {component, _} -> component end)
 
       Logger.warning("Health check failed for: #{inspect(failed)}")
     end
@@ -114,7 +115,8 @@ defmodule Sparkline.HealthCheck do
         _ -> :error
       end
     else
-      :ok  # Redis is optional
+      # Redis is optional
+      :ok
     end
   end
 
@@ -135,10 +137,8 @@ defmodule Sparkline.HealthCheck do
     cond do
       # If vision processing is disabled, that's OK
       not flags[:vision_processing][:enabled] -> :ok
-
       # If enabled, check Vix library
       Code.ensure_loaded?(Vix) -> :ok
-
       # Vision enabled but Vix not available
       true -> :error
     end
@@ -155,7 +155,8 @@ defmodule Sparkline.HealthCheck do
       :ok
     else
       Logger.warning("Memory usage high: #{memory_mb}MB / #{limit_mb}MB")
-      :warning  # Not a hard failure
+      # Not a hard failure
+      :warning
     end
   end
 
@@ -165,32 +166,39 @@ defmodule Sparkline.HealthCheck do
       {output, 0} ->
         # Parse df output to check available space
         lines = String.split(output, "\n")
+
         if length(lines) > 1 do
           parts = lines |> Enum.at(1) |> String.split()
-          if length(parts) >= 4 do
-            available = parts
-                       |> Enum.at(3)
-                       |> String.trim_trailing("M")
-                       |> String.to_integer()
 
-            if available > 100 do  # Need at least 100MB free
+          if length(parts) >= 4 do
+            available =
+              parts
+              |> Enum.at(3)
+              |> String.trim_trailing("M")
+              |> String.to_integer()
+
+            # Need at least 100MB free
+            if available > 100 do
               :ok
             else
               Logger.warning("Low disk space: #{available}MB available")
               :warning
             end
           else
-            :ok  # Can't parse, assume OK
+            # Can't parse, assume OK
+            :ok
           end
         else
           :ok
         end
 
       _ ->
-        :ok  # Can't check, assume OK
+        # Can't check, assume OK
+        :ok
     end
   rescue
-    _ -> :ok  # Don't fail health check on disk check errors
+    # Don't fail health check on disk check errors
+    _ -> :ok
   end
 
   defp get_health_metrics do

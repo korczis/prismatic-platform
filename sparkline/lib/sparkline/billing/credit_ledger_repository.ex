@@ -61,29 +61,33 @@ defmodule Sparkline.Billing.CreditLedgerRepository do
       new_balance = Decimal.add(current_balance, amount)
 
       # Record transaction
-      changeset = %CreditTransaction{}
-      |> CreditTransaction.changeset(%{
-        workspace_id: workspace_id,
-        transaction_type: "credit",
-        amount: amount,
-        balance_before: current_balance,
-        balance_after: new_balance,
-        description: description,
-        reference_type: reference_type,
-        reference_id: reference_id,
-        metadata: metadata,
-        idempotency_key: idempotency_key
-      })
+      changeset =
+        %CreditTransaction{}
+        |> CreditTransaction.changeset(%{
+          workspace_id: workspace_id,
+          transaction_type: "credit",
+          amount: amount,
+          balance_before: current_balance,
+          balance_after: new_balance,
+          description: description,
+          reference_type: reference_type,
+          reference_id: reference_id,
+          metadata: metadata,
+          idempotency_key: idempotency_key
+        })
 
       case Repo.insert(changeset) do
         {:ok, _transaction} ->
           new_balance
-        {:error, %Ecto.Changeset{errors: [idempotency_key: {"has already been taken", _}]} = _changeset} ->
+
+        {:error,
+         %Ecto.Changeset{errors: [idempotency_key: {"has already been taken", _}]} = _changeset} ->
           # Idempotency key conflict - return existing transaction result
           case Repo.get_by(CreditTransaction, idempotency_key: idempotency_key) do
             nil -> Repo.rollback(:idempotency_key_not_found)
             transaction -> transaction.balance_after
           end
+
         {:error, changeset} ->
           Repo.rollback(changeset)
       end
@@ -122,29 +126,33 @@ defmodule Sparkline.Billing.CreditLedgerRepository do
       new_balance = Decimal.sub(current_balance, amount)
 
       # Record transaction
-      changeset = %CreditTransaction{}
-      |> CreditTransaction.changeset(%{
-        workspace_id: workspace_id,
-        transaction_type: "debit",
-        amount: amount,
-        balance_before: current_balance,
-        balance_after: new_balance,
-        description: description,
-        reference_type: reference_type,
-        reference_id: reference_id,
-        metadata: metadata,
-        idempotency_key: idempotency_key
-      })
+      changeset =
+        %CreditTransaction{}
+        |> CreditTransaction.changeset(%{
+          workspace_id: workspace_id,
+          transaction_type: "debit",
+          amount: amount,
+          balance_before: current_balance,
+          balance_after: new_balance,
+          description: description,
+          reference_type: reference_type,
+          reference_id: reference_id,
+          metadata: metadata,
+          idempotency_key: idempotency_key
+        })
 
       case Repo.insert(changeset) do
         {:ok, _transaction} ->
           new_balance
-        {:error, %Ecto.Changeset{errors: [idempotency_key: {"has already been taken", _}]} = _changeset} ->
+
+        {:error,
+         %Ecto.Changeset{errors: [idempotency_key: {"has already been taken", _}]} = _changeset} ->
           # Idempotency key conflict - return existing transaction result
           case Repo.get_by(CreditTransaction, idempotency_key: idempotency_key) do
             nil -> Repo.rollback(:idempotency_key_not_found)
             transaction -> transaction.balance_after
           end
+
         {:error, changeset} ->
           Repo.rollback(changeset)
       end

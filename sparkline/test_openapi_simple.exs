@@ -7,22 +7,23 @@ IO.puts("🔍 Analyzing OpenApiSpex Response Format Issue\n")
 
 # INCORRECT format (keyword list) - what's currently in billing_controller.ex
 incorrect_format = [
-  ok: {"Subscription details", "application/json",
-       %{ref: "#/components/schemas/SubscriptionResponse"}},
-  not_found: {"No subscription found", "application/json",
-             %{ref: "#/components/schemas/ErrorResponse"}},
-  unauthorized: {"Not authenticated", "application/json",
-                %{ref: "#/components/schemas/ErrorResponse"}}
+  ok:
+    {"Subscription details", "application/json",
+     %{ref: "#/components/schemas/SubscriptionResponse"}},
+  not_found:
+    {"No subscription found", "application/json", %{ref: "#/components/schemas/ErrorResponse"}},
+  unauthorized:
+    {"Not authenticated", "application/json", %{ref: "#/components/schemas/ErrorResponse"}}
 ]
 
 # CORRECT format (map with status codes) - what OpenApiSpex expects
 correct_format = %{
-  200 => {"Subscription details", "application/json",
-          %{ref: "#/components/schemas/SubscriptionResponse"}},
-  404 => {"No subscription found", "application/json",
-          %{ref: "#/components/schemas/ErrorResponse"}},
-  401 => {"Not authenticated", "application/json",
-          %{ref: "#/components/schemas/ErrorResponse"}}
+  200 =>
+    {"Subscription details", "application/json",
+     %{ref: "#/components/schemas/SubscriptionResponse"}},
+  404 =>
+    {"No subscription found", "application/json", %{ref: "#/components/schemas/ErrorResponse"}},
+  401 => {"Not authenticated", "application/json", %{ref: "#/components/schemas/ErrorResponse"}}
 }
 
 IO.puts("❌ INCORRECT Format (keyword list):")
@@ -57,13 +58,19 @@ IO.puts("  responses: %{200 => {...}, 404 => {...}}")
 
 # Count affected files
 IO.puts("\n📈 Affected Files Analysis:")
-{output, 0} = System.cmd("grep", ["-r", "responses: \\[", "lib/sparkline_web/controllers/"], stderr_to_stdout: true)
+
+{output, 0} =
+  System.cmd("grep", ["-r", "responses: \\[", "lib/sparkline_web/controllers/"],
+    stderr_to_stdout: true
+  )
+
 lines = String.split(output, "\n") |> Enum.filter(&(&1 != ""))
 
 if length(lines) > 0 do
   IO.puts("Found #{length(lines)} instances of incorrect format:")
+
   lines
-  |> Enum.map(&String.split(&1, ":") |> List.first())
+  |> Enum.map(&(String.split(&1, ":") |> List.first()))
   |> Enum.uniq()
   |> Enum.each(&IO.puts("  - #{&1}"))
 else

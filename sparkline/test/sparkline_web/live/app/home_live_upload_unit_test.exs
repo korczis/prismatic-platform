@@ -23,6 +23,7 @@ defmodule SparklineWeb.App.HomeLiveUploadUnitTest do
       # Should be true since one entry is not done
       assert HomeLive.__info__(:functions)
              |> Enum.member?({:upload_in_progress?, 1}) == false
+
       # Note: upload_in_progress? is private, so we can't directly test it
       # but the logic is tested through the LiveView integration tests
     end

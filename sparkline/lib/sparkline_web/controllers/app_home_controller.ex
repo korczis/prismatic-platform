@@ -22,12 +22,13 @@ defmodule SparklineWeb.AppHomeController do
 
     # IMPORTANT: Delete session AFTER rendering by configuring the response
     # This ensures the template sees the data but it's cleared for next request
-    conn = if analysis_result do
-      # Configure session deletion AFTER the response is sent
-      configure_session(conn, delete: [:analysis_result])
-    else
-      conn
-    end
+    conn =
+      if analysis_result do
+        # Configure session deletion AFTER the response is sent
+        configure_session(conn, delete: [:analysis_result])
+      else
+        conn
+      end
 
     conn
     |> put_layout(html: {SparklineWeb.Layouts, :app})

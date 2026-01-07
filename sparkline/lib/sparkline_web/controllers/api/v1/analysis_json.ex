@@ -307,8 +307,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
             extract_best_platform(decision_gates)
         ),
       decision_gates_available: has_decision_gates,
-      platform_gates_mode:
-        if(has_decision_gates, do: "decision_gates", else: "legacy"),
+      platform_gates_mode: if(has_decision_gates, do: "decision_gates", else: "legacy"),
       decision_gates_summary: build_decision_gates_summary(decision_gates, result),
       decision_gates: normalize_decision_gates(decision_gates)
     }
@@ -349,11 +348,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         # Try string key first, then existing atom to prevent atom table exhaustion
         gate_data =
           decision_gates[best_platform] ||
-            (try do
-               decision_gates[String.to_existing_atom(best_platform)]
-             rescue
-               ArgumentError -> nil
-             end)
+            try do
+              decision_gates[String.to_existing_atom(best_platform)]
+            rescue
+              ArgumentError -> nil
+            end
 
         cond do
           is_map(gate_data) -> gate_data["probability"] || gate_data[:probability] || 0.0
@@ -429,27 +428,41 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     trait_data = result["trait_analysis"] || result["trait_profile"] || result[:trait_analysis]
 
     if trait_data && is_map(trait_data) do
-      virality_score = trait_data["virality_score"] ||
-                      trait_data[:virality_score] ||
-                      trait_data["viral_potential"] ||
-                      trait_data[:viral_potential] ||
-                      result["trait_virality_score"]
+      virality_score =
+        trait_data["virality_score"] ||
+          trait_data[:virality_score] ||
+          trait_data["viral_potential"] ||
+          trait_data[:viral_potential] ||
+          result["trait_virality_score"]
 
       %{
         virality_score: normalize_trait_score(virality_score),
-        personality_traits: extract_trait_category(trait_data, [
-          "openness", "conscientiousness", "extraversion",
-          "agreeableness", "neuroticism"
-        ]),
-        communication_traits: extract_trait_category(trait_data, [
-          "assertiveness", "enthusiasm", "warmth"
-        ]),
-        cognitive_traits: extract_trait_category(trait_data, [
-          "analytical_thinking", "creativity", "curiosity"
-        ]),
-        social_traits: extract_trait_category(trait_data, [
-          "social_confidence", "empathy", "leadership"
-        ]),
+        personality_traits:
+          extract_trait_category(trait_data, [
+            "openness",
+            "conscientiousness",
+            "extraversion",
+            "agreeableness",
+            "neuroticism"
+          ]),
+        communication_traits:
+          extract_trait_category(trait_data, [
+            "assertiveness",
+            "enthusiasm",
+            "warmth"
+          ]),
+        cognitive_traits:
+          extract_trait_category(trait_data, [
+            "analytical_thinking",
+            "creativity",
+            "curiosity"
+          ]),
+        social_traits:
+          extract_trait_category(trait_data, [
+            "social_confidence",
+            "empathy",
+            "leadership"
+          ]),
         dominant_traits: extract_dominant_traits_from_data(trait_data),
         trait_confidence: calculate_trait_data_confidence(trait_data)
       }
@@ -480,53 +493,68 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   defp extract_dominant_traits_from_data(trait_data) do
     # Extract and sort all trait scores
-    all_traits = trait_data
-    |> Enum.filter(fn {k, v} ->
-      key_str = if is_atom(k), do: Atom.to_string(k), else: k
-      is_number(v) && not String.starts_with?(key_str, "_")
-    end)
-    |> Enum.sort_by(fn {_k, v} -> v end, :desc)
-    |> Enum.take(3)
-    |> Enum.map(fn {k, v} ->
-      trait_name = if is_atom(k), do: Atom.to_string(k), else: k
-      %{
-        trait: trait_name,
-        score: normalize_trait_score(v),
-        category: categorize_trait_name(trait_name)
-      }
-    end)
+    all_traits =
+      trait_data
+      |> Enum.filter(fn {k, v} ->
+        key_str = if is_atom(k), do: Atom.to_string(k), else: k
+        is_number(v) && not String.starts_with?(key_str, "_")
+      end)
+      |> Enum.sort_by(fn {_k, v} -> v end, :desc)
+      |> Enum.take(3)
+      |> Enum.map(fn {k, v} ->
+        trait_name = if is_atom(k), do: Atom.to_string(k), else: k
+
+        %{
+          trait: trait_name,
+          score: normalize_trait_score(v),
+          category: categorize_trait_name(trait_name)
+        }
+      end)
 
     if length(all_traits) > 0, do: all_traits, else: nil
   end
 
   defp categorize_trait_name(trait_name) when is_binary(trait_name) do
     cond do
-      trait_name in ["openness", "conscientiousness", "extraversion",
-                     "agreeableness", "neuroticism"] ->
+      trait_name in [
+        "openness",
+        "conscientiousness",
+        "extraversion",
+        "agreeableness",
+        "neuroticism"
+      ] ->
         "personality"
+
       trait_name in ["assertiveness", "enthusiasm", "warmth"] ->
         "communication"
+
       trait_name in ["analytical_thinking", "creativity", "curiosity"] ->
         "cognitive"
+
       trait_name in ["social_confidence", "empathy", "leadership"] ->
         "social"
+
       trait_name in ["achievement_orientation", "persistence", "risk_taking"] ->
         "task"
+
       true ->
         "other"
     end
   end
 
   defp calculate_trait_data_confidence(trait_data) do
-    numeric_values = trait_data
-    |> Map.values()
-    |> Enum.filter(&is_number/1)
+    numeric_values =
+      trait_data
+      |> Map.values()
+      |> Enum.filter(&is_number/1)
 
     if length(numeric_values) >= 3 do
       mean = Enum.sum(numeric_values) / length(numeric_values)
-      variance = Enum.reduce(numeric_values, 0, fn v, acc ->
-        acc + :math.pow(v - mean, 2)
-      end) / length(numeric_values)
+
+      variance =
+        Enum.reduce(numeric_values, 0, fn v, acc ->
+          acc + :math.pow(v - mean, 2)
+        end) / length(numeric_values)
 
       # Lower variance = higher confidence
       confidence = 1.0 - min(variance * 4, 1.0)

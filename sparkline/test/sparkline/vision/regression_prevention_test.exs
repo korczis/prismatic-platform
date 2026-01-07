@@ -24,6 +24,7 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
       # Mock Vix to fail
       if Code.ensure_loaded?(Vix.Vips.Image) do
         :meck.new(Vix.Vips.Operation, [:non_strict])
+
         :meck.expect(Vix.Vips.Operation, :resize, fn _img, _scale ->
           {:error, "Mock resize failure"}
         end)
@@ -44,12 +45,14 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
         {:rejected, :resize_failed, %{error: "Resize failed"}},
         {:rejected, :resize_timeout, %{error: "Timeout"}},
         {:rejected, :preflight_crash, %{error: "Crash", crash_info: "details"}},
-        {:error, :unexpected_error}  # Unexpected format
+        # Unexpected format
+        {:error, :unexpected_error}
       ]
 
       for scenario <- rejection_scenarios do
         # Mock preflight to return specific scenario
         :meck.new(ImagePreflight, [:passthrough])
+
         :meck.expect(ImagePreflight, :normalize_for_vision, fn _data, _opts ->
           scenario
         end)
@@ -71,10 +74,14 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
   describe "JSON serialization regression prevention" do
     test "all metadata fields are JSON-safe" do
       test_inputs = [
-        <<0, 1, 2, 3>>,  # Invalid
-        create_test_png(100, 100),  # Valid small
-        create_oversized_png(),  # Oversized
-        "https://example.com/test.jpg"  # URL
+        # Invalid
+        <<0, 1, 2, 3>>,
+        # Valid small
+        create_test_png(100, 100),
+        # Oversized
+        create_oversized_png(),
+        # URL
+        "https://example.com/test.jpg"
       ]
 
       for input <- test_inputs do
@@ -117,7 +124,8 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
       test_cases = [
         %{width: 100, height: 100},
         %{width: 4878, height: 3252},
-        %{width: nil, height: nil}  # Edge case
+        # Edge case
+        %{width: nil, height: nil}
       ]
 
       for dims <- test_cases do
@@ -143,15 +151,18 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
         %{"inputs" => [%{"type" => "image", "data" => "data:image/png;base64,"}]},
         %{"inputs" => [%{"type" => "image", "data" => "data:image/png;base64,INVALID"}]},
         %{"inputs" => [%{"type" => "image", "data" => Base.encode64(<<0, 1, 2>>)}]},
-        %{"inputs" => nil},  # Malformed
-        %{"inputs" => "not an array"}  # Wrong type
+        # Malformed
+        %{"inputs" => nil},
+        # Wrong type
+        %{"inputs" => "not an array"}
       ]
 
       for payload <- test_payloads do
         # Mock workspace for auth
-        conn = conn
-               |> put_private(:workspace, %{id: 1, external_id: "test"})
-               |> put_req_header("content-type", "application/json")
+        conn =
+          conn
+          |> put_private(:workspace, %{id: 1, external_id: "test"})
+          |> put_req_header("content-type", "application/json")
 
         conn = SparklineAnalyzeController.create(conn, payload)
 
@@ -167,25 +178,30 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
     test "always returns 200 for vision rejection" do
       # Mock analyzer to reject
       :meck.new(Analyzer, [:passthrough])
+
       :meck.expect(Analyzer, :analyze, fn _data, _opts ->
-        {:error, {:vision_rejected, %{
-          vision_status: "rejected",
-          rejection_reason: :test_rejection,
-          error_message: "Test rejection"
-        }}}
+        {:error,
+         {:vision_rejected,
+          %{
+            vision_status: "rejected",
+            rejection_reason: :test_rejection,
+            error_message: "Test rejection"
+          }}}
       end)
 
       conn = conn(:post, "/api/v1/analyze", %{})
+
       payload = %{
         "inputs" => [
           %{"type" => "image", "data" => "https://example.com/test.jpg"}
         ]
       }
 
-      conn = conn
-             |> put_private(:workspace, %{id: 1, external_id: "test"})
-             |> put_req_header("content-type", "application/json")
-             |> SparklineAnalyzeController.create(payload)
+      conn =
+        conn
+        |> put_private(:workspace, %{id: 1, external_id: "test"})
+        |> put_req_header("content-type", "application/json")
+        |> SparklineAnalyzeController.create(payload)
 
       # Should return 200 even for rejection
       assert conn.status == 200
@@ -202,6 +218,7 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
     test "handles Vix unavailable without crash" do
       # Mock Vix as not loaded
       :meck.new(Code, [:passthrough])
+
       :meck.expect(Code, :ensure_loaded?, fn
         Vix.Vips.Image -> false
         other -> :meck.passthrough([other])
@@ -220,6 +237,7 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
     test "handles Vix crash without propagating" do
       if Code.ensure_loaded?(Vix.Vips.Image) do
         :meck.new(Vix.Vips.Image, [:non_strict])
+
         :meck.expect(Vix.Vips.Image, :new_from_buffer, fn _data ->
           raise "Vix crashed!"
         end)
@@ -269,11 +287,12 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
     test "concurrent resize operations don't interfere" do
       images = for i <- 1..10, do: create_test_png(4500 + i * 10, 3000)
 
-      tasks = Enum.map(images, fn img ->
-        Task.async(fn ->
-          ImagePreflight.normalize_for_vision(img)
+      tasks =
+        Enum.map(images, fn img ->
+          Task.async(fn ->
+            ImagePreflight.normalize_for_vision(img)
+          end)
         end)
-      end)
 
       results = Task.await_many(tasks, 5000)
 
@@ -284,7 +303,8 @@ defmodule Sparkline.Vision.RegressionPreventionTest do
 
       # Results should be independent
       unique_results = results |> Enum.uniq() |> length()
-      assert unique_results > 1  # Not all identical
+      # Not all identical
+      assert unique_results > 1
     end
   end
 

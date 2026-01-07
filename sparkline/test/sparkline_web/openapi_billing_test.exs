@@ -42,10 +42,12 @@ defmodule SparklineWeb.OpenApiBillingTest do
       checkout_spec = spec["paths"]["/api/v1/billing/checkout"]["post"]
 
       # Check request body
-      assert checkout_spec["requestBody"]["content"]["application/json"]["schema"]["$ref"] =~ "CheckoutSessionRequest"
+      assert checkout_spec["requestBody"]["content"]["application/json"]["schema"]["$ref"] =~
+               "CheckoutSessionRequest"
 
       # Check response
-      assert checkout_spec["responses"]["200"]["content"]["application/json"]["schema"]["$ref"] =~ "CheckoutSessionResponse"
+      assert checkout_spec["responses"]["200"]["content"]["application/json"]["schema"]["$ref"] =~
+               "CheckoutSessionResponse"
     end
 
     test "portal endpoint has proper schema references", %{conn: conn} do
@@ -55,10 +57,12 @@ defmodule SparklineWeb.OpenApiBillingTest do
       portal_spec = spec["paths"]["/api/v1/billing/portal"]["post"]
 
       # Check request body
-      assert portal_spec["requestBody"]["content"]["application/json"]["schema"]["$ref"] =~ "PortalSessionRequest"
+      assert portal_spec["requestBody"]["content"]["application/json"]["schema"]["$ref"] =~
+               "PortalSessionRequest"
 
       # Check response
-      assert portal_spec["responses"]["200"]["content"]["application/json"]["schema"]["$ref"] =~ "PortalSessionResponse"
+      assert portal_spec["responses"]["200"]["content"]["application/json"]["schema"]["$ref"] =~
+               "PortalSessionResponse"
     end
 
     test "quota endpoint has proper event_type enum", %{conn: conn} do
@@ -68,9 +72,10 @@ defmodule SparklineWeb.OpenApiBillingTest do
       quota_spec = spec["paths"]["/api/v1/billing/quota/{event_type}"]["get"]
 
       # Check parameter definition
-      event_type_param = Enum.find(quota_spec["parameters"], fn param ->
-        param["name"] == "event_type"
-      end)
+      event_type_param =
+        Enum.find(quota_spec["parameters"], fn param ->
+          param["name"] == "event_type"
+        end)
 
       assert event_type_param["in"] == "path"
       assert event_type_param["required"] == true

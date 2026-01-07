@@ -63,6 +63,7 @@ defmodule SparklineWeb.OpenApiValidation do
 
       {:error, errors} when is_list(errors) ->
         formatted_errors = format_validation_errors(errors, context)
+
         flunk("""
         OpenAPI Schema Validation Failed#{if context, do: " for #{inspect(context)}", else: ""}
 
@@ -91,7 +92,8 @@ defmodule SparklineWeb.OpenApiValidation do
   @doc """
   Validates that a response contains all required fields.
   """
-  def validate_required_fields!(data, required_fields) when is_map(data) and is_list(required_fields) do
+  def validate_required_fields!(data, required_fields)
+      when is_map(data) and is_list(required_fields) do
     missing_fields = required_fields -- Map.keys(data)
 
     unless Enum.empty?(missing_fields) do
@@ -151,13 +153,26 @@ defmodule SparklineWeb.OpenApiValidation do
   Validates string format (email, uuid, datetime, etc).
   """
   def validate_format!(value, format, field_name) do
-    valid = case format do
-      :email -> String.match?(value, ~r/^[^\s]+@[^\s]+\.[^\s]+$/)
-      :uuid -> String.match?(value, ~r/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
-      :datetime -> match?({:ok, _, _}, DateTime.from_iso8601(value))
-      :url -> String.match?(value, ~r/^https?:\/\//)
-      _ -> true
-    end
+    valid =
+      case format do
+        :email ->
+          String.match?(value, ~r/^[^\s]+@[^\s]+\.[^\s]+$/)
+
+        :uuid ->
+          String.match?(
+            value,
+            ~r/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+          )
+
+        :datetime ->
+          match?({:ok, _, _}, DateTime.from_iso8601(value))
+
+        :url ->
+          String.match?(value, ~r/^https?:\/\//)
+
+        _ ->
+          true
+      end
 
     unless valid do
       flunk("""
@@ -233,16 +248,17 @@ defmodule SparklineWeb.OpenApiValidation do
   defp validate_type!(value, :object, field) when is_map(value), do: :ok
 
   defp validate_type!(value, expected_type, field) do
-    actual_type = cond do
-      is_binary(value) -> :string
-      is_integer(value) -> :integer
-      is_float(value) -> :number
-      is_boolean(value) -> :boolean
-      is_list(value) -> :array
-      is_map(value) -> :object
-      is_nil(value) -> :null
-      true -> :unknown
-    end
+    actual_type =
+      cond do
+        is_binary(value) -> :string
+        is_integer(value) -> :integer
+        is_float(value) -> :number
+        is_boolean(value) -> :boolean
+        is_list(value) -> :array
+        is_map(value) -> :object
+        is_nil(value) -> :null
+        true -> :unknown
+      end
 
     flunk("""
     Type mismatch for field '#{field}'

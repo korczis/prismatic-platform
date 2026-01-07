@@ -23,22 +23,26 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
 
     # Create test user and workspace
-    {:ok, user} = Auth.register_user(%{
-      "email" => "test#{System.unique_integer([:positive])}@example.com",
-      "password" => "SecurePass123!",
-      "name" => "Test User"
-    })
+    {:ok, user} =
+      Auth.register_user(%{
+        "email" => "test#{System.unique_integer([:positive])}@example.com",
+        "password" => "SecurePass123!",
+        "name" => "Test User"
+      })
 
     unique_id = System.unique_integer([:positive])
-    {:ok, workspace} = Workspace.create_workspace(user, %{
-      name: "Test Workspace #{unique_id}"
-    })
+
+    {:ok, workspace} =
+      Workspace.create_workspace(user, %{
+        name: "Test Workspace #{unique_id}"
+      })
 
     # Generate JWT token
-    {:ok, jwt_token, _claims} = Sparkline.Auth.Guardian.encode_and_sign(user, %{
-      "typ" => "access",
-      "workspace_id" => workspace.id
-    })
+    {:ok, jwt_token, _claims} =
+      Sparkline.Auth.Guardian.encode_and_sign(user, %{
+        "typ" => "access",
+        "workspace_id" => workspace.id
+      })
 
     # Configure mock provider for tests
     old_provider = Application.get_env(:sparkline, :billing_provider)
@@ -52,12 +56,7 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
       end
     end)
 
-    {:ok,
-      conn: build_conn(),
-      user: user,
-      workspace: workspace,
-      jwt_token: jwt_token
-    }
+    {:ok, conn: build_conn(), user: user, workspace: workspace, jwt_token: jwt_token}
   end
 
   # ==========================================================================
@@ -138,9 +137,16 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
   end
 
   describe "GET /api/v1/billing/subscription - Response Contract" do
-    test "returns subscription when exists", %{conn: conn, jwt_token: jwt_token, workspace: workspace} do
+    test "returns subscription when exists", %{
+      conn: conn,
+      jwt_token: jwt_token,
+      workspace: workspace
+    } do
       # Create subscription via ledger
-      {:ok, _} = LedgerIntegration.credit_purchase!(workspace.id, :starter, "payment_test", provider: "test")
+      {:ok, _} =
+        LedgerIntegration.credit_purchase!(workspace.id, :starter, "payment_test",
+          provider: "test"
+        )
 
       conn =
         conn
@@ -203,9 +209,16 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
   end
 
   describe "DELETE /api/v1/billing/subscription - Cancel Contract" do
-    test "cancels existing subscription", %{conn: conn, jwt_token: jwt_token, workspace: workspace} do
+    test "cancels existing subscription", %{
+      conn: conn,
+      jwt_token: jwt_token,
+      workspace: workspace
+    } do
       # Create subscription
-      {:ok, _} = LedgerIntegration.credit_purchase!(workspace.id, :starter, "payment_test", provider: "test")
+      {:ok, _} =
+        LedgerIntegration.credit_purchase!(workspace.id, :starter, "payment_test",
+          provider: "test"
+        )
 
       conn =
         conn
@@ -218,7 +231,7 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
         response = Jason.decode!(conn.resp_body)
         # Should indicate cancellation
         assert response["status"] == "canceled" or
-               Map.get(response, "cancel_at_period_end") == true
+                 Map.get(response, "cancel_at_period_end") == true
       end
     end
   end
@@ -262,9 +275,16 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
   end
 
   describe "GET /api/v1/billing/quota/:event_type - Quota Check Contract" do
-    test "checks quota for valid event types", %{conn: conn, jwt_token: jwt_token, workspace: workspace} do
+    test "checks quota for valid event types", %{
+      conn: conn,
+      jwt_token: jwt_token,
+      workspace: workspace
+    } do
       # Add credits
-      {:ok, _} = LedgerIntegration.credit_purchase!(workspace.id, :starter, "payment_test", provider: "test")
+      {:ok, _} =
+        LedgerIntegration.credit_purchase!(workspace.id, :starter, "payment_test",
+          provider: "test"
+        )
 
       for event_type <- ["analysis", "image_analysis", "video_analysis"] do
         conn =
@@ -509,7 +529,11 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
       {:ok, sandbox_conn: build_conn()}
     end
 
-    test "complete billing lifecycle via sandbox endpoints", %{conn: conn, jwt_token: jwt_token, sandbox_conn: sandbox_conn} do
+    test "complete billing lifecycle via sandbox endpoints", %{
+      conn: conn,
+      jwt_token: jwt_token,
+      sandbox_conn: sandbox_conn
+    } do
       # Step 1: Reset subscription (sandbox endpoint)
       reset_conn =
         sandbox_conn
@@ -583,7 +607,8 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
         |> get("/api/v1/billing/subscription")
 
       # Should have active subscription after payment
-      assert sub_conn.status in [200, 404] # May still be 404 with mock provider
+      # May still be 404 with mock provider
+      assert sub_conn.status in [200, 404]
 
       # Step 8: Check usage
       usage_check_conn =
@@ -610,10 +635,14 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
   describe "Edge Cases and Error Handling" do
     test "invalid invoice ID returns proper error", %{conn: conn, jwt_token: jwt_token} do
       invalid_ids = [
-        "123",  # Too short
-        "inv_!@#$%",  # Invalid characters
-        "",  # Empty
-        "a" |> String.duplicate(100)  # Too long
+        # Too short
+        "123",
+        # Invalid characters
+        "inv_!@#$%",
+        # Empty
+        "",
+        # Too long
+        "a" |> String.duplicate(100)
       ]
 
       for invalid_id <- invalid_ids do
@@ -719,7 +748,12 @@ defmodule SparklineWeb.Api.V1.BillingContractComprehensiveTest do
   # HELPER FUNCTIONS
   # ==========================================================================
 
-  defp assert_canonical_error(conn, expected_status, expected_code \\ nil, expected_message \\ nil) do
+  defp assert_canonical_error(
+         conn,
+         expected_status,
+         expected_code \\ nil,
+         expected_message \\ nil
+       ) do
     assert conn.status == expected_status
 
     response = Jason.decode!(conn.resp_body)
@@ -764,46 +798,52 @@ defmodule Sparkline.Billing.Providers.MockTest do
   @behaviour Sparkline.Billing.Provider
 
   def create_checkout_session(_workspace, _plan_id, _success_url, _cancel_url) do
-    {:ok, %{
-      id: "cs_test_#{Ecto.UUID.generate()}",
-      url: "https://mock-checkout.example.com/checkout"
-    }}
+    {:ok,
+     %{
+       id: "cs_test_#{Ecto.UUID.generate()}",
+       url: "https://mock-checkout.example.com/checkout"
+     }}
   end
 
   def create_portal_session(_workspace, _return_url) do
-    {:ok, %{
-      id: "ps_test_#{Ecto.UUID.generate()}",
-      url: "https://mock-portal.example.com/portal"
-    }}
+    {:ok,
+     %{
+       id: "ps_test_#{Ecto.UUID.generate()}",
+       url: "https://mock-portal.example.com/portal"
+     }}
   end
 
   def create_customer(_workspace) do
-    {:ok, %{
-      id: "cus_test_#{Ecto.UUID.generate()}",
-      email: "test@example.com"
-    }}
+    {:ok,
+     %{
+       id: "cus_test_#{Ecto.UUID.generate()}",
+       email: "test@example.com"
+     }}
   end
 
   def create_subscription(_customer, _plan_id, _options \\ []) do
-    {:ok, %{
-      id: "sub_test_#{Ecto.UUID.generate()}",
-      status: "active",
-      current_period_end: DateTime.utc_now() |> DateTime.add(30, :day)
-    }}
+    {:ok,
+     %{
+       id: "sub_test_#{Ecto.UUID.generate()}",
+       status: "active",
+       current_period_end: DateTime.utc_now() |> DateTime.add(30, :day)
+     }}
   end
 
   def update_subscription(_subscription_id, _plan_id) do
-    {:ok, %{
-      id: "sub_test_updated",
-      status: "active"
-    }}
+    {:ok,
+     %{
+       id: "sub_test_updated",
+       status: "active"
+     }}
   end
 
   def cancel_subscription(_subscription_id, _options \\ []) do
-    {:ok, %{
-      id: "sub_test_canceled",
-      status: "canceled"
-    }}
+    {:ok,
+     %{
+       id: "sub_test_canceled",
+       status: "canceled"
+     }}
   end
 
   def list_invoices(_customer_id, _options \\ []) do
@@ -819,11 +859,12 @@ defmodule Sparkline.Billing.Providers.MockTest do
   end
 
   def attach_payment_method(_customer_id, _payment_method_id) do
-    {:ok, %{
-      id: "pm_test_#{Ecto.UUID.generate()}",
-      type: "card",
-      last4: "4242"
-    }}
+    {:ok,
+     %{
+       id: "pm_test_#{Ecto.UUID.generate()}",
+       type: "card",
+       last4: "4242"
+     }}
   end
 
   def detach_payment_method(_payment_method_id) do
@@ -831,10 +872,11 @@ defmodule Sparkline.Billing.Providers.MockTest do
   end
 
   def set_default_payment_method(_customer_id, _payment_method_id) do
-    {:ok, %{
-      id: "pm_test_default",
-      is_default: true
-    }}
+    {:ok,
+     %{
+       id: "pm_test_default",
+       is_default: true
+     }}
   end
 
   def verify_webhook_signature(_payload, _signature, _secret) do

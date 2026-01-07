@@ -16,11 +16,11 @@ defmodule SparklineWeb.SparklineAnalyzeController.ExtractVisionTraitsTest do
 
       # Should return safe defaults
       assert result == %{
-        "visual_elements" => [],
-        "detected_text" => "",
-        "confidence" => 0.5,
-        "algorithmic_signals" => %{}
-      }
+               "visual_elements" => [],
+               "detected_text" => "",
+               "confidence" => 0.5,
+               "algorithmic_signals" => %{}
+             }
     end
 
     test "handles non-map input gracefully" do
@@ -51,20 +51,22 @@ defmodule SparklineWeb.SparklineAnalyzeController.ExtractVisionTraitsTest do
       result = apply_extract_vision_traits(valid_input)
 
       assert result == %{
-        "visual_elements" => ["person", "landscape"],
-        "detected_text" => "Sample detected text",
-        "confidence" => 0.92,
-        "algorithmic_signals" => %{
-          "composition" => "rule_of_thirds",
-          "lighting" => "natural"
-        }
-      }
+               "visual_elements" => ["person", "landscape"],
+               "detected_text" => "Sample detected text",
+               "confidence" => 0.92,
+               "algorithmic_signals" => %{
+                 "composition" => "rule_of_thirds",
+                 "lighting" => "natural"
+               }
+             }
     end
 
     test "handles partial data with missing nested values" do
       partial_input = %{
-        perception: nil,  # nil instead of map
-        ocr_results: %{}, # empty map without :text key
+        # nil instead of map
+        perception: nil,
+        # empty map without :text key
+        ocr_results: %{},
         confidence: 0.6
         # algorithmic_analysis key missing entirely
       }
@@ -72,23 +74,27 @@ defmodule SparklineWeb.SparklineAnalyzeController.ExtractVisionTraitsTest do
       result = apply_extract_vision_traits(partial_input)
 
       assert result == %{
-        "visual_elements" => [],
-        "detected_text" => "",
-        "confidence" => 0.6,
-        "algorithmic_signals" => %{}
-      }
+               "visual_elements" => [],
+               "detected_text" => "",
+               "confidence" => 0.6,
+               "algorithmic_signals" => %{}
+             }
     end
 
     test "handles deeply nested nil gracefully" do
       nested_nil_input = %{
         perception: %{
-          visual_elements: nil  # nil instead of list
+          # nil instead of list
+          visual_elements: nil
         },
         ocr_results: %{
-          text: nil  # nil instead of string
+          # nil instead of string
+          text: nil
         },
-        confidence: nil,  # nil confidence
-        algorithmic_analysis: nil  # nil analysis
+        # nil confidence
+        confidence: nil,
+        # nil analysis
+        algorithmic_analysis: nil
       }
 
       result = apply_extract_vision_traits(nested_nil_input)

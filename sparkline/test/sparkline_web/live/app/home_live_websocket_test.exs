@@ -17,10 +17,11 @@ defmodule SparklineWeb.App.HomeLiveWebSocketTest do
 
   setup do
     # Create a test user with proper password requirements
-    {:ok, user} = Auth.register_user(%{
-      email: "websocket_test_#{System.unique_integer([:positive])}@example.com",
-      password: "TestPassword123!@#"
-    })
+    {:ok, user} =
+      Auth.register_user(%{
+        email: "websocket_test_#{System.unique_integer([:positive])}@example.com",
+        password: "TestPassword123!@#"
+      })
 
     %{user: user}
   end

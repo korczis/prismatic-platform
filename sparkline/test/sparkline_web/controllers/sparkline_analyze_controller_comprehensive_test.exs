@@ -25,7 +25,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
     test "extracts and transforms platform gates correctly", %{conn: conn} do
       mock_result = create_complete_platform_gates_result()
 
-      TestHelpers.with_mocked_analysis(mock_result) do
+      TestHelpers.with_mocked_analysis mock_result do
         conn =
           conn
           |> put_req_header("content-type", "application/json")
@@ -35,8 +35,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
           })
 
         assert %{
-          "platform_intelligence" => platform_intel
-        } = json_response(conn, 200)
+                 "platform_intelligence" => platform_intel
+               } = json_response(conn, 200)
 
         # Verify decision_gates structure
         assert decision_gates = platform_intel["decision_gates"]
@@ -75,15 +75,15 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
         }
       }
 
-      TestHelpers.with_mocked_analysis(mock_result) do
+      TestHelpers.with_mocked_analysis mock_result do
         conn =
           conn
           |> put_req_header("content-type", "application/json")
           |> post("/api/sparkline/v1/analyze", %{"content" => "Test partial"})
 
         assert %{
-          "platform_intelligence" => platform_intel
-        } = json_response(conn, 200)
+                 "platform_intelligence" => platform_intel
+               } = json_response(conn, 200)
 
         decision_gates = platform_intel["decision_gates"]
         assert Map.keys(decision_gates) == ["x"]
@@ -108,17 +108,17 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
         }
       }
 
-      TestHelpers.with_mocked_analysis(mock_result) do
+      TestHelpers.with_mocked_analysis mock_result do
         conn =
           conn
           |> put_req_header("content-type", "application/json")
           |> post("/api/sparkline/v1/analyze", %{"content" => "Test summary"})
 
         assert %{
-          "platform_intelligence" => %{
-            "decision_gates_summary" => summary
-          }
-        } = json_response(conn, 200)
+                 "platform_intelligence" => %{
+                   "decision_gates_summary" => summary
+                 }
+               } = json_response(conn, 200)
 
         assert summary["best_platform"] == "linkedin"
         assert summary["best_platform_probability"] == 0.92
@@ -136,17 +136,17 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
         uncertainty: 0.3
       }
 
-      TestHelpers.with_mocked_analysis(mock_result) do
+      TestHelpers.with_mocked_analysis mock_result do
         conn =
           conn
           |> put_req_header("content-type", "application/json")
           |> post("/api/sparkline/v1/analyze", %{"content" => "No gates"})
 
         assert %{
-          "platform_intelligence" => %{
-            "decision_gates_summary" => summary
-          }
-        } = json_response(conn, 200)
+                 "platform_intelligence" => %{
+                   "decision_gates_summary" => summary
+                 }
+               } = json_response(conn, 200)
 
         assert is_nil(summary["best_platform"])
         assert is_nil(summary["best_platform_probability"])
@@ -177,7 +177,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
         }
       }
 
-      TestHelpers.with_mocked_analysis(mock_result) do
+      TestHelpers.with_mocked_analysis mock_result do
         conn =
           conn
           |> put_req_header("content-type", "application/json")
@@ -212,13 +212,15 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
             "linkedin" => %{gate_pass_probability: 0.7}
           },
           summary: %{
-            best_platform: "linkedin",  # String
-            recommended_platforms: [:x, "linkedin"]  # Mixed
+            # String
+            best_platform: "linkedin",
+            # Mixed
+            recommended_platforms: [:x, "linkedin"]
           }
         }
       }
 
-      TestHelpers.with_mocked_analysis(mock_result) do
+      TestHelpers.with_mocked_analysis mock_result do
         conn =
           conn
           |> put_req_header("content-type", "application/json")
@@ -240,18 +242,19 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
     test "handles malformed platform_gates structure", %{conn: conn} do
       mock_result = %{
         confidence: 0.6,
-        platform_gates: "not_a_map"  # Invalid type
+        # Invalid type
+        platform_gates: "not_a_map"
       }
 
-      TestHelpers.with_mocked_analysis(mock_result) do
+      TestHelpers.with_mocked_analysis mock_result do
         conn =
           conn
           |> put_req_header("content-type", "application/json")
           |> post("/api/sparkline/v1/analyze", %{"content" => "Malformed"})
 
         assert %{
-          "platform_intelligence" => platform_intel
-        } = json_response(conn, 200)
+                 "platform_intelligence" => platform_intel
+               } = json_response(conn, 200)
 
         # Should handle gracefully with empty defaults
         assert platform_intel["decision_gates"] == %{}
@@ -274,15 +277,15 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
         }
       }
 
-      TestHelpers.with_mocked_analysis(mock_result) do
+      TestHelpers.with_mocked_analysis mock_result do
         conn =
           conn
           |> put_req_header("content-type", "application/json")
           |> post("/api/sparkline/v1/analyze", %{"content" => "Nil values"})
 
         assert %{
-          "platform_intelligence" => platform_intel
-        } = json_response(conn, 200)
+                 "platform_intelligence" => platform_intel
+               } = json_response(conn, 200)
 
         # Should include the gate even with nil values
         assert platform_intel["decision_gates"]["x"]
@@ -296,15 +299,15 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
     test "preserves backward compatibility with legacy fields", %{conn: conn} do
       mock_result = create_complete_platform_gates_result()
 
-      TestHelpers.with_mocked_analysis(mock_result) do
+      TestHelpers.with_mocked_analysis mock_result do
         conn =
           conn
           |> put_req_header("content-type", "application/json")
           |> post("/api/sparkline/v1/analyze", %{"content" => "Legacy test"})
 
         assert %{
-          "platform_intelligence" => platform_intel
-        } = json_response(conn, 200)
+                 "platform_intelligence" => platform_intel
+               } = json_response(conn, 200)
 
         # New fields
         assert platform_intel["decision_gates"]

@@ -13,13 +13,14 @@ defmodule Sparkline.Application do
     if System.get_env("PRISMATIC_MODE") == "hawkeye" do
       Logger.info("[Sparkline] Skipping in HAWKEYE mode - not needed")
       {:ok, self()}
-    # UI Preview mode - only endpoint, no database
-    else if System.get_env("UI_PREVIEW") == "true" do
-      Logger.info("[Sparkline] UI PREVIEW MODE - Starting minimal server for landing page")
-      start_ui_preview()
+      # UI Preview mode - only endpoint, no database
     else
-      start_sparkline()
-    end
+      if System.get_env("UI_PREVIEW") == "true" do
+        Logger.info("[Sparkline] UI PREVIEW MODE - Starting minimal server for landing page")
+        start_ui_preview()
+      else
+        start_sparkline()
+      end
     end
   end
 

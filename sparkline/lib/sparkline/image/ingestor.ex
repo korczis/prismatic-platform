@@ -14,7 +14,8 @@ defmodule Sparkline.Image.Ingestor do
   require Logger
   alias Sparkline.Image.Security
 
-  @max_file_size 10 * 1024 * 1024  # 10MB
+  # 10MB
+  @max_file_size 10 * 1024 * 1024
   @timeout_ms 5_000
 
   @type ingestion_result :: {:ok, binary()} | {:error, atom() | String.t()}
@@ -66,6 +67,7 @@ defmodule Sparkline.Image.Ingestor do
 
     # Start telemetry event
     start_time = System.monotonic_time()
+
     start_metadata = %{
       request_id: request_id
     }
@@ -76,32 +78,35 @@ defmodule Sparkline.Image.Ingestor do
       start_metadata
     )
 
-    result = case classify_input(input) do
-      {:url, url} ->
-        start_metadata_with_source = Map.put(start_metadata, :source, "url")
-        ingest_from_url_with_telemetry(url, opts, request_id, start_metadata_with_source)
+    result =
+      case classify_input(input) do
+        {:url, url} ->
+          start_metadata_with_source = Map.put(start_metadata, :source, "url")
+          ingest_from_url_with_telemetry(url, opts, request_id, start_metadata_with_source)
 
-      {:data_uri, data} ->
-        start_metadata_with_source = Map.put(start_metadata, :source, "base64")
-        ingest_from_data_uri_with_telemetry(data, opts, request_id, start_metadata_with_source)
+        {:data_uri, data} ->
+          start_metadata_with_source = Map.put(start_metadata, :source, "base64")
+          ingest_from_data_uri_with_telemetry(data, opts, request_id, start_metadata_with_source)
 
-      {:error, reason} ->
-        {:error, reason}
-    end
+        {:error, reason} ->
+          {:error, reason}
+      end
 
     # Emit stop or error telemetry
-    duration_ms = System.convert_time_unit(
-      System.monotonic_time() - start_time,
-      :native,
-      :millisecond
-    )
+    duration_ms =
+      System.convert_time_unit(
+        System.monotonic_time() - start_time,
+        :native,
+        :millisecond
+      )
 
     # Determine source from input classification
-    source = case classify_input(input) do
-      {:url, _} -> "url"
-      {:data_uri, _} -> "base64"
-      _ -> "unknown"
-    end
+    source =
+      case classify_input(input) do
+        {:url, _} -> "url"
+        {:data_uri, _} -> "base64"
+        _ -> "unknown"
+      end
 
     case result do
       {:ok, image_bytes} ->
@@ -109,15 +114,16 @@ defmodule Sparkline.Image.Ingestor do
         format = detect_format(image_bytes)
         dimensions = try_extract_dimensions(image_bytes, format)
 
-        stop_metadata = Map.merge(start_metadata, %{
-          source: source,
-          size_bytes: byte_size(image_bytes),
-          duration_ms: duration_ms,
-          mime: format_to_mime(format),
-          width: dimensions[:width],
-          height: dimensions[:height],
-          pixels: dimensions[:pixels]
-        })
+        stop_metadata =
+          Map.merge(start_metadata, %{
+            source: source,
+            size_bytes: byte_size(image_bytes),
+            duration_ms: duration_ms,
+            mime: format_to_mime(format),
+            width: dimensions[:width],
+            height: dimensions[:height],
+            pixels: dimensions[:pixels]
+          })
 
         :telemetry.execute(
           [:sparkline, :image, :ingest, :stop],
@@ -128,11 +134,12 @@ defmodule Sparkline.Image.Ingestor do
         {:ok, image_bytes}
 
       {:error, reason} = error ->
-        error_metadata = Map.merge(start_metadata, %{
-          source: source,
-          error_code: reason,
-          duration_ms: duration_ms
-        })
+        error_metadata =
+          Map.merge(start_metadata, %{
+            source: source,
+            error_code: reason,
+            duration_ms: duration_ms
+          })
 
         :telemetry.execute(
           [:sparkline, :image, :ingest, :error],
@@ -264,7 +271,8 @@ defmodule Sparkline.Image.Ingestor do
     # Finch.stream returns {:ok, final_callback_result} on success, {:error, reason} on failure
     # The final_callback_result is the last value returned by the callback function
     # which is either {:cont, acc} or {:halt, acc}
-    stream_result = Finch.stream(request, SparklineFinch, acc, &finch_stream_callback/2, stream_opts)
+    stream_result =
+      Finch.stream(request, SparklineFinch, acc, &finch_stream_callback/2, stream_opts)
 
     case stream_result do
       {:ok, {:cont, final_acc}} when is_map(final_acc) ->
@@ -283,7 +291,9 @@ defmodule Sparkline.Image.Ingestor do
         # Defensive: log unexpected returns for investigation
         Logger.error("Unexpected return from Finch.stream",
           result: inspect(unexpected, limit: :infinity),
-          expected: "{:ok, {:cont|:halt, acc}} or {:error, reason}")
+          expected: "{:ok, {:cont|:halt, acc}} or {:error, reason}"
+        )
+
         {:error, :internal_streaming_protocol_error}
     end
   end
@@ -341,7 +351,6 @@ defmodule Sparkline.Image.Ingestor do
     end
   end
 
-
   # Finch streaming callback wrapper.
   # ALWAYS returns {:cont, acc} | {:halt, acc} for stream protocol compliance.
   #
@@ -351,11 +360,12 @@ defmodule Sparkline.Image.Ingestor do
   # On subsequent calls: {:cont, map} or {:halt, map} from previous callback
   defp finch_stream_callback(event, acc_or_tuple) do
     # Unwrap the accumulator from control tuples
-    acc = case acc_or_tuple do
-      {:cont, map} when is_map(map) -> map
-      {:halt, map} when is_map(map) -> map
-      map when is_map(map) -> map
-    end
+    acc =
+      case acc_or_tuple do
+        {:cont, map} when is_map(map) -> map
+        {:halt, map} when is_map(map) -> map
+        map when is_map(map) -> map
+      end
 
     updated_acc = apply_stream_event(acc, event)
 
@@ -364,7 +374,6 @@ defmodule Sparkline.Image.Ingestor do
       _error -> {:halt, updated_acc}
     end
   end
-
 
   defp validate_content_type(headers) do
     content_type =
@@ -382,7 +391,14 @@ defmodule Sparkline.Image.Ingestor do
         {:error, :svg_not_supported}
 
       # Accept supported image types
-      content_type && String.contains?(content_type, ["image/jpeg", "image/jpg", "image/png", "image/webp", "application/octet-stream"]) ->
+      content_type &&
+          String.contains?(content_type, [
+            "image/jpeg",
+            "image/jpg",
+            "image/png",
+            "image/webp",
+            "application/octet-stream"
+          ]) ->
         :ok
 
       # Reject everything else
@@ -422,6 +438,7 @@ defmodule Sparkline.Image.Ingestor do
           format: :gif,
           size_bytes: byte_size(bytes)
         )
+
         {:error, :gif_not_supported}
 
       format when format in [:jpeg, :png, :webp] ->
@@ -433,6 +450,7 @@ defmodule Sparkline.Image.Ingestor do
               size_bytes: byte_size(bytes),
               dimensions: dimensions
             )
+
             {:ok, bytes}
 
           {:error, reason} = error ->
@@ -442,6 +460,7 @@ defmodule Sparkline.Image.Ingestor do
               dimensions: dimensions,
               error: reason
             )
+
             error
         end
 
@@ -450,6 +469,7 @@ defmodule Sparkline.Image.Ingestor do
           size_bytes: byte_size(bytes),
           first_bytes: Base.encode16(binary_part(bytes, 0, min(byte_size(bytes), 16)))
         )
+
         {:error, :invalid_format}
     end
   end
@@ -468,21 +488,26 @@ defmodule Sparkline.Image.Ingestor do
     case format do
       :png ->
         extract_png_dimensions(bytes)
+
       :jpeg ->
         extract_jpeg_dimensions(bytes)
+
       :webp ->
         extract_webp_dimensions(bytes)
+
       _ ->
         %{}
     end
   end
 
-  defp extract_png_dimensions(<<0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-                                 _length::32, "IHDR",
-                                 width::32, height::32, _rest::binary>>) do
+  defp extract_png_dimensions(
+         <<0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, _length::32, "IHDR", width::32,
+           height::32, _rest::binary>>
+       ) do
     pixels = width * height
     %{width: width, height: height, pixels: pixels}
   end
+
   defp extract_png_dimensions(_), do: %{}
 
   defp extract_jpeg_dimensions(bytes) do
@@ -498,6 +523,7 @@ defmodule Sparkline.Image.Ingestor do
           <<_length::16, _precision::8, height::16, width::16, _rest::binary>> ->
             pixels = width * height
             %{width: width, height: height, pixels: pixels}
+
           _ ->
             %{}
         end
@@ -507,6 +533,7 @@ defmodule Sparkline.Image.Ingestor do
         case binary_part(bytes, offset + 2, 2) do
           <<length::16>> ->
             extract_jpeg_sof(bytes, offset + 2 + length)
+
           _ ->
             %{}
         end
@@ -523,13 +550,11 @@ defmodule Sparkline.Image.Ingestor do
 
   defp extract_webp_dimensions(bytes) when byte_size(bytes) >= 30 do
     case bytes do
-      <<"RIFF", _size::32-little, "WEBP", "VP8 ", _chunk_size::32-little,
-        _rest::binary>> = data ->
+      <<"RIFF", _size::32-little, "WEBP", "VP8 ", _chunk_size::32-little, _rest::binary>> = data ->
         # VP8 format (lossy)
         extract_vp8_dimensions(binary_part(data, 23, min(byte_size(data) - 23, 10)))
 
-      <<"RIFF", _size::32-little, "WEBP", "VP8L", _chunk_size::32-little,
-        _rest::binary>> = data ->
+      <<"RIFF", _size::32-little, "WEBP", "VP8L", _chunk_size::32-little, _rest::binary>> = data ->
         # VP8L format (lossless)
         extract_vp8l_dimensions(binary_part(data, 21, min(byte_size(data) - 21, 5)))
 
@@ -549,16 +574,18 @@ defmodule Sparkline.Image.Ingestor do
     pixels = actual_width * actual_height
     %{width: actual_width, height: actual_height, pixels: pixels}
   end
+
   defp extract_vp8_dimensions(_), do: %{}
 
   defp extract_vp8l_dimensions(<<_signature::8, data::32-little, _rest::binary>>) do
     # VP8L packs dimensions in a complex way
     import Bitwise
-    width = ((data &&& 0x3FFF) + 1)
-    height = (((data >>> 14) &&& 0x3FFF) + 1)
+    width = (data &&& 0x3FFF) + 1
+    height = (data >>> 14 &&& 0x3FFF) + 1
     pixels = width * height
     %{width: width, height: height, pixels: pixels}
   end
+
   defp extract_vp8l_dimensions(_), do: %{}
 
   defp detect_format(<<0xFF, 0xD8, 0xFF, _rest::binary>>), do: :jpeg

@@ -25,8 +25,10 @@ defmodule Sparkline.Telemetry.VisionReporterTest do
 
     test "format_time with float rounds correctly" do
       assert apply_format_time(12.3456) == "12.35ms"
-      assert apply_format_time(99.999) == "100.00ms"  # Should now format with 2 decimal places
-      assert apply_format_time(0.1) == "0.10ms"  # Should now format with 2 decimal places
+      # Should now format with 2 decimal places
+      assert apply_format_time(99.999) == "100.00ms"
+      # Should now format with 2 decimal places
+      assert apply_format_time(0.1) == "0.10ms"
     end
 
     test "format_time with large values converts to seconds" do
@@ -74,8 +76,8 @@ defmodule Sparkline.Telemetry.VisionReporterTest do
 
       # This should not crash
       assert capture_log(fn ->
-        VisionReporter.handle_info(:report_metrics, %{})
-      end) =~ "Vision Processing Metrics"
+               VisionReporter.handle_info(:report_metrics, %{})
+             end) =~ "Vision Processing Metrics"
     end
 
     test "handle_info with missing ETS table recovers gracefully" do
@@ -175,7 +177,11 @@ defmodule Sparkline.Telemetry.VisionReporterTest do
       # Send events with missing or invalid data
       :telemetry.execute([:sparkline, :vision, :process, :start], %{}, %{})
       :telemetry.execute([:sparkline, :vision, :process, :stop], %{duration: nil}, %{})
-      :telemetry.execute([:sparkline, :vision, :process, :exception], %{}, %{kind: nil, reason: nil})
+
+      :telemetry.execute([:sparkline, :vision, :process, :exception], %{}, %{
+        kind: nil,
+        reason: nil
+      })
 
       # Should not crash
       Process.sleep(50)
@@ -184,12 +190,18 @@ defmodule Sparkline.Telemetry.VisionReporterTest do
 
     test "handles concurrent metric updates safely" do
       # Spawn multiple processes updating metrics simultaneously
-      tasks = for _i <- 1..100 do
-        Task.async(fn ->
-          :telemetry.execute([:sparkline, :vision, :process, :start], %{}, %{})
-          :telemetry.execute([:sparkline, :vision, :process, :stop], %{duration: :rand.uniform(100)}, %{})
-        end)
-      end
+      tasks =
+        for _i <- 1..100 do
+          Task.async(fn ->
+            :telemetry.execute([:sparkline, :vision, :process, :start], %{}, %{})
+
+            :telemetry.execute(
+              [:sparkline, :vision, :process, :stop],
+              %{duration: :rand.uniform(100)},
+              %{}
+            )
+          end)
+        end
 
       # Wait for all tasks
       Task.await_many(tasks)
@@ -208,7 +220,9 @@ defmodule Sparkline.Telemetry.VisionReporterTest do
     setup do
       # Stop existing reporter if running
       case Process.whereis(VisionReporter) do
-        nil -> :ok
+        nil ->
+          :ok
+
         pid ->
           Process.unregister(VisionReporter)
           GenServer.stop(pid, :normal, 100)
@@ -229,16 +243,15 @@ defmodule Sparkline.Telemetry.VisionReporterTest do
       end
 
       for _i <- 1..15 do
-        :telemetry.execute([:sparkline, :vision, :process, :exception], %{}, %{kind: :error, reason: :failed})
+        :telemetry.execute([:sparkline, :vision, :process, :exception], %{}, %{
+          kind: :error,
+          reason: :failed
+        })
       end
 
       # Update metrics in ETS
       metrics = get_current_metrics()
-      updated = %{metrics |
-        total_requests: 20,
-        failed_requests: 15,
-        successful_requests: 5
-      }
+      updated = %{metrics | total_requests: 20, failed_requests: 15, successful_requests: 5}
       :ets.insert(:vision_metrics, {:current, updated})
 
       assert VisionReporter.should_rollback?() == true
@@ -251,16 +264,15 @@ defmodule Sparkline.Telemetry.VisionReporterTest do
       end
 
       for _i <- 1..5 do
-        :telemetry.execute([:sparkline, :vision, :process, :exception], %{}, %{kind: :error, reason: :failed})
+        :telemetry.execute([:sparkline, :vision, :process, :exception], %{}, %{
+          kind: :error,
+          reason: :failed
+        })
       end
 
       # Update metrics
       metrics = get_current_metrics()
-      updated = %{metrics |
-        total_requests: 100,
-        failed_requests: 5,
-        successful_requests: 95
-      }
+      updated = %{metrics | total_requests: 100, failed_requests: 5, successful_requests: 95}
       :ets.insert(:vision_metrics, {:current, updated})
 
       assert VisionReporter.should_rollback?() == false
@@ -272,20 +284,27 @@ defmodule Sparkline.Telemetry.VisionReporterTest do
   defp apply_format_time(value) do
     # Replicate the exact logic from VisionReporter
     case value do
-      nil -> "0.00ms"
+      nil ->
+        "0.00ms"
+
       ms when is_integer(ms) and ms < 1000 ->
         formatted = :io_lib.format("~.2f", [ms / 1.0]) |> to_string()
         "#{formatted}ms"
+
       ms when is_integer(ms) ->
         formatted = :io_lib.format("~.2f", [ms / 1000.0]) |> to_string()
         "#{formatted}s"
+
       ms when is_float(ms) and ms < 1000 ->
         formatted = :io_lib.format("~.2f", [ms]) |> to_string()
         "#{formatted}ms"
+
       ms when is_float(ms) ->
         formatted = :io_lib.format("~.2f", [ms / 1000]) |> to_string()
         "#{formatted}s"
-      _ -> "0.00ms"
+
+      _ ->
+        "0.00ms"
     end
   end
 
@@ -306,6 +325,7 @@ defmodule Sparkline.Telemetry.VisionReporterTest do
     |> List.last()
     |> String.to_atom()
   end
+
   defp apply_classify_error(:exit, :timeout), do: :timeout
   defp apply_classify_error(:exit, {:timeout, _}), do: :timeout
   defp apply_classify_error(:error, :enomem), do: :out_of_memory

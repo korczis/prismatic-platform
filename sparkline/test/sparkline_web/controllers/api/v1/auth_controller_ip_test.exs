@@ -22,10 +22,13 @@ defmodule SparklineWeb.Api.V1.AuthControllerIPTest do
         conn
         |> Map.put(:remote_ip, {192, 168, 1, 100})
         |> put_req_header("content-type", "application/json")
-        |> post(~p"/api/v1/auth/login", Jason.encode!(%{
-          email: attrs.email,
-          password: attrs.password
-        }))
+        |> post(
+          ~p"/api/v1/auth/login",
+          Jason.encode!(%{
+            email: attrs.email,
+            password: attrs.password
+          })
+        )
 
       response = json_response(conn, 200)
       assert %{"access_token" => _, "refresh_token" => _} = response["data"]["tokens"]
@@ -38,13 +41,17 @@ defmodule SparklineWeb.Api.V1.AuthControllerIPTest do
     test "tracks IP from x-forwarded-for header", %{conn: conn, attrs: attrs} do
       conn =
         conn
-        |> Map.put(:remote_ip, {10, 0, 0, 1})  # Proxy IP
+        # Proxy IP
+        |> Map.put(:remote_ip, {10, 0, 0, 1})
         |> put_req_header("x-forwarded-for", "203.0.113.50, 198.51.100.1")
         |> put_req_header("content-type", "application/json")
-        |> post(~p"/api/v1/auth/login", Jason.encode!(%{
-          email: attrs.email,
-          password: attrs.password
-        }))
+        |> post(
+          ~p"/api/v1/auth/login",
+          Jason.encode!(%{
+            email: attrs.email,
+            password: attrs.password
+          })
+        )
 
       response = json_response(conn, 200)
       assert %{"access_token" => _, "refresh_token" => _} = response["data"]["tokens"]
@@ -57,13 +64,17 @@ defmodule SparklineWeb.Api.V1.AuthControllerIPTest do
     test "tracks IP from x-real-ip header", %{conn: conn, attrs: attrs} do
       conn =
         conn
-        |> Map.put(:remote_ip, {10, 0, 0, 1})  # Proxy IP
+        # Proxy IP
+        |> Map.put(:remote_ip, {10, 0, 0, 1})
         |> put_req_header("x-real-ip", "198.51.100.200")
         |> put_req_header("content-type", "application/json")
-        |> post(~p"/api/v1/auth/login", Jason.encode!(%{
-          email: attrs.email,
-          password: attrs.password
-        }))
+        |> post(
+          ~p"/api/v1/auth/login",
+          Jason.encode!(%{
+            email: attrs.email,
+            password: attrs.password
+          })
+        )
 
       response = json_response(conn, 200)
       assert %{"access_token" => _, "refresh_token" => _} = response["data"]["tokens"]
@@ -75,12 +86,16 @@ defmodule SparklineWeb.Api.V1.AuthControllerIPTest do
     test "handles IPv6 addresses correctly", %{conn: conn, attrs: attrs} do
       conn =
         conn
-        |> Map.put(:remote_ip, {0, 0, 0, 0, 0, 0, 0, 1})  # IPv6 ::1
+        # IPv6 ::1
+        |> Map.put(:remote_ip, {0, 0, 0, 0, 0, 0, 0, 1})
         |> put_req_header("content-type", "application/json")
-        |> post(~p"/api/v1/auth/login", Jason.encode!(%{
-          email: attrs.email,
-          password: attrs.password
-        }))
+        |> post(
+          ~p"/api/v1/auth/login",
+          Jason.encode!(%{
+            email: attrs.email,
+            password: attrs.password
+          })
+        )
 
       response = json_response(conn, 200)
       assert %{"access_token" => _, "refresh_token" => _} = response["data"]["tokens"]
@@ -95,10 +110,13 @@ defmodule SparklineWeb.Api.V1.AuthControllerIPTest do
         |> Map.put(:remote_ip, {172, 16, 0, 1})
         |> put_req_header("x-forwarded-for", "not-an-ip-address")
         |> put_req_header("content-type", "application/json")
-        |> post(~p"/api/v1/auth/login", Jason.encode!(%{
-          email: attrs.email,
-          password: attrs.password
-        }))
+        |> post(
+          ~p"/api/v1/auth/login",
+          Jason.encode!(%{
+            email: attrs.email,
+            password: attrs.password
+          })
+        )
 
       response = json_response(conn, 200)
       assert %{"access_token" => _, "refresh_token" => _} = response["data"]["tokens"]
@@ -113,10 +131,13 @@ defmodule SparklineWeb.Api.V1.AuthControllerIPTest do
         conn
         |> Map.put(:remote_ip, nil)
         |> put_req_header("content-type", "application/json")
-        |> post(~p"/api/v1/auth/login", Jason.encode!(%{
-          email: attrs.email,
-          password: attrs.password
-        }))
+        |> post(
+          ~p"/api/v1/auth/login",
+          Jason.encode!(%{
+            email: attrs.email,
+            password: attrs.password
+          })
+        )
 
       response = json_response(conn, 200)
       assert %{"access_token" => _, "refresh_token" => _} = response["data"]["tokens"]
@@ -132,10 +153,13 @@ defmodule SparklineWeb.Api.V1.AuthControllerIPTest do
         conn
         |> Map.put(:remote_ip, {192, 168, 1, 1})
         |> put_req_header("content-type", "application/json")
-        |> post(~p"/api/v1/auth/login", Jason.encode!(%{
-          email: attrs.email,
-          password: attrs.password
-        }))
+        |> post(
+          ~p"/api/v1/auth/login",
+          Jason.encode!(%{
+            email: attrs.email,
+            password: attrs.password
+          })
+        )
 
       assert json_response(conn1, 200)
 
@@ -144,10 +168,13 @@ defmodule SparklineWeb.Api.V1.AuthControllerIPTest do
         conn
         |> Map.put(:remote_ip, {10, 0, 0, 1})
         |> put_req_header("content-type", "application/json")
-        |> post(~p"/api/v1/auth/login", Jason.encode!(%{
-          email: attrs.email,
-          password: attrs.password
-        }))
+        |> post(
+          ~p"/api/v1/auth/login",
+          Jason.encode!(%{
+            email: attrs.email,
+            password: attrs.password
+          })
+        )
 
       assert json_response(conn2, 200)
 
@@ -174,10 +201,13 @@ defmodule SparklineWeb.Api.V1.AuthControllerIPTest do
         |> Map.put(:remote_ip, nil)
         |> put_req_header("x-forwarded-for", "")
         |> put_req_header("content-type", "application/json")
-        |> post(~p"/api/v1/auth/login", Jason.encode!(%{
-          email: attrs.email,
-          password: attrs.password
-        }))
+        |> post(
+          ~p"/api/v1/auth/login",
+          Jason.encode!(%{
+            email: attrs.email,
+            password: attrs.password
+          })
+        )
 
       # Authentication should still succeed
       response = json_response(conn, 200)

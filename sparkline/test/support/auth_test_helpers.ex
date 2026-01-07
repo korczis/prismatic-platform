@@ -108,53 +108,57 @@ defmodule SparklineWeb.AuthTestHelpers do
   def mock_billing_context do
     # Mock subscription operations
     Mox.stub(SparklineWeb.MockBilling, :get_subscription, fn _user ->
-      {:ok, %{
-        id: "sub_test_123",
-        status: "active",
-        plan: "pro",
-        current_period_end: DateTime.utc_now() |> DateTime.add(30, :day)
-      }}
+      {:ok,
+       %{
+         id: "sub_test_123",
+         status: "active",
+         plan: "pro",
+         current_period_end: DateTime.utc_now() |> DateTime.add(30, :day)
+       }}
     end)
 
     # Mock invoice generation
     Mox.stub(SparklineWeb.MockBilling, :generate_invoice, fn params ->
-      {:ok, %{
-        id: "inv_test_#{:rand.uniform(1000)}",
-        amount: params["amount"],
-        description: params["description"],
-        status: "draft"
-      }}
+      {:ok,
+       %{
+         id: "inv_test_#{:rand.uniform(1000)}",
+         amount: params["amount"],
+         description: params["description"],
+         status: "draft"
+       }}
     end)
 
     # Mock payment simulation
     Mox.stub(SparklineWeb.MockBilling, :simulate_payment, fn params ->
-      {:ok, %{
-        id: "pay_test_#{:rand.uniform(1000)}",
-        amount: params["amount"],
-        status: "succeeded",
-        payment_method: params["payment_method"]
-      }}
+      {:ok,
+       %{
+         id: "pay_test_#{:rand.uniform(1000)}",
+         amount: params["amount"],
+         status: "succeeded",
+         payment_method: params["payment_method"]
+       }}
     end)
 
     # Mock test cards
     Mox.stub(SparklineWeb.MockBilling, :get_test_cards, fn ->
-      {:ok, [
-        %{
-          number: "4242424242424242",
-          brand: "visa",
-          description: "Visa - Always succeeds"
-        },
-        %{
-          number: "4000000000000002",
-          brand: "visa",
-          description: "Visa - Always fails"
-        },
-        %{
-          number: "5555555555554444",
-          brand: "mastercard",
-          description: "Mastercard - Always succeeds"
-        }
-      ]}
+      {:ok,
+       [
+         %{
+           number: "4242424242424242",
+           brand: "visa",
+           description: "Visa - Always succeeds"
+         },
+         %{
+           number: "4000000000000002",
+           brand: "visa",
+           description: "Visa - Always fails"
+         },
+         %{
+           number: "5555555555554444",
+           brand: "mastercard",
+           description: "Mastercard - Always succeeds"
+         }
+       ]}
     end)
   end
 
@@ -163,15 +167,17 @@ defmodule SparklineWeb.AuthTestHelpers do
   """
   def mock_webhook_processing do
     Mox.stub(SparklineWeb.MockWebhooks, :verify_signature, fn _payload, _signature ->
-      true  # Always valid for testing
+      # Always valid for testing
+      true
     end)
 
     Mox.stub(SparklineWeb.MockWebhooks, :process_event, fn event ->
-      {:ok, %{
-        event_id: "evt_test_#{:rand.uniform(1000)}",
-        status: "processed",
-        event_type: event["event_type"]
-      }}
+      {:ok,
+       %{
+         event_id: "evt_test_#{:rand.uniform(1000)}",
+         status: "processed",
+         event_type: event["event_type"]
+       }}
     end)
   end
 
@@ -322,9 +328,9 @@ defmodule SparklineWeb.AuthTestHelpers do
   """
   def assert_analysis_response(response) do
     assert %{
-      "meta" => meta,
-      "analysis" => analysis
-    } = response
+             "meta" => meta,
+             "analysis" => analysis
+           } = response
 
     # Meta validation
     assert Map.has_key?(meta, "engine_version")

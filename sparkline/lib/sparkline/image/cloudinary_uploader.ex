@@ -16,7 +16,8 @@ defmodule Sparkline.Image.CloudinaryUploader do
   require Logger
 
   @upload_endpoint "https://api.cloudinary.com/v1_1"
-  @max_file_size 10 * 1024 * 1024  # 10MB
+  # 10MB
+  @max_file_size 10 * 1024 * 1024
 
   @doc """
   Upload a file to Cloudinary and get back the public URL.
@@ -52,8 +53,10 @@ defmodule Sparkline.Image.CloudinaryUploader do
     case File.read(file_path) do
       {:ok, data} when byte_size(data) <= @max_file_size ->
         {:ok, data}
+
       {:ok, _} ->
         {:error, :file_too_large}
+
       {:error, reason} ->
         {:error, {:file_read_error, reason}}
     end
@@ -68,21 +71,23 @@ defmodule Sparkline.Image.CloudinaryUploader do
     # Check for upload preset (unsigned) or API credentials (signed)
     case get_upload_credentials() do
       {:unsigned, preset} ->
-        {:ok, %{
-          "file" => data_uri,
-          "upload_preset" => preset
-        }}
+        {:ok,
+         %{
+           "file" => data_uri,
+           "upload_preset" => preset
+         }}
 
       {:signed, api_key, api_secret} ->
         timestamp = System.os_time(:second)
         signature = generate_signature(timestamp, api_secret)
 
-        {:ok, %{
-          "file" => data_uri,
-          "api_key" => api_key,
-          "timestamp" => to_string(timestamp),
-          "signature" => signature
-        }}
+        {:ok,
+         %{
+           "file" => data_uri,
+           "api_key" => api_key,
+           "timestamp" => to_string(timestamp),
+           "signature" => signature
+         }}
 
       {:error, reason} ->
         {:error, reason}
@@ -152,6 +157,7 @@ defmodule Sparkline.Image.CloudinaryUploader do
       case Finch.request(request, SparklineFinch) do
         {:ok, response} ->
           {:ok, %{status: response.status, body: response.body}}
+
         error ->
           error
       end

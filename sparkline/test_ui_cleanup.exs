@@ -19,7 +19,7 @@ end
 IO.puts("\nTest 2: Proper fallback values")
 
 if String.contains?(content, "normalized.decision || \"pending\"") &&
-   String.contains?(content, "normalized.epistemic_status || \"evaluating\"") do
+     String.contains?(content, "normalized.epistemic_status || \"evaluating\"") do
   IO.puts("  ✅ PASSED: Proper fallback values ('pending' and 'evaluating')")
 else
   IO.puts("  ❌ FAILED: Missing proper fallback values")
@@ -46,16 +46,18 @@ end
 
 # Test 5: No references to "lite" in UI strings
 IO.puts("\nTest 5: No 'lite' references in UI strings")
+
 ui_files = [
   "lib/sparkline_web/controllers/dev_sparkline_console_html.ex",
   "lib/sparkline_web/components/layouts.ex"
 ]
 
-has_lite = Enum.any?(ui_files, fn file ->
-  {:ok, content} = File.read(file)
-  # Check for "lite" as a standalone word (not part of "polite", "satellite", etc.)
-  Regex.match?(~r/\blite\b/i, content)
-end)
+has_lite =
+  Enum.any?(ui_files, fn file ->
+    {:ok, content} = File.read(file)
+    # Check for "lite" as a standalone word (not part of "polite", "satellite", etc.)
+    Regex.match?(~r/\blite\b/i, content)
+  end)
 
 if has_lite do
   IO.puts("  ❌ FAILED: 'lite' references still present in UI")

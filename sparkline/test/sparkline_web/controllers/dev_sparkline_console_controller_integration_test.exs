@@ -18,10 +18,11 @@ defmodule SparklineWeb.DevSparklineConsoleController.IntegrationTest do
 
     test "multipart upload with valid image + text does not crash", %{conn: conn, user: user} do
       # Login first
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "Password123!"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "Password123!"
+        })
 
       # Mock successful vision analysis
       mock_result = %{
@@ -61,15 +62,16 @@ defmodule SparklineWeb.DevSparklineConsoleController.IntegrationTest do
       end)
 
       # Submit multipart form with image and text
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        "platform" => "linkedin",
-        "content" => "This is professional content with an image attachment",
-        "image" => %Plug.Upload{
-          path: "/tmp/professional.jpg",
-          filename: "professional.jpg",
-          content_type: "image/jpeg"
-        }
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          "platform" => "linkedin",
+          "content" => "This is professional content with an image attachment",
+          "image" => %Plug.Upload{
+            path: "/tmp/professional.jpg",
+            filename: "professional.jpg",
+            content_type: "image/jpeg"
+          }
+        })
 
       # Should return 200 and not crash
       assert response = html_response(conn, 200)
@@ -87,12 +89,17 @@ defmodule SparklineWeb.DevSparklineConsoleController.IntegrationTest do
       assert response =~ "strong_post" or response =~ "Strong Post"
     end
 
-    test "handles vision analysis result with complex warning maps", %{conn: conn, user: user, workspace: workspace} do
+    test "handles vision analysis result with complex warning maps", %{
+      conn: conn,
+      user: user,
+      workspace: workspace
+    } do
       # Login first
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "Password123!"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "Password123!"
+        })
 
       # Mock the analyzer to return a result with complex warning maps
       # that would previously cause Phoenix.HTML.Safe errors
@@ -141,22 +148,25 @@ defmodule SparklineWeb.DevSparklineConsoleController.IntegrationTest do
       end)
 
       # Submit analyze form with image
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Test content with image",
-        image: %Plug.Upload{
-          path: "/tmp/test.jpg",
-          filename: "test.jpg",
-          content_type: "image/jpeg"
-        }
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Test content with image",
+          image: %Plug.Upload{
+            path: "/tmp/test.jpg",
+            filename: "test.jpg",
+            content_type: "image/jpeg"
+          }
+        })
 
       # Should render successfully without Phoenix.HTML.Safe error
       assert html_response(conn, 200)
       response_body = html_response(conn, 200)
 
       # Verify the warnings are rendered as strings
-      assert response_body =~ "medium: Visual analysis reduced confidence from base level (confidence_reduction)"
+      assert response_body =~
+               "medium: Visual analysis reduced confidence from base level (confidence_reduction)"
+
       assert response_body =~ "Simple string warning"
       assert response_body =~ "String key warning"
 
@@ -166,10 +176,11 @@ defmodule SparklineWeb.DevSparklineConsoleController.IntegrationTest do
 
     test "handles empty or nil warnings gracefully", %{conn: conn, user: user} do
       # Login first
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "Password123!"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "Password123!"
+        })
 
       # Mock result with various edge cases
       mock_result = %{
@@ -180,7 +191,8 @@ defmodule SparklineWeb.DevSparklineConsoleController.IntegrationTest do
         },
         "vision_analysis" => %{
           "status" => "completed",
-          "warnings" => nil  # This should be handled gracefully
+          # This should be handled gracefully
+          "warnings" => nil
         },
         "metadata" => %{"has_vision" => true}
       }
@@ -189,15 +201,16 @@ defmodule SparklineWeb.DevSparklineConsoleController.IntegrationTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "linkedin",
-        content: "Test content",
-        image: %Plug.Upload{
-          path: "/tmp/test.jpg",
-          filename: "test.jpg",
-          content_type: "image/jpeg"
-        }
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "linkedin",
+          content: "Test content",
+          image: %Plug.Upload{
+            path: "/tmp/test.jpg",
+            filename: "test.jpg",
+            content_type: "image/jpeg"
+          }
+        })
 
       # Should render successfully
       assert html_response(conn, 200)
@@ -206,11 +219,13 @@ defmodule SparklineWeb.DevSparklineConsoleController.IntegrationTest do
 
   defp create_user_with_workspace_and_credits(_context) do
     # Create user
-    {:ok, user} = Auth.register_user(%{
-      email: "test#{:rand.uniform(10000)}@example.com",  # Unique email
-      password: "Password123!",
-      password_confirmation: "Password123!"
-    })
+    {:ok, user} =
+      Auth.register_user(%{
+        # Unique email
+        email: "test#{:rand.uniform(10000)}@example.com",
+        password: "Password123!",
+        password_confirmation: "Password123!"
+      })
 
     # Create workspace
     {:ok, workspace} = Workspace.create_workspace(user, %{name: "Test Workspace"})

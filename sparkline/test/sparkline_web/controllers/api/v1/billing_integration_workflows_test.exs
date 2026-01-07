@@ -54,19 +54,22 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
     @tag :integration
     test "new workspace to enterprise subscription flow", %{conn: conn, workspace: workspace} do
       # Step 1: Check initial state - should create free subscription
-      initial_subscription = build(:subscription,
-        workspace: workspace,
-        plan_id: "free",
-        status: "active",
-        amount: 0
-      )
+      initial_subscription =
+        build(:subscription,
+          workspace: workspace,
+          plan_id: "free",
+          status: "active",
+          amount: 0
+        )
 
       expect(Sparkline.BillingMock, :get_or_create_subscription, fn ^workspace ->
         {:ok, initial_subscription}
       end)
 
       conn = get(conn, "/api/v1/billing/subscription")
-      assert %{"subscription" => %{"plan_id" => "free", "status" => "active"}} = json_response(conn, 200)
+
+      assert %{"subscription" => %{"plan_id" => "free", "status" => "active"}} =
+               json_response(conn, 200)
 
       # Step 2: Check available plans
       plans = %{
@@ -93,20 +96,23 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
         "cvc" => "123"
       }
 
-      new_payment_method = build(:payment_method,
-        workspace: workspace,
-        type: "card",
-        is_default: true,
-        status: "active"
-      )
+      new_payment_method =
+        build(:payment_method,
+          workspace: workspace,
+          type: "card",
+          is_default: true,
+          status: "active"
+        )
 
       expect(Sparkline.BillingMock, :add_payment_method, fn ^workspace, ^payment_details ->
         {:ok, new_payment_method}
       end)
 
-      conn = post(conn, "/api/v1/billing/payment_methods", %{
-        "payment_details" => payment_details
-      })
+      conn =
+        post(conn, "/api/v1/billing/payment_methods", %{
+          "payment_details" => payment_details
+        })
+
       assert %{"payment_method" => %{"type" => "card"}} = json_response(conn, 200)
 
       # Step 4: Create checkout session for enterprise plan
@@ -122,16 +128,17 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
         {:ok, checkout_session}
       end)
 
-      conn = post(conn, "/api/v1/billing/checkout", %{
-        "plan_id" => "enterprise",
-        "success_url" => "https://app.test/success",
-        "cancel_url" => "https://app.test/cancel"
-      })
+      conn =
+        post(conn, "/api/v1/billing/checkout", %{
+          "plan_id" => "enterprise",
+          "success_url" => "https://app.test/success",
+          "cancel_url" => "https://app.test/cancel"
+        })
 
       assert %{
-        "session_id" => "cs_enterprise_123",
-        "url" => "https://checkout.example.com/cs_enterprise_123"
-      } = json_response(conn, 200)
+               "session_id" => "cs_enterprise_123",
+               "url" => "https://checkout.example.com/cs_enterprise_123"
+             } = json_response(conn, 200)
 
       # Step 5: Simulate successful payment webhook
       webhook_payload = %{
@@ -143,20 +150,23 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
 
       credit_result = %{credits_added: 2000, new_balance: 2000}
 
-      expect(Sparkline.Billing.LedgerIntegrationMock, :credit_purchase!,
-        fn workspace_id, "enterprise", "pay_enterprise_upgrade", [provider: "dodo"] ->
-          assert workspace_id == workspace.id
-          {:ok, credit_result}
+      expect(Sparkline.Billing.LedgerIntegrationMock, :credit_purchase!, fn workspace_id,
+                                                                            "enterprise",
+                                                                            "pay_enterprise_upgrade",
+                                                                            [provider: "dodo"] ->
+        assert workspace_id == workspace.id
+        {:ok, credit_result}
       end)
 
       conn = post(conn, "/api/v1/billing/webhooks/dodo", webhook_payload)
       assert %{"status" => "success", "credits_added" => 2000} = json_response(conn, 200)
 
       # Step 6: Update subscription to enterprise
-      enterprise_subscription = %{initial_subscription |
-        plan_id: "enterprise",
-        status: "active",
-        amount: 9990
+      enterprise_subscription = %{
+        initial_subscription
+        | plan_id: "enterprise",
+          status: "active",
+          amount: 9990
       }
 
       expect(Sparkline.BillingMock, :get_active_subscription, fn ^workspace ->
@@ -168,7 +178,9 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
       end)
 
       conn = put(conn, "/api/v1/billing/subscription", %{"plan_id" => "enterprise"})
-      assert %{"subscription" => %{"plan_id" => "enterprise", "amount" => 9990}} = json_response(conn, 200)
+
+      assert %{"subscription" => %{"plan_id" => "enterprise", "amount" => 9990}} =
+               json_response(conn, 200)
 
       # Step 7: Verify quota is now enterprise level
       enterprise_quota = %{
@@ -177,41 +189,45 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
         remaining: 2000
       }
 
-      expect(Sparkline.Billing.LedgerIntegrationMock, :check_quota, fn workspace_id, "analysis", 1 ->
+      expect(Sparkline.Billing.LedgerIntegrationMock, :check_quota, fn workspace_id,
+                                                                       "analysis",
+                                                                       1 ->
         assert workspace_id == workspace.id
         {:ok, :within_quota, enterprise_quota}
       end)
 
       conn = get(conn, "/api/v1/billing/quota/analysis")
-      assert %{"status" => "within_quota", "details" => %{"limit" => 2000}} = json_response(conn, 200)
+
+      assert %{"status" => "within_quota", "details" => %{"limit" => 2000}} =
+               json_response(conn, 200)
     end
 
     @tag :integration
     test "subscription downgrade with proration", %{conn: conn, workspace: workspace} do
       # Start with professional subscription
-      professional_subscription = build(:subscription,
-        workspace: workspace,
-        plan_id: "professional",
-        status: "active",
-        amount: 2990
-      )
+      professional_subscription =
+        build(:subscription,
+          workspace: workspace,
+          plan_id: "professional",
+          status: "active",
+          amount: 2990
+        )
 
       expect(Sparkline.BillingMock, :get_active_subscription, fn ^workspace ->
         professional_subscription
       end)
 
       # Downgrade to starter
-      starter_subscription = %{professional_subscription |
-        plan_id: "starter",
-        amount: 990
-      }
+      starter_subscription = %{professional_subscription | plan_id: "starter", amount: 990}
 
       expect(Sparkline.BillingMock, :update_subscription, fn _, "starter" ->
         {:ok, starter_subscription}
       end)
 
       conn = put(conn, "/api/v1/billing/subscription", %{"plan_id" => "starter"})
-      assert %{"subscription" => %{"plan_id" => "starter", "amount" => 990}} = json_response(conn, 200)
+
+      assert %{"subscription" => %{"plan_id" => "starter", "amount" => 990}} =
+               json_response(conn, 200)
 
       # Verify quota is reduced
       starter_quota = %{
@@ -231,21 +247,23 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
     @tag :integration
     test "subscription cancellation flow", %{conn: conn, workspace: workspace} do
       # Start with active subscription
-      active_subscription = build(:subscription,
-        workspace: workspace,
-        plan_id: "professional",
-        status: "active"
-      )
+      active_subscription =
+        build(:subscription,
+          workspace: workspace,
+          plan_id: "professional",
+          status: "active"
+        )
 
       expect(Sparkline.BillingMock, :get_active_subscription, fn ^workspace ->
         active_subscription
       end)
 
       # Cancel at period end
-      canceled_subscription = %{active_subscription |
-        status: "canceled",
-        cancel_at_period_end: true,
-        canceled_at: DateTime.utc_now()
+      canceled_subscription = %{
+        active_subscription
+        | status: "canceled",
+          cancel_at_period_end: true,
+          canceled_at: DateTime.utc_now()
       }
 
       expect(Sparkline.BillingMock, :cancel_subscription, fn _, opts ->
@@ -254,7 +272,9 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
         {:ok, canceled_subscription}
       end)
 
-      conn = delete(conn, "/api/v1/billing/subscription?immediate=false&reason=switching_provider")
+      conn =
+        delete(conn, "/api/v1/billing/subscription?immediate=false&reason=switching_provider")
+
       assert %{"subscription" => %{"status" => "canceled"}} = json_response(conn, 200)
 
       # Verify can still use service until period end
@@ -284,7 +304,9 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
       end)
 
       conn = get(conn, "/api/v1/billing/quota/analysis")
-      assert %{"status" => "within_quota", "details" => %{"remaining" => 50}} = json_response(conn, 200)
+
+      assert %{"status" => "within_quota", "details" => %{"remaining" => 50}} =
+               json_response(conn, 200)
 
       # Step 2: Simulate heavy usage - check quota near limit
       low_quota = %{current_balance: 2, limit: 100, remaining: 2}
@@ -294,7 +316,9 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
       end)
 
       conn = get(conn, "/api/v1/billing/quota/analysis")
-      assert %{"status" => "within_quota", "details" => %{"remaining" => 2}} = json_response(conn, 200)
+
+      assert %{"status" => "within_quota", "details" => %{"remaining" => 2}} =
+               json_response(conn, 200)
 
       # Step 3: Attempt analysis that would exceed quota
       exceeded_quota = %{current_balance: 0, limit: 100, used: 100, remaining: 0}
@@ -304,15 +328,17 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
       end)
 
       conn = get(conn, "/api/v1/billing/quota/video_analysis")
+
       assert %{
-        "status" => "quota_exceeded",
-        "upgrade_url" => "/billing/upgrade"
-      } = json_response(conn, 402)
+               "status" => "quota_exceeded",
+               "upgrade_url" => "/billing/upgrade"
+             } = json_response(conn, 402)
 
       # Step 4: Purchase more credits via checkout
       checkout_session = %{id: "cs_credit_purchase", url: "https://checkout.example.com/credits"}
 
       provider_mock = Sparkline.Billing.Providers.DodoMock
+
       expect(provider_mock, :create_checkout_session, fn _, "professional", _, _ ->
         {:ok, checkout_session}
       end)
@@ -345,7 +371,9 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
       end)
 
       conn = get(conn, "/api/v1/billing/quota/video_analysis")
-      assert %{"status" => "within_quota", "details" => %{"remaining" => 500}} = json_response(conn, 200)
+
+      assert %{"status" => "within_quota", "details" => %{"remaining" => 500}} =
+               json_response(conn, 200)
     end
 
     @tag :integration
@@ -373,10 +401,21 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
         recent_consumption: 450,
         current_balance: 550,
         recent_purchases: 1,
-        transaction_count: 451,  # 450 consumption + 1 purchase
+        # 450 consumption + 1 purchase
+        transaction_count: 451,
         recent_transactions: [
-          %{id: "tx_purchase", transaction_type: "credit", amount: 1000, description: "Professional plan purchase"},
-          %{id: "tx_usage_1", transaction_type: "debit", amount: -5, description: "Image analysis"},
+          %{
+            id: "tx_purchase",
+            transaction_type: "credit",
+            amount: 1000,
+            description: "Professional plan purchase"
+          },
+          %{
+            id: "tx_usage_1",
+            transaction_type: "debit",
+            amount: -5,
+            description: "Image analysis"
+          },
           %{id: "tx_usage_2", transaction_type: "debit", amount: -2, description: "Text analysis"}
         ]
       }
@@ -477,21 +516,25 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
         "cvc" => "123"
       }
 
-      card_method = build(:payment_method,
-        workspace: workspace,
-        type: "card",
-        external_id: "pm_card_123",
-        is_default: true
-      )
+      card_method =
+        build(:payment_method,
+          workspace: workspace,
+          type: "card",
+          external_id: "pm_card_123",
+          is_default: true
+        )
 
       expect(Sparkline.BillingMock, :add_payment_method, fn ^workspace, ^card_details ->
         {:ok, card_method}
       end)
 
-      conn = post(conn, "/api/v1/billing/payment_methods", %{
-        "payment_details" => card_details
-      })
-      assert %{"payment_method" => %{"type" => "card", "is_default" => true}} = json_response(conn, 200)
+      conn =
+        post(conn, "/api/v1/billing/payment_methods", %{
+          "payment_details" => card_details
+        })
+
+      assert %{"payment_method" => %{"type" => "card", "is_default" => true}} =
+               json_response(conn, 200)
 
       # Step 3: Add second payment method (bank account)
       bank_details = %{
@@ -500,20 +543,23 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
         "routing_number" => "110000000"
       }
 
-      bank_method = build(:payment_method,
-        workspace: workspace,
-        type: "bank_account",
-        external_id: "pm_bank_456",
-        is_default: false
-      )
+      bank_method =
+        build(:payment_method,
+          workspace: workspace,
+          type: "bank_account",
+          external_id: "pm_bank_456",
+          is_default: false
+        )
 
       expect(Sparkline.BillingMock, :add_payment_method, fn ^workspace, ^bank_details ->
         {:ok, bank_method}
       end)
 
-      conn = post(conn, "/api/v1/billing/payment_methods", %{
-        "payment_details" => bank_details
-      })
+      conn =
+        post(conn, "/api/v1/billing/payment_methods", %{
+          "payment_details" => bank_details
+        })
+
       assert %{"payment_method" => %{"type" => "bank_account"}} = json_response(conn, 200)
 
       # Step 4: List all payment methods
@@ -612,7 +658,8 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
       # Step 4: Add valid payment method and retry
       valid_payment_details = %{
         "type" => "card",
-        "card_number" => "4000000000000002",  # Valid test card
+        # Valid test card
+        "card_number" => "4000000000000002",
         "exp_month" => 12,
         "exp_year" => 2028,
         "cvc" => "123"
@@ -624,9 +671,11 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
         {:ok, valid_method}
       end)
 
-      conn = post(conn, "/api/v1/billing/payment_methods", %{
-        "payment_details" => valid_payment_details
-      })
+      conn =
+        post(conn, "/api/v1/billing/payment_methods", %{
+          "payment_details" => valid_payment_details
+        })
+
       assert %{"payment_method" => %{"status" => "active"}} = json_response(conn, 200)
 
       # Step 5: Retry checkout with valid payment method
@@ -685,11 +734,15 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
         "event_type" => "payment.refunded",
         "workspace_id" => workspace.id,
         "original_payment_id" => "pay_to_refund_123",
-        "refund_amount" => "1495",  # Half refund (2990/2)
+        # Half refund (2990/2)
+        "refund_amount" => "1495",
         "reason" => "partial_dissatisfaction"
       }
 
-      expect(Sparkline.Billing.LedgerIntegrationMock, :process_refund!, fn workspace_id, payment_id, amount, reason ->
+      expect(Sparkline.Billing.LedgerIntegrationMock, :process_refund!, fn workspace_id,
+                                                                           payment_id,
+                                                                           amount,
+                                                                           reason ->
         assert workspace_id == workspace.id
         assert payment_id == "pay_to_refund_123"
         assert Decimal.equal?(amount, Decimal.new("1495"))
@@ -698,11 +751,12 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
       end)
 
       conn = post(conn, "/api/v1/billing/webhooks/dodo", refund_webhook)
+
       assert %{
-        "status" => "success",
-        "credits_refunded" => 250,
-        "new_balance" => 250
-      } = json_response(conn, 200)
+               "status" => "success",
+               "credits_refunded" => 250,
+               "new_balance" => 250
+             } = json_response(conn, 200)
 
       # Step 3: Verify quota reflects refunded credits
       refunded_quota = %{current_balance: 250, limit: 500, remaining: 250}
@@ -719,11 +773,17 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
         recent_consumption: 250,
         current_balance: 250,
         recent_purchases: 1,
-        transaction_count: 3,  # purchase + consumption + refund
+        # purchase + consumption + refund
+        transaction_count: 3,
         recent_transactions: [
           %{id: "tx_purchase", transaction_type: "credit", amount: 500},
           %{id: "tx_consumption", transaction_type: "debit", amount: -250},
-          %{id: "tx_refund", transaction_type: "credit", amount: -250, description: "Refund: partial_dissatisfaction"}
+          %{
+            id: "tx_refund",
+            transaction_type: "credit",
+            amount: -250,
+            description: "Refund: partial_dissatisfaction"
+          }
         ]
       }
 
@@ -735,7 +795,10 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
       response = json_response(conn, 200)
       assert response["current_balance"] == 250
       assert length(response["recent_transactions"]) == 3
-      refund_tx = Enum.find(response["recent_transactions"], &(&1["type"] == "credit" && &1["amount"] < 0))
+
+      refund_tx =
+        Enum.find(response["recent_transactions"], &(&1["type"] == "credit" && &1["amount"] < 0))
+
       assert refund_tx["description"] == "Refund: partial_dissatisfaction"
     end
   end
@@ -762,14 +825,15 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
 
       Application.put_env(:sparkline, :billing_provider, provider_mock)
 
-      conn = post(conn, "/api/v1/billing/portal", %{
-        "return_url" => "https://app.test/dashboard"
-      })
+      conn =
+        post(conn, "/api/v1/billing/portal", %{
+          "return_url" => "https://app.test/dashboard"
+        })
 
       assert %{
-        "session_id" => "bps_portal_123",
-        "url" => "https://billing.example.com/portal/bps_portal_123"
-      } = json_response(conn, 200)
+               "session_id" => "bps_portal_123",
+               "url" => "https://billing.example.com/portal/bps_portal_123"
+             } = json_response(conn, 200)
 
       # Step 2: Verify user can access current billing info before portal
       subscription = build(:subscription, workspace: workspace, plan_id: "professional")
@@ -784,12 +848,14 @@ defmodule SparklineWeb.Api.V1.BillingIntegrationWorkflowsTest do
       # Step 3: Simulate user making changes in portal (e.g., updating payment method)
       # This would happen outside our API, but we can simulate the result
 
-      updated_payment_method = build(:payment_method,
-        workspace: workspace,
-        type: "card",
-        card_last4: "1234",  # Different from original
-        is_default: true
-      )
+      updated_payment_method =
+        build(:payment_method,
+          workspace: workspace,
+          type: "card",
+          # Different from original
+          card_last4: "1234",
+          is_default: true
+        )
 
       expect(Sparkline.BillingMock, :list_payment_methods, fn ^workspace ->
         {:ok, [updated_payment_method]}

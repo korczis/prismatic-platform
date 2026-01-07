@@ -47,6 +47,7 @@ defmodule IntegrationTest do
           lens = result.algorithmic_lens
 
           IO.puts("\n📱 Platform Lens Analysis:")
+
           Enum.each(lens.platform_lens, fn {platform, data} ->
             IO.puts("\n  #{String.upcase(to_string(platform))}:")
             IO.puts("    Reach Score: #{data.reach_score}")
@@ -55,6 +56,7 @@ defmodule IntegrationTest do
 
             if data.algorithm_factors do
               IO.puts("    Algorithm Factors:")
+
               Enum.each(data.algorithm_factors, fn factor ->
                 IO.puts("      - #{factor.type}: #{factor.strength} (#{factor.explanation})")
               end)
@@ -68,6 +70,7 @@ defmodule IntegrationTest do
 
           if lens.epistemic_conflicts && length(lens.epistemic_conflicts) > 0 do
             IO.puts("\n⚠️  Epistemic Conflicts:")
+
             Enum.each(lens.epistemic_conflicts, fn conflict ->
               IO.puts("  - #{conflict.type}: #{conflict.description}")
               IO.puts("    Threshold: #{conflict.threshold_violated}")
@@ -76,13 +79,14 @@ defmodule IntegrationTest do
 
           # Test JSON encoding
           IO.puts("\n🔧 Testing JSON encoding...")
+
           case Jason.encode(result) do
             {:ok, _json} ->
               IO.puts("✅ Result is JSON-encodable!")
+
             {:error, reason} ->
               IO.puts("❌ JSON encoding failed: #{inspect(reason)}")
           end
-
         else
           IO.puts("\n❌ ALGORITHMIC LENS NOT FOUND IN RESULT!")
           IO.puts("Available keys: #{inspect(Map.keys(result))}")
@@ -113,12 +117,17 @@ defmodule IntegrationTest do
 
       case Sparkline.Analysis.CoreEngine.analyze(input) do
         {:ok, result} ->
-          lens_data = get_in(result, [:algorithmic_lens, :platform_lens, String.to_existing_atom(platform)])
+          lens_data =
+            get_in(result, [:algorithmic_lens, :platform_lens, String.to_existing_atom(platform)])
+
           if lens_data do
-            IO.puts("\n#{String.upcase(platform)}: Reach=#{lens_data.reach_score}, Risk=#{lens_data.risk_level}")
+            IO.puts(
+              "\n#{String.upcase(platform)}: Reach=#{lens_data.reach_score}, Risk=#{lens_data.risk_level}"
+            )
           else
             IO.puts("\n#{String.upcase(platform)}: No lens data")
           end
+
         {:error, _} ->
           IO.puts("\n#{String.upcase(platform)}: Analysis failed")
       end

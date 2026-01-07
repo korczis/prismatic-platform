@@ -9,7 +9,6 @@ defmodule SparklineWeb.TestOpenApiHelpers do
   require ExUnit.Assertions
   import ExUnit.Assertions
 
-
   @doc """
   Validates that a response body matches the OpenAPI schema exactly.
 
@@ -111,13 +110,16 @@ defmodule SparklineWeb.TestOpenApiHelpers do
     # CRITICAL: best_platform must exist in decision_gates_summary
     if platform_intel["decision_gates_summary"] do
       summary = platform_intel["decision_gates_summary"]
+
       assert summary["best_platform"] != nil,
              "best_platform MUST not be nil in decision_gates_summary"
 
-      assert is_float(summary["best_platform_probability"]) or is_integer(summary["best_platform_probability"]),
+      assert is_float(summary["best_platform_probability"]) or
+               is_integer(summary["best_platform_probability"]),
              "best_platform_probability must be a number"
 
-      assert summary["best_platform_probability"] >= 0.0 and summary["best_platform_probability"] <= 1.0,
+      assert summary["best_platform_probability"] >= 0.0 and
+               summary["best_platform_probability"] <= 1.0,
              "best_platform_probability must be between 0.0 and 1.0"
     end
 
@@ -173,8 +175,6 @@ defmodule SparklineWeb.TestOpenApiHelpers do
       end
     end
   end
-
-
 
   @doc """
   Creates valid JWT for testing.

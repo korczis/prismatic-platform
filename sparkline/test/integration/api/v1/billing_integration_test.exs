@@ -21,11 +21,7 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
     {:ok, access_token, _} = Auth.Guardian.generate_tokens(user, workspace)
 
     {:ok,
-     conn: conn,
-     user: user,
-     workspace: workspace,
-     api_key: api_key,
-     access_token: access_token}
+     conn: conn, user: user, workspace: workspace, api_key: api_key, access_token: access_token}
   end
 
   describe "GET /api/v1/billing/subscription - Subscription Management" do
@@ -57,10 +53,11 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
       api_key: api_key
     } do
       # Create paid subscription
-      subscription = create_test_subscription(workspace, %{
-        plan: "professional",
-        stripe_subscription_id: "sub_test_123"
-      })
+      subscription =
+        create_test_subscription(workspace, %{
+          plan: "professional",
+          stripe_subscription_id: "sub_test_123"
+        })
 
       conn =
         conn
@@ -100,11 +97,12 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
       access_token: access_token
     } do
       # Mock payment method exists
-      {:ok, _payment_method} = Billing.add_payment_method(workspace, %{
-        stripe_payment_method_id: "pm_test_123",
-        type: "card",
-        last4: "4242"
-      })
+      {:ok, _payment_method} =
+        Billing.add_payment_method(workspace, %{
+          stripe_payment_method_id: "pm_test_123",
+          type: "card",
+          last4: "4242"
+        })
 
       conn =
         conn
@@ -224,12 +222,13 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
     } do
       # Create usage events
       for i <- 1..5 do
-        {:ok, _} = Billing.track_usage(workspace, %{
-          event_type: "api_call",
-          endpoint: "/api/v1/analyze",
-          quantity: 1,
-          metadata: %{request_id: "req_#{i}"}
-        })
+        {:ok, _} =
+          Billing.track_usage(workspace, %{
+            event_type: "api_call",
+            endpoint: "/api/v1/analyze",
+            quantity: 1,
+            metadata: %{request_id: "req_#{i}"}
+          })
       end
 
       conn =
@@ -283,10 +282,11 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
     } do
       # Use some quota
       for _ <- 1..10 do
-        {:ok, _} = Billing.track_usage(workspace, %{
-          event_type: "api_call",
-          quantity: 1
-        })
+        {:ok, _} =
+          Billing.track_usage(workspace, %{
+            event_type: "api_call",
+            quantity: 1
+          })
       end
 
       conn =
@@ -315,10 +315,11 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
     } do
       # Max out free tier quota (assuming 100 for test)
       for _ <- 1..100 do
-        {:ok, _} = Billing.track_usage(workspace, %{
-          event_type: "api_call",
-          quantity: 1
-        })
+        {:ok, _} =
+          Billing.track_usage(workspace, %{
+            event_type: "api_call",
+            quantity: 1
+          })
       end
 
       conn =
@@ -361,19 +362,21 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
       access_token: access_token
     } do
       # Add multiple payment methods
-      {:ok, _pm1} = Billing.add_payment_method(workspace, %{
-        stripe_payment_method_id: "pm_test_1",
-        type: "card",
-        last4: "4242",
-        brand: "visa"
-      })
+      {:ok, _pm1} =
+        Billing.add_payment_method(workspace, %{
+          stripe_payment_method_id: "pm_test_1",
+          type: "card",
+          last4: "4242",
+          brand: "visa"
+        })
 
-      {:ok, _pm2} = Billing.add_payment_method(workspace, %{
-        stripe_payment_method_id: "pm_test_2",
-        type: "card",
-        last4: "1234",
-        brand: "mastercard"
-      })
+      {:ok, _pm2} =
+        Billing.add_payment_method(workspace, %{
+          stripe_payment_method_id: "pm_test_2",
+          type: "card",
+          last4: "1234",
+          brand: "mastercard"
+        })
 
       conn =
         conn
@@ -394,11 +397,12 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
       access_token: access_token
     } do
       # Add payment method
-      {:ok, pm} = Billing.add_payment_method(workspace, %{
-        stripe_payment_method_id: "pm_test_delete",
-        type: "card",
-        last4: "9999"
-      })
+      {:ok, pm} =
+        Billing.add_payment_method(workspace, %{
+          stripe_payment_method_id: "pm_test_delete",
+          type: "card",
+          last4: "9999"
+        })
 
       conn =
         conn
@@ -469,13 +473,14 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
     } do
       # Create test invoices
       for i <- 1..3 do
-        {:ok, _} = Billing.create_invoice(workspace, %{
-          stripe_invoice_id: "in_test_#{i}",
-          amount: 2999,
-          status: "paid",
-          period_start: DateTime.utc_now() |> DateTime.add(-30 * i, :day),
-          period_end: DateTime.utc_now() |> DateTime.add(-30 * (i - 1), :day)
-        })
+        {:ok, _} =
+          Billing.create_invoice(workspace, %{
+            stripe_invoice_id: "in_test_#{i}",
+            amount: 2999,
+            status: "paid",
+            period_start: DateTime.utc_now() |> DateTime.add(-30 * i, :day),
+            period_end: DateTime.utc_now() |> DateTime.add(-30 * (i - 1), :day)
+          })
       end
 
       conn =
@@ -502,11 +507,12 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
       workspace: workspace,
       access_token: access_token
     } do
-      {:ok, invoice} = Billing.create_invoice(workspace, %{
-        stripe_invoice_id: "in_specific",
-        amount: 4999,
-        status: "paid"
-      })
+      {:ok, invoice} =
+        Billing.create_invoice(workspace, %{
+          stripe_invoice_id: "in_specific",
+          amount: 4999,
+          status: "paid"
+        })
 
       conn =
         conn
@@ -560,7 +566,8 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
       response = assert_schema_valid(conn, 200, BillingApi.PlansResponse)
 
       # Verify plans structure
-      assert length(response["data"]) >= 3  # free, professional, enterprise
+      # free, professional, enterprise
+      assert length(response["data"]) >= 3
 
       free_plan = Enum.find(response["data"], &(&1["id"] == "free"))
       assert free_plan["name"] == "Free"
@@ -587,10 +594,11 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
         {:ok, _} = Billing.track_usage(workspace, %{event_type: "api_call", quantity: 1})
       end
 
-      {:ok, _} = Billing.create_invoice(workspace, %{
-        amount: 2999,
-        status: "paid"
-      })
+      {:ok, _} =
+        Billing.create_invoice(workspace, %{
+          amount: 2999,
+          status: "paid"
+        })
 
       conn =
         conn
@@ -637,17 +645,19 @@ defmodule SparklineWeb.Integration.Api.V1.BillingIntegrationTest do
       subscription = create_test_subscription(workspace)
 
       # Simulate concurrent updates
-      task1 = Task.async(fn ->
-        build_conn()
-        |> put_req_header("authorization", "Bearer #{access_token}")
-        |> json_request(:put, "/api/v1/billing/subscription", %{"plan" => "professional"})
-      end)
+      task1 =
+        Task.async(fn ->
+          build_conn()
+          |> put_req_header("authorization", "Bearer #{access_token}")
+          |> json_request(:put, "/api/v1/billing/subscription", %{"plan" => "professional"})
+        end)
 
-      task2 = Task.async(fn ->
-        build_conn()
-        |> put_req_header("authorization", "Bearer #{access_token}")
-        |> json_request(:delete, "/api/v1/billing/subscription", %{})
-      end)
+      task2 =
+        Task.async(fn ->
+          build_conn()
+          |> put_req_header("authorization", "Bearer #{access_token}")
+          |> json_request(:delete, "/api/v1/billing/subscription", %{})
+        end)
 
       [result1, result2] = Task.await_many([task1, task2])
 

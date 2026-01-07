@@ -44,7 +44,10 @@ defmodule Sparkline.Vision.FeatureFlags do
   def provider do
     # ENFORCEMENT: Anthropic Claude Vision ONLY
     # Ignore all configuration and always return :anthropic
-    Logger.debug("Vision provider ENFORCED to :anthropic (ONLY supported provider via FeatureFlags)")
+    Logger.debug(
+      "Vision provider ENFORCED to :anthropic (ONLY supported provider via FeatureFlags)"
+    )
+
     :anthropic
   end
 
@@ -56,7 +59,11 @@ defmodule Sparkline.Vision.FeatureFlags do
   """
   @spec max_cost :: Decimal.t()
   def max_cost do
-    Application.get_env(:sparkline, [Sparkline.Vision, :max_cost_per_analysis], Decimal.new("0.30"))
+    Application.get_env(
+      :sparkline,
+      [Sparkline.Vision, :max_cost_per_analysis],
+      Decimal.new("0.30")
+    )
   end
 
   @doc """
@@ -134,7 +141,8 @@ defmodule Sparkline.Vision.FeatureFlags do
   def openai_config do
     [
       api_key: Application.get_env(:sparkline, [Sparkline.Vision, :openai_api_key]),
-      model: Application.get_env(:sparkline, [Sparkline.Vision, :openai_model], "gpt-4-vision-preview"),
+      model:
+        Application.get_env(:sparkline, [Sparkline.Vision, :openai_model], "gpt-4-vision-preview"),
       max_tokens: Application.get_env(:sparkline, [Sparkline.Vision, :openai_max_tokens], 1000)
     ]
   end
@@ -148,7 +156,12 @@ defmodule Sparkline.Vision.FeatureFlags do
   def anthropic_config do
     [
       api_key: Application.get_env(:sparkline, [Sparkline.Vision, :anthropic_api_key]),
-      model: Application.get_env(:sparkline, [Sparkline.Vision, :anthropic_model], "claude-3-haiku-20240307"),
+      model:
+        Application.get_env(
+          :sparkline,
+          [Sparkline.Vision, :anthropic_model],
+          "claude-3-haiku-20240307"
+        ),
       max_tokens: Application.get_env(:sparkline, [Sparkline.Vision, :anthropic_max_tokens], 1000)
     ]
   end
@@ -161,7 +174,8 @@ defmodule Sparkline.Vision.FeatureFlags do
   @spec tesseract_config :: keyword()
   def tesseract_config do
     [
-      path: Application.get_env(:sparkline, [Sparkline.Vision, :tesseract_path], "/usr/bin/tesseract"),
+      path:
+        Application.get_env(:sparkline, [Sparkline.Vision, :tesseract_path], "/usr/bin/tesseract"),
       lang: Application.get_env(:sparkline, [Sparkline.Vision, :tesseract_lang], "eng")
     ]
   end

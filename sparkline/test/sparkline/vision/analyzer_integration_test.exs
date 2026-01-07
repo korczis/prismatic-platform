@@ -84,9 +84,10 @@ defmodule Sparkline.Vision.AnalyzerIntegrationTest do
 
       # Should have consumer recommendations
       assert length(result.recommendations.for_consumers) > 0
+
       assert Enum.any?(result.recommendations.for_consumers, fn rec ->
-        String.contains?(rec, "verify") or String.contains?(rec, "Verify")
-      end)
+               String.contains?(rec, "verify") or String.contains?(rec, "Verify")
+             end)
     end
 
     test "hallucination guard marks low-confidence text as unreadable" do
@@ -292,7 +293,8 @@ defmodule Sparkline.Vision.AnalyzerIntegrationTest do
       image_data = "mock_expensive_image"
 
       opts = [
-        max_cost: Decimal.new("0.01"),  # Very low limit
+        # Very low limit
+        max_cost: Decimal.new("0.01"),
         include_ocr: true,
         provider: :openai
       ]

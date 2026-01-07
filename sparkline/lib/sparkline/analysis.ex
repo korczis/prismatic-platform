@@ -313,6 +313,7 @@ defmodule Sparkline.Analysis do
     case Repo.delete_all(delete_query) do
       {deleted_count, _} when deleted_count > 0 ->
         {:ok, deleted_count}
+
       _ ->
         {:ok, 0}
     end

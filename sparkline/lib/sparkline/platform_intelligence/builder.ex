@@ -60,42 +60,52 @@ defmodule Sparkline.PlatformIntelligence.Builder do
       }
   """
   @spec build(map(), map()) :: map()
-  def build(analysis_result, request_params) when is_map(analysis_result) and is_map(request_params) do
+  def build(analysis_result, request_params)
+      when is_map(analysis_result) and is_map(request_params) do
     # Normalize platform to string (SECURITY: no atom creation)
     platform = normalize_platform_id(request_params[:platform]) || "x"
 
     # Get both platform_gates and platform_decision_gates from analysis_result (handles both atom and string keys)
-    platform_gates = Map.get(analysis_result, :platform_gates) || Map.get(analysis_result, "platform_gates") || %{}
-    platform_decision_gates = Map.get(analysis_result, :platform_decision_gates) || Map.get(analysis_result, "platform_decision_gates") || %{}
+    platform_gates =
+      Map.get(analysis_result, :platform_gates) || Map.get(analysis_result, "platform_gates") ||
+        %{}
+
+    platform_decision_gates =
+      Map.get(analysis_result, :platform_decision_gates) ||
+        Map.get(analysis_result, "platform_decision_gates") || %{}
 
     # SHAPE DETECTION: Determine if we have REAL or LEGACY gates
     # Priority order:
     # 1. platform_decision_gates (new location from CoreEngine integration)
     # 2. platform_gates with real structure (backward compatibility)
     # 3. platform_gates with legacy structure (fallback)
-    {real_gates, gate_summary, gates_available, gates_mode} = cond do
-      # Priority 1: Check for platform_decision_gates (new location)
-      # Shape: %{platforms: %{...}, summary: %{...}, metadata: %{...}}
-      Map.has_key?(platform_decision_gates, :platforms) && Map.has_key?(platform_decision_gates, :summary) ->
-        {platform_decision_gates[:platforms], platform_decision_gates[:summary], true, "decision_gates"}
+    {real_gates, gate_summary, gates_available, gates_mode} =
+      cond do
+        # Priority 1: Check for platform_decision_gates (new location)
+        # Shape: %{platforms: %{...}, summary: %{...}, metadata: %{...}}
+        Map.has_key?(platform_decision_gates, :platforms) &&
+            Map.has_key?(platform_decision_gates, :summary) ->
+          {platform_decision_gates[:platforms], platform_decision_gates[:summary], true,
+           "decision_gates"}
 
-      # Priority 2: Check for real gates in platform_gates (backward compatibility)
-      # Shape: %{platforms: %{...}, summary: %{...}, metadata: %{...}}
-      Map.has_key?(platform_gates, :platforms) && Map.has_key?(platform_gates, :summary) ->
-        {platform_gates[:platforms], platform_gates[:summary], true, "decision_gates"}
+        # Priority 2: Check for real gates in platform_gates (backward compatibility)
+        # Shape: %{platforms: %{...}, summary: %{...}, metadata: %{...}}
+        Map.has_key?(platform_gates, :platforms) && Map.has_key?(platform_gates, :summary) ->
+          {platform_gates[:platforms], platform_gates[:summary], true, "decision_gates"}
 
-      # Priority 3: Legacy gates in platform_gates
-      # Shape: %{platform_scores: %{...}, cross_posting_strategy: %{...}}
-      # When we have legacy gates, we can't populate decision_gates
-      Map.has_key?(platform_gates, :platform_scores) && Map.has_key?(platform_gates, :cross_posting_strategy) ->
-        # Return empty maps for real gates since we have legacy structure
-        # TODO: Future improvement - call PlatformGates.evaluate_gates directly
-        {%{}, %{}, false, "legacy"}
+        # Priority 3: Legacy gates in platform_gates
+        # Shape: %{platform_scores: %{...}, cross_posting_strategy: %{...}}
+        # When we have legacy gates, we can't populate decision_gates
+        Map.has_key?(platform_gates, :platform_scores) &&
+            Map.has_key?(platform_gates, :cross_posting_strategy) ->
+          # Return empty maps for real gates since we have legacy structure
+          # TODO: Future improvement - call PlatformGates.evaluate_gates directly
+          {%{}, %{}, false, "legacy"}
 
-      # Empty or unknown structure
-      true ->
-        {%{}, %{}, false, "legacy"}
-    end
+        # Empty or unknown structure
+        true ->
+          {%{}, %{}, false, "legacy"}
+      end
 
     # SECURITY FIX: Extract platform-specific edits using string keys only
     # No atom creation from user input!
@@ -106,14 +116,17 @@ defmodule Sparkline.PlatformIntelligence.Builder do
       "rules_applied" => extract_platform_rules(platform, analysis_result),
       # Legacy field (FAKE threshold-based gates) - kept for backward compatibility
       "gates_passed" => extract_passed_gates(platform_gates),
-      "optimal_platform" => normalize_platform_id(get_in(platform_gates, [:primary_platform])) || platform,
-      "platform_scores" => normalize_platform_scores(get_in(platform_gates, [:platform_scores]) || %{}),
+      "optimal_platform" =>
+        normalize_platform_id(get_in(platform_gates, [:primary_platform])) || platform,
+      "platform_scores" =>
+        normalize_platform_scores(get_in(platform_gates, [:platform_scores]) || %{}),
       # Note: cross_posting_strategy preserves its internal structure for backward compatibility
       # Only the top-level platform keys need normalization for JSON safety
-      "cross_posting_strategy" => normalize_cross_posting_strategy(
-        get_in(platform_gates, [:cross_posting_strategy]) || %{},
-        get_in(platform_gates, [:platform_scores]) || %{}
-      ),
+      "cross_posting_strategy" =>
+        normalize_cross_posting_strategy(
+          get_in(platform_gates, [:cross_posting_strategy]) || %{},
+          get_in(platform_gates, [:platform_scores]) || %{}
+        ),
       "platform_specific_edits" => platform_edits,
 
       # NEW: Real Platform Decision Gates data
@@ -126,7 +139,8 @@ defmodule Sparkline.PlatformIntelligence.Builder do
         "best_platform_probability" => gate_summary[:best_platform_probability],
         "average_gate_probability" => gate_summary[:average_gate_probability],
         "viral_potential_detected" => gate_summary[:viral_potential_detected],
-        "recommended_platforms" => normalize_recommended_platforms(gate_summary[:recommended_platforms])
+        "recommended_platforms" =>
+          normalize_recommended_platforms(gate_summary[:recommended_platforms])
       },
 
       # NEW: Explicit availability tracking
@@ -149,6 +163,7 @@ defmodule Sparkline.PlatformIntelligence.Builder do
     end)
     |> Enum.into(%{})
   end
+
   defp normalize_platform_ids(_), do: %{}
 
   # Deep normalization of gate data to convert all atom values to strings
@@ -161,21 +176,38 @@ defmodule Sparkline.PlatformIntelligence.Builder do
     end)
     |> Enum.into(%{})
   end
+
   defp normalize_gate_data(data), do: data
 
   # Normalize individual gate values
-  defp normalize_gate_value(value) when is_atom(value) and not is_boolean(value), do: to_string(value)
+  defp normalize_gate_value(value) when is_atom(value) and not is_boolean(value),
+    do: to_string(value)
+
   defp normalize_gate_value(value) when is_map(value), do: normalize_gate_data(value)
-  defp normalize_gate_value(value) when is_list(value), do: Enum.map(value, &normalize_gate_value/1)
+
+  defp normalize_gate_value(value) when is_list(value),
+    do: Enum.map(value, &normalize_gate_value/1)
+
   defp normalize_gate_value(value), do: value
 
   defp normalize_platform_id(nil), do: nil
-  defp normalize_platform_id(platform) when is_atom(platform), do: to_string(platform)
-  defp normalize_platform_id(platform) when is_binary(platform), do: platform
+
+  defp normalize_platform_id(platform) when is_atom(platform) do
+    # Canonicalize threads -> facebook
+    canonical = if platform == :threads, do: :facebook, else: platform
+    to_string(canonical)
+  end
+
+  defp normalize_platform_id(platform) when is_binary(platform) do
+    # Canonicalize threads -> facebook for string platforms
+    Sparkline.Core.PlatformLimits.normalize_platform(platform)
+  end
+
   defp normalize_platform_id(_), do: nil
 
   # Normalize recommended platforms list - filters out "none" and ensures proper string conversion
   defp normalize_recommended_platforms(nil), do: []
+
   defp normalize_recommended_platforms(platforms) when is_list(platforms) do
     platforms
     |> Enum.map(&normalize_platform_id/1)
@@ -186,6 +218,7 @@ defmodule Sparkline.PlatformIntelligence.Builder do
       _ -> false
     end)
   end
+
   defp normalize_recommended_platforms(_), do: []
 
   # Normalize platform scores map (atom keys -> string keys)
@@ -196,25 +229,29 @@ defmodule Sparkline.PlatformIntelligence.Builder do
     end)
     |> Enum.into(%{})
   end
+
   defp normalize_platform_scores(_), do: %{}
 
   # SECURITY: Extract platform-specific edits without atom creation
   # Uses string-based lookup to avoid atom exhaustion attacks
-  defp extract_platform_specific_edits(platform_gates, platform_string) when is_binary(platform_string) do
+  defp extract_platform_specific_edits(platform_gates, platform_string)
+       when is_binary(platform_string) do
     edits_map = platform_gates[:platform_specific_edits]
 
     if is_map(edits_map) do
       # Try to find the edits using known platform atoms
       # This is safe because we're not creating atoms from user input
-      platform_edits = case platform_string do
-        "x" -> edits_map[:x]
-        "twitter" -> edits_map[:twitter] || edits_map[:x]  # twitter fallback to x
-        "linkedin" -> edits_map[:linkedin]
-        "facebook" -> edits_map[:facebook]
-        "instagram" -> edits_map[:instagram]
-        "tiktok" -> edits_map[:tiktok]
-        _ -> nil
-      end
+      platform_edits =
+        case platform_string do
+          "x" -> edits_map[:x]
+          # twitter fallback to x
+          "twitter" -> edits_map[:twitter] || edits_map[:x]
+          "linkedin" -> edits_map[:linkedin]
+          "facebook" -> edits_map[:facebook]
+          "instagram" -> edits_map[:instagram]
+          "tiktok" -> edits_map[:tiktok]
+          _ -> nil
+        end
 
       # Return edits or empty list
       platform_edits || []
@@ -222,6 +259,7 @@ defmodule Sparkline.PlatformIntelligence.Builder do
       []
     end
   end
+
   defp extract_platform_specific_edits(_platform_gates, _platform), do: []
 
   # Normalize cross_posting_strategy - preserves internal structure
@@ -232,20 +270,31 @@ defmodule Sparkline.PlatformIntelligence.Builder do
 
     # Cross posting strategy has specific structure we want to preserve
     # Only normalize timing_delays platform keys to strings for JSON safety
-    timing_delays = case sanitized[:timing_delays] do
-      delays when is_map(delays) ->
-        delays
-        |> Enum.map(fn {platform, delay} ->
-          {normalize_platform_id(platform), delay}
-        end)
-        |> Enum.into(%{})
-      _ -> %{}
-    end
+    timing_delays =
+      case sanitized[:timing_delays] do
+        delays when is_map(delays) ->
+          delays
+          |> Enum.map(fn {platform, delay} ->
+            {normalize_platform_id(platform), delay}
+          end)
+          |> Enum.into(%{})
+
+        _ ->
+          %{}
+      end
 
     # Build normalized strategy, preserving the original structure
     result = %{}
-    result = if Map.has_key?(sanitized, :recommended_order), do: Map.put(result, :recommended_order, sanitized[:recommended_order]), else: result
-    result = if Map.has_key?(sanitized, :timing_delays) and map_size(timing_delays) > 0, do: Map.put(result, :timing_delays, timing_delays), else: result
+
+    result =
+      if Map.has_key?(sanitized, :recommended_order),
+        do: Map.put(result, :recommended_order, sanitized[:recommended_order]),
+        else: result
+
+    result =
+      if Map.has_key?(sanitized, :timing_delays) and map_size(timing_delays) > 0,
+        do: Map.put(result, :timing_delays, timing_delays),
+        else: result
 
     # Include any other fields that might be present
     Enum.reduce(sanitized, result, fn {k, v}, acc ->
@@ -256,6 +305,7 @@ defmodule Sparkline.PlatformIntelligence.Builder do
       end
     end)
   end
+
   defp normalize_cross_posting_strategy(_, _), do: %{}
 
   # Sanitize cross-posting strategy to prevent duplicate platform recommendations
@@ -294,6 +344,7 @@ defmodule Sparkline.PlatformIntelligence.Builder do
         tertiary == primary or tertiary == secondary ->
           # Find next best platform not in used_platforms
           Enum.find(sorted_platforms, fn p -> p not in used_platforms end)
+
         true ->
           tertiary
       end
@@ -303,6 +354,7 @@ defmodule Sparkline.PlatformIntelligence.Builder do
     |> Map.put(:secondary, secondary)
     |> Map.put(:tertiary, tertiary)
   end
+
   defp sanitize_cross_posting_strategy(strategy, _platform_scores), do: strategy
 
   # Extract platform-specific rules applied (SECURITY: no atom creation)
@@ -312,15 +364,17 @@ defmodule Sparkline.PlatformIntelligence.Builder do
 
     if is_map(features_map) do
       # Use known platform atoms without creating new ones
-      platform_features = case platform_string do
-        "x" -> features_map[:x]
-        "twitter" -> features_map[:twitter] || features_map[:x]  # twitter fallback to x
-        "linkedin" -> features_map[:linkedin]
-        "facebook" -> features_map[:facebook]
-        "instagram" -> features_map[:instagram]
-        "tiktok" -> features_map[:tiktok]
-        _ -> nil
-      end
+      platform_features =
+        case platform_string do
+          "x" -> features_map[:x]
+          # twitter fallback to x
+          "twitter" -> features_map[:twitter] || features_map[:x]
+          "linkedin" -> features_map[:linkedin]
+          "facebook" -> features_map[:facebook]
+          "instagram" -> features_map[:instagram]
+          "tiktok" -> features_map[:tiktok]
+          _ -> nil
+        end
 
       # Return features if it's a list, otherwise empty
       if is_list(platform_features) and length(platform_features) > 0 do
@@ -332,6 +386,7 @@ defmodule Sparkline.PlatformIntelligence.Builder do
       []
     end
   end
+
   defp extract_platform_rules(_platform, _analysis_result), do: []
 
   # Extract legacy gates_passed (threshold-based, kept for compatibility)
@@ -347,5 +402,6 @@ defmodule Sparkline.PlatformIntelligence.Builder do
       []
     end
   end
+
   defp extract_passed_gates(_), do: []
 end

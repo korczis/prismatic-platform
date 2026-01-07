@@ -19,7 +19,8 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
   describe "POST /api/sparkline/v1/analyze - Text Analysis" do
     test "successful text analysis with CORE engine", %{conn: conn} do
       analysis_request = %{
-        "content" => "Just launched our new AI product! 🚀 After months of development, we're finally ready to transform how businesses handle data analytics. Check it out!",
+        "content" =>
+          "Just launched our new AI product! 🚀 After months of development, we're finally ready to transform how businesses handle data analytics. Check it out!",
         "platform" => "linkedin"
       }
 
@@ -71,10 +72,11 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       platforms = ["linkedin", "twitter", "facebook", "instagram"]
 
       for platform <- platforms do
-        conn = json_request(build_conn(), :post, "/api/sparkline/v1/analyze", %{
-          "content" => "Testing platform-specific analysis for #{platform}",
-          "platform" => platform
-        })
+        conn =
+          json_request(build_conn(), :post, "/api/sparkline/v1/analyze", %{
+            "content" => "Testing platform-specific analysis for #{platform}",
+            "platform" => platform
+          })
 
         response = assert_schema_valid(conn, 200, SparklineAnalyzeApi.AnalyzeResponse)
 
@@ -110,10 +112,11 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       # Generate long content (over typical limits)
       long_content = String.duplicate("This is a test sentence. ", 500)
 
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => long_content,
-        "platform" => "linkedin"
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => long_content,
+          "platform" => "linkedin"
+        })
 
       response = assert_schema_valid(conn, 200, SparklineAnalyzeApi.AnalyzeResponse)
 
@@ -123,9 +126,9 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
 
       # May include warning about length
       assert Enum.any?(result["reasons"], fn r ->
-        String.contains?(String.downcase(r), "length") or
-          String.contains?(String.downcase(r), "long")
-      end)
+               String.contains?(String.downcase(r), "length") or
+                 String.contains?(String.downcase(r), "long")
+             end)
     end
 
     test "analysis with special characters and emojis", %{conn: conn} do
@@ -137,10 +140,11 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       Price: $99.99 (was $199.99)
       """
 
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => special_content,
-        "platform" => "twitter"
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => special_content,
+          "platform" => "twitter"
+        })
 
       response = assert_schema_valid(conn, 200, SparklineAnalyzeApi.AnalyzeResponse)
 
@@ -150,16 +154,17 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
 
       # Should detect promotional content
       assert Enum.any?(result["reasons"], fn r ->
-        String.contains?(String.downcase(r), "promotional") or
-          String.contains?(String.downcase(r), "sales")
-      end)
+               String.contains?(String.downcase(r), "promotional") or
+                 String.contains?(String.downcase(r), "sales")
+             end)
     end
 
     test "analysis with empty content returns error", %{conn: conn} do
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => "",
-        "platform" => "linkedin"
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => "",
+          "platform" => "linkedin"
+        })
 
       response = assert_error_response(conn, 422)
       assert response["error"]["code"] == "validation_error"
@@ -167,10 +172,11 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
     end
 
     test "analysis with invalid platform returns error", %{conn: conn} do
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => "Test content",
-        "platform" => "invalid_platform"
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => "Test content",
+          "platform" => "invalid_platform"
+        })
 
       response = assert_error_response(conn, 422)
       assert response["error"]["code"] == "validation_error"
@@ -208,7 +214,8 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
 
     test "image analysis with base64 data", %{conn: conn} do
       # Create small test image (1x1 red pixel)
-      base64_image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=="
+      base64_image =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=="
 
       analysis_request = %{
         "content" => "Visual content test",
@@ -236,11 +243,12 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       ]
 
       for url <- invalid_urls do
-        conn = json_request(build_conn(), :post, "/api/sparkline/v1/analyze", %{
-          "content" => "Test",
-          "platform" => "instagram",
-          "image_url" => url
-        })
+        conn =
+          json_request(build_conn(), :post, "/api/sparkline/v1/analyze", %{
+            "content" => "Test",
+            "platform" => "instagram",
+            "image_url" => url
+          })
 
         response = assert_error_response(conn, 422)
         assert response["error"]["code"] in ["validation_error", "invalid_image_url"]
@@ -251,11 +259,12 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       # Generate large base64 data (simulate > 10MB image)
       large_data = "data:image/png;base64," <> Base.encode64(String.duplicate("A", 15_000_000))
 
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => "Large image test",
-        "platform" => "instagram",
-        "image" => large_data
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => "Large image test",
+          "platform" => "instagram",
+          "image" => large_data
+        })
 
       response = assert_error_response(conn, 413)
       assert response["error"]["code"] == "payload_too_large"
@@ -263,12 +272,14 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
     end
 
     test "both image and image_url provided uses image_url", %{conn: conn} do
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => "Multiple image sources",
-        "platform" => "instagram",
-        "image_url" => "https://example.com/primary.jpg",
-        "image" => "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=="
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => "Multiple image sources",
+          "platform" => "instagram",
+          "image_url" => "https://example.com/primary.jpg",
+          "image" =>
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=="
+        })
 
       response = assert_schema_valid(conn, 200, SparklineAnalyzeApi.AnalyzeResponse)
 
@@ -292,10 +303,11 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       Sign up now: https://example.com/offer
       """
 
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => promotional_content,
-        "platform" => "linkedin"
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => promotional_content,
+          "platform" => "linkedin"
+        })
 
       response = assert_schema_valid(conn, 200, SparklineAnalyzeApi.AnalyzeResponse)
 
@@ -323,10 +335,11 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       What patterns are you seeing in your organization?
       """
 
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => leadership_content,
-        "platform" => "linkedin"
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => leadership_content,
+          "platform" => "linkedin"
+        })
 
       response = assert_schema_valid(conn, 200, SparklineAnalyzeApi.AnalyzeResponse)
 
@@ -351,10 +364,11 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       Tag a dog owner who needs to see this! 🐕
       """
 
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => viral_content,
-        "platform" => "twitter"
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => viral_content,
+          "platform" => "twitter"
+        })
 
       response = assert_schema_valid(conn, 200, SparklineAnalyzeApi.AnalyzeResponse)
 
@@ -383,10 +397,11 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       Happy to share our deck with other founders. DM me.
       """
 
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => elite_content,
-        "platform" => "twitter"
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => elite_content,
+          "platform" => "twitter"
+        })
 
       response = assert_schema_valid(conn, 200, SparklineAnalyzeApi.AnalyzeResponse)
 
@@ -402,11 +417,12 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
   describe "Error Handling and Edge Cases" do
     test "handles network timeout gracefully", %{conn: conn} do
       # Use URL that will timeout
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => "Test with slow image",
-        "platform" => "instagram",
-        "image_url" => "https://httpstat.us/200?sleep=30000"
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => "Test with slow image",
+          "platform" => "instagram",
+          "image_url" => "https://httpstat.us/200?sleep=30000"
+        })
 
       response = assert_error_response(conn, 504)
       assert response["error"]["code"] == "gateway_timeout"
@@ -425,17 +441,19 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
 
     test "handles missing required fields", %{conn: conn} do
       # Missing platform
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => "Test content"
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => "Test content"
+        })
 
       response = assert_error_response(conn, 422)
       assert response["error"]["details"]["platform"]
 
       # Missing content
-      conn = json_request(build_conn(), :post, "/api/sparkline/v1/analyze", %{
-        "platform" => "twitter"
-      })
+      conn =
+        json_request(build_conn(), :post, "/api/sparkline/v1/analyze", %{
+          "platform" => "twitter"
+        })
 
       response = assert_error_response(conn, 422)
       assert response["error"]["details"]["content"]
@@ -443,15 +461,17 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
 
     test "handles concurrent requests properly", %{conn: conn} do
       # Launch multiple concurrent requests
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          conn = build_conn()
-          json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-            "content" => "Concurrent request #{i}",
-            "platform" => "twitter"
-          })
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            conn = build_conn()
+
+            json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+              "content" => "Concurrent request #{i}",
+              "platform" => "twitter"
+            })
+          end)
+        end
 
       results = Task.await_many(tasks, 30_000)
 
@@ -459,9 +479,10 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       assert Enum.all?(results, &(&1.status == 200))
 
       # Results should be unique (not cached incorrectly)
-      responses = Enum.map(results, fn conn ->
-        Jason.decode!(conn.resp_body)["data"]["result"]["confidence_score"]
-      end)
+      responses =
+        Enum.map(results, fn conn ->
+          Jason.decode!(conn.resp_body)["data"]["result"]["confidence_score"]
+        end)
 
       # Confidence scores should vary (not all identical)
       unique_scores = Enum.uniq(responses)
@@ -477,16 +498,18 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       }
 
       # First request (cache miss)
-      {time1, conn1} = :timer.tc(fn ->
-        json_request(build_conn(), :post, "/api/sparkline/v1/analyze", request)
-      end)
+      {time1, conn1} =
+        :timer.tc(fn ->
+          json_request(build_conn(), :post, "/api/sparkline/v1/analyze", request)
+        end)
 
       response1 = Jason.decode!(conn1.resp_body)
 
       # Second request (cache hit)
-      {time2, conn2} = :timer.tc(fn ->
-        json_request(build_conn(), :post, "/api/sparkline/v1/analyze", request)
-      end)
+      {time2, conn2} =
+        :timer.tc(fn ->
+          json_request(build_conn(), :post, "/api/sparkline/v1/analyze", request)
+        end)
 
       response2 = Jason.decode!(conn2.resp_body)
 
@@ -502,17 +525,21 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       content = "Same content different platform"
 
       # Request for LinkedIn
-      conn1 = json_request(build_conn(), :post, "/api/sparkline/v1/analyze", %{
-        "content" => content,
-        "platform" => "linkedin"
-      })
+      conn1 =
+        json_request(build_conn(), :post, "/api/sparkline/v1/analyze", %{
+          "content" => content,
+          "platform" => "linkedin"
+        })
+
       response1 = Jason.decode!(conn1.resp_body)
 
       # Request for Twitter (same content)
-      conn2 = json_request(build_conn(), :post, "/api/sparkline/v1/analyze", %{
-        "content" => content,
-        "platform" => "twitter"
-      })
+      conn2 =
+        json_request(build_conn(), :post, "/api/sparkline/v1/analyze", %{
+          "content" => content,
+          "platform" => "twitter"
+        })
+
       response2 = Jason.decode!(conn2.resp_body)
 
       # Results should differ due to platform-specific analysis
@@ -530,10 +557,11 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
 
   describe "Metadata and Debug Information" do
     test "includes proper metadata in response", %{conn: conn} do
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => "Metadata test content",
-        "platform" => "twitter"
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => "Metadata test content",
+          "platform" => "twitter"
+        })
 
       response = assert_schema_valid(conn, 200, SparklineAnalyzeApi.AnalyzeResponse)
 
@@ -546,15 +574,17 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
 
       # Processing time should be reasonable
       assert metadata["processing_time_ms"] > 0
-      assert metadata["processing_time_ms"] < 30_000  # Under 30 seconds
+      # Under 30 seconds
+      assert metadata["processing_time_ms"] < 30_000
     end
 
     test "debug mode provides additional information", %{conn: conn} do
-      conn = json_request(conn, :post, "/api/sparkline/v1/analyze", %{
-        "content" => "Debug mode test",
-        "platform" => "linkedin",
-        "debug" => true
-      })
+      conn =
+        json_request(conn, :post, "/api/sparkline/v1/analyze", %{
+          "content" => "Debug mode test",
+          "platform" => "linkedin",
+          "debug" => true
+        })
 
       response = assert_schema_valid(conn, 200, SparklineAnalyzeApi.AnalyzeResponse)
 

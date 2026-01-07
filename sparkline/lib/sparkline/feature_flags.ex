@@ -131,12 +131,14 @@ defmodule Sparkline.FeatureFlags do
 
   @impl true
   def handle_call({:check_flag, flag_name, context}, _from, state) do
-    result = case :ets.lookup(@table_name, flag_name) do
-      [{^flag_name, config}] ->
-        check_flag_enabled?(config, context)
-      [] ->
-        false
-    end
+    result =
+      case :ets.lookup(@table_name, flag_name) do
+        [{^flag_name, config}] ->
+          check_flag_enabled?(config, context)
+
+        [] ->
+          false
+      end
 
     # Emit telemetry event
     :telemetry.execute(
@@ -235,13 +237,10 @@ defmodule Sparkline.FeatureFlags do
     cond do
       # Check if user is in allowed list
       user_allowed?(config, context[:user_id]) -> true
-
       # Check if workspace is in allowed list
       workspace_allowed?(config, context[:workspace_id]) -> true
-
       # Check rollout percentage
       in_rollout_percentage?(config, context) -> true
-
       # Default to disabled
       true -> false
     end
@@ -250,11 +249,14 @@ defmodule Sparkline.FeatureFlags do
   defp user_allowed?(%{allowed_users: users}, user_id) when is_binary(user_id) do
     user_id in users
   end
+
   defp user_allowed?(_, _), do: false
 
-  defp workspace_allowed?(%{allowed_workspaces: workspaces}, workspace_id) when is_binary(workspace_id) do
+  defp workspace_allowed?(%{allowed_workspaces: workspaces}, workspace_id)
+       when is_binary(workspace_id) do
     workspace_id in workspaces
   end
+
   defp workspace_allowed?(_, _), do: false
 
   defp in_rollout_percentage?(%{rollout_percentage: 100}, _context), do: true

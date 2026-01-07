@@ -8,6 +8,22 @@ defmodule Sparkline.Vision.SecurityTest do
 
   alias Sparkline.Vision.Analyzer
 
+  setup do
+    # Use the real analyzer implementation for security tests, not the mock
+    # Store original configuration
+    original_impl = Application.get_env(:sparkline, :vision_analyzer_impl)
+
+    # Set to real implementation (nil or explicitly the module)
+    Application.put_env(:sparkline, :vision_analyzer_impl, nil)
+
+    on_exit(fn ->
+      # Restore original configuration
+      Application.put_env(:sparkline, :vision_analyzer_impl, original_impl)
+    end)
+
+    :ok
+  end
+
   describe "injection attack prevention" do
     test "rejects SQL injection in image URL" do
       malicious_urls = [
@@ -20,8 +36,9 @@ defmodule Sparkline.Vision.SecurityTest do
 
       for url <- malicious_urls do
         result = Analyzer.analyze(url)
+
         assert match?({:error, :invalid_url}, result) or
-               match?({:error, :security_violation}, result),
+                 match?({:error, :security_violation}, result),
                "Failed to reject SQL injection in URL: #{url}"
       end
     end
@@ -39,8 +56,9 @@ defmodule Sparkline.Vision.SecurityTest do
 
       for url <- xss_urls do
         result = Analyzer.analyze(url)
+
         assert match?({:error, :invalid_url}, result) or
-               match?({:error, :security_violation}, result),
+                 match?({:error, :security_violation}, result),
                "Failed to reject XSS in URL: #{url}"
       end
     end
@@ -57,8 +75,9 @@ defmodule Sparkline.Vision.SecurityTest do
 
       for url <- injection_urls do
         result = Analyzer.analyze(url)
+
         assert match?({:error, :invalid_url}, result) or
-               match?({:error, :security_violation}, result),
+                 match?({:error, :security_violation}, result),
                "Failed to reject command injection in URL: #{url}"
       end
     end
@@ -94,8 +113,9 @@ defmodule Sparkline.Vision.SecurityTest do
 
       for url <- traversal_urls do
         result = Analyzer.analyze(url)
+
         assert match?({:error, :invalid_url}, result) or
-               match?({:error, :security_violation}, result),
+                 match?({:error, :security_violation}, result),
                "Failed to reject path traversal in URL: #{url}"
       end
     end
@@ -111,8 +131,9 @@ defmodule Sparkline.Vision.SecurityTest do
 
       for path <- local_files do
         result = Analyzer.analyze(path)
+
         assert match?({:error, :invalid_url}, result) or
-               match?({:error, :security_violation}, result),
+                 match?({:error, :security_violation}, result),
                "Failed to prevent local file access: #{path}"
       end
     end
@@ -134,8 +155,9 @@ defmodule Sparkline.Vision.SecurityTest do
 
       for file <- dangerous_files do
         result = Analyzer.analyze(file)
+
         assert match?({:error, :invalid_file_type}, result) or
-               match?({:error, :security_violation}, result),
+                 match?({:error, :security_violation}, result),
                "Failed to reject dangerous file: #{file}"
       end
     end
@@ -149,8 +171,9 @@ defmodule Sparkline.Vision.SecurityTest do
       ]
 
       result = Analyzer.analyze("https://example.com/fake.jpg", opts)
+
       assert match?({:error, :content_type_mismatch}, result) or
-             match?({:error, :security_violation}, result)
+               match?({:error, :security_violation}, result)
     end
   end
 
@@ -226,20 +249,22 @@ defmodule Sparkline.Vision.SecurityTest do
 
       # After limit, should be rate limited
       # Note: This assumes rate limiting is implemented
-      results = for _ <- 1..10 do
-        Analyzer.analyze("https://example.com/image.jpg", opts)
-      end
+      results =
+        for _ <- 1..10 do
+          Analyzer.analyze("https://example.com/image.jpg", opts)
+        end
 
       # At least some should be rate limited
       assert Enum.any?(results, fn
-        {:error, :rate_limited} -> true
-        _ -> false
-      end)
+               {:error, :rate_limited} -> true
+               _ -> false
+             end)
     end
 
     test "prevents resource exhaustion attacks" do
       # Try to exhaust memory with huge options
-      huge_context = String.duplicate("A", 100_000_000)  # 100MB string
+      # 100MB string
+      huge_context = String.duplicate("A", 100_000_000)
 
       opts = [
         epistemic_context: %{data: huge_context}
@@ -247,6 +272,7 @@ defmodule Sparkline.Vision.SecurityTest do
 
       # Should reject or limit resource usage
       result = Analyzer.analyze("https://example.com/image.jpg", opts)
+
       case result do
         {:error, :resource_limit_exceeded} -> assert true
         {:error, :invalid_options} -> assert true
@@ -262,20 +288,22 @@ defmodule Sparkline.Vision.SecurityTest do
         user_id: "user123"
       ]
 
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          Analyzer.analyze("https://example.com/image#{i}.jpg", opts)
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            Analyzer.analyze("https://example.com/image#{i}.jpg", opts)
+          end)
+        end
 
       results = Task.await_many(tasks, 10000)
 
       # Some should be rejected due to concurrency limits
-      rejected_count = Enum.count(results, fn
-        {:error, :too_many_requests} -> true
-        {:error, :concurrent_limit_exceeded} -> true
-        _ -> false
-      end)
+      rejected_count =
+        Enum.count(results, fn
+          {:error, :too_many_requests} -> true
+          {:error, :concurrent_limit_exceeded} -> true
+          _ -> false
+        end)
 
       assert rejected_count > 0
     end
@@ -289,6 +317,7 @@ defmodule Sparkline.Vision.SecurityTest do
       ]
 
       result = Analyzer.analyze("https://example.com/image.jpg", opts)
+
       case result do
         {:error, :invalid_api_response} -> assert true
         {:ok, analysis} -> assert "Invalid API response" in Map.get(analysis, :warnings, [])
@@ -299,7 +328,8 @@ defmodule Sparkline.Vision.SecurityTest do
     test "rejects suspiciously large API responses" do
       # Response that's too large to be legitimate
       huge_response = %{
-        data: String.duplicate("A", 10_000_000)  # 10MB response
+        # 10MB response
+        data: String.duplicate("A", 10_000_000)
       }
 
       opts = [
@@ -308,6 +338,7 @@ defmodule Sparkline.Vision.SecurityTest do
       ]
 
       result = Analyzer.analyze("https://example.com/image.jpg", opts)
+
       case result do
         {:error, :response_too_large} -> assert true
         {:ok, analysis} -> assert "Response truncated" in Map.get(analysis, :warnings, [])
@@ -319,8 +350,10 @@ defmodule Sparkline.Vision.SecurityTest do
       opts = [
         test_mode: true,
         mock_costs: %{
-          ocr: Decimal.new("-1.00"),  # Negative cost attempt
-          vision: Decimal.new("999999.99")  # Huge cost attempt
+          # Negative cost attempt
+          ocr: Decimal.new("-1.00"),
+          # Huge cost attempt
+          vision: Decimal.new("999999.99")
         }
       ]
 
@@ -338,7 +371,8 @@ defmodule Sparkline.Vision.SecurityTest do
         "'; DROP TABLE users; --",
         "<script>alert('xss')</script>",
         "../../etc/passwd",
-        String.duplicate("A", 1000)  # Too long
+        # Too long
+        String.duplicate("A", 1000)
       ]
 
       for key <- invalid_keys do
@@ -346,7 +380,9 @@ defmodule Sparkline.Vision.SecurityTest do
         result = Analyzer.analyze("https://example.com/image.jpg", opts)
 
         assert match?({:error, :invalid_api_key}, result) or
-               match?({:ok, _}, result),  # Should sanitize and work
+                 match?({:ok, _}, result),
+
+               # Should sanitize and work
                "Failed to validate API key: #{inspect(key)}"
       end
     end
@@ -354,9 +390,12 @@ defmodule Sparkline.Vision.SecurityTest do
     test "prevents privilege escalation attempts" do
       opts = [
         test_mode: true,
-        user_role: "admin",  # Trying to escalate
-        bypass_limits: true,  # Trying to bypass
-        skip_all_checks: true  # Trying to skip security
+        # Trying to escalate
+        user_role: "admin",
+        # Trying to bypass
+        bypass_limits: true,
+        # Trying to skip security
+        skip_all_checks: true
       ]
 
       {:ok, result} = Analyzer.analyze("https://example.com/image.jpg", opts)
@@ -373,9 +412,12 @@ defmodule Sparkline.Vision.SecurityTest do
       ssrf_urls = [
         "http://localhost/admin",
         "http://127.0.0.1:8080/internal",
-        "http://169.254.169.254/latest/meta-data/",  # AWS metadata
-        "http://metadata.google.internal/",  # GCP metadata
-        "http://[::1]/admin",  # IPv6 localhost
+        # AWS metadata
+        "http://169.254.169.254/latest/meta-data/",
+        # GCP metadata
+        "http://metadata.google.internal/",
+        # IPv6 localhost
+        "http://[::1]/admin",
         "http://0.0.0.0/",
         "http://192.168.1.1/router-config",
         "http://10.0.0.1/internal"
@@ -383,8 +425,9 @@ defmodule Sparkline.Vision.SecurityTest do
 
       for url <- ssrf_urls do
         result = Analyzer.analyze(url)
+
         assert match?({:error, :invalid_url}, result) or
-               match?({:error, :security_violation}, result),
+                 match?({:error, :security_violation}, result),
                "Failed to prevent SSRF with URL: #{url}"
       end
     end
@@ -397,7 +440,7 @@ defmodule Sparkline.Vision.SecurityTest do
       ]
 
       for url <- suspicious_urls do
-        result = Analyzer.analyze(url, [strict_dns: true])
+        result = Analyzer.analyze(url, strict_dns: true)
         # Should validate DNS or reject suspicious patterns
         assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
@@ -410,16 +453,24 @@ defmodule Sparkline.Vision.SecurityTest do
       opts = [
         test_mode: true,
         mock_file_signatures: [
-          <<0xFF, 0xD8, 0xFF>>,  # JPEG
-          <<0x89, 0x50, 0x4E, 0x47>>  # PNG
+          # JPEG
+          <<0xFF, 0xD8, 0xFF>>,
+          # PNG
+          <<0x89, 0x50, 0x4E, 0x47>>
         ]
       ]
 
       result = Analyzer.analyze("https://example.com/polyglot.jpg", opts)
+
       case result do
-        {:error, :suspicious_file_format} -> assert true
-        {:ok, analysis} -> assert "Multiple file signatures detected" in Map.get(analysis, :warnings, [])
-        _ -> flunk("Expected suspicious file format error or warning")
+        {:error, :suspicious_file_format} ->
+          assert true
+
+        {:ok, analysis} ->
+          assert "Multiple file signatures detected" in Map.get(analysis, :warnings, [])
+
+        _ ->
+          flunk("Expected suspicious file format error or warning")
       end
     end
 
@@ -429,11 +480,13 @@ defmodule Sparkline.Vision.SecurityTest do
         mock_image_info: %{
           width: 1_000_000,
           height: 1_000_000,
-          file_size: 1_000  # Suspiciously small for dimensions
+          # Suspiciously small for dimensions
+          file_size: 1_000
         }
       ]
 
       result = Analyzer.analyze("https://example.com/zipbomb.jpg", opts)
+
       case result do
         {:error, :suspicious_compression_ratio} -> assert true
         {:ok, analysis} -> assert "Suspicious compression" in Map.get(analysis, :warnings, [])
@@ -462,16 +515,18 @@ defmodule Sparkline.Vision.SecurityTest do
         "aaaaaaaaaaaaaaaaaaab"
       ]
 
-      timings = for sig <- signatures do
-        opts = [require_signature: true, signature: sig]
-        start = System.monotonic_time(:microsecond)
-        _result = Analyzer.analyze("https://example.com/image.jpg", opts)
-        System.monotonic_time(:microsecond) - start
-      end
+      timings =
+        for sig <- signatures do
+          opts = [require_signature: true, signature: sig]
+          start = System.monotonic_time(:microsecond)
+          _result = Analyzer.analyze("https://example.com/image.jpg", opts)
+          System.monotonic_time(:microsecond) - start
+        end
 
       # Timing variance should be minimal (constant-time comparison)
       variance = :lists.max(timings) - :lists.min(timings)
-      assert variance < 1000  # Less than 1ms variance
+      # Less than 1ms variance
+      assert variance < 1000
     end
   end
 end

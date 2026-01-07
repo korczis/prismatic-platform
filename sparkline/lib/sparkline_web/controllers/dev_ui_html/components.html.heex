@@ -1,7 +1,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
   <h1 class="text-4xl font-bold text-gray-900 mb-8">Prismatic Components Showcase</h1>
-
-  <!-- Buttons Section -->
+  
+<!-- Buttons Section -->
   <section class="mb-12">
     <h2 class="text-2xl font-semibold text-gray-900 mb-6">Buttons</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -36,8 +36,8 @@
       </.prismatic_card>
     </div>
   </section>
-
-  <!-- Alerts Section -->
+  
+<!-- Alerts Section -->
   <section class="mb-12">
     <h2 class="text-2xl font-semibold text-gray-900 mb-6">Alerts</h2>
     <div class="space-y-4">
@@ -58,8 +58,8 @@
       </.prismatic_alert>
     </div>
   </section>
-
-  <!-- Metric Cards Section -->
+  
+<!-- Metric Cards Section -->
   <section class="mb-12">
     <h2 class="text-2xl font-semibold text-gray-900 mb-6">Metric Cards</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -96,8 +96,8 @@
       />
     </div>
   </section>
-
-  <!-- Badges Section -->
+  
+<!-- Badges Section -->
   <section class="mb-12">
     <h2 class="text-2xl font-semibold text-gray-900 mb-6">Badges</h2>
     <.prismatic_card>
@@ -126,13 +126,16 @@
       </div>
     </.prismatic_card>
   </section>
-
-  <!-- Form Inputs Section -->
+  
+<!-- Form Inputs Section -->
   <section class="mb-12">
     <h2 class="text-2xl font-semibold text-gray-900 mb-6">Form Inputs</h2>
     <.prismatic_card>
       <:header>Form Elements</:header>
-      <.prismatic_form_section title="Account Information" description="Enter your account details below">
+      <.prismatic_form_section
+        title="Account Information"
+        description="Enter your account details below"
+      >
         <.prismatic_input
           label="Full Name"
           name="name"
@@ -172,20 +175,23 @@
       </:footer>
     </.prismatic_card>
   </section>
-
-  <!-- Table Section -->
+  
+<!-- Table Section -->
   <section class="mb-12">
     <h2 class="text-2xl font-semibold text-gray-900 mb-6">Tables</h2>
     <.prismatic_card padding="p-0">
       <:header>User Management</:header>
 
       <div class="p-6 pt-0">
-        <.prismatic_table id="users" rows={[
-          %{id: 1, name: "John Doe", email: "john@example.com", status: "active"},
-          %{id: 2, name: "Jane Smith", email: "jane@example.com", status: "pending"},
-          %{id: 3, name: "Bob Johnson", email: "bob@example.com", status: "inactive"},
-          %{id: 4, name: "Alice Brown", email: "alice@example.com", status: "active"}
-        ]}>
+        <.prismatic_table
+          id="users"
+          rows={[
+            %{id: 1, name: "John Doe", email: "john@example.com", status: "active"},
+            %{id: 2, name: "Jane Smith", email: "jane@example.com", status: "pending"},
+            %{id: 3, name: "Bob Johnson", email: "bob@example.com", status: "inactive"},
+            %{id: 4, name: "Alice Brown", email: "alice@example.com", status: "active"}
+          ]}
+        >
           <:col :let={user} label="Name">{user.name}</:col>
           <:col :let={user} label="Email">{user.email}</:col>
           <:col :let={user} label="Status">
@@ -206,8 +212,8 @@
       </div>
     </.prismatic_card>
   </section>
-
-  <!-- Layout Cards -->
+  
+<!-- Layout Cards -->
   <section class="mb-12">
     <h2 class="text-2xl font-semibent text-gray-900 mb-6">Card Layouts</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -230,17 +236,25 @@
       </.prismatic_card>
     </div>
   </section>
-
-  <!-- Navigation -->
+  
+<!-- Navigation -->
   <section class="mb-12">
     <.prismatic_card>
       <:header>Navigation Links</:header>
       <div class="space-y-3">
         <div class="flex flex-wrap gap-3">
-          <.prismatic_button href="/dev/ui/landing" variant="outline" size="sm">Landing Page</.prismatic_button>
-          <.prismatic_button href="/dev/ui/auth" variant="outline" size="sm">Auth Page</.prismatic_button>
-          <.prismatic_button href="/dev/ui/app" variant="outline" size="sm">App Layout</.prismatic_button>
-          <.prismatic_button href="/dev/ui/analyze" variant="outline" size="sm">Analyze Page</.prismatic_button>
+          <.prismatic_button href="/dev/ui/landing" variant="outline" size="sm">
+            Landing Page
+          </.prismatic_button>
+          <.prismatic_button href="/dev/ui/auth" variant="outline" size="sm">
+            Auth Page
+          </.prismatic_button>
+          <.prismatic_button href="/dev/ui/app" variant="outline" size="sm">
+            App Layout
+          </.prismatic_button>
+          <.prismatic_button href="/dev/ui/analyze" variant="outline" size="sm">
+            Analyze Page
+          </.prismatic_button>
         </div>
         <p class="text-sm text-gray-600 mt-4">
           These playground routes demonstrate the complete Prismatic UI system implementation.

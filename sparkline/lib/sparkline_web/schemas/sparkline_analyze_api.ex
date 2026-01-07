@@ -86,12 +86,13 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
           Note: Mutually exclusive with image_url - provide only one.
           """,
           pattern: "^[A-Za-z0-9+/=]+$",
-          example: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+          example:
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
         },
         platform: %Schema{
           type: :string,
-          enum: ["x", "linkedin", "instagram", "tiktok", "threads"],
-          description: "Target social media platform for analysis (optional)",
+          enum: ["x", "linkedin", "instagram", "tiktok", "facebook", "threads"],
+          description: "Target social media platform for analysis (optional). Note: 'threads' is accepted for backward compatibility but maps to 'facebook'",
           default: "x",
           example: "x"
         },
@@ -119,12 +120,27 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
       title: "SparklineAnalyzeResponse",
       description: "Successful analysis response from Sparkline CORE engine",
       type: :object,
-      required: [:meta, :analysis, :platform_intelligence, :counterfactuals, :explanations, :debug_available],
+      required: [
+        :meta,
+        :analysis,
+        :platform_intelligence,
+        :counterfactuals,
+        :explanations,
+        :debug_available
+      ],
       properties: %{
         meta: %Schema{
           type: :object,
           description: "Analysis metadata and engine information",
-          required: [:engine_version, :request_id, :deterministic, :timestamp, :processing_time_ms, :deterministic_seed, :input_type],
+          required: [
+            :engine_version,
+            :request_id,
+            :deterministic,
+            :timestamp,
+            :processing_time_ms,
+            :deterministic_seed,
+            :input_type
+          ],
           properties: %{
             engine_version: %Schema{
               type: :string,
@@ -283,7 +299,14 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
         analysis: %Schema{
           type: :object,
           description: "Core analysis results and metrics",
-          required: [:score, :confidence, :uncertainty, :decision, :decision_label, :epistemic_status],
+          required: [
+            :score,
+            :confidence,
+            :uncertainty,
+            :decision,
+            :decision_label,
+            :epistemic_status
+          ],
           properties: %{
             score: %Schema{
               type: :number,
@@ -342,7 +365,12 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               description: "Big Five personality traits detected in content",
               properties: %{
                 openness: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.8},
-                conscientiousness: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.65},
+                conscientiousness: %Schema{
+                  type: :number,
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  example: 0.65
+                },
                 extraversion: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.75},
                 agreeableness: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.7},
                 neuroticism: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.3}
@@ -361,7 +389,12 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               type: :object,
               description: "Cognitive style traits",
               properties: %{
-                analytical_thinking: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.7},
+                analytical_thinking: %Schema{
+                  type: :number,
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  example: 0.7
+                },
                 creativity: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.85},
                 curiosity: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.75}
               }
@@ -370,7 +403,12 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               type: :object,
               description: "Social interaction traits",
               properties: %{
-                social_confidence: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.8},
+                social_confidence: %Schema{
+                  type: :number,
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  example: 0.8
+                },
                 empathy: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.65},
                 leadership: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.75}
               }
@@ -467,7 +505,15 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
         platform_intelligence: %Schema{
           type: :object,
           description: "Platform-specific intelligence and optimization insights",
-          required: [:platform, :optimal_platform, :decision_gates_available, :platform_gates_mode, :decision_gates, :decision_gates_summary, :cross_posting_strategy],
+          required: [
+            :platform,
+            :optimal_platform,
+            :decision_gates_available,
+            :platform_gates_mode,
+            :decision_gates,
+            :decision_gates_summary,
+            :cross_posting_strategy
+          ],
           properties: %{
             platform: %Schema{
               type: :string,
@@ -492,13 +538,17 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             },
             decision_gates: %Schema{
               type: :object,
-              description: "Detailed platform decision gates analysis with x/linkedin/instagram/tiktok keys",
+              description:
+                "Detailed platform decision gates analysis with x/linkedin/instagram/tiktok keys",
               properties: %{
                 "x" => %Schema{
                   type: :object,
                   properties: %{
                     "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
-                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "decision" => %Schema{
+                      type: :string,
+                      enum: ["post", "revise_content", "do_not_post"]
+                    },
                     "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
                   }
                 },
@@ -506,7 +556,10 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
                   type: :object,
                   properties: %{
                     "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
-                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "decision" => %Schema{
+                      type: :string,
+                      enum: ["post", "revise_content", "do_not_post"]
+                    },
                     "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
                   }
                 },
@@ -514,7 +567,10 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
                   type: :object,
                   properties: %{
                     "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
-                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "decision" => %Schema{
+                      type: :string,
+                      enum: ["post", "revise_content", "do_not_post"]
+                    },
                     "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
                   }
                 },
@@ -522,7 +578,10 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
                   type: :object,
                   properties: %{
                     "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
-                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "decision" => %Schema{
+                      type: :string,
+                      enum: ["post", "revise_content", "do_not_post"]
+                    },
                     "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
                   }
                 }
@@ -530,7 +589,11 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               example: %{
                 "x" => %{"score" => 0.85, "decision" => "post", "confidence" => 0.9},
                 "linkedin" => %{"score" => 0.92, "decision" => "post", "confidence" => 0.95},
-                "instagram" => %{"score" => 0.65, "decision" => "revise_content", "confidence" => 0.7},
+                "instagram" => %{
+                  "score" => 0.65,
+                  "decision" => "revise_content",
+                  "confidence" => 0.7
+                },
                 "tiktok" => %{"score" => 0.45, "decision" => "do_not_post", "confidence" => 0.8}
               }
             },
@@ -566,7 +629,14 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             cross_posting_strategy: %Schema{
               type: :object,
               description: "Cross-platform posting strategy",
-              required: [:primary, :secondary, :tertiary, :timing, :adaptations_needed, :reasoning],
+              required: [
+                :primary,
+                :secondary,
+                :tertiary,
+                :timing,
+                :adaptations_needed,
+                :reasoning
+              ],
               properties: %{
                 primary: %Schema{
                   type: :string,
@@ -664,7 +734,10 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               type: :array,
               items: %Schema{type: :string},
               description: "Limitations of the analysis",
-              example: ["Limited historical data for new trends", "Platform algorithm changes not reflected"]
+              example: [
+                "Limited historical data for new trends",
+                "Platform algorithm changes not reflected"
+              ]
             }
           }
         },
@@ -772,7 +845,10 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
         explanations: %{
           why: ["Strong hook", "Clear value proposition", "Trending topic"],
           assumptions: ["Target audience is tech professionals", "Posted during business hours"],
-          limits: ["Limited historical data for new trends", "Platform algorithm changes not reflected"]
+          limits: [
+            "Limited historical data for new trends",
+            "Platform algorithm changes not reflected"
+          ]
         },
         debug_available: false
       }

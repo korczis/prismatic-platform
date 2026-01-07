@@ -344,7 +344,8 @@ defmodule SparklineWeb.SparklineAnalyzeController.ImageErrorsTest do
     def ingest(url_or_data, opts) do
       # Call the mock function from application env
       case Application.get_env(:sparkline, :mock_ingest_fn) do
-        nil -> {:ok, <<137, 80, 78, 71>>} # Default PNG bytes
+        # Default PNG bytes
+        nil -> {:ok, <<137, 80, 78, 71>>}
         fun -> fun.(url_or_data, opts)
       end
     end

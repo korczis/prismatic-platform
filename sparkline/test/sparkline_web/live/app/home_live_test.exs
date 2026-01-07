@@ -9,10 +9,11 @@ defmodule SparklineWeb.App.HomeLiveTest do
   setup do
     # Create a test user for authentication with proper password format
     # Password must include uppercase, special character, etc
-    {:ok, user} = Auth.register_user(%{
-      email: "test_#{System.unique_integer([:positive])}@example.com",
-      password: "TestPassword123!@#"
-    })
+    {:ok, user} =
+      Auth.register_user(%{
+        email: "test_#{System.unique_integer([:positive])}@example.com",
+        password: "TestPassword123!@#"
+      })
 
     %{user: user}
   end
@@ -71,7 +72,8 @@ defmodule SparklineWeb.App.HomeLiveTest do
 
       # Should specify allowed formats
       assert html =~ "PNG, JPEG, WebP"
-      refute html =~ "GIF" # GIF is explicitly not supported
+      # GIF is explicitly not supported
+      refute html =~ "GIF"
     end
   end
 
@@ -85,14 +87,15 @@ defmodule SparklineWeb.App.HomeLiveTest do
     test "analyzes valid text content without image", %{view: view} do
       # Mock the analysis to return success
       expect(Sparkline.AnalysisMock, :analyze, fn _input ->
-        {:ok, %{
-          confidence_score: 0.85,
-          epistemic_metadata: %{epistemic_status: :high_confidence},
-          distribution_simulation: %{viral_probability: 0.72},
-          platform_gates: %{primary_platform: "linkedin"},
-          counterfactuals: %{scenarios: []},
-          weak_signals: []
-        }}
+        {:ok,
+         %{
+           confidence_score: 0.85,
+           epistemic_metadata: %{epistemic_status: :high_confidence},
+           distribution_simulation: %{viral_probability: 0.72},
+           platform_gates: %{primary_platform: "linkedin"},
+           counterfactuals: %{scenarios: []},
+           weak_signals: []
+         }}
       end)
 
       # Submit valid content
@@ -121,18 +124,19 @@ defmodule SparklineWeb.App.HomeLiveTest do
     test "shows recommendations when available", %{view: view} do
       # Mock with recommendations
       Mox.expect(Sparkline.Mocks.Analyzer, :analyze_core, fn _analysis ->
-        {:ok, %{
-          confidence_score: 0.75,
-          epistemic_metadata: %{epistemic_status: :moderate_confidence},
-          distribution_simulation: %{viral_probability: 0.65},
-          platform_gates: %{primary_platform: "x"},
-          counterfactuals: %{
-            scenarios: [
-              %{modification_type: "add hashtags", predicted_improvement: 0.15}
-            ]
-          },
-          weak_signals: []
-        }}
+        {:ok,
+         %{
+           confidence_score: 0.75,
+           epistemic_metadata: %{epistemic_status: :moderate_confidence},
+           distribution_simulation: %{viral_probability: 0.65},
+           platform_gates: %{primary_platform: "x"},
+           counterfactuals: %{
+             scenarios: [
+               %{modification_type: "add hashtags", predicted_improvement: 0.15}
+             ]
+           },
+           weak_signals: []
+         }}
       end)
 
       # Submit content
@@ -161,7 +165,8 @@ defmodule SparklineWeb.App.HomeLiveTest do
       %{view: view}
     end
 
-    @tag :skip # Skip for now as file upload testing requires more setup
+    # Skip for now as file upload testing requires more setup
+    @tag :skip
     test "accepts valid image upload with text", %{view: view} do
       # This would require setting up file_input with a valid test image
       # and mocking both the Ingestor and VisionAnalyzer
@@ -240,14 +245,15 @@ defmodule SparklineWeb.App.HomeLiveTest do
     test "clear result button resets form", %{view: view} do
       # First run an analysis
       Mox.expect(Sparkline.Mocks.Analyzer, :analyze_core, fn _analysis ->
-        {:ok, %{
-          confidence_score: 0.8,
-          epistemic_metadata: %{epistemic_status: :high_confidence},
-          distribution_simulation: %{viral_probability: 0.7},
-          platform_gates: %{},
-          counterfactuals: %{scenarios: []},
-          weak_signals: []
-        }}
+        {:ok,
+         %{
+           confidence_score: 0.8,
+           epistemic_metadata: %{epistemic_status: :high_confidence},
+           distribution_simulation: %{viral_probability: 0.7},
+           platform_gates: %{},
+           counterfactuals: %{scenarios: []},
+           weak_signals: []
+         }}
       end)
 
       view
@@ -279,14 +285,16 @@ defmodule SparklineWeb.App.HomeLiveTest do
       # Mock with a slow analysis
       Mox.expect(Sparkline.Mocks.Analyzer, :analyze_core, fn _analysis ->
         Process.sleep(200)
-        {:ok, %{
-          confidence_score: 0.8,
-          epistemic_metadata: %{epistemic_status: :high_confidence},
-          distribution_simulation: %{viral_probability: 0.7},
-          platform_gates: %{},
-          counterfactuals: %{scenarios: []},
-          weak_signals: []
-        }}
+
+        {:ok,
+         %{
+           confidence_score: 0.8,
+           epistemic_metadata: %{epistemic_status: :high_confidence},
+           distribution_simulation: %{viral_probability: 0.7},
+           platform_gates: %{},
+           counterfactuals: %{scenarios: []},
+           weak_signals: []
+         }}
       end)
 
       view
@@ -313,7 +321,10 @@ defmodule SparklineWeb.App.HomeLiveTest do
 
       # Add more content
       view
-      |> form("#analysis-form", %{"content" => "Hello world! This is a longer message.", "platform" => "x"})
+      |> form("#analysis-form", %{
+        "content" => "Hello world! This is a longer message.",
+        "platform" => "x"
+      })
       |> render_change()
 
       html = render(view)

@@ -32,7 +32,8 @@ config :sparkline,
 config :sparkline, Sparkline.Vision,
   enabled: System.get_env("VISION_ANALYSIS_ENABLED", "true") == "true",
   # Provider selection: defaults to Anthropic if key present
-  default_provider: System.get_env("VISION_PROVIDER"),  # nil defaults to auto-detect
+  # nil defaults to auto-detect
+  default_provider: System.get_env("VISION_PROVIDER"),
   fallback_enabled: System.get_env("VISION_FALLBACK_ENABLED") == "true",
   max_cost_per_analysis: System.get_env("VISION_MAX_COST", "0.30") |> Decimal.new(),
 
@@ -52,7 +53,8 @@ config :sparkline, Sparkline.Vision,
 
   # Safety Thresholds
   ocr_confidence_threshold: String.to_float(System.get_env("OCR_CONFIDENCE_THRESHOLD", "0.70")),
-  truth_laundering_critical_gap: String.to_float(System.get_env("TRUTH_LAUNDERING_THRESHOLD", "0.50")),
+  truth_laundering_critical_gap:
+    String.to_float(System.get_env("TRUTH_LAUNDERING_THRESHOLD", "0.50")),
 
   # Rate Limiting
   max_analyses_per_hour: String.to_integer(System.get_env("VISION_RATE_LIMIT", "100")),
@@ -60,7 +62,8 @@ config :sparkline, Sparkline.Vision,
 
   # Cost Control
   daily_cost_limit: System.get_env("VISION_DAILY_COST_LIMIT", "100.00") |> Decimal.new(),
-  alert_at_cost_percentage: String.to_float(System.get_env("VISION_COST_ALERT_PERCENTAGE", "0.80"))
+  alert_at_cost_percentage:
+    String.to_float(System.get_env("VISION_COST_ALERT_PERCENTAGE", "0.80"))
 
 # Feature Flags Configuration (All Environments)
 config :sparkline, :feature_flags, %{
@@ -68,14 +71,16 @@ config :sparkline, :feature_flags, %{
     enabled: System.get_env("FF_VISION_ENABLED", "false") == "true",
     rollout_percentage: String.to_integer(System.get_env("FF_VISION_ROLLOUT", "0")),
     allowed_users: System.get_env("FF_VISION_USERS", "") |> String.split(",", trim: true),
-    allowed_workspaces: System.get_env("FF_VISION_WORKSPACES", "") |> String.split(",", trim: true),
+    allowed_workspaces:
+      System.get_env("FF_VISION_WORKSPACES", "") |> String.split(",", trim: true),
     description: "Vision processing with Vix/libvips backend"
   },
   image_preflight: %{
     enabled: System.get_env("FF_PREFLIGHT_ENABLED", "false") == "true",
     rollout_percentage: String.to_integer(System.get_env("FF_PREFLIGHT_ROLLOUT", "0")),
     allowed_users: System.get_env("FF_PREFLIGHT_USERS", "") |> String.split(",", trim: true),
-    allowed_workspaces: System.get_env("FF_PREFLIGHT_WORKSPACES", "") |> String.split(",", trim: true),
+    allowed_workspaces:
+      System.get_env("FF_PREFLIGHT_WORKSPACES", "") |> String.split(",", trim: true),
     description: "Image preflight validation"
   },
   anthropic_vision: %{
@@ -89,9 +94,12 @@ config :sparkline, :feature_flags, %{
 
 # Monitoring Configuration
 config :sparkline, :telemetry,
-  reporting_interval: String.to_integer(System.get_env("TELEMETRY_INTERVAL", "60000")),  # 1 minute
-  error_threshold: String.to_float(System.get_env("ERROR_THRESHOLD", "0.5")),  # 50% triggers rollback
-  preflight_threshold: String.to_float(System.get_env("PREFLIGHT_THRESHOLD", "0.75"))  # 75% triggers rollback
+  # 1 minute
+  reporting_interval: String.to_integer(System.get_env("TELEMETRY_INTERVAL", "60000")),
+  # 50% triggers rollback
+  error_threshold: String.to_float(System.get_env("ERROR_THRESHOLD", "0.5")),
+  # 75% triggers rollback
+  preflight_threshold: String.to_float(System.get_env("PREFLIGHT_THRESHOLD", "0.75"))
 
 # Health Check Configuration
 config :sparkline, :health,
@@ -101,7 +109,8 @@ config :sparkline, :health,
 # Rollback Configuration
 config :sparkline, :rollback,
   auto_rollback: System.get_env("AUTO_ROLLBACK", "true") == "true",
-  rollback_timeout: String.to_integer(System.get_env("ROLLBACK_TIMEOUT", "300000"))  # 5 minutes
+  # 5 minutes
+  rollback_timeout: String.to_integer(System.get_env("ROLLBACK_TIMEOUT", "300000"))
 
 # Cloudinary Gateway Configuration
 config :sparkline, :cloudinary,
@@ -122,10 +131,14 @@ if redis_url = System.get_env("REDIS_URL") do
 end
 
 if config_env() == :prod do
+  # Security: Disable dev API bypass in production
+  config :sparkline, :dev_api_bypass, false
+
   # Make database optional for now - if DATABASE_URL not set, use a dummy SQLite database
   database_url = System.get_env("DATABASE_URL") || "ecto://localhost/sparkline_prod"
 
-  maybe_ipv6 = [:inet6]  # Force IPv6 for Fly.io networking
+  # Force IPv6 for Fly.io networking
+  maybe_ipv6 = [:inet6]
 
   # Only configure Repo if DATABASE_URL is actually set
   if System.get_env("DATABASE_URL") do
@@ -256,7 +269,8 @@ if config_env() == :prod do
         username: System.get_env("SMTP_USERNAME"),
         password: System.get_env("SMTP_PASSWORD"),
         ssl: System.get_env("SMTP_SSL", "true") == "true",
-        tls: if(System.get_env("SMTP_TLS", "always") == "always", do: :always, else: :if_available),
+        tls:
+          if(System.get_env("SMTP_TLS", "always") == "always", do: :always, else: :if_available),
         auth: :always,
         port: String.to_integer(System.get_env("SMTP_PORT", "465")),
         retries: 2,
@@ -264,7 +278,10 @@ if config_env() == :prod do
 
     # Fallback: Keep local adapter with warning
     true ->
-      IO.puts("WARNING: No email provider configured. Using Local adapter (emails won't be sent).")
+      IO.puts(
+        "WARNING: No email provider configured. Using Local adapter (emails won't be sent)."
+      )
+
       config :sparkline, Sparkline.Mailer, adapter: Swoosh.Adapters.Local
   end
 end

@@ -9,7 +9,8 @@ defmodule Sparkline.Analysis.SemanticClarityIntegrationTest do
       result = %{
         "vision_analysis" => %{
           "confidence" => %{
-            "final" => 0.75,  # This should become epistemic_confidence
+            # This should become epistemic_confidence
+            "final" => 0.75,
             "ocr" => 0.8,
             "vision" => 0.7
           },
@@ -19,9 +20,11 @@ defmodule Sparkline.Analysis.SemanticClarityIntegrationTest do
           }
         },
         "analysis" => %{
-          "score" => 82,  # Performance score
+          # Performance score
+          "score" => 82,
           "confidence" => %{
-            "total" => 0.6,  # Analysis confidence (should be overridden by vision)
+            # Analysis confidence (should be overridden by vision)
+            "total" => 0.6,
             "content" => 0.5,
             "model" => 0.7
           },
@@ -33,17 +36,20 @@ defmodule Sparkline.Analysis.SemanticClarityIntegrationTest do
       presented = AnalysisResultPresenter.normalize_analysis_result(result)
 
       # Verify presenter extracts vision confidence as epistemic confidence
-      assert presented[:epistemic_confidence] == 0.75, "Should use vision confidence when available"
+      assert presented[:epistemic_confidence] == 0.75,
+             "Should use vision confidence when available"
 
       # Verify performance score is separate
       assert presented[:score] == 82, "Performance score should be preserved"
       assert presented[:performance_score] == 82, "Performance score should be in new field too"
 
       # Verify epistemic status is calculated correctly
-      assert presented[:epistemic_status] == "high_confidence", "Status should reflect high confidence"
+      assert presented[:epistemic_status] == "high_confidence",
+             "Status should reflect high confidence"
 
       # Verify semantic clarity: epistemic != performance
-      assert presented[:epistemic_confidence] != presented[:score], "Epistemic and performance should differ"
+      assert presented[:epistemic_confidence] != presented[:score],
+             "Epistemic and performance should differ"
     end
 
     test "Decision mapping reserves 'Do not post' for safety violations only" do
@@ -60,7 +66,8 @@ defmodule Sparkline.Analysis.SemanticClarityIntegrationTest do
         if input == "safety_violation" do
           assert mapped == "Do not post", "'safety_violation' should map to 'Do not post'"
         else
-          assert mapped != "Do not post", "Only safety violations should map to 'Do not post', not #{input}"
+          assert mapped != "Do not post",
+                 "Only safety violations should map to 'Do not post', not #{input}"
         end
       end
     end
@@ -69,9 +76,11 @@ defmodule Sparkline.Analysis.SemanticClarityIntegrationTest do
       # Test with high performance but low epistemic confidence
       result = %{
         "analysis" => %{
-          "score" => 95,  # High performance score
+          # High performance score
+          "score" => 95,
           "confidence" => %{
-            "total" => 0.3  # Low epistemic confidence
+            # Low epistemic confidence
+            "total" => 0.3
           }
         }
       }
@@ -83,7 +92,7 @@ defmodule Sparkline.Analysis.SemanticClarityIntegrationTest do
       assert epistemic_status == "low_confidence"
 
       # Verify it's NOT based on the high score
-      wrong_status = AnalysisResultPresenter.calculate_epistemic_status(95/100)
+      wrong_status = AnalysisResultPresenter.calculate_epistemic_status(95 / 100)
       assert wrong_status != epistemic_status
     end
 
@@ -99,7 +108,9 @@ defmodule Sparkline.Analysis.SemanticClarityIntegrationTest do
       }
 
       normalized_with = AnalysisResultPresenter.normalize_analysis_result(with_vision)
-      assert normalized_with[:epistemic_confidence] == 0.8, "Should use vision confidence when available"
+
+      assert normalized_with[:epistemic_confidence] == 0.8,
+             "Should use vision confidence when available"
 
       # Case 2: Without vision confidence
       without_vision = %{
@@ -109,7 +120,9 @@ defmodule Sparkline.Analysis.SemanticClarityIntegrationTest do
       }
 
       normalized_without = AnalysisResultPresenter.normalize_analysis_result(without_vision)
-      assert normalized_without[:epistemic_confidence] == 0.5, "Should fall back to analysis confidence"
+
+      assert normalized_without[:epistemic_confidence] == 0.5,
+             "Should fall back to analysis confidence"
     end
 
     test "UI labels show semantic clarity" do
@@ -129,19 +142,23 @@ defmodule Sparkline.Analysis.SemanticClarityIntegrationTest do
       presented = AnalysisResultPresenter.normalize_analysis_result(result)
 
       # Verify all semantic clarity fields are present for UI
-      assert Map.has_key?(presented, :epistemic_confidence), "Should have epistemic_confidence for UI"
+      assert Map.has_key?(presented, :epistemic_confidence),
+             "Should have epistemic_confidence for UI"
+
       assert Map.has_key?(presented, :score), "Should have score for UI"
       assert Map.has_key?(presented, :epistemic_status), "Should have epistemic_status for UI"
 
       # These should be different values with clear semantic meaning
       assert presented[:epistemic_confidence] <= 1.0, "Epistemic confidence should be 0-1"
       assert is_number(presented[:score]), "Score should be a number"
+
       assert presented[:epistemic_status] in [
-        "high_confidence",
-        "moderate_confidence",
-        "low_confidence",
-        "insufficient_signal"
-      ], "Epistemic status should use clear labels"
+               "high_confidence",
+               "moderate_confidence",
+               "low_confidence",
+               "insufficient_signal"
+             ],
+             "Epistemic status should use clear labels"
     end
   end
 end

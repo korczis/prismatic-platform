@@ -193,7 +193,11 @@ defmodule Sparkline.Analysis.DecisionBriefTest do
       refute brief.verdict == "Do not post"
 
       # Should be either "Post" (the expected outcome) or possibly "Review and decide"
-      assert brief.verdict in ["Post", "Review and decide", "Consider improvements before posting"]
+      assert brief.verdict in [
+               "Post",
+               "Review and decide",
+               "Consider improvements before posting"
+             ]
 
       # For 0.65 confidence with should_post: true, we expect "Post"
       assert brief.verdict == "Post"

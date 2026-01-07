@@ -32,7 +32,7 @@ defmodule UploadTimeoutTest do
     test_cases = [
       {%{}, :longpoll, "Empty socket (defaults to longpoll for safety)"},
       {%{transport_pid: self()}, :longpoll, "Socket with PID but no WebSocket indicator"},
-      {%{transport_pid: nil}, :longpoll, "Socket with nil transport_pid"},
+      {%{transport_pid: nil}, :longpoll, "Socket with nil transport_pid"}
     ]
 
     for {socket_state, expected, description} <- test_cases do

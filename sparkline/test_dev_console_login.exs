@@ -17,28 +17,29 @@ IO.puts("\n1. Registering user: #{test_email}")
 
 # Register a new user
 case Auth.register_user(%{
-  email: test_email,
-  password: test_password,
-  password_confirmation: test_password,
-  name: "Test User"
-}) do
+       email: test_email,
+       password: test_password,
+       password_confirmation: test_password,
+       name: "Test User"
+     }) do
   {:ok, user} ->
     IO.puts("   ✓ User registered successfully")
 
     # Confirm user (simulating dev auto-confirm)
-    confirmed_user = user
-    |> Sparkline.Auth.User.confirm_changeset()
-    |> Repo.update!()
+    confirmed_user =
+      user
+      |> Sparkline.Auth.User.confirm_changeset()
+      |> Repo.update!()
 
     IO.puts("   ✓ User confirmed")
 
     # Create workspace for user
     case Workspace.create_workspace(confirmed_user, %{
-      name: "Test Workspace",
-      slug: "test-workspace-#{System.unique_integer([:positive])}",
-      owner_id: confirmed_user.id,
-      subscription_plan: "free"
-    }) do
+           name: "Test Workspace",
+           slug: "test-workspace-#{System.unique_integer([:positive])}",
+           owner_id: confirmed_user.id,
+           subscription_plan: "free"
+         }) do
       {:ok, workspace} ->
         IO.puts("   ✓ Workspace created: #{workspace.id}")
 
@@ -54,6 +55,7 @@ case Auth.register_user(%{
 
             # Simulate what the controller does
             IO.puts("\n3. Simulating controller login flow...")
+
             case Auth.authenticate_user(test_email, test_password) do
               {:ok, authenticated_user, _, _} ->
                 IO.puts("   ✓ Authentication successful")

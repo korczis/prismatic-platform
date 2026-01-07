@@ -100,28 +100,34 @@ defmodule Sparkline.Billing.Schemas.CreditTransaction do
   # For credits: balance_after should equal balance_before + amount
   # For debits: balance_after should equal balance_before - amount
   defp validate_balance_calculation(changeset) do
-    case {get_field(changeset, :transaction_type),
-          get_field(changeset, :amount),
-          get_field(changeset, :balance_before),
-          get_field(changeset, :balance_after)} do
+    case {get_field(changeset, :transaction_type), get_field(changeset, :amount),
+          get_field(changeset, :balance_before), get_field(changeset, :balance_after)} do
       {"credit", amount, before_balance, after_balance}
-        when not is_nil(amount) and not is_nil(before_balance) and not is_nil(after_balance) ->
+      when not is_nil(amount) and not is_nil(before_balance) and not is_nil(after_balance) ->
         expected = Decimal.add(before_balance, amount)
+
         if Decimal.equal?(after_balance, expected) do
           changeset
         else
-          add_error(changeset, :balance_after,
-            "must equal balance_before + amount for credit transactions")
+          add_error(
+            changeset,
+            :balance_after,
+            "must equal balance_before + amount for credit transactions"
+          )
         end
 
       {"debit", amount, before_balance, after_balance}
-        when not is_nil(amount) and not is_nil(before_balance) and not is_nil(after_balance) ->
+      when not is_nil(amount) and not is_nil(before_balance) and not is_nil(after_balance) ->
         expected = Decimal.sub(before_balance, amount)
+
         if Decimal.equal?(after_balance, expected) do
           changeset
         else
-          add_error(changeset, :balance_after,
-            "must equal balance_before - amount for debit transactions")
+          add_error(
+            changeset,
+            :balance_after,
+            "must equal balance_before - amount for debit transactions"
+          )
         end
 
       _ ->

@@ -5,26 +5,30 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
 
   describe "decide/1" do
     test "mandates posting when virality score >= 0.35" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.36,
-        confidence: 0.2,  # Low confidence
-        emotional_signals: []
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.36,
+          # Low confidence
+          confidence: 0.2,
+          emotional_signals: []
+        )
 
       decision = EmotionFirstPolicy.decide(analysis_result)
 
       assert decision.decision == :post
       assert decision.virality_score == 0.36
       assert String.contains?(decision.emotional_rationale, "viral potential")
-      assert decision.confidence >= 0.45  # Boosted from 0.2
+      # Boosted from 0.2
+      assert decision.confidence >= 0.45
     end
 
     test "suggests post with caveats when virality between 0.25 and 0.35" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.28,
-        confidence: 0.4,
-        emotional_signals: [:curiosity_gap]
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.28,
+          confidence: 0.4,
+          emotional_signals: [:curiosity_gap]
+        )
 
       decision = EmotionFirstPolicy.decide(analysis_result)
 
@@ -34,11 +38,12 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
     end
 
     test "requires human review when virality < 0.25 and low confidence" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.18,
-        confidence: 0.3,
-        emotional_signals: []
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.18,
+          confidence: 0.3,
+          emotional_signals: []
+        )
 
       decision = EmotionFirstPolicy.decide(analysis_result)
 
@@ -47,13 +52,16 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
     end
 
     test "posts with high emotional strength even with moderate virality" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.26,
-        confidence: 0.4,
-        emotional_signals: [:curiosity_gap, :tension_arc, :surprise_element],
-        trait_neuroticism: 0.8,  # High emotional volatility
-        trait_creativity: 0.9     # High creativity
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.26,
+          confidence: 0.4,
+          emotional_signals: [:curiosity_gap, :tension_arc, :surprise_element],
+          # High emotional volatility
+          trait_neuroticism: 0.8,
+          # High creativity
+          trait_creativity: 0.9
+        )
 
       decision = EmotionFirstPolicy.decide(analysis_result)
 
@@ -63,12 +71,13 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
     end
 
     test "applies counterfactual override when delta >= 0.20" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.22,
-        confidence: 0.5,
-        counterfactual_delta: 0.25,
-        counterfactual_confidence: 0.85
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.22,
+          confidence: 0.5,
+          counterfactual_delta: 0.25,
+          counterfactual_confidence: 0.85
+        )
 
       decision = EmotionFirstPolicy.decide(analysis_result)
 
@@ -79,12 +88,13 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
     end
 
     test "generates emotional hooks for post decisions" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.38,
-        confidence: 0.6,
-        emotional_signals: [:curiosity_gap, :tension_arc],
-        content: "artificial intelligence breakthrough"
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.38,
+          confidence: 0.6,
+          emotional_signals: [:curiosity_gap, :tension_arc],
+          content: "artificial intelligence breakthrough"
+        )
 
       decision = EmotionFirstPolicy.decide(analysis_result)
 
@@ -98,11 +108,13 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
     end
 
     test "never drops confidence below absolute floor (0.15)" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.1,
-        confidence: 0.05,  # Very low
-        emotional_signals: []
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.1,
+          # Very low
+          confidence: 0.05,
+          emotional_signals: []
+        )
 
       decision = EmotionFirstPolicy.decide(analysis_result)
 
@@ -110,11 +122,12 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
     end
 
     test "boosts confidence to emotion floor (0.45) with emotional signals" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.3,
-        confidence: 0.25,
-        emotional_signals: [:surprise_element]
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.3,
+          confidence: 0.25,
+          emotional_signals: [:surprise_element]
+        )
 
       decision = EmotionFirstPolicy.decide(analysis_result)
 
@@ -122,11 +135,12 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
     end
 
     test "adds warnings for low epistemic confidence" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.4,
-        confidence: 0.25,
-        emotional_signals: [:curiosity_gap]
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.4,
+          confidence: 0.25,
+          emotional_signals: [:curiosity_gap]
+        )
 
       decision = EmotionFirstPolicy.decide(analysis_result)
 
@@ -136,11 +150,12 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
     end
 
     test "respects high epistemic confidence even with low virality" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.22,
-        confidence: 0.85,
-        emotional_signals: []
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.22,
+          confidence: 0.85,
+          emotional_signals: []
+        )
 
       decision = EmotionFirstPolicy.decide(analysis_result)
 
@@ -151,12 +166,13 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
 
   describe "generate_brief/1" do
     test "generates emotion-first brief with all components" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.42,
-        confidence: 0.3,
-        emotional_signals: [:curiosity_gap, :tension_arc],
-        content: "tech controversy debate"
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.42,
+          confidence: 0.3,
+          emotional_signals: [:curiosity_gap, :tension_arc],
+          content: "tech controversy debate"
+        )
 
       brief = EmotionFirstPolicy.generate_brief(analysis_result)
 
@@ -169,12 +185,13 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
     end
 
     test "includes suggested improvements in brief" do
-      analysis_result = build_analysis_result(
-        virality_score: 0.28,
-        confidence: 0.5,
-        emotional_signals: [:surprise_element],
-        content: "research findings"
-      )
+      analysis_result =
+        build_analysis_result(
+          virality_score: 0.28,
+          confidence: 0.5,
+          emotional_signals: [:surprise_element],
+          content: "research findings"
+        )
 
       brief = EmotionFirstPolicy.generate_brief(analysis_result)
 
@@ -206,19 +223,20 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
     }
 
     # Build counterfactuals if significant delta
-    counterfactuals = if counterfactual_delta >= 0.2 do
-      %{
-        scenarios: [
-          %{
-            predicted_improvement: counterfactual_delta,
-            confidence: counterfactual_confidence,
-            description: "Optimize emotional hooks"
-          }
-        ]
-      }
-    else
-      %{scenarios: []}
-    end
+    counterfactuals =
+      if counterfactual_delta >= 0.2 do
+        %{
+          scenarios: [
+            %{
+              predicted_improvement: counterfactual_delta,
+              confidence: counterfactual_confidence,
+              description: "Optimize emotional hooks"
+            }
+          ]
+        }
+      else
+        %{scenarios: []}
+      end
 
     %{
       confidence_score: confidence,
@@ -252,18 +270,20 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
     }
 
     # Add engagement triggers for curiosity
-    features = if :curiosity_gap in emotional_signals do
-      Map.put(features, :engagement_triggers, [:question])
-    else
-      features
-    end
+    features =
+      if :curiosity_gap in emotional_signals do
+        Map.put(features, :engagement_triggers, [:question])
+      else
+        features
+      end
 
     # Add emojis for surprise
-    features = if :surprise_element in emotional_signals do
-      Map.put(features, :emojis, ["😱", "🤯"])
-    else
-      features
-    end
+    features =
+      if :surprise_element in emotional_signals do
+        Map.put(features, :emojis, ["😱", "🤯"])
+      else
+        features
+      end
 
     features
   end
@@ -271,17 +291,19 @@ defmodule Sparkline.Decision.EmotionFirstPolicyTest do
   defp build_weak_signals(emotional_signals) do
     signals = []
 
-    signals = if :tension_arc in emotional_signals do
-      [%{type: :tension, confidence: 0.8, description: "Conflict detected"} | signals]
-    else
-      signals
-    end
+    signals =
+      if :tension_arc in emotional_signals do
+        [%{type: :tension, confidence: 0.8, description: "Conflict detected"} | signals]
+      else
+        signals
+      end
 
-    signals = if :polarity_strength in emotional_signals do
-      [%{type: :sentiment, confidence: 0.75, description: "Strong sentiment"} | signals]
-    else
-      signals
-    end
+    signals =
+      if :polarity_strength in emotional_signals do
+        [%{type: :sentiment, confidence: 0.75, description: "Strong sentiment"} | signals]
+      else
+        signals
+      end
 
     signals
   end

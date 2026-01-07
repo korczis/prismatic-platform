@@ -14,19 +14,26 @@ defmodule SparklineWeb.AppAnalyzeController do
 
     # Log file details if present
     if file? do
-      Logger.info("APP_ANALYZE file upload detected: filename=#{uploaded_file.filename} content_type=#{uploaded_file.content_type} path=#{uploaded_file.path}")
+      Logger.info(
+        "APP_ANALYZE file upload detected: filename=#{uploaded_file.filename} content_type=#{uploaded_file.content_type} path=#{uploaded_file.path}"
+      )
     else
-      param_type = cond do
-        is_nil(uploaded_file) -> "nil"
-        is_binary(uploaded_file) -> "binary"
-        is_map(uploaded_file) -> "map"
-        true -> "other"
-      end
+      param_type =
+        cond do
+          is_nil(uploaded_file) -> "nil"
+          is_binary(uploaded_file) -> "binary"
+          is_map(uploaded_file) -> "map"
+          true -> "other"
+        end
+
       Logger.info("APP_ANALYZE no file upload: image param type=#{param_type}")
     end
 
     url? = Map.get(params, "image_url", "") != ""
-    Logger.info("APP_ANALYZE request: keys=#{inspect(Map.keys(params))} file?=#{file?} url?=#{url?} url_value=#{inspect(Map.get(params, "image_url"))}")
+
+    Logger.info(
+      "APP_ANALYZE request: keys=#{inspect(Map.keys(params))} file?=#{file?} url?=#{url?} url_value=#{inspect(Map.get(params, "image_url"))}"
+    )
 
     # Get form parameters
     content = Map.get(params, "content", "")
@@ -38,19 +45,20 @@ defmodule SparklineWeb.AppAnalyzeController do
     Logger.info("APP_ANALYZE chosen_path=#{path}")
 
     # Process with image priority: uploaded file > URL > none
-    result = cond do
-      # Uploaded file takes priority - check if it's a Plug.Upload struct
-      is_struct(uploaded_file, Plug.Upload) ->
-        process_with_uploaded_file(content, platform, uploaded_file)
+    result =
+      cond do
+        # Uploaded file takes priority - check if it's a Plug.Upload struct
+        is_struct(uploaded_file, Plug.Upload) ->
+          process_with_uploaded_file(content, platform, uploaded_file)
 
-      # URL as fallback
-      image_url && image_url != "" ->
-        process_with_image_url(content, platform, image_url)
+        # URL as fallback
+        image_url && image_url != "" ->
+          process_with_image_url(content, platform, image_url)
 
-      # Text-only analysis
-      true ->
-        process_text_only(content, platform)
-    end
+        # Text-only analysis
+        true ->
+          process_text_only(content, platform)
+      end
 
     # Handle result
     case result do
@@ -64,7 +72,8 @@ defmodule SparklineWeb.AppAnalyzeController do
 
       {:error, reason} ->
         conn
-        |> delete_session(:analysis_result)  # Clear any old results
+        # Clear any old results
+        |> delete_session(:analysis_result)
         |> put_flash(:error, format_error(reason))
         |> redirect(to: "/app")
     end
@@ -115,6 +124,7 @@ defmodule SparklineWeb.AppAnalyzeController do
     if content_type in allowed_types do
       # Also check extension as backup
       ext = Path.extname(filename) |> String.downcase()
+
       if ext in [".jpg", ".jpeg", ".png", ".webp"] do
         Logger.info("File validation passed: #{filename} (#{content_type})")
         :ok
@@ -133,8 +143,12 @@ defmodule SparklineWeb.AppAnalyzeController do
 
     # Check file size
     byte_size = byte_size(image_bytes)
+
     if byte_size > limits.max_image_bytes do
-      Logger.info("Image validation failed - size too large: #{byte_size} bytes (max: #{limits.max_image_bytes})")
+      Logger.info(
+        "Image validation failed - size too large: #{byte_size} bytes (max: #{limits.max_image_bytes})"
+      )
+
       {:error, :file_too_large}
     else
       Logger.info("Image validation passed - size: #{byte_size} bytes")
@@ -148,10 +162,11 @@ defmodule SparklineWeb.AppAnalyzeController do
     base64 = Base.encode64(image_bytes)
 
     # Try vision analysis if available
-    vision_results = case VisionAnalyzer.analyze(image_bytes, [platform: "x"]) do
-      {:ok, results} -> {:ok, results}
-      {:error, _} -> :error
-    end
+    vision_results =
+      case VisionAnalyzer.analyze(image_bytes, platform: "x") do
+        {:ok, results} -> {:ok, results}
+        {:error, _} -> :error
+      end
 
     %{base64: base64, vision_results: vision_results}
   end
@@ -184,37 +199,35 @@ defmodule SparklineWeb.AppAnalyzeController do
   defp enrich_input_with_image(input, nil), do: input
 
   defp enrich_input_with_image(input, %{base64: base64, vision_results: vision_results}) do
-    enriched = %{input |
-      image_base64: base64,
-      input_type: :combined,
-      has_image: true
-    }
+    enriched = %{input | image_base64: base64, input_type: :combined, has_image: true}
 
     # Add vision metadata if available
-    metadata = case vision_results do
-      {:ok, results} ->
-        Map.merge(input.input_metadata, %{
-          "vision_results" => results,
-          "vision_status" => "success",
-          "vision_analyzed" => true
-        })
+    metadata =
+      case vision_results do
+        {:ok, results} ->
+          Map.merge(input.input_metadata, %{
+            "vision_results" => results,
+            "vision_status" => "success",
+            "vision_analyzed" => true
+          })
 
-      :error ->
-        Map.merge(input.input_metadata, %{
-          "vision_status" => "skipped",
-          "vision_analyzed" => false
-        })
-    end
+        :error ->
+          Map.merge(input.input_metadata, %{
+            "vision_status" => "skipped",
+            "vision_analyzed" => false
+          })
+      end
 
     %{enriched | input_metadata: metadata}
   end
 
   defp build_analysis(input) do
-    content = case {input.content, input.input_type} do
-      {nil, :image} -> "[Image-only content]"
-      {"", :image} -> "[Image-only content]"
-      {c, _} -> c || ""
-    end
+    content =
+      case {input.content, input.input_type} do
+        {nil, :image} -> "[Image-only content]"
+        {"", :image} -> "[Image-only content]"
+        {c, _} -> c || ""
+      end
 
     %Analysis{
       input_content: content,
@@ -232,7 +245,8 @@ defmodule SparklineWeb.AppAnalyzeController do
       explanation: get_explanation(analysis_result),
       recommendations: get_recommendations(analysis_result),
       confidence: Map.get(analysis_result, :confidence_score, 0.5),
-      viral_potential: get_in(analysis_result, [:distribution_simulation, :viral_probability]) || 0.3
+      viral_potential:
+        get_in(analysis_result, [:distribution_simulation, :viral_probability]) || 0.3
     }
   end
 
@@ -261,17 +275,20 @@ defmodule SparklineWeb.AppAnalyzeController do
   defp get_recommendations(result) do
     recs = []
 
-    recs = if platform = get_in(result, [:platform_gates, :primary_platform]) do
-      ["Optimize for #{platform}" | recs]
-    else
-      recs
-    end
+    recs =
+      if platform = get_in(result, [:platform_gates, :primary_platform]) do
+        ["Optimize for #{platform}" | recs]
+      else
+        recs
+      end
 
     case get_in(result, [:counterfactuals, :scenarios]) do
       [scenario | _] ->
         change = Map.get(scenario, :modification_type, "improvement")
         ["Consider: #{change}" | recs]
-      _ -> recs
+
+      _ ->
+        recs
     end
     |> Enum.take(3)
   end

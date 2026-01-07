@@ -406,7 +406,7 @@ defmodule SparklineWeb.DevSparklineConsoleControllerTest do
           |> Enum.filter(fn a -> a.input_content == "Test single DB update for analysis" end)
 
         assert length(matching_analyses) == 1,
-          "Should have exactly one analysis record, not #{length(matching_analyses)}"
+               "Should have exactly one analysis record, not #{length(matching_analyses)}"
       end
     end
 
@@ -461,7 +461,10 @@ defmodule SparklineWeb.DevSparklineConsoleControllerTest do
 
         # CRITICAL ASSERTION: Platform intelligence should NOT be empty
         platform_intelligence = latest_analysis.result_data["platform_intelligence"]
-        assert platform_intelligence != %{}, "Platform intelligence should not be empty (bug: was %{})"
+
+        assert platform_intelligence != %{},
+               "Platform intelligence should not be empty (bug: was %{})"
+
         assert is_map(platform_intelligence), "Platform intelligence should be a map"
 
         # Assert expected keys are present (from PlatformIntelligenceBuilder)

@@ -2,19 +2,22 @@ defmodule SparklineWeb.EndpointParseErrorHandlingTest do
   use SparklineWeb.ConnCase
 
   describe "endpoint parse error handling" do
-    test "returns 400 JSON error when sending form data with application/json content-type", %{conn: conn} do
+    test "returns 400 JSON error when sending form data with application/json content-type", %{
+      conn: conn
+    } do
       conn =
         conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", "content=abc")
 
       assert json = json_response(conn, 400)
+
       assert json == %{
-        "error" => %{
-          "code" => "invalid_json",
-          "message" => "Malformed JSON request body"
-        }
-      }
+               "error" => %{
+                 "code" => "invalid_json",
+                 "message" => "Malformed JSON request body"
+               }
+             }
     end
 
     test "returns 400 JSON error when sending invalid JSON", %{conn: conn} do
@@ -24,19 +27,21 @@ defmodule SparklineWeb.EndpointParseErrorHandlingTest do
         |> post("/api/sparkline/v1/analyze", "{invalid json")
 
       assert json = json_response(conn, 400)
+
       assert json == %{
-        "error" => %{
-          "code" => "invalid_json",
-          "message" => "Malformed JSON request body"
-        }
-      }
+               "error" => %{
+                 "code" => "invalid_json",
+                 "message" => "Malformed JSON request body"
+               }
+             }
     end
 
     test "continues to work normally with valid JSON", %{conn: conn} do
-      valid_json = Jason.encode!(%{
-        "content" => "test content",
-        "author" => "test author"
-      })
+      valid_json =
+        Jason.encode!(%{
+          "content" => "test content",
+          "author" => "test author"
+        })
 
       conn =
         conn
@@ -68,8 +73,10 @@ defmodule SparklineWeb.EndpointParseErrorHandlingTest do
       conn =
         conn
         |> put_req_header("content-type", "multipart/form-data; boundary=----boundary")
-        |> post("/api/sparkline/v1/analyze",
-          "------boundary\r\nContent-Disposition: form-data; name=\"content\"\r\n\r\ntest\r\n------boundary--\r\n")
+        |> post(
+          "/api/sparkline/v1/analyze",
+          "------boundary\r\nContent-Disposition: form-data; name=\"content\"\r\n\r\ntest\r\n------boundary--\r\n"
+        )
 
       # Should be parsed correctly and hit the endpoint
       # (may return auth error or other, but not parse error)

@@ -30,12 +30,16 @@ defmodule SparklineWeb.DevSparklineConsoleController.NormalizationTest do
   describe "Phoenix.HTML.Safe protocol error regression test" do
     setup [:create_user_with_workspace_and_credits]
 
-    test "handles complex warning maps without Phoenix.HTML.Safe errors", %{conn: conn, user: user} do
+    test "handles complex warning maps without Phoenix.HTML.Safe errors", %{
+      conn: conn,
+      user: user
+    } do
       # Login first
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "Password123!"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "Password123!"
+        })
 
       # Mock analyzer to return problematic map structures that caused the original error
       mock_result = %{
@@ -71,16 +75,19 @@ defmodule SparklineWeb.DevSparklineConsoleController.NormalizationTest do
       end)
 
       # Submit analyze form - this should NOT raise Phoenix.HTML.Safe error
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "x",
-        content: "Test content with image"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "x",
+          content: "Test content with image"
+        })
 
       # Should render successfully (200 status) without protocol errors
       response = html_response(conn, 200)
 
       # Verify warnings are rendered as strings (not maps)
-      assert response =~ "medium: Visual analysis reduced confidence from base level (confidence_reduction)"
+      assert response =~
+               "medium: Visual analysis reduced confidence from base level (confidence_reduction)"
+
       assert response =~ "Simple string warning"
       assert response =~ "String key warning"
 
@@ -90,10 +97,11 @@ defmodule SparklineWeb.DevSparklineConsoleController.NormalizationTest do
 
     test "handles nil and empty warnings gracefully", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "Password123!"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "Password123!"
+        })
 
       # Mock result with edge cases
       mock_result = %{
@@ -104,7 +112,8 @@ defmodule SparklineWeb.DevSparklineConsoleController.NormalizationTest do
         },
         "vision_analysis" => %{
           "status" => "completed",
-          "warnings" => nil  # Should handle nil gracefully
+          # Should handle nil gracefully
+          "warnings" => nil
         },
         "metadata" => %{"has_vision" => false}
       }
@@ -113,10 +122,11 @@ defmodule SparklineWeb.DevSparklineConsoleController.NormalizationTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "linkedin",
-        content: "Test content"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "linkedin",
+          content: "Test content"
+        })
 
       # Should render successfully
       assert html_response(conn, 200)
@@ -124,16 +134,18 @@ defmodule SparklineWeb.DevSparklineConsoleController.NormalizationTest do
 
     test "handles empty warnings list", %{conn: conn, user: user} do
       # Login
-      conn = post(conn, ~p"/dev/sparkline_console/login", %{
-        email: user.email,
-        password: "Password123!"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/login", %{
+          email: user.email,
+          password: "Password123!"
+        })
 
       mock_result = %{
         "analysis" => %{"score" => 0.9, "confidence" => 0.8, "decision" => "strong_post"},
         "vision_analysis" => %{
           "status" => "completed",
-          "warnings" => []  # Empty list
+          # Empty list
+          "warnings" => []
         },
         "metadata" => %{"has_vision" => false}
       }
@@ -142,10 +154,11 @@ defmodule SparklineWeb.DevSparklineConsoleController.NormalizationTest do
         mock_result
       end)
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        platform: "instagram",
-        content: "Test content"
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          platform: "instagram",
+          content: "Test content"
+        })
 
       assert html_response(conn, 200)
     end
@@ -153,11 +166,13 @@ defmodule SparklineWeb.DevSparklineConsoleController.NormalizationTest do
 
   defp create_user_with_workspace_and_credits(_context) do
     # Create user
-    {:ok, user} = Auth.register_user(%{
-      email: "test#{:rand.uniform(10000)}@example.com",  # Unique email
-      password: "Password123!",
-      password_confirmation: "Password123!"
-    })
+    {:ok, user} =
+      Auth.register_user(%{
+        # Unique email
+        email: "test#{:rand.uniform(10000)}@example.com",
+        password: "Password123!",
+        password_confirmation: "Password123!"
+      })
 
     # Create workspace
     {:ok, workspace} = Workspace.create_workspace(user, %{name: "Test Workspace"})

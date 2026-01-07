@@ -26,12 +26,13 @@ defmodule SparklineWeb.ImageFormatsTest do
 
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["test"]},
-          confidence: 0.85,
-          algorithmic_analysis: %{},
-          cost: Decimal.new("0.05")
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["test"]},
+           confidence: 0.85,
+           algorithmic_analysis: %{},
+           cost: Decimal.new("0.05")
+         }}
       end)
 
       response =
@@ -55,12 +56,13 @@ defmodule SparklineWeb.ImageFormatsTest do
 
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["test"]},
-          confidence: 0.85,
-          algorithmic_analysis: %{},
-          cost: Decimal.new("0.05")
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["test"]},
+           confidence: 0.85,
+           algorithmic_analysis: %{},
+           cost: Decimal.new("0.05")
+         }}
       end)
 
       response =
@@ -83,12 +85,13 @@ defmodule SparklineWeb.ImageFormatsTest do
 
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["test"]},
-          confidence: 0.85,
-          algorithmic_analysis: %{},
-          cost: Decimal.new("0.05")
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["test"]},
+           confidence: 0.85,
+           algorithmic_analysis: %{},
+           cost: Decimal.new("0.05")
+         }}
       end)
 
       response =
@@ -105,7 +108,8 @@ defmodule SparklineWeb.ImageFormatsTest do
 
     test "accepts base64 PNG data", %{conn: conn} do
       # 1x1 transparent PNG
-      png_base64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+      png_base64 =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _data, _opts ->
@@ -114,12 +118,13 @@ defmodule SparklineWeb.ImageFormatsTest do
 
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["minimal"]},
-          confidence: 0.8,
-          algorithmic_analysis: %{},
-          cost: Decimal.new("0.05")
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["minimal"]},
+           confidence: 0.8,
+           algorithmic_analysis: %{},
+           cost: Decimal.new("0.05")
+         }}
       end)
 
       response =
@@ -136,7 +141,8 @@ defmodule SparklineWeb.ImageFormatsTest do
 
     test "accepts base64 JPEG data", %{conn: conn} do
       # Minimal valid JPEG
-      jpeg_base64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCwAA8A/9k="
+      jpeg_base64 =
+        "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCwAA8A/9k="
 
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _data, _opts ->
@@ -145,12 +151,13 @@ defmodule SparklineWeb.ImageFormatsTest do
 
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["minimal"]},
-          confidence: 0.8,
-          algorithmic_analysis: %{},
-          cost: Decimal.new("0.05")
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["minimal"]},
+           confidence: 0.8,
+           algorithmic_analysis: %{},
+           cost: Decimal.new("0.05")
+         }}
       end)
 
       response =
@@ -190,7 +197,8 @@ defmodule SparklineWeb.ImageFormatsTest do
     test "rejects BMP images", %{conn: conn} do
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _url, _opts ->
-        {:error, :gif_not_supported}  # Using same error for unsupported formats
+        # Using same error for unsupported formats
+        {:error, :gif_not_supported}
       end)
 
       response =
@@ -272,7 +280,8 @@ defmodule SparklineWeb.ImageFormatsTest do
         conn
         |> put_req_header("content-type", "application/json")
         |> post(@endpoint_path, %{
-          "image_url" => "https://example.com/sneaky.jpg",  # Actually a GIF
+          # Actually a GIF
+          "image_url" => "https://example.com/sneaky.jpg",
           "platform" => "x"
         })
         |> json_response(400)
@@ -282,7 +291,8 @@ defmodule SparklineWeb.ImageFormatsTest do
 
     test "validates magic bytes regardless of MIME type", %{conn: conn} do
       # Data URI claims PNG but is actually GIF
-      gif_as_png = "data:image/png;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+      gif_as_png =
+        "data:image/png;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _data, _opts ->
@@ -306,7 +316,8 @@ defmodule SparklineWeb.ImageFormatsTest do
     test "handles truncated PNG files", %{conn: conn} do
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _data, _opts ->
-        {:error, :invalid_url}  # Can't parse as valid image
+        # Can't parse as valid image
+        {:error, :invalid_url}
       end)
 
       # PNG header but truncated
@@ -349,7 +360,8 @@ defmodule SparklineWeb.ImageFormatsTest do
       Sparkline.Image.IngestorMock
       |> expect(:ingest, fn _url, _opts ->
         # Ingestor accepts it (valid header)
-        {:ok, @png_header <> <<0xFF, 0xFF, 0xFF>>}  # Invalid PNG chunk
+        # Invalid PNG chunk
+        {:ok, @png_header <> <<0xFF, 0xFF, 0xFF>>}
       end)
 
       Sparkline.Vision.AnalyzerMock
@@ -378,7 +390,8 @@ defmodule SparklineWeb.ImageFormatsTest do
       mime_variations = [
         "data:image/png;base64,",
         "data:image/jpeg;base64,",
-        "data:image/jpg;base64,",  # Common alias
+        # Common alias
+        "data:image/jpg;base64,",
         "data:image/webp;base64,"
       ]
 
@@ -390,16 +403,19 @@ defmodule SparklineWeb.ImageFormatsTest do
 
         Sparkline.Vision.AnalyzerMock
         |> expect(:analyze, fn _image, _opts ->
-          {:ok, %{
-            perception: %{visual_elements: ["test"]},
-            confidence: 0.85,
-            algorithmic_analysis: %{},
-            cost: Decimal.new("0.05")
-          }}
+          {:ok,
+           %{
+             perception: %{visual_elements: ["test"]},
+             confidence: 0.85,
+             algorithmic_analysis: %{},
+             cost: Decimal.new("0.05")
+           }}
         end)
 
         # Valid base64 data
-        data_uri = mime_prefix <> "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+        data_uri =
+          mime_prefix <>
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 
         response =
           conn
@@ -426,7 +442,8 @@ defmodule SparklineWeb.ImageFormatsTest do
       for data_uri <- non_image_mimes do
         Sparkline.Image.IngestorMock
         |> expect(:ingest, fn _data, _opts ->
-          {:error, :gif_not_supported}  # Rejected as unsupported
+          # Rejected as unsupported
+          {:error, :gif_not_supported}
         end)
 
         response =
@@ -454,7 +471,8 @@ defmodule SparklineWeb.ImageFormatsTest do
         conn
         |> put_req_header("content-type", "application/json")
         |> post(@endpoint_path, %{
-          "image_data" => "data:image/png;base64,",  # No actual data
+          # No actual data
+          "image_data" => "data:image/png;base64,",
           "platform" => "x"
         })
         |> json_response(400)
@@ -478,12 +496,13 @@ defmodule SparklineWeb.ImageFormatsTest do
 
       Sparkline.Vision.AnalyzerMock
       |> expect(:analyze, fn _image, _opts ->
-        {:ok, %{
-          perception: %{visual_elements: ["test"]},
-          confidence: 0.85,
-          algorithmic_analysis: %{},
-          cost: Decimal.new("0.05")
-        }}
+        {:ok,
+         %{
+           perception: %{visual_elements: ["test"]},
+           confidence: 0.85,
+           algorithmic_analysis: %{},
+           cost: Decimal.new("0.05")
+         }}
       end)
 
       response =
@@ -513,15 +532,18 @@ defmodule SparklineWeb.ImageFormatsTest do
 
         Sparkline.Vision.AnalyzerMock
         |> expect(:analyze, fn _image, _opts ->
-          {:ok, %{
-            perception: %{visual_elements: ["test"]},
-            confidence: 0.85,
-            algorithmic_analysis: %{},
-            cost: Decimal.new("0.05")
-          }}
+          {:ok,
+           %{
+             perception: %{visual_elements: ["test"]},
+             confidence: 0.85,
+             algorithmic_analysis: %{},
+             cost: Decimal.new("0.05")
+           }}
         end)
 
-        data_uri = mime_prefix <> "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+        data_uri =
+          mime_prefix <>
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 
         response =
           conn

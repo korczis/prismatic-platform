@@ -27,7 +27,7 @@ defmodule SparklineWeb.Api.V1.BillingInvoicesRegressionTest do
       id: Ecto.UUID.generate(),
       workspace_id: workspace.id,
       external_id: "inv_recent",
-      invoice_number: "INV-#{:rand.uniform(999999)}",
+      invoice_number: "INV-#{:rand.uniform(999_999)}",
       status: "paid",
       amount_due: Decimal.new("29.99"),
       amount_paid: Decimal.new("29.99"),
@@ -43,7 +43,7 @@ defmodule SparklineWeb.Api.V1.BillingInvoicesRegressionTest do
       id: Ecto.UUID.generate(),
       workspace_id: workspace.id,
       external_id: "inv_mid",
-      invoice_number: "INV-#{:rand.uniform(999999)}",
+      invoice_number: "INV-#{:rand.uniform(999_999)}",
       status: "open",
       amount_due: Decimal.new("49.99"),
       amount_paid: Decimal.new("0.00"),
@@ -59,7 +59,7 @@ defmodule SparklineWeb.Api.V1.BillingInvoicesRegressionTest do
       id: Ecto.UUID.generate(),
       workspace_id: workspace.id,
       external_id: "inv_old",
-      invoice_number: "INV-#{:rand.uniform(999999)}",
+      invoice_number: "INV-#{:rand.uniform(999_999)}",
       status: "paid",
       amount_due: Decimal.new("29.99"),
       amount_paid: Decimal.new("29.99"),
@@ -71,17 +71,20 @@ defmodule SparklineWeb.Api.V1.BillingInvoicesRegressionTest do
       updated_at: DateTime.add(now, -45, :day)
     }
 
-    {:ok, invoice1} = %Sparkline.Billing.Invoice{}
-    |> Sparkline.Billing.Invoice.changeset(invoice1_attrs)
-    |> Sparkline.Repo.insert()
+    {:ok, invoice1} =
+      %Sparkline.Billing.Invoice{}
+      |> Sparkline.Billing.Invoice.changeset(invoice1_attrs)
+      |> Sparkline.Repo.insert()
 
-    {:ok, invoice2} = %Sparkline.Billing.Invoice{}
-    |> Sparkline.Billing.Invoice.changeset(invoice2_attrs)
-    |> Sparkline.Repo.insert()
+    {:ok, invoice2} =
+      %Sparkline.Billing.Invoice{}
+      |> Sparkline.Billing.Invoice.changeset(invoice2_attrs)
+      |> Sparkline.Repo.insert()
 
-    {:ok, invoice3} = %Sparkline.Billing.Invoice{}
-    |> Sparkline.Billing.Invoice.changeset(invoice3_attrs)
-    |> Sparkline.Repo.insert()
+    {:ok, invoice3} =
+      %Sparkline.Billing.Invoice{}
+      |> Sparkline.Billing.Invoice.changeset(invoice3_attrs)
+      |> Sparkline.Repo.insert()
 
     # Create authenticated connection
     conn =
@@ -161,11 +164,12 @@ defmodule SparklineWeb.Api.V1.BillingInvoicesRegressionTest do
          %{conn: conn, workspace: workspace} do
       # Create invoice exactly 30 days ago
       now = DateTime.utc_now() |> DateTime.truncate(:second)
+
       boundary_attrs = %{
         id: Ecto.UUID.generate(),
         workspace_id: workspace.id,
         external_id: "inv_boundary",
-        invoice_number: "INV-BOUNDARY-#{:rand.uniform(999999)}",
+        invoice_number: "INV-BOUNDARY-#{:rand.uniform(999_999)}",
         status: "paid",
         amount_due: Decimal.new("29.99"),
         amount_paid: Decimal.new("29.99"),
@@ -177,9 +181,10 @@ defmodule SparklineWeb.Api.V1.BillingInvoicesRegressionTest do
         updated_at: DateTime.add(now, -30, :day)
       }
 
-      {:ok, boundary_invoice} = %Sparkline.Billing.Invoice{}
-      |> Sparkline.Billing.Invoice.changeset(boundary_attrs)
-      |> Sparkline.Repo.insert()
+      {:ok, boundary_invoice} =
+        %Sparkline.Billing.Invoice{}
+        |> Sparkline.Billing.Invoice.changeset(boundary_attrs)
+        |> Sparkline.Repo.insert()
 
       conn = get(conn, "/api/v1/billing/invoices")
 
@@ -196,29 +201,31 @@ defmodule SparklineWeb.Api.V1.BillingInvoicesRegressionTest do
       # Create 50 invoices
       now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-      invoices = for i <- 1..50 do
-        attrs = %{
-          id: Ecto.UUID.generate(),
-          workspace_id: workspace.id,
-          external_id: "inv_perf_#{i}",
-          invoice_number: "INV-PERF-#{i}",
-          status: Enum.random(["paid", "open", "void"]),
-          amount_due: Decimal.new("29.99"),
-          amount_paid: Decimal.new("29.99"),
-          amount_remaining: Decimal.new("0.00"),
-          currency: "USD",
-          period_start: DateTime.add(now, -(i+30), :hour),
-          period_end: DateTime.add(now, -i, :hour),
-          inserted_at: DateTime.add(now, -i, :hour),
-          updated_at: DateTime.add(now, -i, :hour)
-        }
+      invoices =
+        for i <- 1..50 do
+          attrs = %{
+            id: Ecto.UUID.generate(),
+            workspace_id: workspace.id,
+            external_id: "inv_perf_#{i}",
+            invoice_number: "INV-PERF-#{i}",
+            status: Enum.random(["paid", "open", "void"]),
+            amount_due: Decimal.new("29.99"),
+            amount_paid: Decimal.new("29.99"),
+            amount_remaining: Decimal.new("0.00"),
+            currency: "USD",
+            period_start: DateTime.add(now, -(i + 30), :hour),
+            period_end: DateTime.add(now, -i, :hour),
+            inserted_at: DateTime.add(now, -i, :hour),
+            updated_at: DateTime.add(now, -i, :hour)
+          }
 
-        {:ok, invoice} = %Sparkline.Billing.Invoice{}
-        |> Sparkline.Billing.Invoice.changeset(attrs)
-        |> Sparkline.Repo.insert()
+          {:ok, invoice} =
+            %Sparkline.Billing.Invoice{}
+            |> Sparkline.Billing.Invoice.changeset(attrs)
+            |> Sparkline.Repo.insert()
 
-        invoice
-      end
+          invoice
+        end
 
       # Measure query time
       start_time = System.monotonic_time(:millisecond)
@@ -233,10 +240,11 @@ defmodule SparklineWeb.Api.V1.BillingInvoicesRegressionTest do
       assert query_time < 500, "Query took #{query_time}ms, expected < 500ms"
 
       # Verify ordering is maintained
-      returned_times = response["invoices"]
-                      |> Enum.map(& &1["inserted_at"])
-                      |> Enum.map(&DateTime.from_iso8601/1)
-                      |> Enum.map(fn {:ok, dt, _} -> dt end)
+      returned_times =
+        response["invoices"]
+        |> Enum.map(& &1["inserted_at"])
+        |> Enum.map(&DateTime.from_iso8601/1)
+        |> Enum.map(fn {:ok, dt, _} -> dt end)
 
       assert returned_times == Enum.sort(returned_times, {:desc, DateTime})
     end

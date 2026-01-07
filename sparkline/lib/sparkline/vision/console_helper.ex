@@ -29,12 +29,14 @@ defmodule Sparkline.Vision.ConsoleHelper do
 
     # Selected provider
     provider = debug_info.selected_provider
-    provider_color = case provider do
-      :anthropic -> :green
-      :openai -> :yellow
-      :mock -> :red
-      _ -> :light_black
-    end
+
+    provider_color =
+      case provider do
+        :anthropic -> :green
+        :openai -> :yellow
+        :mock -> :red
+        _ -> :light_black
+      end
 
     IO.puts(IO.ANSI.format([provider_color, "Selected Provider: #{provider}"]))
 
@@ -43,20 +45,26 @@ defmodule Sparkline.Vision.ConsoleHelper do
 
     # API Key Status
     IO.puts("\nAPI Keys:")
+
     if debug_info.runtime_checks.has_anthropic_from_env do
-      IO.puts(IO.ANSI.format([:green, "✓ ANTHROPIC_API_KEY: #{debug_info.env_vars.anthropic_api_key}"]))
+      IO.puts(
+        IO.ANSI.format([:green, "✓ ANTHROPIC_API_KEY: #{debug_info.env_vars.anthropic_api_key}"])
+      )
     else
       IO.puts(IO.ANSI.format([:red, "✗ ANTHROPIC_API_KEY: not configured"]))
     end
 
     if debug_info.runtime_checks.has_openai_from_env do
-      IO.puts(IO.ANSI.format([:yellow, "✓ OPENAI_API_KEY: #{debug_info.env_vars.openai_api_key}"]))
+      IO.puts(
+        IO.ANSI.format([:yellow, "✓ OPENAI_API_KEY: #{debug_info.env_vars.openai_api_key}"])
+      )
     else
       IO.puts(IO.ANSI.format([:light_black, "✗ OPENAI_API_KEY: not configured"]))
     end
 
     # Vision Provider Environment Variable
     vision_provider = debug_info.env_vars.vision_provider
+
     if vision_provider != "not set" do
       IO.puts(IO.ANSI.format([:cyan, "VISION_PROVIDER override: #{vision_provider}"]))
     end
@@ -65,16 +73,24 @@ defmodule Sparkline.Vision.ConsoleHelper do
     IO.puts("\nAvailable Providers: #{inspect(debug_info.available_providers)}")
 
     # Final status
-    IO.puts("\n" <> IO.ANSI.format(case provider do
-      :mock ->
-        [:red, :bright, "⚠ WARNING: Using mock mode - no real vision analysis will occur"]
-      :anthropic ->
-        [:green, :bright, "✓ Ready for real vision analysis with Anthropic Claude"]
-      :openai ->
-        [:yellow, :bright, "✓ Ready for real vision analysis with OpenAI GPT-4V"]
-      _ ->
-        [:red, "✗ Unknown provider state"]
-    end))
+    IO.puts(
+      "\n" <>
+        IO.ANSI.format(
+          case provider do
+            :mock ->
+              [:red, :bright, "⚠ WARNING: Using mock mode - no real vision analysis will occur"]
+
+            :anthropic ->
+              [:green, :bright, "✓ Ready for real vision analysis with Anthropic Claude"]
+
+            :openai ->
+              [:yellow, :bright, "✓ Ready for real vision analysis with OpenAI GPT-4V"]
+
+            _ ->
+              [:red, "✗ Unknown provider state"]
+          end
+        )
+    )
 
     debug_info
   end
@@ -146,7 +162,9 @@ defmodule Sparkline.Vision.ConsoleHelper do
     else
       # Assume it's a file path
       case File.read(url) do
-        {:ok, data} -> data
+        {:ok, data} ->
+          data
+
         {:error, reason} ->
           raise "Failed to read image file: #{inspect(reason)}"
       end

@@ -26,7 +26,8 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
           def new_from_buffer(_buffer) do
             send(test_pid, :resize_started)
             # Simulate work that takes longer than timeout
-            Process.sleep(200)  # Longer than 100ms timeout
+            # Longer than 100ms timeout
+            Process.sleep(200)
             send(test_pid, :resize_completed_late)
             {:ok, %{width: 5000, height: 4000}}
           end
@@ -35,7 +36,8 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
 
       # Execute with mocked slow resize
       spawn(mock_vix_slow_resize)
-      Process.sleep(10)  # Let mock setup
+      # Let mock setup
+      Process.sleep(10)
 
       result = ImagePreflight.normalize_for_vision(oversized_png)
 
@@ -57,7 +59,8 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
 
       spawn(fn ->
         # Simulate resize task that completes after timeout
-        Process.sleep(150)  # After 100ms timeout
+        # After 100ms timeout
+        Process.sleep(150)
         send(parent, {:late_resize, "This should be ignored"})
       end)
 
@@ -67,7 +70,8 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
       # Verify timeout metadata
       assert metadata.status == :rejected
       assert metadata.resize_duration_ms >= 100
-      assert metadata.resize_duration_ms < 150  # Should be close to timeout value
+      # Should be close to timeout value
+      assert metadata.resize_duration_ms < 150
 
       # Wait to ensure late message doesn't affect anything
       Process.sleep(200)
@@ -180,7 +184,8 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
           assert metadata.resize_attempted == true
           assert metadata.original_dimensions == {4200, 3000}
           assert is_integer(metadata.resize_duration_ms)
-          assert metadata.resize_duration_ms < 100  # Within timeout
+          # Within timeout
+          assert metadata.resize_duration_ms < 100
 
         {:rejected, :resize_timeout, metadata} ->
           # Resize attempted but timed out
@@ -197,7 +202,8 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
       assert metadata.status == :accepted
       assert metadata.resize_attempted == false
       assert metadata.dimensions == {2048, 1536}
-      assert image_data == small_png  # Data unchanged
+      # Data unchanged
+      assert image_data == small_png
     end
 
     test "image at exactly 4096px accepted without resize" do
@@ -238,7 +244,8 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
 
       # Should receive resize attempted
       assert_receive {:telemetry, [:sparkline, :vision, :preflight_resize_attempted],
-                      measurements, metadata}, 500
+                      measurements, metadata},
+                     500
 
       assert measurements.original_width == 5000
       assert measurements.original_height == 4000
@@ -246,7 +253,8 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
 
       # Should receive timeout event
       assert_receive {:telemetry, [:sparkline, :vision, :preflight_resize_timeout],
-                      timeout_measurements, timeout_metadata}, 500
+                      timeout_measurements, timeout_metadata},
+                     500
 
       assert is_integer(timeout_measurements.duration_ms)
       assert timeout_measurements.duration_ms >= 100
@@ -279,7 +287,8 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
 
       # Duration should be close to timeout value (100ms)
       assert duration_ms >= 100
-      assert duration_ms <= 150  # Some overhead is expected
+      # Some overhead is expected
+      assert duration_ms <= 150
 
       :telemetry.detach(handler_id)
     end
@@ -293,8 +302,9 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
 
       # Error message should be clear and informative
       assert String.contains?(metadata.error, "timed out")
+
       assert String.contains?(metadata.error, "100ms") or
-             String.contains?(metadata.error, "resize")
+               String.contains?(metadata.error, "resize")
 
       # Should not expose internal details
       refute String.contains?(metadata.error, "Task.await")
@@ -303,15 +313,17 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
     end
 
     test "resize failure error message is appropriate" do
-      invalid_image = <<0xFF, 0xFF, 0xFF>>  # Invalid image data
+      # Invalid image data
+      invalid_image = <<0xFF, 0xFF, 0xFF>>
 
       {:rejected, _reason, metadata} = ImagePreflight.normalize_for_vision(invalid_image)
 
       # Error should be about invalid format, not internal errors
       assert is_binary(metadata.error)
+
       assert String.contains?(metadata.error, "format") or
-             String.contains?(metadata.error, "invalid") or
-             String.contains?(metadata.error, "detect")
+               String.contains?(metadata.error, "invalid") or
+               String.contains?(metadata.error, "detect")
     end
   end
 
@@ -323,29 +335,70 @@ defmodule Sparkline.Vision.ImagePreflightTimeoutTest do
 
   defp create_oversized_jpeg do
     <<
-      0xFF, 0xD8,           # JPEG SOI
-      0xFF, 0xC0,           # SOF0 marker
-      0x00, 0x11,           # Length
-      0x08,                 # Precision
-      4000::16,             # Height
-      5000::16,             # Width
-      0x01,                 # Components
-      0x01, 0x11, 0x00,     # Component info
-      0xFF, 0xD9            # EOI
+      # JPEG SOI
+      0xFF,
+      0xD8,
+      # SOF0 marker
+      0xFF,
+      0xC0,
+      # Length
+      0x00,
+      0x11,
+      # Precision
+      0x08,
+      # Height
+      4000::16,
+      # Width
+      5000::16,
+      # Components
+      0x01,
+      # Component info
+      0x01,
+      0x11,
+      0x00,
+      # EOI
+      0xFF,
+      0xD9
     >> <> :crypto.strong_rand_bytes(100)
   end
 
   defp create_png_with_dimensions(width, height) do
     <<
       # PNG signature
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
       # IHDR chunk
-      0x00, 0x00, 0x00, 0x0D,              # Length
-      0x49, 0x48, 0x44, 0x52,              # "IHDR"
-      width::32,                            # Width
-      height::32,                           # Height
-      0x08, 0x02, 0x00, 0x00, 0x00,        # Bit depth, color, compression, filter, interlace
-      0x00, 0x00, 0x00, 0x00               # CRC (placeholder)
+      # Length
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
+      # "IHDR"
+      0x49,
+      0x48,
+      0x44,
+      0x52,
+      # Width
+      width::32,
+      # Height
+      height::32,
+      # Bit depth, color, compression, filter, interlace
+      0x08,
+      0x02,
+      0x00,
+      0x00,
+      0x00,
+      # CRC (placeholder)
+      0x00,
+      0x00,
+      0x00,
+      0x00
     >> <> :crypto.strong_rand_bytes(50)
   end
 end

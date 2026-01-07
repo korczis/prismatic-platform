@@ -18,8 +18,8 @@
           <% end %>
         </p>
       </div>
-
-      <!-- Form -->
+      
+<!-- Form -->
       <form class="space-y-4">
         <.form_input
           type="email"
@@ -60,10 +60,16 @@
         <% else %>
           <div class="flex items-center justify-between">
             <label class="flex items-center">
-              <input type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
+              <input
+                type="checkbox"
+                class="rounded border-gray-300 text-indigo-600 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              />
               <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">Remember me</span>
             </label>
-            <a href="#" class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
+            <a
+              href="#"
+              class="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+            >
               Forgot password?
             </a>
           </div>
@@ -77,8 +83,8 @@
           <% end %>
         </.ui_button>
       </form>
-
-      <!-- OAuth Providers -->
+      
+<!-- OAuth Providers -->
       <div class="mt-6">
         <div class="relative">
           <div class="absolute inset-0 flex items-center">
@@ -102,21 +108,27 @@
           <% end %>
         </div>
       </div>
-
-      <!-- Switch between login/signup -->
+      
+<!-- Switch between login/signup -->
       <div class="mt-6 text-center text-sm">
         <%= if @mode == "signup" do %>
           <span class="text-gray-600 dark:text-gray-400">
             Already have an account?
           </span>
-          <a href="/dev/ui/auth?mode=login" class="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
+          <a
+            href="/dev/ui/auth?mode=login"
+            class="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+          >
             Sign in
           </a>
         <% else %>
           <span class="text-gray-600 dark:text-gray-400">
             Don't have an account?
           </span>
-          <a href="/dev/ui/auth?mode=signup" class="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
+          <a
+            href="/dev/ui/auth?mode=signup"
+            class="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+          >
             Sign up
           </a>
         <% end %>

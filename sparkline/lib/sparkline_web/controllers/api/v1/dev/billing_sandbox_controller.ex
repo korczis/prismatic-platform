@@ -19,14 +19,15 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
 
   action_fallback SparklineWeb.FallbackController
 
-  operation :test_cards,
+  operation(:test_cards,
     summary: "Get test credit cards",
     description: """
     Returns a list of test credit card numbers for sandbox testing.
 
     These cards will work in development/sandbox mode only.
     """,
-    responses: %{ 200 => {
+    responses: %{
+      200 => {
         "Test cards list",
         "application/json",
         %OpenApiSpex.Schema{
@@ -67,12 +68,14 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
                 "exp_year" => 2028
               }
             ],
-            "instructions" => "Use these test cards in the payment_details field when adding payment methods"
+            "instructions" =>
+              "Use these test cards in the payment_details field when adding payment methods"
           }
         }
       }
     },
     tags: ["Billing Sandbox"]
+  )
 
   @doc """
   Returns list of test credit cards for sandbox testing.
@@ -139,7 +142,7 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     })
   end
 
-  operation :simulate_payment,
+  operation(:simulate_payment,
     summary: "Simulate payment completion",
     description: """
     Simulates successful payment completion for a checkout session.
@@ -172,7 +175,8 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
         }
       }
     },
-    responses: %{ 200 => {
+    responses: %{
+      200 => {
         "Payment simulated",
         "application/json",
         %OpenApiSpex.Schema{
@@ -201,6 +205,7 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     },
     security: [%{"BearerAuth" => []}],
     tags: ["Billing Sandbox"]
+  )
 
   @doc """
   Simulates payment completion for testing.
@@ -218,7 +223,8 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
             id: "sub_sandbox_#{Ecto.UUID.generate()}",
             status: "active",
             plan_id: "professional",
-            current_period_end: DateTime.utc_now() |> DateTime.add(30, :day) |> DateTime.to_iso8601()
+            current_period_end:
+              DateTime.utc_now() |> DateTime.add(30, :day) |> DateTime.to_iso8601()
           }
         })
 
@@ -241,7 +247,7 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     end
   end
 
-  operation :generate_invoice,
+  operation(:generate_invoice,
     summary: "Generate test invoice",
     description: """
     Generates a test invoice with sample data for UI testing.
@@ -284,7 +290,8 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
         }
       }
     },
-    responses: %{ 200 => {
+    responses: %{
+      200 => {
         "Invoice generated",
         "application/json",
         %OpenApiSpex.Schema{
@@ -312,6 +319,7 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     },
     security: [%{"BearerAuth" => []}],
     tags: ["Billing Sandbox"]
+  )
 
   @doc """
   Generates a test invoice.
@@ -322,13 +330,16 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
 
     invoice = %{
       id: "inv_sandbox_#{Ecto.UUID.generate()}",
-      number: "INV-#{Date.utc_today().year}-#{:rand.uniform(9999) |> Integer.to_string() |> String.pad_leading(4, "0")}",
+      number:
+        "INV-#{Date.utc_today().year}-#{:rand.uniform(9999) |> Integer.to_string() |> String.pad_leading(4, "0")}",
       amount_due: amount,
       amount_paid: amount,
       status: "paid",
       currency: "usd",
       plan: plan,
-      period_start: params["period_start"] || DateTime.utc_now() |> DateTime.add(-30, :day) |> DateTime.to_iso8601(),
+      period_start:
+        params["period_start"] ||
+          DateTime.utc_now() |> DateTime.add(-30, :day) |> DateTime.to_iso8601(),
       period_end: params["period_end"] || DateTime.utc_now() |> DateTime.to_iso8601(),
       pdf_url: "https://sandbox.sparkline.ai/invoices/#{Ecto.UUID.generate()}.pdf",
       created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
@@ -344,7 +355,7 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     json(conn, invoice)
   end
 
-  operation :simulate_usage,
+  operation(:simulate_usage,
     summary: "Simulate usage data",
     description: """
     Generates simulated usage data for testing usage tracking and limits.
@@ -372,7 +383,8 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
         }
       }
     },
-    responses: %{ 200 => {
+    responses: %{
+      200 => {
         "Usage simulated",
         "application/json",
         %OpenApiSpex.Schema{
@@ -403,6 +415,7 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     },
     security: [%{"BearerAuth" => []}],
     tags: ["Billing Sandbox"]
+  )
 
   @doc """
   Simulates usage events for testing.
@@ -429,14 +442,15 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     })
   end
 
-  operation :reset_subscription,
+  operation(:reset_subscription,
     summary: "Reset subscription to initial state",
     description: """
     Resets the workspace subscription to initial state for testing.
 
     Useful for testing upgrade/downgrade flows repeatedly.
     """,
-    responses: %{ 200 => {
+    responses: %{
+      200 => {
         "Subscription reset",
         "application/json",
         %OpenApiSpex.Schema{
@@ -458,6 +472,7 @@ defmodule SparklineWeb.Api.V1.Dev.BillingSandboxController do
     },
     security: [%{"BearerAuth" => []}],
     tags: ["Billing Sandbox"]
+  )
 
   @doc """
   Resets subscription for testing.
