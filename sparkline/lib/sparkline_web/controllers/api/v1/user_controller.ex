@@ -8,7 +8,6 @@ defmodule SparklineWeb.Api.V1.UserController do
 
   alias Sparkline.Auth
   alias Sparkline.Auth.Guardian
-  alias Sparkline.Workspace
 
   alias SparklineWeb.Schemas.UserApi.{
     UpdateProfileRequest,
@@ -28,7 +27,7 @@ defmodule SparklineWeb.Api.V1.UserController do
 
   operation(:me,
     summary: "Get current user profile",
-    description: "Retrieve the authenticated user's profile and workspaces",
+    description: "Retrieve the authenticated user's profile",
     responses: %{
       200 => {"User profile", "application/json", UserProfileResponse},
       401 => {"Not authenticated", "application/json", ErrorResponse}
@@ -43,11 +42,10 @@ defmodule SparklineWeb.Api.V1.UserController do
   """
   def me(conn, _params) do
     user = Guardian.Plug.current_resource(conn)
-    workspaces = Workspace.list_user_workspaces(user)
 
     conn
     |> put_status(:ok)
-    |> render(:me, %{user: user, workspaces: workspaces})
+    |> render(:me, %{user: user})
   end
 
   operation(:update,

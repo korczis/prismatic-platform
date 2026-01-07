@@ -9,7 +9,6 @@ defmodule SparklineWeb.Api.V1.AuthController do
   alias Sparkline.Auth
   alias Sparkline.Auth.Guardian
   alias Sparkline.Auth.UserToken
-  alias Sparkline.Mailer
   alias Sparkline.Repo
   alias Sparkline.Workspace
 
@@ -96,7 +95,7 @@ defmodule SparklineWeb.Api.V1.AuthController do
   """
   def register(conn, %{"user" => user_params}) do
     with {:ok, user} <- Auth.register_user(user_params),
-         {:ok, workspace} <- create_default_workspace(user),
+         {:ok, _workspace} <- create_default_workspace(user),
          # Send confirmation email to new user
          _ <- send_confirmation_email(user, conn),
          {:ok, access_token, refresh_token} <- Guardian.generate_tokens(user) do
@@ -104,7 +103,6 @@ defmodule SparklineWeb.Api.V1.AuthController do
       |> put_status(:created)
       |> render(:register, %{
         user: user,
-        workspace: workspace,
         access_token: access_token,
         refresh_token: refresh_token
       })

@@ -231,7 +231,7 @@ defmodule SparklineWeb.Schemas.AuthApi do
     @moduledoc """
     Response schema for successful registration.
 
-    Contains new user data, workspace, and authentication tokens.
+    Contains new user data and authentication tokens.
     """
 
     OpenApiSpex.schema(%{
@@ -242,10 +242,9 @@ defmodule SparklineWeb.Schemas.AuthApi do
       properties: %{
         data: %Schema{
           type: :object,
-          required: [:user, :workspace, :tokens],
+          required: [:user, :tokens],
           properties: %{
             user: SparklineWeb.Schemas.AuthApi.UserData,
-            workspace: SparklineWeb.Schemas.AuthApi.WorkspaceData,
             tokens: SparklineWeb.Schemas.AuthApi.TokenData
           }
         }
@@ -257,13 +256,6 @@ defmodule SparklineWeb.Schemas.AuthApi do
             email: "john.doe@example.com",
             confirmed_at: nil,
             created_at: "2025-01-01T12:00:00Z"
-          },
-          workspace: %{
-            id: "ws_456",
-            name: "john.doe@example.com's Workspace",
-            slug: "john-doe-workspace",
-            subscription_plan: "free",
-            trial_ends_at: "2025-01-15T12:00:00Z"
           },
           tokens: %{
             access_token: "***REMOVED***",
@@ -397,7 +389,7 @@ defmodule SparklineWeb.Schemas.AuthApi do
     @moduledoc """
     Response schema for current user profile.
 
-    Contains detailed user information and associated workspaces.
+    Contains detailed user information.
     """
 
     OpenApiSpex.schema(%{
@@ -408,14 +400,9 @@ defmodule SparklineWeb.Schemas.AuthApi do
       properties: %{
         data: %Schema{
           type: :object,
-          required: [:user, :workspaces],
+          required: [:user],
           properties: %{
-            user: SparklineWeb.Schemas.AuthApi.UserDataDetailed,
-            workspaces: %Schema{
-              type: :array,
-              description: "User's associated workspaces",
-              items: WorkspaceWithRole
-            }
+            user: SparklineWeb.Schemas.AuthApi.UserDataDetailed
           }
         }
       },
@@ -429,25 +416,7 @@ defmodule SparklineWeb.Schemas.AuthApi do
             last_sign_in_at: "2025-01-01T09:30:00Z",
             created_at: "2024-12-01T10:00:00Z",
             updated_at: "2025-01-01T09:30:00Z"
-          },
-          workspaces: [
-            %{
-              id: "ws_456",
-              name: "Main Workspace",
-              slug: "main-workspace",
-              role: "owner",
-              subscription_plan: "pro",
-              trial_ends_at: nil
-            },
-            %{
-              id: "ws_789",
-              name: "Shared Team",
-              slug: "shared-team",
-              role: "member",
-              subscription_plan: "team",
-              trial_ends_at: nil
-            }
-          ]
+          }
         }
       }
     })

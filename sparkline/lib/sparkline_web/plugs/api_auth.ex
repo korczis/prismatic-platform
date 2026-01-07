@@ -102,8 +102,8 @@ defmodule SparklineWeb.Plugs.ApiAuth do
         |> put_status(:unauthorized)
         |> JsonUtils.safe_json(%{
           error: %{
-            code: "workspace_not_found",
-            message: "Workspace not found"
+            code: "invalid_api_key",
+            message: "Invalid API key"
           }
         })
         |> halt()

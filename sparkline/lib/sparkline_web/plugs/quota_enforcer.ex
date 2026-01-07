@@ -55,8 +55,8 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
           |> put_status(:unauthorized)
           |> JsonUtils.safe_json(%{
             error: %{
-              code: "workspace_not_found",
-              message: "Workspace not found"
+              code: "unauthorized",
+              message: "Authentication required"
             }
           })
           |> halt()

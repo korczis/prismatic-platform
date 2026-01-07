@@ -4,21 +4,18 @@ defmodule SparklineWeb.Api.V1.AuthJSON do
   """
 
   alias Sparkline.Auth.User
-  alias Sparkline.Workspace.Workspace
 
   @doc """
   Renders registration response.
   """
   def register(%{
         user: user,
-        workspace: workspace,
         access_token: access_token,
         refresh_token: refresh_token
       }) do
     %{
       data: %{
         user: user_data(user),
-        workspace: workspace_data(workspace),
         tokens: %{
           access_token: access_token,
           refresh_token: refresh_token,
@@ -72,17 +69,6 @@ defmodule SparklineWeb.Api.V1.AuthJSON do
     }
   end
 
-  defp workspace_data(%Workspace{} = workspace) do
-    # Unwrap any OpenApiSpex.Cast structs from workspace fields (FIX #3)
-    # Explicit datetime serialization for JSON encoding (FIX #4)
-    %{
-      id: SparklineWeb.JsonUtils.unwrap_openapi_cast(workspace.id),
-      name: SparklineWeb.JsonUtils.unwrap_openapi_cast(workspace.name),
-      slug: SparklineWeb.JsonUtils.unwrap_openapi_cast(workspace.slug),
-      subscription_plan: SparklineWeb.JsonUtils.unwrap_openapi_cast(workspace.subscription_plan),
-      trial_ends_at: serialize_datetime(workspace.trial_expires_at)
-    }
-  end
 
   # Explicit datetime serialization helper (FIX #4)
   # Converts Ecto datetime fields to ISO8601 strings for JSON encoding

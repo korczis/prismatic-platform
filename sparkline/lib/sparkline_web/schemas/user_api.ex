@@ -111,20 +111,15 @@ defmodule SparklineWeb.Schemas.UserApi do
 
     OpenApiSpex.schema(%{
       title: "UserProfileResponse",
-      description: "User profile with workspaces",
+      description: "User profile",
       type: :object,
       required: [:data],
       properties: %{
         data: %Schema{
           type: :object,
-          required: [:user, :workspaces],
+          required: [:user],
           properties: %{
-            user: SparklineWeb.Schemas.UserApi.UserDetails,
-            workspaces: %Schema{
-              type: :array,
-              description: "User's workspaces",
-              items: SparklineWeb.Schemas.UserApi.WorkspaceWithRole
-            }
+            user: SparklineWeb.Schemas.UserApi.UserDetails
           }
         }
       },
@@ -138,16 +133,7 @@ defmodule SparklineWeb.Schemas.UserApi do
             last_sign_in_at: "2025-01-01T09:30:00Z",
             created_at: "2024-12-01T10:00:00Z",
             updated_at: "2025-01-01T09:30:00Z"
-          },
-          workspaces: [
-            %{
-              id: "ws_456",
-              name: "Main Workspace",
-              slug: "main-workspace",
-              role: "owner",
-              subscription_plan: "pro"
-            }
-          ]
+          }
         }
       }
     })
