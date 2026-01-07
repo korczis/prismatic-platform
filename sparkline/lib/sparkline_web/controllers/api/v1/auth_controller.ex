@@ -277,7 +277,8 @@ defmodule SparklineWeb.Api.V1.AuthController do
         case Repo.insert(user_token) do
           {:ok, _} ->
             # Send password reset email via Mailgun
-            reset_url = url(~p"/api/v1/auth/reset_password?token=#{encoded_token}")
+            # Link to Lovable frontend reset password page
+            reset_url = "https://sparkline-five.lovable.app/auth/reset-password?token=#{encoded_token}"
             Sparkline.Mailer.deliver_reset_password_instructions(user, reset_url)
             encoded_token
 
