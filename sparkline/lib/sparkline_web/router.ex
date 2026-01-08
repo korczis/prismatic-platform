@@ -295,6 +295,9 @@ defmodule SparklineWeb.Router do
   scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
     pipe_through [:api, :api_spec, :security, :jwt_auth_with_workspace]
 
+    # Simplified API key provisioning for Lovable integration
+    post "/sparkline_api_key", SparklineApiKeyController, :provision
+
     # Workspace management
     resources "/workspaces", WorkspaceController do
       resources "/members", WorkspaceMemberController

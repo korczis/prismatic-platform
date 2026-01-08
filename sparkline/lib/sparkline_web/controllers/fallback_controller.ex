@@ -38,7 +38,7 @@ defmodule SparklineWeb.FallbackController do
   end
 
   def call(conn, {:error, :forbidden}) do
-    render_error(conn, 403, "forbidden", "Access denied")
+    render_error(conn, 403, "forbidden", "You don't have permission to access this resource")
   end
 
   def call(conn, {:error, :bad_request}) do
@@ -80,6 +80,14 @@ defmodule SparklineWeb.FallbackController do
 
   def call(conn, {:error, {:validation_error, details}}) do
     render_error(conn, 422, "validation_error", "Validation failed", details)
+  end
+
+  def call(conn, {:error, :workspace_not_found}) do
+    render_error(conn, 404, "workspace_not_found", "Workspace not found")
+  end
+
+  def call(conn, {:error, :no_workspace_specified}) do
+    render_error(conn, 400, "no_workspace_specified", "No workspace specified. Please provide X-Workspace-ID header or workspace_id in request.")
   end
 
   # Generic error handler

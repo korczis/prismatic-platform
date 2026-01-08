@@ -114,7 +114,7 @@ defmodule Sparkline.HealthMonitor do
       last_check: state.last_check,
       checks: format_checks(state.checks),
       metrics: format_metrics(state.metrics),
-      uptime: System.uptime()
+      uptime: System.monotonic_time(:second)
     }
 
     {:reply, report, state}

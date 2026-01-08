@@ -217,6 +217,13 @@ defmodule Sparkline.Workspace do
   end
 
   @doc """
+  Checks if a user has any access to a workspace (is a member).
+  """
+  def user_has_access?(%User{} = user, %Workspace{} = workspace) do
+    get_membership(user, workspace) != nil
+  end
+
+  @doc """
   Checks workspace usage against limits.
   """
   def check_usage_limits(%Workspace{} = workspace) do

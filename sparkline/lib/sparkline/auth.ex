@@ -49,9 +49,9 @@ defmodule Sparkline.Auth do
 
     attrs =
       attrs
-      |> Map.put(:workspace_id, workspace_id)
-      |> Map.put(:key_hash, key_hash)
-      |> Map.put(:key_prefix, key_prefix)
+      |> Map.put("workspace_id", workspace_id)
+      |> Map.put("key_hash", key_hash)
+      |> Map.put("key_prefix", key_prefix)
 
     case %ApiKey{} |> ApiKey.changeset(attrs) |> Repo.insert() do
       {:ok, api_key} ->

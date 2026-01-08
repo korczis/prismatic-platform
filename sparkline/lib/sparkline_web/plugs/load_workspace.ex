@@ -51,8 +51,38 @@ defmodule SparklineWeb.Plugs.LoadWorkspace do
     end
   end
 
-  defp get_workspace_for_user(user, _params, _opts) do
-    # Always use first active workspace, no client override allowed
+  defp get_workspace_for_user(user, params, _opts) do
+    # Priority:
+    # 1. Explicit workspace_id from params (includes X-Workspace-ID header via LoadWorkspaceWithCORS)
+    # 2. User's first active workspace (default)
+
+    workspace_id = params["workspace_id"]
+
+    if workspace_id do
+      # Try to load specific workspace
+      case Workspace.get_workspace(workspace_id) do
+        nil ->
+          Logger.warning("Workspace #{workspace_id} not found for user #{user.id}")
+          get_default_workspace(user)
+
+        workspace ->
+          # Verify user has access
+          if Workspace.user_has_access?(user, workspace) do
+            Logger.debug(
+              "Loaded workspace #{workspace.id} from params for user #{user.id}"
+            )
+            workspace
+          else
+            Logger.warning("User #{user.id} lacks access to workspace #{workspace_id}")
+            get_default_workspace(user)
+          end
+      end
+    else
+      get_default_workspace(user)
+    end
+  end
+
+  defp get_default_workspace(user) do
     case Workspace.list_user_workspaces(user) do
       [] ->
         Logger.warning("User #{user.id} has no workspaces")
