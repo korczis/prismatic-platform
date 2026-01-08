@@ -1,43 +1,56 @@
 #!/bin/bash
 
-echo "Testing CORS for Lovable domains..."
-echo
+# Test CORS configuration for Lovable integration
+# This script simulates the browser's CORS preflight request
 
-# Test lovable.dev domain
-echo "Testing lovable.dev:"
-curl -H "Origin: https://app.lovable.dev" \
-     -H "Access-Control-Request-Method: POST" \
-     -H "Access-Control-Request-Headers: Content-Type" \
-     -X OPTIONS \
-     http://localhost:4002/api/v1/analyze \
-     -I 2>/dev/null | grep -i "access-control"
+echo "Testing CORS for Lovable integration..."
+echo "========================================"
 
-echo
-echo "Testing lovableproject.com preview domain:"
-# Test lovableproject.com domain
-curl -H "Origin: https://1e316acd-3789-4da6-aa1e-e26c3a0fe4b9.lovableproject.com" \
-     -H "Access-Control-Request-Method: POST" \
-     -H "Access-Control-Request-Headers: Content-Type" \
-     -X OPTIONS \
-     http://localhost:4002/api/v1/analyze \
-     -I 2>/dev/null | grep -i "access-control"
+# Start server if needed (optional, comment out if already running)
+# mix phx.server &
+# SERVER_PID=$!
+# sleep 5
 
-echo
-echo "Testing random lovableproject.com subdomain:"
-# Test any lovableproject.com subdomain
-curl -H "Origin: https://test-preview.lovableproject.com" \
-     -H "Access-Control-Request-Method: POST" \
-     -H "Access-Control-Request-Headers: Content-Type" \
-     -X OPTIONS \
-     http://localhost:4002/api/v1/analyze \
-     -I 2>/dev/null | grep -i "access-control"
+API_URL="http://localhost:4000"
+LOVABLE_ORIGIN="https://1e316acd-3789-4da6-aa1e-e26c3a0fe4b9.lovableproject.com"
 
-echo
-echo "Testing blocked domain (should have no CORS headers):"
-# Test blocked domain
-curl -H "Origin: https://malicious-site.com" \
-     -H "Access-Control-Request-Method: POST" \
-     -H "Access-Control-Request-Headers: Content-Type" \
-     -X OPTIONS \
-     http://localhost:4002/api/v1/analyze \
-     -I 2>/dev/null | grep -i "access-control" || echo "No CORS headers (as expected)"
+echo ""
+echo "1. Testing OPTIONS preflight for /api/v1/workspaces/123/api_keys"
+echo "-----------------------------------------------------------------"
+curl -i -X OPTIONS \
+  -H "Origin: $LOVABLE_ORIGIN" \
+  -H "Access-Control-Request-Method: POST" \
+  -H "Access-Control-Request-Headers: authorization,content-type,x-workspace-id" \
+  "$API_URL/api/v1/workspaces/123/api_keys"
+
+echo ""
+echo ""
+echo "2. Testing OPTIONS preflight for /api/v1/workspaces"
+echo "----------------------------------------------------"
+curl -i -X OPTIONS \
+  -H "Origin: $LOVABLE_ORIGIN" \
+  -H "Access-Control-Request-Method: GET" \
+  -H "Access-Control-Request-Headers: authorization" \
+  "$API_URL/api/v1/workspaces"
+
+echo ""
+echo ""
+echo "3. Testing POST without auth (should return 401 with CORS headers)"
+echo "-------------------------------------------------------------------"
+curl -i -X POST \
+  -H "Origin: $LOVABLE_ORIGIN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "test"}' \
+  "$API_URL/api/v1/workspaces/123/api_keys"
+
+echo ""
+echo ""
+echo "Expected Results:"
+echo "- OPTIONS should return 200 OK with CORS headers"
+echo "- POST should return 401 but still include CORS headers"
+echo "- Access-Control-Allow-Origin should match the request origin"
+echo "- Access-Control-Allow-Headers should include x-workspace-id"
+echo "- NO Access-Control-Allow-Credentials header (JWT-only auth)"
+
+# Kill server if we started it
+# kill $SERVER_PID 2>/dev/null

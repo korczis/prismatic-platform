@@ -31,7 +31,6 @@ defmodule SparklineWeb.Plugs.CORS do
     if origin in allowed_origins do
       conn
       |> put_resp_header("access-control-allow-origin", origin)
-      |> put_resp_header("access-control-allow-credentials", "true")
     else
       # For development, allow localhost origins and Lovable preview domains
       if origin &&
@@ -42,7 +41,6 @@ defmodule SparklineWeb.Plugs.CORS do
               String.contains?(origin, "lovableproject.com")) do
         conn
         |> put_resp_header("access-control-allow-origin", origin)
-        |> put_resp_header("access-control-allow-credentials", "true")
       else
         conn
       end
@@ -50,7 +48,7 @@ defmodule SparklineWeb.Plugs.CORS do
     |> put_resp_header("access-control-allow-methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
     |> put_resp_header(
       "access-control-allow-headers",
-      "authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with"
+      "authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with, x-workspace-id"
     )
     |> put_resp_header(
       "access-control-expose-headers",

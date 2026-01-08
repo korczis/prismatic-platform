@@ -10,7 +10,6 @@ defmodule SparklineWeb.Plugs.CORSTest do
         |> CORS.call([])
 
       assert get_resp_header(conn, "access-control-allow-origin") == ["https://app.lovable.dev"]
-      assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
     test "allows requests from lovable.app domains", %{conn: conn} do
@@ -22,8 +21,6 @@ defmodule SparklineWeb.Plugs.CORSTest do
       assert get_resp_header(conn, "access-control-allow-origin") == [
                "https://id-preview.lovable.app"
              ]
-
-      assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
     test "allows requests from any lovable.app subdomain", %{conn: conn} do
@@ -36,7 +33,6 @@ defmodule SparklineWeb.Plugs.CORSTest do
                "https://test-app.lovable.app"
              ]
 
-      assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
     test "allows requests from lovableproject.com preview domains", %{conn: conn} do
@@ -51,7 +47,6 @@ defmodule SparklineWeb.Plugs.CORSTest do
       assert get_resp_header(conn, "access-control-allow-origin") ==
                ["https://1e316acd-3789-4da6-aa1e-e26c3a0fe4b9.lovableproject.com"]
 
-      assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
     test "allows requests from any lovableproject.com subdomain", %{conn: conn} do
@@ -63,7 +58,6 @@ defmodule SparklineWeb.Plugs.CORSTest do
       assert get_resp_header(conn, "access-control-allow-origin") ==
                ["https://test-preview.lovableproject.com"]
 
-      assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
     test "allows requests from localhost", %{conn: conn} do
@@ -73,7 +67,6 @@ defmodule SparklineWeb.Plugs.CORSTest do
         |> CORS.call([])
 
       assert get_resp_header(conn, "access-control-allow-origin") == ["http://localhost:3000"]
-      assert get_resp_header(conn, "access-control-allow-credentials") == ["true"]
     end
 
     test "handles OPTIONS preflight requests from lovableproject.com", %{conn: conn} do
@@ -107,13 +100,12 @@ defmodule SparklineWeb.Plugs.CORSTest do
       assert get_resp_header(conn, "access-control-allow-origin") == [
                "https://id-preview.lovable.app"
              ]
-
       assert get_resp_header(conn, "access-control-allow-methods") ==
                ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
 
       assert get_resp_header(conn, "access-control-allow-headers") ==
                [
-                 "authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with"
+                 "authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with, x-workspace-id"
                ]
     end
 
@@ -138,7 +130,7 @@ defmodule SparklineWeb.Plugs.CORSTest do
 
       assert get_resp_header(conn, "access-control-allow-headers") ==
                [
-                 "authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with"
+                 "authorization, content-type, accept, origin, user-agent, cache-control, x-requested-with, x-workspace-id"
                ]
 
       assert get_resp_header(conn, "access-control-expose-headers") ==

@@ -108,13 +108,13 @@ defmodule SparklineWeb.Router do
   end
 
   pipeline :jwt_auth do
-    plug SparklineWeb.Plugs.JwtAuth
+    plug SparklineWeb.Plugs.JwtAuthWithCORS
   end
 
   # JWT auth with workspace loading for billing/workspace operations
   pipeline :jwt_auth_with_workspace do
-    plug SparklineWeb.Plugs.JwtAuth
-    plug SparklineWeb.Plugs.LoadWorkspace
+    plug SparklineWeb.Plugs.JwtAuthWithCORS
+    plug SparklineWeb.Plugs.LoadWorkspaceWithCORS
   end
 
   pipeline :security do
