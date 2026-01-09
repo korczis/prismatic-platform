@@ -76,8 +76,6 @@ defmodule PrismaticTraits.Ethical.Opportunism do
       - Interact with others by considering the greater good alongside personal benefitHandles event and updates trait state.
     """
 
-  use PrismaticTraits.TraitBehaviour
-
   @impl true
   def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.7)

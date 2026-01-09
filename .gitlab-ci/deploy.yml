@@ -37,8 +37,8 @@ build:docker:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
     - echo "=== DOCKER BUILD WITH MULTI-CACHE STRATEGY ==="
-    - echo "Branch: ${CI_COMMIT_REF_NAME}"
-    - echo "SHA: ${CI_COMMIT_SHORT_SHA}"
+    - 'echo "Branch: ${CI_COMMIT_REF_NAME}"'
+    - 'echo "SHA: ${CI_COMMIT_SHORT_SHA}"'
     - echo ""
     - |
       # Create buildx builder with optimal settings

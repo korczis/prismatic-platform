@@ -113,8 +113,6 @@ defmodule PrismaticTraits.Cognitive.Ambitious do
 
   """
 
-  use PrismaticTraits.TraitBehaviour
-
   @impl true
   @doc """
   Generates dynamic prompt instructions based on current trait state.

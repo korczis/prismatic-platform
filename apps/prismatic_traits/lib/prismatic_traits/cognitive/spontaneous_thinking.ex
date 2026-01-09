@@ -114,8 +114,6 @@ defmodule PrismaticTraits.Cognitive.SpontaneousThinking do
 
   """
 
-  use PrismaticTraits.TraitBehaviour
-
   @impl true
   @doc """
   Generates dynamic prompt instructions based on current trait state.

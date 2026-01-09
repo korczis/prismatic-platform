@@ -91,18 +91,6 @@ defmodule PrismaticBrowser do
   @spec search_legal_proceedings(keyword()) ::
           {:ok, list(map())} | {:error, term()}
   @spec search_legal_proceedings(term()) :: term()
-  @doc """
-  Executes search legal proceedings.
-
-    iex> PrismaticBrowser.search_legal_proceedings([])
-    result
-
-    iex> PrismaticBrowser.search_legal_proceedings([])
-    result
-
-    iex> PrismaticBrowser.search_legal_proceedings([])
-    result
-  """
   def search_legal_proceedings(opts) do
     BrowserPool.execute(fn session ->
       InfoSoudCz.search_proceedings(session, opts)
@@ -124,18 +112,6 @@ defmodule PrismaticBrowser do
   @spec search_properties(keyword()) ::
           {:ok, list(map())} | {:error, term()}
   @spec search_properties(term()) :: term()
-  @doc """
-  Executes search properties.
-
-    iex> PrismaticBrowser.search_properties([])
-    result
-
-    iex> PrismaticBrowser.search_properties([])
-    result
-
-    iex> PrismaticBrowser.search_properties([])
-    result
-  """
   def search_properties(opts) do
     BrowserPool.execute(fn session ->
       CUZK.search_properties(session, opts)

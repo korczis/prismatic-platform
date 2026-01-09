@@ -112,8 +112,6 @@ defmodule PrismaticTraits.Cognitive.RigidPlanning do
 
   """
 
-  use PrismaticTraits.TraitBehaviour
-
   @impl true
   @doc """
   Generates dynamic prompt instructions based on current trait state.
