@@ -404,6 +404,17 @@ defmodule SparklineWeb.Router do
       post "/reset_subscription", BillingSandboxController, :reset_subscription
     end
 
+    # Development credit granting endpoint for Swagger UI testing (JWT auth required)
+    # CRITICAL: This endpoint is ONLY available in dev/staging environments
+    # Production access is blocked at multiple levels for safety
+    if Application.compile_env(:sparkline, :environment, :dev) in [:dev, :staging, :test] do
+      scope "/api/v1/dev/credits", SparklineWeb.Api.V1.Dev do
+        pipe_through [:api, :api_spec, :jwt_auth_with_workspace]
+
+        post "/grant", CreditsController, :grant
+      end
+    end
+
     # Mailbox Preview needs to be in separate scope without the SparklineWeb alias
     scope "/dev" do
       pipe_through :browser

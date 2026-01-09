@@ -224,7 +224,7 @@ defmodule SparklineWeb.Api.V1.AuthController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Authentication"]
   )
 

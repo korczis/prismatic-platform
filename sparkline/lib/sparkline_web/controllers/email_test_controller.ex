@@ -33,6 +33,7 @@ defmodule SparklineWeb.EmailTestController do
     - Test email delivery before production use
     - Check email template rendering
     """,
+    security: [%{"ApiKeyBearerAuth" => []}],
     request_body:
       {"Email test request", "application/json",
        %OpenApiSpex.Reference{"$ref": "#/components/schemas/TestEmailRequest"},

@@ -37,7 +37,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -65,7 +65,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
       404 => {"Subscription not found", "application/json", ErrorResponse},
       401 => {"Not authenticated", "application/json", ErrorResponse}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -106,7 +106,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
       404 => {"Subscription not found", "application/json", ErrorResponse},
       401 => {"Not authenticated", "application/json", ErrorResponse}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -156,7 +156,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -221,7 +221,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -298,7 +298,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -339,7 +339,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -383,7 +383,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -410,7 +410,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -448,7 +448,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -483,7 +483,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -524,7 +524,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -562,7 +562,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -605,7 +605,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 
@@ -642,7 +642,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Not authenticated", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
   )
 

@@ -32,7 +32,7 @@ defmodule SparklineWeb.Api.V1.UserController do
       200 => {"User profile", "application/json", UserProfileResponse},
       401 => {"Not authenticated", "application/json", ErrorResponse}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["User Management"]
   )
 
@@ -57,7 +57,7 @@ defmodule SparklineWeb.Api.V1.UserController do
       401 => {"Not authenticated", "application/json", ErrorResponse},
       422 => {"Validation failed", "application/json", ErrorResponse}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["User Management"]
   )
 
@@ -87,7 +87,7 @@ defmodule SparklineWeb.Api.V1.UserController do
       401 => {"Invalid current password", "application/json", ErrorResponse},
       422 => {"Validation failed", "application/json", ErrorResponse}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["User Management"]
   )
 
@@ -120,7 +120,7 @@ defmodule SparklineWeb.Api.V1.UserController do
       200 => {"Account deleted", "application/json", MessageResponse},
       401 => {"Invalid password", "application/json", ErrorResponse}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["User Management"]
   )
 

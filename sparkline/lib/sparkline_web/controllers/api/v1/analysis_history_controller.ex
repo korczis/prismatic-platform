@@ -37,6 +37,7 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
         }
       }
     ],
+    security: [%{"ApiKeyBearerAuth" => []}],
     responses: %{
       200 =>
         {"Analysis history retrieved", "application/json",
@@ -125,6 +126,7 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
         }
       }
     ],
+    security: [%{"ApiKeyBearerAuth" => []}],
     responses: %{
       204 => "Analysis deleted successfully",
       401 =>

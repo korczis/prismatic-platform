@@ -33,7 +33,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       401 => {"Not authenticated", "application/json", ErrorResponse},
       too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
     },
-    security: [%{"ApiKeyAuth" => []}],
+    security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analysis"]
   )
 
@@ -88,7 +88,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       404 => {"Analysis not found", "application/json", ErrorResponse},
       401 => {"Not authenticated", "application/json", ErrorResponse}
     },
-    security: [%{"ApiKeyAuth" => []}],
+    security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analysis"]
   )
 
@@ -130,7 +130,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       200 => {"Analyses list", "application/json", AnalysisListResponse},
       401 => {"Not authenticated", "application/json", ErrorResponse}
     },
-    security: [%{"ApiKeyAuth" => []}],
+    security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analysis"]
   )
 
@@ -173,7 +173,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       404 => {"Analysis not found", "application/json", ErrorResponse},
       401 => {"Not authenticated", "application/json", ErrorResponse}
     },
-    security: [%{"ApiKeyAuth" => []}],
+    security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analysis"]
   )
 
@@ -213,7 +213,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       401 => {"Not authenticated", "application/json", ErrorResponse},
       too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
     },
-    security: [%{"ApiKeyAuth" => []}],
+    security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analysis"]
   )
 
@@ -253,7 +253,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       200 => {"Statistics retrieved", "application/json", AnalysisStatsResponse},
       401 => {"Not authenticated", "application/json", ErrorResponse}
     },
-    security: [%{"ApiKeyAuth" => []}],
+    security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analysis"]
   )
 

@@ -63,47 +63,34 @@ defmodule SparklineWeb.ApiSpec do
             scheme: "bearer",
             bearerFormat: "JWT",
             description: """
-            JWT Bearer token authentication.
+            JWT Bearer token authentication for user-authenticated endpoints.
 
             To authenticate:
             1. Call POST /api/v1/auth/login with your email and password
             2. Copy the 'access_token' from the response
             3. Click the 'Authorize' button at the top of this page
-            4. Paste the token (without 'Bearer' prefix) and click 'Authorize'
+            4. In the BearerAuth field, paste the token (without 'Bearer' prefix)
+            5. Click 'Authorize'
 
-            The token will be automatically included in all subsequent requests.
+            The token will be sent as: Authorization: Bearer eyJ...
+            Used for: Billing, User Profile, Workspace Management endpoints
             """
           },
-          "ApiKeyAuth" => %OpenApiSpex.SecurityScheme{
-            type: "apiKey",
-            in: "header",
-            name: "X-API-Key",
-            description: """
-            API Key authentication for programmatic access.
-
-            To use API Key:
-            1. Generate an API key from your workspace settings
-            2. Click the 'Authorize' button at the top of this page
-            3. Enter your API key in the ApiKeyAuth field
-            4. Click 'Authorize'
-
-            The API key will be automatically included as X-API-Key header.
-            """
-          },
-          "JwtAuth" => %OpenApiSpex.SecurityScheme{
+          "ApiKeyBearerAuth" => %OpenApiSpex.SecurityScheme{
             type: "http",
             scheme: "bearer",
-            bearerFormat: "JWT",
+            bearerFormat: "API_KEY",
             description: """
-            JWT Bearer token authentication (alias for BearerAuth).
+            API Key authentication using Bearer scheme for programmatic access.
 
-            To authenticate:
-            1. Call POST /api/v1/auth/login with your email and password
-            2. Copy the 'access_token' from the response
-            3. Click the 'Authorize' button at the top of this page
-            4. Paste the token (without 'Bearer' prefix) and click 'Authorize'
+            To authenticate with API Key:
+            1. Generate an API key from your workspace settings or use the provisioning endpoint
+            2. Click the 'Authorize' button at the top of this page
+            3. In the ApiKeyBearerAuth field, enter your API key (without 'Bearer' prefix)
+            4. Click 'Authorize'
 
-            The token will be automatically included in all subsequent requests.
+            The API key will be sent as: Authorization: Bearer sk_...
+            Used for: Analysis endpoints (/api/sparkline/v1/analyze, /api/v1/analyze)
             """
           }
         },
@@ -199,11 +186,7 @@ defmodule SparklineWeb.ApiSpec do
           "UserErrorResponse" => UserApi.ErrorResponse.schema()
         }
       },
-      security: [
-        # Default security - can be overridden per operation
-        %{"BearerAuth" => []},
-        %{"ApiKeyAuth" => []}
-      ],
+      # No default security - each endpoint must declare its own
       tags: [
         %{
           name: "Authentication",

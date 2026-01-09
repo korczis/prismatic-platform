@@ -4672,21 +4672,15 @@
       }
     },
     "securitySchemes": {
-      "ApiKeyAuth": {
-        "description": "API Key authentication for programmatic access.\n\nTo use API Key:\n1. Generate an API key from your workspace settings\n2. Click the 'Authorize' button at the top of this page\n3. Enter your API key in the ApiKeyAuth field\n4. Click 'Authorize'\n\nThe API key will be automatically included as X-API-Key header.\n",
-        "in": "header",
-        "name": "X-API-Key",
-        "type": "apiKey"
-      },
-      "BearerAuth": {
-        "bearerFormat": "JWT",
-        "description": "JWT Bearer token authentication.\n\nTo authenticate:\n1. Call POST /api/v1/auth/login with your email and password\n2. Copy the 'access_token' from the response\n3. Click the 'Authorize' button at the top of this page\n4. Paste the token (without 'Bearer' prefix) and click 'Authorize'\n\nThe token will be automatically included in all subsequent requests.\n",
+      "ApiKeyBearerAuth": {
+        "bearerFormat": "API_KEY",
+        "description": "API Key authentication using Bearer scheme for programmatic access.\n\nTo authenticate with API Key:\n1. Generate an API key from your workspace settings or use the provisioning endpoint\n2. Click the 'Authorize' button at the top of this page\n3. In the ApiKeyBearerAuth field, enter your API key (without 'Bearer' prefix)\n4. Click 'Authorize'\n\nThe API key will be sent as: Authorization: Bearer sk_...\nUsed for: Analysis endpoints (/api/sparkline/v1/analyze, /api/v1/analyze)\n",
         "scheme": "bearer",
         "type": "http"
       },
-      "JwtAuth": {
+      "BearerAuth": {
         "bearerFormat": "JWT",
-        "description": "JWT Bearer token authentication (alias for BearerAuth).\n\nTo authenticate:\n1. Call POST /api/v1/auth/login with your email and password\n2. Copy the 'access_token' from the response\n3. Click the 'Authorize' button at the top of this page\n4. Paste the token (without 'Bearer' prefix) and click 'Authorize'\n\nThe token will be automatically included in all subsequent requests.\n",
+        "description": "JWT Bearer token authentication for user-authenticated endpoints.\n\nTo authenticate:\n1. Call POST /api/v1/auth/login with your email and password\n2. Copy the 'access_token' from the response\n3. Click the 'Authorize' button at the top of this page\n4. In the BearerAuth field, paste the token (without 'Bearer' prefix)\n5. Click 'Authorize'\n\nThe token will be sent as: Authorization: Bearer eyJ...\nUsed for: Billing, User Profile, Workspace Management endpoints\n",
         "scheme": "bearer",
         "type": "http"
       }
@@ -4797,6 +4791,11 @@
             "description": "Analysis failed"
           }
         },
+        "security": [
+          {
+            "ApiKeyBearerAuth": []
+          }
+        ],
         "summary": "Analyze content using Sparkline CORE engine",
         "tags": [
           "Sparkline CORE Analysis"
@@ -4854,6 +4853,11 @@
             "description": "Internal server error"
           }
         },
+        "security": [
+          {
+            "ApiKeyBearerAuth": []
+          }
+        ],
         "summary": "Get analysis history",
         "tags": [
           "Analysis History"
@@ -5143,6 +5147,11 @@
             "description": "Internal server error"
           }
         },
+        "security": [
+          {
+            "ApiKeyBearerAuth": []
+          }
+        ],
         "summary": "Delete an analysis",
         "tags": [
           "Analysis History"
@@ -5278,7 +5287,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Cancel subscription",
@@ -5325,7 +5334,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Get current subscription",
@@ -5375,7 +5384,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Update subscription plan",
@@ -5423,7 +5432,7 @@
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiKeyBearerAuth": []
           }
         ],
         "summary": "Delete analysis",
@@ -5474,7 +5483,7 @@
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiKeyBearerAuth": []
           }
         ],
         "summary": "Get analysis result",
@@ -5543,7 +5552,7 @@
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiKeyBearerAuth": []
           }
         ],
         "summary": "Retry failed analysis",
@@ -5637,7 +5646,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "List payment methods",
@@ -5695,7 +5704,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Add payment method",
@@ -5838,7 +5847,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Change password",
@@ -5896,7 +5905,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Get usage statistics",
@@ -5956,7 +5965,7 @@
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiKeyBearerAuth": []
           }
         ],
         "summary": "Create content analysis",
@@ -6000,7 +6009,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Delete user account",
@@ -6033,7 +6042,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Get current user profile",
@@ -6083,7 +6092,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Update user profile",
@@ -6143,7 +6152,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Create checkout session",
@@ -6201,7 +6210,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "List invoices",
@@ -6315,7 +6324,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Get specific invoice",
@@ -6409,7 +6418,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Set default payment method",
@@ -6444,7 +6453,7 @@
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiKeyBearerAuth": []
           }
         ],
         "summary": "Get analysis statistics",
@@ -6640,7 +6649,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Remove payment method",
@@ -6708,6 +6717,11 @@
             "description": "Server error"
           }
         },
+        "security": [
+          {
+            "ApiKeyBearerAuth": []
+          }
+        ],
         "summary": "Send test email via Mailgun",
         "tags": [
           "Email Testing"
@@ -6824,7 +6838,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Get available plans",
@@ -6863,7 +6877,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Logout user",
@@ -6968,7 +6982,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Create customer portal session",
@@ -7022,7 +7036,7 @@
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiKeyBearerAuth": []
           }
         ],
         "summary": "List analyses",
@@ -7081,7 +7095,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Check quota status",
@@ -7135,6 +7149,66 @@
         ]
       }
     },
+    "/api/v1/dev/credits/grant": {
+      "post": {
+        "callbacks": {},
+        "description": "Grants test credits to the authenticated user's workspace for testing purposes.\n\n**⚠️ WARNING: This endpoint is ONLY available in development and staging environments.**\n\nThis endpoint will NEVER be accessible in production. Multiple safety layers ensure\nproduction environment protection.\n\n## Usage\n\n1. Authenticate with JWT token (via /api/v1/auth/login)\n2. Call this endpoint with desired credit amount\n3. Credits are immediately added to your workspace\n4. Use credits for analysis testing\n\n## Example Workflow\n\n```\n1. POST /api/v1/auth/login → Get JWT token\n2. POST /api/v1/dev/credits/grant → Add test credits\n3. POST /api/v1/analyze → Test analysis with credits\n```\n",
+        "operationId": "SparklineWeb.Api.V1.Dev.CreditsController.grant",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": "Elixir.SparklineWeb.Schemas.Dev.CreditGrantRequest"
+            }
+          },
+          "description": "Credit grant request",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.Dev.CreditGrantResponse"
+              }
+            },
+            "description": "Credits granted successfully"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": "map"
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "map"
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": "map"
+              }
+            },
+            "description": "Environment protection - production access denied"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Grant test credits (DEV/STAGING ONLY)",
+        "tags": [
+          "Development Tools"
+        ]
+      }
+    },
     "/api/v1/billing/reconciliation": {
       "get": {
         "callbacks": {},
@@ -7184,7 +7258,7 @@
         },
         "security": [
           {
-            "JwtAuth": []
+            "BearerAuth": []
           }
         ],
         "summary": "Generate reconciliation report",
@@ -7286,14 +7360,7 @@
       }
     }
   },
-  "security": [
-    {
-      "BearerAuth": []
-    },
-    {
-      "ApiKeyAuth": []
-    }
-  ],
+  "security": [],
   "servers": [
     {
       "url": "http://localhost:4000",

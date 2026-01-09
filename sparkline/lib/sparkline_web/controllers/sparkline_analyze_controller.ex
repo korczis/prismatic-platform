@@ -90,6 +90,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     - Platform-specific content adaptation
     - A/B testing scenarios with counterfactual analysis
     """,
+    security: [%{"ApiKeyBearerAuth" => []}],
     parameters: [
       %OpenApiSpex.Parameter{
         name: :interpret,
