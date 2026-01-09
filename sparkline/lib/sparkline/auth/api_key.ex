@@ -33,6 +33,7 @@ defmodule Sparkline.Auth.ApiKey do
 
   @doc false
   def changeset(api_key, attrs) do
+    # Ecto.Changeset.cast handles both string and atom keys
     api_key
     |> cast(attrs, [
       :workspace_id,
