@@ -159,6 +159,13 @@ defmodule SparklineWeb.Router do
     post "/dodo", BillingController, :process_dodo_webhook
   end
 
+  # Credits webhook endpoints
+  scope "/api/v1/credits/webhooks", SparklineWeb.Api.V1 do
+    pipe_through :api
+
+    post "/credits", CreditsController, :webhook
+  end
+
   scope "/", SparklineWeb do
     pipe_through :browser
 
@@ -302,6 +309,13 @@ defmodule SparklineWeb.Router do
     resources "/workspaces", WorkspaceController do
       resources "/members", WorkspaceMemberController
       resources "/api_keys", ApiKeyController
+    end
+
+    # Credits management (requires workspace context)
+    scope "/credits" do
+      get "/packages", CreditsController, :packages
+      post "/purchase", CreditsController, :purchase
+      get "/balance", CreditsController, :balance
     end
 
     # Billing management (requires workspace context)

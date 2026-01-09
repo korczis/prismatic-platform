@@ -55,7 +55,7 @@ defmodule SparklineWeb.ApiSpec do
       servers: [
         Server.from_endpoint(Endpoint)
       ],
-      paths: OpenApiSpex.Paths.from_router(Router),
+      paths: filter_paths(OpenApiSpex.Paths.from_router(Router)),
       components: %OpenApiSpex.Components{
         securitySchemes: %{
           "BearerAuth" => %OpenApiSpex.SecurityScheme{
@@ -189,30 +189,57 @@ defmodule SparklineWeb.ApiSpec do
       # No default security - each endpoint must declare its own
       tags: [
         %{
+          name: "Analyze",
+          description: "Content analysis and processing with CORE engine"
+        },
+        %{
+          name: "Credits",
+          description: "Credit management and purchase operations"
+        },
+        %{
+          name: "Payments",
+          description: "Payment methods and checkout operations"
+        },
+        %{
+          name: "Invoices",
+          description: "Invoice management and history"
+        },
+        %{
+          name: "Webhooks",
+          description: "Webhook endpoints for payment processors"
+        },
+        %{
           name: "Authentication",
           description: "User authentication and session management"
         },
         %{
-          name: "Billing",
-          description: "Subscription, payment, and billing operations"
-        },
-        %{
-          name: "Analysis",
-          description: "Content analysis and processing"
-        },
-        %{
           name: "User Management",
           description: "User profile and account management"
-        },
-        %{
-          name: "Email Testing",
-          description: "Email delivery testing and verification"
-        },
-        %{
-          name: "Lovable Integration",
-          description: "API key provisioning for Lovable frontend integration"
         }
       ]
     }
+  end
+
+  # Filters out legacy subscription/plan endpoints from the OpenAPI spec.
+  # This function removes endpoints that use legacy subscription terminology
+  # and keeps only credit-based billing endpoints.
+  defp filter_paths(paths) do
+    # List of endpoints to exclude from the OpenAPI spec
+    excluded_endpoints = [
+      # Legacy subscription/plan endpoints - MUST BE HIDDEN
+      "/api/v1/billing/subscription",      # GET/PUT/DELETE subscription operations
+      "/api/v1/billing/plans",              # GET plans listing
+      "/api/v1/dev/billing/reset_subscription"  # Dev sandbox subscription reset
+    ]
+
+    paths
+    |> Enum.reject(fn {path, _path_item} ->
+      # Check if the path should be excluded
+      Enum.any?(excluded_endpoints, fn excluded ->
+        # Match exact path or path with parameters (e.g., /api/v1/billing/subscription/{id})
+        path == excluded || String.starts_with?(path, excluded <> "/")
+      end)
+    end)
+    |> Map.new()
   end
 end

@@ -112,7 +112,7 @@ defmodule SparklineWeb.Plugs.QuotaEnforcer do
             details: %{
               required_credits: 1,
               event_type: event_type,
-              upgrade_url: "/billing/plans"
+              upgrade_url: "/app/billing/credits"
             }
           }
         })
