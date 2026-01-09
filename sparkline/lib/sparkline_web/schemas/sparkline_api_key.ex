@@ -15,16 +15,16 @@ defmodule SparklineWeb.Schemas.SparklineApiKey do
       title: "SparklineApiKeyProvisionRequest",
       description: "Optional request body for API key provisioning",
       type: :object,
+      additionalProperties: false,
       properties: %{
         workspace_id: %Schema{
           type: :string,
           format: :uuid,
-          description: "Workspace ID (optional if provided via X-Workspace-ID header)"
+          description: "Workspace ID (optional if provided via X-Workspace-ID header)",
+          nullable: true
         }
       },
-      example: %{
-        "workspace_id" => "550e8400-e29b-41d4-a716-446655440000"
-      }
+      example: %{}
     })
   end
 

@@ -28,7 +28,12 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
     Idempotent API key provisioning endpoint designed for Lovable frontend integration.
     Returns existing key status if "Lovable Integration" key exists, creates one if not.
     """,
-    request_body: {"Optional request body", "application/json", ProvisionRequest},
+    request_body: {
+      "Optional request body",
+      "application/json",
+      %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyProvisionRequest"},
+      required: false
+    },
     parameters: [
       workspace_id: [
         in: :header,
@@ -38,12 +43,13 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
         required: false
       ]
     ],
-    responses: [
-      ok: {"Key exists", "application/json", ProvisionExistsResponse},
-      created: {"Key created", "application/json", ProvisionCreatedResponse},
-      unauthorized: {"Unauthorized", "application/json", ErrorResponse},
-      unprocessable_entity: {"Validation error", "application/json", ErrorResponse}
-    ],
+    responses: %{
+      200 => {"Key exists", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyExistsResponse"}},
+      201 => {"Key created", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyCreatedResponse"}},
+      401 => {"Unauthorized", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyErrorResponse"}},
+      422 => {"Validation error", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyErrorResponse"}}
+    },
+    security: [%{"BearerAuth" => []}],
     tags: ["Lovable Integration"]
 
   @doc """

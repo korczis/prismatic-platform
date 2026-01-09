@@ -12,7 +12,8 @@ defmodule SparklineWeb.ApiSpec do
     AuthApi,
     BillingApi,
     UserApi,
-    EmailTestApi
+    EmailTestApi,
+    SparklineApiKey
   }
 
   @behaviour OpenApi
@@ -117,6 +118,12 @@ defmodule SparklineWeb.ApiSpec do
           "TestEmailResponse" => EmailTestApi.TestEmailResponse.schema(),
           "EmailTestErrorResponse" => EmailTestApi.ErrorResponse.schema(),
 
+          # Sparkline API Key Provisioning schemas
+          "SparklineApiKeyProvisionRequest" => SparklineApiKey.ProvisionRequest.schema(),
+          "SparklineApiKeyCreatedResponse" => SparklineApiKey.ProvisionCreatedResponse.schema(),
+          "SparklineApiKeyExistsResponse" => SparklineApiKey.ProvisionExistsResponse.schema(),
+          "SparklineApiKeyErrorResponse" => SparklineApiKey.ErrorResponse.schema(),
+
           # Analysis API schemas
           "AnalysisCreateRequest" => AnalysisApi.AnalysisCreateRequest.schema(),
           "PlatformIntelligence" => AnalysisApi.PlatformIntelligence.schema(),
@@ -217,6 +224,10 @@ defmodule SparklineWeb.ApiSpec do
         %{
           name: "Email Testing",
           description: "Email delivery testing and verification"
+        },
+        %{
+          name: "Lovable Integration",
+          description: "API key provisioning for Lovable frontend integration"
         }
       ]
     }

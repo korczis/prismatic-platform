@@ -739,6 +739,38 @@
         "title": "AnalysisResult",
         "type": "object"
       },
+      "SparklineApiKeyErrorResponse": {
+        "description": "Error response",
+        "example": {
+          "error": {
+            "message": "No workspace specified. Please provide X-Workspace-ID header or workspace_id in request."
+          }
+        },
+        "properties": {
+          "error": {
+            "properties": {
+              "details": {
+                "additionalProperties": true,
+                "description": "Additional error details",
+                "type": "object"
+              },
+              "message": {
+                "description": "Error message",
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "SparklineApiKeyErrorResponse",
+        "type": "object"
+      },
       "UserErrorResponse": {
         "description": "Error response for user operations",
         "example": {
@@ -1275,6 +1307,21 @@
         "title": "SubscriptionData",
         "type": "object"
       },
+      "SparklineApiKeyProvisionRequest": {
+        "additionalProperties": false,
+        "description": "Optional request body for API key provisioning",
+        "example": {},
+        "properties": {
+          "workspace_id": {
+            "description": "Workspace ID (optional if provided via X-Workspace-ID header)",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "title": "SparklineApiKeyProvisionRequest",
+        "type": "object"
+      },
       "PlansResponse": {
         "description": "Available plans response",
         "properties": {
@@ -1547,7 +1594,7 @@
         "type": "object"
       },
       "UserProfileResponse": {
-        "description": "User profile with workspaces",
+        "description": "User profile",
         "example": {
           "data": {
             "user": {
@@ -1558,31 +1605,16 @@
               "last_sign_in_at": "2025-01-01T09:30:00Z",
               "sign_in_count": 42,
               "updated_at": "2025-01-01T09:30:00Z"
-            },
-            "workspaces": [
-              {
-                "id": "ws_456",
-                "name": "Main Workspace",
-                "role": "owner",
-                "slug": "main-workspace",
-                "subscription_plan": "pro"
-              }
-            ]
+            }
           }
         },
         "properties": {
           "data": {
             "properties": {
-              "user": "Elixir.SparklineWeb.Schemas.UserApi.UserDetails",
-              "workspaces": {
-                "description": "User's workspaces",
-                "items": "Elixir.SparklineWeb.Schemas.UserApi.WorkspaceWithRole",
-                "type": "array"
-              }
+              "user": "Elixir.SparklineWeb.Schemas.UserApi.UserDetails"
             },
             "required": [
-              "user",
-              "workspaces"
+              "user"
             ],
             "type": "object"
           }
@@ -3144,6 +3176,35 @@
         "title": "PaymentMethodsResponse",
         "type": "object"
       },
+      "SparklineApiKeyCreatedResponse": {
+        "description": "Response containing newly created API key",
+        "example": {
+          "data": {
+            "key": "***REMOVED***"
+          }
+        },
+        "properties": {
+          "data": {
+            "properties": {
+              "key": {
+                "description": "The API key secret (only shown once)",
+                "example": "***REMOVED***",
+                "format": "password",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "SparklineApiKeyCreatedResponse",
+        "type": "object"
+      },
       "CancelSubscriptionRequest": {
         "description": "Subscription cancellation request",
         "example": {
@@ -4566,6 +4627,34 @@
         "title": "SparklineAnalyzeResponse",
         "type": "object"
       },
+      "SparklineApiKeyExistsResponse": {
+        "description": "Response indicating API key already exists",
+        "example": {
+          "data": {
+            "has_key": true
+          }
+        },
+        "properties": {
+          "data": {
+            "properties": {
+              "has_key": {
+                "description": "Indicates whether an API key exists",
+                "example": true,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "has_key"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "SparklineApiKeyExistsResponse",
+        "type": "object"
+      },
       "ForbiddenResponse": {
         "description": "Access forbidden",
         "properties": {
@@ -5921,7 +6010,7 @@
       },
       "get": {
         "callbacks": {},
-        "description": "Retrieve the authenticated user's profile and workspaces",
+        "description": "Retrieve the authenticated user's profile",
         "operationId": "SparklineWeb.Api.V1.UserController.me",
         "parameters": [],
         "responses": {
@@ -6625,6 +6714,86 @@
         ]
       }
     },
+    "/api/v1/sparkline_api_key": {
+      "post": {
+        "callbacks": {},
+        "description": "Idempotent API key provisioning endpoint designed for Lovable frontend integration.\nReturns existing key status if \"Lovable Integration\" key exists, creates one if not.\n",
+        "operationId": "SparklineWeb.Api.V1.SparklineApiKeyController.provision",
+        "parameters": [
+          {
+            "description": "Workspace ID for key provisioning",
+            "in": "header",
+            "name": "x-workspace-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SparklineApiKeyProvisionRequest"
+              }
+            }
+          },
+          "description": "Optional request body",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SparklineApiKeyExistsResponse"
+                }
+              }
+            },
+            "description": "Key exists"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SparklineApiKeyCreatedResponse"
+                }
+              }
+            },
+            "description": "Key created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SparklineApiKeyErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SparklineApiKeyErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Provision API key for Lovable integration",
+        "tags": [
+          "Lovable Integration"
+        ]
+      }
+    },
     "/api/v1/billing/plans": {
       "get": {
         "callbacks": {},
@@ -7151,6 +7320,10 @@
     {
       "description": "Email delivery testing and verification",
       "name": "Email Testing"
+    },
+    {
+      "description": "API key provisioning for Lovable frontend integration",
+      "name": "Lovable Integration"
     }
   ]
 }
