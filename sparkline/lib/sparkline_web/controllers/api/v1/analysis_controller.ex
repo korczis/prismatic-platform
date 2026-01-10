@@ -20,8 +20,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   action_fallback SparklineWeb.FallbackController
 
-  # Enforce quota before analysis actions
-  plug SparklineWeb.Plugs.QuotaEnforcer, [event_type: "analysis"] when action in [:create, :retry]
+  # NOTE: Credit charging moved to after-preflight validation for consistency
+  # with SparklineAnalyzeController credit charging policy
 
   operation(:create,
     summary: "Create content analysis",
@@ -34,7 +34,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
-    tags: ["Analysis"]
+    tags: ["Analyze"]
   )
 
   @doc """
@@ -89,7 +89,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       401 => {"Not authenticated", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
-    tags: ["Analysis"]
+    tags: ["Analyze"]
   )
 
   @doc """
@@ -131,7 +131,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       401 => {"Not authenticated", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
-    tags: ["Analysis"]
+    tags: ["Analyze"]
   )
 
   @doc """
@@ -174,7 +174,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       401 => {"Not authenticated", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
-    tags: ["Analysis"]
+    tags: ["Analyze"]
   )
 
   @doc """
@@ -214,7 +214,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
-    tags: ["Analysis"]
+    tags: ["Analyze"]
   )
 
   @doc """
@@ -254,7 +254,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       401 => {"Not authenticated", "application/json", ErrorResponse}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
-    tags: ["Analysis"]
+    tags: ["Analyze"]
   )
 
   @doc """

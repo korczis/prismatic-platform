@@ -165,27 +165,11 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     workspace_id = conn.assigns[:current_workspace_id]
     request_id = Ecto.UUID.generate()
 
-    # SECURITY: Check credits before any processing
+    # SECURITY: Check credits before any processing (but don't charge yet)
     case LedgerIntegration.check_quota(workspace_id, "analysis", 1) do
       {:ok, :within_quota, _} ->
-        # Consume credit atomically
-        try do
-          LedgerIntegration.consume_credits!(workspace_id, request_id)
-          # Continue with analysis...
-          perform_analysis(conn, params, request_id)
-        rescue
-          Sparkline.Billing.InsufficientCreditsException ->
-            conn
-            |> put_status(:payment_required)
-            |> JsonUtils.safe_json(%{
-              error: %{
-                code: "insufficient_credits",
-                message: "No credits available. Please purchase credits.",
-                upgrade_url: "/billing"
-              }
-            })
-            |> halt()
-        end
+        # Continue with analysis, will charge after preflight success
+        perform_analysis(conn, params, request_id, workspace_id)
 
       {:error, :quota_exceeded, _} ->
         conn
@@ -202,55 +186,81 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   end
 
   # Extract main analysis logic to separate function
-  defp perform_analysis(conn, params, request_id) do
+  defp perform_analysis(conn, params, request_id, workspace_id) do
     # Create canonical input with request_id
     input = Input.from_params(params) |> Map.put(:request_id, request_id)
 
     # Check for interpret query parameter
     interpret = params["interpret"] == "true" || params["interpret"] == true
 
-    with {:ok, validated_input} <- Input.validate(input),
-         :ok <- check_for_nonsense_input(validated_input),
-         {:ok, enriched_input} <- process_image_if_present(validated_input),
-         analysis <- build_analysis_from_input(enriched_input),
-         {:ok, result} <- execute_analysis(analysis, enriched_input) do
-      response = format_response(result, enriched_input, interpret)
-
-      # Save successful analysis to history if authenticated
-      save_analysis_to_history(conn, enriched_input, result, response)
-
-      conn
-      |> put_status(:ok)
-      |> JsonUtils.safe_json(response)
-    else
-      {:error, {:nonsense_input, reason}} ->
+    # Check if this is a technical rejection before processing
+    case check_technical_rejection_rate_limit(workspace_id, conn) do
+      {:error, :rate_limited} ->
+        # Return 429 for rate-limited technical rejections
         conn
-        |> put_status(:ok)
-        |> JsonUtils.safe_json(build_nonsense_response(reason, input, params))
 
-      {:error, :invalid_content} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "invalid_content",
-            message: "Content field is required and must be a non-empty string",
-            details: "Provide content text between 1 and 10,000 characters"
-          }
-        })
+      :ok ->
+        # Continue with normal processing
+        with {:ok, validated_input} <- Input.validate(input),
+             :ok <- check_for_nonsense_input(validated_input),
+             {:ok, enriched_input} <- process_image_if_present(validated_input, workspace_id),
+             :ok <- charge_credit_after_preflight(workspace_id, request_id),
+             analysis <- build_analysis_from_input(enriched_input),
+             {:ok, result} <- execute_analysis(analysis, enriched_input) do
+          response = format_response(result, enriched_input, interpret)
 
-      {:error, :no_image_provided} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "missing_input",
-            message: "Image-only analysis requires either image_url or image_data",
-            details: "Provide an HTTPS image URL or base64-encoded data URI"
-          }
-        })
+          # Save successful analysis to history if authenticated
+          save_analysis_to_history(conn, enriched_input, result, response)
 
-      {:error, :content_too_long} ->
+          conn
+          |> put_status(:ok)
+          |> JsonUtils.safe_json(response)
+        else
+          {:error, {:nonsense_input, reason}} ->
+            # Nonsense input doesn't count as technical rejection
+            conn
+            |> put_status(:ok)
+            |> JsonUtils.safe_json(build_nonsense_response(reason, input, params))
+
+          {:error, {:technical_rejection, reason}} ->
+            # Record technical rejection and check rate limit
+            handle_technical_rejection(conn, workspace_id, reason, input)
+
+          {:error, :insufficient_credits} ->
+            conn
+            |> put_status(:payment_required)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "insufficient_credits",
+                message: "No credits available. Please purchase credits.",
+                upgrade_url: "/billing"
+              }
+            })
+            |> halt()
+
+          {:error, :invalid_content} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "invalid_content",
+                message: "Content field is required and must be a non-empty string",
+                details: "Provide content text between 1 and 10,000 characters"
+              }
+            })
+
+          {:error, :no_image_provided} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "missing_input",
+                message: "Image-only analysis requires either image_url or image_data",
+                details: "Provide an HTTPS image URL or base64-encoded data URI"
+              }
+            })
+
+          {:error, :content_too_long} ->
         conn
         |> put_status(:bad_request)
         |> JsonUtils.safe_json(%{
@@ -505,10 +515,10 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           }
         })
 
-      {:error, :image_resize_timeout} ->
-        conn
-        |> put_status(:ok)
-        |> JsonUtils.safe_json(%{
+          {:error, :image_resize_timeout} ->
+            conn
+            |> put_status(:ok)
+            |> JsonUtils.safe_json(%{
           meta: %{
             engine_version: "1.3.0",
             request_id: Map.get(params, "request_id", Ecto.UUID.generate()),
@@ -637,26 +647,36 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           }
         })
 
-      {:error, reason} ->
-        Logger.error("Sparkline CORE analysis failed", error: reason)
+          {:error, reason} ->
+            Logger.error("Sparkline CORE analysis failed", error: reason)
 
-        conn
-        |> put_status(:internal_server_error)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "analysis_failed",
-            message: "Analysis engine encountered an error",
-            details: "Check request format and try again"
-          }
-        })
+            conn
+            |> put_status(:internal_server_error)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "analysis_failed",
+                message: "Analysis engine encountered an error",
+                details: "Check request format and try again"
+              }
+            })
+        end
     end
   end
 
   # Private helper functions
 
-  defp process_image_if_present(%Input{} = input) do
+  defp process_image_if_present(%Input{} = input, _workspace_id) do
     if Input.requires_vision?(input) do
-      process_image_input(input)
+      case process_image_input(input) do
+        {:error, reason} = error ->
+          if is_technical_rejection_error(reason) do
+            {:error, {:technical_rejection, reason}}
+          else
+            error
+          end
+        other ->
+          other
+      end
     else
       {:ok, input}
     end
@@ -2188,7 +2208,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       attrs = %{
         workspace_id: workspace_id,
         user_id: Map.get(conn.assigns, :current_user_id),
-        api_key_id: get_in(conn.assigns, [:current_api_key, :id]),
+        api_key_id: Map.get(conn.assigns[:current_api_key] || %{}, :id),
         input_type: to_string(input.input_type),
         input_content: input.content || "[Image-only content]",
         input_metadata: %{
@@ -2234,5 +2254,123 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     parts = [decision, score_str, conf_str] |> Enum.reject(&is_nil/1)
     Enum.join(parts, ", ")
+  end
+
+  # New helper functions for credit fix
+
+  defp check_technical_rejection_rate_limit(workspace_id, _conn) do
+    alias Sparkline.Auth.TechnicalRejectRateLimiter
+    TechnicalRejectRateLimiter.check(workspace_id)
+  end
+
+  defp charge_credit_after_preflight(workspace_id, request_id) do
+    # Charge credit after successful preflight
+    try do
+      LedgerIntegration.consume_credits!(workspace_id, request_id)
+      :ok
+    rescue
+      Sparkline.Billing.InsufficientCreditsException ->
+        {:error, :insufficient_credits}
+    end
+  end
+
+  defp handle_technical_rejection(conn, workspace_id, reason, input, response_body \\ nil) do
+    alias Sparkline.Auth.TechnicalRejectRateLimiter
+
+    # Record the technical rejection
+    TechnicalRejectRateLimiter.record_rejection(workspace_id)
+
+    # Check if we're now rate limited
+    case TechnicalRejectRateLimiter.check(workspace_id) do
+      {:error, :rate_limited} ->
+        # Get status for retry-after header
+        status = TechnicalRejectRateLimiter.get_status(workspace_id)
+        retry_after = TechnicalRejectRateLimiter.get_retry_after()
+
+        conn
+        |> put_status(429)
+        |> put_resp_header("retry-after", to_string(retry_after))
+        |> put_resp_header("x-rate-limit-limit", "10")
+        |> put_resp_header("x-rate-limit-remaining", "0")
+        |> put_resp_header("x-rate-limit-reset", to_string(status.resets_at))
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "too_many_technical_rejects",
+            message: "Too many failed image processing attempts. Please verify your images meet requirements.",
+            retry_after_seconds: retry_after
+          }
+        })
+        |> halt()
+
+      :ok ->
+        # Still under limit, return normal technical rejection response
+        if response_body do
+          conn
+          |> put_status(:ok)
+          |> JsonUtils.safe_json(response_body)
+        else
+          # Build default technical rejection response
+          conn
+          |> put_status(:ok)
+          |> JsonUtils.safe_json(build_technical_rejection_response(reason, input))
+        end
+    end
+  end
+
+  defp build_technical_rejection_response(reason, input) do
+    request_id = input.request_id
+
+    %{
+      meta: %{
+        engine_version: "1.3.0",
+        request_id: request_id,
+        deterministic: true,
+        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        processing_time_ms: 0,
+        input_type: "technical_rejection",
+        vision_analyzed: false,
+        vision: %{
+          status: "not_analyzed",
+          reason: to_string(reason),
+          provider: nil,
+          duration_ms: nil,
+          confidence: nil
+        }
+      },
+      analysis: %{
+        decision: "cannot_analyze",
+        decision_label: "Cannot Analyze",
+        reason: to_string(reason),
+        message: get_technical_rejection_message(reason),
+        score: nil,
+        confidence: nil,
+        uncertainty: nil
+      }
+    }
+  end
+
+  defp get_technical_rejection_message(reason) do
+    case reason do
+      :image_resize_timeout ->
+        "Image processing timed out. Please try a smaller image."
+      :image_resize_failed ->
+        "Image processing failed. Please try a different image."
+      :vision_provider_unavailable ->
+        "Vision analysis service is temporarily unavailable."
+      _ ->
+        "Technical error occurred during processing."
+    end
+  end
+
+  defp is_technical_rejection_error(reason) do
+    reason in [
+      :image_resize_timeout,
+      :image_resize_failed,
+      :image_processing_failed,
+      :vision_provider_unavailable,
+      :vision_provider_required,
+      :anthropic_api_key_missing,
+      :openai_api_key_missing
+    ]
   end
 end

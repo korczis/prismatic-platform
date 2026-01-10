@@ -62,8 +62,9 @@ defmodule Sparkline.Application do
       Sparkline.Services.HealthCheck,
       Sparkline.Services.Telemetry,
 
-      # Rate Limiter
+      # Rate Limiters
       Sparkline.Auth.RateLimiter,
+      Sparkline.Auth.TechnicalRejectRateLimiter,
 
       # HTTP Client for Image Ingestion
       {Finch, name: SparklineFinch},
