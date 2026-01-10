@@ -733,7 +733,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   # Extract vision analysis logic to reusable function
   defp analyze_vision(input, image_bytes) do
     # Track vision analysis telemetry
-    vision_start_time = System.monotonic_time(:native)
+    vision_start_time = System.monotonic_time()
 
     vision_metadata = %{
       request_id: input.request_id,

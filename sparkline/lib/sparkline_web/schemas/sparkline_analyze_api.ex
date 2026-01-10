@@ -262,6 +262,12 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
                 }
               }
             },
+            counterfactuals_total: %Schema{
+              type: :integer,
+              minimum: 0,
+              description: "Total number of counterfactual scenarios generated before truncation",
+              example: 5
+            },
             warnings: %Schema{
               type: :array,
               items: %Schema{
@@ -675,7 +681,7 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
         },
         counterfactuals: %Schema{
           type: :array,
-          description: "Counterfactual scenarios showing potential improvements",
+          description: "Top 3 counterfactual scenarios (maintained for backward compatibility)",
           items: %Schema{
             type: :object,
             required: [:change, :delta, :explanation, :confidence],
@@ -710,6 +716,70 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               delta: 12.5,
               explanation: "Data-driven posts perform better",
               confidence: 0.75
+            }
+          ]
+        },
+        counterfactuals_all: %Schema{
+          type: :array,
+          description: "All generated counterfactual scenarios (complete list without truncation)",
+          items: %Schema{
+            type: :object,
+            required: [:change, :delta, :explanation, :confidence],
+            properties: %{
+              change: %Schema{
+                type: :string,
+                description: "Suggested change to the content",
+                example: "Add specific metrics and data points"
+              },
+              delta: %Schema{
+                type: :number,
+                description: "Expected improvement in score",
+                example: 12.5
+              },
+              explanation: %Schema{
+                type: :string,
+                description: "Why this change would help",
+                example: "Data-driven posts see 40% higher engagement on LinkedIn"
+              },
+              confidence: %Schema{
+                type: :number,
+                minimum: 0.0,
+                maximum: 1.0,
+                description: "Confidence in this counterfactual prediction",
+                example: 0.75
+              }
+            }
+          },
+          example: [
+            %{
+              change: "Add specific metrics",
+              delta: 12.5,
+              explanation: "Data-driven posts perform better",
+              confidence: 0.75
+            },
+            %{
+              change: "Post during peak hours",
+              delta: 8.3,
+              explanation: "Optimal timing increases visibility",
+              confidence: 0.82
+            },
+            %{
+              change: "Include trending hashtags",
+              delta: 6.7,
+              explanation: "Improves discoverability",
+              confidence: 0.68
+            },
+            %{
+              change: "Add visual content",
+              delta: 5.2,
+              explanation: "Images increase engagement rate",
+              confidence: 0.71
+            },
+            %{
+              change: "Shorten content length",
+              delta: 3.4,
+              explanation: "Concise posts have better completion rates",
+              confidence: 0.65
             }
           ]
         },
@@ -762,7 +832,8 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             provider: "openai",
             duration_ms: 1250,
             confidence: 0.85
-          }
+          },
+          counterfactuals_total: 5
         },
         analysis: %{
           score: 85.5,
@@ -840,6 +911,38 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             delta: 12.5,
             explanation: "Data-driven posts see 40% higher engagement on LinkedIn",
             confidence: 0.75
+          }
+        ],
+        counterfactuals_all: [
+          %{
+            change: "Add specific metrics and data points",
+            delta: 12.5,
+            explanation: "Data-driven posts see 40% higher engagement on LinkedIn",
+            confidence: 0.75
+          },
+          %{
+            change: "Post during peak hours",
+            delta: 8.3,
+            explanation: "Optimal timing increases visibility by 30%",
+            confidence: 0.82
+          },
+          %{
+            change: "Include trending hashtags",
+            delta: 6.7,
+            explanation: "Improves discoverability in platform algorithms",
+            confidence: 0.68
+          },
+          %{
+            change: "Add visual content",
+            delta: 5.2,
+            explanation: "Images increase engagement rate by 20%",
+            confidence: 0.71
+          },
+          %{
+            change: "Shorten content length",
+            delta: 3.4,
+            explanation: "Concise posts have 15% better completion rates",
+            confidence: 0.65
           }
         ],
         explanations: %{

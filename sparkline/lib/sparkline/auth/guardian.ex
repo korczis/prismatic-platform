@@ -50,7 +50,7 @@ defmodule Sparkline.Auth.Guardian do
   @spec generate_tokens(User.t()) :: {:ok, String.t(), String.t()} | {:error, any()}
   def generate_tokens(%User{} = user) do
     with {:ok, access_token, _claims} <-
-           encode_and_sign(user, %{}, token_type: "access", ttl: {15, :minute}),
+           encode_and_sign(user, %{}, token_type: "access", ttl: {1, :hour}),
          # Add explicit "typ" claim to refresh tokens for security
          {:ok, refresh_token, _claims} <-
            encode_and_sign(user, %{"typ" => "refresh"}, token_type: "refresh", ttl: {7, :days}) do

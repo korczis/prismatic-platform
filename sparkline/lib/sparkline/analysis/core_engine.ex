@@ -1422,7 +1422,17 @@ defmodule Sparkline.Analysis.CoreEngine do
       end
 
     detected_text = Map.get(vision_traits, "detected_text", "")
-    vision_confidence = Map.get(vision_traits, "confidence", 0.5)
+    # CRITICAL: Extract FINAL confidence value from rich confidence object for API compliance
+    # VisionAnalyzer produces rich objects: %{final: 0.7, base: 0.8, adjustments: [...], provenance: "..."}
+    # API contract requires: trait_profile._vision_confidence must be simple FLOAT (0.0-1.0)
+    # This extraction prevents "object returned instead of number" regressions
+    vision_confidence_raw = case Map.get(vision_traits, "confidence", 0.5) do
+      %{"final" => final} when is_number(final) -> final
+      %{final: final} when is_number(final) -> final
+      conf when is_number(conf) -> conf
+      _ -> 0.5
+    end
+    vision_confidence = normalize_numeric(vision_confidence_raw)
     algorithmic_signals = Map.get(vision_traits, "algorithmic_signals", %{})
 
     # Derive traits from visual elements
@@ -1450,26 +1460,35 @@ defmodule Sparkline.Analysis.CoreEngine do
     merged_profile =
       base_profile
       |> Map.merge(vision_derived_traits, fn _key, base_val, vision_val ->
-        # Weighted average of base and vision traits
-        base_weighted = (base_val || 0.5) * text_weight
-        vision_weighted = (vision_val || 0.5) * vision_weight * vision_confidence
+        # CRITICAL FIX: Normalize values to floats before arithmetic operations
+        # This prevents "bad argument in arithmetic expression" errors
+        normalized_base = normalize_numeric(base_val, 0.5)
+        normalized_vision = normalize_numeric(vision_val, 0.5)
+
+        # Safe arithmetic operations with guaranteed float types
+        base_weighted = normalized_base * text_weight
+        vision_weighted = normalized_vision * vision_weight * vision_confidence
 
         Float.round(base_weighted + vision_weighted, 3)
       end)
 
     # Add vision-specific metadata
+    # Use raw confidence to match meta.vision.confidence.final (not normalized)
     Map.put(merged_profile, :_vision_analyzed, true)
-    |> Map.put(:_vision_confidence, vision_confidence)
+    |> Map.put(:_vision_confidence, vision_confidence_raw)
     |> Map.put(:_merge_weights, %{text: text_weight, vision: vision_weight})
   end
 
   defp calculate_visual_creativity(visual_elements, algorithmic_signals) do
     # High creativity: unique composition, artistic elements, unusual perspectives
+    visual_complexity = normalize_numeric(Map.get(algorithmic_signals, :visual_complexity, 0))
+    color_diversity = normalize_numeric(Map.get(algorithmic_signals, :color_diversity, 0))
+
     creativity_indicators = [
       Enum.any?(visual_elements, &String.contains?(&1, "artistic")),
       Enum.any?(visual_elements, &String.contains?(&1, "unique")),
-      Map.get(algorithmic_signals, :visual_complexity, 0) > 0.7,
-      Map.get(algorithmic_signals, :color_diversity, 0) > 0.6
+      visual_complexity > 0.7,
+      color_diversity > 0.6
     ]
 
     score = Enum.count(creativity_indicators, & &1) / length(creativity_indicators)
@@ -1479,10 +1498,12 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   defp calculate_visual_openness(visual_elements, algorithmic_signals) do
     # Openness: diverse subjects, exploration themes, novelty
+    scene_diversity = normalize_numeric(Map.get(algorithmic_signals, :scene_diversity, 0))
+
     openness_indicators = [
       # Many different elements
       length(visual_elements) > 3,
-      Map.get(algorithmic_signals, :scene_diversity, 0) > 0.5,
+      scene_diversity > 0.5,
       Enum.any?(visual_elements, &String.contains?(&1, "nature")),
       Enum.any?(visual_elements, &String.contains?(&1, "travel"))
     ]
@@ -1506,10 +1527,12 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   defp calculate_visual_warmth(visual_elements, algorithmic_signals) do
     # Warmth: people, smiles, warm colors, friendly scenes
+    warm_colors = normalize_numeric(Map.get(algorithmic_signals, :warm_colors, 0))
+
     warmth_indicators = [
       Enum.any?(visual_elements, &String.contains?(&1, "people")),
       Enum.any?(visual_elements, &String.contains?(&1, "smile")),
-      Map.get(algorithmic_signals, :warm_colors, 0) > 0.5,
+      warm_colors > 0.5,
       Enum.any?(visual_elements, &String.contains?(&1, "family"))
     ]
 
@@ -1519,10 +1542,12 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   defp calculate_visual_social_confidence(visual_elements, algorithmic_signals) do
     # Social confidence: selfies, group photos, public settings
+    face_prominence = normalize_numeric(Map.get(algorithmic_signals, :face_prominence, 0))
+
     confidence_indicators = [
       Enum.any?(visual_elements, &String.contains?(&1, "selfie")),
       Enum.any?(visual_elements, &String.contains?(&1, "portrait")),
-      Map.get(algorithmic_signals, :face_prominence, 0) > 0.5,
+      face_prominence > 0.5,
       Enum.any?(visual_elements, &String.contains?(&1, "crowd"))
     ]
 
@@ -1550,5 +1575,61 @@ defmodule Sparkline.Analysis.CoreEngine do
   defp normalize_weak_signals_list(other) do
     Logger.warning("weak_signals normalization: expected list, got #{inspect(other)}")
     []
+  end
+
+  # CRITICAL FIX: Add numeric normalization helpers
+  # Ensures all numeric values are converted to floats before arithmetic operations
+  # This prevents "bad argument in arithmetic expression" errors
+
+  # Normalizes a value to a float, with a default fallback.
+  # Handles all common numeric types including:
+  # - nil -> default
+  # - String numbers -> float
+  # - Decimal -> float
+  # - Integer/Float -> float
+  # - Any other type -> default
+  defp normalize_numeric(value, default \\ 0.0)
+
+  # Already a float - pass through
+  defp normalize_numeric(value, _default) when is_float(value), do: value
+
+  # Integer to float
+  defp normalize_numeric(value, _default) when is_integer(value), do: Float.round(value / 1, 3)
+
+  # Nil case
+  defp normalize_numeric(nil, default), do: normalize_numeric(default, 0.0)
+
+  # String that could be a number
+  defp normalize_numeric(value, default) when is_binary(value) do
+    case Float.parse(value) do
+      {float_val, ""} -> Float.round(float_val, 3)
+      _ -> normalize_numeric(default, 0.0)
+    end
+  end
+
+  # Decimal (if using Decimal library)
+  defp normalize_numeric(%Decimal{} = decimal, _default) do
+    try do
+      decimal
+      |> Decimal.to_float()
+      |> Float.round(3)
+    rescue
+      _ -> 0.0
+    end
+  end
+
+  # Atom case (shouldn't happen but be safe)
+  defp normalize_numeric(value, default) when is_atom(value) do
+    case value do
+      :infinity -> 1.0
+      :neg_infinity -> 0.0
+      :nan -> 0.0
+      _ -> normalize_numeric(default, 0.0)
+    end
+  end
+
+  # Any other type - use default
+  defp normalize_numeric(_value, default) do
+    normalize_numeric(default, 0.0)
   end
 end

@@ -465,6 +465,8 @@ defmodule Sparkline.Analysis.ViralityScorer do
     end
   end
 
+  # Count modalities above 0.3 threshold (same data as modality_scores field)
+  # Note: active_modalities counts entries from the SAME normalized map as modality_scores
   defp count_active_modalities(modality_scores) do
     modality_scores
     |> Enum.count(fn {_k, v} -> v > 0.3 end)
