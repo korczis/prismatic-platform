@@ -1,9 +1,9 @@
 defmodule SparklineWeb.Api.V1.SparklineApiKeyControllerTest do
   use SparklineWeb.ConnCase
   import Sparkline.CanonicalFixtures
+  import Sparkline.AuthFixtures
   alias Sparkline.Auth
   alias Sparkline.Auth.Guardian
-  alias Sparkline.Repo
   alias Sparkline.Workspace
 
   setup %{conn: conn} do
@@ -97,8 +97,29 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyControllerTest do
       assert Enum.any?(api_keys, fn k -> k.name == "Lovable Integration" end)
     end
 
-    test "returns error when user lacks permission", %{conn: conn} do
-      # Create a workspace where user doesn't have access
+    test "allows regular members (not just admins) to provision API keys", %{workspace: workspace} do
+      # Create a regular member user
+      member_user = user_fixture()
+      {:ok, _membership} = Workspace.create_membership(workspace, member_user, "member")
+
+      # Generate JWT for member
+      {:ok, access_token, _} = Guardian.generate_tokens(member_user)
+
+      conn =
+        build_conn()
+        |> put_req_header("accept", "application/json")
+        |> put_req_header("content-type", "application/json")
+        |> put_req_header("authorization", "Bearer #{access_token}")
+        |> put_req_header("x-workspace-id", workspace.id)
+        |> post("/api/v1/sparkline_api_key", %{})
+
+      # Member should be able to create API key
+      assert %{"data" => %{"key" => key}} = json_response(conn, 201)
+      assert String.starts_with?(key, "sk_")
+    end
+
+    test "returns error when user is not a member of workspace", %{conn: conn} do
+      # Create a workspace where user doesn't have access (not a member)
       {_other_user, other_workspace, _} = create_user_with_workspace_and_api_key()
 
       conn =
@@ -107,7 +128,7 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyControllerTest do
         |> post("/api/v1/sparkline_api_key")
 
       assert %{"error" => %{"message" => message}} = json_response(conn, 403)
-      assert message =~ "permission"
+      assert message =~ "permission" or message =~ "access"
     end
 
     test "returns error for non-existent workspace", %{conn: conn} do

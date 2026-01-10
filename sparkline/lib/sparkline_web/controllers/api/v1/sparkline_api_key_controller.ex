@@ -10,12 +10,6 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
 
   alias Sparkline.{Auth, Repo}
   alias Sparkline.Auth.{Guardian, ApiKey}
-  alias SparklineWeb.Schemas.SparklineApiKey.{
-    ProvisionRequest,
-    ProvisionCreatedResponse,
-    ProvisionExistsResponse,
-    ErrorResponse
-  }
 
   import Ecto.Query
   require Logger
@@ -116,7 +110,9 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
         {:error, :workspace_not_found}
 
       workspace ->
-        if Sparkline.Workspace.has_permission?(user, workspace, "api_keys.manage") do
+        # Allow any member to provision an API key (not just admins/owners)
+        # This is intentional for the Lovable integration use case
+        if Sparkline.Workspace.user_has_access?(user, workspace) do
           :ok
         else
           {:error, :forbidden}
