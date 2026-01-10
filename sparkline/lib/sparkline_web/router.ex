@@ -107,6 +107,11 @@ defmodule SparklineWeb.Router do
     plug SparklineWeb.Plugs.ApiAuth
   end
 
+  pipeline :webhook do
+    plug :accepts, ["json"]
+    plug SparklineWeb.Plugs.CaptureRawBody
+  end
+
   pipeline :jwt_auth do
     plug SparklineWeb.Plugs.JwtAuthWithCORS
   end
@@ -145,7 +150,7 @@ defmodule SparklineWeb.Router do
 
   # Webhook endpoints (no auth, signature verification in controller)
   scope "/webhooks", SparklineWeb do
-    pipe_through :api
+    pipe_through :webhook
 
     post "/dodo", WebhookController, :dodo
     post "/aiad", WebhookController, :aiad
@@ -154,14 +159,14 @@ defmodule SparklineWeb.Router do
 
   # Billing webhook endpoints
   scope "/api/v1/billing/webhooks", SparklineWeb.Api.V1 do
-    pipe_through :api
+    pipe_through :webhook
 
     post "/dodo", BillingController, :process_dodo_webhook
   end
 
   # Credits webhook endpoints
   scope "/api/v1/credits/webhooks", SparklineWeb.Api.V1 do
-    pipe_through :api
+    pipe_through :webhook
 
     post "/credits", CreditsController, :webhook
   end
@@ -315,14 +320,13 @@ defmodule SparklineWeb.Router do
       resources "/api_keys", ApiKeyController
     end
 
-    # Credits management (requires workspace context)
+    # Credits management (requires workspace context) - JWT endpoints
     scope "/credits" do
       get "/packages", CreditsController, :packages
-      post "/purchase", CreditsController, :purchase
       get "/balance", CreditsController, :balance
     end
 
-    # Billing management (requires workspace context)
+    # Billing management (requires workspace context) - JWT endpoints
     scope "/billing" do
       get "/subscription", BillingController, :subscription
       put "/subscription", BillingController, :update_subscription
@@ -339,10 +343,24 @@ defmodule SparklineWeb.Router do
       delete "/payment_methods/:id", BillingController, :remove_payment_method
       put "/payment_methods/:id/default", BillingController, :set_default_payment_method
 
-      # Checkout and portal
-      post "/checkout", BillingController, :create_checkout_session
+      # Portal (JWT auth for customer portal)
       post "/portal", BillingController, :create_portal_session
       get "/plans", BillingController, :plans
+    end
+  end
+
+  # API Key authenticated endpoints (for backend/API integrations)
+  scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
+    pipe_through [:api, :api_spec, :api_auth]
+
+    # Credits management (API key authentication for backend integration)
+    scope "/credits" do
+      post "/purchase", CreditsController, :purchase
+    end
+
+    # Billing checkout (API key authentication for backend integration)
+    scope "/billing" do
+      post "/checkout", BillingController, :create_checkout_session
     end
   end
 

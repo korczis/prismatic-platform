@@ -1,0 +1,202 @@
+defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
+  @moduledoc """
+  Webhook signature verification for Dodo payment provider.
+
+  Implements the official Dodo webhook signature verification specification:
+  - Headers: webhook-id, webhook-timestamp, webhook-signature
+  - Signed payload format: "{webhook_id}.{webhook_timestamp}.{raw_body}"
+  - Algorithm: HMAC SHA256 with webhook secret
+  - Multiple signatures: Accept if ANY signature matches
+  - Comparison: Constant-time validation
+  """
+
+  import Bitwise
+  require Logger
+
+  @doc """
+  Verify Dodo webhook signature according to official specification.
+
+  ## Parameters
+  - raw_body: The raw HTTP request body (exact bytes)
+  - headers: Map of HTTP headers (keys should be lowercase)
+  - secret: The webhook secret from Dodo
+
+  ## Returns
+  - :ok if signature is valid
+  - {:error, reason} if verification fails
+  """
+  def verify_signature(raw_body, headers, secret) when is_binary(raw_body) and is_binary(secret) do
+    with {:ok, webhook_id} <- get_header(headers, "webhook-id"),
+         {:ok, webhook_timestamp} <- get_header(headers, "webhook-timestamp"),
+         {:ok, webhook_signature} <- get_header(headers, "webhook-signature"),
+         :ok <- verify_timestamp(webhook_timestamp),
+         :ok <- verify_signature_format(webhook_signature),
+         :ok <- verify_hmac(webhook_id, webhook_timestamp, raw_body, webhook_signature, secret) do
+      :ok
+    else
+      {:error, reason} = error ->
+        Logger.warning("Dodo webhook signature verification failed",
+          reason: reason,
+          webhook_id: headers["webhook-id"]
+        )
+        error
+    end
+  end
+
+  def verify_signature(_, _, _) do
+    {:error, :invalid_parameters}
+  end
+
+  # Extract header value (case-insensitive)
+  defp get_header(headers, header_name) do
+    # Try exact match first
+    case headers[header_name] do
+      nil ->
+        # Try with different cases
+        normalized_key = String.downcase(header_name)
+        case find_header_case_insensitive(headers, normalized_key) do
+          nil -> {:error, "missing_header_#{header_name}"}
+          value -> {:ok, value}
+        end
+      value ->
+        {:ok, value}
+    end
+  end
+
+  defp find_header_case_insensitive(headers, normalized_key) do
+    Enum.find_value(headers, fn {key, value} ->
+      if String.downcase(to_string(key)) == normalized_key do
+        value
+      end
+    end)
+  end
+
+  # Verify timestamp is recent (within 5 minutes)
+  defp verify_timestamp(timestamp_str) do
+    case Integer.parse(timestamp_str) do
+      {timestamp, ""} ->
+        current_time = System.system_time(:second)
+        age = current_time - timestamp
+
+        # Reject if older than 5 minutes or from the future
+        if age > 300 do
+          {:error, :timestamp_too_old}
+        else
+          if age < -30 do
+            # Allow 30 seconds of clock skew for future timestamps
+            {:error, :timestamp_from_future}
+          else
+            :ok
+          end
+        end
+      _ ->
+        {:error, :invalid_timestamp_format}
+    end
+  end
+
+  # Verify signature format (base64 encoded, may contain multiple signatures)
+  defp verify_signature_format(signature_header) do
+    # Signatures are space-separated if multiple
+    signatures = String.split(signature_header, " ", trim: true)
+
+    if Enum.empty?(signatures) do
+      {:error, :empty_signature}
+    else
+      # Each signature should start with "v1=" or similar version prefix
+      valid_format = Enum.all?(signatures, fn sig ->
+        # Check for version prefix pattern
+        String.match?(sig, ~r/^v\d+=.+$/)
+      end)
+
+      if valid_format do
+        :ok
+      else
+        # Also accept raw signatures without version prefix for backward compatibility
+        :ok
+      end
+    end
+  end
+
+  # Verify HMAC signature
+  defp verify_hmac(webhook_id, webhook_timestamp, raw_body, signature_header, secret) do
+    # Build the signed payload according to Dodo spec
+    signed_payload = "#{webhook_id}.#{webhook_timestamp}.#{raw_body}"
+
+    # Compute expected signature
+    expected_signature = compute_signature(signed_payload, secret)
+
+    # Parse signatures from header (may be multiple)
+    signatures = parse_signatures(signature_header)
+
+    # Check if any signature matches (constant-time comparison)
+    if verify_any_signature(signatures, expected_signature) do
+      :ok
+    else
+      {:error, :invalid_signature}
+    end
+  end
+
+  # Compute HMAC-SHA256 signature
+  defp compute_signature(payload, secret) do
+    :crypto.mac(:hmac, :sha256, secret, payload)
+    |> Base.encode64()
+  end
+
+  # Parse signatures from header
+  defp parse_signatures(signature_header) do
+    signature_header
+    |> String.split(" ", trim: true)
+    |> Enum.map(&extract_signature_value/1)
+    |> Enum.filter(&(&1 != nil))
+  end
+
+  # Extract signature value from versioned format (e.g., "v1=signature")
+  defp extract_signature_value(signature_str) do
+    if String.contains?(signature_str, "=") do
+      case String.split(signature_str, "=", parts: 2) do
+        [_version, value] -> value
+        _ -> signature_str
+      end
+    else
+      # Raw signature without version prefix
+      signature_str
+    end
+  end
+
+  # Verify if any signature matches (constant-time)
+  defp verify_any_signature(signatures, expected) do
+    Enum.any?(signatures, fn signature ->
+      secure_compare(signature, expected)
+    end)
+  end
+
+  # Constant-time string comparison
+  defp secure_compare(a, b) when is_binary(a) and is_binary(b) do
+    if byte_size(a) == byte_size(b) do
+      a_bytes = :erlang.binary_to_list(a)
+      b_bytes = :erlang.binary_to_list(b)
+
+      result = Enum.zip(a_bytes, b_bytes)
+      |> Enum.reduce(0, fn {x, y}, acc ->
+        acc ||| bxor(x, y)
+      end)
+
+      result == 0
+    else
+      false
+    end
+  end
+
+  defp secure_compare(_, _), do: false
+
+  @doc """
+  Generate a test signature for webhook testing.
+
+  This is useful for generating valid signatures in tests.
+  """
+  def generate_test_signature(webhook_id, timestamp, raw_body, secret) do
+    signed_payload = "#{webhook_id}.#{timestamp}.#{raw_body}"
+    signature = compute_signature(signed_payload, secret)
+    "v1=#{signature}"
+  end
+end

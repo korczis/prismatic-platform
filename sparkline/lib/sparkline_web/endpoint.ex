@@ -55,7 +55,8 @@ defmodule SparklineWeb.Endpoint do
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],
     json_decoder: Jason,
-    length: 12_582_912
+    length: 12_582_912,
+    body_reader: {SparklineWeb.Plugs.CacheBodyReader, :read_body, []}
 
   plug Plug.MethodOverride
   plug Plug.Head

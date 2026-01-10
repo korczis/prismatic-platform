@@ -1,0 +1,260 @@
+defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
+  @moduledoc """
+  Product mapping for Dodo Payments integration.
+
+  Maps Sparkline package IDs to Dodo product IDs and maintains
+  credit amounts for each package tier.
+
+  ## Configuration
+
+  Product IDs can be configured per environment in config files:
+
+      config :sparkline, :dodo,
+        products: %{
+          test: %{
+            "starter" => "pdt_0NVgfw3xekACXtEBDfnWf",
+            "pro" => "pdt_0NW0UkePdYk623AZeRwpZ"
+          },
+          production: %{
+            "starter" => "pdt_production_starter_id",
+            "pro" => "pdt_production_pro_id"
+          }
+        }
+
+  ## Usage
+
+      ProductMapping.get_product_id("starter")
+      #=> "pdt_0NVgfw3xekACXtEBDfnWf"
+
+      ProductMapping.get_credits("pro")
+      #=> 25
+
+      ProductMapping.get_package_details("starter")
+      #=> %{product_id: "pdt_...", credits: 6, price: Decimal.new("10.00")}
+  """
+
+  @type package_id :: String.t()
+  @type product_id :: String.t()
+  @type credits :: non_neg_integer()
+
+  @type package_details :: %{
+    product_id: product_id(),
+    credits: credits(),
+    price: Decimal.t(),
+    name: String.t(),
+    currency: String.t()
+  }
+
+  # Default product mappings (test environment)
+  @default_products %{
+    "starter" => "pdt_0NVgfw3xekACXtEBDfnWf",
+    "pro" => "pdt_0NW0UkePdYk623AZeRwpZ"
+  }
+
+  # Package credit amounts
+  @package_credits %{
+    "starter" => 6,
+    "pro" => 25
+  }
+
+  # Package pricing (in USD)
+  @package_pricing %{
+    "starter" => Decimal.new("10.00"),
+    "pro" => Decimal.new("30.00")
+  }
+
+  # Package display names
+  @package_names %{
+    "starter" => "Starter Package",
+    "pro" => "Pro Package"
+  }
+
+  @doc """
+  Gets the Dodo product ID for a given package.
+
+  ## Examples
+
+      iex> ProductMapping.get_product_id("starter")
+      "pdt_0NVgfw3xekACXtEBDfnWf"
+
+      iex> ProductMapping.get_product_id("pro")
+      "pdt_0NW0UkePdYk623AZeRwpZ"
+
+      iex> ProductMapping.get_product_id("invalid")
+      nil
+  """
+  @spec get_product_id(package_id()) :: product_id() | nil
+  def get_product_id(package_id) when is_binary(package_id) do
+    products = get_configured_products()
+    Map.get(products, package_id)
+  end
+
+  @doc """
+  Gets the number of credits for a given package.
+
+  ## Examples
+
+      iex> ProductMapping.get_credits("starter")
+      6
+
+      iex> ProductMapping.get_credits("pro")
+      25
+
+      iex> ProductMapping.get_credits("invalid")
+      nil
+  """
+  @spec get_credits(package_id()) :: credits() | nil
+  def get_credits(package_id) when is_binary(package_id) do
+    Map.get(@package_credits, package_id)
+  end
+
+  @doc """
+  Gets the price for a given package.
+
+  ## Examples
+
+      iex> ProductMapping.get_price("starter")
+      #Decimal<10.00>
+
+      iex> ProductMapping.get_price("pro")
+      #Decimal<30.00>
+  """
+  @spec get_price(package_id()) :: Decimal.t() | nil
+  def get_price(package_id) when is_binary(package_id) do
+    Map.get(@package_pricing, package_id)
+  end
+
+  @doc """
+  Gets the display name for a given package.
+
+  ## Examples
+
+      iex> ProductMapping.get_name("starter")
+      "Starter Package"
+
+      iex> ProductMapping.get_name("pro")
+      "Pro Package"
+  """
+  @spec get_name(package_id()) :: String.t() | nil
+  def get_name(package_id) when is_binary(package_id) do
+    Map.get(@package_names, package_id)
+  end
+
+  @doc """
+  Gets complete package details including product ID, credits, and pricing.
+
+  ## Examples
+
+      iex> ProductMapping.get_package_details("starter")
+      %{
+        product_id: "pdt_0NVgfw3xekACXtEBDfnWf",
+        credits: 6,
+        price: #Decimal<10.00>,
+        name: "Starter Package",
+        currency: "USD"
+      }
+  """
+  @spec get_package_details(package_id()) :: package_details() | nil
+  def get_package_details(package_id) when is_binary(package_id) do
+    with product_id when not is_nil(product_id) <- get_product_id(package_id),
+         credits when not is_nil(credits) <- get_credits(package_id),
+         price when not is_nil(price) <- get_price(package_id),
+         name when not is_nil(name) <- get_name(package_id) do
+      %{
+        product_id: product_id,
+        credits: credits,
+        price: price,
+        name: name,
+        currency: "USD"
+      }
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
+  Lists all available packages with their details.
+
+  ## Examples
+
+      iex> ProductMapping.list_packages()
+      [
+        %{
+          id: "starter",
+          product_id: "pdt_0NVgfw3xekACXtEBDfnWf",
+          credits: 6,
+          price: #Decimal<10.00>,
+          name: "Starter Package",
+          currency: "USD"
+        },
+        %{
+          id: "pro",
+          product_id: "pdt_0NW0UkePdYk623AZeRwpZ",
+          credits: 25,
+          price: #Decimal<30.00>,
+          name: "Pro Package",
+          currency: "USD"
+        }
+      ]
+  """
+  @spec list_packages() :: [package_details()]
+  def list_packages do
+    ["starter", "pro"]
+    |> Enum.map(fn package_id ->
+      details = get_package_details(package_id)
+      Map.put(details, :id, package_id)
+    end)
+    |> Enum.filter(& &1)
+  end
+
+  @doc """
+  Validates if a package ID exists.
+
+  ## Examples
+
+      iex> ProductMapping.valid_package?("starter")
+      true
+
+      iex> ProductMapping.valid_package?("invalid")
+      false
+  """
+  @spec valid_package?(package_id()) :: boolean()
+  def valid_package?(package_id) when is_binary(package_id) do
+    package_id in ["starter", "pro"]
+  end
+
+  @doc """
+  Gets the package ID for a given Dodo product ID (reverse lookup).
+
+  ## Examples
+
+      iex> ProductMapping.get_package_by_product_id("pdt_0NVgfw3xekACXtEBDfnWf")
+      "starter"
+
+      iex> ProductMapping.get_package_by_product_id("invalid")
+      nil
+  """
+  @spec get_package_by_product_id(product_id()) :: package_id() | nil
+  def get_package_by_product_id(product_id) when is_binary(product_id) do
+    products = get_configured_products()
+
+    Enum.find_value(products, fn {package_id, prod_id} ->
+      if prod_id == product_id, do: package_id, else: nil
+    end)
+  end
+
+  # Private functions
+
+  defp get_configured_products do
+    config = Application.get_env(:sparkline, :dodo, [])
+    products = config[:products] || %{}
+    environment = config[:environment] || :test
+
+    case environment do
+      :production ->
+        Map.get(products, :production, @default_products)
+      _ ->
+        Map.get(products, :test, @default_products)
+    end
+  end
+end

@@ -159,11 +159,6 @@ defmodule SparklineWeb.Schemas.CreditApi do
               description: "Workspace UUID",
               example: "550e8400-e29b-41d4-a716-446655440000"
             },
-            packages_available: %Schema{
-              type: :array,
-              description: "Available packages for purchase",
-              items: CreditPackage
-            },
             last_transaction: %Schema{
               type: :object,
               description: "Details of the last credit transaction",
@@ -195,22 +190,11 @@ defmodule SparklineWeb.Schemas.CreditApi do
         data: %{
           balance: 4,
           workspace_id: "550e8400-e29b-41d4-a716-446655440000",
-          packages_available: [
-            %{
-              id: "starter",
-              name: "Starter Package",
-              credits: 6,
-              price_cents: 1000,
-              description: "Perfect for getting started"
-            },
-            %{
-              id: "pro",
-              name: "Pro Package",
-              credits: 25,
-              price_cents: 3000,
-              description: "Best value for regular users"
-            }
-          ]
+          last_transaction: %{
+            type: "debit",
+            amount: 1,
+            timestamp: "2024-01-15T10:30:00Z"
+          }
         }
       }
     })

@@ -14,21 +14,8 @@ defmodule SparklineWeb.Api.V1.CreditsController do
 
   alias Sparkline.Billing.LedgerIntegration
 
-  # Import credit-specific schemas
-  alias SparklineWeb.Schemas.CreditApi.{
-    CreditPackage,
-    CreditBalance,
-    PurchaseRequest,
-    PurchaseResponse,
-    WebhookRequest,
-    WebhookAck,
-    CreditError
-  }
-
-  # Import general error schema
-  alias SparklineWeb.Schemas.AuthApi.{
-    ErrorResponse
-  }
+  # No longer need aliases for schemas since we use OpenApiSpex.Reference
+  # Schemas are referenced via #/components/schemas/SchemaName in OpenAPISpex
 
   require Logger
 
@@ -50,34 +37,43 @@ defmodule SparklineWeb.Api.V1.CreditsController do
         {"Available packages", "application/json",
          %OpenApiSpex.Schema{
            type: :object,
-           required: [:packages],
+           required: [:data],
            properties: %{
-             packages: %OpenApiSpex.Schema{
-               type: :array,
-               items: CreditPackage
+             data: %OpenApiSpex.Schema{
+               type: :object,
+               required: [:packages],
+               properties: %{
+                 packages: %OpenApiSpex.Schema{
+                   type: :array,
+                   items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditPackage"}
+                 }
+               }
              }
            },
            example: %{
-             "packages" => [
-               %{
-                 "id" => "starter",
-                 "name" => "Starter Package",
-                 "credits" => 6,
-                 "price" => 10.00,
-                 "description" => "Perfect for getting started with website analysis. Includes 6 analysis credits."
-               },
-               %{
-                 "id" => "pro",
-                 "name" => "Pro Package",
-                 "credits" => 25,
-                 "price" => 30.00,
-                 "description" => "Best value for regular users. Includes 25 analysis credits with priority support."
-               }
-             ]
+             "data" => %{
+               "packages" => [
+                 %{
+                   "id" => "starter",
+                   "name" => "Starter Package",
+                   "credits" => 6,
+                   "price_cents" => 1000,
+                   "description" => "Perfect for getting started with website analysis. Includes 6 analysis credits."
+                 },
+                 %{
+                   "id" => "pro",
+                   "name" => "Pro Package",
+                   "credits" => 25,
+                   "price_cents" => 3000,
+                   "description" => "Best value for regular users. Includes 25 analysis credits with priority support."
+                 }
+               ]
+             }
            }
          }},
       401 =>
-        {"Not authenticated", "application/json", ErrorResponse}
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
     tags: ["Credits"]
@@ -114,14 +110,15 @@ defmodule SparklineWeb.Api.V1.CreditsController do
           id: package_id,
           name: package_name,
           credits: Map.get(plan, :credits, 10),  # Default to 10 if not set
-          price: Map.get(plan, :price_cents, 1000) / 100.0, # Convert cents to dollars
+          price_cents: Map.get(plan, :price_cents, 1000), # Use price_cents as integer
           description: Map.get(plan, :description) || get_package_description(package_id)
         }
       end)
       |> Enum.filter(fn p -> p.id in ["starter", "pro"] end) # Only show starter and pro
       |> Enum.sort_by(& &1.credits) # Sort by credits ascending
 
-    JsonUtils.safe_json(conn, %{packages: packages})
+    # Wrap in data envelope for consistency
+    JsonUtils.safe_json(conn, %{data: %{packages: packages}})
   end
 
   # =============================
@@ -136,14 +133,18 @@ defmodule SparklineWeb.Api.V1.CreditsController do
     Returns a checkout URL for payment processing.
     Currently supports 'starter' and 'pro' packages.
     """,
-    request_body: {"Purchase request", "application/json", PurchaseRequest},
+    request_body: {"Purchase request", "application/json",
+                  %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditPurchaseRequest"}},
     responses: %{
       200 =>
-        {"Checkout session created", "application/json", PurchaseResponse},
+        {"Checkout session created", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditPurchaseResponse"}},
       400 =>
-        {"Invalid package", "application/json", CreditError},
+        {"Invalid package", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditErrorResponse"}},
       401 =>
-        {"Not authenticated", "application/json", ErrorResponse}
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
     tags: ["Credits"]
@@ -154,19 +155,14 @@ defmodule SparklineWeb.Api.V1.CreditsController do
 
   Creates a checkout session for the specified package.
   """
-  def purchase(conn, %{"package" => package_name} = params) do
-    _workspace = conn.assigns[:current_workspace]
+  def purchase(conn, %{"package_id" => package_id} = params) do
+    workspace = conn.assigns[:current_workspace]
 
-    # Map external package name to internal plan_id
-    # Only accept known packages to avoid atom exhaustion
-    case package_name do
-      "starter" ->
-        create_checkout_session(conn, "starter", params)
+    # Validate package_id using ProductMapping
+    alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
-      "pro" ->
-        create_checkout_session(conn, "pro", params)
-
-      _ ->
+    case ProductMapping.get_package_details(package_id) do
+      nil ->
         conn
         |> put_status(:bad_request)
         |> JsonUtils.safe_json(%{
@@ -175,35 +171,20 @@ defmodule SparklineWeb.Api.V1.CreditsController do
             message: "Invalid package identifier",
             details: %{
               available_packages: ["starter", "pro"],
-              requested_package: package_name
+              requested_package: package_id
             }
           }
         })
+
+      package_details ->
+        create_checkout_session(conn, workspace, package_id, package_details, params)
     end
   end
 
-  defp create_checkout_session(conn, package_name, params) do
-    # Get URLs or use defaults
-    _success_url = params["success_url"] || "#{base_url()}/credits/success"
-    _cancel_url = params["cancel_url"] || "#{base_url()}/credits"
-
-    # For now, return a placeholder checkout URL
-    # In production, this would call Stripe/payment provider
-    session_id = "cs_test_#{:crypto.strong_rand_bytes(16) |> Base.encode64()}"
-    checkout_url = "#{base_url()}/checkout/#{session_id}"
-
-    # In a real implementation, you'd call:
-    # provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
-    # case provider.create_checkout_session(workspace, plan_id, success_url, cancel_url) do
-    #   {:ok, session} -> ...
-    # end
-
-    JsonUtils.safe_json(conn, %{
-      checkout_url: checkout_url,
-      session_id: session_id,
-      package: package_name,
-      expires_at: DateTime.add(DateTime.utc_now(), 3600, :second) |> DateTime.to_iso8601()
-    })
+  # Handle old parameter name for backward compatibility
+  def purchase(conn, %{"package" => package_name} = params) do
+    # Forward to the new parameter name
+    purchase(conn, Map.put(params, "package_id", package_name))
   end
 
   def purchase(conn, _params) do
@@ -214,10 +195,52 @@ defmodule SparklineWeb.Api.V1.CreditsController do
         code: "invalid_package",
         message: "Package must be specified",
         details: %{
-          available_packages: ["starter", "pro"]
+          available_packages: ["starter", "pro"],
+          parameter_name: "package_id"
         }
       }
     })
+  end
+
+  defp create_checkout_session(conn, workspace, package_id, package_details, params) do
+    # Get URLs or use defaults
+    success_url = params["success_url"] || "#{base_url()}/credits/success"
+    cancel_url = params["cancel_url"] || "#{base_url()}/credits"
+
+    # Use the configured billing provider (Dodo)
+    provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+
+    case provider.create_checkout_session(workspace, package_id, success_url, cancel_url) do
+      {:ok, session} ->
+        # Return the checkout URL with all relevant details
+        JsonUtils.safe_json(conn, %{
+          checkout_url: session.url,
+          session_id: session.id,
+          product_id: package_details.product_id,
+          package_id: package_id,
+          credits: package_details.credits,
+          price_cents: Decimal.to_integer(Decimal.mult(package_details.price, 100))
+        })
+
+      {:error, reason} ->
+        Logger.error("Failed to create checkout session",
+          workspace_id: workspace.id,
+          package_id: package_id,
+          error: inspect(reason)
+        )
+
+        conn
+        |> put_status(:internal_server_error)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "checkout_error",
+            message: "Failed to create checkout session",
+            details: %{
+              reason: inspect(reason)
+            }
+          }
+        })
+    end
   end
 
   # =============================
@@ -227,15 +250,17 @@ defmodule SparklineWeb.Api.V1.CreditsController do
   operation(:balance,
     summary: "Get credit balance",
     description: """
-    Retrieve current credit balance and recent usage summary.
+    Retrieve current credit balance and last transaction details for the workspace.
 
-    Includes available packages for purchase if balance is low.
+    Returns the current credit balance and information about the most recent transaction.
     """,
     responses: %{
       200 =>
-        {"Current balance", "application/json", CreditBalance},
+        {"Current balance", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditBalanceResponse"}},
       401 =>
-        {"Not authenticated", "application/json", ErrorResponse}
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AuthErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
     tags: ["Credits"]
@@ -249,18 +274,6 @@ defmodule SparklineWeb.Api.V1.CreditsController do
 
     case LedgerIntegration.get_usage_summary(workspace.id, limit: 1) do
       {:ok, summary} ->
-        # Get available packages
-        packages_response = packages(conn, %{})
-        packages_data =
-          case packages_response do
-            %{resp_body: body} when is_binary(body) ->
-              case Jason.decode(body) do
-                {:ok, %{"packages" => pkgs}} -> pkgs
-                _ -> []
-              end
-            _ -> []
-          end
-
         # Format last transaction if available
         last_transaction =
           case summary.recent_transactions do
@@ -274,11 +287,13 @@ defmodule SparklineWeb.Api.V1.CreditsController do
               nil
           end
 
+        # Return balance data wrapped in data envelope
         JsonUtils.safe_json(conn, %{
-          balance: decimal_to_integer(summary.current_balance),
-          workspace_id: workspace.id,
-          packages_available: packages_data,
-          last_transaction: last_transaction
+          data: %{
+            balance: decimal_to_integer(summary.current_balance),
+            workspace_id: workspace.id,
+            last_transaction: last_transaction
+          }
         })
 
       {:error, reason} ->
@@ -310,7 +325,8 @@ defmodule SparklineWeb.Api.V1.CreditsController do
     Handles successful credit purchases with idempotency support.
     Validates webhook signatures for security.
     """,
-    request_body: {"Webhook payload", "application/json", WebhookRequest},
+    request_body: {"Webhook payload", "application/json",
+                  %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditWebhookRequest"}},
     parameters: [
       stripe_signature: [
         in: :header,
@@ -321,9 +337,11 @@ defmodule SparklineWeb.Api.V1.CreditsController do
     ],
     responses: %{
       200 =>
-        {"Webhook processed", "application/json", WebhookAck},
+        {"Webhook processed", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditWebhookResponse"}},
       400 =>
-        {"Invalid webhook", "application/json", CreditError}
+        {"Invalid webhook", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditErrorResponse"}}
     },
     tags: ["Credits"]
   )
@@ -341,9 +359,12 @@ defmodule SparklineWeb.Api.V1.CreditsController do
 
       _ ->
         # Acknowledge receipt of unknown events
+        # Wrap in data envelope for consistency
         JsonUtils.safe_json(conn, %{
-          status: "received",
-          message: "Event type not processed"
+          data: %{
+            status: "received",
+            message: "Event type not processed"
+          }
         })
     end
   end
@@ -386,17 +407,24 @@ defmodule SparklineWeb.Api.V1.CreditsController do
       provider: "stripe"
     ) do
       {:ok, %{credits_added: credits, new_balance: _balance}} ->
+        # Wrap in data envelope for consistency
         JsonUtils.safe_json(conn, %{
-          status: "processed",
-          message: "Credits applied successfully",
-          credits_added: decimal_to_integer(credits)
+          data: %{
+            status: "processed",
+            message: "Credits applied successfully",
+            credits_added: decimal_to_integer(credits)
+          }
         })
 
       {:error, :already_processed} ->
         # Idempotent response - payment already processed
+        # Wrap in data envelope for consistency
         JsonUtils.safe_json(conn, %{
-          status: "processed",
-          message: "Payment already processed (idempotent)"
+          data: %{
+            status: "processed",
+            message: "Payment already processed (idempotent)",
+            idempotent: true
+          }
         })
 
       {:error, reason} ->

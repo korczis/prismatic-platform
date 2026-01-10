@@ -399,49 +399,67 @@ defmodule SparklineWeb.Schemas.BillingApi do
     Response schema for webhook processing.
 
     Confirms webhook was received and processed.
+    Wraps response in standard {data: ...} envelope.
     """
 
     OpenApiSpex.schema(%{
       title: "WebhookResponse",
       description: "Webhook processing confirmation",
       type: :object,
-      required: [:status],
+      required: [:data],
       properties: %{
-        status: %Schema{
-          type: :string,
-          enum: ["success", "acknowledged"],
-          description: "Processing status",
-          example: "success"
-        },
-        message: %Schema{
-          type: :string,
-          description: "Status message",
-          example: "Credits successfully added to account"
-        },
-        credits_added: %Schema{
-          type: :integer,
-          description: "Number of credits added",
-          example: 100,
-          nullable: true
-        },
-        credits_refunded: %Schema{
-          type: :integer,
-          description: "Number of credits refunded",
-          example: 50,
-          nullable: true
-        },
-        new_balance: %Schema{
-          type: :integer,
-          description: "New credit balance",
-          example: 150,
-          nullable: true
+        data: %Schema{
+          type: :object,
+          required: [:status],
+          properties: %{
+            status: %Schema{
+              type: :string,
+              enum: ["success", "acknowledged", "skipped"],
+              description: "Processing status",
+              example: "success"
+            },
+            message: %Schema{
+              type: :string,
+              description: "Status message",
+              example: "Credits successfully added to account"
+            },
+            credits_added: %Schema{
+              type: :integer,
+              description: "Number of credits added",
+              example: 100,
+              nullable: true,
+              minimum: 0
+            },
+            credits_refunded: %Schema{
+              type: :integer,
+              description: "Number of credits refunded",
+              example: 50,
+              nullable: true,
+              minimum: 0
+            },
+            new_balance: %Schema{
+              type: :integer,
+              description: "New credit balance",
+              example: 150,
+              nullable: true,
+              minimum: 0
+            },
+            idempotent: %Schema{
+              type: :boolean,
+              description: "True if this was a duplicate webhook (already processed)",
+              example: false
+            }
+          }
         }
       },
       example: %{
-        status: "success",
-        message: "Credits successfully added to account",
-        credits_added: 100,
-        new_balance: 250
+        data: %{
+          status: "success",
+          message: "Credits successfully added to account",
+          credits_added: 100,
+          new_balance: 250,
+          idempotent: false
+        }
       }
     })
   end

@@ -27,6 +27,7 @@ defmodule Sparkline.Billing.LedgerIntegration do
   require Logger
 
   # Plan definitions with stable identifiers
+  # Note: We support both old naming (basic/standard) and new naming (starter/pro)
   @plans %{
     basic: %{
       name: "Basic Plan",
@@ -37,6 +38,20 @@ defmodule Sparkline.Billing.LedgerIntegration do
     },
     standard: %{
       name: "Standard Plan",
+      # $30.00
+      price_cents: 3000,
+      credits: 25,
+      description: "Ideal for regular content creators and marketers"
+    },
+    starter: %{
+      name: "Starter Package",
+      # $10.00
+      price_cents: 1000,
+      credits: 6,
+      description: "Perfect for getting started with content analysis"
+    },
+    pro: %{
+      name: "Pro Package",
       # $30.00
       price_cents: 3000,
       credits: 25,
@@ -124,7 +139,15 @@ defmodule Sparkline.Billing.LedgerIntegration do
   analysis credits to the workspace account.
   """
   def credit_purchase!(workspace_id, plan_id, payment_id, opts \\ []) do
-    plan = get_plan!(plan_id)
+    # Convert string plan_id to atom if needed
+    plan_id_atom =
+      cond do
+        is_atom(plan_id) -> plan_id
+        is_binary(plan_id) -> String.to_atom(plan_id)
+        true -> raise ArgumentError, "Invalid plan_id type: #{inspect(plan_id)}"
+      end
+
+    plan = get_plan!(plan_id_atom)
     credits = Decimal.new(plan.credits)
 
     description = "Credits purchased - #{plan.name}"
@@ -174,7 +197,8 @@ defmodule Sparkline.Billing.LedgerIntegration do
   def process_refund!(workspace_id, original_payment_id, refund_amount, reason) do
     description = "Refund processed - #{reason}"
 
-    case CreditLedgerRepository.add_credit(
+    # For refunds, we need to deduct (subtract) credits using deduct_credit
+    case CreditLedgerRepository.deduct_credit(
            workspace_id,
            refund_amount,
            description,
@@ -190,14 +214,17 @@ defmodule Sparkline.Billing.LedgerIntegration do
            }
          ) do
       {:ok, new_balance} ->
+        # Return the absolute value of credits refunded for consistency
+        absolute_refund = Decimal.abs(refund_amount)
+
         log_credit_event(workspace_id, :refund, %{
-          credits_refunded: refund_amount,
+          credits_refunded: absolute_refund,
           new_balance: new_balance,
           original_payment_id: original_payment_id,
           reason: reason
         })
 
-        {:ok, %{credits_refunded: refund_amount, new_balance: new_balance}}
+        {:ok, %{credits_refunded: absolute_refund, new_balance: new_balance}}
 
       {:error, reason} ->
         {:error, reason}

@@ -13,7 +13,8 @@ defmodule SparklineWeb.ApiSpec do
     BillingApi,
     UserApi,
     EmailTestApi,
-    SparklineApiKey
+    SparklineApiKey,
+    CreditApi
   }
 
   @behaviour OpenApi
@@ -183,7 +184,18 @@ defmodule SparklineWeb.ApiSpec do
           "UserDetails" => UserApi.UserDetails.schema(),
           "WorkspaceWithRole" => UserApi.WorkspaceWithRole.schema(),
           "UserMessageResponse" => UserApi.MessageResponse.schema(),
-          "UserErrorResponse" => UserApi.ErrorResponse.schema()
+          "UserErrorResponse" => UserApi.ErrorResponse.schema(),
+
+          # Credit API schemas
+          "CreditPurchaseRequest" => CreditApi.PurchaseRequest.schema(),
+          "CreditPackage" => CreditApi.CreditPackage.schema(),
+          "CreditBalanceResponse" => CreditApi.CreditBalanceResponse.schema(),
+          "CreditPurchaseResponse" => CreditApi.PurchaseResponse.schema(),
+          "CreditWebhookRequest" => CreditApi.WebhookRequest.schema(),
+          "CreditWebhookResponse" => CreditApi.WebhookResponse.schema(),
+          "CreditErrorResponse" => CreditApi.CreditError.schema(),
+          "CreditTransaction" => CreditApi.CreditTransaction.schema(),
+          "CreditHistoryResponse" => CreditApi.CreditHistoryResponse.schema()
         }
       },
       # No default security - each endpoint must declare its own

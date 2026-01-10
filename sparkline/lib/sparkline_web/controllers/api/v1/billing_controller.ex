@@ -21,6 +21,8 @@ defmodule SparklineWeb.Api.V1.BillingController do
     MessageResponse
   }
 
+  import Bitwise
+
   action_fallback SparklineWeb.FallbackController
 
   operation(:subscription,
@@ -299,7 +301,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
-    tags: ["Billing"]
+    tags: ["Invoices"]
   )
 
   @doc """
@@ -340,7 +342,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
-    tags: ["Billing"]
+    tags: ["Invoices"]
   )
 
   @doc """
@@ -411,7 +413,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
-    tags: ["Billing"]
+    tags: ["Payments"]
   )
 
   @doc """
@@ -449,7 +451,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
-    tags: ["Billing"]
+    tags: ["Payments"]
   )
 
   @doc """
@@ -484,7 +486,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
-    tags: ["Billing"]
+    tags: ["Payments"]
   )
 
   @doc """
@@ -525,7 +527,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
-    tags: ["Billing"]
+    tags: ["Payments"]
   )
 
   @doc """
@@ -563,30 +565,60 @@ defmodule SparklineWeb.Api.V1.BillingController do
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
-    tags: ["Billing"]
+    tags: ["Payments"]
   )
 
   @doc """
   Create checkout session for plan upgrade.
   """
-  def create_checkout_session(conn, %{"plan_id" => plan_id} = params) do
+  def create_checkout_session(conn, %{"package_id" => package_id} = params) do
     workspace = conn.assigns[:current_workspace]
     success_url = params["success_url"] || "#{base_url()}/billing/success"
     cancel_url = params["cancel_url"] || "#{base_url()}/billing/cancel"
 
-    provider =
-      Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+    # Validate package_id using ProductMapping
+    alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
-    case provider.create_checkout_session(workspace, plan_id, success_url, cancel_url) do
-      {:ok, session} ->
-        JsonUtils.safe_json(conn, %{
-          session_id: session.id,
-          url: session.url
+    case ProductMapping.get_package_details(package_id) do
+      nil ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "invalid_package",
+            message: "Invalid package identifier",
+            details: %{
+              available_packages: ["starter", "pro"],
+              requested_package: package_id
+            }
+          }
         })
 
-      error ->
-        error
+      package_details ->
+        provider =
+          Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+
+        case provider.create_checkout_session(workspace, package_id, success_url, cancel_url) do
+          {:ok, session} ->
+            JsonUtils.safe_json(conn, %{
+              checkout_url: session.url,
+              session_id: session.id,
+              product_id: package_details.product_id,
+              package_id: package_id,
+              credits: package_details.credits,
+              price_cents: decimal_to_integer(Decimal.mult(package_details.price, 100))
+            })
+
+          error ->
+            error
+        end
     end
+  end
+
+  # Handle old parameter name for backward compatibility
+  def create_checkout_session(conn, %{"plan_id" => plan_id} = params) do
+    # Forward to the new parameter name
+    create_checkout_session(conn, Map.put(params, "package_id", plan_id))
   end
 
   operation(:create_portal_session,
@@ -606,7 +638,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
-    tags: ["Billing"]
+    tags: ["Payments"]
   )
 
   @doc """
@@ -772,70 +804,218 @@ defmodule SparklineWeb.Api.V1.BillingController do
         {"Invalid webhook", "application/json",
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
-    tags: ["Billing Webhooks"]
+    tags: ["Webhooks"]
   )
 
   @doc """
   Process Dodo webhook for payment events.
   """
   def process_dodo_webhook(conn, params) do
-    # Extract signature from headers
-    signature = get_req_header(conn, "x-dodo-signature") |> List.first()
-    workspace_id = params["workspace_id"]
-    event_type = params["event_type"]
+    # Get raw body for signature verification
+    raw_body = conn.assigns[:raw_body]
 
-    case {event_type, workspace_id} do
-      {"payment.succeeded", workspace_id} when is_binary(workspace_id) ->
-        handle_payment_success(conn, params, signature)
+    # Collect all webhook-related headers
+    headers = extract_webhook_headers(conn)
 
-      {"payment.failed", workspace_id} when is_binary(workspace_id) ->
-        handle_payment_failure(conn, params, signature)
+    # Use the Dodo provider's webhook verification which follows official spec
+    provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
 
-      {"payment.refunded", workspace_id} when is_binary(workspace_id) ->
-        handle_payment_refund(conn, params, signature)
+    # Verify webhook signature before processing
+    with :ok <- provider.verify_webhook_signature(raw_body, headers),
+         :ok <- validate_webhook_payload(params) do
+      process_verified_webhook(conn, params)
+    else
+      {:error, reason} when reason in [:invalid_signature, :timestamp_too_old, :timestamp_from_future] ->
+        Logger.warning("Dodo webhook signature verification failed",
+          reason: reason,
+          webhook_id: headers["webhook-id"],
+          event_type: params["event_type"]
+        )
 
-      _ ->
+        conn
+        |> put_status(:unauthorized)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "invalid_signature",
+            message: "Webhook signature verification failed: #{reason}"
+          }
+        })
+
+      {:error, reason} ->
         conn
         |> put_status(:unprocessable_entity)
         |> JsonUtils.safe_json(%{
           error: %{
-            code: "invalid_webhook_event",
-            message: "Invalid webhook event type or missing workspace_id"
+            code: "invalid_webhook",
+            message: "Invalid webhook payload: #{reason}"
           }
         })
     end
   end
 
-  defp handle_payment_success(conn, params, _signature) do
-    workspace_id = params["workspace_id"]
-    payment_id = params["payment_id"]
-    plan_id = params["plan_id"]
+  # Extract all webhook-related headers from connection
+  defp extract_webhook_headers(conn) do
+    # Get all headers and convert to a map with lowercase keys
+    conn.req_headers
+    |> Enum.reduce(%{}, fn {key, value}, acc ->
+      Map.put(acc, String.downcase(key), value)
+    end)
+  end
 
-    case LedgerIntegration.credit_purchase!(workspace_id, plan_id, payment_id, provider: "dodo") do
-      {:ok, %{credits_added: credits, new_balance: balance}} ->
+
+  defp validate_webhook_payload(params) do
+    required_fields = ["event_type", "payment_id"]
+
+    missing_fields = Enum.filter(required_fields, &(is_nil(params[&1])))
+
+    if Enum.empty?(missing_fields) do
+      :ok
+    else
+      {:error, "missing required fields: #{Enum.join(missing_fields, ", ")}"}
+    end
+  end
+
+  defp process_verified_webhook(conn, params) do
+    event_type = params["event_type"]
+
+    case event_type do
+      "payment.succeeded" ->
+        handle_payment_success(conn, params)
+
+      "payment.failed" ->
+        handle_payment_failure(conn, params)
+
+      "payment.refunded" ->
+        handle_payment_refund(conn, params)
+
+      _ ->
+        # Log unknown event types but return success to acknowledge receipt
+        Logger.info("Received unknown Dodo webhook event",
+          event_type: event_type,
+          payment_id: params["payment_id"]
+        )
+
         JsonUtils.safe_json(conn, %{
-          status: "success",
-          credits_added: credits,
-          new_balance: balance,
-          message: "Credits successfully added to account"
+          status: "acknowledged",
+          message: "Event type not handled: #{event_type}"
+        })
+    end
+  end
+
+  defp handle_payment_success(conn, params) do
+    payment_id = params["payment_id"]
+    product_id = params["product_id"]
+    customer_id = params["customer_id"] || params["workspace_id"]
+    metadata = params["metadata"] || %{}
+
+    # Use product_id to look up package_id and credits
+    alias Sparkline.Billing.Providers.Dodo.ProductMapping
+
+    with package_id when not is_nil(package_id) <-
+           metadata["package_id"] || ProductMapping.get_package_by_product_id(product_id),
+         package_details when not is_nil(package_details) <-
+           ProductMapping.get_package_details(package_id),
+         workspace_id when not is_nil(workspace_id) <-
+           metadata["workspace_id"] || customer_id,
+         {:ok, result} <-
+           apply_credits_with_idempotency(workspace_id, package_id, payment_id, package_details) do
+
+      Logger.info("Dodo payment webhook processed successfully",
+        workspace_id: workspace_id,
+        payment_id: payment_id,
+        package_id: package_id,
+        credits_added: result.credits_added
+      )
+
+      JsonUtils.safe_json(conn, %{
+        status: "success",
+        credits_added: decimal_to_integer(result.credits_added),
+        new_balance: decimal_to_integer(result.new_balance),
+        message: "Credits successfully added to account"
+      })
+    else
+      nil ->
+        Logger.error("Failed to process payment webhook - invalid product mapping",
+          product_id: product_id,
+          payment_id: payment_id
+        )
+
+        conn
+        |> put_status(:unprocessable_entity)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "invalid_product",
+            message: "Unknown product_id: #{product_id}"
+          }
+        })
+
+      {:error, :already_processed} ->
+        # Payment already processed (idempotency check)
+        Logger.info("Duplicate webhook ignored (idempotency check)",
+          payment_id: payment_id
+        )
+
+        JsonUtils.safe_json(conn, %{
+          status: "already_processed",
+          message: "Payment already credited"
         })
 
       {:error, reason} ->
         Logger.error("Failed to process payment webhook",
-          workspace_id: workspace_id,
           payment_id: payment_id,
           reason: inspect(reason)
         )
 
         conn
         |> put_status(:unprocessable_entity)
-        |> JsonUtils.safe_json(%{error: "Failed to process payment"})
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "processing_failed",
+            message: "Failed to process payment"
+          }
+        })
     end
   end
 
-  defp handle_payment_failure(conn, params, _signature) do
-    workspace_id = params["workspace_id"]
+  defp apply_credits_with_idempotency(workspace_id, package_id, payment_id, _package_details) do
+    # Check if this payment has already been processed
+    case check_payment_processed(payment_id) do
+      true ->
+        {:error, :already_processed}
+
+      false ->
+        # Apply credits using the ledger system with idempotency key
+        result = LedgerIntegration.credit_purchase!(
+          workspace_id,
+          package_id,  # LedgerIntegration now handles string conversion
+          payment_id,
+          provider: "dodo"
+        )
+
+        # Record payment as processed (handled by LedgerIntegration via idempotency_key)
+        # The payment_id is recorded in the metadata.reference_id field
+
+        result
+    end
+  end
+
+  defp check_payment_processed(payment_id) do
+    # Check if payment_id exists in credit transactions
+    import Ecto.Query
+
+    query = from ct in Sparkline.Billing.Schemas.CreditTransaction,
+            where: ct.reference_id == ^payment_id and ct.transaction_type == "credit",
+            limit: 1
+
+    case Sparkline.Repo.one(query) do
+      nil -> false
+      _ -> true
+    end
+  end
+
+  defp handle_payment_failure(conn, params) do
     payment_id = params["payment_id"]
+    workspace_id = params["workspace_id"] || params["customer_id"]
     failure_reason = params["failure_reason"] || "Payment processing failed"
 
     Logger.warning("Payment failed webhook received",
@@ -844,39 +1024,111 @@ defmodule SparklineWeb.Api.V1.BillingController do
       reason: failure_reason
     )
 
-    JsonUtils.safe_json(conn, %{status: "acknowledged"})
+    # Record the failure in audit log if workspace is known
+    if workspace_id do
+      case Sparkline.Repo.get(Sparkline.Workspace.Workspace, workspace_id) do
+        nil -> :ok
+        workspace ->
+          Billing.create_audit_log(workspace, "payment.failed", %{
+            payment_id: payment_id,
+            reason: failure_reason
+          })
+      end
+    end
+
+    JsonUtils.safe_json(conn, %{
+      status: "acknowledged",
+      message: "Payment failure recorded"
+    })
   end
 
-  defp handle_payment_refund(conn, params, _signature) do
-    workspace_id = params["workspace_id"]
-    original_payment_id = params["original_payment_id"]
-    refund_amount = Decimal.new(params["refund_amount"] || 0)
-    reason = params["reason"] || "Refund requested"
+  defp handle_payment_refund(conn, params) do
+    payment_id = params["payment_id"]
+    original_payment_id = params["original_payment_id"] || payment_id
+    workspace_id = params["workspace_id"] || params["customer_id"]
+    refund_amount_cents = params["amount_cents"] || params["refund_amount_cents"]
+    metadata = params["metadata"] || %{}
 
-    case LedgerIntegration.process_refund!(
-           workspace_id,
-           original_payment_id,
-           refund_amount,
-           reason
-         ) do
-      {:ok, %{credits_refunded: credits, new_balance: balance}} ->
-        JsonUtils.safe_json(conn, %{
-          status: "success",
-          credits_refunded: credits,
-          new_balance: balance,
-          message: "Refund processed successfully"
-        })
+    # Convert cents to credits based on original purchase
+    # Look up the original payment to determine the credit amount
+    credits_to_refund = calculate_refund_credits(original_payment_id, refund_amount_cents)
 
-      {:error, reason} ->
-        Logger.error("Failed to process refund webhook",
-          workspace_id: workspace_id,
-          original_payment_id: original_payment_id,
-          reason: inspect(reason)
-        )
+    if workspace_id && credits_to_refund > 0 do
+      reason = params["reason"] || metadata["reason"] || "Refund requested"
 
-        conn
-        |> put_status(:unprocessable_entity)
-        |> JsonUtils.safe_json(%{error: "Failed to process refund"})
+      case LedgerIntegration.process_refund!(
+             workspace_id,
+             original_payment_id,
+             Decimal.new(credits_to_refund),
+             reason
+           ) do
+        {:ok, %{credits_refunded: credits, new_balance: balance}} ->
+          Logger.info("Refund processed successfully",
+            workspace_id: workspace_id,
+            original_payment_id: original_payment_id,
+            credits_refunded: credits
+          )
+
+          JsonUtils.safe_json(conn, %{
+            status: "success",
+            credits_refunded: decimal_to_integer(credits),
+            new_balance: decimal_to_integer(balance),
+            message: "Refund processed successfully"
+          })
+
+        {:error, error_reason} ->
+          Logger.error("Failed to process refund webhook: #{inspect(error_reason)}",
+            workspace_id: workspace_id,
+            original_payment_id: original_payment_id,
+            reason: inspect(error_reason)
+          )
+
+          conn
+          |> put_status(:unprocessable_entity)
+          |> JsonUtils.safe_json(%{
+            error: %{
+              code: "refund_failed",
+              message: "Failed to process refund"
+            }
+          })
+      end
+    else
+      Logger.warning("Refund webhook missing required data",
+        workspace_id: workspace_id,
+        original_payment_id: original_payment_id,
+        credits_to_refund: credits_to_refund
+      )
+
+      JsonUtils.safe_json(conn, %{
+        status: "acknowledged",
+        message: "Refund acknowledged but not processed (missing data)"
+      })
+    end
+  end
+
+  defp calculate_refund_credits(original_payment_id, refund_amount_cents) do
+    # Look up the original transaction to determine credit ratio
+    import Ecto.Query
+
+    query = from ct in Sparkline.Billing.Schemas.CreditTransaction,
+            where: ct.reference_id == ^original_payment_id,
+            where: ct.transaction_type == "credit",
+            limit: 1
+
+    case Sparkline.Repo.one(query) do
+      nil ->
+        # Can't find original payment, calculate based on standard rates
+        # Assuming $10 = 6 credits (starter), use that ratio as fallback
+        if refund_amount_cents do
+          div(refund_amount_cents * 6, 1000)  # 1000 cents = 6 credits
+        else
+          0
+        end
+
+      transaction ->
+        # Found original transaction, use the same credit amount
+        # This assumes full refund; for partial refunds we'd need the original amount
+        Decimal.to_integer(transaction.amount)
     end
   end
 
@@ -884,4 +1136,15 @@ defmodule SparklineWeb.Api.V1.BillingController do
   defp safe_stringify(value) when is_atom(value), do: Atom.to_string(value)
   defp safe_stringify(value) when is_binary(value), do: value
   defp safe_stringify(value), do: to_string(value)
+
+  # Helper to convert Decimal to integer safely
+  defp decimal_to_integer(%Decimal{} = decimal) do
+    decimal |> Decimal.round(0) |> Decimal.to_integer()
+  end
+
+  defp decimal_to_integer(value) when is_integer(value), do: value
+
+  defp decimal_to_integer(value) when is_float(value), do: round(value)
+
+  defp decimal_to_integer(_), do: 0
 end
