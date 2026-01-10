@@ -5234,165 +5234,6 @@
         ]
       }
     },
-    "/api/v1/billing/subscription": {
-      "delete": {
-        "callbacks": {},
-        "description": "Cancel the current subscription",
-        "operationId": "SparklineWeb.Api.V1.BillingController.cancel_subscription",
-        "parameters": [
-          {
-            "description": "Cancel immediately or at end of period",
-            "in": "query",
-            "name": "immediate",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Cancellation reason",
-            "in": "query",
-            "name": "reason",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.MessageResponse"
-              }
-            },
-            "description": "Subscription cancelled"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Not authenticated"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Subscription not found"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Cancel subscription",
-        "tags": [
-          "Billing"
-        ]
-      },
-      "get": {
-        "callbacks": {},
-        "description": "Retrieve the current subscription for the workspace",
-        "operationId": "SparklineWeb.Api.V1.BillingController.subscription",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SubscriptionResponse"
-                }
-              }
-            },
-            "description": "Subscription details"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not authenticated"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "No subscription found"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Get current subscription",
-        "tags": [
-          "Billing"
-        ]
-      },
-      "put": {
-        "callbacks": {},
-        "description": "Upgrade or downgrade subscription plan",
-        "operationId": "SparklineWeb.Api.V1.BillingController.update_subscription",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.BillingApi.UpdateSubscriptionRequest"
-            }
-          },
-          "description": "Subscription update",
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.BillingApi.SubscriptionResponse"
-              }
-            },
-            "description": "Subscription updated"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Not authenticated"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
-              }
-            },
-            "description": "Subscription not found"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Update subscription plan",
-        "tags": [
-          "Billing"
-        ]
-      }
-    },
     "/api/v1/analyses/{id}": {
       "delete": {
         "callbacks": {},
@@ -5437,7 +5278,7 @@
         ],
         "summary": "Delete analysis",
         "tags": [
-          "Analysis"
+          "Analyze"
         ]
       },
       "get": {
@@ -5488,7 +5329,7 @@
         ],
         "summary": "Get analysis result",
         "tags": [
-          "Analysis"
+          "Analyze"
         ]
       }
     },
@@ -5557,7 +5398,7 @@
         ],
         "summary": "Retry failed analysis",
         "tags": [
-          "Analysis"
+          "Analyze"
         ]
       }
     },
@@ -5651,7 +5492,7 @@
         ],
         "summary": "List payment methods",
         "tags": [
-          "Billing"
+          "Payments"
         ]
       },
       "post": {
@@ -5709,7 +5550,7 @@
         ],
         "summary": "Add payment method",
         "tags": [
-          "Billing"
+          "Payments"
         ]
       }
     },
@@ -5970,7 +5811,7 @@
         ],
         "summary": "Create content analysis",
         "tags": [
-          "Analysis"
+          "Analyze"
         ]
       }
     },
@@ -6157,7 +5998,42 @@
         ],
         "summary": "Create checkout session",
         "tags": [
-          "Billing"
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/credits/balance": {
+      "get": {
+        "callbacks": {},
+        "description": "Retrieve current credit balance and recent usage summary.\n\nIncludes available packages for purchase if balance is low.\n",
+        "operationId": "SparklineWeb.Api.V1.CreditsController.balance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.CreditApi.CreditBalance"
+              }
+            },
+            "description": "Current balance"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Get credit balance",
+        "tags": [
+          "Credits"
         ]
       }
     },
@@ -6215,7 +6091,59 @@
         ],
         "summary": "List invoices",
         "tags": [
-          "Billing"
+          "Invoices"
+        ]
+      }
+    },
+    "/api/v1/credits/purchase": {
+      "post": {
+        "callbacks": {},
+        "description": "Create a checkout session for purchasing credits.\n\nReturns a checkout URL for payment processing.\nCurrently supports 'starter' and 'pro' packages.\n",
+        "operationId": "SparklineWeb.Api.V1.CreditsController.purchase",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": "Elixir.SparklineWeb.Schemas.CreditApi.PurchaseRequest"
+            }
+          },
+          "description": "Purchase request",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.CreditApi.PurchaseResponse"
+              }
+            },
+            "description": "Checkout session created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.CreditApi.CreditError"
+              }
+            },
+            "description": "Invalid package"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Initiate credit package purchase",
+        "tags": [
+          "Credits"
         ]
       }
     },
@@ -6329,7 +6257,7 @@
         ],
         "summary": "Get specific invoice",
         "tags": [
-          "Billing"
+          "Invoices"
         ]
       }
     },
@@ -6365,6 +6293,84 @@
         "summary": "Request password reset",
         "tags": [
           "Authentication"
+        ]
+      }
+    },
+    "/api/v1/credits/webhooks/credits": {
+      "post": {
+        "callbacks": {},
+        "description": "Process webhook events from payment provider.\n\nHandles successful credit purchases with idempotency support.\nValidates webhook signatures for security.\n",
+        "operationId": "SparklineWeb.Api.V1.CreditsController.webhook",
+        "parameters": [
+          {
+            "description": "Stripe webhook signature (for validation)",
+            "in": "header",
+            "name": "stripe_signature",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "amount": {
+                        "type": "number"
+                      },
+                      "payment_id": {
+                        "type": "string"
+                      },
+                      "plan_id": {
+                        "type": "string"
+                      },
+                      "workspace_id": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "event": {
+                    "description": "Webhook event type",
+                    "enum": [
+                      "checkout.session.completed",
+                      "payment_intent.succeeded"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "description": "Webhook payload",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.CreditApi.WebhookResponse"
+              }
+            },
+            "description": "Webhook processed"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+              }
+            },
+            "description": "Invalid webhook"
+          }
+        },
+        "summary": "Process payment webhook",
+        "tags": [
+          "Credits"
         ]
       }
     },
@@ -6423,7 +6429,7 @@
         ],
         "summary": "Set default payment method",
         "tags": [
-          "Billing"
+          "Payments"
         ]
       }
     },
@@ -6458,7 +6464,7 @@
         ],
         "summary": "Get analysis statistics",
         "tags": [
-          "Analysis"
+          "Analyze"
         ]
       }
     },
@@ -6513,7 +6519,7 @@
         },
         "summary": "Process Dodo payment webhook",
         "tags": [
-          "Billing Webhooks"
+          "Webhooks"
         ]
       }
     },
@@ -6654,7 +6660,7 @@
         ],
         "summary": "Remove payment method",
         "tags": [
-          "Billing"
+          "Payments"
         ]
       }
     },
@@ -6808,45 +6814,6 @@
         ]
       }
     },
-    "/api/v1/billing/plans": {
-      "get": {
-        "callbacks": {},
-        "description": "Retrieve all available subscription plans with features and pricing",
-        "operationId": "SparklineWeb.Api.V1.BillingController.plans",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PlansResponse"
-                }
-              }
-            },
-            "description": "Available plans"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Not authenticated"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Get available plans",
-        "tags": [
-          "Billing"
-        ]
-      }
-    },
     "/api/v1/auth/logout": {
       "post": {
         "callbacks": {},
@@ -6883,6 +6850,53 @@
         "summary": "Logout user",
         "tags": [
           "Authentication"
+        ]
+      }
+    },
+    "/api/v1/credits/packages": {
+      "get": {
+        "callbacks": {},
+        "description": "Retrieve all available credit packages for purchase.\n\nReturns 'starter' and 'pro' packages mapped from internal plan structure.\n",
+        "operationId": "SparklineWeb.Api.V1.CreditsController.packages",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "packages": {
+                      "items": {
+                        "$ref": "#/components/schemas/CreditPackage"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Available packages"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Get available credit packages",
+        "tags": [
+          "Credits"
         ]
       }
     },
@@ -6987,7 +7001,7 @@
         ],
         "summary": "Create customer portal session",
         "tags": [
-          "Billing"
+          "Payments"
         ]
       }
     },
@@ -7041,7 +7055,7 @@
         ],
         "summary": "List analyses",
         "tags": [
-          "Analysis"
+          "Analyze"
         ]
       }
     },
@@ -7369,28 +7383,32 @@
   ],
   "tags": [
     {
+      "description": "Content analysis and processing with CORE engine",
+      "name": "Analyze"
+    },
+    {
+      "description": "Credit management and purchase operations",
+      "name": "Credits"
+    },
+    {
+      "description": "Payment methods and checkout operations",
+      "name": "Payments"
+    },
+    {
+      "description": "Invoice management and history",
+      "name": "Invoices"
+    },
+    {
+      "description": "Webhook endpoints for payment processors",
+      "name": "Webhooks"
+    },
+    {
       "description": "User authentication and session management",
       "name": "Authentication"
     },
     {
-      "description": "Subscription, payment, and billing operations",
-      "name": "Billing"
-    },
-    {
-      "description": "Content analysis and processing",
-      "name": "Analysis"
-    },
-    {
       "description": "User profile and account management",
       "name": "User Management"
-    },
-    {
-      "description": "Email delivery testing and verification",
-      "name": "Email Testing"
-    },
-    {
-      "description": "API key provisioning for Lovable frontend integration",
-      "name": "Lovable Integration"
     }
   ]
 }

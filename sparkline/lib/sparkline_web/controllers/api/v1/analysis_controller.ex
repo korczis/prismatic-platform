@@ -9,14 +9,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   alias Sparkline.Analysis
 
-  alias SparklineWeb.Schemas.AnalysisApi.{
-    AnalysisCreateRequest,
-    AnalysisResponse,
-    AnalysisListResponse,
-    AnalysisStatsResponse
-  }
-
-  alias SparklineWeb.Schemas.AuthApi.ErrorResponse
+  # Schema aliases removed - using OpenApiSpex.Reference for proper component references
 
   action_fallback SparklineWeb.FallbackController
 
@@ -26,12 +19,17 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   operation(:create,
     summary: "Create content analysis",
     description: "Analyze text, image, or combined content with AI-powered insights",
-    request_body: {"Analysis request", "application/json", AnalysisCreateRequest},
+    request_body: {"Analysis request", "application/json",
+      %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisCreateRequest"}},
     responses: %{
-      202 => {"Analysis started", "application/json", AnalysisResponse},
-      400 => {"Invalid request", "application/json", ErrorResponse},
-      401 => {"Not authenticated", "application/json", ErrorResponse},
-      too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
+      202 => {"Analysis started", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
+      400 => {"Invalid request", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      401 => {"Not authenticated", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      too_many_requests: {"Quota exceeded", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -84,9 +82,12 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       ]
     ],
     responses: %{
-      200 => {"Analysis retrieved", "application/json", AnalysisResponse},
-      404 => {"Analysis not found", "application/json", ErrorResponse},
-      401 => {"Not authenticated", "application/json", ErrorResponse}
+      200 => {"Analysis retrieved", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
+      404 => {"Analysis not found", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      401 => {"Not authenticated", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -127,8 +128,10 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       ]
     ],
     responses: %{
-      200 => {"Analyses list", "application/json", AnalysisListResponse},
-      401 => {"Not authenticated", "application/json", ErrorResponse}
+      200 => {"Analyses list", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisListResponse"}},
+      401 => {"Not authenticated", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -170,8 +173,10 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     ],
     responses: %{
       204 => "Analysis deleted",
-      404 => {"Analysis not found", "application/json", ErrorResponse},
-      401 => {"Not authenticated", "application/json", ErrorResponse}
+      404 => {"Analysis not found", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      401 => {"Not authenticated", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -207,11 +212,16 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       ]
     ],
     responses: %{
-      202 => {"Retry started", "application/json", AnalysisResponse},
-      404 => {"Analysis not found", "application/json", ErrorResponse},
-      400 => {"Cannot retry", "application/json", ErrorResponse},
-      401 => {"Not authenticated", "application/json", ErrorResponse},
-      too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
+      202 => {"Retry started", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
+      404 => {"Analysis not found", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      400 => {"Cannot retry", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      401 => {"Not authenticated", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      too_many_requests: {"Quota exceeded", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -250,8 +260,10 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     summary: "Get analysis statistics",
     description: "Retrieve workspace analysis statistics",
     responses: %{
-      200 => {"Statistics retrieved", "application/json", AnalysisStatsResponse},
-      401 => {"Not authenticated", "application/json", ErrorResponse}
+      200 => {"Statistics retrieved", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisStatsResponse"}},
+      401 => {"Not authenticated", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -279,7 +291,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   operation(:create_jwt,
     summary: "Create content analysis (JWT-based)",
     description: "Analyze text, image, or combined content with AI-powered insights using JWT authentication. Frontend-friendly alternative that doesn't require API key handling.",
-    request_body: {"Analysis request", "application/json", AnalysisCreateRequest},
+    request_body: {"Analysis request", "application/json",
+      %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisCreateRequest"}},
     parameters: [
       workspace_id: [
         in: :header,
@@ -290,12 +303,18 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       ]
     ],
     responses: %{
-      202 => {"Analysis started", "application/json", AnalysisResponse},
-      400 => {"Missing workspace header", "application/json", ErrorResponse},
-      401 => {"Not authenticated", "application/json", ErrorResponse},
-      403 => {"User not member of workspace", "application/json", ErrorResponse},
-      409 => {"No API key found for workspace", "application/json", ErrorResponse},
-      too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
+      202 => {"Analysis started", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
+      400 => {"Missing workspace header", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      401 => {"Not authenticated", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      403 => {"User not member of workspace", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      409 => {"No API key found for workspace", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      too_many_requests: {"Quota exceeded", "application/json",
+        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
     tags: ["Analyze"]
