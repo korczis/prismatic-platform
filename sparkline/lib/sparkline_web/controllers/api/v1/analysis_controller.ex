@@ -276,7 +276,132 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     })
   end
 
+  operation(:create_jwt,
+    summary: "Create content analysis (JWT-based)",
+    description: "Analyze text, image, or combined content with AI-powered insights using JWT authentication. Frontend-friendly alternative that doesn't require API key handling.",
+    request_body: {"Analysis request", "application/json", AnalysisCreateRequest},
+    parameters: [
+      workspace_id: [
+        in: :header,
+        name: "X-Workspace-ID",
+        type: :string,
+        description: "Workspace UUID where analysis will be performed",
+        required: true
+      ]
+    ],
+    responses: %{
+      202 => {"Analysis started", "application/json", AnalysisResponse},
+      400 => {"Missing workspace header", "application/json", ErrorResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse},
+      403 => {"User not member of workspace", "application/json", ErrorResponse},
+      409 => {"No API key found for workspace", "application/json", ErrorResponse},
+      too_many_requests: {"Quota exceeded", "application/json", ErrorResponse}
+    },
+    security: [%{"BearerAuth" => []}],
+    tags: ["Analyze"]
+  )
+
+  @doc """
+  POST /api/v1/analyze_jwt
+  JWT-based analysis endpoint for frontend integration.
+
+  Authentication: Authorization: Bearer <JWT>
+  Required Header: X-Workspace-ID: <uuid>
+
+  Behavior:
+  1. Authenticate user via JWT
+  2. Resolve workspace using X-Workspace-ID header
+  3. Enforce membership: user must be a member of the workspace
+  4. Load the workspace's stored API key internally (DO NOT return it)
+  5. Call the existing analyze logic internally using that key
+  6. Apply same billing/quota logic (402 for no credits, 200 with deduction)
+  7. Return same response schema as /api/v1/analyze
+  """
+  def create_jwt(conn, params) do
+    user = Sparkline.Auth.Guardian.Plug.current_resource(conn)
+
+    with {:ok, workspace_id} <- get_workspace_id_from_header(conn),
+         {:ok, _workspace} <- get_workspace_with_access(user, workspace_id),
+         {:ok, api_key} <- get_workspace_api_key(workspace_id) do
+
+      # Create analysis params using the workspace's API key
+      analysis_params =
+        params
+        |> Map.take([
+          "content",
+          "image_url",
+          "caption",
+          "platform",
+          "mode",
+          "metadata",
+          "external_id",
+          "title"
+        ])
+        |> normalize_params()
+        |> Map.put("workspace_id", workspace_id)
+        |> Map.put("api_key_id", api_key.id)
+
+      with {:ok, analysis} <- Sparkline.Analysis.create_analysis(analysis_params) do
+        conn
+        |> put_status(:accepted)
+        |> render(:show, analysis: analysis)
+      end
+    end
+  end
+
   # Private functions
+
+  defp get_workspace_id_from_header(conn) do
+    case get_req_header(conn, "x-workspace-id") do
+      [workspace_id | _] when workspace_id != "" ->
+        case Ecto.UUID.cast(workspace_id) do
+          {:ok, uuid} -> {:ok, uuid}
+          :error -> {:error, :bad_request, "Invalid workspace ID format"}
+        end
+      _ ->
+        {:error, :bad_request, "Missing X-Workspace-ID header"}
+    end
+  end
+
+  defp get_workspace_with_access(user, workspace_id) do
+    case Sparkline.Workspace.get_workspace(workspace_id) do
+      nil ->
+        {:error, :not_found, "Workspace not found"}
+
+      workspace ->
+        if Sparkline.Workspace.user_has_access?(user, workspace) do
+          {:ok, workspace}
+        else
+          {:error, :forbidden, "User is not a member of this workspace"}
+        end
+    end
+  end
+
+  defp get_workspace_api_key(workspace_id) do
+    # Find the workspace's active API key (prioritize "Lovable Integration" key)
+    # This mirrors the logic from SparklineApiKeyController
+    import Ecto.Query
+
+    api_key =
+      Sparkline.Auth.ApiKey
+      |> where([k], k.workspace_id == ^workspace_id)
+      |> where([k], is_nil(k.revoked_at))
+      |> where([k], k.name == "Lovable Integration" or is_nil(k.expires_at) or k.expires_at > ^DateTime.utc_now())
+      |> order_by([k], [
+        fragment("CASE WHEN ? = 'Lovable Integration' THEN 0 ELSE 1 END", k.name),
+        desc: k.inserted_at
+      ])
+      |> limit(1)
+      |> Sparkline.Repo.one()
+
+    case api_key do
+      nil ->
+        {:error, :conflict, "No active API key found for workspace. Please provision an API key first."}
+
+      key ->
+        {:ok, key}
+    end
+  end
 
   defp normalize_params(params) do
     %{

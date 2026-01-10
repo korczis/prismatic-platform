@@ -90,6 +90,19 @@ defmodule SparklineWeb.FallbackController do
     render_error(conn, 400, "no_workspace_specified", "No workspace specified. Please provide X-Workspace-ID header or workspace_id in request.")
   end
 
+  # Three-tuple error format for custom JWT endpoint errors
+  def call(conn, {:error, :not_found, message}) do
+    render_error(conn, 404, "not_found", message)
+  end
+
+  def call(conn, {:error, :forbidden, message}) do
+    render_error(conn, 403, "forbidden", message)
+  end
+
+  def call(conn, {:error, :conflict, message}) do
+    render_error(conn, 409, "conflict", message)
+  end
+
   # Generic error handler
   def call(conn, {:error, reason}) when is_atom(reason) do
     render_error(conn, 500, to_string(reason), "An error occurred")

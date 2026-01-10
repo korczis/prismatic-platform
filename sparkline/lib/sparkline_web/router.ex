@@ -296,6 +296,9 @@ defmodule SparklineWeb.Router do
     put "/me", UserController, :update
     put "/me/password", UserController, :change_password
     delete "/me", UserController, :delete
+
+    # JWT-based analysis endpoint (frontend-friendly, no API key handling required)
+    post "/analyze_jwt", AnalysisController, :create_jwt
   end
 
   # Authenticated endpoints with JWT + Workspace context
@@ -304,6 +307,7 @@ defmodule SparklineWeb.Router do
 
     # Simplified API key provisioning for Lovable integration
     post "/sparkline_api_key", SparklineApiKeyController, :provision
+
 
     # Workspace management
     resources "/workspaces", WorkspaceController do
