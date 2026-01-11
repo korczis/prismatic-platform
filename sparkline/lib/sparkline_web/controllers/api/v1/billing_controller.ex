@@ -870,35 +870,51 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
 
   defp validate_webhook_payload(params) do
-    required_fields = ["event_type", "payment_id"]
+    # Real Dodo webhook structure has "type" as event_type
+    # and "payment_id" nested in "data"
+    event_type = params["type"] || params["event_type"]  # Support both formats
+    data = params["data"] || %{}
+    payment_id = data["payment_id"] || params["payment_id"]  # Check nested or flat structure
 
-    missing_fields = Enum.filter(required_fields, &(is_nil(params[&1])))
+    cond do
+      is_nil(event_type) ->
+        {:error, "missing required field: type (event type)"}
 
-    if Enum.empty?(missing_fields) do
-      :ok
-    else
-      {:error, "missing required fields: #{Enum.join(missing_fields, ", ")}"}
+      is_nil(payment_id) ->
+        {:error, "missing required field: data.payment_id"}
+
+      true ->
+        :ok
     end
   end
 
   defp process_verified_webhook(conn, params) do
-    event_type = params["event_type"]
+    # Map Dodo webhook structure to our expected format
+    event_type = params["type"] || params["event_type"]
+    data = params["data"] || %{}
+    payment_id = data["payment_id"] || params["payment_id"]
+
+    # Normalize params to include mapped fields for handlers
+    normalized_params = Map.merge(params, %{
+      "event_type" => event_type,
+      "payment_id" => payment_id
+    })
 
     case event_type do
       "payment.succeeded" ->
-        handle_payment_success(conn, params)
+        handle_payment_success(conn, normalized_params)
 
       "payment.failed" ->
-        handle_payment_failure(conn, params)
+        handle_payment_failure(conn, normalized_params)
 
       "payment.refunded" ->
-        handle_payment_refund(conn, params)
+        handle_payment_refund(conn, normalized_params)
 
       _ ->
         # Log unknown event types but return success to acknowledge receipt
         Logger.info("Received unknown Dodo webhook event",
           event_type: event_type,
-          payment_id: params["payment_id"]
+          payment_id: payment_id
         )
 
         JsonUtils.safe_json(conn, %{
@@ -909,10 +925,12 @@ defmodule SparklineWeb.Api.V1.BillingController do
   end
 
   defp handle_payment_success(conn, params) do
-    payment_id = params["payment_id"]
-    product_id = params["product_id"]
-    customer_id = params["customer_id"] || params["workspace_id"]
-    metadata = params["metadata"] || %{}
+    # Extract from both normalized params and nested data structure
+    data = params["data"] || %{}
+    payment_id = params["payment_id"] || data["payment_id"]
+    product_id = data["product_id"] || params["product_id"]
+    customer_id = data["customer_id"] || params["customer_id"] || params["workspace_id"]
+    metadata = data["metadata"] || params["metadata"] || %{}
 
     # Use product_id to look up package_id and credits
     alias Sparkline.Billing.Providers.Dodo.ProductMapping
@@ -1020,9 +1038,10 @@ defmodule SparklineWeb.Api.V1.BillingController do
   end
 
   defp handle_payment_failure(conn, params) do
-    payment_id = params["payment_id"]
-    workspace_id = params["workspace_id"] || params["customer_id"]
-    failure_reason = params["failure_reason"] || "Payment processing failed"
+    data = params["data"] || %{}
+    payment_id = params["payment_id"] || data["payment_id"]
+    workspace_id = data["workspace_id"] || data["customer_id"] || params["workspace_id"] || params["customer_id"]
+    failure_reason = data["failure_reason"] || params["failure_reason"] || "Payment processing failed"
 
     Logger.warning("Payment failed webhook received",
       workspace_id: workspace_id,
@@ -1049,11 +1068,12 @@ defmodule SparklineWeb.Api.V1.BillingController do
   end
 
   defp handle_payment_refund(conn, params) do
-    payment_id = params["payment_id"]
-    original_payment_id = params["original_payment_id"] || payment_id
-    workspace_id = params["workspace_id"] || params["customer_id"]
-    refund_amount_cents = params["amount_cents"] || params["refund_amount_cents"]
-    metadata = params["metadata"] || %{}
+    data = params["data"] || %{}
+    payment_id = params["payment_id"] || data["payment_id"]
+    original_payment_id = data["original_payment_id"] || params["original_payment_id"] || payment_id
+    workspace_id = data["workspace_id"] || data["customer_id"] || params["workspace_id"] || params["customer_id"]
+    refund_amount_cents = data["amount_cents"] || data["refund_amount_cents"] || params["amount_cents"] || params["refund_amount_cents"]
+    metadata = data["metadata"] || params["metadata"] || %{}
 
     # Convert cents to credits based on original purchase
     # Look up the original payment to determine the credit amount
