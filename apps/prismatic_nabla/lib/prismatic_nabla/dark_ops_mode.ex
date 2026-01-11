@@ -39,7 +39,6 @@ defmodule PrismaticNabla.DarkOpsMode do
   """
 
   alias PrismaticNabla.Connectors.DarkOpsConnector
-  alias PrismaticNabla.Core.ConvergenceDetector
 
   require Logger
 
@@ -139,11 +138,15 @@ defmodule PrismaticNabla.DarkOpsMode do
   def analyze_and_update(state, input, context \\ %{}) do
     with {:ok, analysis} <- DarkOpsConnector.analyze(input, context) do
       snapshot = create_snapshot(analysis)
-      updated_history = [snapshot | Enum.take(state.analysis_history, state.config.history_limit - 1)]
 
-      new_state = %{state |
-        attractor_class: analysis.attractor_class,
-        analysis_history: updated_history
+      updated_history = [
+        snapshot | Enum.take(state.analysis_history, state.config.history_limit - 1)
+      ]
+
+      new_state = %{
+        state
+        | attractor_class: analysis.attractor_class,
+          analysis_history: updated_history
       }
 
       # Determine mode transition
@@ -163,10 +166,11 @@ defmodule PrismaticNabla.DarkOpsMode do
   def activate(state, attractor_class \\ :critical) do
     Logger.warning("[DarkOps] Manual activation with attractor class: #{attractor_class}")
 
-    new_state = %{state |
-      mode: :active,
-      attractor_class: attractor_class,
-      activation_time: DateTime.utc_now()
+    new_state = %{
+      state
+      | mode: :active,
+        attractor_class: attractor_class,
+        activation_time: DateTime.utc_now()
     }
 
     {:ok, new_state}
@@ -179,10 +183,7 @@ defmodule PrismaticNabla.DarkOpsMode do
   def begin_intervention(%{mode: :active} = state) do
     Logger.warning("[DarkOps] Beginning intervention")
 
-    new_state = %{state |
-      mode: :intervention,
-      intervention_count: state.intervention_count + 1
-    }
+    new_state = %{state | mode: :intervention, intervention_count: state.intervention_count + 1}
 
     {:ok, new_state}
   end
@@ -199,10 +200,7 @@ defmodule PrismaticNabla.DarkOpsMode do
   def begin_recovery(%{mode: :intervention} = state) do
     Logger.info("[DarkOps] Beginning recovery phase")
 
-    new_state = %{state |
-      mode: :recovery,
-      recovery_progress: 0.0
-    }
+    new_state = %{state | mode: :recovery, recovery_progress: 0.0}
 
     {:ok, new_state}
   end
@@ -213,7 +211,8 @@ defmodule PrismaticNabla.DarkOpsMode do
   Updates recovery progress. When threshold reached, transitions to inactive.
   """
   @spec update_recovery(state(), float()) :: {:ok, state()}
-  def update_recovery(%{mode: :recovery} = state, progress) when progress >= 0.0 and progress <= 1.0 do
+  def update_recovery(%{mode: :recovery} = state, progress)
+      when progress >= 0.0 and progress <= 1.0 do
     new_state = %{state | recovery_progress: progress}
 
     if progress >= state.config.recovery_threshold do
@@ -235,11 +234,7 @@ defmodule PrismaticNabla.DarkOpsMode do
   def deactivate(state) do
     Logger.info("[DarkOps] Manual deactivation")
 
-    new_state = %{state |
-      mode: :inactive,
-      activation_time: nil,
-      recovery_progress: 0.0
-    }
+    new_state = %{state | mode: :inactive, activation_time: nil, recovery_progress: 0.0}
 
     {:ok, new_state}
   end
@@ -327,9 +322,11 @@ defmodule PrismaticNabla.DarkOpsMode do
   defp build_config(opts) do
     %{
       auto_activate: Keyword.get(opts, :auto_activate, @default_config.auto_activate),
-      monitoring_interval: Keyword.get(opts, :monitoring_interval, @default_config.monitoring_interval),
+      monitoring_interval:
+        Keyword.get(opts, :monitoring_interval, @default_config.monitoring_interval),
       history_limit: Keyword.get(opts, :history_limit, @default_config.history_limit),
-      recovery_threshold: Keyword.get(opts, :recovery_threshold, @default_config.recovery_threshold)
+      recovery_threshold:
+        Keyword.get(opts, :recovery_threshold, @default_config.recovery_threshold)
     }
   end
 
@@ -367,7 +364,10 @@ defmodule PrismaticNabla.DarkOpsMode do
 
       # From active - don't auto-deactivate, require manual recovery
       {:active, :stable} ->
-        Logger.info("[DarkOps] Stable state detected but remaining active - manual recovery required")
+        Logger.info(
+          "[DarkOps] Stable state detected but remaining active - manual recovery required"
+        )
+
         state
 
       # From recovery - check if stable enough to complete

@@ -84,7 +84,8 @@ defmodule PrismaticNabla.Connectors.L10DecompositionConnector do
 
   def crisis_active?(%{cluster_count: count}) when count >= @crisis_cluster_threshold, do: true
 
-  def crisis_active?(%{fragmentation_score: score}) when score > @fragmentation_threshold, do: true
+  def crisis_active?(%{fragmentation_score: score}) when score > @fragmentation_threshold,
+    do: true
 
   def crisis_active?(_), do: false
 
@@ -220,21 +221,23 @@ defmodule PrismaticNabla.Connectors.L10DecompositionConnector do
     %{
       clusters: clusters,
       cluster_count: count,
-      crisis_active: crisis or crisis_active?(%{cluster_count: count, fragmentation_score: fragmentation}),
+      crisis_active:
+        crisis or crisis_active?(%{cluster_count: count, fragmentation_score: fragmentation}),
       fragmentation_score: fragmentation,
       reconstruction_plan: reconstruction,
       dark_ops_indicators: dark_ops_indicators
     }
   end
 
-  defp enrich_for_dark_ops(_), do: %{
-    clusters: [],
-    cluster_count: 0,
-    crisis_active: false,
-    fragmentation_score: 0.0,
-    reconstruction_plan: nil,
-    dark_ops_indicators: %{fragmentation: 0.0, nabla_infinity_risk: :low}
-  }
+  defp enrich_for_dark_ops(_),
+    do: %{
+      clusters: [],
+      cluster_count: 0,
+      crisis_active: false,
+      fragmentation_score: 0.0,
+      reconstruction_plan: nil,
+      dark_ops_indicators: %{fragmentation: 0.0, nabla_infinity_risk: :low}
+    }
 
   defp calculate_severity(fragmentation, blocked) do
     blocked_count = length(blocked)
@@ -290,20 +293,17 @@ defmodule PrismaticNabla.Connectors.L10DecompositionConnector do
   defp identify_risks(clusters) do
     blocked = blocked_clusters(%{clusters: clusters})
 
-    risks = []
-
-    risks = if length(blocked) > 0 do
-      ["Non-reconstructable clusters present" | risks]
-    else
-      risks
-    end
-
-    risks = if length(clusters) > 5 do
-      ["High cluster count may indicate systemic issues" | risks]
-    else
-      risks
-    end
-
-    risks
+    []
+    |> add_blocked_risk(blocked)
+    |> add_cluster_count_risk(clusters)
   end
+
+  defp add_blocked_risk(risks, [_ | _]), do: ["Non-reconstructable clusters present" | risks]
+  defp add_blocked_risk(risks, []), do: risks
+
+  # Pattern match for more than 5 elements - O(1)
+  defp add_cluster_count_risk(risks, [_, _, _, _, _, _ | _]),
+    do: ["High cluster count may indicate systemic issues" | risks]
+
+  defp add_cluster_count_risk(risks, _), do: risks
 end

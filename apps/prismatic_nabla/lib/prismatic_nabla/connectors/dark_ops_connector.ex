@@ -39,7 +39,6 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnector do
 
   alias PrismaticNabla.Core.{LevelCoordinator, ConvergenceDetector}
   alias PrismaticNabla.GraphEvidence
-  alias PrismaticNabla.Levels
 
   require Logger
 
@@ -84,7 +83,8 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnector do
           contraindicated: boolean()
         }
 
-  @type activation_decision :: {:activate, attractor_class()} | {:monitor, attractor_class()} | :stable
+  @type activation_decision ::
+          {:activate, attractor_class()} | {:monitor, attractor_class()} | :stable
 
   # ===========================================================================
   # Constants
@@ -92,7 +92,6 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnector do
 
   @contradiction_threshold 0.3
   @paradox_threshold 5
-  @chaos_variance_threshold 0.1
   @critical_confidence_threshold 0.7
 
   @critical_levels [4, 7, 10, 11, :infinity]
@@ -128,7 +127,8 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnector do
     with {:ok, pipeline_result} <- process_critical_levels(input, context, depth),
          {:ok, convergence} <- analyze_convergence(pipeline_result),
          {:ok, level_analysis} <- analyze_critical_levels(pipeline_result),
-         {:ok, topology} <- maybe_analyze_topology(graph_adapter, level_analysis, include_topology) do
+         {:ok, topology} <-
+           maybe_analyze_topology(graph_adapter, level_analysis, include_topology) do
       analysis = build_analysis(convergence, level_analysis, topology)
       {:ok, analysis}
     end
@@ -235,7 +235,9 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnector do
   """
   @spec connect_level(non_neg_integer() | :infinity, term(), map()) ::
           {:ok, map()} | {:error, term()}
-  def connect_level(level, input, context \\ %{}) when level in @critical_levels do
+  def connect_level(level, input, context \\ %{})
+
+  def connect_level(level, input, context) when level in @critical_levels do
     LevelCoordinator.process_level(level, input, context: context)
   end
 
@@ -519,7 +521,8 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnector do
           %{
             type: :structural_reform,
             priority: :immediate,
-            description: "Critical structural instability detected. Immediate structural intervention required.",
+            description:
+              "Critical structural instability detected. Immediate structural intervention required.",
             risk_level: :high,
             contraindicated: false
           }
@@ -549,7 +552,8 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnector do
         %{
           type: :communication_reduction,
           priority: :immediate,
-          description: "Reduce communication complexity. In ∇∞ states, more explanation increases chaos.",
+          description:
+            "Reduce communication complexity. In ∇∞ states, more explanation increases chaos.",
           risk_level: :low,
           contraindicated: false
         }
@@ -566,14 +570,16 @@ defmodule PrismaticNabla.Connectors.DarkOpsConnector do
         %{
           type: :incremental_optimization,
           priority: :immediate,
-          description: "CONTRAINDICATED: Standard optimization approaches. They worsen ∇∞ states.",
+          description:
+            "CONTRAINDICATED: Standard optimization approaches. They worsen ∇∞ states.",
           risk_level: :high,
           contraindicated: true
         },
         %{
           type: :additional_meetings,
           priority: :immediate,
-          description: "CONTRAINDICATED: Adding more meetings/communication. Amplifies dysfunction.",
+          description:
+            "CONTRAINDICATED: Adding more meetings/communication. Amplifies dysfunction.",
           risk_level: :medium,
           contraindicated: true
         }

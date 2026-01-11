@@ -153,12 +153,13 @@ defmodule PrismaticNabla.Connectors.L7ParadoxConnector do
     paradoxes
     |> Enum.with_index()
     |> Enum.map(fn {p, i} ->
-      {"paradox_#{i}", %{
-        type: Map.get(p, :type),
-        tension: Map.get(p, :tension_score, 0.5),
-        resolvability: Map.get(p, :resolvability),
-        connections: find_connected_paradoxes(p, paradoxes)
-      }}
+      {"paradox_#{i}",
+       %{
+         type: Map.get(p, :type),
+         tension: Map.get(p, :tension_score, 0.5),
+         resolvability: Map.get(p, :resolvability),
+         connections: find_connected_paradoxes(p, paradoxes)
+       }}
     end)
     |> Map.new()
   end
@@ -192,13 +193,14 @@ defmodule PrismaticNabla.Connectors.L7ParadoxConnector do
     }
   end
 
-  defp enrich_for_dark_ops(_), do: %{
-    paradoxes: [],
-    paradox_count: 0,
-    tension_map: %{},
-    structural_integrity: 1.0,
-    dark_ops_indicators: %{aggregate_tension: 0.0, nabla_infinity_risk: :low}
-  }
+  defp enrich_for_dark_ops(_),
+    do: %{
+      paradoxes: [],
+      paradox_count: 0,
+      tension_map: %{},
+      structural_integrity: 1.0,
+      dark_ops_indicators: %{aggregate_tension: 0.0, nabla_infinity_risk: :low}
+    }
 
   defp calculate_structural_integrity(paradoxes) do
     if Enum.empty?(paradoxes) do

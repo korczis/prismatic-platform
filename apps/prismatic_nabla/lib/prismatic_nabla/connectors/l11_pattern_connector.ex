@@ -209,11 +209,12 @@ defmodule PrismaticNabla.Connectors.L11PatternConnector do
     |> Enum.sort_by(fn {_, patterns} -> -length(patterns) end)
     |> Enum.take(5)
     |> Map.new(fn {entity, patterns} ->
-      {entity, %{
-        pattern_count: length(patterns),
-        severity_max: max_severity(patterns),
-        types: Enum.uniq(Enum.map(patterns, &Map.get(&1, :type)))
-      }}
+      {entity,
+       %{
+         pattern_count: length(patterns),
+         severity_max: max_severity(patterns),
+         types: Enum.uniq(Enum.map(patterns, &Map.get(&1, :type)))
+       }}
     end)
   end
 
@@ -249,13 +250,14 @@ defmodule PrismaticNabla.Connectors.L11PatternConnector do
     }
   end
 
-  defp enrich_for_dark_ops(_), do: %{
-    patterns: [],
-    pattern_count: 0,
-    crisis_signatures: [],
-    pattern_density: 0.0,
-    dark_ops_indicators: %{pattern_density: 0.0, nabla_infinity_risk: :low}
-  }
+  defp enrich_for_dark_ops(_),
+    do: %{
+      patterns: [],
+      pattern_count: 0,
+      crisis_signatures: [],
+      pattern_density: 0.0,
+      dark_ops_indicators: %{pattern_density: 0.0, nabla_infinity_risk: :low}
+    }
 
   defp calculate_risk(crisis_patterns, density, spirals) do
     crisis_count = length(crisis_patterns)

@@ -25,7 +25,6 @@ defmodule PrismaticNabla.Connectors.L4ContradictionConnector do
 
   """
 
-  alias PrismaticNabla.Levels.ContradictionDetection
   alias PrismaticNabla.Core.LevelCoordinator
 
   require Logger
@@ -167,11 +166,12 @@ defmodule PrismaticNabla.Connectors.L4ContradictionConnector do
     severity_dist = calculate_severity_distribution(contradictions)
 
     dark_ops_indicators = %{
-      density: calculate_density(%{
-        contradiction_count: count,
-        consistency_score: consistency,
-        severity_distribution: severity_dist
-      }),
+      density:
+        calculate_density(%{
+          contradiction_count: count,
+          consistency_score: consistency,
+          severity_distribution: severity_dist
+        }),
       critical_count: Enum.count(contradictions, &(Map.get(&1, :severity) == :critical)),
       temporal_pattern: temporal_analysis(contradictions),
       nabla_infinity_risk: calculate_risk(count, consistency, severity_dist)
@@ -186,13 +186,14 @@ defmodule PrismaticNabla.Connectors.L4ContradictionConnector do
     }
   end
 
-  defp enrich_for_dark_ops(_), do: %{
-    contradictions: [],
-    contradiction_count: 0,
-    consistency_score: 1.0,
-    severity_distribution: %{},
-    dark_ops_indicators: %{density: 0.0, nabla_infinity_risk: :low}
-  }
+  defp enrich_for_dark_ops(_),
+    do: %{
+      contradictions: [],
+      contradiction_count: 0,
+      consistency_score: 1.0,
+      severity_distribution: %{},
+      dark_ops_indicators: %{density: 0.0, nabla_infinity_risk: :low}
+    }
 
   defp calculate_severity_distribution(contradictions) do
     contradictions
