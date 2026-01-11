@@ -47,7 +47,7 @@ defmodule SparklineWeb.Plugs.ApiAuth do
         |> JsonUtils.safe_json(%{
           error: %{
             code: "missing_api_key",
-            message: "Missing API key. Include 'Authorization: Bearer YOUR_API_KEY' header"
+            message: "Missing API key. Include 'Authorization: ApiKey YOUR_API_KEY' or 'X-API-Key: YOUR_API_KEY' header"
           }
         })
         |> halt()
@@ -122,22 +122,38 @@ defmodule SparklineWeb.Plugs.ApiAuth do
   end
 
   defp extract_api_key(conn) do
+    # API keys use "ApiKey" scheme to distinguish from JWT "Bearer" tokens
     case get_req_header(conn, "authorization") do
-      ["Bearer " <> api_key] ->
+      ["ApiKey " <> api_key] ->
         {:ok, String.trim(api_key)}
 
-      ["bearer " <> api_key] ->
+      ["apikey " <> api_key] ->
+        # Case-insensitive fallback
         {:ok, String.trim(api_key)}
 
-      [api_key] ->
-        # Also accept raw API key without "Bearer" prefix
+      ["API-Key " <> api_key] ->
+        # Alternative format
+        {:ok, String.trim(api_key)}
+
+      # Backward compatibility: Accept Bearer if it looks like an API key (starts with sk_)
+      ["Bearer sk_" <> _ = bearer] ->
+        api_key = String.replace_prefix(bearer, "Bearer ", "")
+        {:ok, String.trim(api_key)}
+
+      ["bearer sk_" <> _ = bearer] ->
+        api_key = String.replace_prefix(bearer, "bearer ", "")
         {:ok, String.trim(api_key)}
 
       [] ->
-        # Check for API key in query params as fallback
-        case conn.params["api_key"] do
-          nil -> {:error, :missing_api_key}
-          key -> {:ok, key}
+        # Check X-API-Key header as alternative
+        case get_req_header(conn, "x-api-key") do
+          [api_key] -> {:ok, String.trim(api_key)}
+          [] ->
+            # Last resort: Check query params (less secure, should be avoided)
+            case conn.params["api_key"] do
+              nil -> {:error, :missing_api_key}
+              key -> {:ok, key}
+            end
         end
 
       _ ->

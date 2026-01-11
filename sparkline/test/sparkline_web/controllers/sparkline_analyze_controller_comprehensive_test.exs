@@ -13,6 +13,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
   use SparklineWeb.ConnCase, async: false
   import Phoenix.ConnTest
   import Mox
+  import SparklineWeb.SparklineApiTestHelpers
 
   require Sparkline.TestHelpers
   alias Sparkline.TestHelpers
@@ -20,6 +21,12 @@ defmodule SparklineWeb.SparklineAnalyzeControllerComprehensiveTest do
   @endpoint SparklineWeb.Endpoint
 
   setup :verify_on_exit!
+
+  setup %{conn: conn} do
+    # Set up authenticated connection with API key
+    conn = setup_authenticated_conn(conn, credits: 100)
+    {:ok, conn: conn}
+  end
 
   describe "decision_gates field extraction" do
     test "extracts and transforms platform gates correctly", %{conn: conn} do

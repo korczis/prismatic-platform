@@ -117,10 +117,10 @@ defmodule SparklineWeb.Schemas.Api.V1.AnalysisHistory do
       properties: %{
         data: %Schema{
           type: :array,
-          items: AnalysisHistoryItem,
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisHistoryItem"},
           description: "List of analysis records"
         },
-        meta: AnalysisHistoryMeta
+        meta: %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisHistoryMeta"}
       },
       required: [:data, :meta],
       example: %{

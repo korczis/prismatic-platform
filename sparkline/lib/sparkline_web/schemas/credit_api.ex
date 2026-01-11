@@ -23,43 +23,13 @@ defmodule SparklineWeb.Schemas.CreditApi do
       title: "CreditPurchaseRequest",
       description: "Request to purchase a credit package",
       type: :object,
-      oneOf: [
-        %Schema{
-          type: :object,
-          required: [:package_id],
-          properties: %{
-            package_id: %Schema{
-              type: :string,
-              description: "Package identifier (starter or pro)",
-              enum: ["starter", "pro"],
-              example: "starter"
-            }
-          }
-        },
-        %Schema{
-          type: :object,
-          required: [:package],
-          properties: %{
-            package: %Schema{
-              type: :string,
-              description: "Package identifier (legacy alias for package_id)",
-              enum: ["starter", "pro"],
-              example: "starter"
-            }
-          }
-        }
-      ],
+      required: [:package_id],
       properties: %{
         package_id: %Schema{
           type: :string,
           description: "Package identifier (starter or pro) - canonical field name",
           enum: ["starter", "pro"],
-          example: "starter"
-        },
-        package: %Schema{
-          type: :string,
-          description: "Package identifier (legacy alias for package_id)",
-          enum: ["starter", "pro"],
+          default: "starter",
           example: "starter"
         },
         success_url: %Schema{

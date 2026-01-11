@@ -4,6 +4,7 @@ defmodule Sparkline.AnalysisFixtures do
   """
 
   alias Sparkline.{Repo, Analysis}
+  import Sparkline.AuthFixtures
 
   @doc """
   Generate a completed analysis for testing.
@@ -11,7 +12,7 @@ defmodule Sparkline.AnalysisFixtures do
   def analysis_fixture(attrs \\ %{}) do
     workspace_id =
       attrs[:workspace_id] ||
-        Sparkline.WorkspaceFixtures.workspace_fixture().id
+        Sparkline.WorkspaceFixtures.workspace_fixture(user_fixture()).id
 
     defaults = %{
       workspace_id: workspace_id,

@@ -6,8 +6,15 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
 
   use SparklineWeb.ConnCase, async: false
   import Phoenix.ConnTest
+  import SparklineWeb.SparklineApiTestHelpers
 
   @endpoint SparklineWeb.Endpoint
+
+  setup %{conn: conn} do
+    # Set up authenticated connection with API key
+    conn = setup_authenticated_conn(conn, credits: 100)
+    {:ok, conn: conn}
+  end
 
   describe "product-grade CORE response" do
     test "returns complete product response contract", %{conn: conn} do
@@ -207,12 +214,12 @@ defmodule SparklineWeb.SparklineAnalyzeControllerProductTest do
 
       # Make two identical requests
       conn1 =
-        build_conn()
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", request_body)
 
       conn2 =
-        build_conn()
+        conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/sparkline/v1/analyze", request_body)
 

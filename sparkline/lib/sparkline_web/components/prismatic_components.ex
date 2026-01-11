@@ -25,6 +25,7 @@ defmodule SparklineWeb.PrismaticComponents do
   attr :variant, :string, default: "primary", values: ~w(primary secondary outline danger)
   attr :size, :string, default: "md", values: ~w(xs sm md lg xl)
   attr :class, :string, default: ""
+  attr :full_width, :boolean, default: false
 
   attr :rest, :global,
     include: ~w(href navigate patch method download name value disabled type onclick phx-click)
@@ -51,13 +52,17 @@ defmodule SparklineWeb.PrismaticComponents do
       "xl" => "px-8 py-4 text-lg"
     }
 
+    width_class = if assigns.full_width, do: "w-full", else: ""
+
     classes =
       [
         base_classes,
         Map.get(variant_classes, assigns.variant, variant_classes["primary"]),
         Map.get(size_classes, assigns.size, size_classes["md"]),
+        width_class,
         assigns.class
       ]
+      |> Enum.filter(& &1 != "")
       |> Enum.join(" ")
 
     assigns = assign(assigns, :computed_classes, classes)
@@ -89,15 +94,25 @@ defmodule SparklineWeb.PrismaticComponents do
   """
   attr :class, :string, default: ""
   attr :padding, :string, default: "p-6"
+  attr :shadow, :string, default: "sm"
 
   slot :header
   slot :inner_block, required: true
   slot :footer
 
   def prismatic_card(assigns) do
+    shadow_class = case assigns.shadow do
+      "regular" -> "shadow"
+      "large" -> "shadow-lg"
+      "xl" -> "shadow-xl"
+      "none" -> ""
+      _ -> "shadow-sm"
+    end
+
     classes =
       [
-        "bg-white rounded-xl shadow-sm border border-gray-200",
+        "bg-white rounded-xl border border-gray-200",
+        shadow_class,
         assigns.padding,
         assigns.class
       ]

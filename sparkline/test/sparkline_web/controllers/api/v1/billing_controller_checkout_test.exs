@@ -31,8 +31,9 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutTest do
       assert response["price_cents"] == 1000
 
       # Verify checkout URL format
-      assert String.contains?(response["checkout_url"], "checkout.dodopayments.com")
-      assert String.contains?(response["checkout_url"], "product_id=pdt_0NVgfw3xekACXtEBDfnWf")
+      assert String.contains?(response["checkout_url"], "test.checkout.dodopayments.com")
+      assert String.contains?(response["checkout_url"], "/buy/pdt_0NVgfw3xekACXtEBDfnWf")
+      assert String.contains?(response["checkout_url"], "session=sess_")
       refute String.contains?(response["checkout_url"], "checkout.dodo.com")
     end
 
@@ -55,8 +56,9 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutTest do
       assert response["price_cents"] == 3000
 
       # Verify checkout URL format
-      assert String.contains?(response["checkout_url"], "checkout.dodopayments.com")
-      assert String.contains?(response["checkout_url"], "product_id=pdt_0NW0UkePdYk623AZeRwpZ")
+      assert String.contains?(response["checkout_url"], "test.checkout.dodopayments.com")
+      assert String.contains?(response["checkout_url"], "/buy/pdt_0NW0UkePdYk623AZeRwpZ")
+      assert String.contains?(response["checkout_url"], "session=sess_")
     end
 
     test "backward compatibility: accepts 'plan_id' parameter", %{api_key: api_key} do

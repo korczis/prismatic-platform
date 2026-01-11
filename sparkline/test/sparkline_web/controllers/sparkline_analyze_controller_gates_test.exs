@@ -2,6 +2,7 @@ defmodule SparklineWeb.SparklineAnalyzeControllerGatesTest do
   use SparklineWeb.ConnCase, async: false
   import Phoenix.ConnTest
   import Mox
+  import SparklineWeb.SparklineApiTestHelpers
 
   # Require TestHelpers to use the macro
   require Sparkline.TestHelpers
@@ -10,6 +11,12 @@ defmodule SparklineWeb.SparklineAnalyzeControllerGatesTest do
   @endpoint SparklineWeb.Endpoint
 
   setup :verify_on_exit!
+
+  setup %{conn: conn} do
+    # Set up authenticated connection with API key
+    conn = setup_authenticated_conn(conn, credits: 100)
+    {:ok, conn: conn}
+  end
 
   describe "platform decision gates exposure" do
     test "includes real decision_gates and decision_gates_summary fields", %{conn: conn} do

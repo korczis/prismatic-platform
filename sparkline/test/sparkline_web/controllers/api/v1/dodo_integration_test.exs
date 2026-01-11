@@ -51,8 +51,9 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
       # Should return valid checkout URL (NOT checkout.dodo.com)
       checkout_url = response["checkout_url"]
       refute String.contains?(checkout_url, "checkout.dodo.com")
-      assert String.contains?(checkout_url, "checkout.dodopayments.com")
-      assert String.contains?(checkout_url, "product_id=pdt_0NVgfw3xekACXtEBDfnWf")
+      assert String.contains?(checkout_url, "test.checkout.dodopayments.com")
+      assert String.contains?(checkout_url, "/buy/pdt_0NVgfw3xekACXtEBDfnWf")
+      assert String.contains?(checkout_url, "session=sess_")
 
       # Test pro package
       pro_params = %{"package_id" => "pro"}
@@ -69,8 +70,9 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
 
       checkout_url = response["checkout_url"]
       refute String.contains?(checkout_url, "checkout.dodo.com")
-      assert String.contains?(checkout_url, "checkout.dodopayments.com")
-      assert String.contains?(checkout_url, "product_id=pdt_0NW0UkePdYk623AZeRwpZ")
+      assert String.contains?(checkout_url, "test.checkout.dodopayments.com")
+      assert String.contains?(checkout_url, "/buy/pdt_0NW0UkePdYk623AZeRwpZ")
+      assert String.contains?(checkout_url, "session=sess_")
     end
 
     test "verifies user requirement: webhook maps product_id back to package_id and credits correctly" do

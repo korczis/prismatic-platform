@@ -17,6 +17,8 @@ defmodule SparklineWeb.ApiSpec do
     CreditApi
   }
 
+  alias SparklineWeb.Schemas.Api.V1.AnalysisHistory
+
   @behaviour OpenApi
 
   @impl OpenApi
@@ -195,7 +197,13 @@ defmodule SparklineWeb.ApiSpec do
           "CreditWebhookResponse" => CreditApi.WebhookResponse.schema(),
           "CreditErrorResponse" => CreditApi.CreditError.schema(),
           "CreditTransaction" => CreditApi.CreditTransaction.schema(),
-          "CreditHistoryResponse" => CreditApi.CreditHistoryResponse.schema()
+          "CreditHistoryResponse" => CreditApi.CreditHistoryResponse.schema(),
+
+          # Analysis History API schemas
+          "AnalysisHistoryItem" => AnalysisHistory.AnalysisHistoryItem.schema(),
+          "AnalysisHistoryMeta" => AnalysisHistory.AnalysisHistoryMeta.schema(),
+          "AnalysisHistoryResponse" => AnalysisHistory.AnalysisHistoryResponse.schema(),
+          "AnalysisHistoryErrorResponse" => AnalysisHistory.ErrorResponse.schema()
         }
       },
       # No default security - each endpoint must declare its own

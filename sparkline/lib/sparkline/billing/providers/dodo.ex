@@ -376,17 +376,25 @@ defmodule Sparkline.Billing.Providers.Dodo do
   # Webhook Processing
 
   @impl true
-  def process_webhook(payload, signature) do
-    Logger.warning("Dodo.process_webhook - PLACEHOLDER implementation")
+  def process_webhook(raw_body, headers) when is_binary(raw_body) and is_map(headers) do
+    Logger.info("Dodo.process_webhook - Processing webhook")
 
-    # TODO: Implement actual webhook processing based on Dodo's webhook format
-    # 1. Verify signature
-    # 2. Parse event type
-    # 3. Process based on event type
+    alias Sparkline.Billing.Providers.DodoClient
 
-    with :ok <- verify_webhook_signature(Jason.encode!(payload), signature) do
-      process_webhook_event(payload)
+    case DodoClient.process_webhook(raw_body, headers) do
+      {:ok, webhook_data} ->
+        process_webhook_event(webhook_data)
+
+      {:error, reason} = error ->
+        Logger.error("Failed to process Dodo webhook", reason: reason)
+        error
     end
+  end
+
+  # Legacy method for backward compatibility
+  def process_webhook(payload, _signature) when is_map(payload) do
+    Logger.warning("Dodo.process_webhook called with legacy parameters - use (raw_body, headers) instead")
+    {:error, :deprecated_webhook_format}
   end
 
   @impl true
@@ -533,57 +541,40 @@ defmodule Sparkline.Billing.Providers.Dodo do
         {:error, :invalid_package}
 
       package_details ->
-        # Build the checkout session data
-        session_id = "cs_dodo_#{Ecto.UUID.generate()}"
+        # Make REAL API call to Dodo using the new client
+        alias Sparkline.Billing.Providers.DodoClient
 
-        # In production, this would make an actual API call to Dodo
-        # For now, we're building a realistic response structure
-        checkout_url = build_checkout_url(
-          package_details.product_id,
-          workspace.id,
-          success_url,
-          cancel_url
-        )
+        case DodoClient.create_checkout_session(workspace, package_details, success_url, cancel_url) do
+          {:ok, dodo_response} ->
+            # Return the response with Dodo's actual checkout_url
+            {:ok,
+             %{
+               id: dodo_response["id"] || dodo_response["session_id"],
+               workspace_id: workspace.id,
+               package_id: package_id,
+               product_id: package_details.product_id,
+               credits: package_details.credits,
+               price: package_details.price,
+               currency: package_details.currency,
+               success_url: success_url,
+               cancel_url: cancel_url,
+               # USE ACTUAL CHECKOUT_URL FROM DODO API RESPONSE
+               url: dodo_response["checkout_url"] || dodo_response["url"],
+               checkout_url: dodo_response["checkout_url"] || dodo_response["url"],
+               status: dodo_response["status"] || "pending",
+               created_at: DateTime.utc_now()
+             }}
 
-        {:ok,
-         %{
-           id: session_id,
-           workspace_id: workspace.id,
-           package_id: package_id,
-           product_id: package_details.product_id,
-           credits: package_details.credits,
-           price: package_details.price,
-           currency: package_details.currency,
-           success_url: success_url,
-           cancel_url: cancel_url,
-           url: checkout_url,
-           status: "pending",
-           created_at: DateTime.utc_now()
-         }}
+          {:error, reason} ->
+            Logger.error("Failed to create Dodo checkout session: #{inspect(reason)}")
+            {:error, reason}
+        end
     end
   end
 
-  # Build a checkout URL based on environment configuration
-  defp build_checkout_url(product_id, _workspace_id, _success_url, _cancel_url) do
-    config = Application.get_env(:sparkline, :dodo, [])
-    environment = config[:environment] || :test
-
-    base_url = case environment do
-      :production -> "https://checkout.dodopayments.com"
-      _ -> "https://checkout.dodopayments.com"  # Use production URL for all environments
-    end
-
-    # Generate a unique session identifier
-    session_token = "cs_test_#{Base.url_encode64(:crypto.strong_rand_bytes(16), padding: false)}"
-
-    # Build URL with product_id directly in the URL
-    # The Dodo checkout URL format includes the product_id as a query parameter
-    query_params = URI.encode_query(%{
-      "product_id" => product_id
-    })
-
-    "#{base_url}/session/#{session_token}?#{query_params}"
-  end
+  # NOTE: This function was deprecated and removed to enforce using actual Dodo API responses.
+  # All checkout URLs must come from the Dodo API response, never be constructed manually.
+  # See create_dodo_checkout_session/4 for the correct implementation.
 
   @impl true
   def retrieve_checkout_session(session_id) do

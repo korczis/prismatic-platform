@@ -403,7 +403,10 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     alias Sparkline.Auth.TechnicalRejectRateLimiter
 
     # Create input from params (same as CORE endpoint)
-    input = Input.from_params(params) |> Map.put(:request_id, request_id)
+    input = Input.from_params(params)
+    |> Map.put(:request_id, request_id)
+    # Normalize platform (threads → facebook) for consistent analysis
+    |> normalize_input_platform()
 
     # Run the same analysis pipeline as CORE endpoint
     with {:ok, validated_input} <- Input.validate(input),
@@ -829,4 +832,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       other -> other
     end
   end
+
+  # Normalize platform in Input struct using PlatformLimits
+  defp normalize_input_platform(%Input{platform: platform} = input) when not is_nil(platform) do
+    normalized = Sparkline.Core.PlatformLimits.normalize_platform(platform)
+    %{input | platform: normalized}
+  end
+  defp normalize_input_platform(input), do: input
 end

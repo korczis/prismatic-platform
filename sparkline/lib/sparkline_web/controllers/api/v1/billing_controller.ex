@@ -21,8 +21,6 @@ defmodule SparklineWeb.Api.V1.BillingController do
     MessageResponse
   }
 
-  import Bitwise
-
   action_fallback SparklineWeb.FallbackController
 
   operation(:subscription,

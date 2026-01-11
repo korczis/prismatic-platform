@@ -802,47 +802,67 @@
       "WebhookResponse": {
         "description": "Webhook processing confirmation",
         "example": {
-          "credits_added": 100,
-          "message": "Credits successfully added to account",
-          "new_balance": 250,
-          "status": "success"
+          "data": {
+            "credits_added": 100,
+            "idempotent": false,
+            "message": "Credits successfully added to account",
+            "new_balance": 250,
+            "status": "success"
+          }
         },
         "properties": {
-          "credits_added": {
-            "description": "Number of credits added",
-            "example": 100,
-            "nullable": true,
-            "type": "integer"
-          },
-          "credits_refunded": {
-            "description": "Number of credits refunded",
-            "example": 50,
-            "nullable": true,
-            "type": "integer"
-          },
-          "message": {
-            "description": "Status message",
-            "example": "Credits successfully added to account",
-            "type": "string"
-          },
-          "new_balance": {
-            "description": "New credit balance",
-            "example": 150,
-            "nullable": true,
-            "type": "integer"
-          },
-          "status": {
-            "description": "Processing status",
-            "enum": [
-              "success",
-              "acknowledged"
+          "data": {
+            "properties": {
+              "credits_added": {
+                "description": "Number of credits added",
+                "example": 100,
+                "minimum": 0,
+                "nullable": true,
+                "type": "integer"
+              },
+              "credits_refunded": {
+                "description": "Number of credits refunded",
+                "example": 50,
+                "minimum": 0,
+                "nullable": true,
+                "type": "integer"
+              },
+              "idempotent": {
+                "description": "True if this was a duplicate webhook (already processed)",
+                "example": false,
+                "type": "boolean"
+              },
+              "message": {
+                "description": "Status message",
+                "example": "Credits successfully added to account",
+                "type": "string"
+              },
+              "new_balance": {
+                "description": "New credit balance",
+                "example": 150,
+                "minimum": 0,
+                "nullable": true,
+                "type": "integer"
+              },
+              "status": {
+                "description": "Processing status",
+                "enum": [
+                  "success",
+                  "acknowledged",
+                  "skipped"
+                ],
+                "example": "success",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
             ],
-            "example": "success",
-            "type": "string"
+            "type": "object"
           }
         },
         "required": [
-          "status"
+          "data"
         ],
         "title": "WebhookResponse",
         "type": "object"
@@ -880,6 +900,85 @@
           "password_confirmation"
         ],
         "title": "ResetPasswordRequest",
+        "type": "object"
+      },
+      "CreditHistoryResponse": {
+        "description": "Credit transaction history response",
+        "example": {
+          "data": {
+            "current_balance": 4,
+            "pagination": {
+              "page": 1,
+              "per_page": 20,
+              "total": 2
+            },
+            "transactions": [
+              {
+                "amount": 2,
+                "balance_after": 4,
+                "description": "Website analysis - example.com",
+                "id": "txn_123",
+                "timestamp": "2024-01-15T10:30:00Z",
+                "type": "debit"
+              },
+              {
+                "amount": 6,
+                "balance_after": 6,
+                "description": "Starter package purchase",
+                "id": "txn_122",
+                "timestamp": "2024-01-15T09:00:00Z",
+                "type": "credit"
+              }
+            ]
+          }
+        },
+        "properties": {
+          "data": {
+            "properties": {
+              "current_balance": {
+                "description": "Current credit balance",
+                "example": 4,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pagination": {
+                "description": "Pagination metadata",
+                "properties": {
+                  "page": {
+                    "example": 1,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "per_page": {
+                    "example": 20,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "total": {
+                    "example": 45,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "transactions": {
+                "description": "List of credit transactions",
+                "items": "Elixir.SparklineWeb.Schemas.CreditApi.CreditTransaction",
+                "type": "array"
+              }
+            },
+            "required": [
+              "transactions",
+              "current_balance"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "CreditHistoryResponse",
         "type": "object"
       },
       "AnalysisResponse": {
@@ -1436,6 +1535,96 @@
         "title": "PlatformIntelligence",
         "type": "object"
       },
+      "AnalysisHistoryResponse": {
+        "description": "Response containing analysis history",
+        "example": {
+          "data": [
+            {
+              "confidence_score": 0.87,
+              "created_at": "2025-01-06T12:00:00Z",
+              "id": "550e8400-e29b-41d4-a716-446655440000",
+              "input_content": "Just launched our new AI-powered content optimization platform!",
+              "input_type": "text",
+              "platform": "linkedin",
+              "processing_time_ms": 1234,
+              "result_summary": "High engagement potential"
+            }
+          ],
+          "meta": {
+            "count": 1,
+            "limit": 10
+          }
+        },
+        "properties": {
+          "data": {
+            "description": "List of analysis records",
+            "items": {
+              "$ref": "#/components/schemas/AnalysisHistoryItem"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/AnalysisHistoryMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "AnalysisHistoryResponse",
+        "type": "object"
+      },
+      "CreditTransaction": {
+        "description": "Credit transaction record",
+        "properties": {
+          "amount": {
+            "description": "Amount of credits",
+            "example": 2,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "balance_after": {
+            "description": "Balance after transaction",
+            "example": 4,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": {
+            "description": "Transaction description",
+            "example": "Website analysis - example.com",
+            "type": "string"
+          },
+          "id": {
+            "description": "Transaction ID",
+            "example": "txn_123456",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Transaction timestamp",
+            "example": "2024-01-15T10:30:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "type": {
+            "description": "Transaction type",
+            "enum": [
+              "credit",
+              "debit"
+            ],
+            "example": "debit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "amount",
+          "balance_after",
+          "timestamp"
+        ],
+        "title": "CreditTransaction",
+        "type": "object"
+      },
       "DodoWebhookRequest": {
         "description": "Dodo payment webhook payload",
         "example": {
@@ -1565,7 +1754,7 @@
         "description": "Checkout session creation request",
         "example": {
           "cancel_url": "https://app.sparkline.ai/billing/cancel",
-          "plan_id": "professional",
+          "package_id": "starter",
           "success_url": "https://app.sparkline.ai/billing/success"
         },
         "properties": {
@@ -1575,9 +1764,14 @@
             "format": "uri",
             "type": "string"
           },
-          "plan_id": {
-            "description": "Plan to checkout",
-            "example": "professional",
+          "package_id": {
+            "default": "starter",
+            "description": "Package identifier (starter or pro)",
+            "enum": [
+              "starter",
+              "pro"
+            ],
+            "example": "starter",
             "type": "string"
           },
           "success_url": {
@@ -1588,7 +1782,7 @@
           }
         },
         "required": [
-          "plan_id"
+          "package_id"
         ],
         "title": "CheckoutSessionRequest",
         "type": "object"
@@ -2171,6 +2365,83 @@
         "title": "UserData",
         "type": "object"
       },
+      "CreditErrorResponse": {
+        "description": "Error response for credit operations",
+        "example": {
+          "error": {
+            "code": "insufficient_credits",
+            "details": {
+              "available_packages": [
+                "starter",
+                "pro"
+              ],
+              "current_balance": 0,
+              "required_credits": 2
+            },
+            "message": "Not enough credits to perform analysis. You have 0 credits, but 2 are required."
+          }
+        },
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "description": "Error code for programmatic handling",
+                "enum": [
+                  "insufficient_credits",
+                  "invalid_package",
+                  "payment_failed",
+                  "webhook_error",
+                  "unauthorized"
+                ],
+                "example": "insufficient_credits",
+                "type": "string"
+              },
+              "details": {
+                "additionalProperties": true,
+                "description": "Additional error context",
+                "nullable": true,
+                "properties": {
+                  "available_packages": {
+                    "description": "Available packages to purchase",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "current_balance": {
+                    "description": "Current credit balance",
+                    "example": 0,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "required_credits": {
+                    "description": "Credits required for operation",
+                    "example": 2,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "message": {
+                "description": "Human-readable error message",
+                "example": "Insufficient credits. Please purchase more credits to continue.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "CreditErrorResponse",
+        "type": "object"
+      },
       "PasswordChangedResponse": {
         "description": "Password changed with new tokens",
         "example": {
@@ -2285,6 +2556,58 @@
           }
         },
         "title": "PortalSessionRequest",
+        "type": "object"
+      },
+      "CreditWebhookResponse": {
+        "description": "Webhook processing acknowledgment",
+        "example": {
+          "data": {
+            "credits_added": 6,
+            "idempotent": false,
+            "message": "Credits applied successfully",
+            "status": "processed"
+          }
+        },
+        "properties": {
+          "data": {
+            "properties": {
+              "credits_added": {
+                "description": "Number of credits added (if applicable)",
+                "example": 6,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "idempotent": {
+                "description": "True if this was a duplicate webhook (already processed)",
+                "example": false,
+                "type": "boolean"
+              },
+              "message": {
+                "description": "Optional status message",
+                "example": "Credits applied successfully",
+                "type": "string"
+              },
+              "status": {
+                "description": "Processing status",
+                "enum": [
+                  "received",
+                  "processed",
+                  "skipped"
+                ],
+                "example": "processed",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "WebhookResponse",
         "type": "object"
       },
       "ValidationErrorResponse": {
@@ -2689,6 +3012,75 @@
           }
         },
         "title": "DeleteResponse",
+        "type": "object"
+      },
+      "CreditBalanceResponse": {
+        "description": "Credit balance response wrapped in data envelope",
+        "example": {
+          "data": {
+            "balance": 4,
+            "last_transaction": {
+              "amount": 1,
+              "timestamp": "2024-01-15T10:30:00Z",
+              "type": "debit"
+            },
+            "workspace_id": "550e8400-e29b-41d4-a716-446655440000"
+          }
+        },
+        "properties": {
+          "data": {
+            "properties": {
+              "balance": {
+                "description": "Current credit balance",
+                "example": 4,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "last_transaction": {
+                "description": "Details of the last credit transaction",
+                "nullable": true,
+                "properties": {
+                  "amount": {
+                    "description": "Transaction amount in credits",
+                    "example": 1,
+                    "type": "integer"
+                  },
+                  "timestamp": {
+                    "description": "Transaction timestamp",
+                    "example": "2024-01-15T10:30:00Z",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "type": {
+                    "description": "Transaction type",
+                    "enum": [
+                      "credit",
+                      "debit"
+                    ],
+                    "example": "debit",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "workspace_id": {
+                "description": "Workspace UUID",
+                "example": "550e8400-e29b-41d4-a716-446655440000",
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "balance",
+              "workspace_id"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "CreditBalanceResponse",
         "type": "object"
       },
       "RefreshResponse": {
@@ -3234,6 +3626,46 @@
         "title": "CancelSubscriptionRequest",
         "type": "object"
       },
+      "CreditPackage": {
+        "description": "Credit package details",
+        "properties": {
+          "credits": {
+            "description": "Number of credits in the package",
+            "example": 6,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "description": {
+            "description": "Package description",
+            "example": "Perfect for getting started with website analysis",
+            "type": "string"
+          },
+          "id": {
+            "description": "Package identifier",
+            "example": "starter",
+            "type": "string"
+          },
+          "name": {
+            "description": "Display name of the package",
+            "example": "Starter Package",
+            "type": "string"
+          },
+          "price_cents": {
+            "description": "Price in cents (USD)",
+            "example": 1000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "credits",
+          "price_cents"
+        ],
+        "title": "CreditPackage",
+        "type": "object"
+      },
       "AnalysisErrorResponse": {
         "description": "Error response for failed requests",
         "properties": {
@@ -3362,26 +3794,292 @@
         "title": "PaymentMethodRequest",
         "type": "object"
       },
-      "CheckoutSessionResponse": {
-        "description": "Checkout session response",
+      "AnalysisHistoryMeta": {
+        "description": "Metadata for analysis history response",
+        "example": {
+          "count": 10,
+          "limit": 10
+        },
         "properties": {
+          "count": {
+            "description": "Number of analyses returned",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "limit": {
+            "description": "Maximum number of results requested",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "limit"
+        ],
+        "title": "AnalysisHistoryMeta",
+        "type": "object"
+      },
+      "AnalysisHistoryItem": {
+        "description": "A single analysis record from history",
+        "example": {
+          "confidence_score": 0.87,
+          "created_at": "2025-01-06T12:00:00Z",
+          "id": "550e8400-e29b-41d4-a716-446655440000",
+          "input_content": "Just launched our new AI-powered content optimization platform! After 18 months of development...",
+          "input_type": "text",
+          "platform": "linkedin",
+          "processing_time_ms": 1234,
+          "result_summary": "High engagement potential with strong viral indicators"
+        },
+        "properties": {
+          "confidence_score": {
+            "description": "Analysis confidence score (0.0-1.0)",
+            "format": "float",
+            "maximum": 1,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "created_at": {
+            "description": "ISO 8601 timestamp when analysis was created",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique identifier of the analysis",
+            "format": "uuid",
+            "type": "string"
+          },
+          "input_content": {
+            "description": "The analyzed content (truncated to 200 chars)",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "input_type": {
+            "description": "Type of input that was analyzed",
+            "enum": [
+              "text",
+              "image",
+              "url",
+              "combined"
+            ],
+            "type": "string"
+          },
+          "platform": {
+            "description": "Social media platform for optimization",
+            "enum": [
+              "linkedin",
+              "x",
+              "instagram",
+              "tiktok",
+              "facebook",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "processing_time_ms": {
+            "description": "Time taken to process the analysis in milliseconds",
+            "nullable": true,
+            "type": "integer"
+          },
+          "result_summary": {
+            "description": "Brief summary of analysis results",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "input_type",
+          "created_at"
+        ],
+        "title": "AnalysisHistoryItem",
+        "type": "object"
+      },
+      "CreditPurchaseResponse": {
+        "description": "Response with checkout URL for completing purchase",
+        "example": {
+          "data": {
+            "checkout_url": "https://checkout.stripe.com/pay/cs_test_xyz",
+            "expires_at": "2024-01-15T11:00:00Z",
+            "package_id": "starter",
+            "session_id": "cs_test_xyz"
+          }
+        },
+        "properties": {
+          "data": {
+            "properties": {
+              "checkout_url": {
+                "description": "Stripe Checkout URL to complete payment",
+                "example": "https://checkout.stripe.com/pay/cs_test_123",
+                "format": "uri",
+                "type": "string"
+              },
+              "expires_at": {
+                "description": "Checkout session expiration time",
+                "example": "2024-01-15T11:00:00Z",
+                "format": "date-time",
+                "type": "string"
+              },
+              "package_id": {
+                "description": "Package being purchased",
+                "example": "starter",
+                "type": "string"
+              },
+              "session_id": {
+                "description": "Stripe Checkout session ID",
+                "example": "cs_test_a1b2c3d4e5",
+                "type": "string"
+              }
+            },
+            "required": [
+              "checkout_url",
+              "session_id",
+              "package_id"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "CreditPurchaseResponse",
+        "type": "object"
+      },
+      "CheckoutSessionResponse": {
+        "description": "Checkout session response with payment provider URL",
+        "example": {
+          "checkout_url": "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI",
+          "expires_at": "2026-01-11T12:34:56Z",
+          "session_id": "sess_Mn4CvZJXTI",
+          "url": "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI"
+        },
+        "properties": {
+          "checkout_url": {
+            "description": "Payment provider checkout URL (preferred field name)",
+            "example": "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI",
+            "format": "uri",
+            "type": "string"
+          },
+          "expires_at": {
+            "description": "Session expiration timestamp",
+            "example": "2026-01-11T12:34:56Z",
+            "format": "date-time",
+            "type": "string"
+          },
           "session_id": {
             "description": "Checkout session identifier",
-            "example": "cs_test_1234567890",
+            "example": "sess_Mn4CvZJXTI",
             "type": "string"
           },
           "url": {
-            "description": "URL to redirect user for payment",
-            "example": "https://checkout.stripe.com/pay/cs_test_1234567890",
+            "description": "Payment provider checkout URL (backward compatibility)",
+            "example": "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI",
             "format": "uri",
             "type": "string"
           }
         },
         "required": [
           "session_id",
-          "url"
+          "url",
+          "checkout_url"
         ],
         "title": "CheckoutSessionResponse",
+        "type": "object"
+      },
+      "CreditPurchaseRequest": {
+        "description": "Request to purchase a credit package",
+        "example": {
+          "cancel_url": "https://app.sparkline.ai/credits",
+          "package_id": "starter",
+          "success_url": "https://app.sparkline.ai/credits/success"
+        },
+        "properties": {
+          "cancel_url": {
+            "description": "URL to redirect if payment is cancelled",
+            "example": "https://app.example.com/credits",
+            "format": "uri",
+            "type": "string"
+          },
+          "package_id": {
+            "default": "starter",
+            "description": "Package identifier (starter or pro) - canonical field name",
+            "enum": [
+              "starter",
+              "pro"
+            ],
+            "example": "starter",
+            "type": "string"
+          },
+          "success_url": {
+            "description": "URL to redirect after successful payment",
+            "example": "https://app.example.com/credits/success",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "package_id"
+        ],
+        "title": "CreditPurchaseRequest",
+        "type": "object"
+      },
+      "CreditWebhookRequest": {
+        "description": "Simplified payment webhook event payload",
+        "example": {
+          "amount_cents": 1000,
+          "package_id": "starter",
+          "provider": "stripe",
+          "provider_event_id": "evt_1abc2def3ghi4jkl",
+          "workspace_id": "550e8400-e29b-41d4-a716-446655440000"
+        },
+        "properties": {
+          "amount_cents": {
+            "description": "Payment amount in cents (optional, for validation)",
+            "example": 1000,
+            "minimum": 0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "package_id": {
+            "description": "Package identifier ('starter' or 'pro')",
+            "enum": [
+              "starter",
+              "pro"
+            ],
+            "example": "starter",
+            "type": "string"
+          },
+          "provider": {
+            "description": "Payment provider name",
+            "enum": [
+              "stripe",
+              "paypal",
+              "dodo"
+            ],
+            "example": "stripe",
+            "nullable": true,
+            "type": "string"
+          },
+          "provider_event_id": {
+            "description": "Provider's unique event ID for idempotency checks",
+            "example": "evt_1abc2def3ghi4jkl",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "UUID of the workspace to receive credits",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "package_id",
+          "workspace_id",
+          "provider_event_id"
+        ],
+        "title": "WebhookRequest",
         "type": "object"
       },
       "UpdateProfileResponse": {
@@ -3664,6 +4362,38 @@
               "explanation": "Data-driven posts see 40% higher engagement on LinkedIn"
             }
           ],
+          "counterfactuals_all": [
+            {
+              "change": "Add specific metrics and data points",
+              "confidence": 0.75,
+              "delta": 12.5,
+              "explanation": "Data-driven posts see 40% higher engagement on LinkedIn"
+            },
+            {
+              "change": "Post during peak hours",
+              "confidence": 0.82,
+              "delta": 8.3,
+              "explanation": "Optimal timing increases visibility by 30%"
+            },
+            {
+              "change": "Include trending hashtags",
+              "confidence": 0.68,
+              "delta": 6.7,
+              "explanation": "Improves discoverability in platform algorithms"
+            },
+            {
+              "change": "Add visual content",
+              "confidence": 0.71,
+              "delta": 5.2,
+              "explanation": "Images increase engagement rate by 20%"
+            },
+            {
+              "change": "Shorten content length",
+              "confidence": 0.65,
+              "delta": 3.4,
+              "explanation": "Concise posts have 15% better completion rates"
+            }
+          ],
           "debug_available": false,
           "explanations": {
             "assumptions": [
@@ -3687,6 +4417,7 @@
             "why_this_limits": "Content meets platform engagement patterns"
           },
           "meta": {
+            "counterfactuals_total": 5,
             "deterministic": true,
             "deterministic_seed": 12345,
             "engine_version": "1.2.0",
@@ -4015,13 +4746,82 @@
             ]
           },
           "counterfactuals": {
-            "description": "Counterfactual scenarios showing potential improvements",
+            "description": "Top 3 counterfactual scenarios (maintained for backward compatibility)",
             "example": [
               {
                 "change": "Add specific metrics",
                 "confidence": 0.75,
                 "delta": 12.5,
                 "explanation": "Data-driven posts perform better"
+              }
+            ],
+            "items": {
+              "properties": {
+                "change": {
+                  "description": "Suggested change to the content",
+                  "example": "Add specific metrics and data points",
+                  "type": "string"
+                },
+                "confidence": {
+                  "description": "Confidence in this counterfactual prediction",
+                  "example": 0.75,
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "delta": {
+                  "description": "Expected improvement in score",
+                  "example": 12.5,
+                  "type": "number"
+                },
+                "explanation": {
+                  "description": "Why this change would help",
+                  "example": "Data-driven posts see 40% higher engagement on LinkedIn",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "change",
+                "delta",
+                "explanation",
+                "confidence"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "counterfactuals_all": {
+            "description": "All generated counterfactual scenarios (complete list without truncation)",
+            "example": [
+              {
+                "change": "Add specific metrics",
+                "confidence": 0.75,
+                "delta": 12.5,
+                "explanation": "Data-driven posts perform better"
+              },
+              {
+                "change": "Post during peak hours",
+                "confidence": 0.82,
+                "delta": 8.3,
+                "explanation": "Optimal timing increases visibility"
+              },
+              {
+                "change": "Include trending hashtags",
+                "confidence": 0.68,
+                "delta": 6.7,
+                "explanation": "Improves discoverability"
+              },
+              {
+                "change": "Add visual content",
+                "confidence": 0.71,
+                "delta": 5.2,
+                "explanation": "Images increase engagement rate"
+              },
+              {
+                "change": "Shorten content length",
+                "confidence": 0.65,
+                "delta": 3.4,
+                "explanation": "Concise posts have better completion rates"
               }
             ],
             "items": {
@@ -4150,6 +4950,12 @@
           "meta": {
             "description": "Analysis metadata and engine information",
             "properties": {
+              "counterfactuals_total": {
+                "description": "Total number of counterfactual scenarios generated before truncation",
+                "example": 5,
+                "minimum": 0,
+                "type": "integer"
+              },
               "deterministic": {
                 "description": "Whether analysis uses deterministic seed for reproducibility",
                 "example": true,
@@ -4669,6 +5475,45 @@
         ],
         "title": "ForbiddenResponse",
         "type": "object"
+      },
+      "AnalysisHistoryErrorResponse": {
+        "description": "Error response",
+        "example": {
+          "error": {
+            "code": "not_found",
+            "details": "The requested analysis does not exist or has been deleted",
+            "message": "Analysis not found"
+          }
+        },
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "description": "Error code identifier",
+                "type": "string"
+              },
+              "details": {
+                "description": "Additional error details",
+                "nullable": true,
+                "type": "string"
+              },
+              "message": {
+                "description": "Human-readable error message",
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -4836,7 +5681,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/AnalysisHistoryErrorResponse"
                 }
               }
             },
@@ -4846,7 +5691,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/AnalysisHistoryErrorResponse"
                 }
               }
             },
@@ -5120,7 +5965,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/AnalysisHistoryErrorResponse"
                 }
               }
             },
@@ -5130,7 +5975,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/AnalysisHistoryErrorResponse"
                 }
               }
             },
@@ -5140,7 +5985,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/AnalysisHistoryErrorResponse"
                 }
               }
             },
@@ -5257,7 +6102,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Not authenticated"
@@ -5265,7 +6112,9 @@
           "404": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Analysis not found"
@@ -5300,7 +6149,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResponse"
+                }
               }
             },
             "description": "Analysis retrieved"
@@ -5308,7 +6159,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Not authenticated"
@@ -5316,7 +6169,9 @@
           "404": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Analysis not found"
@@ -5353,7 +6208,9 @@
           "202": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResponse"
+                }
               }
             },
             "description": "Retry started"
@@ -5361,7 +6218,9 @@
           "400": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Cannot retry"
@@ -5369,7 +6228,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Not authenticated"
@@ -5377,7 +6238,9 @@
           "404": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Analysis not found"
@@ -5385,7 +6248,9 @@
           "429": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Quota exceeded"
@@ -5764,7 +6629,9 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisCreateRequest"
+              "schema": {
+                "$ref": "#/components/schemas/AnalysisCreateRequest"
+              }
             }
           },
           "description": "Analysis request",
@@ -5774,7 +6641,9 @@
           "202": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResponse"
+                }
               }
             },
             "description": "Analysis started"
@@ -5782,7 +6651,9 @@
           "400": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Invalid request"
@@ -5790,7 +6661,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Not authenticated"
@@ -5798,7 +6671,9 @@
           "429": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Quota exceeded"
@@ -6005,14 +6880,16 @@
     "/api/v1/credits/balance": {
       "get": {
         "callbacks": {},
-        "description": "Retrieve current credit balance and recent usage summary.\n\nIncludes available packages for purchase if balance is low.\n",
+        "description": "Retrieve current credit balance and last transaction details for the workspace.\n\nReturns the current credit balance and information about the most recent transaction.\n",
         "operationId": "SparklineWeb.Api.V1.CreditsController.balance",
         "parameters": [],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.CreditApi.CreditBalance"
+                "schema": {
+                  "$ref": "#/components/schemas/CreditBalanceResponse"
+                }
               }
             },
             "description": "Current balance"
@@ -6020,7 +6897,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
               }
             },
             "description": "Not authenticated"
@@ -6104,7 +6983,9 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": "Elixir.SparklineWeb.Schemas.CreditApi.PurchaseRequest"
+              "schema": {
+                "$ref": "#/components/schemas/CreditPurchaseRequest"
+              }
             }
           },
           "description": "Purchase request",
@@ -6114,7 +6995,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.CreditApi.PurchaseResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/CreditPurchaseResponse"
+                }
               }
             },
             "description": "Checkout session created"
@@ -6122,7 +7005,9 @@
           "400": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.CreditApi.CreditError"
+                "schema": {
+                  "$ref": "#/components/schemas/CreditErrorResponse"
+                }
               }
             },
             "description": "Invalid package"
@@ -6130,7 +7015,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
               }
             },
             "description": "Not authenticated"
@@ -6144,51 +7031,6 @@
         "summary": "Initiate credit package purchase",
         "tags": [
           "Credits"
-        ]
-      }
-    },
-    "/api/v1/dev/billing/reset_subscription": {
-      "post": {
-        "callbacks": {},
-        "description": "Resets the workspace subscription to initial state for testing.\n\nUseful for testing upgrade/downgrade flows repeatedly.\n",
-        "operationId": "SparklineWeb.Api.V1.Dev.BillingSandboxController.reset_subscription",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "example": {
-                    "message": "Subscription reset to free plan",
-                    "subscription": {
-                      "id": null,
-                      "plan_id": "free",
-                      "status": "trialing"
-                    }
-                  },
-                  "properties": {
-                    "message": {
-                      "type": "string"
-                    },
-                    "subscription": {
-                      "type": "object"
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Subscription reset"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Reset subscription to initial state",
-        "tags": [
-          "Billing Sandbox"
         ]
       }
     },
@@ -6316,34 +7158,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "properties": {
-                  "data": {
-                    "properties": {
-                      "amount": {
-                        "type": "number"
-                      },
-                      "payment_id": {
-                        "type": "string"
-                      },
-                      "plan_id": {
-                        "type": "string"
-                      },
-                      "workspace_id": {
-                        "type": "string"
-                      }
-                    },
-                    "type": "object"
-                  },
-                  "event": {
-                    "description": "Webhook event type",
-                    "enum": [
-                      "checkout.session.completed",
-                      "payment_intent.succeeded"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "type": "object"
+                "$ref": "#/components/schemas/CreditWebhookRequest"
               }
             }
           },
@@ -6354,7 +7169,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.CreditApi.WebhookResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/CreditWebhookResponse"
+                }
               }
             },
             "description": "Webhook processed"
@@ -6362,7 +7179,9 @@
           "400": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/CreditErrorResponse"
+                }
               }
             },
             "description": "Invalid webhook"
@@ -6443,7 +7262,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisStatsResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisStatsResponse"
+                }
               }
             },
             "description": "Statistics retrieved"
@@ -6451,7 +7272,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Not authenticated"
@@ -6520,6 +7343,125 @@
         "summary": "Process Dodo payment webhook",
         "tags": [
           "Webhooks"
+        ]
+      }
+    },
+    "/api/v1/analyze_jwt": {
+      "post": {
+        "callbacks": {},
+        "description": "Synchronously analyze text, image, or combined content with AI-powered insights using JWT authentication. Returns immediate results with full CORE analysis (~8 seconds). Frontend-friendly alternative that doesn't require API key handling.",
+        "operationId": "SparklineWeb.Api.V1.AnalysisController.create_jwt",
+        "parameters": [
+          {
+            "description": "Workspace UUID where analysis will be performed",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Enable LLM-based interpretation of analysis results.\n\nWhen true, the response will include natural language explanations\ngenerated by Anthropic Claude. This adds 2-5 seconds to processing time\nbut provides more human-readable insights.\n\nDefault: false (uses template-based interpretation for speed)\n",
+            "in": "query",
+            "name": "interpret",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalysisCreateRequest"
+              }
+            }
+          },
+          "description": "Analysis request",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResponse"
+                }
+              }
+            },
+            "description": "Analysis completed with full results"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "Missing workspace header"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "Insufficient credits"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "User not member of workspace"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "No API key found for workspace"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
+              }
+            },
+            "description": "Quota exceeded"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Create content analysis (JWT-based - Synchronous)",
+        "tags": [
+          "Analyze"
         ]
       }
     },
@@ -6864,14 +7806,45 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "properties": {
-                    "packages": {
-                      "items": {
-                        "$ref": "#/components/schemas/CreditPackage"
-                      },
-                      "type": "array"
+                  "example": {
+                    "data": {
+                      "packages": [
+                        {
+                          "credits": 6,
+                          "description": "Perfect for getting started with website analysis. Includes 6 analysis credits.",
+                          "id": "starter",
+                          "name": "Starter Package",
+                          "price_cents": 1000
+                        },
+                        {
+                          "credits": 25,
+                          "description": "Best value for regular users. Includes 25 analysis credits with priority support.",
+                          "id": "pro",
+                          "name": "Pro Package",
+                          "price_cents": 3000
+                        }
+                      ]
                     }
                   },
+                  "properties": {
+                    "data": {
+                      "properties": {
+                        "packages": {
+                          "items": {
+                            "$ref": "#/components/schemas/CreditPackage"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "packages"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
                   "type": "object"
                 }
               }
@@ -6882,7 +7855,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/AuthErrorResponse"
                 }
               }
             },
@@ -7034,7 +8007,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AnalysisApi.AnalysisListResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisListResponse"
+                }
               }
             },
             "description": "Analyses list"
@@ -7042,7 +8017,9 @@
           "401": {
             "content": {
               "application/json": {
-                "schema": "Elixir.SparklineWeb.Schemas.AuthApi.ErrorResponse"
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisErrorResponse"
+                }
               }
             },
             "description": "Not authenticated"

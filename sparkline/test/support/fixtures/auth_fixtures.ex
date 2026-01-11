@@ -10,7 +10,8 @@ defmodule Sparkline.AuthFixtures do
   Creates a user fixture with optional attributes.
   """
   def user_fixture(attrs \\ %{}) do
-    unique_id = System.unique_integer([:positive])
+    # Create truly unique ID with process ID, timestamp and random bytes
+    unique_id = "#{System.unique_integer([:positive])}_#{:os.system_time(:microsecond)}_#{Base.url_encode64(:crypto.strong_rand_bytes(8), padding: false)}"
 
     password = attrs[:password] || "TestPassword123!"
 
@@ -46,21 +47,33 @@ defmodule Sparkline.AuthFixtures do
   Creates an API key fixture for a workspace.
   """
   def api_key_fixture(workspace, attrs \\ %{}) do
-    unique_id = System.unique_integer([:positive])
+    # Create truly unique ID with timestamp and random bytes
+    unique_id = "#{System.unique_integer([:positive])}_#{:os.system_time(:microsecond)}_#{Base.url_encode64(:crypto.strong_rand_bytes(4), padding: false)}"
+
+    # Generate the actual key
+    key = "sk_test_#{unique_id}_#{:crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false)}"
+
+    # Generate key_hash using the SAME algorithm as auth system (SHA256 + Base.encode16 lowercase)
+    key_hash = :crypto.hash(:sha256, key) |> Base.encode16(case: :lower)
 
     default_attrs = %{
       workspace_id: workspace.id,
       name: "Test API Key #{unique_id}",
-      key:
-        "sk_test_#{unique_id}_#{:crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false)}",
-      key_hash: :crypto.hash(:sha256, "test_key_#{unique_id}") |> Base.encode64(),
+      key: key,
+      key_hash: key_hash,
       key_prefix: "sk_test_"
     }
 
     merged_attrs = Map.merge(default_attrs, Map.new(attrs))
 
-    %Sparkline.Auth.ApiKey{}
-    |> Sparkline.Auth.ApiKey.changeset(merged_attrs)
-    |> Sparkline.Repo.insert!()
+    # Remove the key from attrs before inserting (since it's not stored in the DB)
+    {plaintext_key, db_attrs} = Map.pop(merged_attrs, :key)
+
+    api_key_record = %Sparkline.Auth.ApiKey{}
+                     |> Sparkline.Auth.ApiKey.changeset(db_attrs)
+                     |> Sparkline.Repo.insert!()
+
+    # Return a struct that includes both the DB record and the plaintext key for testing
+    Map.put(api_key_record, :key, plaintext_key)
   end
 end

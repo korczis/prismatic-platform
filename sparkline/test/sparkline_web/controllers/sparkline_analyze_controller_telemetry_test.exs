@@ -7,10 +7,11 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
   use SparklineWeb.ConnCase, async: true
 
   import Mox
+  import SparklineWeb.SparklineApiTestHelpers
 
   setup :verify_on_exit!
 
-  setup do
+  setup %{conn: conn} do
     # Mock the image ingestor and vision analyzer for controller tests
     Application.put_env(:sparkline, :image_ingestor_impl, Sparkline.Image.IngestorMock)
     Application.put_env(:sparkline, :vision_analyzer_impl, Sparkline.Vision.AnalyzerMock)
@@ -20,7 +21,9 @@ defmodule SparklineWeb.SparklineAnalyzeControllerTelemetryTest do
       Application.delete_env(:sparkline, :vision_analyzer_impl)
     end)
 
-    :ok
+    # Set up authenticated connection with API key
+    conn = setup_authenticated_conn(conn, credits: 100)
+    {:ok, conn: conn}
   end
 
   @test_png_base64 "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="

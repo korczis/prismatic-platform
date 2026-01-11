@@ -26,7 +26,8 @@ defmodule Sparkline.Analysis.CoreEngine do
     DistributionSimulator,
     EpistemicConfidence,
     EpistemicSafety,
-    PlatformGates
+    PlatformGates,
+    PlatformLimits
   }
 
   require Logger
@@ -44,7 +45,7 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     # Safely extract input fields with defaults
     content = Map.get(input, :content, "")
-    platform = Map.get(input, :platform, "x")
+    platform = PlatformLimits.normalize_platform(Map.get(input, :platform, "x"))
     input_metadata = Map.get(input, :input_metadata, %{})
 
     # Build analysis context for epistemic checks (Wave 4 fix)
@@ -87,7 +88,7 @@ defmodule Sparkline.Analysis.CoreEngine do
       Map.merge(
         %{
           content: content,
-          platform: Map.get(input, :platform, "x"),
+          platform: PlatformLimits.normalize_platform(Map.get(input, :platform, "x")),
           input_metadata: input_metadata,
           deterministic_seed: deterministic_seed,
           target_audience: Map.get(input, :target_audience, "general"),

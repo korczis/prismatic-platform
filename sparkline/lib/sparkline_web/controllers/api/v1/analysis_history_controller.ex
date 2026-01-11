@@ -44,10 +44,10 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
          %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisHistoryResponse"}},
       401 =>
         {"Unauthorized", "application/json",
-         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}},
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisHistoryErrorResponse"}},
       500 =>
         {"Internal server error", "application/json",
-         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisHistoryErrorResponse"}}
     }
   )
 
@@ -131,13 +131,13 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
       204 => "Analysis deleted successfully",
       401 =>
         {"Unauthorized", "application/json",
-         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}},
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisHistoryErrorResponse"}},
       404 =>
         {"Analysis not found", "application/json",
-         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}},
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisHistoryErrorResponse"}},
       500 =>
         {"Internal server error", "application/json",
-         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisHistoryErrorResponse"}}
     }
   )
 

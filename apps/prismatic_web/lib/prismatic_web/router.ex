@@ -1382,6 +1382,19 @@ defmodule PrismaticWeb.Router do
       get "/health", BillingHealthController, :health
       get "/health/supervisor", BillingHealthController, :supervisor_status
     end
+
+    # Credit API v1 - Customer-facing credit management
+    scope "/v1/credits", Api.V1 do
+      get "/packages", CreditController, :packages
+      post "/purchase", CreditController, :purchase
+      get "/balance", CreditController, :balance
+    end
+
+    # Billing Webhooks v1 - Payment provider webhooks (no auth, signature verified)
+    scope "/v1/billing/webhooks" do
+      post "/credits", Api.V1.CreditWebhookController, :credits
+      post "/simplified", Api.V1.CreditWebhookController, :simplified
+    end
   end
 
   scope "/mcp", PrismaticWeb do
