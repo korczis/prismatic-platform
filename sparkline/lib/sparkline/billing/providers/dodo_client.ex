@@ -52,22 +52,32 @@ defmodule Sparkline.Billing.Providers.DodoClient do
   end
 
   # Simulated checkout session for tests and development without API key
+  # This MUST simulate the exact structure that Dodo API returns
   defp create_simulated_checkout_session(workspace, package_details, success_url, cancel_url, config) do
     session_id = "sess_#{:crypto.strong_rand_bytes(8) |> Base.url_encode64(padding: false)}"
     checkout_base = get_checkout_base_url(config.environment)
+
+    # Generate realistic Dodo-style checkout URL (matches their actual format)
     checkout_url = "#{checkout_base}/buy/#{package_details.product_id}?session=#{session_id}"
 
-    Logger.info("Creating simulated Dodo checkout session (no API key or test mode)",
+    # CRITICAL DEBUG LOGGING
+    Logger.warning("Creating simulated Dodo checkout session (no API key or test mode)",
       session_id: session_id,
       product_id: package_details.product_id,
       workspace_id: workspace.id,
-      checkout_url: checkout_url
+      environment: config.environment,
+      env_var: System.get_env("DODO_ENVIRONMENT"),
+      checkout_base: checkout_base,
+      checkout_url: checkout_url,
+      config: inspect(config)
     )
 
+    # CRITICAL: This response structure MUST match what Dodo API actually returns
+    # The billing controller will pass through checkout_url verbatim
     response = %{
       "id" => session_id,
       "checkout_url" => checkout_url,
-      "url" => checkout_url,
+      "url" => checkout_url,  # Some APIs use "url", others "checkout_url"
       "status" => "open",
       "product_id" => package_details.product_id,
       "success_url" => success_url,
@@ -245,10 +255,19 @@ defmodule Sparkline.Billing.Providers.DodoClient do
   defp get_config do
     config = Application.get_env(:sparkline, :dodo, [])
 
+    # CRITICAL: Log actual configuration values at WARNING level for production debugging
+    env_value = config[:environment] || :test
+    Logger.warning("DodoClient config loaded",
+      environment: inspect(env_value),
+      config: inspect(config),
+      dodo_env_var: inspect(System.get_env("DODO_ENVIRONMENT")),
+      mix_env: inspect(System.get_env("MIX_ENV"))
+    )
+
     %{
       api_key: config[:api_key] || System.get_env("DODO_API_KEY"),
       webhook_secret: config[:webhook_secret] || System.get_env("DODO_WEBHOOK_SECRET"),
-      environment: config[:environment] || :test
+      environment: env_value
     }
   end
 

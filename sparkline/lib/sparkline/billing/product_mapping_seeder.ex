@@ -60,6 +60,8 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
       provider: provider,
       environment: environment,
       auto_seed_enabled: auto_seed_enabled?(),
+      dodo_environment: System.get_env("DODO_ENVIRONMENT"),
+      dodo_config: inspect(Application.get_env(:sparkline, :dodo, [])),
       fly_app_name: System.get_env("FLY_APP_NAME"),
       mix_env: System.get_env("MIX_ENV")
     )
@@ -83,13 +85,19 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
       )
 
       if environment == "test" || environment == "sandbox" do
-        # Use default test mappings
-        default_mappings = build_default_mappings(provider, environment)
-        Logger.info("📝 Using default test mappings",
-          count: length(default_mappings),
-          mappings: Enum.map(default_mappings, & "#{&1.internal_package_id} => #{&1.external_product_id}")
+        # ROBUST FIX: Seed BOTH test and production environments in test mode
+        # This ensures webhooks work regardless of environment detection issues
+        test_mappings = build_default_mappings(provider, "test")
+        prod_mappings = build_default_mappings(provider, "production")
+
+        all_mappings = test_mappings ++ prod_mappings
+
+        Logger.info("📝 Using default mappings for BOTH test and production environments",
+          environment: environment,
+          count: length(all_mappings),
+          mappings: Enum.map(all_mappings, & "#{&1.environment}:#{&1.internal_package_id} => #{&1.external_product_id}")
         )
-        seed_mappings(default_mappings)
+        seed_mappings(all_mappings)
       else
         Logger.error("❌ Production/staging requires explicit product ID configuration!",
           provider: provider,
@@ -282,29 +290,26 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
   end
 
   defp get_environment do
-    cond do
-      config_env() == :prod -> "production"
-      System.get_env("FLY_APP_NAME") != nil -> "production"
-      System.get_env("RAILWAY_ENVIRONMENT") != nil -> System.get_env("RAILWAY_ENVIRONMENT")
-      System.get_env("ENVIRONMENT") != nil -> System.get_env("ENVIRONMENT")
-      true ->
-        # Check Dodo config for environment
-        config = Application.get_env(:sparkline, :dodo, [])
-        case config[:environment] do
-          :production -> "production"
-          :sandbox -> "sandbox"
-          _ -> "test"
-        end
+    # CRITICAL: This MUST match billing_controller.ex get_webhook_environment() EXACTLY
+    # Both seeder and webhook handler must use identical environment detection
+    config = Application.get_env(:sparkline, :dodo, [])
+    env_atom = config[:environment]
+
+    Logger.warning("🔍 Environment detection DEBUG",
+      config_env_atom: inspect(env_atom),
+      dodo_env_var: System.get_env("DODO_ENVIRONMENT"),
+      will_return: case env_atom do
+        :production -> "production"
+        :sandbox -> "sandbox"
+        _ -> "test"
+      end
+    )
+
+    case env_atom do
+      :production -> "production"
+      :sandbox -> "sandbox"
+      _ -> "test"  # Default to test (matches webhook handler)
     end
   end
 
-  defp config_env do
-    # In production releases, Mix is not available
-    # Check MIX_ENV environment variable or default to :prod for releases
-    cond do
-      env = Application.get_env(:sparkline, :env) -> env
-      Code.ensure_loaded?(Mix) -> Mix.env()
-      true -> :prod
-    end
-  end
 end

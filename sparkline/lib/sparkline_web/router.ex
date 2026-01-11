@@ -155,6 +155,9 @@ defmodule SparklineWeb.Router do
     post "/dodo", WebhookController, :dodo
     post "/aiad", WebhookController, :aiad
     get "/health", WebhookController, :health
+
+    # TEMPORARY: Test endpoint to verify Dodo configuration (REMOVE AFTER TESTING)
+    get "/test-dodo-config", Api.V1.DodoTestController, :test_config
   end
 
   # Billing webhook endpoints

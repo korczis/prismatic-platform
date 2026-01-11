@@ -157,10 +157,11 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
       assert {:error, :invalid_signature} = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
     end
 
-    test "rejects old timestamp (older than 5 minutes)" do
+    test "rejects old timestamp (older than 30 minutes in test env)" do
       webhook_id = "msg_2Yx5vYPAHBq8iFGkRPQS7cJYNBm"
-      # Timestamp from 6 minutes ago
-      old_timestamp = "#{System.system_time(:second) - 360}"
+      # In test environment, we allow up to 30 minutes
+      # So we need to test with timestamp older than 30 minutes to fail
+      old_timestamp = "#{System.system_time(:second) - 1860}"
       raw_body = ~s({"event_type":"payment.succeeded","payment_id":"pay_123"})
 
       # Generate valid signature with old timestamp
@@ -174,6 +175,36 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
       }
 
       assert {:error, :timestamp_too_old} = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
+    end
+
+    test "accepts timestamps within 30 minutes in test environment" do
+      webhook_id = "msg_2Yx5vYPAHBq8iFGkRPQS7cJYNBm"
+      # Test various timestamps within the 30-minute window
+      timestamps_to_test = [
+        60,   # 1 minute old
+        300,  # 5 minutes old
+        600,  # 10 minutes old
+        1200, # 20 minutes old
+        1799  # Just under 30 minutes
+      ]
+
+      raw_body = ~s({"event_type":"payment.succeeded","payment_id":"pay_123"})
+
+      Enum.each(timestamps_to_test, fn age_seconds ->
+        timestamp = "#{System.system_time(:second) - age_seconds}"
+        signed_payload = "#{webhook_id}.#{timestamp}.#{raw_body}"
+        signature = :crypto.mac(:hmac, :sha256, @webhook_secret, signed_payload) |> Base.encode64()
+
+        headers = %{
+          "webhook-id" => webhook_id,
+          "webhook-timestamp" => timestamp,
+          "webhook-signature" => "v1=#{signature}"
+        }
+
+        # Should accept all timestamps within 30-minute window in test env
+        assert :ok = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret),
+               "Failed to accept timestamp #{age_seconds} seconds old"
+      end)
     end
 
     test "rejects future timestamp (more than 30 seconds)" do

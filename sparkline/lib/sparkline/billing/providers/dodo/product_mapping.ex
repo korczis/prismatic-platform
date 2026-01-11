@@ -2,24 +2,16 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
   @moduledoc """
   Product mapping for Dodo Payments integration.
 
+  This module provides backward compatibility with the existing codebase
+  while using the new database-backed ProviderProductMapping system.
+
   Maps Sparkline package IDs to Dodo product IDs and maintains
   credit amounts for each package tier.
 
-  ## Configuration
+  ## Migration Notice
 
-  Product IDs can be configured per environment in config files:
-
-      config :sparkline, :dodo,
-        products: %{
-          test: %{
-            "starter" => "pdt_0NVgfw3xekACXtEBDfnWf",
-            "pro" => "pdt_0NW0UkePdYk623AZeRwpZ"
-          },
-          production: %{
-            "starter" => "pdt_production_starter_id",
-            "pro" => "pdt_production_pro_id"
-          }
-        }
+  This module now delegates to the database-backed ProviderProductMapping.
+  The hardcoded values are kept as fallbacks for backward compatibility.
 
   ## Usage
 
@@ -72,6 +64,8 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
   @doc """
   Gets the Dodo product ID for a given package.
 
+  First attempts to fetch from database, falls back to hardcoded values.
+
   ## Examples
 
       iex> ProductMapping.get_product_id("starter")
@@ -85,8 +79,18 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
   """
   @spec get_product_id(package_id()) :: product_id() | nil
   def get_product_id(package_id) when is_binary(package_id) do
-    products = get_configured_products()
-    Map.get(products, package_id)
+    provider = get_provider()
+    environment = get_environment()
+
+    # Try database first
+    case get_from_database(package_id, provider, environment) do
+      {:ok, product_id} ->
+        product_id
+      {:error, _} ->
+        # Fall back to hardcoded config
+        products = get_configured_products()
+        Map.get(products, package_id)
+    end
   end
 
   @doc """
@@ -226,6 +230,8 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
   @doc """
   Gets the package ID for a given Dodo product ID (reverse lookup).
 
+  First attempts to fetch from database, falls back to hardcoded values.
+
   ## Examples
 
       iex> ProductMapping.get_package_by_product_id("pdt_0NVgfw3xekACXtEBDfnWf")
@@ -236,14 +242,96 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
   """
   @spec get_package_by_product_id(product_id()) :: package_id() | nil
   def get_package_by_product_id(product_id) when is_binary(product_id) do
-    products = get_configured_products()
+    provider = get_provider()
+    environment = get_environment()
 
-    Enum.find_value(products, fn {package_id, prod_id} ->
-      if prod_id == product_id, do: package_id, else: nil
-    end)
+    # ENHANCED LOGGING for webhook debugging
+    require Logger
+    Logger.info("🔍 Looking up product mapping",
+      product_id: product_id,
+      provider: provider,
+      environment: environment,
+      dodo_config: inspect(Application.get_env(:sparkline, :dodo, [])),
+      dodo_env_var: System.get_env("DODO_ENVIRONMENT")
+    )
+
+    # Try database lookup first
+    alias Sparkline.Billing.ProviderProductMapping
+
+    case ProviderProductMapping.get_by_product_id(product_id, provider, environment) do
+      nil ->
+        Logger.warning("⚠️  No product mapping found in database, trying fallback",
+          product_id: product_id,
+          provider: provider,
+          environment: environment
+        )
+
+        # Fall back to hardcoded reverse lookup
+        products = get_configured_products()
+
+        result = Enum.find_value(products, fn {package_id, prod_id} ->
+          if prod_id == product_id, do: package_id, else: nil
+        end)
+
+        if result do
+          Logger.info("✅ Found product mapping via fallback",
+            product_id: product_id,
+            package_id: result
+          )
+        else
+          Logger.error("❌ Product mapping not found anywhere!",
+            product_id: product_id,
+            provider: provider,
+            environment: environment,
+            configured_products: inspect(products)
+          )
+        end
+
+        result
+
+      mapping ->
+        Logger.info("✅ Found product mapping in database",
+          product_id: product_id,
+          package_id: mapping.internal_package_id,
+          credits: mapping.credits
+        )
+        mapping.internal_package_id
+    end
   end
 
   # Private functions
+
+  defp get_from_database(package_id, provider, environment) do
+    alias Sparkline.Billing.ProviderProductMapping
+
+    # Find mapping by internal package ID
+    mappings = ProviderProductMapping.list_mappings(provider, environment,
+      package_id: package_id,
+      include_disabled: false
+    )
+
+    case mappings do
+      [mapping | _] -> {:ok, mapping.external_product_id}
+      [] -> {:error, :not_found}
+    end
+  rescue
+    # If database is not available or table doesn't exist, fall back
+    _ -> {:error, :database_unavailable}
+  end
+
+  defp get_provider do
+    Application.get_env(:sparkline, :billing_provider_name, "dodo")
+  end
+
+  defp get_environment do
+    config = Application.get_env(:sparkline, :dodo, [])
+
+    case config[:environment] do
+      :production -> "production"
+      :sandbox -> "sandbox"
+      _ -> "test"
+    end
+  end
 
   defp get_configured_products do
     config = Application.get_env(:sparkline, :dodo, [])

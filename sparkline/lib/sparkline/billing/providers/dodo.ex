@@ -625,7 +625,21 @@ defmodule Sparkline.Billing.Providers.Dodo do
   end
 
   defp process_webhook_event(%{"type" => event_type} = payload) do
+    # ENHANCED: Log all webhook events with full payload for debugging
+    Logger.info("🔔 Processing Dodo webhook event",
+      event_type: event_type,
+      event_id: payload["id"],
+      payload_keys: Map.keys(payload)
+    )
+
     case event_type do
+      # CRITICAL: Handle checkout.session.completed for credit purchases
+      "checkout.session.completed" ->
+        handle_checkout_completed(payload)
+
+      "payment.succeeded" ->
+        handle_payment_succeeded(payload)
+
       "subscription.created" ->
         handle_subscription_created(payload)
 
@@ -650,6 +664,84 @@ defmodule Sparkline.Billing.Providers.Dodo do
       _ ->
         Logger.info("Unhandled webhook event type: #{event_type}")
         {:ok, %{processed: false, event_type: event_type}}
+    end
+  end
+
+  defp handle_checkout_completed(payload) do
+    Logger.info("💳 Processing checkout.session.completed webhook")
+
+    # Extract product_id from payload (adjust based on actual Dodo webhook structure)
+    product_id = get_in(payload, ["data", "product_id"]) ||
+                 get_in(payload, ["data", "object", "product_id"]) ||
+                 get_in(payload, ["product_id"])
+
+    workspace_id = get_in(payload, ["data", "metadata", "workspace_id"]) ||
+                   get_in(payload, ["data", "workspace_id"]) ||
+                   get_in(payload, ["metadata", "workspace_id"])
+
+    Logger.info("🔍 Checkout completed data",
+      product_id: product_id,
+      workspace_id: workspace_id,
+      data_keys: if(payload["data"], do: Map.keys(payload["data"]), else: nil)
+    )
+
+    if product_id do
+      # Look up package details via product mapping
+      package_id = ProductMapping.get_package_by_product_id(product_id)
+
+      if package_id do
+        credits = ProductMapping.get_credits(package_id)
+
+        Logger.info("✅ Found package mapping for checkout",
+          product_id: product_id,
+          package_id: package_id,
+          credits: credits
+        )
+
+        # TODO: Grant credits to workspace using CreditLedger
+        {:ok, %{
+          processed: true,
+          event_type: "checkout.session.completed",
+          package_id: package_id,
+          credits: credits
+        }}
+      else
+        Logger.error("❌ No package mapping found for product_id in checkout",
+          product_id: product_id
+        )
+        {:error, :unknown_product_id}
+      end
+    else
+      Logger.error("❌ No product_id found in checkout webhook payload",
+        payload: inspect(payload, limit: :infinity)
+      )
+      {:error, :missing_product_id}
+    end
+  end
+
+  defp handle_payment_succeeded(payload) do
+    Logger.info("💵 Processing payment.succeeded webhook")
+
+    # Similar to checkout completed, extract product info
+    product_id = get_in(payload, ["data", "product_id"]) ||
+                 get_in(payload, ["product_id"])
+
+    if product_id do
+      package_id = ProductMapping.get_package_by_product_id(product_id)
+
+      Logger.info("Payment succeeded for package",
+        product_id: product_id,
+        package_id: package_id
+      )
+
+      {:ok, %{
+        processed: true,
+        event_type: "payment.succeeded",
+        product_id: product_id,
+        package_id: package_id
+      }}
+    else
+      {:ok, %{processed: true, event_type: "payment.succeeded"}}
     end
   end
 

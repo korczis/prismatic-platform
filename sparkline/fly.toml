@@ -15,6 +15,7 @@ kill_signal = 'SIGTERM'
 
 [env]
   AUTO_ROLLBACK = 'true'
+  DODO_ENVIRONMENT = 'test'  # CRITICAL: Force test environment for Dodo payments
   FF_ANTHROPIC_ENABLED = 'true'
   FF_ANTHROPIC_ROLLOUT = '100'
   FF_PREFLIGHT_ENABLED = 'true'

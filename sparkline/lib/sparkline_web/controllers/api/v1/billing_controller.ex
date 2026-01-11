@@ -598,9 +598,14 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
         case provider.create_checkout_session(workspace, package_id, success_url, cancel_url) do
           {:ok, session} ->
+            # CRITICAL: Pass through checkout URL exactly as returned by Dodo API
+            # Never construct URLs manually - use verbatim from provider response
+            checkout_url = session["checkout_url"] || session["url"] || session.url
+            session_id = session["id"] || session.id
+
             JsonUtils.safe_json(conn, %{
-              checkout_url: session.url,
-              session_id: session.id,
+              checkout_url: checkout_url,
+              session_id: session_id,
               product_id: package_details.product_id,
               package_id: package_id,
               credits: package_details.credits,
@@ -991,13 +996,20 @@ defmodule SparklineWeb.Api.V1.BillingController do
           product_id_present: not is_nil(product_id)
         )
 
-        # Use product_id to look up package_id and credits
-        alias Sparkline.Billing.Providers.Dodo.ProductMapping
+        # Use product_id to look up package_id and credits using database
+        provider = get_webhook_provider()
+        environment = get_webhook_environment()
+        alias Sparkline.Billing.ProviderProductMapping
 
-        with package_id when not is_nil(package_id) <-
-               metadata["package_id"] || ProductMapping.get_package_by_product_id(product_id),
-             package_details when not is_nil(package_details) <-
-               ProductMapping.get_package_details(package_id),
+        with mapping when not is_nil(mapping) <-
+               ProviderProductMapping.get_by_product_id(product_id, provider, environment),
+             package_id <- mapping.internal_package_id,
+             package_details <- %{
+               package_id: package_id,
+               credits: mapping.credits,
+               price_cents: mapping.price_cents,
+               currency: mapping.currency
+             },
              workspace_id when not is_nil(workspace_id) <-
                metadata["workspace_id"] || customer_id,
              {:ok, result} <-
@@ -1233,4 +1245,18 @@ defmodule SparklineWeb.Api.V1.BillingController do
   defp decimal_to_integer(value) when is_float(value), do: round(value)
 
   defp decimal_to_integer(_), do: 0
+
+  # Helper functions for webhook processing
+  defp get_webhook_provider do
+    Application.get_env(:sparkline, :billing_provider_name, "dodo")
+  end
+
+  defp get_webhook_environment do
+    config = Application.get_env(:sparkline, :dodo, [])
+    case config[:environment] do
+      :production -> "production"
+      :sandbox -> "sandbox"
+      _ -> "test"
+    end
+  end
 end

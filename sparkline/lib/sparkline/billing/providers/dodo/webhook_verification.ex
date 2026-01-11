@@ -74,19 +74,42 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
     end)
   end
 
-  # Verify timestamp is recent (within 5 minutes)
+  # Verify timestamp is recent (within configured tolerance)
   defp verify_timestamp(timestamp_str) do
     case Integer.parse(timestamp_str) do
       {timestamp, ""} ->
         current_time = System.system_time(:second)
         age = current_time - timestamp
 
-        # Reject if older than 5 minutes or from the future
-        if age > 300 do
+        # Get environment-specific tolerance
+        # TEST/STAGING: 30 minutes (1800 seconds) for webhook replays
+        # PRODUCTION: 5 minutes (300 seconds) for security
+        tolerance = get_timestamp_tolerance()
+
+        # Log timestamp verification details
+        Logger.info("Dodo webhook timestamp verification",
+          now_ts: current_time,
+          received_ts: timestamp,
+          delta_seconds: age,
+          tolerance_seconds: tolerance,
+          environment: Application.get_env(:sparkline, :environment, :prod)
+        )
+
+        # Reject if older than tolerance or from the future
+        if age > tolerance do
+          Logger.warning("Dodo webhook timestamp too old",
+            age_seconds: age,
+            tolerance_seconds: tolerance,
+            environment: Application.get_env(:sparkline, :environment, :prod)
+          )
           {:error, :timestamp_too_old}
         else
           if age < -30 do
             # Allow 30 seconds of clock skew for future timestamps
+            Logger.warning("Dodo webhook timestamp from future",
+              age_seconds: age,
+              environment: Application.get_env(:sparkline, :environment, :prod)
+            )
             {:error, :timestamp_from_future}
           else
             :ok
@@ -94,6 +117,16 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
         end
       _ ->
         {:error, :invalid_timestamp_format}
+    end
+  end
+
+  # Get environment-specific timestamp tolerance
+  defp get_timestamp_tolerance() do
+    case Application.get_env(:sparkline, :environment, :prod) do
+      :test -> 1800  # 30 minutes for test environment
+      :dev -> 1800   # 30 minutes for dev environment
+      :staging -> 1800  # 30 minutes for staging environment
+      _ -> 300  # 5 minutes for production (default, secure)
     end
   end
 

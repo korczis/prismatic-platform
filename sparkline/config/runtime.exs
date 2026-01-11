@@ -126,10 +126,35 @@ config :sparkline, :external_services,
   slack_webhook_url: System.get_env("SLACK_WEBHOOK_URL")
 
 # Dodo Payments Configuration (Runtime)
+# Environment determines API and checkout domain selection:
+# production -> api.dodopayments.com + checkout.dodopayments.com
+# sandbox -> sandbox-api.dodopayments.com + sandbox.checkout.dodopayments.com
+# test -> test-api.dodopayments.com + test.checkout.dodopayments.com
+dodo_environment =
+  case System.get_env("DODO_ENVIRONMENT") do
+    "production" -> :production
+    "sandbox" -> :sandbox
+    "test" -> :test
+    nil -> if(config_env() == :prod, do: :production, else: :test)
+    _ -> :test  # Safe default for development/test
+  end
+
 config :sparkline, :dodo,
   api_key: System.get_env("DODO_API_KEY"),
   webhook_secret: System.get_env("DODO_WEBHOOK_SECRET"),
-  environment: if(config_env() == :prod, do: :production, else: :sandbox)
+  environment: dodo_environment
+
+# Provider Product Mapping Configuration
+# These env vars are used to seed the database with product mappings
+# Set these in Fly.io secrets for production
+config :sparkline, :product_mappings,
+  dodo_starter_product_id: System.get_env("DODO_STARTER_PRODUCT_ID"),
+  dodo_pro_product_id: System.get_env("DODO_PRO_PRODUCT_ID"),
+  dodo_enterprise_product_id: System.get_env("DODO_ENTERPRISE_PRODUCT_ID"),
+  auto_seed: System.get_env("AUTO_SEED_PRODUCT_MAPPINGS", "true") == "true"
+
+# Billing provider name for product mapping
+config :sparkline, :billing_provider_name, System.get_env("BILLING_PROVIDER", "dodo")
 
 # Redis Configuration (if used)
 if redis_url = System.get_env("REDIS_URL") do
