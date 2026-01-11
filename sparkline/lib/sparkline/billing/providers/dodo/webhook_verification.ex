@@ -26,9 +26,6 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
   - {:error, reason} if verification fails
   """
   def verify_signature(raw_body, headers, secret) when is_binary(raw_body) and is_binary(secret) do
-
-    header_keys = Map.keys(headers) |> Enum.sort()
-
     with {:ok, webhook_id} <- get_header(headers, "webhook-id"),
          {:ok, webhook_timestamp} <- get_header(headers, "webhook-timestamp"),
          {:ok, webhook_signature} <- get_header(headers, "webhook-signature"),
@@ -40,7 +37,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
       {:error, reason} = error ->
         Logger.warning("Dodo webhook signature verification failed",
           reason: reason,
-          webhook_id: headers["webhook-id"],
+          webhook_id: headers["webhook-id"]
         )
         error
     end
@@ -119,15 +116,15 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
     # Build the signed payload according to Dodo spec
     signed_payload = "#{webhook_id}.#{webhook_timestamp}.#{raw_body}"
 
+    # Process the secret (remove whsec_ prefix and base64 decode)
+    processed_secret = process_webhook_secret(secret)
 
     # Compute expected signature
-    expected_signature = compute_signature(signed_payload, secret)
+    expected_signature = compute_signature(signed_payload, processed_secret)
 
 
     # Parse signatures from header (may be multiple)
     signatures = parse_signatures(signature_header)
-
-    debug_sigs = Enum.map(signatures, fn sig -> String.slice(sig || "", 0, 5) <> "..." end)
 
     # Check if any signature matches (constant-time comparison)
     if verify_any_signature(signatures, expected_signature) do
@@ -139,15 +136,8 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
 
   # Compute HMAC-SHA256 signature
   defp compute_signature(payload, secret) do
-
     hmac = :crypto.mac(:hmac, :sha256, secret, payload)
-
-    hex_preview = hmac |> binary_part(0, min(5, byte_size(hmac))) |> Base.encode16()
-
-    result = Base.encode64(hmac)
-
-
-    result
+    Base.encode64(hmac)
   end
 
   # Parse signatures from header
@@ -169,7 +159,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
       # Handle "v1,signature" format (Dodo's actual format)
       String.contains?(signature_str, ",") ->
         case String.split(signature_str, ",", parts: 2) do
-          [version, value] ->
+          [_version, value] ->
             String.trim(value)  # IMPORTANT: Trim any whitespace
           _ ->
             signature_str
@@ -193,14 +183,9 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
 
   # Verify if any signature matches (constant-time)
   defp verify_any_signature(signatures, expected) do
-
-    result = Enum.any?(signatures, fn signature ->
-      sig_length = if is_binary(signature), do: byte_size(signature), else: 0
-      match = secure_compare(signature, expected)
-      match
+    Enum.any?(signatures, fn signature ->
+      secure_compare(signature, expected)
     end)
-
-    result
   end
 
   # Constant-time string comparison
@@ -229,7 +214,24 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
   """
   def generate_test_signature(webhook_id, timestamp, raw_body, secret) do
     signed_payload = "#{webhook_id}.#{timestamp}.#{raw_body}"
-    signature = compute_signature(signed_payload, secret)
+    processed_secret = process_webhook_secret(secret)
+    signature = compute_signature(signed_payload, processed_secret)
     "v1,#{signature}"
+  end
+
+  # Process webhook secret according to Dodo's format (make it public for generate_test_signature)
+  defp process_webhook_secret(secret) do
+    # Remove whsec_ prefix if present
+    secret_without_prefix = String.replace_prefix(secret, "whsec_", "")
+
+    # The remaining part is base64 encoded - decode it to get the actual key
+    case Base.decode64(secret_without_prefix) do
+      {:ok, decoded_secret} ->
+        decoded_secret
+      :error ->
+        # Fallback to using the secret as-is if decoding fails
+        Logger.warning("Failed to decode webhook secret, using as-is")
+        secret
+    end
   end
 end
