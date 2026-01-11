@@ -93,7 +93,7 @@ defmodule SparklineWeb.ApiSpec do
             4. Click 'Authorize'
 
             The API key will be sent as: Authorization: Bearer sk_...
-            Used for: Analysis endpoints (/api/sparkline/v1/analyze, /api/v1/analyze)
+            Used for: Analysis endpoints (/api/sparkline/v1/analyze, /api/v1/analyze, /api/sparkline/v1/history)
             """
           }
         },

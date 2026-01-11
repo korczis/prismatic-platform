@@ -47,7 +47,7 @@ defmodule SparklineWeb.Plugs.ApiAuth do
         |> JsonUtils.safe_json(%{
           error: %{
             code: "missing_api_key",
-            message: "Missing API key. Include 'Authorization: ApiKey YOUR_API_KEY' or 'X-API-Key: YOUR_API_KEY' header"
+            message: "Missing API key. Include 'Authorization: Bearer sk_YOUR_KEY' or 'Authorization: ApiKey sk_YOUR_KEY' or 'X-API-Key: sk_YOUR_KEY' header"
           }
         })
         |> halt()
@@ -122,7 +122,7 @@ defmodule SparklineWeb.Plugs.ApiAuth do
   end
 
   defp extract_api_key(conn) do
-    # API keys use "ApiKey" scheme to distinguish from JWT "Bearer" tokens
+    # API keys can use either "ApiKey" or "Bearer" scheme
     case get_req_header(conn, "authorization") do
       ["ApiKey " <> api_key] ->
         {:ok, String.trim(api_key)}
@@ -135,14 +135,26 @@ defmodule SparklineWeb.Plugs.ApiAuth do
         # Alternative format
         {:ok, String.trim(api_key)}
 
-      # Backward compatibility: Accept Bearer if it looks like an API key (starts with sk_)
-      ["Bearer sk_" <> _ = bearer] ->
-        api_key = String.replace_prefix(bearer, "Bearer ", "")
-        {:ok, String.trim(api_key)}
+      # Support Bearer scheme for API keys (used by Swagger UI)
+      # API keys always start with "sk_" prefix
+      ["Bearer " <> token] ->
+        trimmed = String.trim(token)
+        # Check if it looks like an API key vs a JWT
+        if String.starts_with?(trimmed, "sk_") do
+          {:ok, trimmed}
+        else
+          # Not an API key - this endpoint doesn't support JWT
+          {:error, :missing_api_key}
+        end
 
-      ["bearer sk_" <> _ = bearer] ->
-        api_key = String.replace_prefix(bearer, "bearer ", "")
-        {:ok, String.trim(api_key)}
+      ["bearer " <> token] ->
+        # Case-insensitive Bearer support
+        trimmed = String.trim(token)
+        if String.starts_with?(trimmed, "sk_") do
+          {:ok, trimmed}
+        else
+          {:error, :missing_api_key}
+        end
 
       [] ->
         # Check X-API-Key header as alternative

@@ -16,7 +16,7 @@ defmodule SparklineWeb.Plugs.ApiAuthBypassTest do
         |> put_req_header("accept", "application/json")
         |> post("/api/v1/analyze", %{content: "test"})
 
-      assert json_response(conn, 401)["error"] =~ "Missing API key"
+      assert json_response(conn, 401)["error"]["message"] =~ "Missing API key"
     end
   end
 end
