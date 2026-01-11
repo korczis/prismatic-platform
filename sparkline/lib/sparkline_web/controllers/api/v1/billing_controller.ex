@@ -927,77 +927,137 @@ defmodule SparklineWeb.Api.V1.BillingController do
   defp handle_payment_success(conn, params) do
     # Extract from both normalized params and nested data structure
     data = params["data"] || %{}
+
+    # Support both test format (direct fields) and production format (nested in data)
     payment_id = params["payment_id"] || data["payment_id"]
-    product_id = data["product_id"] || params["product_id"]
-    customer_id = data["customer_id"] || params["customer_id"] || params["workspace_id"]
-    metadata = data["metadata"] || params["metadata"] || %{}
 
-    # Use product_id to look up package_id and credits
-    alias Sparkline.Billing.Providers.Dodo.ProductMapping
+    # Extract product_id - try multiple locations for compatibility
+    # 1. Direct product_id (test format)
+    # 2. From product_cart in data (production Dodo format)
+    # 3. From data.product_id (fallback)
+    product_cart = data["product_cart"] || []
+    product_id = cond do
+      # Test format: direct product_id field
+      params["product_id"] && params["product_id"] != "" ->
+        params["product_id"]
 
-    with package_id when not is_nil(package_id) <-
-           metadata["package_id"] || ProductMapping.get_package_by_product_id(product_id),
-         package_details when not is_nil(package_details) <-
-           ProductMapping.get_package_details(package_id),
-         workspace_id when not is_nil(workspace_id) <-
-           metadata["workspace_id"] || customer_id,
-         {:ok, result} <-
-           apply_credits_with_idempotency(workspace_id, package_id, payment_id, package_details) do
+      # Production format: product_cart array
+      match?([%{"product_id" => pid} | _] when not is_nil(pid) and pid != "", product_cart) ->
+        hd(product_cart)["product_id"]
 
-      Logger.info("Dodo payment webhook processed successfully",
-        workspace_id: workspace_id,
-        payment_id: payment_id,
-        package_id: package_id,
-        credits_added: result.credits_added
-      )
+      # Fallback: check data.product_id
+      data["product_id"] && data["product_id"] != "" ->
+        data["product_id"]
 
-      JsonUtils.safe_json(conn, %{
-        status: "success",
-        credits_added: decimal_to_integer(result.credits_added),
-        new_balance: decimal_to_integer(result.new_balance),
-        message: "Credits successfully added to account"
-      })
-    else
-      nil ->
-        Logger.error("Failed to process payment webhook - invalid product mapping",
-          product_id: product_id,
-          payment_id: payment_id
-        )
+      true ->
+        nil
+    end
 
+    # Early return if critical fields are missing
+    cond do
+      is_nil(payment_id) ->
+        Logger.info("Dodo webhook missing payment_id")
         conn
         |> put_status(:unprocessable_entity)
         |> JsonUtils.safe_json(%{
           error: %{
-            code: "invalid_product",
-            message: "Unknown product_id: #{product_id}"
+            code: "missing_payment_id",
+            message: "payment_id is required"
           }
         })
 
-      {:error, :already_processed} ->
-        # Payment already processed (idempotency check)
-        Logger.info("Duplicate webhook ignored (idempotency check)",
-          payment_id: payment_id
+      is_nil(product_id) or product_id == "" ->
+        Logger.info("Dodo webhook missing or invalid product_id",
+          payment_id_present: not is_nil(payment_id),
+          product_cart_empty: Enum.empty?(product_cart)
         )
-
-        JsonUtils.safe_json(conn, %{
-          status: "already_processed",
-          message: "Payment already credited"
-        })
-
-      {:error, reason} ->
-        Logger.error("Failed to process payment webhook",
-          payment_id: payment_id,
-          reason: inspect(reason)
-        )
-
         conn
         |> put_status(:unprocessable_entity)
         |> JsonUtils.safe_json(%{
           error: %{
-            code: "processing_failed",
-            message: "Failed to process payment"
+            code: "missing_product_id",
+            message: "product_id is required"
           }
         })
+
+      true ->
+        # Continue with normal processing
+        customer_id = data["customer_id"] || params["customer_id"] || params["workspace_id"]
+        metadata = data["metadata"] || params["metadata"] || %{}
+
+        Logger.info("Processing Dodo webhook",
+          event_type: "payment.succeeded",
+          payment_id_present: not is_nil(payment_id),
+          product_id_present: not is_nil(product_id)
+        )
+
+        # Use product_id to look up package_id and credits
+        alias Sparkline.Billing.Providers.Dodo.ProductMapping
+
+        with package_id when not is_nil(package_id) <-
+               metadata["package_id"] || ProductMapping.get_package_by_product_id(product_id),
+             package_details when not is_nil(package_details) <-
+               ProductMapping.get_package_details(package_id),
+             workspace_id when not is_nil(workspace_id) <-
+               metadata["workspace_id"] || customer_id,
+             {:ok, result} <-
+               apply_credits_with_idempotency(workspace_id, package_id, payment_id, package_details) do
+
+          Logger.info("Dodo payment webhook processed successfully",
+            workspace_id: workspace_id,
+            payment_id: payment_id,
+            package_id: package_id,
+            credits_added: result.credits_added
+          )
+
+          JsonUtils.safe_json(conn, %{
+            status: "success",
+            credits_added: decimal_to_integer(result.credits_added),
+            new_balance: decimal_to_integer(result.new_balance),
+            message: "Credits successfully added to account"
+          })
+        else
+          nil ->
+            Logger.error("Failed to process payment webhook - invalid product mapping",
+              product_id: product_id,
+              payment_id: payment_id
+            )
+
+            conn
+            |> put_status(:unprocessable_entity)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "invalid_product",
+                message: "Unknown product_id: #{product_id}"
+              }
+            })
+
+          {:error, :already_processed} ->
+            # Payment already processed (idempotency check)
+            Logger.info("Duplicate webhook ignored (idempotency check)",
+              payment_id: payment_id
+            )
+
+            JsonUtils.safe_json(conn, %{
+              status: "already_processed",
+              message: "Payment already credited"
+            })
+
+          {:error, reason} ->
+            Logger.error("Failed to process payment webhook",
+              payment_id: payment_id,
+              reason: inspect(reason)
+            )
+
+            conn
+            |> put_status(:unprocessable_entity)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "processing_failed",
+                message: "Failed to process payment"
+              }
+            })
+        end
     end
   end
 

@@ -270,7 +270,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerWebhookTest do
       assert json_response(conn, 422) == %{
         "error" => %{
           "code" => "invalid_webhook",
-          "message" => "Invalid webhook payload: missing required fields: payment_id"
+          "message" => "Invalid webhook payload: missing required field: data.payment_id"
         }
       }
     end
