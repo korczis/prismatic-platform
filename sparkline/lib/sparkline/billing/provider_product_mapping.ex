@@ -45,7 +45,7 @@ defmodule Sparkline.Billing.ProviderProductMapping do
   @type t :: %__MODULE__{
     id: Ecto.UUID.t() | nil,
     provider: String.t(),
-    environment: String.t(),
+    environment: String.t() | nil,
     external_product_id: String.t(),
     internal_package_id: String.t(),
     credits: integer(),
@@ -64,7 +64,7 @@ defmodule Sparkline.Billing.ProviderProductMapping do
 
   schema "provider_product_mappings" do
     field :provider, :string
-    field :environment, :string, default: "test"
+    field :environment, :string
     field :external_product_id, :string
     field :internal_package_id, :string
     field :credits, :integer
@@ -82,8 +82,9 @@ defmodule Sparkline.Billing.ProviderProductMapping do
     timestamps()
   end
 
-  @required_fields [:provider, :environment, :external_product_id, :internal_package_id, :credits, :price_cents]
-  @optional_fields [:currency, :name, :description, :metadata, :enabled, :priority, :workspace_id, :brand_id]
+  # Environment is now optional to allow global (nil) mappings
+  @required_fields [:provider, :external_product_id, :internal_package_id, :credits, :price_cents]
+  @optional_fields [:environment, :currency, :name, :description, :metadata, :enabled, :priority, :workspace_id, :brand_id]
 
   @doc """
   Changeset for creating or updating a provider product mapping.
@@ -93,12 +94,20 @@ defmodule Sparkline.Billing.ProviderProductMapping do
     |> cast(attrs, @required_fields ++ @optional_fields)
     |> validate_required(@required_fields)
     |> validate_inclusion(:provider, ["dodo", "stripe", "lemonsqueezy", "paddle"])
-    |> validate_inclusion(:environment, ["test", "sandbox", "staging", "production"])
+    # Environment is optional - nil means global mapping
+    |> maybe_validate_environment()
     |> validate_inclusion(:internal_package_id, ["starter", "pro", "enterprise", "custom"])
     |> validate_number(:credits, greater_than: 0)
     |> validate_number(:price_cents, greater_than_or_equal_to: 0)
     |> validate_length(:currency, is: 3)
     |> validate_number(:priority, greater_than_or_equal_to: 0, less_than_or_equal_to: 1000)
+  end
+
+  defp maybe_validate_environment(changeset) do
+    case get_field(changeset, :environment) do
+      nil -> changeset  # nil is allowed for global mappings
+      _env -> validate_inclusion(changeset, :environment, ["test", "sandbox", "staging", "production"])
+    end
   end
 
   @doc """

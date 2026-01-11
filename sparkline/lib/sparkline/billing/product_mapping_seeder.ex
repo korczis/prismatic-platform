@@ -85,17 +85,22 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
       )
 
       if environment == "test" || environment == "sandbox" do
-        # ROBUST FIX: Seed BOTH test and production environments in test mode
+        # ROBUST FIX: Seed test, production, AND global (nil) environments
         # This ensures webhooks work regardless of environment detection issues
         test_mappings = build_default_mappings(provider, "test")
         prod_mappings = build_default_mappings(provider, "production")
+        # CRITICAL: Also create global mappings (env=nil) as ultimate fallback
+        global_mappings = build_default_mappings(provider, nil)
 
-        all_mappings = test_mappings ++ prod_mappings
+        all_mappings = test_mappings ++ prod_mappings ++ global_mappings
 
-        Logger.info("📝 Using default mappings for BOTH test and production environments",
+        Logger.info("📝 Using default mappings for test, production, AND global (nil) environments",
           environment: environment,
           count: length(all_mappings),
-          mappings: Enum.map(all_mappings, & "#{&1.environment}:#{&1.internal_package_id} => #{&1.external_product_id}")
+          mappings: Enum.map(all_mappings, fn m ->
+            env_str = if m.environment, do: m.environment, else: "global"
+            "#{env_str}:#{m.internal_package_id} => #{m.external_product_id}"
+          end)
         )
         seed_mappings(all_mappings)
       else
@@ -141,9 +146,11 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
         )
 
         Enum.each(created, fn mapping ->
-          Logger.info("  📦 #{mapping.internal_package_id} => #{mapping.external_product_id} (#{mapping.credits} credits, $#{mapping.price_cents/100})",
+          env_str = if mapping.environment, do: "(#{mapping.environment})", else: "(global)"
+          Logger.info("  📦 #{env_str} #{mapping.internal_package_id} => #{mapping.external_product_id} (#{mapping.credits} credits, $#{mapping.price_cents/100})",
             package_id: mapping.internal_package_id,
             product_id: mapping.external_product_id,
+            environment: mapping.environment,
             credits: mapping.credits,
             price_cents: mapping.price_cents,
             enabled: mapping.enabled
@@ -197,7 +204,7 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     Enum.reverse(mappings)
   end
 
-  defp build_default_mappings(provider, environment) when environment in ["test", "sandbox"] do
+  defp build_default_mappings(provider, environment) when environment in ["test", "sandbox", "production", nil] do
     # Default test product IDs for Dodo
     [
       build_starter_mapping(provider, environment, "pdt_0NVgfw3xekACXtEBDfnWf"),

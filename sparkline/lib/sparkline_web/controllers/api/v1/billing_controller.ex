@@ -576,6 +576,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
     # Validate package_id using ProductMapping
     alias Sparkline.Billing.Providers.Dodo.ProductMapping
+    alias Sparkline.Billing.PaymentIntent
 
     case ProductMapping.get_package_details(package_id) do
       nil ->
@@ -598,10 +599,32 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
         case provider.create_checkout_session(workspace, package_id, success_url, cancel_url) do
           {:ok, session} ->
-            # CRITICAL: Pass through checkout URL exactly as returned by Dodo API
-            # Never construct URLs manually - use verbatim from provider response
+            # CRITICAL: Persist payment intent BEFORE returning to user
             checkout_url = session["checkout_url"] || session["url"] || session.url
             session_id = session["id"] || session.id
+            payment_id = session["payment_id"]  # May be nil initially
+
+            # Create payment intent to track this checkout session
+            _intent = PaymentIntent.create!(%{
+              provider: "dodo",
+              environment: PaymentIntent.current_environment(),
+              workspace_id: workspace.id,
+              product_id: package_details.product_id,
+              credits: package_details.credits,
+              checkout_session_id: session_id,
+              payment_id: payment_id,
+              metadata: %{
+                "package_id" => package_id,
+                "price_cents" => decimal_to_integer(Decimal.mult(package_details.price, 100))
+              }
+            })
+
+            Logger.info("Payment intent created for checkout session",
+              workspace_id: workspace.id,
+              session_id: session_id,
+              product_id: package_details.product_id,
+              credits: package_details.credits
+            )
 
             JsonUtils.safe_json(conn, %{
               checkout_url: checkout_url,
@@ -902,15 +925,16 @@ defmodule SparklineWeb.Api.V1.BillingController do
     # Normalize params to include mapped fields for handlers
     normalized_params = Map.merge(params, %{
       "event_type" => event_type,
-      "payment_id" => payment_id
+      "payment_id" => payment_id,
+      "data" => data
     })
 
     case event_type do
       "payment.succeeded" ->
-        handle_payment_success(conn, normalized_params)
+        handle_payment_success_intent_based(conn, normalized_params)
 
       "payment.failed" ->
-        handle_payment_failure(conn, normalized_params)
+        handle_payment_failure_intent_based(conn, normalized_params)
 
       "payment.refunded" ->
         handle_payment_refund(conn, normalized_params)
@@ -929,207 +953,127 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  defp handle_payment_success(conn, params) do
-    # Extract from both normalized params and nested data structure
+  # NEW: Intent-based payment success handler
+  defp handle_payment_success_intent_based(conn, params) do
+    alias Sparkline.Billing.PaymentIntent
+
     data = params["data"] || %{}
-
-    # Support both test format (direct fields) and production format (nested in data)
     payment_id = params["payment_id"] || data["payment_id"]
+    checkout_session_id = data["checkout_session_id"] || data["session_id"]
 
-    # Extract product_id - try multiple locations for compatibility
-    # 1. Direct product_id (test format)
-    # 2. From product_cart in data (production Dodo format)
-    # 3. From data.product_id (fallback)
-    product_cart = data["product_cart"] || []
-    product_id = cond do
-      # Test format: direct product_id field
-      params["product_id"] && params["product_id"] != "" ->
-        params["product_id"]
+    # SECURITY FIRST: Validate we have payment_id
+    if is_nil(payment_id) do
+      Logger.error("Payment webhook missing payment_id")
+      conn
+      |> put_status(:unprocessable_entity)
+      |> JsonUtils.safe_json(%{
+        error: "payment_intent_not_found",
+        reason_code: "MISSING_PAYMENT_ID"
+      })
+    else
 
-      # Production format: product_cart array
-      match?([%{"product_id" => pid} | _] when not is_nil(pid) and pid != "", product_cart) ->
-        hd(product_cart)["product_id"]
+      # DETERMINISTIC LOOKUP: Find intent by payment_id or session_id
+      intent = PaymentIntent.find_intent(payment_id, checkout_session_id)
 
-      # Fallback: check data.product_id
-      data["product_id"] && data["product_id"] != "" ->
-        data["product_id"]
-
-      true ->
-        nil
-    end
-
-    # Early return if critical fields are missing
-    cond do
-      is_nil(payment_id) ->
-        Logger.info("Dodo webhook missing payment_id")
-        conn
-        |> put_status(:unprocessable_entity)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "missing_payment_id",
-            message: "payment_id is required"
-          }
-        })
-
-      is_nil(product_id) or product_id == "" ->
-        Logger.info("Dodo webhook missing or invalid product_id",
-          payment_id_present: not is_nil(payment_id),
-          product_cart_empty: Enum.empty?(product_cart)
-        )
-        conn
-        |> put_status(:unprocessable_entity)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "missing_product_id",
-            message: "product_id is required"
-          }
-        })
-
-      true ->
-        # Continue with normal processing
-        customer_id = data["customer_id"] || params["customer_id"] || params["workspace_id"]
-        metadata = data["metadata"] || params["metadata"] || %{}
-
-        Logger.info("Processing Dodo webhook",
-          event_type: "payment.succeeded",
-          payment_id_present: not is_nil(payment_id),
-          product_id_present: not is_nil(product_id)
-        )
-
-        # Use product_id to look up package_id and credits using database
-        provider = get_webhook_provider()
-        environment = get_webhook_environment()
-        alias Sparkline.Billing.ProviderProductMapping
-
-        with mapping when not is_nil(mapping) <-
-               ProviderProductMapping.get_by_product_id(product_id, provider, environment),
-             package_id <- mapping.internal_package_id,
-             package_details <- %{
-               package_id: package_id,
-               credits: mapping.credits,
-               price_cents: mapping.price_cents,
-               currency: mapping.currency
-             },
-             workspace_id when not is_nil(workspace_id) <-
-               metadata["workspace_id"] || customer_id,
-             {:ok, result} <-
-               apply_credits_with_idempotency(workspace_id, package_id, payment_id, package_details) do
-
-          Logger.info("Dodo payment webhook processed successfully",
-            workspace_id: workspace_id,
+      case intent do
+        nil ->
+          Logger.error("Payment intent not found",
             payment_id: payment_id,
-            package_id: package_id,
-            credits_added: result.credits_added
+            session_id: checkout_session_id)
+          conn
+          |> put_status(:unprocessable_entity)
+          |> JsonUtils.safe_json(%{
+            error: "payment_intent_not_found",
+            reason_code: "INTENT_NOT_FOUND"
+          })
+
+        %{status: "credited"} = intent ->
+          # IDEMPOTENT: Already processed
+          Logger.info("Payment already credited", intent_id: intent.id)
+          conn
+          |> put_status(:ok)
+          |> JsonUtils.safe_json(%{status: "already_credited"})
+
+        %{status: "pending"} = intent ->
+          # VALIDATION: Product consistency check
+          product_cart = data["product_cart"] || []
+          webhook_product_id = case product_cart do
+            [%{"product_id" => pid} | _] when not is_nil(pid) -> pid
+            _ -> data["product_id"]
+          end
+
+          if webhook_product_id && webhook_product_id != intent.product_id do
+            Logger.error("Product mismatch",
+              expected: intent.product_id,
+              received: webhook_product_id
+            )
+            conn
+            |> put_status(:unprocessable_entity)
+            |> JsonUtils.safe_json(%{
+              error: "product_mismatch",
+              reason_code: "PRODUCT_MISMATCH"
+            })
+          else
+            # Update payment_id if we only had session_id
+            if is_nil(intent.payment_id) && payment_id do
+              PaymentIntent.update_payment_id(intent, payment_id)
+            end
+
+            # ATOMIC TRANSACTION: Credit + Mark intent
+            case credit_workspace_atomic(intent) do
+              {:ok, result} ->
+                Logger.info("Payment successfully processed",
+                  workspace_id: intent.workspace_id,
+                  credits_added: intent.credits,
+                  intent_id: intent.id
+                )
+                conn
+                |> put_status(:ok)
+                |> JsonUtils.safe_json(%{
+                  status: "credited",
+                  credits_added: intent.credits,
+                  new_balance: result.new_balance
+                })
+
+              {:error, reason} ->
+                PaymentIntent.mark_failed!(intent, reason)
+                Logger.error("Credit failed", reason: reason, intent_id: intent.id)
+                conn
+                |> put_status(:internal_server_error)
+                |> JsonUtils.safe_json(%{
+                  error: "credit_failed",
+                  reason_code: "CREDIT_FAILED"
+                })
+            end
+          end
+      end
+    end
+  end
+
+  # NEW: Intent-based payment failure handler
+  defp handle_payment_failure_intent_based(conn, params) do
+    alias Sparkline.Billing.PaymentIntent
+
+    data = params["data"] || %{}
+    payment_id = params["payment_id"] || data["payment_id"]
+    checkout_session_id = data["checkout_session_id"] || data["session_id"]
+    failure_reason = data["failure_reason"] || "Payment processing failed"
+
+    if payment_id || checkout_session_id do
+      case PaymentIntent.find_intent(payment_id, checkout_session_id) do
+        nil ->
+          Logger.warning("Payment failure for unknown intent",
+            payment_id: payment_id,
+            session_id: checkout_session_id
           )
 
-          JsonUtils.safe_json(conn, %{
-            status: "success",
-            credits_added: decimal_to_integer(result.credits_added),
-            new_balance: decimal_to_integer(result.new_balance),
-            message: "Credits successfully added to account"
-          })
-        else
-          nil ->
-            Logger.error("Failed to process payment webhook - invalid product mapping",
-              product_id: product_id,
-              payment_id: payment_id
-            )
-
-            conn
-            |> put_status(:unprocessable_entity)
-            |> JsonUtils.safe_json(%{
-              error: %{
-                code: "invalid_product",
-                message: "Unknown product_id: #{product_id}"
-              }
-            })
-
-          {:error, :already_processed} ->
-            # Payment already processed (idempotency check)
-            Logger.info("Duplicate webhook ignored (idempotency check)",
-              payment_id: payment_id
-            )
-
-            JsonUtils.safe_json(conn, %{
-              status: "already_processed",
-              message: "Payment already credited"
-            })
-
-          {:error, reason} ->
-            Logger.error("Failed to process payment webhook",
-              payment_id: payment_id,
-              reason: inspect(reason)
-            )
-
-            conn
-            |> put_status(:unprocessable_entity)
-            |> JsonUtils.safe_json(%{
-              error: %{
-                code: "processing_failed",
-                message: "Failed to process payment"
-              }
-            })
-        end
-    end
-  end
-
-  defp apply_credits_with_idempotency(workspace_id, package_id, payment_id, _package_details) do
-    # Check if this payment has already been processed
-    case check_payment_processed(payment_id) do
-      true ->
-        {:error, :already_processed}
-
-      false ->
-        # Apply credits using the ledger system with idempotency key
-        result = LedgerIntegration.credit_purchase!(
-          workspace_id,
-          package_id,  # LedgerIntegration now handles string conversion
-          payment_id,
-          provider: "dodo"
-        )
-
-        # Record payment as processed (handled by LedgerIntegration via idempotency_key)
-        # The payment_id is recorded in the metadata.reference_id field
-
-        result
-    end
-  end
-
-  defp check_payment_processed(payment_id) do
-    # Check if payment_id exists in credit transactions
-    import Ecto.Query
-
-    query = from ct in Sparkline.Billing.Schemas.CreditTransaction,
-            where: ct.reference_id == ^payment_id and ct.transaction_type == "credit",
-            limit: 1
-
-    case Sparkline.Repo.one(query) do
-      nil -> false
-      _ -> true
-    end
-  end
-
-  defp handle_payment_failure(conn, params) do
-    data = params["data"] || %{}
-    payment_id = params["payment_id"] || data["payment_id"]
-    workspace_id = data["workspace_id"] || data["customer_id"] || params["workspace_id"] || params["customer_id"]
-    failure_reason = data["failure_reason"] || params["failure_reason"] || "Payment processing failed"
-
-    Logger.warning("Payment failed webhook received",
-      workspace_id: workspace_id,
-      payment_id: payment_id,
-      reason: failure_reason
-    )
-
-    # Record the failure in audit log if workspace is known
-    if workspace_id do
-      case Sparkline.Repo.get(Sparkline.Workspace.Workspace, workspace_id) do
-        nil -> :ok
-        workspace ->
-          Billing.create_audit_log(workspace, "payment.failed", %{
-            payment_id: payment_id,
+        intent ->
+          PaymentIntent.mark_failed!(intent, failure_reason)
+          Logger.warning("Payment failed",
+            intent_id: intent.id,
+            workspace_id: intent.workspace_id,
             reason: failure_reason
-          })
+          )
       end
     end
 
@@ -1138,6 +1082,44 @@ defmodule SparklineWeb.Api.V1.BillingController do
       message: "Payment failure recorded"
     })
   end
+
+  # Atomic credit transaction helper
+  defp credit_workspace_atomic(intent) do
+    alias Sparkline.Billing.LedgerIntegration
+    alias Sparkline.Billing.PaymentIntent
+    alias Sparkline.Repo
+
+    Repo.transaction(fn ->
+      # Credit the workspace using ledger
+      result = LedgerIntegration.credit_purchase!(
+        intent.workspace_id,
+        intent.metadata["package_id"] || "custom",
+        intent.payment_id || intent.id,
+        provider: intent.provider
+      )
+
+      # Mark intent as credited
+      PaymentIntent.mark_credited!(intent)
+
+      result
+    end)
+  end
+
+  # Safe conversion helper that handles both atoms and strings
+  defp safe_stringify(value) when is_atom(value), do: Atom.to_string(value)
+  defp safe_stringify(value) when is_binary(value), do: value
+  defp safe_stringify(value), do: to_string(value)
+
+  # Helper to convert Decimal to integer safely
+  defp decimal_to_integer(%Decimal{} = decimal) do
+    decimal |> Decimal.round(0) |> Decimal.to_integer()
+  end
+
+  defp decimal_to_integer(value) when is_integer(value), do: value
+
+  defp decimal_to_integer(value) when is_float(value), do: round(value)
+
+  defp decimal_to_integer(_), do: 0
 
   defp handle_payment_refund(conn, params) do
     data = params["data"] || %{}
@@ -1227,36 +1209,6 @@ defmodule SparklineWeb.Api.V1.BillingController do
         # Found original transaction, use the same credit amount
         # This assumes full refund; for partial refunds we'd need the original amount
         Decimal.to_integer(transaction.amount)
-    end
-  end
-
-  # Safe conversion helper that handles both atoms and strings
-  defp safe_stringify(value) when is_atom(value), do: Atom.to_string(value)
-  defp safe_stringify(value) when is_binary(value), do: value
-  defp safe_stringify(value), do: to_string(value)
-
-  # Helper to convert Decimal to integer safely
-  defp decimal_to_integer(%Decimal{} = decimal) do
-    decimal |> Decimal.round(0) |> Decimal.to_integer()
-  end
-
-  defp decimal_to_integer(value) when is_integer(value), do: value
-
-  defp decimal_to_integer(value) when is_float(value), do: round(value)
-
-  defp decimal_to_integer(_), do: 0
-
-  # Helper functions for webhook processing
-  defp get_webhook_provider do
-    Application.get_env(:sparkline, :billing_provider_name, "dodo")
-  end
-
-  defp get_webhook_environment do
-    config = Application.get_env(:sparkline, :dodo, [])
-    case config[:environment] do
-      :production -> "production"
-      :sandbox -> "sandbox"
-      _ -> "test"
     end
   end
 end
