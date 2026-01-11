@@ -55,6 +55,7 @@ The Prismatic framework is built on solid architectural foundations that ensure 
 ### Core Architecture
 - **[Bulletproof Foundations](bulletproof-foundations.md)** - Core patterns and principles
 - **[Enhanced Architecture Specification](enhanced-architecture-specification.md)** - Complete system design
+- **[Prismatic Dark Ops Specification](prismatic-dark-ops-specification.md)** - Operational mode for structural crisis detection (NI-12/∇∞)
 
 ### Design Patterns
 - **SOLID Principles** - Applied to Elixir and agent systems

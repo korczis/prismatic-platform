@@ -1998,6 +1998,14 @@ Application.put_env(:prismatic_nabla, :decay_rate, 0.02)
 
 ---
 
+## RELATED DOCUMENTATION
+
+- **[Prismatic Dark Ops Specification](prismatic-dark-ops-specification.md)** - Operational mode for structural crisis detection (NI-12/∇∞)
+- **[Trinity Integration System](TRINITY-INTEGRATION-SYSTEM.md)** - Formal verification layer
+- **[Mycelial Network Architecture](MYCELIAL_NETWORK_ARCHITECTURE.md)** - Network propagation patterns
+
+---
+
 ## DOCUMENT CONTROL
 
 **Author**: ARCHER SUPREME (Claude Opus 4.5)
