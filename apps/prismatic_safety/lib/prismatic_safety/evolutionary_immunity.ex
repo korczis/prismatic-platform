@@ -512,7 +512,7 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
       :active ->
         scan_result = perform_scan([])
 
-        if length(scan_result.violations) > 0 and state.configuration.auto_heal_enabled do
+        if match?([_ | _], scan_result.violations) and state.configuration.auto_heal_enabled do
           Logger.info(
             "[EvolutionaryImmunity] Auto-healing #{length(scan_result.violations)} violations"
           )
@@ -533,15 +533,20 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
   ## Private Functions - Scanning
 
   defp perform_scan(opts) do
-    target_paths = Keyword.get(opts, :paths, ["apps/*/lib/**/*.ex"])
+    target_paths = Keyword.get(opts, :paths, ["apps/"])
     patterns = Keyword.get(opts, :patterns, Map.keys(@cascade_patterns))
 
-    # Get all target files
+    # Get all target files using O(1) git tree lookup
     files =
       target_paths
-      |> Enum.flat_map(&Path.wildcard/1)
-      |> Enum.filter(&String.ends_with?(&1, ".ex"))
-      # Exclude test files
+      |> Enum.flat_map(fn path ->
+        case PrismaticCore.GitTrees.list_files(path, extension: ".ex") do
+          {:ok, file_list} -> file_list
+          {:error, _} -> []
+        end
+      end)
+      # Only include lib files, exclude test files
+      |> Enum.filter(&String.contains?(&1, "/lib/"))
       |> Enum.reject(&String.contains?(&1, "test"))
 
     # Scan each file for violations

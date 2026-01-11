@@ -780,7 +780,7 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
       end
 
     factors =
-      if length(Map.get(threat_intel, :iocs, [])) > 0 do
+      if match?([_ | _], Map.get(threat_intel, :iocs, [])) do
         [%{factor: "Threat intelligence matches", impact: :high} | factors]
       else
         factors

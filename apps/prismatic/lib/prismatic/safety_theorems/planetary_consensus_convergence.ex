@@ -150,7 +150,7 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
     consensus = normalize_consensus(proposed_consensus)
 
     cond do
-      length(agents_list) == 0 ->
+      Enum.empty?(agents_list) ->
         {:error, :unsafe_consensus,
          %{
            reason: :no_agents,
@@ -361,7 +361,7 @@ defmodule Prismatic.SafetyTheorems.PlanetaryConsensusConvergence do
 
     status =
       cond do
-        length(agents_list) == 0 -> :failed
+        Enum.empty?(agents_list) -> :failed
         byzantine_fraction(agents_list) > state.byzantine_tolerance -> :unsafe
         true -> :pending
       end

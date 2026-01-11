@@ -873,7 +873,7 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
       perf_pattern == nil or perf_trend == nil ->
         :no_prediction
 
-      perf_pattern.trend_direction == :degrading and length(perf_pattern.anomalies) > 0 ->
+      perf_pattern.trend_direction == :degrading and match?([_ | _], perf_pattern.anomalies) ->
         score =
           0.5 +
             0.3 * (1 - perf_pattern.mean / 100) +
@@ -944,7 +944,7 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
 
     significant_correlations = Enum.filter(correlations, & &1.significant)
 
-    if length(significant_correlations) > 0 do
+    if match?([_ | _], significant_correlations) do
       predictions =
         Enum.map(significant_correlations, fn corr ->
           %{
