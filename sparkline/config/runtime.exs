@@ -125,6 +125,12 @@ config :sparkline, :external_services,
   pagerduty_key: System.get_env("PAGERDUTY_KEY"),
   slack_webhook_url: System.get_env("SLACK_WEBHOOK_URL")
 
+# Dodo Payments Configuration (Runtime)
+config :sparkline, :dodo,
+  api_key: System.get_env("DODO_API_KEY"),
+  webhook_secret: System.get_env("DODO_WEBHOOK_SECRET"),
+  environment: if(config_env() == :prod, do: :production, else: :sandbox)
+
 # Redis Configuration (if used)
 if redis_url = System.get_env("REDIS_URL") do
   config :sparkline, :redis_url, redis_url
