@@ -23,8 +23,8 @@ defmodule Sparkline.Billing.Providers.DodoClient do
 
   # Checkout URLs by environment
   @production_checkout_url "https://checkout.dodopayments.com"
-  @sandbox_checkout_url "https://sandbox-checkout.dodopayments.com"
-  @test_checkout_url "https://test-checkout.dodopayments.com"
+  @sandbox_checkout_url "https://sandbox.checkout.dodopayments.com"
+  @test_checkout_url "https://test.checkout.dodopayments.com"
 
   @doc """
   Create a checkout session for a credit package purchase.

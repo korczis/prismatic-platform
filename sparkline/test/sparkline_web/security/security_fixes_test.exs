@@ -190,7 +190,7 @@ defmodule SparklineWeb.Security.SecurityFixesTest do
 
       # The client should have proper URL configuration
       assert DodoClient.get_checkout_base_url(:production) == "https://checkout.dodopayments.com"
-      assert DodoClient.get_checkout_base_url(:test) == "https://test-checkout.dodopayments.com"
+      assert DodoClient.get_checkout_base_url(:test) == "https://test.checkout.dodopayments.com"
     end
 
     test "Dodo provider no longer uses simulated responses" do
