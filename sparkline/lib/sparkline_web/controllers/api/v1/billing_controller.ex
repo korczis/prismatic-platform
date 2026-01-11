@@ -812,12 +812,9 @@ defmodule SparklineWeb.Api.V1.BillingController do
     # Get raw body for signature verification
     raw_body = conn.assigns[:raw_body]
 
-    # DEBUG_TEMP: Log raw body capture status
-    Logger.info("DEBUG_TEMP: Raw body present: #{not is_nil(raw_body)}, byte size: #{if raw_body, do: byte_size(raw_body), else: 0}")
 
     # If raw body is missing, try to reconstruct it (FALLBACK ONLY)
     raw_body = if is_nil(raw_body) do
-      Logger.warning("DEBUG_TEMP: Raw body not captured, reconstructing from params")
       Jason.encode!(params)
     else
       raw_body
