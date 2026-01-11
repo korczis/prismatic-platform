@@ -6,7 +6,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
   @webhook_secret "test_webhook_secret_1234567890"
 
   describe "verify_signature/3" do
-    test "accepts valid signature with proper Dodo format" do
+    test "accepts valid signature with proper Dodo format (v1,signature)" do
       webhook_id = "msg_2Yx5vYPAHBq8iFGkRPQS7cJYNBm"
       timestamp = "#{System.system_time(:second)}"
       raw_body = ~s({"event_type":"payment.succeeded","payment_id":"pay_123"})
@@ -18,7 +18,44 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
       headers = %{
         "webhook-id" => webhook_id,
         "webhook-timestamp" => timestamp,
-        "webhook-signature" => "v1=#{signature}"
+        "webhook-signature" => "v1,#{signature}"
+      }
+
+      assert :ok = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
+    end
+
+    test "accepts real Dodo webhook format from production" do
+      # Use real example from Dodo webhook with current timestamp
+      webhook_id = "msg_3864JYqJkBXAOSyHMBVMdUnQ45f"
+      timestamp = "#{System.system_time(:second)}"  # Use current time for test
+      raw_body = ~s({"event_type":"payment.succeeded","payment_id":"pay_123"})
+
+      # Generate signature matching real Dodo format
+      signed_payload = "#{webhook_id}.#{timestamp}.#{raw_body}"
+      signature = :crypto.mac(:hmac, :sha256, @webhook_secret, signed_payload) |> Base.encode64()
+
+      headers = %{
+        "webhook-id" => webhook_id,
+        "webhook-timestamp" => timestamp,
+        "webhook-signature" => "v1,#{signature}"  # Comma format like real Dodo
+      }
+
+      assert :ok = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
+    end
+
+    test "accepts legacy v1=signature format for backward compatibility" do
+      webhook_id = "msg_2Yx5vYPAHBq8iFGkRPQS7cJYNBm"
+      timestamp = "#{System.system_time(:second)}"
+      raw_body = ~s({"event_type":"payment.succeeded","payment_id":"pay_123"})
+
+      # Generate proper signature using legacy format
+      signed_payload = "#{webhook_id}.#{timestamp}.#{raw_body}"
+      signature = :crypto.mac(:hmac, :sha256, @webhook_secret, signed_payload) |> Base.encode64()
+
+      headers = %{
+        "webhook-id" => webhook_id,
+        "webhook-timestamp" => timestamp,
+        "webhook-signature" => "v1=#{signature}"  # Legacy equals format
       }
 
       assert :ok = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
@@ -33,11 +70,11 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
       signed_payload = "#{webhook_id}.#{timestamp}.#{raw_body}"
       valid_signature = :crypto.mac(:hmac, :sha256, @webhook_secret, signed_payload) |> Base.encode64()
 
-      # Include invalid signatures alongside the valid one
+      # Include invalid signatures alongside the valid one (using both comma and equals formats)
       headers = %{
         "webhook-id" => webhook_id,
         "webhook-timestamp" => timestamp,
-        "webhook-signature" => "v1=invalid_sig_1 v1=#{valid_signature} v1=invalid_sig_2"
+        "webhook-signature" => "v1,invalid_sig_1 v1,#{valid_signature} v1,invalid_sig_2"
       }
 
       assert :ok = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
@@ -56,7 +93,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
       headers = %{
         "webhook-id" => webhook_id,
         "webhook-timestamp" => timestamp,
-        "webhook-signature" => "v1=#{signature}"
+        "webhook-signature" => "v1,#{signature}"
       }
 
       assert {:error, :invalid_signature} = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
@@ -75,7 +112,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
       headers = %{
         "webhook-id" => webhook_id,
         "webhook-timestamp" => timestamp,
-        "webhook-signature" => "v1=#{signature}"
+        "webhook-signature" => "v1,#{signature}"
       }
 
       assert {:error, :invalid_signature} = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
@@ -94,7 +131,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
       headers = %{
         "webhook-id" => webhook_id,
         "webhook-timestamp" => timestamp,
-        "webhook-signature" => "v1=#{signature}"
+        "webhook-signature" => "v1,#{signature}"
       }
 
       # Verify with modified body
@@ -114,7 +151,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
       headers = %{
         "webhook-id" => webhook_id,
         "webhook-timestamp" => timestamp,
-        "webhook-signature" => "v1=#{signature}"
+        "webhook-signature" => "v1,#{signature}"
       }
 
       assert {:error, :invalid_signature} = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
@@ -164,7 +201,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
 
       headers = %{
         "webhook-timestamp" => timestamp,
-        "webhook-signature" => "v1=some_signature"
+        "webhook-signature" => "v1,some_signature"
       }
 
       assert {:error, "missing_header_webhook-id"} = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
@@ -176,7 +213,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
 
       headers = %{
         "webhook-id" => webhook_id,
-        "webhook-signature" => "v1=some_signature"
+        "webhook-signature" => "v1,some_signature"
       }
 
       assert {:error, "missing_header_webhook-timestamp"} = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
@@ -208,7 +245,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationTest do
       headers = %{
         "Webhook-Id" => webhook_id,
         "WEBHOOK-TIMESTAMP" => timestamp,
-        "webhook-SIGNATURE" => "v1=#{signature}"
+        "webhook-SIGNATURE" => "v1,#{signature}"
       }
 
       assert :ok = WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)

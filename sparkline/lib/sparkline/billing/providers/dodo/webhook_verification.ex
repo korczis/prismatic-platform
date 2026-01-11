@@ -102,18 +102,9 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
     if Enum.empty?(signatures) do
       {:error, :empty_signature}
     else
-      # Each signature should start with "v1=" or similar version prefix
-      valid_format = Enum.all?(signatures, fn sig ->
-        # Check for version prefix pattern
-        String.match?(sig, ~r/^v\d+=.+$/)
-      end)
-
-      if valid_format do
-        :ok
-      else
-        # Also accept raw signatures without version prefix for backward compatibility
-        :ok
-      end
+      # Accept both "v1,signature" (comma) and "v1=signature" (equals) formats
+      # as well as raw signatures for backward compatibility
+      :ok
     end
   end
 
@@ -150,16 +141,26 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
     |> Enum.filter(&(&1 != nil))
   end
 
-  # Extract signature value from versioned format (e.g., "v1=signature")
+  # Extract signature value from versioned format (e.g., "v1,signature" or "v1=signature")
   defp extract_signature_value(signature_str) do
-    if String.contains?(signature_str, "=") do
-      case String.split(signature_str, "=", parts: 2) do
-        [_version, value] -> value
-        _ -> signature_str
-      end
-    else
+    cond do
+      # Handle "v1,signature" format (Dodo's actual format)
+      String.contains?(signature_str, ",") ->
+        case String.split(signature_str, ",", parts: 2) do
+          [_version, value] -> value
+          _ -> signature_str
+        end
+
+      # Handle "v1=signature" format (alternative format)
+      String.contains?(signature_str, "=") ->
+        case String.split(signature_str, "=", parts: 2) do
+          [_version, value] -> value
+          _ -> signature_str
+        end
+
       # Raw signature without version prefix
-      signature_str
+      true ->
+        signature_str
     end
   end
 
@@ -197,6 +198,6 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
   def generate_test_signature(webhook_id, timestamp, raw_body, secret) do
     signed_payload = "#{webhook_id}.#{timestamp}.#{raw_body}"
     signature = compute_signature(signed_payload, secret)
-    "v1=#{signature}"
+    "v1,#{signature}"
   end
 end
