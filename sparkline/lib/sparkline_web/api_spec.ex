@@ -14,7 +14,8 @@ defmodule SparklineWeb.ApiSpec do
     UserApi,
     EmailTestApi,
     SparklineApiKey,
-    CreditApi
+    CreditApi,
+    Common
   }
 
   alias SparklineWeb.Schemas.Api.V1.AnalysisHistory
@@ -98,6 +99,9 @@ defmodule SparklineWeb.ApiSpec do
           }
         },
         schemas: %{
+          # Common schemas used across multiple endpoints
+          "ErrorResponse" => Common.ErrorResponse.schema(),
+
           # Legacy Sparkline schemas - explicitly call schema() method
           "SparklineAnalyzeRequest" => SparklineAnalyzeApi.AnalyzeRequest.schema(),
           "SparklineAnalyzeResponse" => SparklineAnalyzeApi.AnalyzeResponse.schema(),
