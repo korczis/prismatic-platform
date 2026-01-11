@@ -77,13 +77,21 @@ defmodule Sparkline.Application do
       SparklineWeb.Endpoint
     ]
 
-    # Always include Repo in development (dev.exs has config)
-    # In production, DATABASE_URL env var will override config
-    children = [Sparkline.Repo | base_children]
+    # Build the complete children list:
+    # 1. Repo first (database connection)
+    # 2. ProductMappingSeederWorker AFTER Repo (needs database)
+    # 3. All other children
+    children = [
+      Sparkline.Repo,
+      # Product mapping seeder - MUST come after Repo to ensure database is ready
+      Sparkline.Billing.ProductMappingSeederWorker
+    ] ++ base_children
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: Sparkline.Supervisor]
+
+    # Start the supervisor - no more Task.start needed!
     Supervisor.start_link(children, opts)
   end
 
