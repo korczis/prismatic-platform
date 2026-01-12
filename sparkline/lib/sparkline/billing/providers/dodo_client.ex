@@ -16,12 +16,12 @@ defmodule Sparkline.Billing.Providers.DodoClient do
   @retry_attempts 3
   @retry_delay 1_000  # 1 second
 
-  # API Endpoints by environment
-  @production_base_url "https://api.dodopayments.com/v1"
-  @sandbox_base_url "https://sandbox-api.dodopayments.com/v1"
-  @test_base_url "https://test-api.dodopayments.com/v1"
+  # API Endpoints by environment - CORRECT DODO DOMAINS
+  @production_base_url "https://live.dodopayments.com"
+  @sandbox_base_url "https://test.dodopayments.com"
+  @test_base_url "https://test.dodopayments.com"
 
-  # Checkout URLs by environment
+  # Checkout redirect URLs by environment (for user redirects only, NOT API calls)
   @production_checkout_url "https://checkout.dodopayments.com"
   @sandbox_checkout_url "https://sandbox.checkout.dodopayments.com"
   @test_checkout_url "https://test.checkout.dodopayments.com"
@@ -42,11 +42,14 @@ defmodule Sparkline.Billing.Providers.DodoClient do
   def create_checkout_session(workspace, package_details, success_url, cancel_url) do
     config = get_config()
 
-    # In test environment or when no API key is configured, return simulated response
-    # This allows tests to pass without real HTTP calls while still validating the flow
-    if config.environment == :test or is_nil(config.api_key) or config.api_key == "" do
+    # CRITICAL FIX: Only simulate when NO API key is configured OR explicitly requested
+    # The test environment should still use real API calls with test credentials
+    simulate_mode = System.get_env("DODO_SIMULATE") == "true"
+
+    if simulate_mode or is_nil(config.api_key) or config.api_key == "" do
       create_simulated_checkout_session(workspace, package_details, success_url, cancel_url, config)
     else
+      # Use real API for ALL environments (production, sandbox, test) when API key exists
       create_real_checkout_session(workspace, package_details, success_url, cancel_url, config)
     end
   end
@@ -61,15 +64,15 @@ defmodule Sparkline.Billing.Providers.DodoClient do
     checkout_url = "#{checkout_base}/buy/#{package_details.product_id}?session=#{session_id}"
 
     # CRITICAL DEBUG LOGGING
-    Logger.warning("Creating simulated Dodo checkout session (no API key or test mode)",
+    Logger.warning("Creating simulated Dodo checkout session",
+      reason: if(System.get_env("DODO_SIMULATE") == "true", do: "DODO_SIMULATE=true", else: "no API key configured"),
       session_id: session_id,
       product_id: package_details.product_id,
       workspace_id: workspace.id,
       environment: config.environment,
-      env_var: System.get_env("DODO_ENVIRONMENT"),
-      checkout_base: checkout_base,
-      checkout_url: checkout_url,
-      config: inspect(config)
+      has_api_key: not is_nil(config.api_key) and config.api_key != "",
+      simulate_flag: System.get_env("DODO_SIMULATE"),
+      checkout_url: checkout_url
     )
 
     # CRITICAL: This response structure MUST match what Dodo API actually returns
@@ -90,30 +93,53 @@ defmodule Sparkline.Billing.Providers.DodoClient do
 
   # Real checkout session via Dodo API
   defp create_real_checkout_session(workspace, package_details, success_url, cancel_url, config) do
-    request_body = %{
-      product_id: package_details.product_id,
-      amount: package_details.price,
-      currency: package_details.currency,
-      customer_email: workspace.metadata["contact_email"] || workspace.metadata["email"],
-      success_url: success_url,
-      cancel_url: cancel_url,
-      mode: "payment",  # One-time payment for credits
-      metadata: %{
+    # CRITICAL: Validate API key before making request
+    if is_nil(config.api_key) or config.api_key == "" do
+      Logger.error("Dodo API key not configured but real checkout requested")
+      {:error, %{
+        code: "misconfigured_dodo_api_key",
+        message: "Dodo API key is not configured. Please set DODO_API_KEY environment variable.",
+        details: %{
+          environment: config.environment,
+          simulate_mode: System.get_env("DODO_SIMULATE")
+        }
+      }}
+    else
+      # Stringify metadata values to prevent type errors with Dodo API
+      metadata = stringify_map(%{
         workspace_id: workspace.id,
         package_id: package_details.product_id,
         credits: package_details.credits,
         environment: config.environment
+      })
+
+      request_body = %{
+        product_cart: [
+          %{
+            product_id: package_details.product_id,
+            quantity: 1
+          }
+        ],
+        success_url: success_url,
+        cancel_url: cancel_url,
+        metadata: metadata
       }
-    }
 
-    headers = build_headers(config)
-    url = "#{get_api_base_url(config.environment)}/checkout/sessions"
+      headers = build_headers(config)
+      api_base_url = get_api_base_url(config.environment)
+      request_path = "/checkouts"
+      url = "#{api_base_url}#{request_path}"
 
-    Logger.info("Creating Dodo checkout session",
-      url: url,
-      product_id: package_details.product_id,
-      workspace_id: workspace.id
-    )
+      # Enhanced logging BEFORE API request (including stringified metadata)
+      Logger.info("Dodo checkout creation request",
+        env: config.environment,
+        api_base_url: api_base_url,
+        path: request_path,
+        workspace_id: workspace.id,
+        product_id: package_details.product_id,
+        credits: package_details.credits,
+        metadata_stringified: metadata
+      )
 
     case make_request(:post, url, request_body, headers) do
       {:ok, %{status: status, body: body}} when status in 200..299 ->
@@ -123,9 +149,28 @@ defmodule Sparkline.Billing.Providers.DodoClient do
         checkout_url = response["checkout_url"] || response["url"]
 
         if checkout_url do
-          Logger.info("Dodo checkout session created successfully",
-            session_id: response["id"],
-            checkout_url: checkout_url
+          # Extract domain from checkout_url for validation
+          checkout_domain =
+            case URI.parse(checkout_url) do
+              %{host: host} when is_binary(host) -> host
+              _ -> "unknown"
+            end
+
+          # Extract all relevant IDs from response
+          checkout_session_id = response["id"]
+          payment_id = response["payment_id"]
+          payment_intent_id = response["payment_intent"] || response["payment_intent_id"]
+
+          # Enhanced logging AFTER successful API response
+          Logger.info("Dodo checkout success",
+            payment_intent_id: payment_intent_id,
+            checkout_session_id: checkout_session_id,
+            payment_id: payment_id,
+            checkout_domain: checkout_domain,
+            workspace_id: workspace.id,
+            product_id: package_details.product_id,
+            credits: package_details.credits,
+            environment: config.environment
           )
 
           {:ok, response}
@@ -137,7 +182,10 @@ defmodule Sparkline.Billing.Providers.DodoClient do
       {:ok, %{status: status, body: body}} ->
         Logger.error("Dodo API error response",
           status: status,
-          body: body
+          body: body,
+          workspace_id: workspace.id,
+          product_id: package_details.product_id,
+          environment: config.environment
         )
 
         error = parse_error_response(body)
@@ -145,9 +193,13 @@ defmodule Sparkline.Billing.Providers.DodoClient do
 
       {:error, reason} = error ->
         Logger.error("Failed to create Dodo checkout session",
-          reason: reason
+          reason: reason,
+          workspace_id: workspace.id,
+          product_id: package_details.product_id,
+          environment: config.environment
         )
         error
+    end
     end
   end
 
@@ -157,7 +209,7 @@ defmodule Sparkline.Billing.Providers.DodoClient do
   def get_checkout_session(session_id) do
     config = get_config()
     headers = build_headers(config)
-    url = "#{get_api_base_url(config.environment)}/checkout/sessions/#{session_id}"
+    url = "#{get_api_base_url(config.environment)}/checkouts/#{session_id}"
 
     case make_request(:get, url, nil, headers) do
       {:ok, %{status: status, body: body}} when status in 200..299 ->
@@ -181,9 +233,9 @@ defmodule Sparkline.Billing.Providers.DodoClient do
     request_body = %{
       email: workspace.metadata["contact_email"] || workspace.metadata["email"],
       name: workspace.name,
-      metadata: %{
+      metadata: stringify_map(%{
         workspace_id: workspace.id
-      }
+      })
     }
 
     headers = build_headers(config)
@@ -224,6 +276,65 @@ defmodule Sparkline.Billing.Providers.DodoClient do
   end
 
   @doc """
+  Retrieve payment details by payment ID from Dodo API.
+
+  Used for webhook recovery when payment_id is known but checkout_session_id is needed.
+  This enables smart payment reconciliation and recovery of missing data.
+
+  ## Parameters
+  - payment_id: The Dodo payment ID to retrieve details for
+
+  ## Returns
+  - {:ok, payment_details} with full payment information including checkout_session_id
+  - {:error, reason} on failure
+  """
+  def get_payment(payment_id) when is_binary(payment_id) do
+    config = get_config()
+
+    Logger.info("🔍 Fetching payment details from Dodo API",
+      payment_id: payment_id,
+      environment: config.environment
+    )
+
+    headers = build_headers(config)
+    url = "#{get_api_base_url(config.environment)}/payments/#{payment_id}"
+
+    case make_request(:get, url, nil, headers) do
+      {:ok, %{status: status, body: body}} when status in 200..299 ->
+        payment_data = Jason.decode!(body)
+
+        Logger.info("✅ Payment details retrieved successfully",
+          payment_id: payment_id,
+          checkout_session_id: payment_data["checkout_session_id"],
+          status: payment_data["status"]
+        )
+
+        {:ok, payment_data}
+
+      {:ok, %{status: 404, body: _body}} ->
+        Logger.warning("Payment not found in Dodo",
+          payment_id: payment_id
+        )
+        {:error, :payment_not_found}
+
+      {:ok, %{status: _status, body: body}} ->
+        error = parse_error_response(body)
+        Logger.error("Failed to retrieve payment from Dodo",
+          payment_id: payment_id,
+          error: error
+        )
+        {:error, error}
+
+      {:error, reason} = error ->
+        Logger.error("Failed to retrieve payment from Dodo",
+          payment_id: payment_id,
+          reason: reason
+        )
+        error
+    end
+  end
+
+  @doc """
   Process a webhook event from Dodo.
 
   Validates the signature and returns the parsed event data.
@@ -255,29 +366,65 @@ defmodule Sparkline.Billing.Providers.DodoClient do
   defp get_config do
     config = Application.get_env(:sparkline, :dodo, [])
 
-    # CRITICAL: Log actual configuration values at WARNING level for production debugging
+    # CRITICAL: Support multiple environment variable names for API key
+    # Fly.io may use different naming conventions
+    api_key = config[:api_key] ||
+              System.get_env("DODO_API_KEY") ||
+              System.get_env("DODO_SECRET_KEY") ||
+              System.get_env("DODO_PRIVATE_KEY")
+
+    webhook_secret = config[:webhook_secret] ||
+                    System.get_env("DODO_WEBHOOK_SECRET") ||
+                    System.get_env("DODO_WEBHOOK_SIGNING_SECRET")
+
     env_value = config[:environment] || :test
-    Logger.warning("DodoClient config loaded",
-      environment: inspect(env_value),
-      config: inspect(config),
-      dodo_env_var: inspect(System.get_env("DODO_ENVIRONMENT")),
-      mix_env: inspect(System.get_env("MIX_ENV"))
+
+    # STARTUP LOGGING: Show configuration status at application boot
+    base_url = api_base_url(env_value)
+    Logger.info("DodoClient configuration status",
+      environment: env_value,
+      api_base_url: base_url,
+      api_key_configured: not is_nil(api_key) and api_key != "",
+      webhook_secret_configured: not is_nil(webhook_secret) and webhook_secret != "",
+      simulate_mode: System.get_env("DODO_SIMULATE") == "true",
+      source: if(config[:api_key], do: "config", else: "env_var")
     )
 
     %{
-      api_key: config[:api_key] || System.get_env("DODO_API_KEY"),
-      webhook_secret: config[:webhook_secret] || System.get_env("DODO_WEBHOOK_SECRET"),
+      api_key: api_key,
+      webhook_secret: webhook_secret,
       environment: env_value
     }
   end
 
-  defp get_api_base_url(environment) do
-    case environment do
+  @doc """
+  Get the correct API base URL for the given environment.
+
+  CRITICAL: This is the ONLY function that should determine API URLs.
+  - :production uses live.dodopayments.com
+  - :sandbox uses test.dodopayments.com
+  - :test uses test.dodopayments.com
+  """
+  def api_base_url(environment) do
+    base_url = case environment do
       :production -> @production_base_url
       :sandbox -> @sandbox_base_url
       :test -> @test_base_url
       _ -> @test_base_url  # Safe default
     end
+
+    # Log the base URL being used for debugging
+    Logger.debug("Dodo API base_url determined",
+      environment: environment,
+      base_url: base_url
+    )
+
+    base_url
+  end
+
+  # Deprecated - use api_base_url/1 instead
+  defp get_api_base_url(environment) do
+    api_base_url(environment)
   end
 
   def get_checkout_base_url(environment) do
@@ -357,5 +504,11 @@ defmodule Sparkline.Billing.Providers.DodoClient do
           raw: body
         }
     end
+  end
+
+  # Convert all map values to strings for Dodo API compatibility
+  # Dodo API expects all metadata values to be strings
+  defp stringify_map(map) when is_map(map) do
+    Map.new(map, fn {k, v} -> {k, to_string(v)} end)
   end
 end

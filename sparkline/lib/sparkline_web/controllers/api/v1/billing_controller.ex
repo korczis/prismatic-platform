@@ -605,7 +605,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
             payment_id = session["payment_id"]  # May be nil initially
 
             # Create payment intent to track this checkout session
-            _intent = PaymentIntent.create!(%{
+            intent = PaymentIntent.create!(%{
               provider: "dodo",
               environment: PaymentIntent.current_environment(),
               workspace_id: workspace.id,
@@ -620,10 +620,13 @@ defmodule SparklineWeb.Api.V1.BillingController do
             })
 
             Logger.info("Payment intent created for checkout session",
+              payment_intent_id: intent.id,
               workspace_id: workspace.id,
               session_id: session_id,
+              payment_id: payment_id,
               product_id: package_details.product_id,
-              credits: package_details.credits
+              credits: package_details.credits,
+              environment: PaymentIntent.current_environment()
             )
 
             JsonUtils.safe_json(conn, %{
@@ -899,17 +902,19 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
   defp validate_webhook_payload(params) do
     # Real Dodo webhook structure has "type" as event_type
-    # and "payment_id" nested in "data"
+    # and "payment_id" or "checkout_session_id" nested in "data"
     event_type = params["type"] || params["event_type"]  # Support both formats
     data = params["data"] || %{}
     payment_id = data["payment_id"] || params["payment_id"]  # Check nested or flat structure
+    checkout_session_id = data["checkout_session_id"] || data["session_id"]
 
     cond do
       is_nil(event_type) ->
         {:error, "missing required field: type (event type)"}
 
-      is_nil(payment_id) ->
-        {:error, "missing required field: data.payment_id"}
+      # Accept webhook if we have either payment_id OR checkout_session_id
+      is_nil(payment_id) && is_nil(checkout_session_id) ->
+        {:error, "missing required field: data.payment_id or data.checkout_session_id"}
 
       true ->
         :ok
@@ -953,17 +958,29 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  # NEW: Intent-based payment success handler
+  # NEW: Intent-based payment success handler with enhanced logging and recovery
   defp handle_payment_success_intent_based(conn, params) do
     alias Sparkline.Billing.PaymentIntent
 
     data = params["data"] || %{}
     payment_id = params["payment_id"] || data["payment_id"]
     checkout_session_id = data["checkout_session_id"] || data["session_id"]
+    env = Application.get_env(:sparkline, :env, :dev)
+    webhook_type = params["type"] || params["event_type"] || "payment.succeeded"
 
-    # SECURITY FIRST: Validate we have payment_id
-    if is_nil(payment_id) do
-      Logger.error("Payment webhook missing payment_id")
+    # 📊 ENHANCED LOGGING: Extract webhook data
+    Logger.info("📥 Webhook data extracted",
+      payment_id: payment_id,
+      checkout_session_id: checkout_session_id,
+      env: env,
+      webhook_type: webhook_type
+    )
+
+    # SECURITY FIRST: Validate we have at least one identifier
+    if is_nil(payment_id) && is_nil(checkout_session_id) do
+      Logger.error("❌ Payment webhook missing both payment_id and checkout_session_id",
+        lookup_method: "lookup_failed_missing_both"
+      )
       conn
       |> put_status(:unprocessable_entity)
       |> JsonUtils.safe_json(%{
@@ -971,30 +988,74 @@ defmodule SparklineWeb.Api.V1.BillingController do
         reason_code: "MISSING_PAYMENT_ID"
       })
     else
+      # 🔍 LOG LOOKUP STRATEGY
+      lookup_method = cond do
+        not is_nil(payment_id) -> "lookup_by_payment_id"
+        not is_nil(checkout_session_id) -> "lookup_by_checkout_session_id"
+        true -> "lookup_failed_unknown"
+      end
+
+      Logger.info("🔎 PaymentIntent lookup strategy",
+        lookup_method: lookup_method,
+        payment_id: payment_id,
+        checkout_session_id: checkout_session_id
+      )
 
       # DETERMINISTIC LOOKUP: Find intent by payment_id or session_id
       intent = PaymentIntent.find_intent(payment_id, checkout_session_id)
 
       case intent do
         nil ->
-          Logger.error("Payment intent not found",
+          # 🔄 PAYMENT RECOVERY: Try to recover using Dodo API
+          Logger.info("🔍 PaymentIntent not found, attempting recovery",
             payment_id: payment_id,
-            session_id: checkout_session_id)
-          conn
-          |> put_status(:unprocessable_entity)
-          |> JsonUtils.safe_json(%{
-            error: "payment_intent_not_found",
-            reason_code: "INTENT_NOT_FOUND"
-          })
+            session_id: checkout_session_id,
+            attempted_lookup: if(payment_id, do: "payment_id: #{payment_id}", else: "checkout_session_id: #{checkout_session_id}")
+          )
+
+          recovered_intent = attempt_payment_recovery(payment_id, checkout_session_id)
+
+          case recovered_intent do
+            nil ->
+              Logger.error("❌ Payment intent not found after recovery attempt",
+                payment_id: payment_id,
+                session_id: checkout_session_id
+              )
+              conn
+              |> put_status(:unprocessable_entity)
+              |> JsonUtils.safe_json(%{
+                error: "payment_intent_not_found",
+                reason_code: "INTENT_NOT_FOUND"
+              })
+
+            recovered ->
+              Logger.info("✅ Payment recovery successful",
+                intent_id: recovered.id,
+                recovered_with: "dodo_api_recovery"
+              )
+              # Continue processing with recovered intent
+              process_recovered_intent(conn, recovered, params)
+          end
 
         %{status: "credited"} = intent ->
           # IDEMPOTENT: Already processed
-          Logger.info("Payment already credited", intent_id: intent.id)
+          Logger.info("✅ Payment already credited - duplicate prevention active",
+            intent_id: intent.id,
+            workspace_id: intent.workspace_id,
+            lookup_method_used: lookup_method
+          )
           conn
           |> put_status(:ok)
           |> JsonUtils.safe_json(%{status: "already_credited"})
 
         %{status: "pending"} = intent ->
+          # 📋 LOG FOUND INTENT
+          Logger.info("📋 PaymentIntent found",
+            intent_id: intent.id,
+            status: intent.status,
+            lookup_method_used: lookup_method,
+            workspace_id: intent.workspace_id
+          )
           # VALIDATION: Product consistency check
           product_cart = data["product_cart"] || []
           webhook_product_id = case product_cart do
@@ -1022,10 +1083,15 @@ defmodule SparklineWeb.Api.V1.BillingController do
             # ATOMIC TRANSACTION: Credit + Mark intent
             case credit_workspace_atomic(intent) do
               {:ok, result} ->
-                Logger.info("Payment successfully processed",
+                # 💰 CREDIT APPLICATION SUCCESS LOGGING
+                Logger.info("💰 Credits applied successfully",
+                  intent_id: intent.id,
                   workspace_id: intent.workspace_id,
                   credits_added: intent.credits,
-                  intent_id: intent.id
+                  new_balance: Decimal.to_string(result.new_balance),
+                  new_status: "credited",
+                  payment_id: intent.payment_id,
+                  checkout_session_id: intent.checkout_session_id
                 )
                 conn
                 |> put_status(:ok)
@@ -1039,7 +1105,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
                 PaymentIntent.mark_failed!(intent, reason)
                 Logger.error("Credit failed", reason: reason, intent_id: intent.id)
                 conn
-                |> put_status(:internal_server_error)
+                |> put_status(:unprocessable_entity)
                 |> JsonUtils.safe_json(%{
                   error: "credit_failed",
                   reason_code: "CREDIT_FAILED"
@@ -1183,6 +1249,148 @@ defmodule SparklineWeb.Api.V1.BillingController do
         status: "acknowledged",
         message: "Refund acknowledged but not processed (missing data)"
       })
+    end
+  end
+
+  # 🔄 PAYMENT RECOVERY HELPERS
+
+  @doc false
+  defp attempt_payment_recovery(payment_id, _checkout_session_id) when is_binary(payment_id) do
+    alias Sparkline.Billing.PaymentIntent
+    alias Sparkline.Billing.Providers.DodoClient
+
+    Logger.info("🔄 Payment recovery needed",
+      payment_id: payment_id,
+      reason: "intent_lookup_failed"
+    )
+
+    # Try to fetch payment details from Dodo API
+    case DodoClient.get_payment(payment_id) do
+      {:ok, payment_data} ->
+        # Extract the checkout session ID from payment data
+        fetched_session_id = payment_data["checkout_session_id"] || payment_data["session_id"]
+
+        if fetched_session_id do
+          Logger.info("✅ Payment recovery success",
+            fetched_checkout_session_id: fetched_session_id,
+            payment_id: payment_id
+          )
+
+          # Try to find intent with the recovered session ID
+          case PaymentIntent.find_intent(nil, fetched_session_id) do
+            nil ->
+              Logger.warning("⚠️ Recovery failed - intent not found with recovered session ID",
+                fetched_session_id: fetched_session_id
+              )
+              nil
+
+            intent ->
+              # Update the intent with the payment_id if missing
+              if is_nil(intent.payment_id) do
+                {:ok, updated_intent} = PaymentIntent.update_payment_id(intent, payment_id)
+                updated_intent
+              else
+                intent
+              end
+          end
+        else
+          Logger.warning("⚠️ Recovery failed - no checkout_session_id in payment data",
+            payment_id: payment_id
+          )
+          nil
+        end
+
+      {:error, reason} ->
+        Logger.error("❌ Payment recovery failed - Dodo API error",
+          payment_id: payment_id,
+          reason: inspect(reason)
+        )
+        nil
+    end
+  end
+
+  defp attempt_payment_recovery(nil, checkout_session_id) when is_binary(checkout_session_id) do
+    # Can't recover without payment_id
+    Logger.warning("⚠️ Cannot attempt recovery without payment_id",
+      checkout_session_id: checkout_session_id
+    )
+    nil
+  end
+
+  defp attempt_payment_recovery(_, _), do: nil
+
+  @doc false
+  defp process_recovered_intent(conn, intent, params) do
+    # Process the recovered intent - similar to normal processing but with recovery logging
+    data = params["data"] || %{}
+    payment_id = params["payment_id"] || data["payment_id"]
+
+    Logger.info("🔄 Processing recovered intent",
+      intent_id: intent.id,
+      status: intent.status,
+      recovery_method: "dodo_api_payment_recovery"
+    )
+
+    case intent.status do
+      "credited" ->
+        Logger.info("✅ Recovered intent already credited",
+          intent_id: intent.id,
+          workspace_id: intent.workspace_id
+        )
+        conn
+        |> put_status(:ok)
+        |> JsonUtils.safe_json(%{status: "already_credited"})
+
+      "pending" ->
+        # Update payment_id if we have it
+        if is_nil(intent.payment_id) && payment_id do
+          Sparkline.Billing.PaymentIntent.update_payment_id(intent, payment_id)
+        end
+
+        # Apply credits
+        case credit_workspace_atomic(intent) do
+          {:ok, result} ->
+            Logger.info("💰 Credits applied successfully (recovered)",
+              intent_id: intent.id,
+              workspace_id: intent.workspace_id,
+              credits_added: intent.credits,
+              new_balance: Decimal.to_string(result.new_balance),
+              recovery_method: "dodo_api_payment_recovery"
+            )
+            conn
+            |> put_status(:ok)
+            |> JsonUtils.safe_json(%{
+              status: "credited",
+              credits_added: intent.credits,
+              new_balance: result.new_balance,
+              recovered: true
+            })
+
+          {:error, reason} ->
+            Sparkline.Billing.PaymentIntent.mark_failed!(intent, reason)
+            Logger.error("Credit failed for recovered intent",
+              reason: reason,
+              intent_id: intent.id
+            )
+            conn
+            |> put_status(:unprocessable_entity)
+            |> JsonUtils.safe_json(%{
+              error: "credit_failed",
+              reason_code: "CREDIT_FAILED"
+            })
+        end
+
+      _ ->
+        Logger.warning("Recovered intent in unexpected state",
+          intent_id: intent.id,
+          status: intent.status
+        )
+        conn
+        |> put_status(:unprocessable_entity)
+        |> JsonUtils.safe_json(%{
+          error: "invalid_intent_state",
+          status: intent.status
+        })
     end
   end
 

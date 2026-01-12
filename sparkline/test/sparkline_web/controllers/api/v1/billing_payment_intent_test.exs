@@ -7,22 +7,24 @@ defmodule SparklineWeb.Api.V1.BillingPaymentIntentTest do
   use SparklineWeb.ConnCase
   import SparklineWeb.BillingTestHelpers
   import SparklineWeb.AuthTestHelpers
+  import Sparkline.CanonicalFixtures
   alias Sparkline.Billing.PaymentIntent
   alias Sparkline.Billing.LedgerIntegration
   alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
   describe "end-to-end payment flow with idempotency" do
     setup do
-      workspace = create_test_workspace()
-      user = create_test_user(workspace)
-      token = generate_jwt_token(user, workspace)
+      # Use API key authentication like other working tests
+      api_key = create_api_key_with_workspace()
+      # Get the workspace from the api_key's workspace_id
+      workspace = Sparkline.Repo.get!(Sparkline.Workspace.Workspace, api_key.workspace_id)
 
       conn =
         build_conn()
-        |> put_req_header("authorization", "Bearer #{token}")
+        |> put_req_header("authorization", "Bearer #{api_key.key}")
         |> put_req_header("content-type", "application/json")
 
-      {:ok, %{conn: conn, workspace: workspace, user: user}}
+      {:ok, %{conn: conn, workspace: workspace, api_key: api_key}}
     end
 
     test "checkout session creates intent without payment_id initially", %{
@@ -303,27 +305,6 @@ defmodule SparklineWeb.Api.V1.BillingPaymentIntentTest do
   end
 
   # Test helpers
-  defp create_test_workspace do
-    {:ok, workspace} = Sparkline.Workspace.create_workspace(%{
-      name: "Test Workspace #{System.unique_integer([:positive])}",
-      slug: "test-ws-#{System.unique_integer([:positive])}"
-    })
-    workspace
-  end
-
-  defp create_test_user(workspace) do
-    {:ok, user} = Sparkline.Accounts.create_user(%{
-      email: "test-#{System.unique_integer([:positive])}@example.com",
-      password: "Test123!@#",
-      workspace_id: workspace.id
-    })
-    user
-  end
-
-  defp generate_jwt_token(user, workspace) do
-    # Mock JWT generation for tests
-    "test_jwt_token_#{user.id}_#{workspace.id}"
-  end
 
   defp expect_dodo_create_checkout(response) do
     # In a real test, you'd use Mox or similar to mock the Dodo API call

@@ -73,18 +73,22 @@ defmodule Sparkline.Billing.ProductMappingSeederWorker do
   end
 
   defp get_environment do
-    cond do
-      config_env() == :prod -> "production"
-      System.get_env("FLY_APP_NAME") != nil -> "production"
-      System.get_env("RAILWAY_ENVIRONMENT") != nil -> System.get_env("RAILWAY_ENVIRONMENT")
-      System.get_env("ENVIRONMENT") != nil -> System.get_env("ENVIRONMENT")
-      true ->
-        # Check Dodo config for environment
-        config = Application.get_env(:sparkline, :dodo, [])
-        case config[:environment] do
-          :production -> "production"
-          :sandbox -> "sandbox"
-          _ -> "test"
+    # CRITICAL: Check Dodo config FIRST, not last
+    # Otherwise config_env() == :prod always returns "production" and ignores DODO_ENVIRONMENT
+    config = Application.get_env(:sparkline, :dodo, [])
+
+    case config[:environment] do
+      :production -> "production"
+      :sandbox -> "sandbox"
+      :test -> "test"
+      nil ->
+        # Fallback to system env vars if :dodo config not set
+        cond do
+          config_env() == :prod -> "production"
+          System.get_env("FLY_APP_NAME") != nil -> "production"
+          System.get_env("RAILWAY_ENVIRONMENT") != nil -> System.get_env("RAILWAY_ENVIRONMENT")
+          System.get_env("ENVIRONMENT") != nil -> System.get_env("ENVIRONMENT")
+          true -> "test"
         end
     end
   end

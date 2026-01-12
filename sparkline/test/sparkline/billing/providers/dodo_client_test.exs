@@ -4,6 +4,62 @@ defmodule Sparkline.Billing.Providers.DodoClientTest do
   alias Sparkline.Billing.Providers.Dodo.ProductMapping
   alias Sparkline.Billing.Providers.DodoClient
 
+  describe "API base URL tests - CRITICAL FIX for :nxdomain" do
+    @doc """
+    CRITICAL: Tests for correct Dodo API base URLs to prevent :nxdomain DNS failures.
+
+    CORRECT API URLs:
+    - TEST environment: https://test.dodopayments.com
+    - PRODUCTION environment: https://live.dodopayments.com
+
+    These are the ACTUAL Dodo API domains that exist and resolve correctly.
+    """
+
+    test "api_base_url/1 returns CORRECT Dodo API domains" do
+      # Test environment - MUST use test.dodopayments.com
+      test_url = DodoClient.api_base_url(:test)
+      assert test_url == "https://test.dodopayments.com"
+      refute test_url =~ ~r/test-api/, "BROKEN: Must NOT use test-api subdomain!"
+      refute test_url =~ ~r/api\.dodopayments/, "BROKEN: Must NOT use api.dodopayments.com!"
+
+      # Sandbox environment - MUST use test.dodopayments.com (same as test)
+      sandbox_url = DodoClient.api_base_url(:sandbox)
+      assert sandbox_url == "https://test.dodopayments.com"
+      refute sandbox_url =~ ~r/sandbox-api/, "BROKEN: Must NOT use sandbox-api subdomain!"
+
+      # Production environment - MUST use live.dodopayments.com
+      production_url = DodoClient.api_base_url(:production)
+      assert production_url == "https://live.dodopayments.com"
+      refute production_url =~ ~r/api\.dodopayments/, "BROKEN: Must NOT use api.dodopayments.com!"
+
+      # Default/unknown environment - should default to test
+      default_url = DodoClient.api_base_url(:unknown)
+      assert default_url == "https://test.dodopayments.com"
+    end
+
+    test "API URLs are different from checkout redirect URLs" do
+      # API URLs (for server-to-server API calls)
+      api_test = DodoClient.api_base_url(:test)
+      api_prod = DodoClient.api_base_url(:production)
+
+      # Checkout URLs (for browser redirects only)
+      checkout_test = DodoClient.get_checkout_base_url(:test)
+      checkout_prod = DodoClient.get_checkout_base_url(:production)
+
+      # They should be completely different domains
+      refute api_test == checkout_test, "API and checkout URLs must be different!"
+      refute api_prod == checkout_prod, "API and checkout URLs must be different!"
+
+      # API URLs should NOT contain "checkout" in domain
+      refute api_test =~ ~r/checkout/, "API URL must not contain 'checkout'"
+      refute api_prod =~ ~r/checkout/, "API URL must not contain 'checkout'"
+
+      # Checkout URLs should contain "checkout" subdomain (for redirects)
+      assert checkout_test =~ ~r/checkout/, "Checkout URL should contain 'checkout'"
+      assert checkout_prod =~ ~r/checkout/, "Checkout URL should contain 'checkout'"
+    end
+  end
+
   describe "hostname regression tests - CRITICAL" do
     @doc """
     REGRESSION TEST for hostname bug where checkout URLs used hyphens instead of dots.
