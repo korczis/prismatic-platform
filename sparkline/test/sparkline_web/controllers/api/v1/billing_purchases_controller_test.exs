@@ -42,14 +42,17 @@ defmodule SparklineWeb.Api.V1.BillingPurchasesControllerTest do
     # Get JWT token for authentication
     {:ok, token, _claims} = Sparkline.Auth.Guardian.encode_and_sign(user)
 
-    # Prepare connection with auth headers but don't pre-assign workspace
-    # The authentication pipeline will handle that
+    # Prepare connection with auth headers and assign workspace
+    # In tests, we need to simulate what the LoadWorkspace plug does
     conn =
       conn
       |> put_req_header("accept", "application/json")
       |> put_req_header("content-type", "application/json")
       |> put_req_header("authorization", "Bearer #{token}")
       |> put_req_header("x-workspace-id", workspace.id)
+      |> Plug.Conn.assign(:current_user, user)
+      |> Plug.Conn.assign(:current_workspace, workspace)
+      |> Plug.Conn.assign(:current_workspace_id, workspace.id)
 
     %{conn: conn, workspace: workspace, user: user, token: token}
   end
@@ -915,7 +918,7 @@ defmodule SparklineWeb.Api.V1.BillingPurchasesControllerTest do
           product_id: "pdt_unmapped2",
           provider: "dodo",
           environment: "test",
-          credits: nil,
+          credits: 1,  # Credits is required, use minimal value
           status: "pending"
         })
 

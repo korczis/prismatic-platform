@@ -235,25 +235,30 @@ defmodule SparklineWeb.Api.V1.BillingController do
   def purchases(conn, params) do
     workspace = conn.assigns[:current_workspace]
 
-    with {:ok, validated_params} <- validate_purchases_params(params),
-         {:ok, purchases, next_cursor} <- get_workspace_purchases(workspace, validated_params) do
-      JsonUtils.safe_json(conn, %{
-        workspace_id: workspace.id,
-        purchases: purchases,
-        pagination: %{
-          has_more: next_cursor != nil,
-          next_cursor: next_cursor
-        }
-      })
+    # Guard against missing workspace
+    if is_nil(workspace) do
+      {:error, :unauthorized, "Workspace not found or not authorized"}
     else
-      {:error, :invalid_limit} ->
-        {:error, :bad_request, "limit must be between 1 and 100"}
+      with {:ok, validated_params} <- validate_purchases_params(params),
+           {:ok, purchases, next_cursor} <- get_workspace_purchases(workspace, validated_params) do
+        JsonUtils.safe_json(conn, %{
+          workspace_id: workspace.id,
+          purchases: purchases,
+          pagination: %{
+            has_more: next_cursor != nil,
+            next_cursor: next_cursor
+          }
+        })
+      else
+        {:error, :invalid_limit} ->
+          {:error, :bad_request, "limit must be between 1 and 100"}
 
-      {:error, :invalid_cursor} ->
-        {:error, :bad_request, "invalid cursor format"}
+        {:error, :invalid_cursor} ->
+          {:error, :bad_request, "invalid cursor format"}
 
-      {:error, reason} ->
-        {:error, reason}
+        {:error, reason} ->
+          {:error, reason}
+      end
     end
   end
 
@@ -1525,10 +1530,36 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
   @doc false
   defp validate_purchases_params(params) do
-    limit = params |> Map.get("limit", "10") |> parse_integer() |> validate_limit()
+    # Handle limit parameter - distinguish between not provided and invalid
+    limit_result = case Map.get(params, "limit") do
+      nil ->
+        # Not provided, use default
+        {:ok, 10}
+
+      limit_str when is_binary(limit_str) ->
+        # Provided as string, parse and validate
+        case Integer.parse(limit_str) do
+          {value, ""} when value >= 1 and value <= 100 ->
+            {:ok, value}
+          _ ->
+            {:error, :invalid_limit}
+        end
+
+      limit when is_integer(limit) ->
+        # Provided as integer (shouldn't happen in HTTP params but handle it)
+        if limit >= 1 and limit <= 100 do
+          {:ok, limit}
+        else
+          {:error, :invalid_limit}
+        end
+
+      _ ->
+        {:error, :invalid_limit}
+    end
+
     cursor = params |> Map.get("cursor") |> validate_cursor()
 
-    with {:ok, limit} <- limit,
+    with {:ok, limit} <- limit_result,
          {:ok, cursor} <- cursor do
       {:ok, [limit: limit, cursor: cursor]}
     else
@@ -1536,25 +1567,6 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  @doc false
-  defp parse_integer(value) when is_integer(value), do: value
-
-  defp parse_integer(value) when is_binary(value) do
-    case Integer.parse(value) do
-      {int, ""} -> int
-      _ -> nil
-    end
-  end
-
-  defp parse_integer(_), do: nil
-
-  @doc false
-  defp validate_limit(limit) when is_integer(limit) and limit >= 1 and limit <= 100,
-    do: {:ok, limit}
-
-  # Default limit
-  defp validate_limit(nil), do: {:ok, 10}
-  defp validate_limit(_), do: {:error, :invalid_limit}
 
   @doc false
   defp validate_cursor(nil), do: {:ok, nil}
@@ -1586,79 +1598,92 @@ defmodule SparklineWeb.Api.V1.BillingController do
     alias Sparkline.Billing.PaymentIntent
     require Logger
 
-    limit = Keyword.get(opts, :limit, 10)
-    cursor = Keyword.get(opts, :cursor)
+    # Guard against nil workspace
+    if is_nil(workspace) do
+      Logger.error("get_workspace_purchases called with nil workspace")
+      {:error, :database_error}
+    else
+      limit = Keyword.get(opts, :limit, 10)
+      cursor = Keyword.get(opts, :cursor)
 
-    # Base query with workspace scoping and valid statuses only
-    base_query =
-      from pi in PaymentIntent,
-        where: pi.workspace_id == ^workspace.id,
-        where: pi.status in ["pending", "credited", "failed", "cancelled"],
-        order_by: [desc: pi.inserted_at, desc: pi.id]
+      # Base query with workspace scoping and valid statuses only
+      base_query =
+        from pi in PaymentIntent,
+          where: pi.workspace_id == ^workspace.id,
+          where: pi.status in ["pending", "credited", "failed", "cancelled"],
+          order_by: [desc: pi.inserted_at, desc: pi.id]
 
-    # Apply cursor pagination if provided
-    query =
-      case cursor do
-        nil ->
-          base_query
+      # Apply cursor pagination if provided
+      query =
+        case cursor do
+          nil ->
+            base_query
 
-        %{timestamp: ts, id: id} ->
-          {:ok, cursor_datetime, _offset} = DateTime.from_iso8601(ts)
+          %{timestamp: ts, id: id} ->
+            {:ok, cursor_datetime, _offset} = DateTime.from_iso8601(ts)
 
-          from pi in base_query,
-            where:
-              pi.inserted_at < ^cursor_datetime or
-                (pi.inserted_at == ^cursor_datetime and pi.id < ^id)
-      end
+            from pi in base_query,
+              where:
+                pi.inserted_at < ^cursor_datetime or
+                  (pi.inserted_at == ^cursor_datetime and pi.id < ^id)
+        end
 
-    # Execute query with limit + 1 to check for next page
-    payment_intents =
-      query
-      |> limit(^(limit + 1))
-      |> Sparkline.Repo.all()
+      # Execute query with limit + 1 to check for next page
+      payment_intents =
+        query
+        |> limit(^(limit + 1))
+        |> Sparkline.Repo.all()
 
-    # Split results and determine next cursor
-    # FIXED: Proper has_more logic - check if we got more than requested
-    {results, has_next} =
-      if length(payment_intents) > limit do
-        {Enum.take(payment_intents, limit), true}
-      else
-        {payment_intents, false}
-      end
+      # Split results and determine next cursor
+      # FIXED: Proper has_more logic - check if we got more than requested
+      {results, has_next} =
+        if length(payment_intents) > limit do
+          {Enum.take(payment_intents, limit), true}
+        else
+          {payment_intents, false}
+        end
 
-    # Generate next cursor
-    next_cursor =
-      if has_next and length(results) > 0 do
-        last_item = List.last(results)
+      # Generate next cursor
+      next_cursor =
+        if has_next and length(results) > 0 do
+          last_item = List.last(results)
 
-        cursor_data = %{
-          "t" => DateTime.to_iso8601(last_item.inserted_at),
-          "id" => last_item.id
-        }
+          # Convert NaiveDateTime to DateTime for cursor
+          {:ok, cursor_datetime} = DateTime.from_naive(last_item.inserted_at, "Etc/UTC")
 
-        cursor_data
-        |> Jason.encode!()
-        |> Base.url_encode64(padding: false)
-      else
-        nil
-      end
+          cursor_data = %{
+            "t" => DateTime.to_iso8601(cursor_datetime),
+            "id" => last_item.id
+          }
 
-    # Format purchases with package data and filter out invalid statuses
-    formatted_purchases =
-      results
-      |> Enum.map(&format_purchase_with_package_data/1)
-      # Exclude purchases with unknown statuses
-      |> Enum.filter(&(&1 != nil))
+          cursor_data
+          |> Jason.encode!()
+          |> Base.url_encode64(padding: false)
+        else
+          nil
+        end
 
-    {:ok, formatted_purchases, next_cursor}
+      # Format purchases with package data and filter out invalid statuses
+      formatted_purchases =
+        results
+        |> Enum.map(&format_purchase_with_package_data/1)
+        # Exclude purchases with unknown statuses
+        |> Enum.filter(&(&1 != nil))
+
+      {:ok, formatted_purchases, next_cursor}
+    end
   rescue
     error ->
       require Logger
 
+      # Log the actual error with full details
+      Logger.error("Failed to fetch workspace purchases: #{inspect(error)}")
+
       Logger.error("Failed to fetch workspace purchases",
         error: inspect(error),
+        error_message: Exception.message(error),
         stacktrace: __STACKTRACE__,
-        workspace_id: workspace.id,
+        workspace_id: if(is_nil(workspace), do: "nil", else: workspace.id),
         limit: Keyword.get(opts, :limit, 10),
         cursor: Keyword.get(opts, :cursor)
       )
@@ -1703,7 +1728,8 @@ defmodule SparklineWeb.Api.V1.BillingController do
             %{
               name: details.name,
               credits: details.credits,
-              price: details.price,
+              # Convert Decimal to float for JSON serialization
+              price: if(details.price, do: Decimal.to_float(details.price), else: nil),
               currency: details.currency
             }
         end
@@ -1745,10 +1771,13 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
     # Return nil if status is invalid (will be filtered out)
     if api_status do
+      # Convert NaiveDateTime to DateTime (assuming UTC)
+      {:ok, created_at} = DateTime.from_naive(payment_intent.inserted_at, "Etc/UTC")
+
       %{
         id: payment_intent.id,
         status: api_status,
-        created_at: DateTime.to_iso8601(payment_intent.inserted_at),
+        created_at: DateTime.to_iso8601(created_at),
         package: package,
         provider: payment_intent.provider
       }
