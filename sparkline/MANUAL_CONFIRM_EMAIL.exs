@@ -32,9 +32,9 @@ if user do
 
         # Send confirmation email
         case Sparkline.Auth.deliver_user_confirmation_instructions(
-          user,
-          fn _token -> confirmation_url end
-        ) do
+               user,
+               fn _token -> confirmation_url end
+             ) do
           {:ok, _email} ->
             IO.puts("✅ Confirmation email sent successfully to #{user.email}")
             IO.puts("Check your inbox and spam folder!")

@@ -35,18 +35,20 @@ defmodule Sparkline.Repo.Migrations.CreateProviderProductMappings do
     end
 
     # Unique constraint: one product per provider/environment/workspace combo
-    create unique_index(:provider_product_mappings,
-      [:provider, :environment, :external_product_id, :workspace_id],
-      name: :unique_product_mapping,
-      where: "workspace_id IS NOT NULL"
-    )
+    create unique_index(
+             :provider_product_mappings,
+             [:provider, :environment, :external_product_id, :workspace_id],
+             name: :unique_product_mapping,
+             where: "workspace_id IS NOT NULL"
+           )
 
     # Unique constraint for global mappings (no workspace)
-    create unique_index(:provider_product_mappings,
-      [:provider, :environment, :external_product_id],
-      name: :unique_global_product_mapping,
-      where: "workspace_id IS NULL"
-    )
+    create unique_index(
+             :provider_product_mappings,
+             [:provider, :environment, :external_product_id],
+             name: :unique_global_product_mapping,
+             where: "workspace_id IS NULL"
+           )
 
     # Fast lookup indexes
     create index(:provider_product_mappings, [:provider, :environment, :enabled])

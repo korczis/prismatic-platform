@@ -25,15 +25,17 @@ defmodule SparklineWeb.FallbackControllerErrorTest do
     end
 
     test "handles DodoClient error map with code, message, and details" do
-      error = {:error, %{
-        code: "validation_error",
-        message: "Invalid metadata format",
-        details: %{
-          "field" => "metadata.credits",
-          "expected" => "string",
-          "received" => "integer"
-        }
-      }}
+      error =
+        {:error,
+         %{
+           code: "validation_error",
+           message: "Invalid metadata format",
+           details: %{
+             "field" => "metadata.credits",
+             "expected" => "string",
+             "received" => "integer"
+           }
+         }}
 
       conn = build_conn()
       result = FallbackController.call(conn, error)
@@ -48,10 +50,13 @@ defmodule SparklineWeb.FallbackControllerErrorTest do
     end
 
     test "handles misconfigured_dodo_api_key error" do
-      error = {:error, %{
-        code: "misconfigured_dodo_api_key",
-        message: "Dodo API key is not configured. Please set DODO_API_KEY environment variable."
-      }}
+      error =
+        {:error,
+         %{
+           code: "misconfigured_dodo_api_key",
+           message:
+             "Dodo API key is not configured. Please set DODO_API_KEY environment variable."
+         }}
 
       conn = build_conn()
       result = FallbackController.call(conn, error)
@@ -65,11 +70,13 @@ defmodule SparklineWeb.FallbackControllerErrorTest do
     end
 
     test "handles parse_error from Dodo API" do
-      error = {:error, %{
-        code: "parse_error",
-        message: "Failed to parse error response",
-        raw: "{invalid json}"
-      }}
+      error =
+        {:error,
+         %{
+           code: "parse_error",
+           message: "Failed to parse error response",
+           raw: "{invalid json}"
+         }}
 
       conn = build_conn()
       result = FallbackController.call(conn, error)
@@ -83,10 +90,12 @@ defmodule SparklineWeb.FallbackControllerErrorTest do
     end
 
     test "handles upstream_error from Dodo" do
-      error = {:error, %{
-        code: "upstream_error",
-        message: "Dodo service temporarily unavailable"
-      }}
+      error =
+        {:error,
+         %{
+           code: "upstream_error",
+           message: "Dodo service temporarily unavailable"
+         }}
 
       conn = build_conn()
       result = FallbackController.call(conn, error)
@@ -161,10 +170,12 @@ defmodule SparklineWeb.FallbackControllerErrorTest do
     end
 
     test "handles Req.Response with 5xx status" do
-      error = {:error, %Req.Response{
-        status: 503,
-        body: %{"message" => "Service temporarily unavailable"}
-      }}
+      error =
+        {:error,
+         %Req.Response{
+           status: 503,
+           body: %{"message" => "Service temporarily unavailable"}
+         }}
 
       conn = build_conn()
       result = FallbackController.call(conn, error)
@@ -177,10 +188,12 @@ defmodule SparklineWeb.FallbackControllerErrorTest do
     end
 
     test "handles Req.Response with rate limit" do
-      error = {:error, %Req.Response{
-        status: 429,
-        body: "Rate limit exceeded"
-      }}
+      error =
+        {:error,
+         %Req.Response{
+           status: 429,
+           body: "Rate limit exceeded"
+         }}
 
       conn = build_conn()
       result = FallbackController.call(conn, error)
@@ -225,7 +238,8 @@ defmodule SparklineWeb.FallbackControllerErrorTest do
       test_cases = [
         %{code: "upstream_error", message: "Service unavailable"},
         %{code: "parse_error", message: "Failed to parse"},
-        %{code: "unknown_api_error", message: "Unknown error"}  # Unknown codes default to 502
+        # Unknown codes default to 502
+        %{code: "unknown_api_error", message: "Unknown error"}
       ]
 
       for error_data <- test_cases do
@@ -245,8 +259,9 @@ defmodule SparklineWeb.FallbackControllerErrorTest do
       for {error_data, expected_status} <- test_cases do
         conn = build_conn()
         result = FallbackController.call(conn, {:error, error_data})
+
         assert result.status == expected_status,
-          "Expected #{expected_status} for code: #{error_data.code}"
+               "Expected #{expected_status} for code: #{error_data.code}"
       end
     end
   end
@@ -321,7 +336,7 @@ defmodule SparklineWeb.FallbackControllerErrorTest do
         result = FallbackController.call(conn, error_pattern)
         # These should return 4xx or 502, not 500
         assert result.status != 500,
-          "Pattern #{inspect(error_pattern)} should not cause 500 error, got #{result.status}"
+               "Pattern #{inspect(error_pattern)} should not cause 500 error, got #{result.status}"
 
         # All should return valid JSON
         response = Jason.decode!(result.resp_body)
@@ -333,7 +348,7 @@ defmodule SparklineWeb.FallbackControllerErrorTest do
         result = FallbackController.call(conn, error_pattern)
         # Configuration errors correctly return 500
         assert result.status == 500,
-          "Configuration error #{inspect(error_pattern)} should return 500"
+               "Configuration error #{inspect(error_pattern)} should return 500"
 
         # All should return valid JSON
         response = Jason.decode!(result.resp_body)

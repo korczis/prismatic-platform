@@ -126,7 +126,8 @@ defmodule SparklineWeb.Schemas.SparklineApiKey do
       },
       example: %{
         "error" => %{
-          "message" => "No workspace specified. Please provide X-Workspace-ID header or workspace_id in request."
+          "message" =>
+            "No workspace specified. Please provide X-Workspace-ID header or workspace_id in request."
         }
       }
     })

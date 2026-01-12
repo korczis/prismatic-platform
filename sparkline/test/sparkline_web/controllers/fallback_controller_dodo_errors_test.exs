@@ -14,11 +14,14 @@ defmodule SparklineWeb.FallbackControllerDodoErrorsTest do
     end
 
     test "handles error map with code, message, and details", %{conn: conn} do
-      error = {:error, %{
-        code: "misconfigured_dodo_api_key",
-        message: "Dodo API key is not configured",
-        details: %{environment: "test"}
-      }}
+      error =
+        {:error,
+         %{
+           code: "misconfigured_dodo_api_key",
+           message: "Dodo API key is not configured",
+           details: %{environment: "test"}
+         }}
+
       conn = FallbackController.call(conn, error)
 
       assert conn.status == 500
@@ -79,7 +82,8 @@ defmodule SparklineWeb.FallbackControllerDodoErrorsTest do
       error = {:error, %Req.Response{status: 503, body: "Service unavailable"}}
       conn = FallbackController.call(conn, error)
 
-      assert conn.status == 502  # Maps 5xx to 502
+      # Maps 5xx to 502
+      assert conn.status == 502
       assert json = json_response(conn, 502)
       assert json["error"]["code"] == "upstream_http_error"
       assert json["error"]["message"] == "Service unavailable"
@@ -89,7 +93,8 @@ defmodule SparklineWeb.FallbackControllerDodoErrorsTest do
       error = {:error, %Req.Response{status: 429, body: %{"message" => "Rate limited"}}}
       conn = FallbackController.call(conn, error)
 
-      assert conn.status == 429  # Passes through 429
+      # Passes through 429
+      assert conn.status == 429
       assert json = json_response(conn, 429)
       assert json["error"]["code"] == "upstream_http_error"
       assert json["error"]["message"] == "Rate limited"
@@ -99,7 +104,8 @@ defmodule SparklineWeb.FallbackControllerDodoErrorsTest do
       error = {:error, %Req.Response{status: 400, body: %{"error" => "Bad request"}}}
       conn = FallbackController.call(conn, error)
 
-      assert conn.status == 400  # Passes through 400
+      # Passes through 400
+      assert conn.status == 400
       assert json = json_response(conn, 400)
       assert json["error"]["code"] == "upstream_http_error"
       assert json["error"]["message"] == "Bad request"
@@ -127,7 +133,8 @@ defmodule SparklineWeb.FallbackControllerDodoErrorsTest do
       error = {:error, %{code: "unknown_dodo_error", message: "Something went wrong"}}
       conn = FallbackController.call(conn, error)
 
-      assert conn.status == 502  # Defaults to 502 for unknown upstream errors
+      # Defaults to 502 for unknown upstream errors
+      assert conn.status == 502
       assert json = json_response(conn, 502)
       assert json["error"]["code"] == "unknown_dodo_error"
       assert json["error"]["message"] == "Something went wrong"

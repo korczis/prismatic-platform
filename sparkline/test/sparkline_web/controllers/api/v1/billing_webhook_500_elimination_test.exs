@@ -10,7 +10,11 @@ defmodule SparklineWeb.BillingWebhook500EliminationTest do
       conn = build_conn()
 
       # Map-based error from DodoClient
-      result = SparklineWeb.FallbackController.call(conn, {:error, %{code: "api_error", message: "Validation failed"}})
+      result =
+        SparklineWeb.FallbackController.call(
+          conn,
+          {:error, %{code: "api_error", message: "Validation failed"}}
+        )
 
       assert %Plug.Conn{} = result
       assert result.status == 422
@@ -19,7 +23,12 @@ defmodule SparklineWeb.BillingWebhook500EliminationTest do
     test "handles DodoClient map-based errors with details" do
       conn = build_conn()
 
-      result = SparklineWeb.FallbackController.call(conn, {:error, %{code: "validation_error", message: "Invalid data", details: %{field: "required"}}})
+      result =
+        SparklineWeb.FallbackController.call(
+          conn,
+          {:error,
+           %{code: "validation_error", message: "Invalid data", details: %{field: "required"}}}
+        )
 
       assert %Plug.Conn{} = result
       assert result.status == 422
@@ -55,7 +64,11 @@ defmodule SparklineWeb.BillingWebhook500EliminationTest do
     test "handles transaction_failed error" do
       conn = build_conn()
 
-      result = SparklineWeb.FallbackController.call(conn, {:error, {:transaction_failed, "constraint violation"}})
+      result =
+        SparklineWeb.FallbackController.call(
+          conn,
+          {:error, {:transaction_failed, "constraint violation"}}
+        )
 
       assert %Plug.Conn{} = result
       assert result.status == 422
@@ -64,7 +77,11 @@ defmodule SparklineWeb.BillingWebhook500EliminationTest do
     test "handles database_error" do
       conn = build_conn()
 
-      result = SparklineWeb.FallbackController.call(conn, {:error, {:database_error, "connection timeout"}})
+      result =
+        SparklineWeb.FallbackController.call(
+          conn,
+          {:error, {:database_error, "connection timeout"}}
+        )
 
       assert %Plug.Conn{} = result
       assert result.status == 422
@@ -91,7 +108,11 @@ defmodule SparklineWeb.BillingWebhook500EliminationTest do
     test "handles Req.TransportError" do
       conn = build_conn()
 
-      result = SparklineWeb.FallbackController.call(conn, {:error, %Req.TransportError{reason: :timeout}})
+      result =
+        SparklineWeb.FallbackController.call(
+          conn,
+          {:error, %Req.TransportError{reason: :timeout}}
+        )
 
       assert %Plug.Conn{} = result
       assert result.status == 502
@@ -100,7 +121,11 @@ defmodule SparklineWeb.BillingWebhook500EliminationTest do
     test "handles Req.Response error" do
       conn = build_conn()
 
-      result = SparklineWeb.FallbackController.call(conn, {:error, %Req.Response{status: 500, body: "Internal Server Error"}})
+      result =
+        SparklineWeb.FallbackController.call(
+          conn,
+          {:error, %Req.Response{status: 500, body: "Internal Server Error"}}
+        )
 
       assert %Plug.Conn{} = result
       assert result.status == 502
@@ -154,10 +179,13 @@ defmodule SparklineWeb.BillingWebhook500EliminationTest do
 
       expected_statuses = [404, 403, 409, 400, 422]
 
-      for {{error, expected_status}, index} <- Enum.with_index(Enum.zip(standard_errors, expected_statuses)) do
+      for {{error, expected_status}, index} <-
+            Enum.with_index(Enum.zip(standard_errors, expected_statuses)) do
         result = SparklineWeb.FallbackController.call(build_conn(), error)
         assert %Plug.Conn{} = result, "Error #{index} did not return a conn"
-        assert result.status == expected_status, "Error #{inspect(error)} returned #{result.status}, expected #{expected_status}"
+
+        assert result.status == expected_status,
+               "Error #{inspect(error)} returned #{result.status}, expected #{expected_status}"
       end
     end
   end
@@ -180,7 +208,11 @@ defmodule SparklineWeb.BillingWebhook500EliminationTest do
     test "includes details when provided" do
       conn = build_conn()
 
-      result = SparklineWeb.FallbackController.call(conn, {:error, %{code: "validation_error", message: "Invalid", details: %{field: "email"}}})
+      result =
+        SparklineWeb.FallbackController.call(
+          conn,
+          {:error, %{code: "validation_error", message: "Invalid", details: %{field: "email"}}}
+        )
 
       body = Jason.decode!(result.resp_body)
       assert body["error"]["details"]["field"] == "email"

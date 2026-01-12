@@ -276,7 +276,9 @@ defmodule SparklineWeb.Api.V1.AuthController do
           {:ok, _} ->
             # Send password reset email via Mailgun
             # Link to Lovable frontend reset password page
-            reset_url = "https://sparkline-five.lovable.app/auth/reset-password?token=#{encoded_token}"
+            reset_url =
+              "https://sparkline-five.lovable.app/auth/reset-password?token=#{encoded_token}"
+
             Sparkline.Mailer.deliver_reset_password_instructions(user, reset_url)
             encoded_token
 
@@ -442,7 +444,8 @@ defmodule SparklineWeb.Api.V1.AuthController do
   defp send_confirmation_email(user, _conn) do
     # Send confirmation email to newly registered user
     # Using hardcoded URL for production environment
-    base_url = Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] || "sparkline.fly.dev"
+    base_url =
+      Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] || "sparkline.fly.dev"
 
     Auth.deliver_user_confirmation_instructions(
       user,

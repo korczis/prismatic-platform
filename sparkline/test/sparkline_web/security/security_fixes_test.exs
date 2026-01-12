@@ -60,8 +60,10 @@ defmodule SparklineWeb.Security.SecurityFixesTest do
       # Invalid patterns (subdomain takeover attempts)
       refute CORS.is_origin_allowed?("https://lovable.dev.attacker.com")
       refute CORS.is_origin_allowed?("https://fake.lovable.dev.evil.com")
-      refute CORS.is_origin_allowed?("http://lovable.dev")  # Wrong protocol
-      refute CORS.is_origin_allowed?("lovable.dev")  # No protocol
+      # Wrong protocol
+      refute CORS.is_origin_allowed?("http://lovable.dev")
+      # No protocol
+      refute CORS.is_origin_allowed?("lovable.dev")
     end
   end
 
@@ -155,10 +157,13 @@ defmodule SparklineWeb.Security.SecurityFixesTest do
     test "webhook endpoint uses proper signature verification", %{conn: conn} do
       webhook_id = "wh_test_123"
       timestamp = "#{System.system_time(:second)}"
-      raw_body = Jason.encode!(%{
-        "event_type" => "checkout.session.completed",
-        "workspace_id" => "test-workspace-id"
-      })
+
+      raw_body =
+        Jason.encode!(%{
+          "event_type" => "checkout.session.completed",
+          "workspace_id" => "test-workspace-id"
+        })
+
       secret = Application.get_env(:sparkline, :dodo)[:webhook_secret] || "test_secret"
 
       # Generate valid signature

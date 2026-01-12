@@ -23,17 +23,22 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   operation(:create,
     summary: "Create content analysis",
     description: "Analyze text, image, or combined content with AI-powered insights",
-    request_body: {"Analysis request", "application/json",
-      %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisCreateRequest"}},
+    request_body:
+      {"Analysis request", "application/json",
+       %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisCreateRequest"}},
     responses: %{
-      202 => {"Analysis started", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
-      400 => {"Invalid request", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      401 => {"Not authenticated", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      too_many_requests: {"Quota exceeded", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
+      202 =>
+        {"Analysis started", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
+      400 =>
+        {"Invalid request", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      too_many_requests:
+        {"Quota exceeded", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -86,12 +91,15 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       ]
     ],
     responses: %{
-      200 => {"Analysis retrieved", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
-      404 => {"Analysis not found", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      401 => {"Not authenticated", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
+      200 =>
+        {"Analysis retrieved", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
+      404 =>
+        {"Analysis not found", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -132,10 +140,12 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       ]
     ],
     responses: %{
-      200 => {"Analyses list", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisListResponse"}},
-      401 => {"Not authenticated", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
+      200 =>
+        {"Analyses list", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisListResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -177,10 +187,12 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     ],
     responses: %{
       204 => "Analysis deleted",
-      404 => {"Analysis not found", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      401 => {"Not authenticated", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
+      404 =>
+        {"Analysis not found", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -216,16 +228,21 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       ]
     ],
     responses: %{
-      202 => {"Retry started", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
-      404 => {"Analysis not found", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      400 => {"Cannot retry", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      401 => {"Not authenticated", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      too_many_requests: {"Quota exceeded", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
+      202 =>
+        {"Retry started", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
+      404 =>
+        {"Analysis not found", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      400 =>
+        {"Cannot retry", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      too_many_requests:
+        {"Quota exceeded", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -264,10 +281,12 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     summary: "Get analysis statistics",
     description: "Retrieve workspace analysis statistics",
     responses: %{
-      200 => {"Statistics retrieved", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisStatsResponse"}},
-      401 => {"Not authenticated", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
+      200 =>
+        {"Statistics retrieved", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisStatsResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"ApiKeyBearerAuth" => []}],
     tags: ["Analyze"]
@@ -294,9 +313,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   operation(:create_jwt,
     summary: "Create content analysis (JWT-based - Synchronous)",
-    description: "Synchronously analyze text, image, or combined content with AI-powered insights using JWT authentication. Returns immediate results with full CORE analysis (~8 seconds). Frontend-friendly alternative that doesn't require API key handling.",
-    request_body: {"Analysis request", "application/json",
-      %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisCreateRequest"}},
+    description:
+      "Synchronously analyze text, image, or combined content with AI-powered insights using JWT authentication. Returns immediate results with full CORE analysis (~8 seconds). Frontend-friendly alternative that doesn't require API key handling.",
+    request_body:
+      {"Analysis request", "application/json",
+       %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisCreateRequest"}},
     parameters: [
       workspace_id: [
         in: :header,
@@ -322,20 +343,27 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       ]
     ],
     responses: %{
-      200 => {"Analysis completed with full results", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
-      402 => {"Insufficient credits", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      400 => {"Missing workspace header", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      401 => {"Not authenticated", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      403 => {"User not member of workspace", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      409 => {"No API key found for workspace", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
-      too_many_requests: {"Quota exceeded", "application/json",
-        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
+      200 =>
+        {"Analysis completed with full results", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisResponse"}},
+      402 =>
+        {"Insufficient credits", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      400 =>
+        {"Missing workspace header", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      403 =>
+        {"User not member of workspace", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      409 =>
+        {"No API key found for workspace", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}},
+      too_many_requests:
+        {"Quota exceeded", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
     tags: ["Analyze"]
@@ -367,7 +395,6 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     with {:ok, workspace_id} <- get_workspace_id_from_header(conn),
          {:ok, _workspace} <- get_workspace_with_access(user, workspace_id),
          {:ok, _api_key} <- get_workspace_api_key(workspace_id) do
-
       # Set workspace_id in conn.assigns for compatibility with CORE logic
       conn = assign(conn, :current_workspace_id, workspace_id)
 
@@ -403,10 +430,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     alias Sparkline.Auth.TechnicalRejectRateLimiter
 
     # Create input from params (same as CORE endpoint)
-    input = Input.from_params(params)
-    |> Map.put(:request_id, request_id)
-    # Normalize platform (threads → facebook) for consistent analysis
-    |> normalize_input_platform()
+    input =
+      Input.from_params(params)
+      |> Map.put(:request_id, request_id)
+      # Normalize platform (threads → facebook) for consistent analysis
+      |> normalize_input_platform()
 
     # Run the same analysis pipeline as CORE endpoint
     with {:ok, validated_input} <- Input.validate(input),
@@ -415,7 +443,6 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
          :ok <- charge_credit_after_preflight(workspace_id, request_id),
          analysis <- build_analysis_from_input(enriched_input),
          {:ok, result} <- execute_analysis(analysis, enriched_input) do
-
       # Format response with interpret flag (same as CORE)
       response = format_response(result, enriched_input, interpret)
 
@@ -464,6 +491,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   # These ensure feature parity between JWT and API key endpoints
 
   defp check_for_nonsense_input(%Input{input_type: :image}), do: :ok
+
   defp check_for_nonsense_input(%Input{content: content}) do
     case Sparkline.Analysis.NonsenseDetector.detect(content) do
       {:ok, :valid} -> :ok
@@ -480,7 +508,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           else
             error
           end
-        other -> other
+
+        other ->
+          other
       end
     else
       {:ok, input}
@@ -489,11 +519,15 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   defp process_image_input(%Input{} = input) do
     case Input.get_image_source(input) do
-      {:url, url} -> ingest_and_analyze_image(input, url)
+      {:url, url} ->
+        ingest_and_analyze_image(input, url)
+
       {:base64, base64} ->
         data_uri = "data:image/png;base64,#{base64}"
         process_base64_image(input, data_uri)
-      nil -> {:error, :no_image_provided}
+
+      nil ->
+        {:error, :no_image_provided}
     end
   end
 
@@ -506,7 +540,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           {:ok, image_bytes} -> analyze_vision(input, image_bytes)
           {:error, reason} -> {:error, reason}
         end
-      {:error, reason} -> {:error, reason}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -541,15 +577,19 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
         enriched_input = %{
           input
-          | input_metadata: Map.merge(input.input_metadata, %{
-              "vision_results" => vision_result,
-              "vision_status" => "success",
-              "vision_analyzed" => true,
-              "vision_duration_ms" => vision_duration_ms
-            })
+          | input_metadata:
+              Map.merge(input.input_metadata, %{
+                "vision_results" => vision_result,
+                "vision_status" => "success",
+                "vision_analyzed" => true,
+                "vision_duration_ms" => vision_duration_ms
+              })
         }
+
         {:ok, enriched_input}
-      {:error, reason} -> {:error, reason}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -563,11 +603,12 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   end
 
   defp build_analysis_from_input(%Input{} = input) do
-    content = case {input.content, input.input_type} do
-      {nil, :image} -> "[Image-only content]"
-      {"", :image} -> "[Image-only content]"
-      {c, _} -> c || ""
-    end
+    content =
+      case {input.content, input.input_type} do
+        {nil, :image} -> "[Image-only content]"
+        {"", :image} -> "[Image-only content]"
+        {c, _} -> c || ""
+      end
 
     %Sparkline.Analysis.Analysis{
       input_content: content,
@@ -587,12 +628,17 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     case result do
       {:ok, analysis_result} ->
         processing_time = System.monotonic_time(:millisecond) - start_time
-        enriched_result = analysis_result
+
+        enriched_result =
+          analysis_result
           |> Map.put(:processing_time_ms, processing_time)
           |> Map.put(:input_type, input.input_type)
           |> Map.put(:had_vision, input.input_metadata["vision_status"] == "success")
+
         {:ok, enriched_result}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -600,21 +646,27 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     case input.input_metadata["vision_results"] do
       %{} = vision_results ->
         vision_traits = extract_vision_traits(vision_results)
-        updated_metadata = analysis.input_metadata
+
+        updated_metadata =
+          analysis.input_metadata
           |> Map.put("vision_traits", vision_traits)
           |> Map.put("has_vision", true)
+
         %{analysis | input_metadata: updated_metadata}
-      _ -> analysis
+
+      _ ->
+        analysis
     end
   end
 
   defp extract_vision_traits(vision_results) do
     # Extract final confidence from confidence object or use raw value
-    confidence_value = case Map.get(vision_results, :confidence, 0.5) do
-      %{final: final} when is_number(final) -> final
-      conf when is_number(conf) -> conf
-      _ -> 0.5
-    end
+    confidence_value =
+      case Map.get(vision_results, :confidence, 0.5) do
+        %{final: final} when is_number(final) -> final
+        conf when is_number(conf) -> conf
+        _ -> 0.5
+      end
 
     %{
       "visual_elements" => Map.get(vision_results, :visual_elements, []),
@@ -682,6 +734,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           }
         })
         |> halt()
+
       :ok ->
         conn
         |> put_status(:ok)
@@ -721,6 +774,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           {:ok, uuid} -> {:ok, uuid}
           :error -> {:error, :bad_request, "Invalid workspace ID format"}
         end
+
       _ ->
         {:error, :bad_request, "Missing X-Workspace-ID header"}
     end
@@ -749,7 +803,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       Sparkline.Auth.ApiKey
       |> where([k], k.workspace_id == ^workspace_id)
       |> where([k], is_nil(k.revoked_at))
-      |> where([k], k.name == "Lovable Integration" or is_nil(k.expires_at) or k.expires_at > ^DateTime.utc_now())
+      |> where(
+        [k],
+        k.name == "Lovable Integration" or is_nil(k.expires_at) or
+          k.expires_at > ^DateTime.utc_now()
+      )
       |> order_by([k], [
         fragment("CASE WHEN ? = 'Lovable Integration' THEN 0 ELSE 1 END", k.name),
         desc: k.inserted_at
@@ -759,7 +817,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
     case api_key do
       nil ->
-        {:error, :conflict, "No active API key found for workspace. Please provision an API key first."}
+        {:error, :conflict,
+         "No active API key found for workspace. Please provision an API key first."}
 
       key ->
         {:ok, key}
@@ -828,7 +887,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       "linkedin" -> "linkedin"
       "facebook" -> "facebook"
       "fb" -> "facebook"
-      "threads" -> "facebook"  # canonicalize threads to facebook
+      # canonicalize threads to facebook
+      "threads" -> "facebook"
       other -> other
     end
   end
@@ -838,5 +898,6 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     normalized = Sparkline.Core.PlatformLimits.normalize_platform(platform)
     %{input | platform: normalized}
   end
+
   defp normalize_input_platform(input), do: input
 end

@@ -355,7 +355,13 @@ defmodule SparklineWeb.Schemas.CreditApi do
             code: %Schema{
               type: :string,
               description: "Error code for programmatic handling",
-              enum: ["insufficient_credits", "invalid_package", "payment_failed", "webhook_error", "unauthorized"],
+              enum: [
+                "insufficient_credits",
+                "invalid_package",
+                "payment_failed",
+                "webhook_error",
+                "unauthorized"
+              ],
               example: "insufficient_credits"
             },
             message: %Schema{
@@ -394,7 +400,8 @@ defmodule SparklineWeb.Schemas.CreditApi do
       example: %{
         error: %{
           code: "insufficient_credits",
-          message: "Not enough credits to perform analysis. You have 0 credits, but 2 are required.",
+          message:
+            "Not enough credits to perform analysis. You have 0 credits, but 2 are required.",
           details: %{
             current_balance: 0,
             required_credits: 2,

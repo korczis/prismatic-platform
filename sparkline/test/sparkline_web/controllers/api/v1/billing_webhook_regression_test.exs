@@ -106,16 +106,18 @@ defmodule SparklineWeb.Api.V1.BillingWebhookRegressionTest do
       unique_id = System.unique_integer([:positive, :monotonic])
       payment_id = "pay_test_webhook_#{unique_id}"
 
-      intent = %PaymentIntent{
-        payment_id: payment_id,
-        checkout_session_id: nil,
-        provider: "dodo",
-        environment: "production",
-        status: "pending",
-        workspace_id: Ecto.UUID.generate(),
-        product_id: "prod_test",
-        credits: 100
-      } |> Repo.insert!()
+      intent =
+        %PaymentIntent{
+          payment_id: payment_id,
+          checkout_session_id: nil,
+          provider: "dodo",
+          environment: "production",
+          status: "pending",
+          workspace_id: Ecto.UUID.generate(),
+          product_id: "prod_test",
+          credits: 100
+        }
+        |> Repo.insert!()
 
       payload = %{
         "type" => "payment.succeeded",
@@ -147,16 +149,18 @@ defmodule SparklineWeb.Api.V1.BillingWebhookRegressionTest do
       unique_id = System.unique_integer([:positive, :monotonic])
       session_id = "cs_test_webhook_#{unique_id}"
 
-      intent = %PaymentIntent{
-        payment_id: nil,
-        checkout_session_id: session_id,
-        provider: "dodo",
-        environment: "production",
-        status: "pending",
-        workspace_id: Ecto.UUID.generate(),
-        product_id: "prod_test",
-        credits: 100
-      } |> Repo.insert!()
+      intent =
+        %PaymentIntent{
+          payment_id: nil,
+          checkout_session_id: session_id,
+          provider: "dodo",
+          environment: "production",
+          status: "pending",
+          workspace_id: Ecto.UUID.generate(),
+          product_id: "prod_test",
+          credits: 100
+        }
+        |> Repo.insert!()
 
       payload = %{
         "type" => "payment.succeeded",
@@ -233,10 +237,10 @@ defmodule SparklineWeb.Api.V1.BillingWebhookRegressionTest do
 
         # CRITICAL: Ensure we NEVER return 500 errors
         refute conn_response.status == 500,
-          "Got 500 error for payment_id=#{inspect(payment_id)}, session_id=#{inspect(session_id)}"
+               "Got 500 error for payment_id=#{inspect(payment_id)}, session_id=#{inspect(session_id)}"
 
         assert conn_response.status == Plug.Conn.Status.code(expected_status),
-          "Expected #{expected_status} for payment_id=#{inspect(payment_id)}, session_id=#{inspect(session_id)}"
+               "Expected #{expected_status} for payment_id=#{inspect(payment_id)}, session_id=#{inspect(session_id)}"
       end
     end
 
@@ -246,16 +250,18 @@ defmodule SparklineWeb.Api.V1.BillingWebhookRegressionTest do
       session_id = "cs_update_test_#{unique_id}"
       new_payment_id = "pay_new_id_#{unique_id}"
 
-      intent = %PaymentIntent{
-        payment_id: nil,
-        checkout_session_id: session_id,
-        provider: "dodo",
-        environment: "production",
-        status: "pending",
-        workspace_id: Ecto.UUID.generate(),
-        product_id: "prod_test",
-        credits: 100
-      } |> Repo.insert!()
+      intent =
+        %PaymentIntent{
+          payment_id: nil,
+          checkout_session_id: session_id,
+          provider: "dodo",
+          environment: "production",
+          status: "pending",
+          workspace_id: Ecto.UUID.generate(),
+          product_id: "prod_test",
+          credits: 100
+        }
+        |> Repo.insert!()
 
       payload = %{
         "type" => "payment.succeeded",

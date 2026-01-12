@@ -47,7 +47,8 @@ defmodule SparklineWeb.Plugs.ApiAuth do
         |> JsonUtils.safe_json(%{
           error: %{
             code: "missing_api_key",
-            message: "Missing API key. Include 'Authorization: Bearer sk_YOUR_KEY' or 'Authorization: ApiKey sk_YOUR_KEY' or 'X-API-Key: sk_YOUR_KEY' header"
+            message:
+              "Missing API key. Include 'Authorization: Bearer sk_YOUR_KEY' or 'Authorization: ApiKey sk_YOUR_KEY' or 'X-API-Key: sk_YOUR_KEY' header"
           }
         })
         |> halt()
@@ -150,6 +151,7 @@ defmodule SparklineWeb.Plugs.ApiAuth do
       ["bearer " <> token] ->
         # Case-insensitive Bearer support
         trimmed = String.trim(token)
+
         if String.starts_with?(trimmed, "sk_") do
           {:ok, trimmed}
         else
@@ -159,7 +161,9 @@ defmodule SparklineWeb.Plugs.ApiAuth do
       [] ->
         # Check X-API-Key header as alternative
         case get_req_header(conn, "x-api-key") do
-          [api_key] -> {:ok, String.trim(api_key)}
+          [api_key] ->
+            {:ok, String.trim(api_key)}
+
           [] ->
             # Last resort: Check query params (less secure, should be avoided)
             case conn.params["api_key"] do

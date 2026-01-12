@@ -393,7 +393,10 @@ defmodule Sparkline.Billing.Providers.Dodo do
 
   # Legacy method for backward compatibility
   def process_webhook(payload, _signature) when is_map(payload) do
-    Logger.warning("Dodo.process_webhook called with legacy parameters - use (raw_body, headers) instead")
+    Logger.warning(
+      "Dodo.process_webhook called with legacy parameters - use (raw_body, headers) instead"
+    )
+
     {:error, :deprecated_webhook_format}
   end
 
@@ -412,7 +415,10 @@ defmodule Sparkline.Billing.Providers.Dodo do
 
   # Legacy signature verification (deprecated, for backward compatibility)
   def verify_webhook_signature(_payload, _signature) do
-    Logger.warning("Dodo.verify_webhook_signature called with legacy parameters - use (raw_body, headers) instead")
+    Logger.warning(
+      "Dodo.verify_webhook_signature called with legacy parameters - use (raw_body, headers) instead"
+    )
+
     {:error, :deprecated_signature_format}
   end
 
@@ -490,17 +496,19 @@ defmodule Sparkline.Billing.Providers.Dodo do
     # Map our package structure to plans
     packages = ProductMapping.list_packages()
 
-    plans = Enum.map(packages, fn package ->
-      %{
-        id: package.id,
-        name: package.name,
-        product_id: package.product_id,
-        amount: package.price,
-        credits: package.credits,
-        currency: package.currency,
-        interval: "one_time"  # These are one-time credit packages
-      }
-    end)
+    plans =
+      Enum.map(packages, fn package ->
+        %{
+          id: package.id,
+          name: package.name,
+          product_id: package.product_id,
+          amount: package.price,
+          credits: package.credits,
+          currency: package.currency,
+          # These are one-time credit packages
+          interval: "one_time"
+        }
+      end)
 
     {:ok, plans}
   end
@@ -544,7 +552,12 @@ defmodule Sparkline.Billing.Providers.Dodo do
         # Make REAL API call to Dodo using the new client
         alias Sparkline.Billing.Providers.DodoClient
 
-        case DodoClient.create_checkout_session(workspace, package_details, success_url, cancel_url) do
+        case DodoClient.create_checkout_session(
+               workspace,
+               package_details,
+               success_url,
+               cancel_url
+             ) do
           {:ok, dodo_response} ->
             # Return the response with Dodo's actual checkout_url
             {:ok,
@@ -620,7 +633,9 @@ defmodule Sparkline.Billing.Providers.Dodo do
           "standard" -> Decimal.new("30")
           _ -> Decimal.new("10")
         end
-      price -> price
+
+      price ->
+        price
     end
   end
 
@@ -671,13 +686,15 @@ defmodule Sparkline.Billing.Providers.Dodo do
     Logger.info("💳 Processing checkout.session.completed webhook")
 
     # Extract product_id from payload (adjust based on actual Dodo webhook structure)
-    product_id = get_in(payload, ["data", "product_id"]) ||
-                 get_in(payload, ["data", "object", "product_id"]) ||
-                 get_in(payload, ["product_id"])
+    product_id =
+      get_in(payload, ["data", "product_id"]) ||
+        get_in(payload, ["data", "object", "product_id"]) ||
+        get_in(payload, ["product_id"])
 
-    workspace_id = get_in(payload, ["data", "metadata", "workspace_id"]) ||
-                   get_in(payload, ["data", "workspace_id"]) ||
-                   get_in(payload, ["metadata", "workspace_id"])
+    workspace_id =
+      get_in(payload, ["data", "metadata", "workspace_id"]) ||
+        get_in(payload, ["data", "workspace_id"]) ||
+        get_in(payload, ["metadata", "workspace_id"])
 
     Logger.info("🔍 Checkout completed data",
       product_id: product_id,
@@ -699,22 +716,25 @@ defmodule Sparkline.Billing.Providers.Dodo do
         )
 
         # TODO: Grant credits to workspace using CreditLedger
-        {:ok, %{
-          processed: true,
-          event_type: "checkout.session.completed",
-          package_id: package_id,
-          credits: credits
-        }}
+        {:ok,
+         %{
+           processed: true,
+           event_type: "checkout.session.completed",
+           package_id: package_id,
+           credits: credits
+         }}
       else
         Logger.error("❌ No package mapping found for product_id in checkout",
           product_id: product_id
         )
+
         {:error, :unknown_product_id}
       end
     else
       Logger.error("❌ No product_id found in checkout webhook payload",
         payload: inspect(payload, limit: :infinity)
       )
+
       {:error, :missing_product_id}
     end
   end
@@ -723,8 +743,9 @@ defmodule Sparkline.Billing.Providers.Dodo do
     Logger.info("💵 Processing payment.succeeded webhook")
 
     # Similar to checkout completed, extract product info
-    product_id = get_in(payload, ["data", "product_id"]) ||
-                 get_in(payload, ["product_id"])
+    product_id =
+      get_in(payload, ["data", "product_id"]) ||
+        get_in(payload, ["product_id"])
 
     if product_id do
       package_id = ProductMapping.get_package_by_product_id(product_id)
@@ -734,12 +755,13 @@ defmodule Sparkline.Billing.Providers.Dodo do
         package_id: package_id
       )
 
-      {:ok, %{
-        processed: true,
-        event_type: "payment.succeeded",
-        product_id: product_id,
-        package_id: package_id
-      }}
+      {:ok,
+       %{
+         processed: true,
+         event_type: "payment.succeeded",
+         product_id: product_id,
+         package_id: package_id
+       }}
     else
       {:ok, %{processed: true, event_type: "payment.succeeded"}}
     end

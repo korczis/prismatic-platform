@@ -51,5 +51,4 @@ defmodule SparklineWeb.Api.V1.UserJSON do
       updated_at: user.updated_at
     }
   end
-
 end

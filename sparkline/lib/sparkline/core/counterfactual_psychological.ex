@@ -166,7 +166,8 @@ defmodule Sparkline.Core.CounterfactualPsychological do
     |> Enum.reject(fn {_trigger_type, data} ->
       has_trigger?(content_lower, data.keywords)
     end)
-    |> Enum.take(5)  # Limit to top 5 missing
+    # Limit to top 5 missing
+    |> Enum.take(5)
   end
 
   defp has_trigger?(content, keywords) do
@@ -304,42 +305,48 @@ defmodule Sparkline.Core.CounterfactualPsychological do
           "Highlight what they'll miss",
           "Create genuine scarcity"
         ]
+
       "social_proof" ->
         [
           "Include real numbers and testimonials",
           "Reference recognizable names",
           "Show momentum and growth"
         ]
+
       "curiosity_gap" ->
         [
           "Tease without revealing everything",
           "Promise valuable information",
           "Create knowledge FOMO"
         ]
+
       "authority" ->
         [
           "Cite credible sources",
           "Use expert quotes",
           "Reference data and studies"
         ]
+
       "urgency" ->
         [
           "Set clear deadlines",
           "Explain why now matters",
           "Use action-oriented language"
         ]
+
       _ ->
         ["Use authentically", "Don't overdo it", "Test variations"]
     end
   end
 
   defp calculate_priority_score(data) do
-    effort_weight = case data.effort do
-      "low" -> 1.0
-      "medium" -> 0.7
-      "high" -> 0.4
-      _ -> 0.5
-    end
+    effort_weight =
+      case data.effort do
+        "low" -> 1.0
+        "medium" -> 0.7
+        "high" -> 0.4
+        _ -> 0.5
+      end
 
     Float.round(data.multiplier * data.confidence * effort_weight, 3)
   end
@@ -383,12 +390,16 @@ defmodule Sparkline.Core.CounterfactualPsychological do
     case {trigger_type, content_type, platform} do
       {"controversy", "professional", "linkedin"} ->
         {:caution, "Controversy can backfire on professional platforms"}
+
       {"fomo", "educational", _} ->
         {:ok, "FOMO works well with educational content"}
+
       {"authority", _, "linkedin"} ->
         {:excellent, "Authority appeals strongly to LinkedIn audience"}
+
       {"nostalgia", _, platform} when platform in ["facebook", "instagram"] ->
         {:excellent, "Nostalgia performs exceptionally on visual platforms"}
+
       _ ->
         {:ok, "Appropriate psychological trigger for context"}
     end

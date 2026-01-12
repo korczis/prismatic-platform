@@ -10,7 +10,8 @@ defmodule Sparkline.Billing.ProductMappingSeederWorker do
   use GenServer
   require Logger
 
-  @startup_delay 500  # Small delay to ensure Repo is fully ready
+  # Small delay to ensure Repo is fully ready
+  @startup_delay 500
 
   # Client API
 
@@ -68,8 +69,8 @@ defmodule Sparkline.Billing.ProductMappingSeederWorker do
 
   defp get_provider do
     Application.get_env(:sparkline, :billing_provider_name) ||
-    System.get_env("BILLING_PROVIDER") ||
-    "dodo"
+      System.get_env("BILLING_PROVIDER") ||
+      "dodo"
   end
 
   defp get_environment do
@@ -78,9 +79,15 @@ defmodule Sparkline.Billing.ProductMappingSeederWorker do
     config = Application.get_env(:sparkline, :dodo, [])
 
     case config[:environment] do
-      :production -> "production"
-      :sandbox -> "sandbox"
-      :test -> "test"
+      :production ->
+        "production"
+
+      :sandbox ->
+        "sandbox"
+
+      :test ->
+        "test"
+
       nil ->
         # Fallback to system env vars if :dodo config not set
         cond do

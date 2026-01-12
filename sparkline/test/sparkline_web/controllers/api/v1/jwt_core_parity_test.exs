@@ -14,26 +14,29 @@ defmodule SparklineWeb.Api.V1.JWTCoreParityTest do
   describe "JWT endpoint feature parity with CORE" do
     setup do
       # Create test user and workspace
-      {:ok, user} = Auth.create_user(%{
-        email: "test@example.com",
-        password: "Password123!",
-        name: "Test User"
-      })
+      {:ok, user} =
+        Auth.create_user(%{
+          email: "test@example.com",
+          password: "Password123!",
+          name: "Test User"
+        })
 
-      {:ok, workspace} = Workspace.create_workspace(%{
-        name: "Test Workspace",
-        owner_id: user.id
-      })
+      {:ok, workspace} =
+        Workspace.create_workspace(%{
+          name: "Test Workspace",
+          owner_id: user.id
+        })
 
       # Generate JWT token for authentication
       {:ok, token, _claims} = Sparkline.Auth.Guardian.encode_and_sign(user)
 
       # Create API key for the workspace
-      {:ok, api_key} = Auth.create_api_key(%{
-        name: "Lovable Integration",
-        workspace_id: workspace.id,
-        permissions: ["analyze:write"]
-      })
+      {:ok, api_key} =
+        Auth.create_api_key(%{
+          name: "Lovable Integration",
+          workspace_id: workspace.id,
+          permissions: ["analyze:write"]
+        })
 
       {:ok, user: user, workspace: workspace, token: token, api_key: api_key}
     end
@@ -50,9 +53,11 @@ defmodule SparklineWeb.Api.V1.JWTCoreParityTest do
 
       assert response_false = json_response(conn_false, 200)
       assert response_false["interpretation"]
-      refute response_false["meta"]["warnings"] |> Enum.any?(fn w ->
-        w["code"] == "interpretation_fallback"
-      end)
+
+      refute response_false["meta"]["warnings"]
+             |> Enum.any?(fn w ->
+               w["code"] == "interpretation_fallback"
+             end)
 
       # Test with interpret=true
       conn_true =
@@ -68,7 +73,11 @@ defmodule SparklineWeb.Api.V1.JWTCoreParityTest do
       # May have fallback warning if LLM is not configured
     end
 
-    test "supports all content types (text, image_url, image_base64)", %{conn: conn, token: token, workspace: workspace} do
+    test "supports all content types (text, image_url, image_base64)", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       # Test text-only
       conn_text =
         conn
@@ -96,6 +105,7 @@ defmodule SparklineWeb.Api.V1.JWTCoreParityTest do
 
       # Test image_base64
       base64_data = Base.encode64("fake image data")
+
       conn_base64 =
         conn
         |> put_req_header("authorization", "Bearer #{token}")
@@ -140,7 +150,11 @@ defmodule SparklineWeb.Api.V1.JWTCoreParityTest do
       end
     end
 
-    test "returns same response structure as CORE", %{conn: conn, token: token, workspace: workspace} do
+    test "returns same response structure as CORE", %{
+      conn: conn,
+      token: token,
+      workspace: workspace
+    } do
       conn =
         conn
         |> put_req_header("authorization", "Bearer #{token}")
@@ -187,7 +201,7 @@ defmodule SparklineWeb.Api.V1.JWTCoreParityTest do
       assert response = json_response(conn, 200)
       # Nonsense detection should work
       assert response["analysis"]["decision"] == "needs_revision" ||
-             response["analysis"]["decision"] == "do_not_post"
+               response["analysis"]["decision"] == "do_not_post"
     end
 
     test "handles credit charging correctly", %{conn: conn, token: token, workspace: workspace} do

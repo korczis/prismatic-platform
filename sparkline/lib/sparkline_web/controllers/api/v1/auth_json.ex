@@ -69,7 +69,6 @@ defmodule SparklineWeb.Api.V1.AuthJSON do
     }
   end
 
-
   # Explicit datetime serialization helper (FIX #4)
   # Converts Ecto datetime fields to ISO8601 strings for JSON encoding
   # Handles tuple format {microseconds, 6} from :utc_datetime_usec fields

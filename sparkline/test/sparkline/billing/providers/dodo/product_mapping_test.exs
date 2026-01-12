@@ -64,24 +64,24 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMappingTest do
       details = ProductMapping.get_package_details("starter")
 
       assert details == %{
-        product_id: "pdt_0NVgfw3xekACXtEBDfnWf",
-        credits: 6,
-        price: Decimal.new("10.00"),
-        name: "Starter Package",
-        currency: "USD"
-      }
+               product_id: "pdt_0NVgfw3xekACXtEBDfnWf",
+               credits: 6,
+               price: Decimal.new("10.00"),
+               name: "Starter Package",
+               currency: "USD"
+             }
     end
 
     test "returns complete details for pro package" do
       details = ProductMapping.get_package_details("pro")
 
       assert details == %{
-        product_id: "pdt_0NW0UkePdYk623AZeRwpZ",
-        credits: 25,
-        price: Decimal.new("30.00"),
-        name: "Pro Package",
-        currency: "USD"
-      }
+               product_id: "pdt_0NW0UkePdYk623AZeRwpZ",
+               credits: 25,
+               price: Decimal.new("30.00"),
+               name: "Pro Package",
+               currency: "USD"
+             }
     end
 
     test "returns nil for invalid package" do
@@ -95,12 +95,12 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMappingTest do
 
       assert length(packages) == 2
 
-      starter = Enum.find(packages, & &1.id == "starter")
+      starter = Enum.find(packages, &(&1.id == "starter"))
       assert starter.product_id == "pdt_0NVgfw3xekACXtEBDfnWf"
       assert starter.credits == 6
       assert starter.price == Decimal.new("10.00")
 
-      pro = Enum.find(packages, & &1.id == "pro")
+      pro = Enum.find(packages, &(&1.id == "pro"))
       assert pro.product_id == "pdt_0NW0UkePdYk623AZeRwpZ"
       assert pro.credits == 25
       assert pro.price == Decimal.new("30.00")

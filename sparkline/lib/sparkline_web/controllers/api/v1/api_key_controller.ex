@@ -42,7 +42,8 @@ defmodule SparklineWeb.Api.V1.ApiKeyController do
 
     with {:ok, workspace} <- get_workspace(workspace_id),
          :ok <- authorize(user, workspace, "api_keys.manage"),
-         {:ok, api_key, raw_key} <- create_api_key_with_defaults(workspace_id, api_key_params, user.id) do
+         {:ok, api_key, raw_key} <-
+           create_api_key_with_defaults(workspace_id, api_key_params, user.id) do
       conn
       |> put_status(:created)
       |> render(:create, %{api_key: api_key, raw_key: raw_key})

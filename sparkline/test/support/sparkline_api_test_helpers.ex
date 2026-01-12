@@ -41,43 +41,60 @@ defmodule SparklineWeb.SparklineApiTestHelpers do
     unique_suffix = :os.system_time(:nanosecond)
 
     # Create user
-    user = user_fixture(Map.merge(%{
-      email: "api_test_#{unique_suffix}@test.local"
-    }, user_attrs))
+    user =
+      user_fixture(
+        Map.merge(
+          %{
+            email: "api_test_#{unique_suffix}@test.local"
+          },
+          user_attrs
+        )
+      )
 
     # Create workspace
-    workspace = workspace_fixture(user, Map.merge(%{
-      slug: "api-test-#{unique_suffix}",
-      name: "API Test #{unique_suffix}"
-    }, workspace_attrs))
+    workspace =
+      workspace_fixture(
+        user,
+        Map.merge(
+          %{
+            slug: "api-test-#{unique_suffix}",
+            name: "API Test #{unique_suffix}"
+          },
+          workspace_attrs
+        )
+      )
 
     # Create workspace membership
     {:ok, _membership} = Sparkline.Workspace.create_membership(workspace, user, "owner")
 
     # Generate API key
-    {:ok, _api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{
-      "name" => "Test API Key"
-    })
+    {:ok, _api_key, api_key_value} =
+      Sparkline.Auth.create_api_key(workspace.id, %{
+        "name" => "Test API Key"
+      })
 
     # Initialize credits if requested
     if credits > 0 do
       payment_id = "test_credits_#{unique_suffix}"
       # Use basic plan as a base and add extra credits via adjustment if needed
-      {:ok, _} = LedgerIntegration.credit_purchase!(
-        workspace.id,
-        :basic,
-        payment_id,
-        provider: "test"
-      )
+      {:ok, _} =
+        LedgerIntegration.credit_purchase!(
+          workspace.id,
+          :basic,
+          payment_id,
+          provider: "test"
+        )
 
       # If more than 6 credits requested, add the difference as adjustment
       if credits > 6 do
         extra_credits = credits - 6
-        {:ok, _} = Sparkline.Billing.CreditLedgerRepository.add_credit(
-          workspace.id,
-          extra_credits,
-          "Test fixture credits"
-        )
+
+        {:ok, _} =
+          Sparkline.Billing.CreditLedgerRepository.add_credit(
+            workspace.id,
+            extra_credits,
+            "Test fixture credits"
+          )
       end
     end
 
@@ -106,43 +123,60 @@ defmodule SparklineWeb.SparklineApiTestHelpers do
     unique_suffix = :os.system_time(:nanosecond)
 
     # Create user
-    user = user_fixture(Map.merge(%{
-      email: "api_test_#{unique_suffix}@test.local"
-    }, user_attrs))
+    user =
+      user_fixture(
+        Map.merge(
+          %{
+            email: "api_test_#{unique_suffix}@test.local"
+          },
+          user_attrs
+        )
+      )
 
     # Create workspace
-    workspace = workspace_fixture(user, Map.merge(%{
-      slug: "api-test-#{unique_suffix}",
-      name: "API Test #{unique_suffix}"
-    }, workspace_attrs))
+    workspace =
+      workspace_fixture(
+        user,
+        Map.merge(
+          %{
+            slug: "api-test-#{unique_suffix}",
+            name: "API Test #{unique_suffix}"
+          },
+          workspace_attrs
+        )
+      )
 
     # Create workspace membership
     {:ok, _membership} = Sparkline.Workspace.create_membership(workspace, user, "owner")
 
     # Generate API key
-    {:ok, _api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{
-      "name" => "Test API Key"
-    })
+    {:ok, _api_key, api_key_value} =
+      Sparkline.Auth.create_api_key(workspace.id, %{
+        "name" => "Test API Key"
+      })
 
     # Initialize credits if requested
     if credits > 0 do
       payment_id = "test_credits_#{unique_suffix}"
       # Use basic plan as a base and add extra credits via adjustment if needed
-      {:ok, _} = LedgerIntegration.credit_purchase!(
-        workspace.id,
-        :basic,
-        payment_id,
-        provider: "test"
-      )
+      {:ok, _} =
+        LedgerIntegration.credit_purchase!(
+          workspace.id,
+          :basic,
+          payment_id,
+          provider: "test"
+        )
 
       # If more than 6 credits requested, add the difference as adjustment
       if credits > 6 do
         extra_credits = credits - 6
-        {:ok, _} = Sparkline.Billing.CreditLedgerRepository.add_credit(
-          workspace.id,
-          extra_credits,
-          "Test fixture credits"
-        )
+
+        {:ok, _} =
+          Sparkline.Billing.CreditLedgerRepository.add_credit(
+            workspace.id,
+            extra_credits,
+            "Test fixture credits"
+          )
       end
     end
 

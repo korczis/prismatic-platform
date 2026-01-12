@@ -23,6 +23,7 @@ if Map.has_key?(api_key, :key) do
     {:ok, validated_api_key} ->
       IO.puts("  ✅ Auth validation: SUCCESS")
       IO.puts("  Validated workspace_id: #{validated_api_key.workspace_id}")
+
     {:error, reason} ->
       IO.puts("  ❌ Auth validation: FAILED - #{reason}")
   end

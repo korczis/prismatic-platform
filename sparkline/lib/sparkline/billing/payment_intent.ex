@@ -89,9 +89,11 @@ defmodule Sparkline.Billing.PaymentIntent do
   """
   def find_intent(nil, nil) do
     require Logger
+
     Logger.debug("PaymentIntent lookup with nil values",
       lookup_method: "lookup_failed_missing_both"
     )
+
     nil
   end
 
@@ -108,10 +110,11 @@ defmodule Sparkline.Billing.PaymentIntent do
           lookup_method: "payment_id"
         )
 
-        result = Repo.one(
-          from i in PaymentIntent,
-            where: i.payment_id == ^pid
-        )
+        result =
+          Repo.one(
+            from i in PaymentIntent,
+              where: i.payment_id == ^pid
+          )
 
         if result do
           Logger.debug("✅ PaymentIntent found",
@@ -134,10 +137,11 @@ defmodule Sparkline.Billing.PaymentIntent do
           lookup_method: "checkout_session_id"
         )
 
-        result = Repo.one(
-          from i in PaymentIntent,
-            where: i.checkout_session_id == ^sid
-        )
+        result =
+          Repo.one(
+            from i in PaymentIntent,
+              where: i.checkout_session_id == ^sid
+          )
 
         if result do
           Logger.debug("✅ PaymentIntent found",
@@ -159,6 +163,7 @@ defmodule Sparkline.Billing.PaymentIntent do
           payment_id: payment_id,
           checkout_session_id: checkout_session_id
         )
+
         nil
     end
   end
@@ -169,9 +174,10 @@ defmodule Sparkline.Billing.PaymentIntent do
   def find_by_payment_id(provider, environment, payment_id) when is_binary(payment_id) do
     Repo.one(
       from i in PaymentIntent,
-        where: i.provider == ^provider and
-               i.environment == ^environment and
-               i.payment_id == ^payment_id
+        where:
+          i.provider == ^provider and
+            i.environment == ^environment and
+            i.payment_id == ^payment_id
     )
   end
 
@@ -182,9 +188,10 @@ defmodule Sparkline.Billing.PaymentIntent do
       when is_binary(checkout_session_id) do
     Repo.one(
       from i in PaymentIntent,
-        where: i.provider == ^provider and
-               i.environment == ^environment and
-               i.checkout_session_id == ^checkout_session_id
+        where:
+          i.provider == ^provider and
+            i.environment == ^environment and
+            i.checkout_session_id == ^checkout_session_id
     )
   end
 

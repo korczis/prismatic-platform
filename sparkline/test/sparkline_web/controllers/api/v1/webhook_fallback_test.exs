@@ -13,14 +13,15 @@ defmodule SparklineWeb.Api.V1.WebhookFallbackTest do
   describe "webhook product mapping fallback system" do
     test "finds exact environment match", %{conn: conn} do
       # Ensure we have test environment mapping
-      {:ok, _mapping} = ProviderProductMapping.upsert_mapping(%{
-        provider: "dodo",
-        environment: "test",
-        external_product_id: "test_product_123",
-        internal_package_id: "starter",
-        credits: 10,
-        price_cents: 1500
-      })
+      {:ok, _mapping} =
+        ProviderProductMapping.upsert_mapping(%{
+          provider: "dodo",
+          environment: "test",
+          external_product_id: "test_product_123",
+          internal_package_id: "starter",
+          credits: 10,
+          price_cents: 1500
+        })
 
       webhook_payload = %{
         "type" => "payment.succeeded",
@@ -48,18 +49,20 @@ defmodule SparklineWeb.Api.V1.WebhookFallbackTest do
       # Clean up any existing mappings for this product
       Repo.delete_all(
         from m in ProviderProductMapping,
-        where: m.external_product_id == "global_product_456"
+          where: m.external_product_id == "global_product_456"
       )
 
       # Only create global (nil) environment mapping
-      {:ok, _mapping} = ProviderProductMapping.upsert_mapping(%{
-        provider: "dodo",
-        environment: nil,  # Global mapping
-        external_product_id: "global_product_456",
-        internal_package_id: "pro",
-        credits: 25,
-        price_cents: 3000
-      })
+      {:ok, _mapping} =
+        ProviderProductMapping.upsert_mapping(%{
+          provider: "dodo",
+          # Global mapping
+          environment: nil,
+          external_product_id: "global_product_456",
+          internal_package_id: "pro",
+          credits: 25,
+          price_cents: 3000
+        })
 
       webhook_payload = %{
         "type" => "payment.succeeded",
@@ -88,18 +91,19 @@ defmodule SparklineWeb.Api.V1.WebhookFallbackTest do
       # Clean up existing mappings
       Repo.delete_all(
         from m in ProviderProductMapping,
-        where: m.external_product_id == "prod_only_789"
+          where: m.external_product_id == "prod_only_789"
       )
 
       # Only create production environment mapping
-      {:ok, _mapping} = ProviderProductMapping.upsert_mapping(%{
-        provider: "dodo",
-        environment: "production",
-        external_product_id: "prod_only_789",
-        internal_package_id: "enterprise",
-        credits: 100,
-        price_cents: 10000
-      })
+      {:ok, _mapping} =
+        ProviderProductMapping.upsert_mapping(%{
+          provider: "dodo",
+          environment: "production",
+          external_product_id: "prod_only_789",
+          internal_package_id: "enterprise",
+          credits: 100,
+          price_cents: 10000
+        })
 
       webhook_payload = %{
         "type" => "payment.succeeded",
@@ -130,7 +134,8 @@ defmodule SparklineWeb.Api.V1.WebhookFallbackTest do
         "type" => "payment.succeeded",
         "data" => %{
           "payment_id" => "pay_test_#{System.unique_integer()}",
-          "product_cart" => [%{"product_id" => "pdt_0NVgfw3xekACXtEBDfnWf"}],  # Standard starter ID
+          # Standard starter ID
+          "product_cart" => [%{"product_id" => "pdt_0NVgfw3xekACXtEBDfnWf"}],
           "customer_id" => "ws_test",
           "metadata" => %{"workspace_id" => "ws_test"}
         }

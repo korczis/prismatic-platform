@@ -58,14 +58,16 @@ defmodule SparklineWeb.Api.V1.CreditsController do
                    "name" => "Starter Package",
                    "credits" => 6,
                    "price_cents" => 1000,
-                   "description" => "Perfect for getting started with website analysis. Includes 6 analysis credits."
+                   "description" =>
+                     "Perfect for getting started with website analysis. Includes 6 analysis credits."
                  },
                  %{
                    "id" => "pro",
                    "name" => "Pro Package",
                    "credits" => 25,
                    "price_cents" => 3000,
-                   "description" => "Best value for regular users. Includes 25 analysis credits with priority support."
+                   "description" =>
+                     "Best value for regular users. Includes 25 analysis credits with priority support."
                  }
                ]
              }
@@ -109,13 +111,17 @@ defmodule SparklineWeb.Api.V1.CreditsController do
         %{
           id: package_id,
           name: package_name,
-          credits: Map.get(plan, :credits, 10),  # Default to 10 if not set
-          price_cents: Map.get(plan, :price_cents, 1000), # Use price_cents as integer
+          # Default to 10 if not set
+          credits: Map.get(plan, :credits, 10),
+          # Use price_cents as integer
+          price_cents: Map.get(plan, :price_cents, 1000),
           description: Map.get(plan, :description) || get_package_description(package_id)
         }
       end)
-      |> Enum.filter(fn p -> p.id in ["starter", "pro"] end) # Only show starter and pro
-      |> Enum.sort_by(& &1.credits) # Sort by credits ascending
+      # Only show starter and pro
+      |> Enum.filter(fn p -> p.id in ["starter", "pro"] end)
+      # Sort by credits ascending
+      |> Enum.sort_by(& &1.credits)
 
     # Wrap in data envelope for consistency
     JsonUtils.safe_json(conn, %{data: %{packages: packages}})
@@ -133,8 +139,9 @@ defmodule SparklineWeb.Api.V1.CreditsController do
     Returns a checkout URL for payment processing.
     Currently supports 'starter' and 'pro' packages.
     """,
-    request_body: {"Purchase request", "application/json",
-                  %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditPurchaseRequest"}},
+    request_body:
+      {"Purchase request", "application/json",
+       %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditPurchaseRequest"}},
     responses: %{
       200 =>
         {"Checkout session created", "application/json",
@@ -208,7 +215,8 @@ defmodule SparklineWeb.Api.V1.CreditsController do
     cancel_url = params["cancel_url"] || "#{base_url()}/credits"
 
     # Use the configured billing provider (Dodo)
-    provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+    provider =
+      Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
 
     case provider.create_checkout_session(workspace, package_id, success_url, cancel_url) do
       {:ok, session} ->
@@ -283,6 +291,7 @@ defmodule SparklineWeb.Api.V1.CreditsController do
                 amount: decimal_to_integer(txn.amount),
                 timestamp: DateTime.to_iso8601(txn.inserted_at)
               }
+
             _ ->
               nil
           end
@@ -325,8 +334,9 @@ defmodule SparklineWeb.Api.V1.CreditsController do
     Handles successful credit purchases with idempotency support.
     Validates webhook signatures for security.
     """,
-    request_body: {"Webhook payload", "application/json",
-                  %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditWebhookRequest"}},
+    request_body:
+      {"Webhook payload", "application/json",
+       %OpenApiSpex.Reference{"$ref": "#/components/schemas/CreditWebhookRequest"}},
     parameters: [
       stripe_signature: [
         in: :header,
@@ -385,10 +395,10 @@ defmodule SparklineWeb.Api.V1.CreditsController do
   # =============================
 
   defp process_successful_payment(conn, %{
-    "workspace_id" => workspace_id,
-    "plan_id" => plan_id,
-    "payment_id" => payment_id
-  }) do
+         "workspace_id" => workspace_id,
+         "plan_id" => plan_id,
+         "payment_id" => payment_id
+       }) do
     # Map external package names to internal plan IDs if needed
     internal_plan_id =
       case plan_id do
@@ -401,11 +411,11 @@ defmodule SparklineWeb.Api.V1.CreditsController do
     plan_atom = String.to_existing_atom(internal_plan_id)
 
     case LedgerIntegration.credit_purchase!(
-      workspace_id,
-      plan_atom,
-      payment_id,
-      provider: "stripe"
-    ) do
+           workspace_id,
+           plan_atom,
+           payment_id,
+           provider: "stripe"
+         ) do
       {:ok, %{credits_added: credits, new_balance: _balance}} ->
         # Wrap in data envelope for consistency
         JsonUtils.safe_json(conn, %{

@@ -23,6 +23,7 @@ defmodule SparklineWeb.Api.V1.RegistrationFixTest do
         conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/v1/auth/register", params)
+
       response = json_response(conn, 201)
 
       assert %{"data" => data} = response
@@ -51,6 +52,7 @@ defmodule SparklineWeb.Api.V1.RegistrationFixTest do
         conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/v1/auth/register", params)
+
       response = json_response(conn, 201)
 
       assert %{"data" => data} = response
@@ -76,6 +78,7 @@ defmodule SparklineWeb.Api.V1.RegistrationFixTest do
         conn
         |> put_req_header("content-type", "application/json")
         |> post("/api/v1/auth/register", params)
+
       response = json_response(conn, 422)
 
       assert %{"error" => error} = response
@@ -90,27 +93,30 @@ defmodule SparklineWeb.Api.V1.RegistrationFixTest do
       plans = ["free", "basic", "standard", "pro", "team", "enterprise"]
 
       for plan <- plans do
-        changeset = Workspace.changeset(%Workspace{}, %{
-          name: "Test Workspace",
-          subscription_plan: plan
-        })
+        changeset =
+          Workspace.changeset(%Workspace{}, %{
+            name: "Test Workspace",
+            subscription_plan: plan
+          })
 
         assert changeset.valid?,
-          "Workspace should accept '#{plan}' as subscription_plan, but got errors: #{inspect(changeset.errors)}"
+               "Workspace should accept '#{plan}' as subscription_plan, but got errors: #{inspect(changeset.errors)}"
       end
     end
 
     test "workspace rejects invalid subscription plans", %{conn: conn} do
       alias Sparkline.Workspace.Workspace
 
-      changeset = Workspace.changeset(%Workspace{}, %{
-        name: "Test Workspace",
-        subscription_plan: "invalid_plan"
-      })
+      changeset =
+        Workspace.changeset(%Workspace{}, %{
+          name: "Test Workspace",
+          subscription_plan: "invalid_plan"
+        })
 
       refute changeset.valid?
+
       assert {:subscription_plan, {"is invalid", _}} =
-        Enum.find(changeset.errors, fn {key, _} -> key == :subscription_plan end)
+               Enum.find(changeset.errors, fn {key, _} -> key == :subscription_plan end)
     end
   end
 end

@@ -43,24 +43,24 @@ defmodule Sparkline.Billing.ProviderProductMapping do
   @foreign_key_type :binary_id
 
   @type t :: %__MODULE__{
-    id: Ecto.UUID.t() | nil,
-    provider: String.t(),
-    environment: String.t() | nil,
-    external_product_id: String.t(),
-    internal_package_id: String.t(),
-    credits: integer(),
-    price_cents: integer(),
-    currency: String.t(),
-    name: String.t() | nil,
-    description: String.t() | nil,
-    metadata: map(),
-    enabled: boolean(),
-    priority: integer(),
-    workspace_id: Ecto.UUID.t() | nil,
-    brand_id: Ecto.UUID.t() | nil,
-    inserted_at: DateTime.t() | nil,
-    updated_at: DateTime.t() | nil
-  }
+          id: Ecto.UUID.t() | nil,
+          provider: String.t(),
+          environment: String.t() | nil,
+          external_product_id: String.t(),
+          internal_package_id: String.t(),
+          credits: integer(),
+          price_cents: integer(),
+          currency: String.t(),
+          name: String.t() | nil,
+          description: String.t() | nil,
+          metadata: map(),
+          enabled: boolean(),
+          priority: integer(),
+          workspace_id: Ecto.UUID.t() | nil,
+          brand_id: Ecto.UUID.t() | nil,
+          inserted_at: DateTime.t() | nil,
+          updated_at: DateTime.t() | nil
+        }
 
   schema "provider_product_mappings" do
     field :provider, :string
@@ -84,7 +84,17 @@ defmodule Sparkline.Billing.ProviderProductMapping do
 
   # Environment is now optional to allow global (nil) mappings
   @required_fields [:provider, :external_product_id, :internal_package_id, :credits, :price_cents]
-  @optional_fields [:environment, :currency, :name, :description, :metadata, :enabled, :priority, :workspace_id, :brand_id]
+  @optional_fields [
+    :environment,
+    :currency,
+    :name,
+    :description,
+    :metadata,
+    :enabled,
+    :priority,
+    :workspace_id,
+    :brand_id
+  ]
 
   @doc """
   Changeset for creating or updating a provider product mapping.
@@ -105,8 +115,12 @@ defmodule Sparkline.Billing.ProviderProductMapping do
 
   defp maybe_validate_environment(changeset) do
     case get_field(changeset, :environment) do
-      nil -> changeset  # nil is allowed for global mappings
-      _env -> validate_inclusion(changeset, :environment, ["test", "sandbox", "staging", "production"])
+      # nil is allowed for global mappings
+      nil ->
+        changeset
+
+      _env ->
+        validate_inclusion(changeset, :environment, ["test", "sandbox", "staging", "production"])
     end
   end
 
@@ -126,29 +140,32 @@ defmodule Sparkline.Billing.ProviderProductMapping do
     workspace_id = Keyword.get(opts, :workspace_id)
     include_disabled = Keyword.get(opts, :include_disabled, false)
 
-    base_query = from m in __MODULE__,
-      where: m.provider == ^provider,
-      where: m.environment == ^environment,
-      where: m.external_product_id == ^external_product_id
+    base_query =
+      from m in __MODULE__,
+        where: m.provider == ^provider,
+        where: m.environment == ^environment,
+        where: m.external_product_id == ^external_product_id
 
-    base_query = if include_disabled do
-      base_query
-    else
-      from m in base_query, where: m.enabled == true
-    end
+    base_query =
+      if include_disabled do
+        base_query
+      else
+        from m in base_query, where: m.enabled == true
+      end
 
     # Try workspace-specific first, then fall back to global
-    query = if workspace_id do
-      from m in base_query,
-        where: m.workspace_id == ^workspace_id or is_nil(m.workspace_id),
-        order_by: [desc: not is_nil(m.workspace_id), desc: m.priority, desc: m.inserted_at],
-        limit: 1
-    else
-      from m in base_query,
-        where: is_nil(m.workspace_id),
-        order_by: [desc: m.priority, desc: m.inserted_at],
-        limit: 1
-    end
+    query =
+      if workspace_id do
+        from m in base_query,
+          where: m.workspace_id == ^workspace_id or is_nil(m.workspace_id),
+          order_by: [desc: not is_nil(m.workspace_id), desc: m.priority, desc: m.inserted_at],
+          limit: 1
+      else
+        from m in base_query,
+          where: is_nil(m.workspace_id),
+          order_by: [desc: m.priority, desc: m.inserted_at],
+          limit: 1
+      end
 
     Repo.one(query)
   end
@@ -181,28 +198,32 @@ defmodule Sparkline.Billing.ProviderProductMapping do
     include_disabled = Keyword.get(opts, :include_disabled, false)
     package_id = Keyword.get(opts, :package_id)
 
-    query = from m in __MODULE__,
-      where: m.provider == ^provider,
-      where: m.environment == ^environment,
-      order_by: [desc: m.priority, asc: m.internal_package_id]
+    query =
+      from m in __MODULE__,
+        where: m.provider == ^provider,
+        where: m.environment == ^environment,
+        order_by: [desc: m.priority, asc: m.internal_package_id]
 
-    query = if include_disabled do
-      query
-    else
-      from m in query, where: m.enabled == true
-    end
+    query =
+      if include_disabled do
+        query
+      else
+        from m in query, where: m.enabled == true
+      end
 
-    query = if workspace_id do
-      from m in query, where: m.workspace_id == ^workspace_id or is_nil(m.workspace_id)
-    else
-      from m in query, where: is_nil(m.workspace_id)
-    end
+    query =
+      if workspace_id do
+        from m in query, where: m.workspace_id == ^workspace_id or is_nil(m.workspace_id)
+      else
+        from m in query, where: is_nil(m.workspace_id)
+      end
 
-    query = if package_id do
-      from m in query, where: m.internal_package_id == ^package_id
-    else
-      query
-    end
+    query =
+      if package_id do
+        from m in query, where: m.internal_package_id == ^package_id
+      else
+        query
+      end
 
     Repo.all(query)
   end
@@ -219,24 +240,33 @@ defmodule Sparkline.Billing.ProviderProductMapping do
     changeset = changeset(%__MODULE__{}, attrs)
 
     if changeset.valid? do
-      # Determine conflict target based on workspace presence
-      conflict_target = if attrs[:workspace_id] || attrs["workspace_id"] do
-        {:unsafe_fragment, "(provider, environment, external_product_id, workspace_id)"}
-      else
-        {:unsafe_fragment, "(provider, environment, external_product_id) WHERE workspace_id IS NULL"}
-      end
+      # Since we have partial unique indexes, we need to handle upsert carefully
+      # First try to find existing record
+      workspace_id = attrs[:workspace_id] || attrs["workspace_id"]
+      provider = attrs[:provider] || attrs["provider"]
+      environment = attrs[:environment] || attrs["environment"]
+      external_product_id = attrs[:external_product_id] || attrs["external_product_id"]
 
-      # Upsert with conflict resolution
-      result = Repo.insert(
-        changeset,
-        on_conflict: :replace_all,
-        conflict_target: conflict_target,
-        returning: true
-      )
+      existing =
+        from(m in __MODULE__,
+          where: m.provider == ^provider,
+          where: m.environment == ^environment,
+          where: m.external_product_id == ^external_product_id,
+          where:
+            is_nil(m.workspace_id) == ^is_nil(workspace_id) or m.workspace_id == ^workspace_id
+        )
+        |> Repo.one()
 
-      case result do
-        {:ok, mapping} -> {:ok, mapping}
-        error -> error
+      case existing do
+        nil ->
+          # No existing record, insert new one
+          Repo.insert(changeset)
+
+        existing_mapping ->
+          # Update existing record
+          existing_mapping
+          |> changeset(attrs)
+          |> Repo.update()
       end
     else
       {:error, changeset}
@@ -252,10 +282,11 @@ defmodule Sparkline.Billing.ProviderProductMapping do
   def upsert_mappings(mappings_attrs) do
     results = Enum.map(mappings_attrs, &upsert_mapping/1)
 
-    errors = Enum.filter(results, fn
-      {:error, _} -> true
-      _ -> false
-    end)
+    errors =
+      Enum.filter(results, fn
+        {:error, _} -> true
+        _ -> false
+      end)
 
     if Enum.empty?(errors) do
       mappings = Enum.map(results, fn {:ok, mapping} -> mapping end)
@@ -271,7 +302,9 @@ defmodule Sparkline.Billing.ProviderProductMapping do
   @spec toggle_mapping(Ecto.UUID.t(), boolean()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def toggle_mapping(mapping_id, enabled \\ true) do
     case Repo.get(__MODULE__, mapping_id) do
-      nil -> {:error, :not_found}
+      nil ->
+        {:error, :not_found}
+
       mapping ->
         mapping
         |> change(enabled: enabled)
@@ -298,7 +331,9 @@ defmodule Sparkline.Billing.ProviderProductMapping do
   @spec get_product_details(String.t(), String.t(), String.t(), keyword()) :: map() | nil
   def get_product_details(external_product_id, provider, environment, opts \\ []) do
     case get_by_product_id(external_product_id, provider, environment, opts) do
-      nil -> nil
+      nil ->
+        nil
+
       mapping ->
         %{
           package_id: mapping.internal_package_id,
@@ -327,16 +362,19 @@ defmodule Sparkline.Billing.ProviderProductMapping do
     environment = Application.get_env(:sparkline, :environment, "test")
 
     # Get product IDs from environment variables
-    starter_product_id = System.get_env("DODO_STARTER_PRODUCT_ID") ||
-                        System.get_env("#{String.upcase(provider)}_STARTER_PRODUCT_ID") ||
-                        "pdt_0NVgfw3xekACXtEBDfnWf"
+    starter_product_id =
+      System.get_env("DODO_STARTER_PRODUCT_ID") ||
+        System.get_env("#{String.upcase(provider)}_STARTER_PRODUCT_ID") ||
+        "pdt_0NVgfw3xekACXtEBDfnWf"
 
-    pro_product_id = System.get_env("DODO_PRO_PRODUCT_ID") ||
-                    System.get_env("#{String.upcase(provider)}_PRO_PRODUCT_ID") ||
-                    "pdt_0NW0UkePdYk623AZeRwpZ"
+    pro_product_id =
+      System.get_env("DODO_PRO_PRODUCT_ID") ||
+        System.get_env("#{String.upcase(provider)}_PRO_PRODUCT_ID") ||
+        "pdt_0NW0UkePdYk623AZeRwpZ"
 
-    enterprise_product_id = System.get_env("DODO_ENTERPRISE_PRODUCT_ID") ||
-                          System.get_env("#{String.upcase(provider)}_ENTERPRISE_PRODUCT_ID")
+    enterprise_product_id =
+      System.get_env("DODO_ENTERPRISE_PRODUCT_ID") ||
+        System.get_env("#{String.upcase(provider)}_ENTERPRISE_PRODUCT_ID")
 
     # Base mappings
     mappings = [
@@ -373,27 +411,34 @@ defmodule Sparkline.Billing.ProviderProductMapping do
     ]
 
     # Add enterprise if configured
-    mappings = if enterprise_product_id do
-      mappings ++ [
-        %{
-          provider: provider,
-          environment: environment,
-          external_product_id: enterprise_product_id,
-          internal_package_id: "enterprise",
-          credits: 100,
-          price_cents: 10000,
-          currency: "USD",
-          name: "Enterprise Package",
-          description: "For large teams and organizations",
-          metadata: %{
-            "features" => ["100 analysis credits", "Dedicated support", "Full API access", "Custom integrations"],
-            "renewal" => "monthly"
-          }
-        }
-      ]
-    else
-      mappings
-    end
+    mappings =
+      if enterprise_product_id do
+        mappings ++
+          [
+            %{
+              provider: provider,
+              environment: environment,
+              external_product_id: enterprise_product_id,
+              internal_package_id: "enterprise",
+              credits: 100,
+              price_cents: 10000,
+              currency: "USD",
+              name: "Enterprise Package",
+              description: "For large teams and organizations",
+              metadata: %{
+                "features" => [
+                  "100 analysis credits",
+                  "Dedicated support",
+                  "Full API access",
+                  "Custom integrations"
+                ],
+                "renewal" => "monthly"
+              }
+            }
+          ]
+      else
+        mappings
+      end
 
     upsert_mappings(mappings)
   end

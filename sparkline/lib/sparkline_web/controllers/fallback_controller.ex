@@ -88,7 +88,12 @@ defmodule SparklineWeb.FallbackController do
   end
 
   def call(conn, {:error, :no_workspace_specified}) do
-    render_error(conn, 400, "no_workspace_specified", "No workspace specified. Please provide X-Workspace-ID header or workspace_id in request.")
+    render_error(
+      conn,
+      400,
+      "no_workspace_specified",
+      "No workspace specified. Please provide X-Workspace-ID header or workspace_id in request."
+    )
   end
 
   # Three-tuple error format for custom JWT endpoint errors
@@ -118,7 +123,12 @@ defmodule SparklineWeb.FallbackController do
 
   # DodoClient specific error atoms
   def call(conn, {:error, :missing_checkout_url}) do
-    render_error(conn, 502, "upstream_error", "Payment provider returned incomplete response (missing checkout URL)")
+    render_error(
+      conn,
+      502,
+      "upstream_error",
+      "Payment provider returned incomplete response (missing checkout URL)"
+    )
   end
 
   def call(conn, {:error, :payment_not_found}) do
@@ -131,43 +141,60 @@ defmodule SparklineWeb.FallbackController do
 
   # Req library transport errors (network issues, timeouts, etc.)
   def call(conn, {:error, %Req.TransportError{reason: reason}}) do
-    message = case reason do
-      :timeout -> "Request to payment provider timed out"
-      :econnrefused -> "Could not connect to payment provider"
-      :nxdomain -> "Payment provider domain could not be resolved"
-      _ -> "Network error connecting to payment provider: #{inspect(reason)}"
-    end
+    message =
+      case reason do
+        :timeout -> "Request to payment provider timed out"
+        :econnrefused -> "Could not connect to payment provider"
+        :nxdomain -> "Payment provider domain could not be resolved"
+        _ -> "Network error connecting to payment provider: #{inspect(reason)}"
+      end
+
     render_error(conn, 502, "upstream_network_error", message)
   end
 
   # Req library HTTP response errors
   def call(conn, {:error, %Req.Response{status: status, body: body}}) do
     # Map upstream HTTP status to our status
-    our_status = case status do
-      s when s >= 500 -> 502  # Upstream server error -> Bad Gateway
-      s when s == 429 -> 429  # Rate limit
-      s when s >= 400 -> s    # Pass through client errors
-      _ -> 502                # Unexpected status
-    end
+    our_status =
+      case status do
+        # Upstream server error -> Bad Gateway
+        s when s >= 500 -> 502
+        # Rate limit
+        s when s == 429 -> 429
+        # Pass through client errors
+        s when s >= 400 -> s
+        # Unexpected status
+        _ -> 502
+      end
 
     # Try to extract error message from body
-    message = case body do
-      body when is_binary(body) -> body
-      body when is_map(body) ->
-        cond do
-          is_binary(Map.get(body, "message")) -> body["message"]
-          is_binary(Map.get(body, "error")) -> body["error"]
-          true -> "Upstream service returned error status #{status}"
-        end
-      _ -> "Upstream service returned error status #{status}"
-    end
+    message =
+      case body do
+        body when is_binary(body) ->
+          body
+
+        body when is_map(body) ->
+          cond do
+            is_binary(Map.get(body, "message")) -> body["message"]
+            is_binary(Map.get(body, "error")) -> body["error"]
+            true -> "Upstream service returned error status #{status}"
+          end
+
+        _ ->
+          "Upstream service returned error status #{status}"
+      end
 
     render_error(conn, our_status, "upstream_http_error", message)
   end
 
   # Database transaction errors
   def call(conn, {:error, {:transaction_failed, reason}}) do
-    render_error(conn, 422, "transaction_failed", "Database transaction failed: #{inspect(reason)}")
+    render_error(
+      conn,
+      422,
+      "transaction_failed",
+      "Database transaction failed: #{inspect(reason)}"
+    )
   end
 
   def call(conn, {:error, {:database_error, reason}}) do
@@ -198,36 +225,60 @@ defmodule SparklineWeb.FallbackController do
   defp map_error_code_to_status(code) do
     case code do
       # Validation errors
-      "validation_error" -> 422
-      "invalid_metadata" -> 422
+      "validation_error" ->
+        422
+
+      "invalid_metadata" ->
+        422
+
       "api_error" ->
         # DodoClient uses "api_error" for various validation/deserialization errors
         422
 
       # Configuration errors
-      "misconfigured_dodo_api_key" -> 500
-      "configuration_error" -> 500
+      "misconfigured_dodo_api_key" ->
+        500
+
+      "configuration_error" ->
+        500
 
       # Authentication/Authorization
-      "unauthorized" -> 401
-      "forbidden" -> 403
-      "invalid_token" -> 401
+      "unauthorized" ->
+        401
+
+      "forbidden" ->
+        403
+
+      "invalid_token" ->
+        401
 
       # Not found
-      "not_found" -> 404
-      "payment_not_found" -> 404
+      "not_found" ->
+        404
+
+      "payment_not_found" ->
+        404
 
       # Upstream errors
-      "upstream_error" -> 502
-      "parse_error" -> 502
+      "upstream_error" ->
+        502
+
+      "parse_error" ->
+        502
 
       # Client errors
-      "bad_request" -> 400
-      "conflict" -> 409
-      "rate_limit" -> 429
+      "bad_request" ->
+        400
+
+      "conflict" ->
+        409
+
+      "rate_limit" ->
+        429
 
       # Default to 502 for unknown API errors (likely upstream issues)
-      _ -> 502
+      _ ->
+        502
     end
   end
 

@@ -27,27 +27,32 @@ defmodule SparklineWeb.SparklineAnalyzeControllerImagePreflightCreditTest do
     # Create test workspace and user
     unique_suffix = :os.system_time(:nanosecond)
     user = user_fixture(%{email: "image_preflight_credit_test_#{unique_suffix}@test.local"})
-    workspace = workspace_fixture(user, %{
-      slug: "image-preflight-credit-test-#{unique_suffix}",
-      name: "Image Preflight Credit Test #{unique_suffix}"
-    })
+
+    workspace =
+      workspace_fixture(user, %{
+        slug: "image-preflight-credit-test-#{unique_suffix}",
+        name: "Image Preflight Credit Test #{unique_suffix}"
+      })
 
     # Create workspace membership
     {:ok, _membership} = Sparkline.Workspace.create_membership(workspace, user, "owner")
 
     # Generate API key for testing
-    {:ok, api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{
-      "name" => "Test API Key"
-    })
+    {:ok, api_key, api_key_value} =
+      Sparkline.Auth.create_api_key(workspace.id, %{
+        "name" => "Test API Key"
+      })
 
     # Initialize credit balance using credit purchase
     payment_id = "test_image_preflight_credits_#{unique_suffix}"
-    {:ok, _} = LedgerIntegration.credit_purchase!(
-      workspace.id,
-      :basic,
-      payment_id,
-      provider: "test"
-    )
+
+    {:ok, _} =
+      LedgerIntegration.credit_purchase!(
+        workspace.id,
+        :basic,
+        payment_id,
+        provider: "test"
+      )
 
     # Clear any rate limiting state
     TechnicalRejectRateLimiter.reset(workspace.id)
@@ -173,11 +178,12 @@ defmodule SparklineWeb.SparklineAnalyzeControllerImagePreflightCreditTest do
       # Mock vision analysis - return map not struct
       AnalyzerMock
       |> expect(:analyze, fn _content, _options ->
-        {:ok, %{
-          decision: "post_immediately",
-          confidence: 0.85,
-          reasoning: "Good content with appropriate image"
-        }}
+        {:ok,
+         %{
+           decision: "post_immediately",
+           confidence: 0.85,
+           reasoning: "Good content with appropriate image"
+         }}
       end)
 
       # Get initial balance
@@ -225,7 +231,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerImagePreflightCreditTest do
           "platform" => "instagram",
           "image_url" => "https://example.com/failing_image.jpg"
         })
-        |> json_response(500) # Should be 500 for technical failures
+        # Should be 500 for technical failures
+        |> json_response(500)
       end
 
       # 11th request should be rate limited

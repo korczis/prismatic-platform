@@ -83,7 +83,10 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyControllerTest do
       assert is_binary(key)
     end
 
-    test "uses default workspace when no workspace_id provided", %{conn: conn, workspace: workspace} do
+    test "uses default workspace when no workspace_id provided", %{
+      conn: conn,
+      workspace: workspace
+    } do
       # The LoadWorkspace plug should assign the default workspace
       conn = post(conn, "/api/v1/sparkline_api_key", %{})
 

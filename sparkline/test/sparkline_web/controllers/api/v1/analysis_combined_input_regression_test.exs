@@ -22,9 +22,11 @@ defmodule SparklineWeb.Api.V1.AnalysisCombinedInputRegressionTest do
     test "reproduces arithmetic error in merge_vision_traits for combined input", %{conn: conn} do
       # This is the exact request that fails in production
       combined_analysis_params = %{
-        "content" => "Monthly Stack Overflow questions over time.\n\n3,710 questions last month — just slightly under the 3,749 from the first month of it being public.\n\nHuman software engineering had a good run.\nAnd now we've come full circle.",
+        "content" =>
+          "Monthly Stack Overflow questions over time.\n\n3,710 questions last month — just slightly under the 3,749 from the first month of it being public.\n\nHuman software engineering had a good run.\nAnd now we've come full circle.",
         "platform" => "x",
-        "image_url" => "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
+        "image_url" =>
+          "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
       }
 
       conn =
@@ -47,10 +49,13 @@ defmodule SparklineWeb.Api.V1.AnalysisCombinedInputRegressionTest do
       analysis_traits = response["analysis_traits"]
 
       # Should not be a failed status with arithmetic error
-      refute match?(%{
-        "error" => "bad argument in arithmetic expression",
-        "status" => "failed"
-      }, analysis_traits)
+      refute match?(
+               %{
+                 "error" => "bad argument in arithmetic expression",
+                 "status" => "failed"
+               },
+               analysis_traits
+             )
 
       # Should have successful analysis_traits
       assert analysis_traits["status"] in ["complete", "partial"]
@@ -65,9 +70,11 @@ defmodule SparklineWeb.Api.V1.AnalysisCombinedInputRegressionTest do
     test "reproduces arithmetic error for linkedin platform with combined input", %{conn: conn} do
       # Same content but with LinkedIn platform - also fails
       combined_analysis_params = %{
-        "content" => "Monthly Stack Overflow questions over time.\n\n3,710 questions last month — just slightly under the 3,749 from the first month of it being public.\n\nHuman software engineering had a good run.\nAnd now we've come full circle.",
+        "content" =>
+          "Monthly Stack Overflow questions over time.\n\n3,710 questions last month — just slightly under the 3,749 from the first month of it being public.\n\nHuman software engineering had a good run.\nAnd now we've come full circle.",
         "platform" => "linkedin",
-        "image_url" => "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
+        "image_url" =>
+          "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
       }
 
       conn =
@@ -80,16 +87,20 @@ defmodule SparklineWeb.Api.V1.AnalysisCombinedInputRegressionTest do
       # The bug: analysis_traits should NOT contain arithmetic error for any platform
       analysis_traits = response["analysis_traits"]
 
-      refute match?(%{
-        "error" => "bad argument in arithmetic expression",
-        "status" => "failed"
-      }, analysis_traits)
+      refute match?(
+               %{
+                 "error" => "bad argument in arithmetic expression",
+                 "status" => "failed"
+               },
+               analysis_traits
+             )
     end
 
     test "text-only analysis should work fine (control test)", %{conn: conn} do
       # Control case - text only should work
       text_only_params = %{
-        "content" => "Monthly Stack Overflow questions over time. Human software engineering had a good run.",
+        "content" =>
+          "Monthly Stack Overflow questions over time. Human software engineering had a good run.",
         "platform" => "x"
       }
 
@@ -110,7 +121,8 @@ defmodule SparklineWeb.Api.V1.AnalysisCombinedInputRegressionTest do
     test "image-only analysis should work fine (control test)", %{conn: conn} do
       # Control case - image only should work
       image_only_params = %{
-        "image_url" => "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
+        "image_url" =>
+          "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
         "platform" => "x"
       }
 
@@ -124,10 +136,13 @@ defmodule SparklineWeb.Api.V1.AnalysisCombinedInputRegressionTest do
       # Image-only should work fine
       analysis_traits = response["analysis_traits"]
       # Image analysis might have different status but should not error
-      refute match?(%{
-        "error" => "bad argument in arithmetic expression",
-        "status" => "failed"
-      }, analysis_traits)
+      refute match?(
+               %{
+                 "error" => "bad argument in arithmetic expression",
+                 "status" => "failed"
+               },
+               analysis_traits
+             )
     end
   end
 
@@ -137,7 +152,8 @@ defmodule SparklineWeb.Api.V1.AnalysisCombinedInputRegressionTest do
       combined_analysis_params = %{
         "content" => "Testing vision confidence contract",
         "platform" => "x",
-        "image_url" => "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
+        "image_url" =>
+          "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
       }
 
       conn =
@@ -166,7 +182,8 @@ defmodule SparklineWeb.Api.V1.AnalysisCombinedInputRegressionTest do
       combined_analysis_params = %{
         "content" => "Testing trait vision confidence contract",
         "platform" => "x",
-        "image_url" => "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
+        "image_url" =>
+          "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
       }
 
       conn =

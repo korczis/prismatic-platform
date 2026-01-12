@@ -40,7 +40,8 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyJSON do
   def error(%{reason: :no_workspace_specified}) do
     %{
       error: %{
-        message: "No workspace specified. Please provide X-Workspace-ID header or workspace_id in request."
+        message:
+          "No workspace specified. Please provide X-Workspace-ID header or workspace_id in request."
       }
     }
   end

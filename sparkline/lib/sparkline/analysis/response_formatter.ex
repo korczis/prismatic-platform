@@ -31,13 +31,14 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     decision_label = Decision.decision_label(canonical_decision)
 
     # Generate interpretation based on flag
-    {interpretation, warnings} = generate_interpretation_with_warnings(
-      canonical_decision,
-      confidence,
-      input,
-      analysis_result,
-      interpret
-    )
+    {interpretation, warnings} =
+      generate_interpretation_with_warnings(
+        canonical_decision,
+        confidence,
+        input,
+        analysis_result,
+        interpret
+      )
 
     # Build response structure
     response = %{
@@ -89,14 +90,17 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     epistemic_conf = extract_confidence(result)
 
     # Apply epistemic limits
-    score = case epistemic_status do
-      :insufficient_signal ->
-        min(viral_prob * 0.2 + platform_score * 0.2 + epistemic_conf * 0.1, 0.3)
-      :low_confidence ->
-        viral_prob * 0.3 + platform_score * 0.3 + epistemic_conf * 0.2
-      _ ->
-        viral_prob * 0.4 + platform_score * 0.3 + epistemic_conf * 0.3
-    end
+    score =
+      case epistemic_status do
+        :insufficient_signal ->
+          min(viral_prob * 0.2 + platform_score * 0.2 + epistemic_conf * 0.1, 0.3)
+
+        :low_confidence ->
+          viral_prob * 0.3 + platform_score * 0.3 + epistemic_conf * 0.2
+
+        _ ->
+          viral_prob * 0.4 + platform_score * 0.3 + epistemic_conf * 0.3
+      end
 
     Float.round(score, 2)
   end
@@ -105,7 +109,9 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     platform_scores = get_in(result, [:platform_gates, :platform_scores]) || %{}
 
     if map_size(platform_scores) > 0 do
-      {_platform, score} = Enum.max_by(platform_scores, fn {_p, s} -> s end, fn -> {"unknown", 0.5} end)
+      {_platform, score} =
+        Enum.max_by(platform_scores, fn {_p, s} -> s end, fn -> {"unknown", 0.5} end)
+
       Float.round(score, 2)
     else
       0.5
@@ -138,52 +144,54 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   defp generate_interpretation_with_warnings(decision, confidence, input, result, interpret) do
     initial_warnings = collect_warnings(result, input)
 
-    {interpretation, final_warnings} = if interpret do
-      # Try LLM interpretation
-      core_analysis = %{
-        decision: decision,
-        confidence: confidence,
-        score: calculate_engagement_score(result),
-        platform_intelligence: build_platform_intelligence(result, input),
-        counterfactuals: format_counterfactuals(result),
-        diagnostics: %{
-          weak_signals: Map.get(result, :weak_signals, []),
-          failure_reasons: Map.get(result, :failure_reasons, [])
-        }
-      }
-
-      case InterpretationLLM.interpret(core_analysis) do
-        {:ok, llm_interpretation} ->
-          {llm_interpretation, initial_warnings}
-
-        {:error, reason} ->
-          Logger.debug("LLM interpretation failed: #{inspect(reason)}, using fallback")
-
-          warning = %{
-            code: "interpretation_fallback",
-            message: "LLM interpretation unavailable, using template-based fallback",
-            details: %{reason: format_llm_error_reason(reason)}
+    {interpretation, final_warnings} =
+      if interpret do
+        # Try LLM interpretation
+        core_analysis = %{
+          decision: decision,
+          confidence: confidence,
+          score: calculate_engagement_score(result),
+          platform_intelligence: build_platform_intelligence(result, input),
+          counterfactuals: format_counterfactuals(result),
+          diagnostics: %{
+            weak_signals: Map.get(result, :weak_signals, []),
+            failure_reasons: Map.get(result, :failure_reasons, [])
           }
+        }
 
-          fallback = generate_template_interpretation(decision, confidence, input)
-          {fallback, initial_warnings ++ [warning]}
+        case InterpretationLLM.interpret(core_analysis) do
+          {:ok, llm_interpretation} ->
+            {llm_interpretation, initial_warnings}
+
+          {:error, reason} ->
+            Logger.debug("LLM interpretation failed: #{inspect(reason)}, using fallback")
+
+            warning = %{
+              code: "interpretation_fallback",
+              message: "LLM interpretation unavailable, using template-based fallback",
+              details: %{reason: format_llm_error_reason(reason)}
+            }
+
+            fallback = generate_template_interpretation(decision, confidence, input)
+            {fallback, initial_warnings ++ [warning]}
+        end
+      else
+        # Use template interpretation
+        fallback = generate_template_interpretation(decision, confidence, input)
+        {fallback, initial_warnings}
       end
-    else
-      # Use template interpretation
-      fallback = generate_template_interpretation(decision, confidence, input)
-      {fallback, initial_warnings}
-    end
 
     {interpretation, final_warnings}
   end
 
   defp generate_template_interpretation(decision, confidence, input) do
-    decision_atom = case decision do
-      "post" -> :approve
-      "revise_content" -> :review
-      "do_not_post" -> :reject
-      _ -> :review
-    end
+    decision_atom =
+      case decision do
+        "post" -> :approve
+        "revise_content" -> :review
+        "do_not_post" -> :reject
+        _ -> :review
+      end
 
     interpretation_input = %{
       decision: decision_atom,
@@ -245,7 +253,9 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
   defp extract_vision_confidence(input) do
     case Map.get(input.input_metadata, "vision_results") do
-      nil -> nil
+      nil ->
+        nil
+
       vision_results when is_map(vision_results) ->
         # CRITICAL: Rich confidence objects are FLATTENED to FLOAT for API stability
         # VisionAnalyzer produces: %{final: 0.7, base: 0.8, adjustments: [...], provenance: "..."}
@@ -256,7 +266,9 @@ defmodule Sparkline.Analysis.ResponseFormatter do
           conf when is_number(conf) -> conf
           _ -> nil
         end
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -277,24 +289,32 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     warnings = []
 
     # Vision failure warning
-    warnings = if get_in(input.input_metadata, ["vision_status"]) == "failed" do
-      warnings ++ [%{
-        code: "vision_failed",
-        message: "Vision analysis failed, proceeding with text-only analysis",
-        details: %{error: get_in(input.input_metadata, ["vision_error"])}
-      }]
-    else
-      warnings
-    end
+    warnings =
+      if get_in(input.input_metadata, ["vision_status"]) == "failed" do
+        warnings ++
+          [
+            %{
+              code: "vision_failed",
+              message: "Vision analysis failed, proceeding with text-only analysis",
+              details: %{error: get_in(input.input_metadata, ["vision_error"])}
+            }
+          ]
+      else
+        warnings
+      end
 
     # Low confidence warning
     confidence = extract_confidence(result)
+
     if confidence < 0.5 do
-      warnings ++ [%{
-        code: "low_confidence",
-        message: "Analysis confidence is below threshold",
-        details: %{confidence: confidence, threshold: 0.5}
-      }]
+      warnings ++
+        [
+          %{
+            code: "low_confidence",
+            message: "Analysis confidence is below threshold",
+            details: %{confidence: confidence, threshold: 0.5}
+          }
+        ]
     else
       warnings
     end
@@ -317,14 +337,15 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     scenarios = get_in(result, [:counterfactuals, :scenarios]) || []
 
     # Format all scenarios with consistent structure
-    all_formatted = Enum.map(scenarios, fn scenario ->
-      %{
-        change: scenario[:modification_type] || scenario[:description] || "unknown_change",
-        delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
-        explanation: generate_counterfactual_explanation(scenario),
-        confidence: Map.get(scenario, :confidence, 0.7)
-      }
-    end)
+    all_formatted =
+      Enum.map(scenarios, fn scenario ->
+        %{
+          change: scenario[:modification_type] || scenario[:description] || "unknown_change",
+          delta: Float.round(Map.get(scenario, :predicted_improvement, 0), 2),
+          explanation: generate_counterfactual_explanation(scenario),
+          confidence: Map.get(scenario, :confidence, 0.7)
+        }
+      end)
 
     # Keep top 3 as primary counterfactuals for backward compatibility
     primary_counterfactuals = Enum.take(all_formatted, 3)
@@ -372,16 +393,20 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     reasons = []
 
     # Use viral potential from trait_analysis (same source as analysis_traits.virality_scores)
-    viral_prob = get_in(result, [:trait_analysis, :virality_scores, :viral_potential]) ||
-                 get_in(result, [:distribution_simulation, :viral_probability]) || 0
-    reasons = if viral_prob > 0.3 do
-      reasons ++ ["Content has #{Float.round(viral_prob * 100, 0)}% viral probability"]
-    else
-      reasons ++ ["Limited viral potential (#{Float.round(viral_prob * 100, 0)}%)"]
-    end
+    viral_prob =
+      get_in(result, [:trait_analysis, :virality_scores, :viral_potential]) ||
+        get_in(result, [:distribution_simulation, :viral_probability]) || 0
+
+    reasons =
+      if viral_prob > 0.3 do
+        reasons ++ ["Content has #{Float.round(viral_prob * 100, 0)}% viral probability"]
+      else
+        reasons ++ ["Limited viral potential (#{Float.round(viral_prob * 100, 0)}%)"]
+      end
 
     # Platform optimization
     primary_platform = get_in(result, [:platform_gates, :primary_platform])
+
     if primary_platform do
       reasons ++ ["Content optimized for #{primary_platform}"]
     else
@@ -406,6 +431,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     # Add confidence-based limits
     confidence = extract_confidence(result)
+
     if confidence < 0.6 do
       limits ++ ["Low confidence limits prediction accuracy"]
     else

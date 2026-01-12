@@ -21,8 +21,10 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiter do
   require Logger
 
   @table_name :sparkline_technical_reject_limiter
-  @window_seconds 300  # 5 minutes
-  @max_rejections 10   # Max technical rejections per window
+  # 5 minutes
+  @window_seconds 300
+  # Max technical rejections per window
+  @max_rejections 10
   @cleanup_interval :timer.minutes(10)
 
   # Client API
@@ -91,11 +93,12 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiter do
     now = System.system_time(:second)
     count = get_rejection_count(workspace_id, now)
 
-    result = if count >= @max_rejections do
-      {:error, :rate_limited}
-    else
-      :ok
-    end
+    result =
+      if count >= @max_rejections do
+        {:error, :rate_limited}
+      else
+        :ok
+      end
 
     {:reply, result, state}
   end

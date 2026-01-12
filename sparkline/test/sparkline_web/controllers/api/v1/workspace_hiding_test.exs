@@ -17,21 +17,24 @@ defmodule SparklineWeb.Api.V1.WorkspaceHidingTest do
 
   setup do
     # Create a test user and workspace
-    {:ok, user} = Auth.register_user(%{
-      email: "test@example.com",
-      password: "TestPassword123!"
-    })
+    {:ok, user} =
+      Auth.register_user(%{
+        email: "test@example.com",
+        password: "TestPassword123!"
+      })
 
     # The workspace is created internally but not exposed
-    {:ok, workspace} = Workspace.create_workspace(user, %{
-      name: "Test Workspace",
-      subscription_plan: "free"
-    })
+    {:ok, workspace} =
+      Workspace.create_workspace(user, %{
+        name: "Test Workspace",
+        subscription_plan: "free"
+      })
 
     # Create API key (internally tied to workspace)
-    {:ok, api_key} = Auth.create_api_key(workspace, %{
-      name: "Test API Key"
-    })
+    {:ok, api_key} =
+      Auth.create_api_key(workspace, %{
+        name: "Test API Key"
+      })
 
     # Get JWT tokens for user
     {:ok, access_token, refresh_token} = Auth.Guardian.generate_tokens(user)
@@ -182,15 +185,17 @@ defmodule SparklineWeb.Api.V1.WorkspaceHidingTest do
   describe "Client override removal" do
     test "workspace_id query param is ignored", %{access_token: token} do
       # Create another workspace that the user doesn't have access to
-      {:ok, other_user} = Auth.register_user(%{
-        email: "other@example.com",
-        password: "OtherPass123!"
-      })
+      {:ok, other_user} =
+        Auth.register_user(%{
+          email: "other@example.com",
+          password: "OtherPass123!"
+        })
 
-      {:ok, other_workspace} = Workspace.create_workspace(other_user, %{
-        name: "Other Workspace",
-        subscription_plan: "free"
-      })
+      {:ok, other_workspace} =
+        Workspace.create_workspace(other_user, %{
+          name: "Other Workspace",
+          subscription_plan: "free"
+        })
 
       conn = build_conn()
 
@@ -211,15 +216,17 @@ defmodule SparklineWeb.Api.V1.WorkspaceHidingTest do
 
     test "workspace_id in request body is ignored for API calls", %{api_key: api_key} do
       # Create another workspace
-      {:ok, other_user} = Auth.register_user(%{
-        email: "another@example.com",
-        password: "AnotherPass123!"
-      })
+      {:ok, other_user} =
+        Auth.register_user(%{
+          email: "another@example.com",
+          password: "AnotherPass123!"
+        })
 
-      {:ok, other_workspace} = Workspace.create_workspace(other_user, %{
-        name: "Another Workspace",
-        subscription_plan: "free"
-      })
+      {:ok, other_workspace} =
+        Workspace.create_workspace(other_user, %{
+          name: "Another Workspace",
+          subscription_plan: "free"
+        })
 
       conn = build_conn()
 
@@ -229,7 +236,8 @@ defmodule SparklineWeb.Api.V1.WorkspaceHidingTest do
         conn
         |> put_req_header("authorization", "Bearer #{api_key.key}")
         |> post("/api/v1/analyze", %{
-          workspace_id: other_workspace.id,  # This should be ignored
+          # This should be ignored
+          workspace_id: other_workspace.id,
           image_url: "https://example.com/image.jpg"
         })
 
@@ -239,14 +247,17 @@ defmodule SparklineWeb.Api.V1.WorkspaceHidingTest do
         200 ->
           # If successful, it used the correct workspace from API key
           assert true
+
         401 ->
           # If unauthorized, check it's not a workspace error
           body = Jason.decode!(response.resp_body)
           refute String.contains?(body["error"]["code"] || "", "workspace")
+
         402 ->
           # Payment required (quota) is OK
           body = Jason.decode!(response.resp_body)
           refute String.contains?(body["error"]["code"] || "", "workspace")
+
         _ ->
           # Other status codes are fine as long as no workspace exposure
           body = Jason.decode!(response.resp_body)
@@ -258,15 +269,17 @@ defmodule SparklineWeb.Api.V1.WorkspaceHidingTest do
   describe "Multi-tenant isolation still works" do
     test "API keys are still scoped to their workspace", %{workspace: workspace1} do
       # Create another user and workspace
-      {:ok, user2} = Auth.register_user(%{
-        email: "user2@example.com",
-        password: "User2Pass123!"
-      })
+      {:ok, user2} =
+        Auth.register_user(%{
+          email: "user2@example.com",
+          password: "User2Pass123!"
+        })
 
-      {:ok, workspace2} = Workspace.create_workspace(user2, %{
-        name: "Workspace 2",
-        subscription_plan: "free"
-      })
+      {:ok, workspace2} =
+        Workspace.create_workspace(user2, %{
+          name: "Workspace 2",
+          subscription_plan: "free"
+        })
 
       {:ok, api_key1} = Auth.create_api_key(workspace1, %{name: "Key 1"})
       {:ok, api_key2} = Auth.create_api_key(workspace2, %{name: "Key 2"})
@@ -283,15 +296,17 @@ defmodule SparklineWeb.Api.V1.WorkspaceHidingTest do
 
     test "Users can only access their own data", %{user: user1, access_token: token1} do
       # Create another user
-      {:ok, user2} = Auth.register_user(%{
-        email: "user2@example.com",
-        password: "User2Pass123!"
-      })
+      {:ok, user2} =
+        Auth.register_user(%{
+          email: "user2@example.com",
+          password: "User2Pass123!"
+        })
 
       {:ok, _token2, _} = Auth.Guardian.generate_tokens(user2)
 
       # User 1 accesses their profile
       conn = build_conn()
+
       response =
         conn
         |> put_req_header("authorization", "Bearer #{token1}")

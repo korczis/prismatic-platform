@@ -174,7 +174,8 @@ defmodule SparklineWeb.App.HomeLiveSimple do
         "x" -> ["Keep it concise", "Use thread format for longer content"]
         "instagram" -> ["Focus on visual storytelling", "Use location tags"]
         "tiktok" -> ["Hook viewers in first 3 seconds", "Use trending sounds"]
-        "facebook" -> ["Engage with replies", "Share personal insights"]  # threads canonicalized to facebook
+        # threads canonicalized to facebook
+        "facebook" -> ["Engage with replies", "Share personal insights"]
         # "threads" canonicalized to facebook - no longer a separate case
         _ -> []
       end
@@ -313,7 +314,9 @@ defmodule SparklineWeb.App.HomeLiveSimple do
                     Instagram
                   </option>
                   <option value="tiktok" selected={@selected_platform == "tiktok"}>TikTok</option>
-                  <option value="facebook" selected={@selected_platform == "facebook"}>Facebook</option>
+                  <option value="facebook" selected={@selected_platform == "facebook"}>
+                    Facebook
+                  </option>
                 </select>
               </div>
               

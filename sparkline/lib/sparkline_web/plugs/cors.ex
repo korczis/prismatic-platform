@@ -139,7 +139,7 @@ defmodule SparklineWeb.Plugs.CORS do
 
         # Development localhost (only in dev/test environment)
         Application.get_env(:sparkline, :environment) in [:dev, :test] and
-          host in ["localhost", "127.0.0.1"] ->
+            host in ["localhost", "127.0.0.1"] ->
           true
 
         true ->

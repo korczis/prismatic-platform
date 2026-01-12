@@ -27,7 +27,8 @@ defmodule TestDodoCheckoutFix do
 
     package_details = %{
       product_id: "prod_starter_500",
-      price: 999,  # $9.99
+      # $9.99
+      price: 999,
       currency: "USD",
       credits: 500
     }
@@ -46,11 +47,11 @@ defmodule TestDodoCheckoutFix do
     IO.puts("\n🚀 Creating checkout session...")
 
     case DodoClient.create_checkout_session(
-      workspace,
-      package_details,
-      success_url,
-      cancel_url
-    ) do
+           workspace,
+           package_details,
+           success_url,
+           cancel_url
+         ) do
       {:ok, response} ->
         IO.puts("\n✅ SUCCESS! Checkout session created")
         IO.puts("\n📋 Full Response JSON:")

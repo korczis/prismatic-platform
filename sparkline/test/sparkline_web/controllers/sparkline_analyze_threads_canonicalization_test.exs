@@ -42,13 +42,20 @@ defmodule SparklineWeb.SparklineAnalyzeThreadsCanonicalizationTest do
       # Verify platform is canonicalized to facebook
       assert json_response["meta"]["platform"] == "facebook"
       assert json_response["platform_intelligence"]["platform"] == "facebook"
-      assert json_response["platform_intelligence"]["optimal_platform"] in ["facebook", "x", "linkedin", "instagram", "tiktok"]
+
+      assert json_response["platform_intelligence"]["optimal_platform"] in [
+               "facebook",
+               "x",
+               "linkedin",
+               "instagram",
+               "tiktok"
+             ]
 
       # Cross-posting strategy should also use canonical names
       if cross_posting = json_response["platform_intelligence"]["cross_posting_strategy"] do
-        if cross_posting["primary"], do: refute cross_posting["primary"] == "threads"
-        if cross_posting["secondary"], do: refute cross_posting["secondary"] == "threads"
-        if cross_posting["tertiary"], do: refute cross_posting["tertiary"] == "threads"
+        if cross_posting["primary"], do: refute(cross_posting["primary"] == "threads")
+        if cross_posting["secondary"], do: refute(cross_posting["secondary"] == "threads")
+        if cross_posting["tertiary"], do: refute(cross_posting["tertiary"] == "threads")
 
         # Check reasoning text doesn't mention threads
         if reasoning = cross_posting["reasoning"] do
@@ -61,6 +68,7 @@ defmodule SparklineWeb.SparklineAnalyzeThreadsCanonicalizationTest do
       if explanations = json_response["explanations"] do
         if why = explanations["why"] do
           why_string = Jason.encode!(why)
+
           refute String.contains?(why_string, "threads"),
                  "Found 'threads' in explanations.why: #{why_string}"
         end

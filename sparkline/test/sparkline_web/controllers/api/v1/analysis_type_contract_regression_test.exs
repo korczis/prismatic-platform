@@ -22,7 +22,8 @@ defmodule SparklineWeb.Api.V1.AnalysisTypeContractRegressionTest do
     test "decision_gates.*.gate_pass_probability MUST be FLOAT", %{conn: conn} do
       # Test with complex content to trigger platform gates
       params = %{
-        "content" => "Testing gate probability type contract. This is viral content that should trend! #trending #viral @mentions",
+        "content" =>
+          "Testing gate probability type contract. This is viral content that should trend! #trending #viral @mentions",
         "platform" => "x"
       }
 
@@ -114,7 +115,8 @@ defmodule SparklineWeb.Api.V1.AnalysisTypeContractRegressionTest do
 
     test "decision_gates_summary.best_platform_probability MUST be FLOAT", %{conn: conn} do
       params = %{
-        "content" => "Testing best platform probability contract. Beautiful photo of the sunset! #photography #instagood #photooftheday",
+        "content" =>
+          "Testing best platform probability contract. Beautiful photo of the sunset! #photography #instagood #photooftheday",
         "platform" => "instagram"
       }
 
@@ -172,7 +174,8 @@ defmodule SparklineWeb.Api.V1.AnalysisTypeContractRegressionTest do
 
     test "virality_scores.engagement_prediction MUST be FLOAT", %{conn: conn} do
       params = %{
-        "content" => "Testing engagement prediction contract with engaging content! This will get SO MANY likes! 🔥🔥🔥 RT if you agree!",
+        "content" =>
+          "Testing engagement prediction contract with engaging content! This will get SO MANY likes! 🔥🔥🔥 RT if you agree!",
         "platform" => "x"
       }
 

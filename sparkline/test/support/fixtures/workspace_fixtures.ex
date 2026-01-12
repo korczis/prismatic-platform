@@ -11,7 +11,8 @@ defmodule Sparkline.WorkspaceFixtures do
   """
   def workspace_fixture(user, attrs \\ %{}) do
     # Create truly unique ID with timestamp and random bytes
-    unique_id = "#{System.unique_integer([:positive])}_#{:os.system_time(:microsecond)}_#{Base.url_encode64(:crypto.strong_rand_bytes(4), padding: false)}"
+    unique_id =
+      "#{System.unique_integer([:positive])}_#{:os.system_time(:microsecond)}_#{Base.url_encode64(:crypto.strong_rand_bytes(4), padding: false)}"
 
     default_attrs = %{
       owner_id: user.id,

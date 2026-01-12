@@ -199,6 +199,64 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
+  operation(:purchases,
+    summary: "Get recent purchases",
+    description: "Retrieve recent credit purchases for the workspace",
+    parameters: [
+      limit: [
+        in: :query,
+        type: :integer,
+        description: "Maximum number of purchases to return (1-100, default: 10)",
+        example: 10,
+        required: false
+      ],
+      cursor: [
+        in: :query,
+        type: :string,
+        description: "Cursor for pagination (opaque string)",
+        required: false
+      ]
+    ],
+    responses: %{
+      200 => {"Purchase history", "application/json", PurchasesResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse},
+      422 => {"Invalid parameters", "application/json", ErrorResponse}
+    },
+    security: [%{"BearerAuth" => []}],
+    tags: ["Billing"]
+  )
+
+  @doc """
+  Get recent credit purchases for the workspace.
+
+  Returns purchases from PaymentIntent, ordered by most recent first.
+  Supports cursor-based pagination for large result sets.
+  """
+  def purchases(conn, params) do
+    workspace = conn.assigns[:current_workspace]
+
+    with {:ok, validated_params} <- validate_purchases_params(params),
+         {:ok, purchases, next_cursor} <- get_workspace_purchases(workspace, validated_params) do
+      JsonUtils.safe_json(conn, %{
+        workspace_id: workspace.id,
+        purchases: purchases,
+        pagination: %{
+          has_more: next_cursor != nil,
+          next_cursor: next_cursor
+        }
+      })
+    else
+      {:error, :invalid_limit} ->
+        {:error, :bad_request, "limit must be between 1 and 100"}
+
+      {:error, :invalid_cursor} ->
+        {:error, :bad_request, "invalid cursor format"}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
   operation(:check_quota,
     summary: "Check quota status",
     description: "Check if workspace has remaining quota for a specific resource type",
@@ -602,22 +660,24 @@ defmodule SparklineWeb.Api.V1.BillingController do
             # CRITICAL: Persist payment intent BEFORE returning to user
             checkout_url = session["checkout_url"] || session["url"] || session.url
             session_id = session["id"] || session.id
-            payment_id = session["payment_id"]  # May be nil initially
+            # May be nil initially
+            payment_id = session["payment_id"]
 
             # Create payment intent to track this checkout session
-            intent = PaymentIntent.create!(%{
-              provider: "dodo",
-              environment: PaymentIntent.current_environment(),
-              workspace_id: workspace.id,
-              product_id: package_details.product_id,
-              credits: package_details.credits,
-              checkout_session_id: session_id,
-              payment_id: payment_id,
-              metadata: %{
-                "package_id" => package_id,
-                "price_cents" => decimal_to_integer(Decimal.mult(package_details.price, 100))
-              }
-            })
+            intent =
+              PaymentIntent.create!(%{
+                provider: "dodo",
+                environment: PaymentIntent.current_environment(),
+                workspace_id: workspace.id,
+                product_id: package_details.product_id,
+                credits: package_details.credits,
+                checkout_session_id: session_id,
+                payment_id: payment_id,
+                metadata: %{
+                  "package_id" => package_id,
+                  "price_cents" => decimal_to_integer(Decimal.mult(package_details.price, 100))
+                }
+              })
 
             Logger.info("Payment intent created for checkout session",
               payment_intent_id: intent.id,
@@ -843,26 +903,28 @@ defmodule SparklineWeb.Api.V1.BillingController do
     # Get raw body for signature verification
     raw_body = conn.assigns[:raw_body]
 
-
     # If raw body is missing, try to reconstruct it (FALLBACK ONLY)
-    raw_body = if is_nil(raw_body) do
-      Jason.encode!(params)
-    else
-      raw_body
-    end
+    raw_body =
+      if is_nil(raw_body) do
+        Jason.encode!(params)
+      else
+        raw_body
+      end
 
     # Collect all webhook-related headers
     headers = extract_webhook_headers(conn)
 
     # Use the Dodo provider's webhook verification which follows official spec
-    provider = Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
+    provider =
+      Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
 
     # Verify webhook signature before processing
     with :ok <- provider.verify_webhook_signature(raw_body, headers),
          :ok <- validate_webhook_payload(params) do
       process_verified_webhook(conn, params)
     else
-      {:error, reason} when reason in [:invalid_signature, :timestamp_too_old, :timestamp_from_future] ->
+      {:error, reason}
+      when reason in [:invalid_signature, :timestamp_too_old, :timestamp_from_future] ->
         Logger.warning("Dodo webhook signature verification failed",
           reason: reason,
           webhook_id: headers["webhook-id"],
@@ -899,13 +961,14 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end)
   end
 
-
   defp validate_webhook_payload(params) do
     # Real Dodo webhook structure has "type" as event_type
     # and "payment_id" or "checkout_session_id" nested in "data"
-    event_type = params["type"] || params["event_type"]  # Support both formats
+    # Support both formats
+    event_type = params["type"] || params["event_type"]
     data = params["data"] || %{}
-    payment_id = data["payment_id"] || params["payment_id"]  # Check nested or flat structure
+    # Check nested or flat structure
+    payment_id = data["payment_id"] || params["payment_id"]
     checkout_session_id = data["checkout_session_id"] || data["session_id"]
 
     cond do
@@ -928,11 +991,12 @@ defmodule SparklineWeb.Api.V1.BillingController do
     payment_id = data["payment_id"] || params["payment_id"]
 
     # Normalize params to include mapped fields for handlers
-    normalized_params = Map.merge(params, %{
-      "event_type" => event_type,
-      "payment_id" => payment_id,
-      "data" => data
-    })
+    normalized_params =
+      Map.merge(params, %{
+        "event_type" => event_type,
+        "payment_id" => payment_id,
+        "data" => data
+      })
 
     case event_type do
       "payment.succeeded" ->
@@ -981,6 +1045,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
       Logger.error("❌ Payment webhook missing both payment_id and checkout_session_id",
         lookup_method: "lookup_failed_missing_both"
       )
+
       conn
       |> put_status(:unprocessable_entity)
       |> JsonUtils.safe_json(%{
@@ -989,11 +1054,12 @@ defmodule SparklineWeb.Api.V1.BillingController do
       })
     else
       # 🔍 LOG LOOKUP STRATEGY
-      lookup_method = cond do
-        not is_nil(payment_id) -> "lookup_by_payment_id"
-        not is_nil(checkout_session_id) -> "lookup_by_checkout_session_id"
-        true -> "lookup_failed_unknown"
-      end
+      lookup_method =
+        cond do
+          not is_nil(payment_id) -> "lookup_by_payment_id"
+          not is_nil(checkout_session_id) -> "lookup_by_checkout_session_id"
+          true -> "lookup_failed_unknown"
+        end
 
       Logger.info("🔎 PaymentIntent lookup strategy",
         lookup_method: lookup_method,
@@ -1010,7 +1076,11 @@ defmodule SparklineWeb.Api.V1.BillingController do
           Logger.info("🔍 PaymentIntent not found, attempting recovery",
             payment_id: payment_id,
             session_id: checkout_session_id,
-            attempted_lookup: if(payment_id, do: "payment_id: #{payment_id}", else: "checkout_session_id: #{checkout_session_id}")
+            attempted_lookup:
+              if(payment_id,
+                do: "payment_id: #{payment_id}",
+                else: "checkout_session_id: #{checkout_session_id}"
+              )
           )
 
           recovered_intent = attempt_payment_recovery(payment_id, checkout_session_id)
@@ -1021,6 +1091,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
                 payment_id: payment_id,
                 session_id: checkout_session_id
               )
+
               conn
               |> put_status(:unprocessable_entity)
               |> JsonUtils.safe_json(%{
@@ -1033,6 +1104,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
                 intent_id: recovered.id,
                 recovered_with: "dodo_api_recovery"
               )
+
               # Continue processing with recovered intent
               process_recovered_intent(conn, recovered, params)
           end
@@ -1044,6 +1116,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
             workspace_id: intent.workspace_id,
             lookup_method_used: lookup_method
           )
+
           conn
           |> put_status(:ok)
           |> JsonUtils.safe_json(%{status: "already_credited"})
@@ -1056,18 +1129,22 @@ defmodule SparklineWeb.Api.V1.BillingController do
             lookup_method_used: lookup_method,
             workspace_id: intent.workspace_id
           )
+
           # VALIDATION: Product consistency check
           product_cart = data["product_cart"] || []
-          webhook_product_id = case product_cart do
-            [%{"product_id" => pid} | _] when not is_nil(pid) -> pid
-            _ -> data["product_id"]
-          end
+
+          webhook_product_id =
+            case product_cart do
+              [%{"product_id" => pid} | _] when not is_nil(pid) -> pid
+              _ -> data["product_id"]
+            end
 
           if webhook_product_id && webhook_product_id != intent.product_id do
             Logger.error("Product mismatch",
               expected: intent.product_id,
               received: webhook_product_id
             )
+
             conn
             |> put_status(:unprocessable_entity)
             |> JsonUtils.safe_json(%{
@@ -1093,6 +1170,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
                   payment_id: intent.payment_id,
                   checkout_session_id: intent.checkout_session_id
                 )
+
                 conn
                 |> put_status(:ok)
                 |> JsonUtils.safe_json(%{
@@ -1104,6 +1182,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
               {:error, reason} ->
                 PaymentIntent.mark_failed!(intent, reason)
                 Logger.error("Credit failed", reason: reason, intent_id: intent.id)
+
                 conn
                 |> put_status(:unprocessable_entity)
                 |> JsonUtils.safe_json(%{
@@ -1135,6 +1214,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
         intent ->
           PaymentIntent.mark_failed!(intent, failure_reason)
+
           Logger.warning("Payment failed",
             intent_id: intent.id,
             workspace_id: intent.workspace_id,
@@ -1157,12 +1237,13 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
     Repo.transaction(fn ->
       # Credit the workspace using ledger
-      result = LedgerIntegration.credit_purchase!(
-        intent.workspace_id,
-        intent.metadata["package_id"] || "custom",
-        intent.payment_id || intent.id,
-        provider: intent.provider
-      )
+      result =
+        LedgerIntegration.credit_purchase!(
+          intent.workspace_id,
+          intent.metadata["package_id"] || "custom",
+          intent.payment_id || intent.id,
+          provider: intent.provider
+        )
 
       # Mark intent as credited
       PaymentIntent.mark_credited!(intent)
@@ -1190,9 +1271,18 @@ defmodule SparklineWeb.Api.V1.BillingController do
   defp handle_payment_refund(conn, params) do
     data = params["data"] || %{}
     payment_id = params["payment_id"] || data["payment_id"]
-    original_payment_id = data["original_payment_id"] || params["original_payment_id"] || payment_id
-    workspace_id = data["workspace_id"] || data["customer_id"] || params["workspace_id"] || params["customer_id"]
-    refund_amount_cents = data["amount_cents"] || data["refund_amount_cents"] || params["amount_cents"] || params["refund_amount_cents"]
+
+    original_payment_id =
+      data["original_payment_id"] || params["original_payment_id"] || payment_id
+
+    workspace_id =
+      data["workspace_id"] || data["customer_id"] || params["workspace_id"] ||
+        params["customer_id"]
+
+    refund_amount_cents =
+      data["amount_cents"] || data["refund_amount_cents"] || params["amount_cents"] ||
+        params["refund_amount_cents"]
+
     metadata = data["metadata"] || params["metadata"] || %{}
 
     # Convert cents to credits based on original purchase
@@ -1282,6 +1372,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
               Logger.warning("⚠️ Recovery failed - intent not found with recovered session ID",
                 fetched_session_id: fetched_session_id
               )
+
               nil
 
             intent ->
@@ -1297,6 +1388,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
           Logger.warning("⚠️ Recovery failed - no checkout_session_id in payment data",
             payment_id: payment_id
           )
+
           nil
         end
 
@@ -1305,6 +1397,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
           payment_id: payment_id,
           reason: inspect(reason)
         )
+
         nil
     end
   end
@@ -1314,6 +1407,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     Logger.warning("⚠️ Cannot attempt recovery without payment_id",
       checkout_session_id: checkout_session_id
     )
+
     nil
   end
 
@@ -1337,6 +1431,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
           intent_id: intent.id,
           workspace_id: intent.workspace_id
         )
+
         conn
         |> put_status(:ok)
         |> JsonUtils.safe_json(%{status: "already_credited"})
@@ -1357,6 +1452,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
               new_balance: Decimal.to_string(result.new_balance),
               recovery_method: "dodo_api_payment_recovery"
             )
+
             conn
             |> put_status(:ok)
             |> JsonUtils.safe_json(%{
@@ -1368,10 +1464,12 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
           {:error, reason} ->
             Sparkline.Billing.PaymentIntent.mark_failed!(intent, reason)
+
             Logger.error("Credit failed for recovered intent",
               reason: reason,
               intent_id: intent.id
             )
+
             conn
             |> put_status(:unprocessable_entity)
             |> JsonUtils.safe_json(%{
@@ -1385,6 +1483,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
           intent_id: intent.id,
           status: intent.status
         )
+
         conn
         |> put_status(:unprocessable_entity)
         |> JsonUtils.safe_json(%{
@@ -1398,17 +1497,19 @@ defmodule SparklineWeb.Api.V1.BillingController do
     # Look up the original transaction to determine credit ratio
     import Ecto.Query
 
-    query = from ct in Sparkline.Billing.Schemas.CreditTransaction,
-            where: ct.reference_id == ^original_payment_id,
-            where: ct.transaction_type == "credit",
-            limit: 1
+    query =
+      from ct in Sparkline.Billing.Schemas.CreditTransaction,
+        where: ct.reference_id == ^original_payment_id,
+        where: ct.transaction_type == "credit",
+        limit: 1
 
     case Sparkline.Repo.one(query) do
       nil ->
         # Can't find original payment, calculate based on standard rates
         # Assuming $10 = 6 credits (starter), use that ratio as fallback
         if refund_amount_cents do
-          div(refund_amount_cents * 6, 1000)  # 1000 cents = 6 credits
+          # 1000 cents = 6 credits
+          div(refund_amount_cents * 6, 1000)
         else
           0
         end
@@ -1417,6 +1518,253 @@ defmodule SparklineWeb.Api.V1.BillingController do
         # Found original transaction, use the same credit amount
         # This assumes full refund; for partial refunds we'd need the original amount
         Decimal.to_integer(transaction.amount)
+    end
+  end
+
+  # Helper functions for purchases endpoint
+
+  @doc false
+  defp validate_purchases_params(params) do
+    limit = params |> Map.get("limit", "10") |> parse_integer() |> validate_limit()
+    cursor = params |> Map.get("cursor") |> validate_cursor()
+
+    with {:ok, limit} <- limit,
+         {:ok, cursor} <- cursor do
+      {:ok, [limit: limit, cursor: cursor]}
+    else
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc false
+  defp parse_integer(value) when is_integer(value), do: value
+
+  defp parse_integer(value) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, ""} -> int
+      _ -> nil
+    end
+  end
+
+  defp parse_integer(_), do: nil
+
+  @doc false
+  defp validate_limit(limit) when is_integer(limit) and limit >= 1 and limit <= 100,
+    do: {:ok, limit}
+
+  # Default limit
+  defp validate_limit(nil), do: {:ok, 10}
+  defp validate_limit(_), do: {:error, :invalid_limit}
+
+  @doc false
+  defp validate_cursor(nil), do: {:ok, nil}
+
+  defp validate_cursor(cursor) when is_binary(cursor) do
+    case Base.url_decode64(cursor, padding: false) do
+      {:ok, decoded} ->
+        case Jason.decode(decoded) do
+          {:ok, %{"t" => timestamp, "id" => id}} when is_binary(timestamp) and is_binary(id) ->
+            case DateTime.from_iso8601(timestamp) do
+              {:ok, _datetime, _offset} -> {:ok, %{timestamp: timestamp, id: id}}
+              _ -> {:error, :invalid_cursor}
+            end
+
+          _ ->
+            {:error, :invalid_cursor}
+        end
+
+      :error ->
+        {:error, :invalid_cursor}
+    end
+  end
+
+  defp validate_cursor(_), do: {:error, :invalid_cursor}
+
+  @doc false
+  defp get_workspace_purchases(workspace, opts) do
+    import Ecto.Query
+    alias Sparkline.Billing.PaymentIntent
+    require Logger
+
+    limit = Keyword.get(opts, :limit, 10)
+    cursor = Keyword.get(opts, :cursor)
+
+    # Base query with workspace scoping and valid statuses only
+    base_query =
+      from pi in PaymentIntent,
+        where: pi.workspace_id == ^workspace.id,
+        where: pi.status in ["pending", "credited", "failed", "cancelled"],
+        order_by: [desc: pi.inserted_at, desc: pi.id]
+
+    # Apply cursor pagination if provided
+    query =
+      case cursor do
+        nil ->
+          base_query
+
+        %{timestamp: ts, id: id} ->
+          {:ok, cursor_datetime, _offset} = DateTime.from_iso8601(ts)
+
+          from pi in base_query,
+            where:
+              pi.inserted_at < ^cursor_datetime or
+                (pi.inserted_at == ^cursor_datetime and pi.id < ^id)
+      end
+
+    # Execute query with limit + 1 to check for next page
+    payment_intents =
+      query
+      |> limit(^(limit + 1))
+      |> Sparkline.Repo.all()
+
+    # Split results and determine next cursor
+    # FIXED: Proper has_more logic - check if we got more than requested
+    {results, has_next} =
+      if length(payment_intents) > limit do
+        {Enum.take(payment_intents, limit), true}
+      else
+        {payment_intents, false}
+      end
+
+    # Generate next cursor
+    next_cursor =
+      if has_next and length(results) > 0 do
+        last_item = List.last(results)
+
+        cursor_data = %{
+          "t" => DateTime.to_iso8601(last_item.inserted_at),
+          "id" => last_item.id
+        }
+
+        cursor_data
+        |> Jason.encode!()
+        |> Base.url_encode64(padding: false)
+      else
+        nil
+      end
+
+    # Format purchases with package data and filter out invalid statuses
+    formatted_purchases =
+      results
+      |> Enum.map(&format_purchase_with_package_data/1)
+      # Exclude purchases with unknown statuses
+      |> Enum.filter(&(&1 != nil))
+
+    {:ok, formatted_purchases, next_cursor}
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to fetch workspace purchases",
+        error: inspect(error),
+        stacktrace: __STACKTRACE__,
+        workspace_id: workspace.id,
+        limit: Keyword.get(opts, :limit, 10),
+        cursor: Keyword.get(opts, :cursor)
+      )
+
+      {:error, :database_error}
+  end
+
+  @doc false
+  defp format_purchase_with_package_data(payment_intent) do
+    # Defensive check: Handle nil workspace_id without DB lookup
+    package =
+      if is_nil(payment_intent.workspace_id) do
+        # Skip ProviderProductMapping lookup entirely when workspace_id is nil
+        %{
+          name: format_fallback_package_name(payment_intent),
+          credits: payment_intent.credits,
+          price: nil,
+          currency: "USD"
+        }
+      else
+        # Get package details from ProviderProductMapping
+        package_details =
+          Sparkline.Billing.ProviderProductMapping.get_product_details(
+            payment_intent.product_id,
+            payment_intent.provider,
+            payment_intent.environment,
+            workspace_id: payment_intent.workspace_id
+          )
+
+        # Format package data with fallback
+        case package_details do
+          nil ->
+            # Fallback when mapping not found
+            %{
+              name: format_fallback_package_name(payment_intent),
+              credits: payment_intent.credits,
+              price: nil,
+              currency: "USD"
+            }
+
+          details ->
+            %{
+              name: details.name,
+              credits: details.credits,
+              price: details.price,
+              currency: details.currency
+            }
+        end
+      end
+
+    # Map payment status to API status - NEVER return "completed"
+    api_status =
+      case payment_intent.status do
+        "pending" ->
+          "pending"
+
+        # FIXED: Keep as "credited", not "completed"
+        "credited" ->
+          "credited"
+
+        "failed" ->
+          "failed"
+
+        # US spelling in API
+        "cancelled" ->
+          "canceled"
+
+        # Handle both spellings
+        "canceled" ->
+          "canceled"
+
+        unknown_status ->
+          # Log unknown status but don't expose to user - EXCLUDE from results
+          require Logger
+
+          Logger.warning("Unknown payment status in purchases API",
+            status: unknown_status,
+            intent_id: payment_intent.id
+          )
+
+          # Will cause this purchase to be excluded
+          nil
+      end
+
+    # Return nil if status is invalid (will be filtered out)
+    if api_status do
+      %{
+        id: payment_intent.id,
+        status: api_status,
+        created_at: DateTime.to_iso8601(payment_intent.inserted_at),
+        package: package,
+        provider: payment_intent.provider
+      }
+    else
+      # Invalid status, will be filtered out
+      nil
+    end
+  end
+
+  @doc false
+  defp format_fallback_package_name(payment_intent) do
+    # Generate meaningful name with credits when mapping is missing
+    if payment_intent.credits do
+      "Unknown package (#{payment_intent.credits} credits)"
+    else
+      "Unknown package"
     end
   end
 end

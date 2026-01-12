@@ -61,7 +61,14 @@ defmodule Sparkline.Workspace.Workspace do
     |> validate_length(:name, min: 2, max: 100)
     |> maybe_generate_slug()
     |> unique_constraint(:slug)
-    |> validate_inclusion(:subscription_plan, ["free", "basic", "standard", "pro", "team", "enterprise"])
+    |> validate_inclusion(:subscription_plan, [
+      "free",
+      "basic",
+      "standard",
+      "pro",
+      "team",
+      "enterprise"
+    ])
     |> validate_inclusion(:subscription_status, ["trial", "active", "suspended", "cancelled"])
   end
 

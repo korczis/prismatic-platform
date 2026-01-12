@@ -80,19 +80,19 @@ defmodule SparklineWeb.Api.V1.Dev.CreditsController do
 
       # Add credits using the credit ledger
       case CreditLedgerRepository.add_credit(
-        workspace.id,
-        Decimal.new(amount),
-        note,
-        %{
-          reference_type: "dev_grant",
-          metadata: %{
-            granted_by: "dev_api",
-            environment: to_string(Application.get_env(:sparkline, :environment, :dev)),
-            timestamp: DateTime.utc_now(),
-            user_id: conn.assigns[:current_user].id
-          }
-        }
-      ) do
+             workspace.id,
+             Decimal.new(amount),
+             note,
+             %{
+               reference_type: "dev_grant",
+               metadata: %{
+                 granted_by: "dev_api",
+                 environment: to_string(Application.get_env(:sparkline, :environment, :dev)),
+                 timestamp: DateTime.utc_now(),
+                 user_id: conn.assigns[:current_user].id
+               }
+             }
+           ) do
         {:ok, new_balance} ->
           # Log the grant for audit purposes
           require Logger

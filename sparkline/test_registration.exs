@@ -25,6 +25,7 @@ defmodule TestRegistration do
 
   defp test_basic_registration(base_url) do
     timestamp = :os.system_time(:millisecond)
+
     body = %{
       "email" => "test#{timestamp}@example.com",
       "password" => "SecurePass123!"
@@ -35,6 +36,7 @@ defmodule TestRegistration do
 
   defp test_nested_registration(base_url) do
     timestamp = :os.system_time(:millisecond)
+
     body = %{
       "user" => %{
         "email" => "nested#{timestamp}@example.com",
@@ -47,6 +49,7 @@ defmodule TestRegistration do
 
   defp test_invalid_registration(base_url) do
     timestamp = :os.system_time(:millisecond)
+
     body = %{
       "user" => %{
         "email" => "invalid#{timestamp}@example.com"

@@ -763,7 +763,8 @@ defmodule Sparkline.Analysis.CoreEngine do
       {"linkedin", "professional"} -> 0.9
       {"linkedin", "b2b"} -> 0.9
       {"x", "tech"} -> 0.8
-      {"facebook", "community"} -> 0.7  # threads canonicalized to facebook
+      # threads canonicalized to facebook
+      {"facebook", "community"} -> 0.7
       _ -> 0.5
     end
   end
@@ -807,7 +808,8 @@ defmodule Sparkline.Analysis.CoreEngine do
       |> Enum.map(fn {p, _} -> p end)
 
     # Canonicalize platform name for user-facing text (threads -> facebook)
-    display_platform = Sparkline.Core.PlatformLimits.normalize_platform(to_string(primary_platform))
+    display_platform =
+      Sparkline.Core.PlatformLimits.normalize_platform(to_string(primary_platform))
 
     %{
       primary: primary_platform,
@@ -1427,12 +1429,14 @@ defmodule Sparkline.Analysis.CoreEngine do
     # VisionAnalyzer produces rich objects: %{final: 0.7, base: 0.8, adjustments: [...], provenance: "..."}
     # API contract requires: trait_profile._vision_confidence must be simple FLOAT (0.0-1.0)
     # This extraction prevents "object returned instead of number" regressions
-    vision_confidence_raw = case Map.get(vision_traits, "confidence", 0.5) do
-      %{"final" => final} when is_number(final) -> final
-      %{final: final} when is_number(final) -> final
-      conf when is_number(conf) -> conf
-      _ -> 0.5
-    end
+    vision_confidence_raw =
+      case Map.get(vision_traits, "confidence", 0.5) do
+        %{"final" => final} when is_number(final) -> final
+        %{final: final} when is_number(final) -> final
+        conf when is_number(conf) -> conf
+        _ -> 0.5
+      end
+
     vision_confidence = normalize_numeric(vision_confidence_raw)
     algorithmic_signals = Map.get(vision_traits, "algorithmic_signals", %{})
 

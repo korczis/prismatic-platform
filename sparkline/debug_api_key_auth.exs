@@ -31,8 +31,12 @@ defmodule DebugAuth do
     # Test what our AuthFixtures does
     IO.puts("=== Testing AuthFixtures API Key ===")
 
-    unique_id = "#{System.unique_integer([:positive])}_#{:os.system_time(:microsecond)}_#{Base.url_encode64(:crypto.strong_rand_bytes(4), padding: false)}"
-    key = "sk_test_#{unique_id}_#{:crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false)}"
+    unique_id =
+      "#{System.unique_integer([:positive])}_#{:os.system_time(:microsecond)}_#{Base.url_encode64(:crypto.strong_rand_bytes(4), padding: false)}"
+
+    key =
+      "sk_test_#{unique_id}_#{:crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false)}"
+
     key_hash = :crypto.hash(:sha256, key) |> Base.encode16(case: :lower)
 
     IO.puts("Generated key: #{key}")

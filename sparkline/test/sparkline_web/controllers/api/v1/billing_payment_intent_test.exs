@@ -40,7 +40,8 @@ defmodule SparklineWeb.Api.V1.BillingPaymentIntentTest do
       mock_dodo_response = %{
         "id" => "sess_test_#{System.unique_integer([:positive])}",
         "checkout_url" => "https://checkout.dodopayments.com/session/test",
-        "payment_id" => nil  # CRITICAL: This was causing MatchError
+        # CRITICAL: This was causing MatchError
+        "payment_id" => nil
       }
 
       expect_dodo_create_checkout(mock_dodo_response)
@@ -56,7 +57,8 @@ defmodule SparklineWeb.Api.V1.BillingPaymentIntentTest do
       intent = PaymentIntent.get_pending_by_workspace(workspace.id)
       assert intent != nil
       assert intent.checkout_session_id == mock_dodo_response["id"]
-      assert intent.payment_id == nil  # Initially nil is valid
+      # Initially nil is valid
+      assert intent.payment_id == nil
       assert intent.status == "pending"
       assert intent.credits == 6
     end
@@ -72,7 +74,8 @@ defmodule SparklineWeb.Api.V1.BillingPaymentIntentTest do
       mock_dodo_response = %{
         "id" => "dodo_session_#{System.unique_integer([:positive])}",
         "checkout_url" => "https://checkout.dodopayments.com/session/test_123",
-        "payment_id" => nil  # Not available yet
+        # Not available yet
+        "payment_id" => nil
       }
 
       # Mock the Dodo provider call
@@ -84,7 +87,8 @@ defmodule SparklineWeb.Api.V1.BillingPaymentIntentTest do
       response_body = Jason.decode!(response.resp_body)
       assert response_body["checkout_url"] == mock_dodo_response["checkout_url"]
       assert response_body["package_id"] == "starter"
-      assert response_body["credits"] == 6  # Starter package
+      # Starter package
+      assert response_body["credits"] == 6
 
       # Verify intent was created and is pending
       intent = PaymentIntent.get_pending_by_workspace(workspace.id)
@@ -146,7 +150,8 @@ defmodule SparklineWeb.Api.V1.BillingPaymentIntentTest do
 
       # Verify balance unchanged (no double credit)
       final_balance = LedgerIntegration.get_balance(workspace.id)
-      assert Decimal.eq?(final_balance, Decimal.new(6))  # Still 6, not 12
+      # Still 6, not 12
+      assert Decimal.eq?(final_balance, Decimal.new(6))
 
       # Verify intent still in credited state
       final_intent = PaymentIntent.reload(intent)
@@ -210,7 +215,8 @@ defmodule SparklineWeb.Api.V1.BillingPaymentIntentTest do
           "payment_id" => "dodo_payment_#{System.unique_integer([:positive])}",
           "checkout_session_id" => mock_dodo_response["id"],
           "product_cart" => [
-            %{"product_id" => "p_pro_v1", "quantity" => 1}  # Wrong product!
+            # Wrong product!
+            %{"product_id" => "p_pro_v1", "quantity" => 1}
           ]
         }
       }

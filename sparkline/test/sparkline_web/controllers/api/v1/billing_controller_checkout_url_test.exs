@@ -15,11 +15,12 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutUrlTest do
     workspace = WorkspaceFixtures.workspace_fixture(user)
 
     # Create API key for the workspace
-    {:ok, api_key} = Sparkline.Billing.ApiKeyManager.create_api_key(
-      workspace,
-      "Test API Key",
-      ["billing:read", "billing:write"]
-    )
+    {:ok, api_key} =
+      Sparkline.Billing.ApiKeyManager.create_api_key(
+        workspace,
+        "Test API Key",
+        ["billing:read", "billing:write"]
+      )
 
     {:ok, workspace: workspace, api_key: api_key, user: user}
   end
@@ -67,18 +68,24 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutUrlTest do
       workspace: workspace,
       api_key: api_key
     } do
-      expected_url = "https://test.checkout.dodopayments.com/buy/pdt_test?session=sess_variation_test"
+      expected_url =
+        "https://test.checkout.dodopayments.com/buy/pdt_test?session=sess_variation_test"
 
       # Test case 1: Dodo returns only "checkout_url" field
       :meck.new(Sparkline.Billing.Providers.DodoClient, [:passthrough])
-      :meck.expect(Sparkline.Billing.Providers.DodoClient, :create_checkout_session,
-        fn(_workspace, _package_details, _success_url, _cancel_url) ->
-          {:ok, %{
-            "id" => "sess_variation_test",
-            "checkout_url" => expected_url,
-            "status" => "open"
-          }}
-        end)
+
+      :meck.expect(
+        Sparkline.Billing.Providers.DodoClient,
+        :create_checkout_session,
+        fn _workspace, _package_details, _success_url, _cancel_url ->
+          {:ok,
+           %{
+             "id" => "sess_variation_test",
+             "checkout_url" => expected_url,
+             "status" => "open"
+           }}
+        end
+      )
 
       try do
         response1 =
@@ -95,14 +102,19 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutUrlTest do
 
       # Test case 2: Dodo returns only "url" field
       :meck.new(Sparkline.Billing.Providers.DodoClient, [:passthrough])
-      :meck.expect(Sparkline.Billing.Providers.DodoClient, :create_checkout_session,
-        fn(_workspace, _package_details, _success_url, _cancel_url) ->
-          {:ok, %{
-            "id" => "sess_variation_test",
-            "url" => expected_url,
-            "status" => "open"
-          }}
-        end)
+
+      :meck.expect(
+        Sparkline.Billing.Providers.DodoClient,
+        :create_checkout_session,
+        fn _workspace, _package_details, _success_url, _cancel_url ->
+          {:ok,
+           %{
+             "id" => "sess_variation_test",
+             "url" => expected_url,
+             "status" => "open"
+           }}
+        end
+      )
 
       try do
         response2 =
@@ -127,20 +139,25 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutUrlTest do
       production_url = "https://checkout.dodopayments.com/buy/pdt_prod?session=sess_prod_123"
 
       # Mock production environment
-      Application.put_env(:sparkline, :dodo, [
+      Application.put_env(:sparkline, :dodo,
         api_key: "test_key",
         environment: :production
-      ])
+      )
 
       :meck.new(Sparkline.Billing.Providers.DodoClient, [:passthrough])
-      :meck.expect(Sparkline.Billing.Providers.DodoClient, :create_checkout_session,
-        fn(_workspace, _package_details, _success_url, _cancel_url) ->
-          {:ok, %{
-            "id" => "sess_prod_123",
-            "checkout_url" => production_url,
-            "status" => "open"
-          }}
-        end)
+
+      :meck.expect(
+        Sparkline.Billing.Providers.DodoClient,
+        :create_checkout_session,
+        fn _workspace, _package_details, _success_url, _cancel_url ->
+          {:ok,
+           %{
+             "id" => "sess_prod_123",
+             "checkout_url" => production_url,
+             "status" => "open"
+           }}
+        end
+      )
 
       try do
         response =
@@ -157,10 +174,10 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutUrlTest do
       after
         :meck.unload(Sparkline.Billing.Providers.DodoClient)
         # Reset to test environment
-        Application.put_env(:sparkline, :dodo, [
+        Application.put_env(:sparkline, :dodo,
           api_key: "test_key",
           environment: :test
-        ])
+        )
       end
     end
 
@@ -173,15 +190,21 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutUrlTest do
       manually_constructed_url = "https://example.com/manually-built-url"
 
       :meck.new(Sparkline.Billing.Providers.DodoClient, [:passthrough])
-      :meck.expect(Sparkline.Billing.Providers.DodoClient, :create_checkout_session,
-        fn(_workspace, _package_details, _success_url, _cancel_url) ->
+
+      :meck.expect(
+        Sparkline.Billing.Providers.DodoClient,
+        :create_checkout_session,
+        fn _workspace, _package_details, _success_url, _cancel_url ->
           # Simulate a broken implementation that manually constructs URLs
-          {:ok, %{
-            "id" => "sess_manual_123",
-            "checkout_url" => manually_constructed_url,  # This should NEVER happen!
-            "status" => "open"
-          }}
-        end)
+          {:ok,
+           %{
+             "id" => "sess_manual_123",
+             # This should NEVER happen!
+             "checkout_url" => manually_constructed_url,
+             "status" => "open"
+           }}
+        end
+      )
 
       try do
         response =
@@ -197,7 +220,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutUrlTest do
 
         # But we can add validation to detect non-Dodo URLs
         refute String.contains?(response["checkout_url"], "dodopayments.com"),
-          "Expected Dodo URL but got: #{response["checkout_url"]}"
+               "Expected Dodo URL but got: #{response["checkout_url"]}"
       after
         :meck.unload(Sparkline.Billing.Providers.DodoClient)
       end
@@ -207,7 +230,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutUrlTest do
   describe "Environment Configuration Tests" do
     test "runtime config correctly maps environments to domains" do
       # Test production mapping
-      Application.put_env(:sparkline, :dodo, [environment: :production])
+      Application.put_env(:sparkline, :dodo, environment: :production)
       config = Application.get_env(:sparkline, :dodo)
       assert config[:environment] == :production
 
@@ -223,7 +246,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerCheckoutUrlTest do
       assert base_url_test == "https://test.checkout.dodopayments.com"
 
       # Reset
-      Application.put_env(:sparkline, :dodo, [environment: :test])
+      Application.put_env(:sparkline, :dodo, environment: :test)
     end
   end
 end

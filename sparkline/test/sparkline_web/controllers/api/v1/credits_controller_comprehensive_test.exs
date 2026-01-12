@@ -27,10 +27,12 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
     # Use unique timestamp-based IDs to avoid conflicts
     unique_suffix = :os.system_time(:nanosecond)
     user = user_fixture(%{email: "credits_test_#{unique_suffix}@test.local"})
-    workspace = workspace_fixture(user, %{
-      slug: "credits-test-#{unique_suffix}",
-      name: "Credits Test #{unique_suffix}"
-    })
+
+    workspace =
+      workspace_fixture(user, %{
+        slug: "credits-test-#{unique_suffix}",
+        name: "Credits Test #{unique_suffix}"
+      })
 
     # Create workspace membership so LoadWorkspace can find it
     {:ok, _membership} =
@@ -66,7 +68,7 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
       assert "pro" in package_ids
 
       # Validate starter package structure
-      starter = Enum.find(packages, & &1["id"] == "starter")
+      starter = Enum.find(packages, &(&1["id"] == "starter"))
       assert starter["name"] == "Starter Package"
       assert is_integer(starter["credits"]) or is_float(starter["credits"])
       assert starter["credits"] == 6
@@ -74,7 +76,7 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
       assert starter["description"]
 
       # Validate pro package structure
-      pro = Enum.find(packages, & &1["id"] == "pro")
+      pro = Enum.find(packages, &(&1["id"] == "pro"))
       assert pro["name"] == "Pro Package"
       assert pro["credits"] == 25
     end
@@ -103,11 +105,12 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
 
   describe "POST /api/v1/credits/purchase" do
     test "creates checkout session for starter package using 'package' field", %{conn: conn} do
-      conn = post(conn, "/api/v1/credits/purchase", %{
-        "package" => "starter",
-        "success_url" => "https://example.com/success",
-        "cancel_url" => "https://example.com/cancel"
-      })
+      conn =
+        post(conn, "/api/v1/credits/purchase", %{
+          "package" => "starter",
+          "success_url" => "https://example.com/success",
+          "cancel_url" => "https://example.com/cancel"
+        })
 
       assert json = json_response(conn, 200)
       assert json["checkout_url"]
@@ -117,9 +120,10 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
     end
 
     test "creates checkout session for pro package", %{conn: conn} do
-      conn = post(conn, "/api/v1/credits/purchase", %{
-        "package" => "pro"
-      })
+      conn =
+        post(conn, "/api/v1/credits/purchase", %{
+          "package" => "pro"
+        })
 
       assert json = json_response(conn, 200)
       assert json["checkout_url"]
@@ -127,9 +131,10 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
     end
 
     test "returns error for invalid package", %{conn: conn} do
-      conn = post(conn, "/api/v1/credits/purchase", %{
-        "package" => "invalid_package"
-      })
+      conn =
+        post(conn, "/api/v1/credits/purchase", %{
+          "package" => "invalid_package"
+        })
 
       assert json = json_response(conn, 400)
       assert json["error"]["code"] == "invalid_package"
@@ -145,8 +150,9 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
     end
 
     test "returns 401 without authentication" do
-      conn = build_conn()
-      |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
 
       conn = post(conn, "/api/v1/credits/purchase", %{"package" => "starter"})
 
@@ -163,12 +169,13 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
       # Add some credits first
       payment_id = "test_payment_#{System.unique_integer([:positive])}"
 
-      {:ok, _} = LedgerIntegration.credit_purchase!(
-        workspace.id,
-        :basic,
-        payment_id,
-        provider: "test"
-      )
+      {:ok, _} =
+        LedgerIntegration.credit_purchase!(
+          workspace.id,
+          :basic,
+          payment_id,
+          provider: "test"
+        )
 
       conn = get(conn, "/api/v1/credits/balance")
 
@@ -181,12 +188,14 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
     test "balance is a valid number", %{conn: conn, workspace: workspace} do
       # Add credits
       payment_id = "test_payment_#{System.unique_integer([:positive])}"
-      {:ok, _} = LedgerIntegration.credit_purchase!(
-        workspace.id,
-        :basic,
-        payment_id,
-        provider: "test"
-      )
+
+      {:ok, _} =
+        LedgerIntegration.credit_purchase!(
+          workspace.id,
+          :basic,
+          payment_id,
+          provider: "test"
+        )
 
       conn = get(conn, "/api/v1/credits/balance")
 
@@ -200,12 +209,14 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
     test "includes last transaction when available", %{conn: conn, workspace: workspace} do
       # Add credits
       payment_id = "test_payment_#{System.unique_integer([:positive])}"
-      {:ok, _} = LedgerIntegration.credit_purchase!(
-        workspace.id,
-        :basic,
-        payment_id,
-        provider: "test"
-      )
+
+      {:ok, _} =
+        LedgerIntegration.credit_purchase!(
+          workspace.id,
+          :basic,
+          payment_id,
+          provider: "test"
+        )
 
       conn = get(conn, "/api/v1/credits/balance")
 
@@ -233,19 +244,21 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
 
   describe "POST /api/v1/credits/webhooks/credits" do
     test "processes checkout.session.completed event", %{workspace: workspace} do
-      conn = build_conn()
-      |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
 
       payment_id = "test_payment_#{System.unique_integer([:positive, :monotonic])}"
 
-      conn = post(conn, "/api/v1/credits/webhooks/credits", %{
-        "event" => "checkout.session.completed",
-        "data" => %{
-          "workspace_id" => workspace.id,
-          "plan_id" => "starter",
-          "payment_id" => payment_id
-        }
-      })
+      conn =
+        post(conn, "/api/v1/credits/webhooks/credits", %{
+          "event" => "checkout.session.completed",
+          "data" => %{
+            "workspace_id" => workspace.id,
+            "plan_id" => "starter",
+            "payment_id" => payment_id
+          }
+        })
 
       assert json = json_response(conn, 200)
       assert json["status"] == "processed"
@@ -258,19 +271,21 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
     end
 
     test "processes payment_intent.succeeded event", %{workspace: workspace} do
-      conn = build_conn()
-      |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
 
       payment_id = "test_payment_intent_#{System.unique_integer([:positive, :monotonic])}"
 
-      conn = post(conn, "/api/v1/credits/webhooks/credits", %{
-        "event" => "payment_intent.succeeded",
-        "data" => %{
-          "workspace_id" => workspace.id,
-          "plan_id" => "pro",
-          "payment_id" => payment_id
-        }
-      })
+      conn =
+        post(conn, "/api/v1/credits/webhooks/credits", %{
+          "event" => "payment_intent.succeeded",
+          "data" => %{
+            "workspace_id" => workspace.id,
+            "plan_id" => "pro",
+            "payment_id" => payment_id
+          }
+        })
 
       assert json = json_response(conn, 200)
       assert json["status"] == "processed"
@@ -284,15 +299,17 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
     end
 
     test "acknowledges unknown event types", %{workspace: workspace} do
-      conn = build_conn()
-      |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
 
-      conn = post(conn, "/api/v1/credits/webhooks/credits", %{
-        "event" => "unknown.event.type",
-        "data" => %{
-          "workspace_id" => workspace.id
-        }
-      })
+      conn =
+        post(conn, "/api/v1/credits/webhooks/credits", %{
+          "event" => "unknown.event.type",
+          "data" => %{
+            "workspace_id" => workspace.id
+          }
+        })
 
       assert json = json_response(conn, 200)
       assert json["status"] == "received"
@@ -300,47 +317,54 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
     end
 
     test "returns error for missing required data fields", %{workspace: _workspace} do
-      conn = build_conn()
-      |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
 
       # Missing workspace_id and plan_id
-      conn = post(conn, "/api/v1/credits/webhooks/credits", %{
-        "event" => "checkout.session.completed",
-        "data" => %{
-          "payment_id" => "test_123"
-        }
-      })
+      conn =
+        post(conn, "/api/v1/credits/webhooks/credits", %{
+          "event" => "checkout.session.completed",
+          "data" => %{
+            "payment_id" => "test_123"
+          }
+        })
 
       assert json = json_response(conn, 400)
       assert json["error"]["code"] == "webhook_error"
     end
 
     test "returns error for invalid webhook payload", %{} do
-      conn = build_conn()
-      |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
 
-      conn = post(conn, "/api/v1/credits/webhooks/credits", %{
-        "invalid" => "payload"
-      })
+      conn =
+        post(conn, "/api/v1/credits/webhooks/credits", %{
+          "invalid" => "payload"
+        })
 
       assert json = json_response(conn, 400)
       assert json["error"]["code"] == "webhook_error"
     end
 
     test "maps starter to basic plan internally", %{workspace: workspace} do
-      conn = build_conn()
-      |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
 
       payment_id = "test_starter_map_#{System.unique_integer([:positive, :monotonic])}"
 
-      conn = post(conn, "/api/v1/credits/webhooks/credits", %{
-        "event" => "checkout.session.completed",
-        "data" => %{
-          "workspace_id" => workspace.id,
-          "plan_id" => "starter",  # External name
-          "payment_id" => payment_id
-        }
-      })
+      conn =
+        post(conn, "/api/v1/credits/webhooks/credits", %{
+          "event" => "checkout.session.completed",
+          "data" => %{
+            "workspace_id" => workspace.id,
+            # External name
+            "plan_id" => "starter",
+            "payment_id" => payment_id
+          }
+        })
 
       assert json = json_response(conn, 200)
       assert json["status"] == "processed"
@@ -352,19 +376,22 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
     end
 
     test "maps pro to standard plan internally", %{workspace: workspace} do
-      conn = build_conn()
-      |> put_req_header("content-type", "application/json")
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
 
       payment_id = "test_pro_map_#{System.unique_integer([:positive, :monotonic])}"
 
-      conn = post(conn, "/api/v1/credits/webhooks/credits", %{
-        "event" => "checkout.session.completed",
-        "data" => %{
-          "workspace_id" => workspace.id,
-          "plan_id" => "pro",  # External name
-          "payment_id" => payment_id
-        }
-      })
+      conn =
+        post(conn, "/api/v1/credits/webhooks/credits", %{
+          "event" => "checkout.session.completed",
+          "data" => %{
+            "workspace_id" => workspace.id,
+            # External name
+            "plan_id" => "pro",
+            "payment_id" => payment_id
+          }
+        })
 
       assert json = json_response(conn, 200)
       assert json["status"] == "processed"
@@ -392,28 +419,33 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
       assert length(packages) >= 2
 
       # Step 2: Initiate purchase for starter package
-      purchase_conn = post(conn, "/api/v1/credits/purchase", %{
-        "package" => "starter"
-      })
+      purchase_conn =
+        post(conn, "/api/v1/credits/purchase", %{
+          "package" => "starter"
+        })
+
       assert purchase_json = json_response(purchase_conn, 200)
       assert purchase_json["checkout_url"]
       session_id = purchase_json["session_id"]
 
       # Step 3: Simulate webhook callback (payment success)
       payment_id = "e2e_webhook_#{System.unique_integer([:positive, :monotonic])}"
-      webhook_conn = post(
-        build_conn() |> put_req_header("content-type", "application/json"),
-        "/api/v1/credits/webhooks/credits",
-        %{
-          "event" => "checkout.session.completed",
-          "data" => %{
-            "workspace_id" => workspace.id,
-            "plan_id" => "starter",
-            "payment_id" => payment_id,
-            "session_id" => session_id
+
+      webhook_conn =
+        post(
+          build_conn() |> put_req_header("content-type", "application/json"),
+          "/api/v1/credits/webhooks/credits",
+          %{
+            "event" => "checkout.session.completed",
+            "data" => %{
+              "workspace_id" => workspace.id,
+              "plan_id" => "starter",
+              "payment_id" => payment_id,
+              "session_id" => session_id
+            }
           }
-        }
-      )
+        )
+
       assert webhook_json = json_response(webhook_conn, 200)
       assert webhook_json["status"] == "processed"
 
@@ -423,6 +455,7 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
 
       # Balance should be >= 6 (from starter package)
       balance = balance_json["balance"]
+
       cond do
         is_number(balance) -> assert balance >= 6
         is_binary(balance) -> assert String.to_float(balance) >= 6.0
@@ -446,9 +479,10 @@ defmodule SparklineWeb.Api.V1.CreditsControllerComprehensiveTest do
     end
 
     test "error codes are machine-readable strings", %{conn: conn} do
-      conn = post(conn, "/api/v1/credits/purchase", %{
-        "package" => "nonexistent"
-      })
+      conn =
+        post(conn, "/api/v1/credits/purchase", %{
+          "package" => "nonexistent"
+        })
 
       assert json = json_response(conn, 400)
       error_code = json["error"]["code"]

@@ -13,23 +13,33 @@ defmodule Sparkline.Billing.Providers.DodoClientMetadataTest do
     test "stringify_map/1 converts all values to strings" do
       # Test with mixed types that caused production errors
       input = %{
-        credits: 6,                    # Integer - this was the culprit
-        environment: :test,            # Atom
-        workspace_id: "ws_123",        # Already a string
-        package_id: "pkg_456",         # Already a string
-        amount: 1000,                  # Integer
-        boolean_val: true,             # Boolean
-        nil_val: nil,                  # Nil value
-        float_val: 99.99              # Float
+        # Integer - this was the culprit
+        credits: 6,
+        # Atom
+        environment: :test,
+        # Already a string
+        workspace_id: "ws_123",
+        # Already a string
+        package_id: "pkg_456",
+        # Integer
+        amount: 1000,
+        # Boolean
+        boolean_val: true,
+        # Nil value
+        nil_val: nil,
+        # Float
+        float_val: 99.99
       }
 
       # Access the private function for testing
       # Note: We're testing a critical private function that prevents production errors
       {:module, mod} = Code.ensure_compiled(DodoClient)
+
       stringify_map = fn map ->
         # Reimplement the same logic as the private function for testing
         Map.new(map, fn {k, v} -> {k, to_string(v)} end)
       end
+
       result = stringify_map.(input)
 
       # All values should be strings
@@ -42,7 +52,6 @@ defmodule Sparkline.Billing.Providers.DodoClientMetadataTest do
       assert result.nil_val == ""
       assert result.float_val == "99.99"
     end
-
   end
 
   describe "simulated mode metadata handling" do
@@ -60,17 +69,19 @@ defmodule Sparkline.Billing.Providers.DodoClientMetadataTest do
       package_details = %{
         product_id: "price_50_credits",
         price: 500,
-        credits: 50,  # Integer that should not cause issues in simulate mode
+        # Integer that should not cause issues in simulate mode
+        credits: 50,
         currency: "usd"
       }
 
       # Should succeed without errors
-      result = DodoClient.create_checkout_session(
-        workspace,
-        package_details,
-        "https://example.com/success",
-        "https://example.com/cancel"
-      )
+      result =
+        DodoClient.create_checkout_session(
+          workspace,
+          package_details,
+          "https://example.com/success",
+          "https://example.com/cancel"
+        )
 
       assert {:ok, response} = result
       assert response["mode"] == "simulated"
@@ -82,9 +93,11 @@ defmodule Sparkline.Billing.Providers.DodoClientMetadataTest do
   describe "edge cases" do
     test "handles empty metadata map" do
       input = %{}
+
       stringify_map = fn map ->
         Map.new(map, fn {k, v} -> {k, to_string(v)} end)
       end
+
       result = stringify_map.(input)
       assert result == %{}
     end
@@ -93,7 +106,8 @@ defmodule Sparkline.Billing.Providers.DodoClientMetadataTest do
       # While we don't expect nested maps in metadata, test defensive behavior
       input = %{
         simple: "value",
-        nested: %{inner: "data"}  # Would need special handling
+        # Would need special handling
+        nested: %{inner: "data"}
       }
 
       stringify_map = fn map ->
@@ -102,6 +116,7 @@ defmodule Sparkline.Billing.Providers.DodoClientMetadataTest do
           {k, v} -> {k, to_string(v)}
         end)
       end
+
       result = stringify_map.(input)
       assert result.simple == "value"
       # Nested map gets inspected/stringified as a whole
@@ -121,6 +136,7 @@ defmodule Sparkline.Billing.Providers.DodoClientMetadataTest do
       stringify_map = fn map ->
         Map.new(map, fn {k, v} -> {k, to_string(v)} end)
       end
+
       result = stringify_map.(input)
       assert result.special == "test@example.com"
       assert result.unicode == "测试"

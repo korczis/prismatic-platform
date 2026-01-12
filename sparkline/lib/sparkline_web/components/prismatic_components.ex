@@ -62,7 +62,7 @@ defmodule SparklineWeb.PrismaticComponents do
         width_class,
         assigns.class
       ]
-      |> Enum.filter(& &1 != "")
+      |> Enum.filter(&(&1 != ""))
       |> Enum.join(" ")
 
     assigns = assign(assigns, :computed_classes, classes)
@@ -101,13 +101,14 @@ defmodule SparklineWeb.PrismaticComponents do
   slot :footer
 
   def prismatic_card(assigns) do
-    shadow_class = case assigns.shadow do
-      "regular" -> "shadow"
-      "large" -> "shadow-lg"
-      "xl" -> "shadow-xl"
-      "none" -> ""
-      _ -> "shadow-sm"
-    end
+    shadow_class =
+      case assigns.shadow do
+        "regular" -> "shadow"
+        "large" -> "shadow-lg"
+        "xl" -> "shadow-xl"
+        "none" -> ""
+        _ -> "shadow-sm"
+      end
 
     classes =
       [

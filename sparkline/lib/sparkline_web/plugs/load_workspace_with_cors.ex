@@ -24,6 +24,7 @@ defmodule SparklineWeb.Plugs.LoadWorkspaceWithCORS do
         [workspace_id | _] when workspace_id != "" ->
           # Add the header value to params so LoadWorkspace can use it
           %{conn | params: Map.put(conn.params, "workspace_id", workspace_id)}
+
         _ ->
           conn
       end

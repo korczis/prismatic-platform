@@ -17,7 +17,8 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationRealTest do
       }
 
       # Raw body EXACTLY as sent by Dodo (no modifications)
-      raw_body = ~s({"business_id":"bus_P3SXLcppjXgagmHS","data":{"billing":{"city":"New York","country":"US","state":"New York","street":"New York, New York","zipcode":"0"},"brand_id":"bus_P3SXLcppjXgagmHS","business_id":"bus_P3SXLcppjXgagmHS","card_issuing_country":"GB","card_last_four":"4242","card_network":"VISA","card_type":"CREDIT","checkout_session_id":"cks_stst1231","created_at":"2025-08-04T05:30:31.152232Z","currency":"USD","customer":{"customer_id":"cus_8VbC6JDZzPEqfB","email":"test@acme.com","metadata":{},"name":"Test user","phone_number":"+15555550100"},"digital_products_delivered":false,"discount_id":null,"disputes":[],"error_code":null,"error_message":null,"invoice_id":"inv_2IsUnWGtRKFLxk7xAQeyt","metadata":{},"payload_type":"Payment","payment_id":"pay_2IjeQm4hqU6RA4Z4kwDee","payment_link":"https://test.checkout.dodopayments.com/cbq","payment_method":"card","payment_method_type":null,"product_cart":[{"product_id":"pdt_e9mUw084cWnu0tz","quantity":1}],"refunds":[],"settlement_amount":400,"settlement_currency":"USD","settlement_tax":null,"status":"succeeded","subscription_id":null,"tax":null,"total_amount":400,"updated_at":null},"timestamp":"2025-08-04T05:30:45.182629Z","type":"payment.succeeded"})
+      raw_body =
+        ~s({"business_id":"bus_P3SXLcppjXgagmHS","data":{"billing":{"city":"New York","country":"US","state":"New York","street":"New York, New York","zipcode":"0"},"brand_id":"bus_P3SXLcppjXgagmHS","business_id":"bus_P3SXLcppjXgagmHS","card_issuing_country":"GB","card_last_four":"4242","card_network":"VISA","card_type":"CREDIT","checkout_session_id":"cks_stst1231","created_at":"2025-08-04T05:30:31.152232Z","currency":"USD","customer":{"customer_id":"cus_8VbC6JDZzPEqfB","email":"test@acme.com","metadata":{},"name":"Test user","phone_number":"+15555550100"},"digital_products_delivered":false,"discount_id":null,"disputes":[],"error_code":null,"error_message":null,"invoice_id":"inv_2IsUnWGtRKFLxk7xAQeyt","metadata":{},"payload_type":"Payment","payment_id":"pay_2IjeQm4hqU6RA4Z4kwDee","payment_link":"https://test.checkout.dodopayments.com/cbq","payment_method":"card","payment_method_type":null,"product_cart":[{"product_id":"pdt_e9mUw084cWnu0tz","quantity":1}],"refunds":[],"settlement_amount":400,"settlement_currency":"USD","settlement_tax":null,"status":"succeeded","subscription_id":null,"tax":null,"total_amount":400,"updated_at":null},"timestamp":"2025-08-04T05:30:45.182629Z","type":"payment.succeeded"})
 
       # Webhook secret from Dodo
       secret = "whsec_kb15vuOvPQRj9WB/uEadJsQdJNcUZXwU"
@@ -27,31 +28,37 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationRealTest do
       # Note: In production, we may want to make timestamp validation configurable
       # For now, let's test with a timestamp that's recent
       current_timestamp = System.system_time(:second)
-      recent_timestamp = Integer.to_string(current_timestamp - 30) # 30 seconds ago
+      # 30 seconds ago
+      recent_timestamp = Integer.to_string(current_timestamp - 30)
 
       # Update headers with recent timestamp for testing
       test_headers = Map.put(headers, "webhook-timestamp", recent_timestamp)
 
       # Generate new signature for the recent timestamp
-      new_signature = WebhookVerification.generate_test_signature(
-        headers["webhook-id"],
-        recent_timestamp,
-        raw_body,
-        secret
-      )
+      new_signature =
+        WebhookVerification.generate_test_signature(
+          headers["webhook-id"],
+          recent_timestamp,
+          raw_body,
+          secret
+        )
+
       test_headers = Map.put(test_headers, "webhook-signature", new_signature)
 
       # Test with recent timestamp (should pass)
       result = WebhookVerification.verify_signature(raw_body, test_headers, secret)
-      assert result == :ok, "Expected signature verification to succeed with fixed secret processing"
+
+      assert result == :ok,
+             "Expected signature verification to succeed with fixed secret processing"
 
       # Also test signature generation for completeness
-      generated_signature = WebhookVerification.generate_test_signature(
-        headers["webhook-id"],
-        headers["webhook-timestamp"],
-        raw_body,
-        secret
-      )
+      generated_signature =
+        WebhookVerification.generate_test_signature(
+          headers["webhook-id"],
+          headers["webhook-timestamp"],
+          raw_body,
+          secret
+        )
 
       assert generated_signature == headers["webhook-signature"],
              "Generated signature should match Dodo's expected format"
@@ -65,7 +72,8 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerificationRealTest do
       secret = "whsec_kb15vuOvPQRj9WB/uEadJsQdJNcUZXwU"
 
       # Generate signature
-      signature = WebhookVerification.generate_test_signature(webhook_id, timestamp, raw_body, secret)
+      signature =
+        WebhookVerification.generate_test_signature(webhook_id, timestamp, raw_body, secret)
 
       # Should have v1, prefix
       assert String.starts_with?(signature, "v1,")

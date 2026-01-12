@@ -28,7 +28,8 @@ defmodule TestDodoCheckout do
     # Create package details
     package_details = %{
       product_id: "prod_starter_500",
-      price: 999,  # $9.99
+      # $9.99
+      price: 999,
       currency: "USD",
       credits: 500
     }
@@ -48,11 +49,11 @@ defmodule TestDodoCheckout do
 
     # Create checkout session
     case Sparkline.Billing.Providers.DodoClient.create_checkout_session(
-      workspace,
-      package_details,
-      success_url,
-      cancel_url
-    ) do
+           workspace,
+           package_details,
+           success_url,
+           cancel_url
+         ) do
       {:ok, response} ->
         IO.puts("\n✅ SUCCESS! Checkout session created\n")
         IO.puts("📋 Response JSON:")
@@ -63,7 +64,7 @@ defmodule TestDodoCheckout do
         |> Jason.encode!(pretty: true)
         |> IO.puts()
 
-        IO.puts("\n" <> "=" |> String.duplicate(60))
+        IO.puts(("\n" <> "=") |> String.duplicate(60))
 
         # Highlight the fixed URL
         checkout_url = response["checkout_url"]
@@ -85,7 +86,7 @@ defmodule TestDodoCheckout do
         IO.inspect(reason, label: "Reason")
     end
 
-    IO.puts("\n" <> "=" |> String.duplicate(60))
+    IO.puts(("\n" <> "=") |> String.duplicate(60))
     IO.puts("\n✨ Test complete!\n")
   end
 end

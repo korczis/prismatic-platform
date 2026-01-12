@@ -25,7 +25,8 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
   - :ok if signature is valid
   - {:error, reason} if verification fails
   """
-  def verify_signature(raw_body, headers, secret) when is_binary(raw_body) and is_binary(secret) do
+  def verify_signature(raw_body, headers, secret)
+      when is_binary(raw_body) and is_binary(secret) do
     with {:ok, webhook_id} <- get_header(headers, "webhook-id"),
          {:ok, webhook_timestamp} <- get_header(headers, "webhook-timestamp"),
          {:ok, webhook_signature} <- get_header(headers, "webhook-signature"),
@@ -39,6 +40,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
           reason: reason,
           webhook_id: headers["webhook-id"]
         )
+
         error
     end
   end
@@ -49,19 +51,23 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
 
   # Extract header value (case-insensitive)
   defp get_header(headers, header_name) do
-    result = case headers[header_name] do
-      nil ->
-        # Try with different cases
-        normalized_key = String.downcase(header_name)
-        case find_header_case_insensitive(headers, normalized_key) do
-          nil ->
-            {:error, "missing_header_#{header_name}"}
-          value ->
-            {:ok, value}
-        end
-      value ->
-        {:ok, value}
-    end
+    result =
+      case headers[header_name] do
+        nil ->
+          # Try with different cases
+          normalized_key = String.downcase(header_name)
+
+          case find_header_case_insensitive(headers, normalized_key) do
+            nil ->
+              {:error, "missing_header_#{header_name}"}
+
+            value ->
+              {:ok, value}
+          end
+
+        value ->
+          {:ok, value}
+      end
 
     result
   end
@@ -102,6 +108,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
             tolerance_seconds: tolerance,
             environment: Application.get_env(:sparkline, :environment, :prod)
           )
+
           {:error, :timestamp_too_old}
         else
           if age < -30 do
@@ -110,11 +117,13 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
               age_seconds: age,
               environment: Application.get_env(:sparkline, :environment, :prod)
             )
+
             {:error, :timestamp_from_future}
           else
             :ok
           end
         end
+
       _ ->
         {:error, :invalid_timestamp_format}
     end
@@ -123,10 +132,14 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
   # Get environment-specific timestamp tolerance
   defp get_timestamp_tolerance() do
     case Application.get_env(:sparkline, :environment, :prod) do
-      :test -> 1800  # 30 minutes for test environment
-      :dev -> 1800   # 30 minutes for dev environment
-      :staging -> 1800  # 30 minutes for staging environment
-      _ -> 300  # 5 minutes for production (default, secure)
+      # 30 minutes for test environment
+      :test -> 1800
+      # 30 minutes for dev environment
+      :dev -> 1800
+      # 30 minutes for staging environment
+      :staging -> 1800
+      # 5 minutes for production (default, secure)
+      _ -> 300
     end
   end
 
@@ -155,7 +168,6 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
     # Compute expected signature
     expected_signature = compute_signature(signed_payload, processed_secret)
 
-
     # Parse signatures from header (may be multiple)
     signatures = parse_signatures(signature_header)
 
@@ -175,41 +187,41 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
 
   # Parse signatures from header
   defp parse_signatures(signature_header) do
-
-    parsed = signature_header
-    |> String.split(" ", trim: true)
-    |> Enum.map(&extract_signature_value/1)
-    |> Enum.filter(&(&1 != nil))
-
+    parsed =
+      signature_header
+      |> String.split(" ", trim: true)
+      |> Enum.map(&extract_signature_value/1)
+      |> Enum.filter(&(&1 != nil))
 
     parsed
   end
 
   # Extract signature value from versioned format (e.g., "v1,signature" or "v1=signature")
   defp extract_signature_value(signature_str) do
+    result =
+      cond do
+        # Handle "v1,signature" format (Dodo's actual format)
+        String.contains?(signature_str, ",") ->
+          case String.split(signature_str, ",", parts: 2) do
+            [_version, value] ->
+              # IMPORTANT: Trim any whitespace
+              String.trim(value)
 
-    result = cond do
-      # Handle "v1,signature" format (Dodo's actual format)
-      String.contains?(signature_str, ",") ->
-        case String.split(signature_str, ",", parts: 2) do
-          [_version, value] ->
-            String.trim(value)  # IMPORTANT: Trim any whitespace
-          _ ->
-            signature_str
-        end
+            _ ->
+              signature_str
+          end
 
-      # Handle "v1=signature" format (alternative format)
-      String.contains?(signature_str, "=") ->
-        case String.split(signature_str, "=", parts: 2) do
-          [_version, value] -> String.trim(value)
-          _ -> signature_str
-        end
+        # Handle "v1=signature" format (alternative format)
+        String.contains?(signature_str, "=") ->
+          case String.split(signature_str, "=", parts: 2) do
+            [_version, value] -> String.trim(value)
+            _ -> signature_str
+          end
 
-      # Raw signature without version prefix
-      true ->
-        signature_str
-    end
-
+        # Raw signature without version prefix
+        true ->
+          signature_str
+      end
 
     result
   end
@@ -227,10 +239,11 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
       a_bytes = :erlang.binary_to_list(a)
       b_bytes = :erlang.binary_to_list(b)
 
-      result = Enum.zip(a_bytes, b_bytes)
-      |> Enum.reduce(0, fn {x, y}, acc ->
-        acc ||| bxor(x, y)
-      end)
+      result =
+        Enum.zip(a_bytes, b_bytes)
+        |> Enum.reduce(0, fn {x, y}, acc ->
+          acc ||| bxor(x, y)
+        end)
 
       result == 0
     else
@@ -261,6 +274,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookVerification do
     case Base.decode64(secret_without_prefix) do
       {:ok, decoded_secret} ->
         decoded_secret
+
       :error ->
         # Fallback to using the secret as-is if decoding fails
         Logger.warning("Failed to decode webhook secret, using as-is")

@@ -1049,13 +1049,15 @@ defmodule SparklineWeb.Schemas.BillingApi do
           type: :string,
           format: :uri,
           description: "Payment provider checkout URL (backward compatibility)",
-          example: "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI"
+          example:
+            "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI"
         },
         checkout_url: %Schema{
           type: :string,
           format: :uri,
           description: "Payment provider checkout URL (preferred field name)",
-          example: "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI"
+          example:
+            "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI"
         },
         expires_at: %Schema{
           type: :string,
@@ -1066,8 +1068,10 @@ defmodule SparklineWeb.Schemas.BillingApi do
       },
       example: %{
         session_id: "sess_Mn4CvZJXTI",
-        url: "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI",
-        checkout_url: "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI",
+        url:
+          "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI",
+        checkout_url:
+          "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI",
         expires_at: "2026-01-11T12:34:56Z"
       }
     })
@@ -1492,6 +1496,168 @@ defmodule SparklineWeb.Schemas.BillingApi do
         details: %{
           plan_id: "unknown",
           available_plans: ["free", "startup", "professional", "enterprise"]
+        }
+      }
+    })
+  end
+
+  defmodule PurchaseData do
+    @moduledoc """
+    Individual purchase/payment data.
+
+    Represents a single credit package purchase with payment status and package details.
+    """
+
+    OpenApiSpex.schema(%{
+      title: "PurchaseData",
+      description: "Individual purchase data",
+      type: :object,
+      required: [:id, :status, :created_at, :package, :provider],
+      properties: %{
+        id: %Schema{
+          type: :string,
+          format: :uuid,
+          description: "Purchase identifier (PaymentIntent ID)",
+          example: "01234567-89ab-cdef-0123-456789abcdef"
+        },
+        status: %Schema{
+          type: :string,
+          enum: ["pending", "credited", "failed", "canceled"],
+          description: "Purchase status",
+          example: "credited"
+        },
+        created_at: %Schema{
+          type: :string,
+          format: :"date-time",
+          description: "Purchase creation timestamp",
+          example: "2025-01-12T10:30:00Z"
+        },
+        package: %Schema{
+          type: :object,
+          description: "Credit package details",
+          required: [:name, :credits, :currency],
+          properties: %{
+            name: %Schema{
+              type: :string,
+              description: "Package display name",
+              example: "Starter Package"
+            },
+            credits: %Schema{
+              type: :integer,
+              description: "Number of credits in package",
+              example: 6
+            },
+            price: %Schema{
+              type: :number,
+              format: :decimal,
+              description: "Package price in currency units",
+              example: 10.00,
+              nullable: true
+            },
+            currency: %Schema{
+              type: :string,
+              description: "ISO 4217 currency code",
+              example: "USD"
+            }
+          }
+        },
+        provider: %Schema{
+          type: :string,
+          description: "Payment provider",
+          example: "dodo"
+        }
+      },
+      example: %{
+        id: "01234567-89ab-cdef-0123-456789abcdef",
+        status: "credited",
+        created_at: "2025-01-12T10:30:00Z",
+        package: %{
+          name: "Starter Package",
+          credits: 6,
+          price: 10.00,
+          currency: "USD"
+        },
+        provider: "dodo"
+      }
+    })
+  end
+
+  defmodule PurchasesResponse do
+    @moduledoc """
+    Response schema for purchases endpoint.
+
+    Returns recent credit purchases with cursor-based pagination.
+    """
+
+    OpenApiSpex.schema(%{
+      title: "PurchasesResponse",
+      description: "Purchase history response with cursor pagination",
+      type: :object,
+      required: [:workspace_id, :purchases, :pagination],
+      properties: %{
+        workspace_id: %Schema{
+          type: :string,
+          format: :uuid,
+          description: "Workspace identifier",
+          example: "01234567-89ab-cdef-0123-456789abcdef"
+        },
+        purchases: %Schema{
+          type: :array,
+          description: "List of purchases, ordered by most recent first",
+          items: %OpenApiSpex.Reference{"$ref": "#/components/schemas/PurchaseData"}
+        },
+        pagination: %Schema{
+          type: :object,
+          description: "Pagination metadata",
+          required: [:has_more],
+          properties: %{
+            has_more: %Schema{
+              type: :boolean,
+              description: "Whether more results are available",
+              example: true
+            },
+            next_cursor: %Schema{
+              type: :string,
+              description: "Cursor for next page (opaque string)",
+              example:
+                "eyJ0IjoiMjAyNS0wMS0xMlQxMDozMDowMFoiLCJpZCI6IjAxMjM0NTY3LTg5YWItY2RlZi0wMTIzLTQ1Njc4OWFiY2RlZiJ9",
+              nullable: true
+            }
+          }
+        }
+      },
+      example: %{
+        workspace_id: "01234567-89ab-cdef-0123-456789abcdef",
+        purchases: [
+          %{
+            id: "11111111-2222-3333-4444-555555555555",
+            status: "credited",
+            created_at: "2025-01-12T10:30:00Z",
+            package: %{
+              name: "Pro Package",
+              credits: 25,
+              price: 30.00,
+              currency: "USD"
+            },
+            provider: "dodo"
+          },
+          %{
+            id: "22222222-3333-4444-5555-666666666666",
+            status: "pending",
+            created_at: "2025-01-11T15:45:00Z",
+            package: %{
+              name: "Starter Package",
+              credits: 6,
+              price: 10.00,
+              currency: "USD"
+            },
+            provider: "dodo"
+          }
+        ],
+        pagination: %{
+          has_more: true,
+          next_cursor:
+            "eyJ0IjoiMjAyNS0wMS0xMVQxNTo0NTowMFoiLCJpZCI6IjIyMjIyMjIyLTMzMzMtNDQ0NC01NTU1LTY2NjY2NjY2NjY2NiJ9"
         }
       }
     })

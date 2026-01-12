@@ -18,16 +18,20 @@ defmodule SparklineWeb.Api.CounterfactualsIntegrationTest do
     workspace = create_workspace(%{owner_id: user.id})
 
     # Generate a test API key for the workspace
-    {:ok, api_key} = Sparkline.ApiKeys.create_api_key(workspace.id, %{
-      name: "Test API Key",
-      scopes: ["analyze:create", "analyze:read"]
-    })
+    {:ok, api_key} =
+      Sparkline.ApiKeys.create_api_key(workspace.id, %{
+        name: "Test API Key",
+        scopes: ["analyze:create", "analyze:read"]
+      })
 
     %{user: user, workspace: workspace, api_key: api_key}
   end
 
   describe "API counterfactual exposure" do
-    test "POST /api/sparkline/v1/analyze exposes all counterfactuals", %{conn: conn, api_key: api_key} do
+    test "POST /api/sparkline/v1/analyze exposes all counterfactuals", %{
+      conn: conn,
+      api_key: api_key
+    } do
       # Content designed to generate multiple counterfactuals
       request_body = %{
         "content" => "Check out our new product launch today",

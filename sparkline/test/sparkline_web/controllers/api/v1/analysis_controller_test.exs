@@ -318,6 +318,7 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
 
       # Create different workspace with API key
       api_workspace_id = Ecto.UUID.generate()
+
       {:ok, _api_key, raw_key} =
         Auth.create_api_key(api_workspace_id, %{
           name: "API Key for different workspace"
@@ -331,7 +332,8 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
         build_conn()
         |> put_req_header("accept", "application/json")
         |> put_req_header("authorization", "Bearer #{token}")
-        |> put_req_header("x-api-key", raw_key)  # Also provide API key
+        # Also provide API key
+        |> put_req_header("x-api-key", raw_key)
         |> get(~p"/api/v1/analyses")
 
       # Should succeed with JWT authentication

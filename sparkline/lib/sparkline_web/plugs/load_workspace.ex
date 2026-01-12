@@ -68,9 +68,7 @@ defmodule SparklineWeb.Plugs.LoadWorkspace do
         workspace ->
           # Verify user has access
           if Workspace.user_has_access?(user, workspace) do
-            Logger.debug(
-              "Loaded workspace #{workspace.id} from params for user #{user.id}"
-            )
+            Logger.debug("Loaded workspace #{workspace.id} from params for user #{user.id}")
             workspace
           else
             Logger.warning("User #{user.id} lacks access to workspace #{workspace_id}")

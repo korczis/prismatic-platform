@@ -36,8 +36,7 @@ defmodule SparklineWeb.EmailTestController do
     security: [%{"ApiKeyBearerAuth" => []}],
     request_body:
       {"Email test request", "application/json",
-       %OpenApiSpex.Reference{"$ref": "#/components/schemas/TestEmailRequest"},
-       required: true},
+       %OpenApiSpex.Reference{"$ref": "#/components/schemas/TestEmailRequest"}, required: true},
     responses: %{
       200 =>
         {"Email sent successfully", "application/json",

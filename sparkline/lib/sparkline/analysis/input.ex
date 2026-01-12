@@ -36,7 +36,16 @@ defmodule Sparkline.Analysis.Input do
   # These are the canonical platform names after normalization
   @canonical_platforms ["x", "linkedin", "instagram", "tiktok", "facebook"]
   # These are the accepted input values (including aliases)
-  @valid_platforms ["x", "linkedin", "instagram", "tiktok", "facebook", "threads", "twitter", "fb"]
+  @valid_platforms [
+    "x",
+    "linkedin",
+    "instagram",
+    "tiktok",
+    "facebook",
+    "threads",
+    "twitter",
+    "fb"
+  ]
 
   @doc """
   Creates a canonical input from request parameters.

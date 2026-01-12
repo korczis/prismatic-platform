@@ -15,12 +15,13 @@ defmodule Sparkline.Billing.Providers.DodoTest do
       success_url = "https://example.com/success"
       cancel_url = "https://example.com/cancel"
 
-      assert {:ok, session} = Dodo.create_checkout_session(
-        workspace,
-        "starter",
-        success_url,
-        cancel_url
-      )
+      assert {:ok, session} =
+               Dodo.create_checkout_session(
+                 workspace,
+                 "starter",
+                 success_url,
+                 cancel_url
+               )
 
       assert session.workspace_id == workspace.id
       assert session.package_id == "starter"
@@ -30,7 +31,8 @@ defmodule Sparkline.Billing.Providers.DodoTest do
       assert session.currency == "USD"
       assert session.success_url == success_url
       assert session.cancel_url == cancel_url
-      assert session.status in ["pending", "open"]  # Both are valid initial states
+      # Both are valid initial states
+      assert session.status in ["pending", "open"]
       # Verify correct test environment subdomain and URL format
       assert session.url =~ "checkout.dodopayments.com"
       assert session.url =~ "/buy/pdt_0NVgfw3xekACXtEBDfnWf"
@@ -43,12 +45,13 @@ defmodule Sparkline.Billing.Providers.DodoTest do
       success_url = "https://example.com/success"
       cancel_url = "https://example.com/cancel"
 
-      assert {:ok, session} = Dodo.create_checkout_session(
-        workspace,
-        "pro",
-        success_url,
-        cancel_url
-      )
+      assert {:ok, session} =
+               Dodo.create_checkout_session(
+                 workspace,
+                 "pro",
+                 success_url,
+                 cancel_url
+               )
 
       assert session.workspace_id == workspace.id
       assert session.package_id == "pro"
@@ -58,7 +61,8 @@ defmodule Sparkline.Billing.Providers.DodoTest do
       assert session.currency == "USD"
       assert session.success_url == success_url
       assert session.cancel_url == cancel_url
-      assert session.status in ["pending", "open"]  # Both are valid initial states
+      # Both are valid initial states
+      assert session.status in ["pending", "open"]
       # Verify correct test environment subdomain and URL format
       assert session.url =~ "checkout.dodopayments.com"
       assert session.url =~ "/buy/pdt_0NW0UkePdYk623AZeRwpZ"
@@ -71,24 +75,26 @@ defmodule Sparkline.Billing.Providers.DodoTest do
       success_url = "https://example.com/success"
       cancel_url = "https://example.com/cancel"
 
-      assert {:error, :invalid_package} = Dodo.create_checkout_session(
-        workspace,
-        "invalid_package",
-        success_url,
-        cancel_url
-      )
+      assert {:error, :invalid_package} =
+               Dodo.create_checkout_session(
+                 workspace,
+                 "invalid_package",
+                 success_url,
+                 cancel_url
+               )
     end
 
     test "checkout URL includes all necessary parameters", %{workspace: workspace} do
       success_url = "https://example.com/billing/success?session_id={SESSION_ID}"
       cancel_url = "https://example.com/billing/cancel"
 
-      assert {:ok, session} = Dodo.create_checkout_session(
-        workspace,
-        "starter",
-        success_url,
-        cancel_url
-      )
+      assert {:ok, session} =
+               Dodo.create_checkout_session(
+                 workspace,
+                 "starter",
+                 success_url,
+                 cancel_url
+               )
 
       url = URI.parse(session.url)
       query_params = URI.decode_query(url.query || "")
@@ -110,12 +116,13 @@ defmodule Sparkline.Billing.Providers.DodoTest do
       success_url = "https://example.com/success"
       cancel_url = "https://example.com/cancel"
 
-      assert {:ok, session} = Dodo.create_checkout_session(
-        workspace,
-        "starter",
-        success_url,
-        cancel_url
-      )
+      assert {:ok, session} =
+               Dodo.create_checkout_session(
+                 workspace,
+                 "starter",
+                 success_url,
+                 cancel_url
+               )
 
       # Critical assertions to prevent manual URL building
       assert Map.has_key?(session, :checkout_url), "checkout_url field must be present"
@@ -129,7 +136,9 @@ defmodule Sparkline.Billing.Providers.DodoTest do
       assert session.checkout_url =~ "session="
     end
 
-    test "package mapping uses product_id field not id field - REGRESSION TEST", %{workspace: workspace} do
+    test "package mapping uses product_id field not id field - REGRESSION TEST", %{
+      workspace: workspace
+    } do
       # REGRESSION TEST for KeyError bug fix
       # This test ensures DodoClient correctly uses package.product_id instead of package.id
       # The bug was: DodoClient was trying to access package.id which doesn't exist
@@ -141,23 +150,25 @@ defmodule Sparkline.Billing.Providers.DodoTest do
       # This should NOT raise a KeyError
       # If someone accidentally changes package.product_id to package.id in DodoClient,
       # this test will fail because ProductMapping doesn't have an :id field
-      assert {:ok, session} = Dodo.create_checkout_session(
-        workspace,
-        "starter",
-        success_url,
-        cancel_url
-      )
+      assert {:ok, session} =
+               Dodo.create_checkout_session(
+                 workspace,
+                 "starter",
+                 success_url,
+                 cancel_url
+               )
 
       # Verify the correct product_id was used (from ProductMapping)
       assert session.product_id == "pdt_0NVgfw3xekACXtEBDfnWf"
 
       # Also test with pro package to ensure it works for all packages
-      assert {:ok, pro_session} = Dodo.create_checkout_session(
-        workspace,
-        "pro",
-        success_url,
-        cancel_url
-      )
+      assert {:ok, pro_session} =
+               Dodo.create_checkout_session(
+                 workspace,
+                 "pro",
+                 success_url,
+                 cancel_url
+               )
 
       assert pro_session.product_id == "pdt_0NW0UkePdYk623AZeRwpZ"
     end
@@ -169,7 +180,7 @@ defmodule Sparkline.Billing.Providers.DodoTest do
 
       assert length(plans) == 2
 
-      starter = Enum.find(plans, & &1.id == "starter")
+      starter = Enum.find(plans, &(&1.id == "starter"))
       assert starter.name == "Starter Package"
       assert starter.product_id == "pdt_0NVgfw3xekACXtEBDfnWf"
       assert starter.amount == Decimal.new("10.00")
@@ -177,7 +188,7 @@ defmodule Sparkline.Billing.Providers.DodoTest do
       assert starter.currency == "USD"
       assert starter.interval == "one_time"
 
-      pro = Enum.find(plans, & &1.id == "pro")
+      pro = Enum.find(plans, &(&1.id == "pro"))
       assert pro.name == "Pro Package"
       assert pro.product_id == "pdt_0NW0UkePdYk623AZeRwpZ"
       assert pro.amount == Decimal.new("30.00")

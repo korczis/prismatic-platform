@@ -16,7 +16,7 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
 
   action_fallback SparklineWeb.FallbackController
 
-  operation :provision,
+  operation(:provision,
     summary: "Provision API key for Lovable integration",
     description: """
     Idempotent API key provisioning endpoint designed for Lovable frontend integration.
@@ -38,13 +38,22 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
       ]
     ],
     responses: %{
-      200 => {"Key exists", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyExistsResponse"}},
-      201 => {"Key created", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyCreatedResponse"}},
-      401 => {"Unauthorized", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyErrorResponse"}},
-      422 => {"Validation error", "application/json", %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyErrorResponse"}}
+      200 =>
+        {"Key exists", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyExistsResponse"}},
+      201 =>
+        {"Key created", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyCreatedResponse"}},
+      401 =>
+        {"Unauthorized", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyErrorResponse"}},
+      422 =>
+        {"Validation error", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/SparklineApiKeyErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
     tags: ["Lovable Integration"]
+  )
 
   @doc """
   Provision an API key for Lovable integration.
@@ -62,7 +71,6 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
     with {:ok, workspace_id} <- get_workspace_id(conn, params),
          :ok <- validate_workspace_access(user, workspace_id),
          {:ok, result} <- provision_api_key(workspace_id, user.id) do
-
       case result do
         {:exists, _api_key} ->
           # Key already exists - return 200 OK
@@ -92,9 +100,9 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
 
     workspace_id =
       get_req_header(conn, "x-workspace-id")
-      |> List.first()
-      || params["workspace_id"]
-      || conn.assigns[:current_workspace_id]
+      |> List.first() ||
+        params["workspace_id"] ||
+        conn.assigns[:current_workspace_id]
 
     if workspace_id do
       {:ok, workspace_id}
@@ -160,6 +168,7 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
           api_key_id: api_key.id,
           created_by: user_id
         )
+
         {:ok, {:created, api_key, raw_key}}
 
       {:error, changeset} ->
@@ -167,6 +176,7 @@ defmodule SparklineWeb.Api.V1.SparklineApiKeyController do
           workspace_id: workspace_id,
           errors: changeset.errors
         )
+
         {:error, changeset}
     end
   end

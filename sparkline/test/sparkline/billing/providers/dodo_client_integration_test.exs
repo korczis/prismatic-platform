@@ -13,7 +13,8 @@ defmodule Sparkline.Billing.Providers.DodoClientIntegrationTest do
 
       # CRITICAL: Verify correct domains
       assert test_url == "https://test.dodopayments.com"
-      assert sandbox_url == "https://test.dodopayments.com"  # Sandbox uses test domain
+      # Sandbox uses test domain
+      assert sandbox_url == "https://test.dodopayments.com"
       assert production_url == "https://live.dodopayments.com"
 
       # CRITICAL: Ensure we're NOT using the broken domains that caused :nxdomain
@@ -74,9 +75,7 @@ defmodule Sparkline.Billing.Providers.DodoClientIntegrationTest do
 
       # Clear application config to force reload from env vars
       Application.delete_env(:sparkline, :dodo)
-      Application.put_env(:sparkline, :dodo, [
-        environment: :test
-      ])
+      Application.put_env(:sparkline, :dodo, environment: :test)
 
       workspace = %{
         id: "workspace_123",
@@ -95,12 +94,13 @@ defmodule Sparkline.Billing.Providers.DodoClientIntegrationTest do
 
       # This should attempt a REAL API call (which will fail with test credentials)
       # but NOT fall back to simulation
-      result = DodoClient.create_checkout_session(
-        workspace,
-        package_details,
-        "https://example.com/success",
-        "https://example.com/cancel"
-      )
+      result =
+        DodoClient.create_checkout_session(
+          workspace,
+          package_details,
+          "https://example.com/success",
+          "https://example.com/cancel"
+        )
 
       # The request should fail (because ***REMOVED***45 is not valid)
       # but it should NOT return a simulated response
@@ -111,15 +111,19 @@ defmodule Sparkline.Billing.Providers.DodoClientIntegrationTest do
         {:error, %{code: _}} ->
           # API errors with error codes are real errors
           :ok
+
         {:error, %Req.TransportError{}} ->
           # Network/DNS errors prove real HTTP was attempted
           :ok
+
         {:error, error} when is_map(error) ->
           # Real API errors have specific structure, shouldn't have "mode"
           refute Map.has_key?(error, :mode) or Map.get(error, :mode) == "simulated"
+
         {:error, _} ->
           # Other errors are also acceptable (proves real HTTP attempted)
           :ok
+
         {:ok, response} ->
           # If it somehow succeeds, ensure it's not simulated
           refute response["mode"] == "simulated"
@@ -172,12 +176,13 @@ defmodule Sparkline.Billing.Providers.DodoClientIntegrationTest do
         currency: "USD"
       }
 
-      result = DodoClient.create_checkout_session(
-        workspace,
-        package_details,
-        "https://example.com/success",
-        "https://example.com/cancel"
-      )
+      result =
+        DodoClient.create_checkout_session(
+          workspace,
+          package_details,
+          "https://example.com/success",
+          "https://example.com/cancel"
+        )
 
       # Should return simulated response
       assert {:ok, response} = result
@@ -212,9 +217,7 @@ defmodule Sparkline.Billing.Providers.DodoClientIntegrationTest do
       System.put_env("DODO_ENVIRONMENT", "production")
 
       Application.delete_env(:sparkline, :dodo)
-      Application.put_env(:sparkline, :dodo, [
-        environment: :production
-      ])
+      Application.put_env(:sparkline, :dodo, environment: :production)
 
       workspace = %{
         id: "workspace_123",
@@ -232,12 +235,13 @@ defmodule Sparkline.Billing.Providers.DodoClientIntegrationTest do
       }
 
       # Should fall back to simulation since no API key
-      result = DodoClient.create_checkout_session(
-        workspace,
-        package_details,
-        "https://example.com/success",
-        "https://example.com/cancel"
-      )
+      result =
+        DodoClient.create_checkout_session(
+          workspace,
+          package_details,
+          "https://example.com/success",
+          "https://example.com/cancel"
+        )
 
       # With no API key, it should simulate (with a warning)
       assert {:ok, response} = result

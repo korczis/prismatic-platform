@@ -36,6 +36,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
       for _ <- 1..5 do
         TechnicalRejectRateLimiter.record_rejection(workspace_id)
       end
+
       Process.sleep(10)
 
       assert TechnicalRejectRateLimiter.check(workspace_id) == :ok
@@ -46,6 +47,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
       for _ <- 1..9 do
         TechnicalRejectRateLimiter.record_rejection(workspace_id)
       end
+
       Process.sleep(10)
 
       assert TechnicalRejectRateLimiter.check(workspace_id) == :ok
@@ -56,6 +58,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
       for _ <- 1..10 do
         TechnicalRejectRateLimiter.record_rejection(workspace_id)
       end
+
       Process.sleep(10)
 
       assert TechnicalRejectRateLimiter.check(workspace_id) == {:error, :rate_limited}
@@ -66,6 +69,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
       for _ <- 1..15 do
         TechnicalRejectRateLimiter.record_rejection(workspace_id)
       end
+
       Process.sleep(10)
 
       assert TechnicalRejectRateLimiter.check(workspace_id) == {:error, :rate_limited}
@@ -92,6 +96,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
       for _ <- 1..7 do
         TechnicalRejectRateLimiter.record_rejection(workspace_id)
       end
+
       Process.sleep(10)
 
       status = TechnicalRejectRateLimiter.get_status(workspace_id)
@@ -115,6 +120,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
       for _ <- 1..3 do
         TechnicalRejectRateLimiter.record_rejection(workspace_id)
       end
+
       Process.sleep(10)
 
       status = TechnicalRejectRateLimiter.get_status(workspace_id)
@@ -128,6 +134,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
       for _ <- 1..15 do
         TechnicalRejectRateLimiter.record_rejection(workspace_id)
       end
+
       Process.sleep(10)
 
       status = TechnicalRejectRateLimiter.get_status(workspace_id)
@@ -142,6 +149,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
       for _ <- 1..10 do
         TechnicalRejectRateLimiter.record_rejection(workspace_id)
       end
+
       Process.sleep(10)
 
       # Verify rate limited
@@ -180,6 +188,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
       for _ <- 1..10 do
         TechnicalRejectRateLimiter.record_rejection(workspace_1)
       end
+
       Process.sleep(10)
 
       # Verify workspace 1 is limited
@@ -202,6 +211,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
       for _ <- 1..5 do
         TechnicalRejectRateLimiter.record_rejection(workspace_1)
       end
+
       Process.sleep(10)
 
       # Verify counts are independent
@@ -226,6 +236,7 @@ defmodule Sparkline.Auth.TechnicalRejectRateLimiterTest do
         TechnicalRejectRateLimiter.record_rejection(workspace_1)
         TechnicalRejectRateLimiter.record_rejection(workspace_2)
       end
+
       Process.sleep(10)
 
       # Reset only workspace 1

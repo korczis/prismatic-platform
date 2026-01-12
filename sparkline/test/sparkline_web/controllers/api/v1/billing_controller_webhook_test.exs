@@ -50,11 +50,11 @@ defmodule SparklineWeb.Api.V1.BillingControllerWebhookTest do
         |> post(@webhook_endpoint, raw_body)
 
       assert json_response(conn, 200) == %{
-        "status" => "success",
-        "credits_added" => 6,
-        "new_balance" => 6,
-        "message" => "Credits successfully added to account"
-      }
+               "status" => "success",
+               "credits_added" => 6,
+               "new_balance" => 6,
+               "message" => "Credits successfully added to account"
+             }
 
       # Verify credits were actually added
       {:ok, balance} = LedgerIntegration.get_balance(workspace.id)
@@ -63,6 +63,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerWebhookTest do
 
     test "rejects webhook with invalid signature" do
       workspace = create_test_workspace()
+
       webhook_payload = %{
         "event_type" => "payment.succeeded",
         "payment_id" => "pay_123",
@@ -85,11 +86,16 @@ defmodule SparklineWeb.Api.V1.BillingControllerWebhookTest do
 
       response = json_response(conn, 401)
       assert response["error"]["code"] == "invalid_signature"
-      assert String.starts_with?(response["error"]["message"], "Webhook signature verification failed")
+
+      assert String.starts_with?(
+               response["error"]["message"],
+               "Webhook signature verification failed"
+             )
     end
 
     test "handles missing signature headers" do
       workspace = create_test_workspace()
+
       webhook_payload = %{
         "event_type" => "payment.succeeded",
         "payment_id" => "pay_123",
@@ -143,6 +149,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerWebhookTest do
       # Second request with same payment_id - should be ignored
       # Generate new webhook_id and timestamp but same payload
       {webhook_id2, timestamp2, signature2} = generate_webhook_signature(raw_body)
+
       conn2 =
         build_conn()
         |> put_req_header("content-type", "application/json")
@@ -152,9 +159,9 @@ defmodule SparklineWeb.Api.V1.BillingControllerWebhookTest do
         |> post(@webhook_endpoint, raw_body)
 
       assert json_response(conn2, 200) == %{
-        "status" => "already_processed",
-        "message" => "Payment already credited"
-      }
+               "status" => "already_processed",
+               "message" => "Payment already credited"
+             }
 
       # Verify credits were only added once
       {:ok, balance} = LedgerIntegration.get_balance(workspace.id)
@@ -189,11 +196,13 @@ defmodule SparklineWeb.Api.V1.BillingControllerWebhookTest do
 
       # Verify total balance
       {:ok, balance} = LedgerIntegration.get_balance(workspace.id)
-      assert Decimal.equal?(balance, Decimal.new(31))  # 6 + 25
+      # 6 + 25
+      assert Decimal.equal?(balance, Decimal.new(31))
     end
 
     test "handles payment.failed webhook" do
       workspace = create_test_workspace()
+
       webhook_payload = %{
         "event_type" => "payment.failed",
         "payment_id" => "pay_failed_123",
@@ -204,16 +213,18 @@ defmodule SparklineWeb.Api.V1.BillingControllerWebhookTest do
       conn = send_valid_webhook(webhook_payload)
 
       assert json_response(conn, 200) == %{
-        "status" => "acknowledged",
-        "message" => "Payment failure recorded"
-      }
+               "status" => "acknowledged",
+               "message" => "Payment failure recorded"
+             }
     end
 
     test "handles payment.refunded webhook" do
       workspace = create_test_workspace()
       # First, add credits through a successful payment
       payment_id = "pay_to_refund_#{Ecto.UUID.generate()}"
-      {:ok, _} = LedgerIntegration.credit_purchase!(workspace.id, "starter", payment_id, provider: "dodo")
+
+      {:ok, _} =
+        LedgerIntegration.credit_purchase!(workspace.id, "starter", payment_id, provider: "dodo")
 
       # Now process refund
       refund_payload = %{
@@ -245,9 +256,9 @@ defmodule SparklineWeb.Api.V1.BillingControllerWebhookTest do
       conn = send_valid_webhook(webhook_payload)
 
       assert json_response(conn, 200) == %{
-        "status" => "acknowledged",
-        "message" => "Event type not handled: subscription.created"
-      }
+               "status" => "acknowledged",
+               "message" => "Event type not handled: subscription.created"
+             }
     end
 
     test "rejects webhook with missing required fields" do
@@ -268,11 +279,11 @@ defmodule SparklineWeb.Api.V1.BillingControllerWebhookTest do
         |> post(@webhook_endpoint, raw_body)
 
       assert json_response(conn, 422) == %{
-        "error" => %{
-          "code" => "invalid_webhook",
-          "message" => "Invalid webhook payload: missing required field: data.payment_id"
-        }
-      }
+               "error" => %{
+                 "code" => "invalid_webhook",
+                 "message" => "Invalid webhook payload: missing required field: data.payment_id"
+               }
+             }
     end
   end
 

@@ -261,391 +261,395 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             })
 
           {:error, :content_too_long} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "content_too_long",
-            message: "Content exceeds maximum length",
-            details: "Content must be 10,000 characters or less"
-          }
-        })
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "content_too_long",
+                message: "Content exceeds maximum length",
+                details: "Content must be 10,000 characters or less"
+              }
+            })
 
-      {:error, :gif_not_supported} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "gif_not_supported",
-            message: "GIF images are not supported",
-            details: "Please provide PNG, JPEG, or WebP images only"
-          }
-        })
+          {:error, :gif_not_supported} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "gif_not_supported",
+                message: "GIF images are not supported",
+                details: "Please provide PNG, JPEG, or WebP images only"
+              }
+            })
 
-      {:error, :invalid_url} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "invalid_image_url",
-            message: "Invalid image URL provided",
-            details: "URL must be valid HTTPS and publicly accessible"
-          }
-        })
+          {:error, :invalid_url} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "invalid_image_url",
+                message: "Invalid image URL provided",
+                details: "URL must be valid HTTPS and publicly accessible"
+              }
+            })
 
-      {:error, :blocked_ip} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "blocked_image_url",
-            message: "Image URL points to blocked IP range",
-            details: "URL must not point to private or local IP addresses"
-          }
-        })
+          {:error, :blocked_ip} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "blocked_image_url",
+                message: "Image URL points to blocked IP range",
+                details: "URL must not point to private or local IP addresses"
+              }
+            })
 
-      {:error, :size_exceeded} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_too_large_bytes",
-            message: "Image file too large",
-            details: "Maximum image size is 10MB"
-          }
-        })
+          {:error, :size_exceeded} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_too_large_bytes",
+                message: "Image file too large",
+                details: "Maximum image size is 10MB"
+              }
+            })
 
-      {:error, :image_too_large_dimensions} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_too_large_dimensions",
-            message: "Image dimensions exceed maximum allowed",
-            details: "Maximum image dimensions are 4096x4096 pixels"
-          }
-        })
+          {:error, :image_too_large_dimensions} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_too_large_dimensions",
+                message: "Image dimensions exceed maximum allowed",
+                details: "Maximum image dimensions are 4096x4096 pixels"
+              }
+            })
 
-      {:error, :image_too_large_pixels} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_too_large_pixels",
-            message: "Image pixel count exceeds maximum allowed",
-            details: "Maximum total pixels is 12 million (12MP)"
-          }
-        })
+          {:error, :image_too_large_pixels} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_too_large_pixels",
+                message: "Image pixel count exceeds maximum allowed",
+                details: "Maximum total pixels is 12 million (12MP)"
+              }
+            })
 
-      {:error, :image_unsupported_mime} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_unsupported_mime",
-            message: "Unsupported image format",
-            details: "Supported formats: PNG, JPEG, WebP"
-          }
-        })
+          {:error, :image_unsupported_mime} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_unsupported_mime",
+                message: "Unsupported image format",
+                details: "Supported formats: PNG, JPEG, WebP"
+              }
+            })
 
-      {:error, :invalid_content_type} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_invalid_content_type",
-            message: "Invalid Content-Type header",
-            details:
-              "Server returned non-image Content-Type. Expected image/* or application/octet-stream"
-          }
-        })
+          {:error, :invalid_content_type} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_invalid_content_type",
+                message: "Invalid Content-Type header",
+                details:
+                  "Server returned non-image Content-Type. Expected image/* or application/octet-stream"
+              }
+            })
 
-      {:error, :invalid_format} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_invalid_format",
-            message: "Invalid or corrupted image format",
-            details: "Image format could not be determined from file contents"
-          }
-        })
+          {:error, :invalid_format} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_invalid_format",
+                message: "Invalid or corrupted image format",
+                details: "Image format could not be determined from file contents"
+              }
+            })
 
-      {:error, :invalid_base64} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_base64_invalid",
-            message: "Invalid base64 encoding",
-            details: "Ensure image_base64 contains raw base64 data (not a data URI)"
-          }
-        })
+          {:error, :invalid_base64} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_base64_invalid",
+                message: "Invalid base64 encoding",
+                details: "Ensure image_base64 contains raw base64 data (not a data URI)"
+              }
+            })
 
-      {:error, :invalid_data_uri} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_base64_invalid",
-            message: "Invalid data URI format",
-            details: "Use image_base64 field for raw base64 data (not data URIs)"
-          }
-        })
+          {:error, :invalid_data_uri} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_base64_invalid",
+                message: "Invalid data URI format",
+                details: "Use image_base64 field for raw base64 data (not data URIs)"
+              }
+            })
 
-      {:error, :image_url_and_base64_exclusive} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "missing_input",
-            message: "image_url and image_base64 are mutually exclusive",
-            details: "Provide either image_url OR image_base64, not both"
-          }
-        })
+          {:error, :image_url_and_base64_exclusive} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "missing_input",
+                message: "image_url and image_base64 are mutually exclusive",
+                details: "Provide either image_url OR image_base64, not both"
+              }
+            })
 
-      {:error, :invalid_platform} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "invalid_platform",
-            message: "Platform must be one of: linkedin, x, instagram, tiktok, facebook, threads",
-            details: "Use a supported social media platform identifier"
-          }
-        })
+          {:error, :invalid_platform} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "invalid_platform",
+                message:
+                  "Platform must be one of: linkedin, x, instagram, tiktok, facebook, threads",
+                details: "Use a supported social media platform identifier"
+              }
+            })
 
-      {:error, :fetch_failed} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_fetch_failed",
-            message: "Failed to fetch image from URL",
-            details: "Network error or timeout occurred while fetching the image"
-          }
-        })
+          {:error, :fetch_failed} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_fetch_failed",
+                message: "Failed to fetch image from URL",
+                details: "Network error or timeout occurred while fetching the image"
+              }
+            })
 
-      {:error, :dns_failed} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "dns_resolution_failed",
-            message: "Failed to resolve image URL domain",
-            details: "DNS lookup failed for the provided URL"
-          }
-        })
+          {:error, :dns_failed} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "dns_resolution_failed",
+                message: "Failed to resolve image URL domain",
+                details: "DNS lookup failed for the provided URL"
+              }
+            })
 
-      {:error, :too_many_redirects} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "too_many_redirects",
-            message: "Too many redirects while fetching image",
-            details: "URL redirect chain exceeded maximum allowed redirects"
-          }
-        })
+          {:error, :too_many_redirects} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "too_many_redirects",
+                message: "Too many redirects while fetching image",
+                details: "URL redirect chain exceeded maximum allowed redirects"
+              }
+            })
 
-      {:error, {:http_error, status}} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "http_error",
-            message: "HTTP error while fetching image",
-            details: "Server returned HTTP status #{status}"
-          }
-        })
+          {:error, {:http_error, status}} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "http_error",
+                message: "HTTP error while fetching image",
+                details: "Server returned HTTP status #{status}"
+              }
+            })
 
-      {:error, :image_fetch_failed} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_fetch_failed",
-            message: "Image fetch boundary violation detected",
-            details: "Streaming protocol error occurred during image fetch"
-          }
-        })
+          {:error, :image_fetch_failed} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_fetch_failed",
+                message: "Image fetch boundary violation detected",
+                details: "Streaming protocol error occurred during image fetch"
+              }
+            })
 
-      {:error, :vision_provider_required} ->
-        conn
-        |> put_status(:service_unavailable)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "vision_provider_required",
-            message: "No vision provider available",
-            details:
-              "Vision analysis requires a configured provider with API key (strict mode enabled)"
-          }
-        })
+          {:error, :vision_provider_required} ->
+            conn
+            |> put_status(:service_unavailable)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "vision_provider_required",
+                message: "No vision provider available",
+                details:
+                  "Vision analysis requires a configured provider with API key (strict mode enabled)"
+              }
+            })
 
-      {:error, :anthropic_api_key_missing} ->
-        conn
-        |> put_status(:service_unavailable)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "anthropic_api_key_missing",
-            message: "Anthropic API key not configured",
-            details: "ANTHROPIC_API_KEY environment variable is required (strict mode enabled)"
-          }
-        })
+          {:error, :anthropic_api_key_missing} ->
+            conn
+            |> put_status(:service_unavailable)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "anthropic_api_key_missing",
+                message: "Anthropic API key not configured",
+                details:
+                  "ANTHROPIC_API_KEY environment variable is required (strict mode enabled)"
+              }
+            })
 
-      {:error, :openai_api_key_missing} ->
-        conn
-        |> put_status(:service_unavailable)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "openai_api_key_missing",
-            message: "OpenAI API key not configured",
-            details: "OPENAI_API_KEY environment variable is required (strict mode enabled)"
-          }
-        })
+          {:error, :openai_api_key_missing} ->
+            conn
+            |> put_status(:service_unavailable)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "openai_api_key_missing",
+                message: "OpenAI API key not configured",
+                details: "OPENAI_API_KEY environment variable is required (strict mode enabled)"
+              }
+            })
 
-      {:error, :vision_provider_unavailable} ->
-        conn
-        |> put_status(:service_unavailable)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "vision_provider_unavailable",
-            message: "Vision provider initialization failed",
-            details: "Vision provider could not be initialized despite having API key"
-          }
-        })
+          {:error, :vision_provider_unavailable} ->
+            conn
+            |> put_status(:service_unavailable)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "vision_provider_unavailable",
+                message: "Vision provider initialization failed",
+                details: "Vision provider could not be initialized despite having API key"
+              }
+            })
 
           {:error, :image_resize_timeout} ->
             conn
             |> put_status(:ok)
             |> JsonUtils.safe_json(%{
-          meta: %{
-            engine_version: "1.3.0",
-            request_id: Map.get(params, "request_id", Ecto.UUID.generate()),
-            deterministic: true,
-            timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-            processing_time_ms: 0,
-            input_type: "image_rejected",
-            vision_analyzed: false,
-            vision: %{
-              status: "not_analyzed",
-              reason: "resize_timeout",
-              provider: nil,
-              duration_ms: nil,
-              confidence: nil
-            }
-          },
-          analysis: %{
-            decision: "cannot_analyze",
-            decision_label: "Cannot Analyze",
-            reason: "image_too_large",
-            message:
-              "We attempted to resize your image for analysis, but it exceeded technical limits. Please upload an image with maximum dimension 4096px or smaller.",
-            score: nil,
-            confidence: nil,
-            uncertainty: nil
-          }
-        })
+              meta: %{
+                engine_version: "1.3.0",
+                request_id: Map.get(params, "request_id", Ecto.UUID.generate()),
+                deterministic: true,
+                timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+                processing_time_ms: 0,
+                input_type: "image_rejected",
+                vision_analyzed: false,
+                vision: %{
+                  status: "not_analyzed",
+                  reason: "resize_timeout",
+                  provider: nil,
+                  duration_ms: nil,
+                  confidence: nil
+                }
+              },
+              analysis: %{
+                decision: "cannot_analyze",
+                decision_label: "Cannot Analyze",
+                reason: "image_too_large",
+                message:
+                  "We attempted to resize your image for analysis, but it exceeded technical limits. Please upload an image with maximum dimension 4096px or smaller.",
+                score: nil,
+                confidence: nil,
+                uncertainty: nil
+              }
+            })
 
-      {:error, :image_resize_failed} ->
-        conn
-        |> put_status(:ok)
-        |> JsonUtils.safe_json(%{
-          meta: %{
-            engine_version: "1.3.0",
-            request_id: Map.get(params, "request_id", Ecto.UUID.generate()),
-            deterministic: true,
-            timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-            processing_time_ms: 0,
-            input_type: "image_rejected",
-            vision_analyzed: false,
-            vision: %{
-              status: "not_analyzed",
-              reason: "resize_failed",
-              provider: nil,
-              duration_ms: nil,
-              confidence: nil
-            }
-          },
-          analysis: %{
-            decision: "cannot_analyze",
-            decision_label: "Cannot Analyze",
-            reason: "image_too_large",
-            message:
-              "We attempted to resize your image for analysis, but it exceeded technical limits. Please upload an image with maximum dimension 4096px or smaller.",
-            score: nil,
-            confidence: nil,
-            uncertainty: nil
-          }
-        })
+          {:error, :image_resize_failed} ->
+            conn
+            |> put_status(:ok)
+            |> JsonUtils.safe_json(%{
+              meta: %{
+                engine_version: "1.3.0",
+                request_id: Map.get(params, "request_id", Ecto.UUID.generate()),
+                deterministic: true,
+                timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+                processing_time_ms: 0,
+                input_type: "image_rejected",
+                vision_analyzed: false,
+                vision: %{
+                  status: "not_analyzed",
+                  reason: "resize_failed",
+                  provider: nil,
+                  duration_ms: nil,
+                  confidence: nil
+                }
+              },
+              analysis: %{
+                decision: "cannot_analyze",
+                decision_label: "Cannot Analyze",
+                reason: "image_too_large",
+                message:
+                  "We attempted to resize your image for analysis, but it exceeded technical limits. Please upload an image with maximum dimension 4096px or smaller.",
+                score: nil,
+                confidence: nil,
+                uncertainty: nil
+              }
+            })
 
-      {:error, :image_invalid_input} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_invalid_input",
-            message: "Invalid image input provided",
-            details: "The provided image data is invalid or empty."
-          }
-        })
+          {:error, :image_invalid_input} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_invalid_input",
+                message: "Invalid image input provided",
+                details: "The provided image data is invalid or empty."
+              }
+            })
 
-      {:error, :image_processing_failed} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_processing_failed",
-            message: "Image processing failed",
-            details: "An error occurred during image processing. Please try a different image."
-          }
-        })
+          {:error, :image_processing_failed} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_processing_failed",
+                message: "Image processing failed",
+                details:
+                  "An error occurred during image processing. Please try a different image."
+              }
+            })
 
-      {:error, :image_analysis_rejected} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_analysis_rejected",
-            message: "Image analysis rejected",
-            details:
-              "The image could not be analyzed. Please ensure it meets size and format requirements."
-          }
-        })
+          {:error, :image_analysis_rejected} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_analysis_rejected",
+                message: "Image analysis rejected",
+                details:
+                  "The image could not be analyzed. Please ensure it meets size and format requirements."
+              }
+            })
 
-      {:error, :cloudinary_not_configured} ->
-        conn
-        |> put_status(:service_unavailable)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "cloudinary_not_configured",
-            message: "Image gateway configuration missing",
-            details: "CLOUDINARY_CLOUD_NAME environment variable is required for image processing"
-          }
-        })
+          {:error, :cloudinary_not_configured} ->
+            conn
+            |> put_status(:service_unavailable)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "cloudinary_not_configured",
+                message: "Image gateway configuration missing",
+                details:
+                  "CLOUDINARY_CLOUD_NAME environment variable is required for image processing"
+              }
+            })
 
-      {:error, :data_uri_not_supported} ->
-        conn
-        |> put_status(:bad_request)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "data_uri_not_supported",
-            message: "Data URIs are not supported in image_url field",
-            details: "Use image_base64 field for base64-encoded image data"
-          }
-        })
+          {:error, :data_uri_not_supported} ->
+            conn
+            |> put_status(:bad_request)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "data_uri_not_supported",
+                message: "Data URIs are not supported in image_url field",
+                details: "Use image_base64 field for base64-encoded image data"
+              }
+            })
 
-      {:error, :image_gateway_failed} ->
-        conn
-        |> put_status(:bad_gateway)
-        |> JsonUtils.safe_json(%{
-          error: %{
-            code: "image_gateway_failed",
-            message: "Image gateway transformation failed",
-            details:
-              "Unable to process image through optimization gateway. Please try again later."
-          }
-        })
+          {:error, :image_gateway_failed} ->
+            conn
+            |> put_status(:bad_gateway)
+            |> JsonUtils.safe_json(%{
+              error: %{
+                code: "image_gateway_failed",
+                message: "Image gateway transformation failed",
+                details:
+                  "Unable to process image through optimization gateway. Please try again later."
+              }
+            })
 
           {:error, reason} ->
             Logger.error("Sparkline CORE analysis failed", error: reason)
@@ -674,6 +678,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           else
             error
           end
+
         other ->
           other
       end
@@ -1563,7 +1568,9 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     reasons =
       if primary_platform do
         # Canonicalize platform name (threads -> facebook)
-        display_platform = Sparkline.Core.PlatformLimits.normalize_platform(to_string(primary_platform))
+        display_platform =
+          Sparkline.Core.PlatformLimits.normalize_platform(to_string(primary_platform))
+
         reasons ++
           ["Content optimized for #{display_platform} based on platform-specific signals"]
       else
@@ -2296,7 +2303,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         |> JsonUtils.safe_json(%{
           error: %{
             code: "too_many_technical_rejects",
-            message: "Too many failed image processing attempts. Please verify your images meet requirements.",
+            message:
+              "Too many failed image processing attempts. Please verify your images meet requirements.",
             retry_after_seconds: retry_after
           }
         })
@@ -2353,10 +2361,13 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     case reason do
       :image_resize_timeout ->
         "Image processing timed out. Please try a smaller image."
+
       :image_resize_failed ->
         "Image processing failed. Please try a different image."
+
       :vision_provider_unavailable ->
         "Vision analysis service is temporarily unavailable."
+
       _ ->
         "Technical error occurred during processing."
     end

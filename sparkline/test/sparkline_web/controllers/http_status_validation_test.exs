@@ -15,11 +15,17 @@ defmodule SparklineWeb.Controllers.HttpStatusValidationTest do
     setup do
       user = user_fixture()
       workspace = workspace_fixture(user)
-      {:ok, _api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
+      {:ok, _api_key, api_key_value} =
+        Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
       {:ok, workspace: workspace, api_key: %{key: api_key_value, workspace_id: workspace.id}}
     end
 
-    test "returns 402 for insufficient credits on analyze endpoint", %{conn: conn, api_key: api_key} do
+    test "returns 402 for insufficient credits on analyze endpoint", %{
+      conn: conn,
+      api_key: api_key
+    } do
       # Ensure workspace has no credits
       LedgerIntegration.consume_all_credits!(api_key.workspace_id)
 
@@ -38,7 +44,10 @@ defmodule SparklineWeb.Controllers.HttpStatusValidationTest do
     end
 
     @tag :skip
-    test "returns 402 for payment method required on purchase", %{conn: conn, workspace: workspace} do
+    test "returns 402 for payment method required on purchase", %{
+      conn: conn,
+      workspace: workspace
+    } do
       # Ensure no payment method exists
       # This will be implemented when credit purchase endpoint is added
 
@@ -61,7 +70,10 @@ defmodule SparklineWeb.Controllers.HttpStatusValidationTest do
     setup do
       user = user_fixture()
       workspace = workspace_fixture(user)
-      {:ok, _api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
+      {:ok, _api_key, api_key_value} =
+        Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
       {:ok, api_key: %{key: api_key_value, workspace_id: workspace.id}}
     end
 
@@ -174,7 +186,10 @@ defmodule SparklineWeb.Controllers.HttpStatusValidationTest do
     test "returns 401 for revoked API key", %{conn: conn} do
       user = user_fixture()
       workspace = workspace_fixture(user)
-      {:ok, api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
+      {:ok, api_key, api_key_value} =
+        Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
       # Revoke the API key
       Sparkline.Auth.revoke_api_key!(api_key.id)
       api_key_struct = %{key: api_key_value}
@@ -209,7 +224,10 @@ defmodule SparklineWeb.Controllers.HttpStatusValidationTest do
     setup do
       user = user_fixture()
       workspace = workspace_fixture(user)
-      {:ok, api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
+      {:ok, api_key, api_key_value} =
+        Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
       # Clear any existing rate limit state
       RateLimiter.reset("api_key:#{api_key.id}")
       {:ok, api_key: %{key: api_key_value, id: api_key.id, workspace_id: workspace.id}}
@@ -253,7 +271,10 @@ defmodule SparklineWeb.Controllers.HttpStatusValidationTest do
     setup do
       user = user_fixture()
       workspace = workspace_fixture(user)
-      {:ok, _api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
+      {:ok, _api_key, api_key_value} =
+        Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
       {:ok, workspace: workspace, api_key: %{key: api_key_value, workspace_id: workspace.id}}
     end
 
@@ -302,7 +323,10 @@ defmodule SparklineWeb.Controllers.HttpStatusValidationTest do
     test "handles nonsense input appropriately", %{conn: conn} do
       user = user_fixture()
       workspace = workspace_fixture(user)
-      {:ok, _api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
+      {:ok, _api_key, api_key_value} =
+        Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
       api_key = %{key: api_key_value}
 
       # Nonsense input returns 200 with special response
@@ -338,6 +362,7 @@ defmodule SparklineWeb.Controllers.HttpStatusValidationTest do
 
     test "returns 200 for duplicate webhook (idempotency)", %{conn: conn} do
       event_id = "evt_#{Ecto.UUID.generate()}"
+
       webhook_params = %{
         event_id: event_id,
         event_type: "payment.succeeded",
@@ -382,7 +407,10 @@ defmodule SparklineWeb.Controllers.HttpStatusValidationTest do
 
       user = user_fixture()
       workspace = workspace_fixture(user)
-      {:ok, _api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
+      {:ok, _api_key, api_key_value} =
+        Sparkline.Auth.create_api_key(workspace.id, %{"name" => "Test API Key"})
+
       api_key = %{key: api_key_value}
 
       conn =

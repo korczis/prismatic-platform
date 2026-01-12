@@ -28,7 +28,8 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookRealFormatTest do
       headers = %{
         "webhook-id" => webhook_id,
         "webhook-timestamp" => timestamp,
-        "webhook-signature" => "v1,#{signature}"  # Comma format, not equals!
+        # Comma format, not equals!
+        "webhook-signature" => "v1,#{signature}"
       }
 
       # Should pass verification
@@ -57,8 +58,9 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookRealFormatTest do
 
       # Should fail with different JSON formatting (even if semantically equivalent)
       different_json = ~s({"event_type":"payment.succeeded","payment_id":"pay_123"})
+
       assert {:error, :invalid_signature} =
-        WebhookVerification.verify_signature(different_json, headers, @webhook_secret)
+               WebhookVerification.verify_signature(different_json, headers, @webhook_secret)
     end
 
     test "supports multiple signatures for key rotation" do
@@ -91,7 +93,9 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookRealFormatTest do
       raw_body = ~s({"test":true})
 
       signed_payload = "#{webhook_id}.#{timestamp}.#{raw_body}"
-      valid_signature = :crypto.mac(:hmac, :sha256, @webhook_secret, signed_payload) |> Base.encode64()
+
+      valid_signature =
+        :crypto.mac(:hmac, :sha256, @webhook_secret, signed_payload) |> Base.encode64()
 
       # Create a signature that differs by only one character
       almost_valid = String.slice(valid_signature, 0..-2) <> "X"
@@ -104,7 +108,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookRealFormatTest do
 
       # Should reject similar but invalid signature (constant-time comparison prevents timing attacks)
       assert {:error, :invalid_signature} =
-        WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
+               WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
     end
 
     test "handles real Dodo webhook example from documentation" do
@@ -152,7 +156,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookRealFormatTest do
 
       # Should return proper error for controller to send HTTP 401
       assert {:error, :invalid_signature} =
-        WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
+               WebhookVerification.verify_signature(raw_body, headers, @webhook_secret)
     end
 
     test "accepts both comma and equals format for compatibility" do
@@ -169,6 +173,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookRealFormatTest do
         "webhook-timestamp" => timestamp,
         "webhook-signature" => "v1,#{signature}"
       }
+
       assert :ok = WebhookVerification.verify_signature(raw_body, comma_headers, @webhook_secret)
 
       # Test with equals format (alternative format)
@@ -177,6 +182,7 @@ defmodule Sparkline.Billing.Providers.Dodo.WebhookRealFormatTest do
         "webhook-timestamp" => timestamp,
         "webhook-signature" => "v1=#{signature}"
       }
+
       assert :ok = WebhookVerification.verify_signature(raw_body, equals_headers, @webhook_secret)
     end
   end

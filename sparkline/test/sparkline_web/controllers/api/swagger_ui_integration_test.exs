@@ -298,7 +298,8 @@ defmodule SparklineWeb.Controllers.Api.SwaggerUIIntegrationTest do
       assert %{
                "error" => %{
                  "code" => "invalid_platform",
-                 "message" => "Platform must be one of: linkedin, x, instagram, tiktok, facebook, threads"
+                 "message" =>
+                   "Platform must be one of: linkedin, x, instagram, tiktok, facebook, threads"
                }
              } = json_response(conn, 400)
     end

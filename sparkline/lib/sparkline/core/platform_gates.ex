@@ -453,8 +453,9 @@ defmodule Sparkline.Core.PlatformGates do
   # Facebook Gate: Meaningful social interactions (comments + shares)
   defp evaluate_facebook_gate(engagement, followers, confidence, early_perf) do
     # Get 2-hour performance window (Facebook evaluates over longer period than Instagram)
-    two_hour_engagement = Map.get(early_perf, :hour_0_1, engagement * 0.4) +
-                          Map.get(early_perf, :hour_1_2, engagement * 0.3)
+    two_hour_engagement =
+      Map.get(early_perf, :hour_0_1, engagement * 0.4) +
+        Map.get(early_perf, :hour_1_2, engagement * 0.3)
 
     # Calculate engagement rate (protect against zero followers)
     engagement_rate =
@@ -469,7 +470,7 @@ defmodule Sparkline.Core.PlatformGates do
     meaningful_interaction_rate = engagement_rate * 0.20
 
     # Check threshold for meaningful interactions
-    passes_gate = meaningful_interaction_rate >= (@facebook_gates.threshold * 0.33)
+    passes_gate = meaningful_interaction_rate >= @facebook_gates.threshold * 0.33
 
     # Meaningful interaction bonus (Facebook's core metric)
     meaningful_bonus = if confidence > 0.75, do: 1.4, else: 1.0
@@ -488,7 +489,8 @@ defmodule Sparkline.Core.PlatformGates do
       meaningful_interaction_rate: Float.round(meaningful_interaction_rate, 4),
       passes_gate: passes_gate,
       gate_pass_probability: final_probability,
-      expected_reach_multiplier: calculate_facebook_reach(passes_gate, meaningful_interaction_rate),
+      expected_reach_multiplier:
+        calculate_facebook_reach(passes_gate, meaningful_interaction_rate),
       notes: @facebook_gates.documentation
     }
   end

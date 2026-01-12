@@ -1,0 +1,83 @@
+# fly.staging-no-release.toml - Temporary config without release command
+# Used for initial deployment to staging
+
+app = 'sparkline-staging'
+primary_region = 'sjc'
+kill_signal = 'SIGTERM'
+
+[build]
+  dockerfile = "Dockerfile"
+
+# TEMPORARILY DISABLED - Run manually after deployment
+# [deploy]
+#   release_command = '/app/bin/sparkline eval "Sparkline.Release.migrate()"'
+
+[env]
+  # Staging-specific environment variables
+  AUTO_ROLLBACK = 'true'
+  DODO_ENVIRONMENT = 'test'  # Use test environment for Dodo payments in staging
+  ENVIRONMENT = 'staging'    # Mark as staging environment
+
+  # Feature flags - same as production for feature parity
+  FF_ANTHROPIC_ENABLED = 'true'
+  FF_ANTHROPIC_ROLLOUT = '100'
+  FF_PREFLIGHT_ENABLED = 'true'
+  FF_PREFLIGHT_ROLLOUT = '100'
+  FF_VISION_ENABLED = 'true'
+  FF_VISION_ROLLOUT = '100'
+
+  # Resource limits - slightly lower than production for cost optimization
+  MEMORY_LIMIT_MB = '1536'
+  MIX_ENV = 'prod'
+
+  # Vision processing configuration
+  OCR_CONFIDENCE_THRESHOLD = '0.70'
+  PHX_HOST = 'sparkline-staging.fly.dev'
+  PHX_SERVER = 'true'
+  PORT = '8080'
+  TESSERACT_LANG = 'eng'
+  TESSERACT_PATH = '/usr/bin/tesseract'
+  TRUTH_LAUNDERING_THRESHOLD = '0.50'
+  VISION_ANALYSIS_ENABLED = 'true'
+  VISION_DAILY_COST_LIMIT = '50.00'  # Lower limit for staging
+  VISION_FALLBACK_ENABLED = 'true'
+  VISION_MAX_CONCURRENT = '3'
+  VISION_MAX_COST = '0.30'  # Lower per-analysis cost for staging
+  VISION_PROVIDER = 'anthropic'
+  VISION_RATE_LIMIT = '50'  # Lower rate limit for staging
+
+  # Staging environment indicator
+  STAGING_ENV = 'true'
+
+[[mounts]]
+  source = 'sparkline_staging_data'
+  destination = '/app/tmp'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'stop'  # Auto-stop to save costs in staging
+  auto_start_machines = true
+  min_machines_running = 1  # Single machine for staging
+  processes = ['app']
+
+  [http_service.concurrency]
+    type = 'connections'
+    hard_limit = 500  # Lower limits for staging
+    soft_limit = 400
+
+  [[http_service.checks]]
+    interval = '30s'  # Less frequent checks for staging
+    timeout = '10s'
+    grace_period = '45s'
+    method = 'GET'
+    path = '/webhooks/health'
+
+[[vm]]
+  memory = '1gb'  # Smaller VM for staging
+  cpu_kind = 'shared'
+  cpus = 1
+
+[[metrics]]
+  port = 9091
+  path = '/metrics'

@@ -51,10 +51,9 @@ defmodule SparklineWeb.Api.V1.DodoWebhookTest do
         |> assign(:raw_body, raw_body)
 
       # Mock the provider's verify_webhook_signature to succeed for testing
-      with_mock Sparkline.Billing.Providers.Dodo, [
+      with_mock Sparkline.Billing.Providers.Dodo,
         verify_webhook_signature: fn _, _ -> :ok end,
-        get_package_by_product_id: fn _ -> "starter" end
-      ] do
+        get_package_by_product_id: fn _ -> "starter" end do
         response =
           conn
           |> post("/api/v1/billing/webhooks/dodo", payload)
@@ -81,9 +80,8 @@ defmodule SparklineWeb.Api.V1.DodoWebhookTest do
         |> assign(:raw_body, raw_body)
 
       # Mock signature verification to pass, so we test payload validation
-      with_mock Sparkline.Billing.Providers.Dodo, [
-        verify_webhook_signature: fn _, _ -> :ok end
-      ] do
+      with_mock Sparkline.Billing.Providers.Dodo,
+        verify_webhook_signature: fn _, _ -> :ok end do
         response =
           conn
           |> post("/api/v1/billing/webhooks/dodo", payload)
@@ -112,9 +110,8 @@ defmodule SparklineWeb.Api.V1.DodoWebhookTest do
         |> assign(:raw_body, raw_body)
 
       # Mock signature verification to pass, so we test payload validation
-      with_mock Sparkline.Billing.Providers.Dodo, [
-        verify_webhook_signature: fn _, _ -> :ok end
-      ] do
+      with_mock Sparkline.Billing.Providers.Dodo,
+        verify_webhook_signature: fn _, _ -> :ok end do
         response =
           conn
           |> post("/api/v1/billing/webhooks/dodo", payload)
@@ -142,15 +139,13 @@ defmodule SparklineWeb.Api.V1.DodoWebhookTest do
         |> assign(:raw_body, raw_body)
 
       # Mock signature verification and product mapping to pass
-      with_mock Sparkline.Billing.Providers.Dodo, [
-        verify_webhook_signature: fn _, _ -> :ok end
-      ] do
-        with_mock Sparkline.Billing.Providers.Dodo.ProductMapping, [
+      with_mock Sparkline.Billing.Providers.Dodo,
+        verify_webhook_signature: fn _, _ -> :ok end do
+        with_mock Sparkline.Billing.Providers.Dodo.ProductMapping,
           get_package_by_product_id: fn _ -> "starter" end,
           get_package_details: fn _ ->
             %{product_id: "prod_starter", credits: 6, price: Decimal.new("10.00")}
-          end
-        ] do
+          end do
           response =
             conn
             |> post("/api/v1/billing/webhooks/dodo", payload)
@@ -161,13 +156,17 @@ defmodule SparklineWeb.Api.V1.DodoWebhookTest do
       end
     end
 
-    test "properly extracts nested data fields for payment success", %{conn: conn, workspace: workspace} do
+    test "properly extracts nested data fields for payment success", %{
+      conn: conn,
+      workspace: workspace
+    } do
       # Real Dodo structure with all nested fields
       payload = %{
         "type" => "payment.succeeded",
         "data" => %{
           "payment_id" => "pay_unique_#{System.unique_integer()}",
-          "product_id" => "dodo_sparkline_starter",  # Real Dodo product ID
+          # Real Dodo product ID
+          "product_id" => "dodo_sparkline_starter",
           "customer_id" => workspace.id,
           "amount_cents" => 1000,
           "currency" => "usd",
@@ -191,20 +190,23 @@ defmodule SparklineWeb.Api.V1.DodoWebhookTest do
 
       # Mock signature verification and product mapping
       with_mocks [
-        {Sparkline.Billing.Providers.Dodo, [], [
-          verify_webhook_signature: fn _, _ -> :ok end
-        ]},
-        {Sparkline.Billing.Providers.Dodo.ProductMapping, [], [
-          get_package_by_product_id: fn "dodo_sparkline_starter" -> "starter" end,
-          get_package_details: fn "starter" ->
-            %{product_id: "dodo_sparkline_starter", credits: 6, price: Decimal.new("10.00")}
-          end
-        ]},
-        {Sparkline.Billing.LedgerIntegration, [], [
-          credit_purchase!: fn _, _, _, _ ->
-            {:ok, %{credits_added: Decimal.new(6), new_balance: Decimal.new(6)}}
-          end
-        ]}
+        {Sparkline.Billing.Providers.Dodo, [],
+         [
+           verify_webhook_signature: fn _, _ -> :ok end
+         ]},
+        {Sparkline.Billing.Providers.Dodo.ProductMapping, [],
+         [
+           get_package_by_product_id: fn "dodo_sparkline_starter" -> "starter" end,
+           get_package_details: fn "starter" ->
+             %{product_id: "dodo_sparkline_starter", credits: 6, price: Decimal.new("10.00")}
+           end
+         ]},
+        {Sparkline.Billing.LedgerIntegration, [],
+         [
+           credit_purchase!: fn _, _, _, _ ->
+             {:ok, %{credits_added: Decimal.new(6), new_balance: Decimal.new(6)}}
+           end
+         ]}
       ] do
         response =
           conn
@@ -239,9 +241,8 @@ defmodule SparklineWeb.Api.V1.DodoWebhookTest do
         |> put_req_header("content-type", "application/json")
         |> assign(:raw_body, raw_body)
 
-      with_mock Sparkline.Billing.Providers.Dodo, [
-        verify_webhook_signature: fn _, _ -> :ok end
-      ] do
+      with_mock Sparkline.Billing.Providers.Dodo,
+        verify_webhook_signature: fn _, _ -> :ok end do
         response =
           conn
           |> post("/api/v1/billing/webhooks/dodo", payload)
@@ -273,9 +274,8 @@ defmodule SparklineWeb.Api.V1.DodoWebhookTest do
         |> put_req_header("content-type", "application/json")
         |> assign(:raw_body, raw_body)
 
-      with_mock Sparkline.Billing.Providers.Dodo, [
-        verify_webhook_signature: fn _, _ -> :ok end
-      ] do
+      with_mock Sparkline.Billing.Providers.Dodo,
+        verify_webhook_signature: fn _, _ -> :ok end do
         response =
           conn
           |> post("/api/v1/billing/webhooks/dodo", payload)
@@ -288,7 +288,8 @@ defmodule SparklineWeb.Api.V1.DodoWebhookTest do
 
     test "handles unknown event types gracefully", %{conn: conn} do
       payload = %{
-        "type" => "customer.created",  # Unknown event type
+        # Unknown event type
+        "type" => "customer.created",
         "data" => %{
           "payment_id" => "cust_123",
           "email" => "test@example.com"
@@ -302,9 +303,8 @@ defmodule SparklineWeb.Api.V1.DodoWebhookTest do
         |> put_req_header("content-type", "application/json")
         |> assign(:raw_body, raw_body)
 
-      with_mock Sparkline.Billing.Providers.Dodo, [
-        verify_webhook_signature: fn _, _ -> :ok end
-      ] do
+      with_mock Sparkline.Billing.Providers.Dodo,
+        verify_webhook_signature: fn _, _ -> :ok end do
         response =
           conn
           |> post("/api/v1/billing/webhooks/dodo", payload)
@@ -367,17 +367,19 @@ defmodule SparklineWeb.Api.V1.DodoWebhookTest do
 
       # Mock product mapping
       with_mocks [
-        {Sparkline.Billing.Providers.Dodo.ProductMapping, [], [
-          get_package_by_product_id: fn _ -> "starter" end,
-          get_package_details: fn _ ->
-            %{product_id: "prod_starter", credits: 6, price: Decimal.new("10.00")}
-          end
-        ]},
-        {Sparkline.Billing.LedgerIntegration, [], [
-          credit_purchase!: fn _, _, _, _ ->
-            {:ok, %{credits_added: Decimal.new(6), new_balance: Decimal.new(6)}}
-          end
-        ]}
+        {Sparkline.Billing.Providers.Dodo.ProductMapping, [],
+         [
+           get_package_by_product_id: fn _ -> "starter" end,
+           get_package_details: fn _ ->
+             %{product_id: "prod_starter", credits: 6, price: Decimal.new("10.00")}
+           end
+         ]},
+        {Sparkline.Billing.LedgerIntegration, [],
+         [
+           credit_purchase!: fn _, _, _, _ ->
+             {:ok, %{credits_added: Decimal.new(6), new_balance: Decimal.new(6)}}
+           end
+         ]}
       ] do
         # The actual endpoint call - should not return 401 for valid signature
         response_code =

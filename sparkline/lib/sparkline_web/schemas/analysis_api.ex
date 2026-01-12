@@ -51,7 +51,8 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
         platform: %Schema{
           type: :string,
           enum: ["x", "linkedin", "instagram", "tiktok", "facebook"],
-          description: "Target social media platform. Note: 'threads' is accepted for backward compatibility",
+          description:
+            "Target social media platform. Note: 'threads' is accepted for backward compatibility",
           default: "x",
           example: "x"
         },

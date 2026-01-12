@@ -70,9 +70,11 @@ defmodule SparklineWeb.DodoWebhookPayloadTest do
   defp validate_payload(params) do
     # Real Dodo webhook structure has "type" as event_type
     # and "payment_id" nested in "data"
-    event_type = params["type"] || params["event_type"]  # Support both formats
+    # Support both formats
+    event_type = params["type"] || params["event_type"]
     data = params["data"] || %{}
-    payment_id = data["payment_id"] || params["payment_id"]  # Check nested or flat structure
+    # Check nested or flat structure
+    payment_id = data["payment_id"] || params["payment_id"]
 
     cond do
       is_nil(event_type) ->

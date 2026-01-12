@@ -92,7 +92,8 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
         platform: %Schema{
           type: :string,
           enum: ["x", "linkedin", "instagram", "tiktok", "facebook", "threads"],
-          description: "Target social media platform for analysis (optional). Note: 'threads' is accepted for backward compatibility but maps to 'facebook'",
+          description:
+            "Target social media platform for analysis (optional). Note: 'threads' is accepted for backward compatibility but maps to 'facebook'",
           default: "x",
           example: "x"
         },
@@ -721,7 +722,8 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
         },
         counterfactuals_all: %Schema{
           type: :array,
-          description: "All generated counterfactual scenarios (complete list without truncation)",
+          description:
+            "All generated counterfactual scenarios (complete list without truncation)",
           items: %Schema{
             type: :object,
             required: [:change, :delta, :explanation, :confidence],

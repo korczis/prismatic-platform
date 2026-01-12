@@ -21,15 +21,16 @@ defmodule SparklineWeb.Api.V1.BillingControllerProductMappingTest do
   describe "process_dodo_webhook with database product mapping" do
     test "processes payment.succeeded with database mapping", %{conn: conn} do
       # Create product mapping in database
-      {:ok, mapping} = ProviderProductMapping.upsert_mapping(%{
-        provider: "dodo",
-        environment: "test",
-        external_product_id: "pdt_database_test",
-        internal_package_id: "starter",
-        credits: 10,
-        price_cents: 1500,
-        currency: "USD"
-      })
+      {:ok, mapping} =
+        ProviderProductMapping.upsert_mapping(%{
+          provider: "dodo",
+          environment: "test",
+          external_product_id: "pdt_database_test",
+          internal_package_id: "starter",
+          credits: 10,
+          price_cents: 1500,
+          currency: "USD"
+        })
 
       payment_id = "pay_#{Ecto.UUID.generate()}"
 
@@ -105,25 +106,27 @@ defmodule SparklineWeb.Api.V1.BillingControllerProductMappingTest do
       workspace = workspace_fixture()
 
       # Create global mapping
-      {:ok, _global} = ProviderProductMapping.upsert_mapping(%{
-        provider: "dodo",
-        environment: "test",
-        external_product_id: "pdt_workspace_test",
-        internal_package_id: "starter",
-        credits: 5,
-        price_cents: 1000
-      })
+      {:ok, _global} =
+        ProviderProductMapping.upsert_mapping(%{
+          provider: "dodo",
+          environment: "test",
+          external_product_id: "pdt_workspace_test",
+          internal_package_id: "starter",
+          credits: 5,
+          price_cents: 1000
+        })
 
       # Create workspace-specific mapping with more credits
-      {:ok, _workspace_mapping} = ProviderProductMapping.upsert_mapping(%{
-        provider: "dodo",
-        environment: "test",
-        external_product_id: "pdt_workspace_test",
-        internal_package_id: "starter",
-        credits: 20,
-        price_cents: 2000,
-        workspace_id: workspace.id
-      })
+      {:ok, _workspace_mapping} =
+        ProviderProductMapping.upsert_mapping(%{
+          provider: "dodo",
+          environment: "test",
+          external_product_id: "pdt_workspace_test",
+          internal_package_id: "starter",
+          credits: 20,
+          price_cents: 2000,
+          workspace_id: workspace.id
+        })
 
       payment_id = "pay_#{Ecto.UUID.generate()}"
 
@@ -162,15 +165,16 @@ defmodule SparklineWeb.Api.V1.BillingControllerProductMappingTest do
 
     test "respects disabled mappings", %{conn: conn} do
       # Create disabled mapping
-      {:ok, _mapping} = ProviderProductMapping.upsert_mapping(%{
-        provider: "dodo",
-        environment: "test",
-        external_product_id: "pdt_disabled",
-        internal_package_id: "starter",
-        credits: 10,
-        price_cents: 1500,
-        enabled: false
-      })
+      {:ok, _mapping} =
+        ProviderProductMapping.upsert_mapping(%{
+          provider: "dodo",
+          environment: "test",
+          external_product_id: "pdt_disabled",
+          internal_package_id: "starter",
+          credits: 10,
+          price_cents: 1500,
+          enabled: false
+        })
 
       payment_id = "pay_#{Ecto.UUID.generate()}"
 
@@ -205,26 +209,28 @@ defmodule SparklineWeb.Api.V1.BillingControllerProductMappingTest do
 
     test "uses highest priority mapping when multiple exist", %{conn: conn} do
       # Create low priority mapping
-      {:ok, _low} = ProviderProductMapping.upsert_mapping(%{
-        provider: "dodo",
-        environment: "test",
-        external_product_id: "pdt_priority",
-        internal_package_id: "starter",
-        credits: 5,
-        price_cents: 500,
-        priority: 50
-      })
+      {:ok, _low} =
+        ProviderProductMapping.upsert_mapping(%{
+          provider: "dodo",
+          environment: "test",
+          external_product_id: "pdt_priority",
+          internal_package_id: "starter",
+          credits: 5,
+          price_cents: 500,
+          priority: 50
+        })
 
       # Create high priority mapping
-      {:ok, _high} = ProviderProductMapping.upsert_mapping(%{
-        provider: "dodo",
-        environment: "test",
-        external_product_id: "pdt_priority",
-        internal_package_id: "pro",
-        credits: 30,
-        price_cents: 3000,
-        priority: 200
-      })
+      {:ok, _high} =
+        ProviderProductMapping.upsert_mapping(%{
+          provider: "dodo",
+          environment: "test",
+          external_product_id: "pdt_priority",
+          internal_package_id: "pro",
+          credits: 30,
+          price_cents: 3000,
+          priority: 200
+        })
 
       payment_id = "pay_#{Ecto.UUID.generate()}"
       workspace = workspace_fixture()
@@ -275,7 +281,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerProductMappingTest do
         "type" => "payment.succeeded",
         "data" => %{
           "payment_id" => payment_id,
-          "product_cart" => [%{"product_id" => "pdt_0NVgfw3xekACXtEBDfnWf"}], # Hardcoded starter
+          # Hardcoded starter
+          "product_cart" => [%{"product_id" => "pdt_0NVgfw3xekACXtEBDfnWf"}],
           "metadata" => %{
             "workspace_id" => workspace.id
           }
@@ -333,8 +340,11 @@ defmodule SparklineWeb.Api.V1.BillingControllerProductMappingTest do
     # Simplified signature for testing
     # Real implementation would use the Dodo webhook verification module
     signed_content = "#{timestamp}.#{payload}"
-    signature = :crypto.mac(:hmac, :sha256, secret, signed_content)
-              |> Base.encode16(case: :lower)
+
+    signature =
+      :crypto.mac(:hmac, :sha256, secret, signed_content)
+      |> Base.encode16(case: :lower)
+
     "v1=#{signature}"
   end
 

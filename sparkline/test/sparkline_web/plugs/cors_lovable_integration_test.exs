@@ -10,7 +10,10 @@ defmodule SparklineWeb.Plugs.CORSLovableIntegrationTest do
         conn
         |> put_req_header("origin", "https://test.lovableproject.com")
         |> put_req_header("access-control-request-method", "POST")
-        |> put_req_header("access-control-request-headers", "authorization,content-type,x-workspace-id")
+        |> put_req_header(
+          "access-control-request-headers",
+          "authorization,content-type,x-workspace-id"
+        )
         |> options("/api/v1/workspaces/123/api_keys")
 
       # Should return 200 OK for preflight
@@ -18,7 +21,9 @@ defmodule SparklineWeb.Plugs.CORSLovableIntegrationTest do
       assert conn.resp_body == ""
 
       # Should include proper CORS headers
-      assert get_resp_header(conn, "access-control-allow-origin") == ["https://test.lovableproject.com"]
+      assert get_resp_header(conn, "access-control-allow-origin") == [
+               "https://test.lovableproject.com"
+             ]
 
       assert get_resp_header(conn, "access-control-allow-methods") ==
                ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
@@ -91,7 +96,9 @@ defmodule SparklineWeb.Plugs.CORSLovableIntegrationTest do
         |> post("/api/v1/workspaces/123/api_keys", %{})
 
       # Even though it's a 401, CORS headers should still be present
-      assert get_resp_header(conn, "access-control-allow-origin") == ["https://test.lovableproject.com"]
+      assert get_resp_header(conn, "access-control-allow-origin") == [
+               "https://test.lovableproject.com"
+             ]
     end
 
     test "credentials flag is NOT set for security", %{conn: conn} do

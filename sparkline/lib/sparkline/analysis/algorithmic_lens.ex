@@ -996,13 +996,15 @@ defmodule Sparkline.Analysis.AlgorithmicLens do
                 "twitter",
                 "instagram",
                 "tiktok",
-                "facebook",  # threads canonicalized to facebook
+                # threads canonicalized to facebook
+                "facebook",
                 :x,
                 :linkedin,
                 :twitter,
                 :instagram,
                 :tiktok,
-                :facebook  # threads canonicalized to facebook
+                # threads canonicalized to facebook
+                :facebook
               ]
             end)
             |> Map.new(fn {k, v} -> {to_string(k), v} end)

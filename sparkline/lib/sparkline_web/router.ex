@@ -307,7 +307,6 @@ defmodule SparklineWeb.Router do
     # Simplified API key provisioning for Lovable integration
     post "/sparkline_api_key", SparklineApiKeyController, :provision
 
-
     # Workspace management
     resources "/workspaces", WorkspaceController do
       resources "/members", WorkspaceMemberController
@@ -328,6 +327,7 @@ defmodule SparklineWeb.Router do
       put "/subscription", BillingController, :update_subscription
       delete "/subscription", BillingController, :cancel_subscription
       get "/usage", BillingController, :usage
+      get "/purchases", BillingController, :purchases
       get "/quota/:event_type", BillingController, :check_quota
       get "/invoices", BillingController, :invoices
       get "/invoices/:id", BillingController, :invoice

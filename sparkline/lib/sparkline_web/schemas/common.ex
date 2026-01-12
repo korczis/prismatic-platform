@@ -41,7 +41,8 @@ defmodule SparklineWeb.Schemas.Common do
               type: :string,
               description: "Additional details about the error",
               nullable: true,
-              example: "The requested resource could not be found or you don't have permission to access it"
+              example:
+                "The requested resource could not be found or you don't have permission to access it"
             }
           }
         }
@@ -50,7 +51,8 @@ defmodule SparklineWeb.Schemas.Common do
         "error" => %{
           "code" => "not_found",
           "message" => "Resource not found",
-          "details" => "The requested resource could not be found or you don't have permission to access it"
+          "details" =>
+            "The requested resource could not be found or you don't have permission to access it"
         }
       }
     })

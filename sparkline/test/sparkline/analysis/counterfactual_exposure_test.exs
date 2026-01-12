@@ -20,7 +20,8 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
         content_goal: "engagement",
         simulation_iterations: 100,
         input_metadata: %{
-          "current_hour" => 10  # Not peak time, will generate timing counterfactual
+          # Not peak time, will generate timing counterfactual
+          "current_hour" => 10
         }
       }
 
@@ -29,10 +30,12 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
         word_count: 6,
         length: 34,
         sentences: 1,
-        hashtags: [],  # No hashtags - will trigger hashtag counterfactual
+        # No hashtags - will trigger hashtag counterfactual
+        hashtags: [],
         mentions: [],
         urls: [],
-        emojis: [],  # No emojis - may trigger structure counterfactual
+        # No emojis - may trigger structure counterfactual
+        emojis: [],
         engagement_triggers: ["product launch"],
         sentiment_indicators: %{positive_count: 1},
         confidence_score: 0.7,
@@ -53,18 +56,22 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
       core_result = CoreEngine.analyze(input_map, features, weak_signals)
 
       # Create Input struct for ResponseFormatter
-      input = Input.from_params(%{
-        "content" => input_map.content,
-        "platform" => input_map.platform,
-        "timing" => 10
-      })
+      input =
+        Input.from_params(%{
+          "content" => input_map.content,
+          "platform" => input_map.platform,
+          "timing" => 10
+        })
 
       # Format response
       formatted = ResponseFormatter.format_response(core_result, input, false)
 
       # Verify backward compatibility - counterfactuals should always be an array
       counterfactuals = formatted[:counterfactuals]
-      assert is_list(counterfactuals), "counterfactuals must be an array for backward compatibility"
+
+      assert is_list(counterfactuals),
+             "counterfactuals must be an array for backward compatibility"
+
       assert length(counterfactuals) <= 3, "counterfactuals should contain at most 3 items"
 
       # Verify new field - counterfactuals_all contains all scenarios
@@ -89,16 +96,21 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
 
         # Verify that counterfactuals is the top 3 from counterfactuals_all
         top_3 = Enum.take(counterfactuals_all, 3)
+
         assert counterfactuals == top_3,
                "counterfactuals should be the top 3 items from counterfactuals_all"
 
-        IO.puts("✅ SUCCESS: Found #{counterfactuals_total} total counterfactuals (showing top 3 in 'counterfactuals', all #{counterfactuals_total} in 'counterfactuals_all')")
+        IO.puts(
+          "✅ SUCCESS: Found #{counterfactuals_total} total counterfactuals (showing top 3 in 'counterfactuals', all #{counterfactuals_total} in 'counterfactuals_all')"
+        )
       else
         # When we have 3 or fewer, both fields should have the same content
         assert counterfactuals == counterfactuals_all,
                "When 3 or fewer scenarios exist, counterfactuals and counterfactuals_all should be identical"
 
-        IO.puts("✅ SUCCESS: Generated #{counterfactuals_total} counterfactuals (both fields contain all)")
+        IO.puts(
+          "✅ SUCCESS: Generated #{counterfactuals_total} counterfactuals (both fields contain all)"
+        )
       end
     end
 
@@ -111,7 +123,8 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
         content_goal: "engagement",
         simulation_iterations: 100,
         input_metadata: %{
-          "current_hour" => 17  # Peak time, no timing counterfactual
+          # Peak time, no timing counterfactual
+          "current_hour" => 17
         }
       }
 
@@ -119,7 +132,8 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
         word_count: 2,
         length: 10,
         sentences: 1,
-        hashtags: ["#tech"],  # Has hashtag - no hashtag counterfactual
+        # Has hashtag - no hashtag counterfactual
+        hashtags: ["#tech"],
         mentions: [],
         urls: [],
         emojis: [],
@@ -133,11 +147,12 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
 
       core_result = CoreEngine.analyze(input_map, features, weak_signals)
 
-      input = Input.from_params(%{
-        "content" => input_map.content,
-        "platform" => input_map.platform,
-        "timing" => 17
-      })
+      input =
+        Input.from_params(%{
+          "content" => input_map.content,
+          "platform" => input_map.platform,
+          "timing" => 17
+        })
 
       formatted = ResponseFormatter.format_response(core_result, input, false)
 
@@ -149,7 +164,9 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
       # All fields should be present
       assert is_list(counterfactuals), "counterfactuals must always be an array"
       assert is_list(counterfactuals_all), "counterfactuals_all must always be an array"
-      assert is_integer(counterfactuals_total), "meta.counterfactuals_total must always be present"
+
+      assert is_integer(counterfactuals_total),
+             "meta.counterfactuals_total must always be present"
 
       # Verify consistency
       assert length(counterfactuals_all) == counterfactuals_total,
@@ -159,14 +176,21 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
         # When 3 or fewer, both arrays should be identical
         assert counterfactuals == counterfactuals_all,
                "With #{counterfactuals_total} scenarios, both arrays should be identical"
-        IO.puts("✅ Backward compatibility: #{counterfactuals_total} counterfactuals - both fields identical")
+
+        IO.puts(
+          "✅ Backward compatibility: #{counterfactuals_total} counterfactuals - both fields identical"
+        )
       else
         # Even simple content might generate more than 3 scenarios
         assert length(counterfactuals) == 3,
                "counterfactuals should always show top 3"
+
         assert counterfactuals == Enum.take(counterfactuals_all, 3),
                "counterfactuals should be top 3 from counterfactuals_all"
-        IO.puts("✅ Unexpected richness: #{counterfactuals_total} counterfactuals generated from simple content")
+
+        IO.puts(
+          "✅ Unexpected richness: #{counterfactuals_total} counterfactuals generated from simple content"
+        )
       end
     end
 
@@ -182,11 +206,12 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
         }
       }
 
-      input = Input.from_params(%{
-        "content" => "Test content",
-        "platform" => "x",
-        "timing" => 12
-      })
+      input =
+        Input.from_params(%{
+          "content" => "Test content",
+          "platform" => "x",
+          "timing" => 12
+        })
 
       formatted = ResponseFormatter.format_response(mock_result, input, false)
 
@@ -197,7 +222,9 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
       assert length(counterfactuals) == 3, "Should have exactly 3 in counterfactuals"
       assert length(counterfactuals_all) == 3, "Should have exactly 3 in counterfactuals_all"
       assert counterfactuals_total == 3, "Total should be 3"
-      assert counterfactuals == counterfactuals_all, "Both arrays should be identical with exactly 3"
+
+      assert counterfactuals == counterfactuals_all,
+             "Both arrays should be identical with exactly 3"
 
       IO.puts("✅ Edge case: Exactly 3 counterfactuals handled correctly")
     end
@@ -208,11 +235,12 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
         counterfactuals: %{scenarios: []}
       }
 
-      input = Input.from_params(%{
-        "content" => "Test content",
-        "platform" => "x",
-        "timing" => 12
-      })
+      input =
+        Input.from_params(%{
+          "content" => "Test content",
+          "platform" => "x",
+          "timing" => 12
+        })
 
       formatted = ResponseFormatter.format_response(mock_result, input, false)
 

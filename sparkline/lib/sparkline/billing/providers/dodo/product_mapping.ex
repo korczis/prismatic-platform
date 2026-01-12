@@ -30,12 +30,12 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
   @type credits :: non_neg_integer()
 
   @type package_details :: %{
-    product_id: product_id(),
-    credits: credits(),
-    price: Decimal.t(),
-    name: String.t(),
-    currency: String.t()
-  }
+          product_id: product_id(),
+          credits: credits(),
+          price: Decimal.t(),
+          name: String.t(),
+          currency: String.t()
+        }
 
   # Default product mappings (test environment)
   @default_products %{
@@ -86,6 +86,7 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
     case get_from_database(package_id, provider, environment) do
       {:ok, product_id} ->
         product_id
+
       {:error, _} ->
         # Fall back to hardcoded config
         products = get_configured_products()
@@ -247,6 +248,7 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
 
     # ENHANCED LOGGING for webhook debugging
     require Logger
+
     Logger.info("🔍 Looking up product mapping",
       product_id: product_id,
       provider: provider,
@@ -269,9 +271,10 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
         # Fall back to hardcoded reverse lookup
         products = get_configured_products()
 
-        result = Enum.find_value(products, fn {package_id, prod_id} ->
-          if prod_id == product_id, do: package_id, else: nil
-        end)
+        result =
+          Enum.find_value(products, fn {package_id, prod_id} ->
+            if prod_id == product_id, do: package_id, else: nil
+          end)
 
         if result do
           Logger.info("✅ Found product mapping via fallback",
@@ -295,6 +298,7 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
           package_id: mapping.internal_package_id,
           credits: mapping.credits
         )
+
         mapping.internal_package_id
     end
   end
@@ -305,10 +309,11 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
     alias Sparkline.Billing.ProviderProductMapping
 
     # Find mapping by internal package ID
-    mappings = ProviderProductMapping.list_mappings(provider, environment,
-      package_id: package_id,
-      include_disabled: false
-    )
+    mappings =
+      ProviderProductMapping.list_mappings(provider, environment,
+        package_id: package_id,
+        include_disabled: false
+      )
 
     case mappings do
       [mapping | _] -> {:ok, mapping.external_product_id}
@@ -341,6 +346,7 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
     case environment do
       :production ->
         Map.get(products, :production, @default_products)
+
       _ ->
         Map.get(products, :test, @default_products)
     end

@@ -23,27 +23,32 @@ defmodule SparklineWeb.SparklineAnalyzeControllerCreditFixTest do
     # Create test workspace and user
     unique_suffix = :os.system_time(:nanosecond)
     user = user_fixture(%{email: "credit_fix_test_#{unique_suffix}@test.local"})
-    workspace = workspace_fixture(user, %{
-      slug: "credit-fix-test-#{unique_suffix}",
-      name: "Credit Fix Test #{unique_suffix}"
-    })
+
+    workspace =
+      workspace_fixture(user, %{
+        slug: "credit-fix-test-#{unique_suffix}",
+        name: "Credit Fix Test #{unique_suffix}"
+      })
 
     # Create workspace membership
     {:ok, _membership} = Sparkline.Workspace.create_membership(workspace, user, "owner")
 
     # Generate API key for testing
-    {:ok, api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{
-      "name" => "Test API Key"
-    })
+    {:ok, api_key, api_key_value} =
+      Sparkline.Auth.create_api_key(workspace.id, %{
+        "name" => "Test API Key"
+      })
 
     # Initialize credit balance using credit purchase
     payment_id = "test_initial_credits_#{unique_suffix}"
-    {:ok, _} = LedgerIntegration.credit_purchase!(
-      workspace.id,
-      :basic,
-      payment_id,
-      provider: "test"
-    )
+
+    {:ok, _} =
+      LedgerIntegration.credit_purchase!(
+        workspace.id,
+        :basic,
+        payment_id,
+        provider: "test"
+      )
 
     # Clear any rate limiting state
     TechnicalRejectRateLimiter.reset(workspace.id)
@@ -246,7 +251,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerCreditFixTest do
   end
 
   describe "errors AFTER analysis_started (credit IS charged)" do
-    @tag :skip  # Skip for now as simulating provider failures requires mocking
+    # Skip for now as simulating provider failures requires mocking
+    @tag :skip
     test "provider timeout AFTER analysis started - credit IS charged", %{
       api_key_value: api_key_value,
       workspace: workspace
@@ -276,7 +282,8 @@ defmodule SparklineWeb.SparklineAnalyzeControllerCreditFixTest do
       assert Decimal.compare(new_balance, Decimal.sub(initial_balance, 1)) == :eq
     end
 
-    @tag :skip  # Skip for now as simulating internal errors requires mocking
+    # Skip for now as simulating internal errors requires mocking
+    @tag :skip
     test "internal error AFTER preflight success - credit IS charged", %{
       api_key_value: api_key_value,
       workspace: workspace
@@ -314,18 +321,21 @@ defmodule SparklineWeb.SparklineAnalyzeControllerCreditFixTest do
       # Create test workspace and user without credits
       unique_suffix = :os.system_time(:nanosecond)
       user = user_fixture(%{email: "zero_credit_test_#{unique_suffix}@test.local"})
-      workspace = workspace_fixture(user, %{
-        slug: "zero-credit-test-#{unique_suffix}",
-        name: "Zero Credit Test #{unique_suffix}"
-      })
+
+      workspace =
+        workspace_fixture(user, %{
+          slug: "zero-credit-test-#{unique_suffix}",
+          name: "Zero Credit Test #{unique_suffix}"
+        })
 
       # Create workspace membership
       {:ok, _membership} = Sparkline.Workspace.create_membership(workspace, user, "owner")
 
       # Generate API key for testing
-      {:ok, _api_key, api_key_value} = Sparkline.Auth.create_api_key(workspace.id, %{
-        "name" => "Test API Key"
-      })
+      {:ok, _api_key, api_key_value} =
+        Sparkline.Auth.create_api_key(workspace.id, %{
+          "name" => "Test API Key"
+        })
 
       # Note: workspace starts with 0 credits by default
 

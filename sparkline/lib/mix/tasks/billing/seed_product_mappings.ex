@@ -55,13 +55,14 @@ defmodule Mix.Tasks.Billing.SeedProductMappings do
     Mix.Task.run("app.start")
 
     # Parse arguments
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [
-        environment: :string,
-        provider: :string,
-        dry_run: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [
+          environment: :string,
+          provider: :string,
+          dry_run: :boolean
+        ]
+      )
 
     dry_run = Keyword.get(opts, :dry_run, false)
     environment = Keyword.get(opts, :environment) || get_environment()
@@ -95,47 +96,55 @@ defmodule Mix.Tasks.Billing.SeedProductMappings do
 
   defp get_provider do
     Application.get_env(:sparkline, :billing_provider_name) ||
-    System.get_env("BILLING_PROVIDER") ||
-    "dodo"
+      System.get_env("BILLING_PROVIDER") ||
+      "dodo"
   end
 
   defp build_mappings(provider, environment) do
     provider_upper = String.upcase(provider)
 
     # Try provider-specific env vars first, then fall back to DODO_ vars
-    starter_product_id = System.get_env("#{provider_upper}_STARTER_PRODUCT_ID") ||
-                        System.get_env("DODO_STARTER_PRODUCT_ID")
+    starter_product_id =
+      System.get_env("#{provider_upper}_STARTER_PRODUCT_ID") ||
+        System.get_env("DODO_STARTER_PRODUCT_ID")
 
-    pro_product_id = System.get_env("#{provider_upper}_PRO_PRODUCT_ID") ||
-                    System.get_env("DODO_PRO_PRODUCT_ID")
+    pro_product_id =
+      System.get_env("#{provider_upper}_PRO_PRODUCT_ID") ||
+        System.get_env("DODO_PRO_PRODUCT_ID")
 
-    enterprise_product_id = System.get_env("#{provider_upper}_ENTERPRISE_PRODUCT_ID") ||
-                          System.get_env("DODO_ENTERPRISE_PRODUCT_ID")
+    enterprise_product_id =
+      System.get_env("#{provider_upper}_ENTERPRISE_PRODUCT_ID") ||
+        System.get_env("DODO_ENTERPRISE_PRODUCT_ID")
 
     # Use test defaults if not configured
-    starter_product_id = starter_product_id || get_default_product_id(provider, "starter", environment)
+    starter_product_id =
+      starter_product_id || get_default_product_id(provider, "starter", environment)
+
     pro_product_id = pro_product_id || get_default_product_id(provider, "pro", environment)
 
     # Build base mappings
     mappings = []
 
-    mappings = if starter_product_id do
-      [build_starter_mapping(provider, environment, starter_product_id) | mappings]
-    else
-      mappings
-    end
+    mappings =
+      if starter_product_id do
+        [build_starter_mapping(provider, environment, starter_product_id) | mappings]
+      else
+        mappings
+      end
 
-    mappings = if pro_product_id do
-      [build_pro_mapping(provider, environment, pro_product_id) | mappings]
-    else
-      mappings
-    end
+    mappings =
+      if pro_product_id do
+        [build_pro_mapping(provider, environment, pro_product_id) | mappings]
+      else
+        mappings
+      end
 
-    mappings = if enterprise_product_id do
-      [build_enterprise_mapping(provider, environment, enterprise_product_id) | mappings]
-    else
-      mappings
-    end
+    mappings =
+      if enterprise_product_id do
+        [build_enterprise_mapping(provider, environment, enterprise_product_id) | mappings]
+      else
+        mappings
+      end
 
     Enum.reverse(mappings)
   end
@@ -260,11 +269,12 @@ defmodule Mix.Tasks.Billing.SeedProductMappings do
 
     Enum.each(mappings, fn mapping ->
       # Test lookup by product ID
-      result = ProviderProductMapping.get_by_product_id(
-        mapping.external_product_id,
-        mapping.provider,
-        mapping.environment
-      )
+      result =
+        ProviderProductMapping.get_by_product_id(
+          mapping.external_product_id,
+          mapping.provider,
+          mapping.environment
+        )
 
       if result do
         Logger.info("  ✓ #{mapping.internal_package_id}: Lookup successful")

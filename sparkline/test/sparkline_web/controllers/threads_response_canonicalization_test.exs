@@ -50,7 +50,9 @@ defmodule SparklineWeb.ThreadsResponseCanonicalizationTest do
       end
     end
 
-    test "platform=threads and platform=facebook produce identical platform intelligence", %{conn: conn} do
+    test "platform=threads and platform=facebook produce identical platform intelligence", %{
+      conn: conn
+    } do
       # Request with platform="threads"
       threads_conn =
         conn
@@ -77,7 +79,7 @@ defmodule SparklineWeb.ThreadsResponseCanonicalizationTest do
 
       # Platform fields should be identical
       assert threads_response["platform_intelligence"]["platform"] ==
-             facebook_response["platform_intelligence"]["platform"]
+               facebook_response["platform_intelligence"]["platform"]
 
       assert threads_response["platform_intelligence"]["platform"] == "facebook"
     end

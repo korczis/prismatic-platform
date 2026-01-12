@@ -75,14 +75,16 @@ defmodule Sparkline.Billing.Providers.DodoClientTest do
       # Test environment
       test_url = DodoClient.get_checkout_base_url(:test)
       assert test_url == "https://test.checkout.dodopayments.com"
+
       refute test_url == "https://test-checkout.dodopayments.com",
-        "REGRESSION: Test URL must use dots (test.checkout), not hyphens (test-checkout)!"
+             "REGRESSION: Test URL must use dots (test.checkout), not hyphens (test-checkout)!"
 
       # Sandbox environment
       sandbox_url = DodoClient.get_checkout_base_url(:sandbox)
       assert sandbox_url == "https://sandbox.checkout.dodopayments.com"
+
       refute sandbox_url == "https://sandbox-checkout.dodopayments.com",
-        "REGRESSION: Sandbox URL must use dots (sandbox.checkout), not hyphens (sandbox-checkout)!"
+             "REGRESSION: Sandbox URL must use dots (sandbox.checkout), not hyphens (sandbox-checkout)!"
 
       # Production environment
       production_url = DodoClient.get_checkout_base_url(:production)
@@ -91,8 +93,9 @@ defmodule Sparkline.Billing.Providers.DodoClientTest do
       # Default environment (should be test)
       default_url = DodoClient.get_checkout_base_url(:unknown)
       assert default_url == "https://test.checkout.dodopayments.com"
+
       refute default_url == "https://test-checkout.dodopayments.com",
-        "REGRESSION: Default URL must use dots (test.checkout), not hyphens (test-checkout)!"
+             "REGRESSION: Default URL must use dots (test.checkout), not hyphens (test-checkout)!"
     end
 
     test "simulated checkout session returns URLs with correct hostnames" do
@@ -118,12 +121,13 @@ defmodule Sparkline.Billing.Providers.DodoClientTest do
       Application.put_env(:sparkline, :dodo, environment: :test, api_key: nil)
 
       # Create checkout session
-      {:ok, response} = DodoClient.create_checkout_session(
-        workspace,
-        package_details,
-        success_url,
-        cancel_url
-      )
+      {:ok, response} =
+        DodoClient.create_checkout_session(
+          workspace,
+          package_details,
+          success_url,
+          cancel_url
+        )
 
       # Verify the checkout_url exists
       assert Map.has_key?(response, "checkout_url")
@@ -131,14 +135,14 @@ defmodule Sparkline.Billing.Providers.DodoClientTest do
 
       # CRITICAL REGRESSION TESTS - Ensure correct hostname format
       assert String.contains?(checkout_url, "test.checkout.dodopayments.com"),
-        "Checkout URL must contain 'test.checkout.dodopayments.com' with dot separator"
+             "Checkout URL must contain 'test.checkout.dodopayments.com' with dot separator"
 
       refute String.contains?(checkout_url, "test-checkout.dodopayments.com"),
-        "REGRESSION DETECTED: Checkout URL contains old broken format 'test-checkout' with hyphen!"
+             "REGRESSION DETECTED: Checkout URL contains old broken format 'test-checkout' with hyphen!"
 
       # Verify the URL structure
       assert String.starts_with?(checkout_url, "https://test.checkout.dodopayments.com/buy/"),
-        "Checkout URL must start with correct test hostname"
+             "Checkout URL must start with correct test hostname"
 
       # Verify it contains the product_id and session
       assert String.contains?(checkout_url, package_details.product_id)
@@ -150,18 +154,26 @@ defmodule Sparkline.Billing.Providers.DodoClientTest do
 
       # These are the BROKEN formats that must NEVER appear
       broken_hostnames = [
-        "test-checkout.dodopayments.com",      # Old bug: hyphen instead of dot
-        "sandbox-checkout.dodopayments.com",    # Old bug: hyphen instead of dot
-        "test-api-dodopayments.com",           # Wrong format
-        "sandbox-api-dodopayments.com"         # Wrong format
+        # Old bug: hyphen instead of dot
+        "test-checkout.dodopayments.com",
+        # Old bug: hyphen instead of dot
+        "sandbox-checkout.dodopayments.com",
+        # Wrong format
+        "test-api-dodopayments.com",
+        # Wrong format
+        "sandbox-api-dodopayments.com"
       ]
 
       # These are the CORRECT formats that MUST be used
       correct_hostnames = [
-        "test.checkout.dodopayments.com",       # Correct: dot separator
-        "sandbox.checkout.dodopayments.com",    # Correct: dot separator
-        "test-api.dodopayments.com",           # Correct API format
-        "sandbox-api.dodopayments.com"         # Correct API format
+        # Correct: dot separator
+        "test.checkout.dodopayments.com",
+        # Correct: dot separator
+        "sandbox.checkout.dodopayments.com",
+        # Correct API format
+        "test-api.dodopayments.com",
+        # Correct API format
+        "sandbox-api.dodopayments.com"
       ]
 
       # Test each broken hostname would be rejected
@@ -172,8 +184,8 @@ defmodule Sparkline.Billing.Providers.DodoClientTest do
 
         # This assertion would FAIL if we ever return a broken hostname
         refute String.contains?(fake_response["checkout_url"], "test.checkout") and
-               String.contains?(fake_response["checkout_url"], broken_hostname),
-          "REGRESSION: Response contains broken hostname format: #{broken_hostname}"
+                 String.contains?(fake_response["checkout_url"], broken_hostname),
+               "REGRESSION: Response contains broken hostname format: #{broken_hostname}"
       end
 
       # Test correct hostnames are accepted
@@ -184,7 +196,7 @@ defmodule Sparkline.Billing.Providers.DodoClientTest do
 
         # Verify the URL contains the correct hostname
         assert String.contains?(fake_response["checkout_url"], correct_hostname),
-          "Valid hostname should be accepted: #{correct_hostname}"
+               "Valid hostname should be accepted: #{correct_hostname}"
       end
     end
 
@@ -200,12 +212,12 @@ defmodule Sparkline.Billing.Providers.DodoClientTest do
         actual_url = DodoClient.get_checkout_base_url(env)
 
         assert actual_url == expected_url,
-          "Environment #{env} should return #{expected_url}, got #{actual_url}"
+               "Environment #{env} should return #{expected_url}, got #{actual_url}"
 
         # Extra safety: ensure no hyphens in subdomain
         if env in [:test, :sandbox] do
           refute String.contains?(actual_url, "#{env}-checkout"),
-            "REGRESSION: #{env} URL must NOT contain '#{env}-checkout' with hyphen!"
+                 "REGRESSION: #{env} URL must NOT contain '#{env}-checkout' with hyphen!"
         end
       end
     end
@@ -246,7 +258,8 @@ defmodule Sparkline.Billing.Providers.DodoClientTest do
       # The package_details structure that Dodo.create_checkout_session
       # passes to DodoClient.create_checkout_session
       package_details = %{
-        product_id: "pdt_test_12345",  # NOT :id
+        # NOT :id
+        product_id: "pdt_test_12345",
         credits: 10,
         price: Decimal.new("20.00"),
         name: "Test Package",

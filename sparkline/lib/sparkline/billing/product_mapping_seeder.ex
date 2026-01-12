@@ -94,22 +94,29 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
 
         all_mappings = test_mappings ++ prod_mappings ++ global_mappings
 
-        Logger.info("📝 Using default mappings for test, production, AND global (nil) environments",
+        Logger.info(
+          "📝 Using default mappings for test, production, AND global (nil) environments",
           environment: environment,
           count: length(all_mappings),
-          mappings: Enum.map(all_mappings, fn m ->
-            env_str = if m.environment, do: m.environment, else: "global"
-            "#{env_str}:#{m.internal_package_id} => #{m.external_product_id}"
-          end)
+          mappings:
+            Enum.map(all_mappings, fn m ->
+              env_str = if m.environment, do: m.environment, else: "global"
+              "#{env_str}:#{m.internal_package_id} => #{m.external_product_id}"
+            end)
         )
+
         seed_mappings(all_mappings)
       else
         Logger.error("❌ Production/staging requires explicit product ID configuration!",
           provider: provider,
           environment: environment,
-          required_env_vars: ["#{String.upcase(provider)}_STARTER_PRODUCT_ID", "#{String.upcase(provider)}_PRO_PRODUCT_ID"],
+          required_env_vars: [
+            "#{String.upcase(provider)}_STARTER_PRODUCT_ID",
+            "#{String.upcase(provider)}_PRO_PRODUCT_ID"
+          ],
           current_env_vars: env_vars_status
         )
+
         {:error, :no_mappings_configured}
       end
     else
@@ -119,6 +126,7 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
         count: length(mappings),
         env_vars_found: env_vars_status
       )
+
       seed_mappings(mappings)
     end
   end
@@ -129,16 +137,18 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     case ProviderProductMapping.upsert_mappings(mappings) do
       {:ok, created} ->
         # Get the actual total count from database after upsert
-        total_count = try do
-          import Ecto.Query
+        total_count =
+          try do
+            import Ecto.Query
 
-          query = from m in ProviderProductMapping, select: count(m.id)
-          Sparkline.Repo.one(query) || length(created)
-        rescue
-          _ -> length(created)
-        end
+            query = from m in ProviderProductMapping, select: count(m.id)
+            Sparkline.Repo.one(query) || length(created)
+          rescue
+            _ -> length(created)
+          end
 
-        Logger.info("✅ Successfully seeded #{length(created)} product mapping(s) - Total in DB: #{total_count}",
+        Logger.info(
+          "✅ Successfully seeded #{length(created)} product mapping(s) - Total in DB: #{total_count}",
           provider: if(length(created) > 0, do: hd(created).provider, else: "unknown"),
           environment: if(length(created) > 0, do: hd(created).environment, else: "unknown"),
           seeded_count: length(created),
@@ -147,7 +157,9 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
 
         Enum.each(created, fn mapping ->
           env_str = if mapping.environment, do: "(#{mapping.environment})", else: "(global)"
-          Logger.info("  📦 #{env_str} #{mapping.internal_package_id} => #{mapping.external_product_id} (#{mapping.credits} credits, $#{mapping.price_cents/100})",
+
+          Logger.info(
+            "  📦 #{env_str} #{mapping.internal_package_id} => #{mapping.external_product_id} (#{mapping.credits} credits, $#{mapping.price_cents / 100})",
             package_id: mapping.internal_package_id,
             product_id: mapping.external_product_id,
             environment: mapping.environment,
@@ -164,6 +176,7 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
           error_count: length(errors),
           errors: inspect(errors, limit: :infinity)
         )
+
         {:error, errors}
     end
   end
@@ -172,39 +185,46 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     provider_upper = String.upcase(provider)
 
     # Get product IDs from environment
-    starter_id = System.get_env("#{provider_upper}_STARTER_PRODUCT_ID") ||
-                System.get_env("DODO_STARTER_PRODUCT_ID")
+    starter_id =
+      System.get_env("#{provider_upper}_STARTER_PRODUCT_ID") ||
+        System.get_env("DODO_STARTER_PRODUCT_ID")
 
-    pro_id = System.get_env("#{provider_upper}_PRO_PRODUCT_ID") ||
-            System.get_env("DODO_PRO_PRODUCT_ID")
+    pro_id =
+      System.get_env("#{provider_upper}_PRO_PRODUCT_ID") ||
+        System.get_env("DODO_PRO_PRODUCT_ID")
 
-    enterprise_id = System.get_env("#{provider_upper}_ENTERPRISE_PRODUCT_ID") ||
-                   System.get_env("DODO_ENTERPRISE_PRODUCT_ID")
+    enterprise_id =
+      System.get_env("#{provider_upper}_ENTERPRISE_PRODUCT_ID") ||
+        System.get_env("DODO_ENTERPRISE_PRODUCT_ID")
 
     mappings = []
 
-    mappings = if starter_id do
-      [build_starter_mapping(provider, environment, starter_id) | mappings]
-    else
-      mappings
-    end
+    mappings =
+      if starter_id do
+        [build_starter_mapping(provider, environment, starter_id) | mappings]
+      else
+        mappings
+      end
 
-    mappings = if pro_id do
-      [build_pro_mapping(provider, environment, pro_id) | mappings]
-    else
-      mappings
-    end
+    mappings =
+      if pro_id do
+        [build_pro_mapping(provider, environment, pro_id) | mappings]
+      else
+        mappings
+      end
 
-    mappings = if enterprise_id do
-      [build_enterprise_mapping(provider, environment, enterprise_id) | mappings]
-    else
-      mappings
-    end
+    mappings =
+      if enterprise_id do
+        [build_enterprise_mapping(provider, environment, enterprise_id) | mappings]
+      else
+        mappings
+      end
 
     Enum.reverse(mappings)
   end
 
-  defp build_default_mappings(provider, environment) when environment in ["test", "sandbox", "production", nil] do
+  defp build_default_mappings(provider, environment)
+       when environment in ["test", "sandbox", "production", nil] do
     # Default test product IDs for Dodo
     [
       build_starter_mapping(provider, environment, "pdt_0NVgfw3xekACXtEBDfnWf"),
@@ -292,8 +312,8 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
 
   defp get_provider do
     Application.get_env(:sparkline, :billing_provider_name) ||
-    System.get_env("BILLING_PROVIDER") ||
-    "dodo"
+      System.get_env("BILLING_PROVIDER") ||
+      "dodo"
   end
 
   defp get_environment do
@@ -305,18 +325,19 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     Logger.warning("🔍 Environment detection DEBUG",
       config_env_atom: inspect(env_atom),
       dodo_env_var: System.get_env("DODO_ENVIRONMENT"),
-      will_return: case env_atom do
-        :production -> "production"
-        :sandbox -> "sandbox"
-        _ -> "test"
-      end
+      will_return:
+        case env_atom do
+          :production -> "production"
+          :sandbox -> "sandbox"
+          _ -> "test"
+        end
     )
 
     case env_atom do
       :production -> "production"
       :sandbox -> "sandbox"
-      _ -> "test"  # Default to test (matches webhook handler)
+      # Default to test (matches webhook handler)
+      _ -> "test"
     end
   end
-
 end

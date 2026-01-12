@@ -32,14 +32,18 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
       assert 25 = ProductMapping.get_credits("pro")
     end
 
-    test "verifies user requirement: checkout creation with package_id returns valid URLs", %{conn: conn} do
+    test "verifies user requirement: checkout creation with package_id returns valid URLs", %{
+      conn: conn
+    } do
       # USER REQUIREMENT 2: API accepts package_id, resolves product_id, returns valid checkout URL
 
       # Test starter package
       starter_params = %{"package_id" => "starter"}
-      conn = conn
-             |> put_req_header("content-type", "application/json")
-             |> post("/api/v1/credits/purchase", Jason.encode!(starter_params))
+
+      conn =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/credits/purchase", Jason.encode!(starter_params))
 
       response = json_response(conn, 200)
 
@@ -57,10 +61,12 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
 
       # Test pro package
       pro_params = %{"package_id" => "pro"}
-      conn = build_conn()
-             |> setup_authenticated_conn(credits: 100)
-             |> put_req_header("content-type", "application/json")
-             |> post("/api/v1/credits/purchase", Jason.encode!(pro_params))
+
+      conn =
+        build_conn()
+        |> setup_authenticated_conn(credits: 100)
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/credits/purchase", Jason.encode!(pro_params))
 
       response = json_response(conn, 200)
 
@@ -92,7 +98,8 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
       starter_webhook_payload = %{
         "event_type" => "payment.succeeded",
         "payment_id" => "pay_test_#{Ecto.UUID.generate()}",
-        "product_id" => "pdt_0NVgfw3xekACXtEBDfnWf",  # Starter product_id
+        # Starter product_id
+        "product_id" => "pdt_0NVgfw3xekACXtEBDfnWf",
         "customer_id" => workspace.id,
         "amount_cents" => 1000,
         "metadata" => %{
@@ -108,12 +115,13 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
       signature = :crypto.mac(:hmac, :sha256, "test_secret", signed_payload) |> Base.encode64()
 
       # Process webhook with proper Dodo headers
-      conn = build_conn()
-             |> put_req_header("content-type", "application/json")
-             |> put_req_header("webhook-id", webhook_id)
-             |> put_req_header("webhook-timestamp", webhook_timestamp)
-             |> put_req_header("webhook-signature", "v1=#{signature}")
-             |> post("/api/v1/billing/webhooks/dodo", raw_body)
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
+        |> put_req_header("webhook-id", webhook_id)
+        |> put_req_header("webhook-timestamp", webhook_timestamp)
+        |> put_req_header("webhook-signature", "v1=#{signature}")
+        |> post("/api/v1/billing/webhooks/dodo", raw_body)
 
       assert json_response(conn, 200)
 
@@ -125,7 +133,8 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
       pro_webhook_payload = %{
         "event_type" => "payment.succeeded",
         "payment_id" => "pay_test_pro_#{Ecto.UUID.generate()}",
-        "product_id" => "pdt_0NW0UkePdYk623AZeRwpZ",  # Pro product_id
+        # Pro product_id
+        "product_id" => "pdt_0NW0UkePdYk623AZeRwpZ",
         "customer_id" => workspace.id,
         "amount_cents" => 3000,
         "metadata" => %{
@@ -139,12 +148,13 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
       signed_payload = "#{webhook_id}.#{webhook_timestamp}.#{raw_body}"
       signature = :crypto.mac(:hmac, :sha256, "test_secret", signed_payload) |> Base.encode64()
 
-      conn = build_conn()
-             |> put_req_header("content-type", "application/json")
-             |> put_req_header("webhook-id", webhook_id)
-             |> put_req_header("webhook-timestamp", webhook_timestamp)
-             |> put_req_header("webhook-signature", "v1=#{signature}")
-             |> post("/api/v1/billing/webhooks/dodo", raw_body)
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
+        |> put_req_header("webhook-id", webhook_id)
+        |> put_req_header("webhook-timestamp", webhook_timestamp)
+        |> put_req_header("webhook-signature", "v1=#{signature}")
+        |> post("/api/v1/billing/webhooks/dodo", raw_body)
 
       assert json_response(conn, 200)
 
@@ -184,12 +194,13 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
       signature = :crypto.mac(:hmac, :sha256, "test_secret", signed_payload) |> Base.encode64()
 
       # First webhook call - should add credits
-      conn = build_conn()
-             |> put_req_header("content-type", "application/json")
-             |> put_req_header("webhook-id", webhook_id)
-             |> put_req_header("webhook-timestamp", webhook_timestamp)
-             |> put_req_header("webhook-signature", "v1=#{signature}")
-             |> post("/api/v1/billing/webhooks/dodo", raw_body)
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
+        |> put_req_header("webhook-id", webhook_id)
+        |> put_req_header("webhook-timestamp", webhook_timestamp)
+        |> put_req_header("webhook-signature", "v1=#{signature}")
+        |> post("/api/v1/billing/webhooks/dodo", raw_body)
 
       assert json_response(conn, 200)
 
@@ -203,12 +214,13 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
       signed_payload2 = "#{webhook_id2}.#{webhook_timestamp2}.#{raw_body}"
       signature2 = :crypto.mac(:hmac, :sha256, "test_secret", signed_payload2) |> Base.encode64()
 
-      conn = build_conn()
-             |> put_req_header("content-type", "application/json")
-             |> put_req_header("webhook-id", webhook_id2)
-             |> put_req_header("webhook-timestamp", webhook_timestamp2)
-             |> put_req_header("webhook-signature", "v1=#{signature2}")
-             |> post("/api/v1/billing/webhooks/dodo", raw_body)
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
+        |> put_req_header("webhook-id", webhook_id2)
+        |> put_req_header("webhook-timestamp", webhook_timestamp2)
+        |> put_req_header("webhook-signature", "v1=#{signature2}")
+        |> post("/api/v1/billing/webhooks/dodo", raw_body)
 
       assert json_response(conn, 200)
 
@@ -217,12 +229,13 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
       assert Decimal.equal?(balance_after_second, balance_after_first)
 
       # Test that signature verification is still enforced
-      conn = build_conn()
-             |> put_req_header("content-type", "application/json")
-             |> put_req_header("webhook-id", "msg_invalid")
-             |> put_req_header("webhook-timestamp", "#{System.system_time(:second)}")
-             |> put_req_header("webhook-signature", "v1=invalid_signature")
-             |> post("/api/v1/billing/webhooks/dodo", raw_body)
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
+        |> put_req_header("webhook-id", "msg_invalid")
+        |> put_req_header("webhook-timestamp", "#{System.system_time(:second)}")
+        |> put_req_header("webhook-signature", "v1=invalid_signature")
+        |> post("/api/v1/billing/webhooks/dodo", raw_body)
 
       assert json_response(conn, 401)
     end
@@ -235,11 +248,13 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
       workspace = Sparkline.WorkspaceFixtures.workspace_fixture(user)
 
       # Setup authenticated API connection
-      api_key = Sparkline.AuthFixtures.api_key_fixture(workspace)  # Start with 0 credits by default
+      # Start with 0 credits by default
+      api_key = Sparkline.AuthFixtures.api_key_fixture(workspace)
 
-      conn_with_auth = build_conn()
-                      |> put_req_header("authorization", "Bearer #{api_key.key}")
-                      |> put_req_header("content-type", "application/json")
+      conn_with_auth =
+        build_conn()
+        |> put_req_header("authorization", "Bearer #{api_key.key}")
+        |> put_req_header("content-type", "application/json")
 
       # Verify initial state - no credits
       {:ok, initial_balance} = LedgerIntegration.get_balance(workspace.id)
@@ -272,14 +287,17 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
       webhook_id = "msg_#{Ecto.UUID.generate()}"
       webhook_timestamp = "#{System.system_time(:second)}"
       signed_payload = "#{webhook_id}.#{webhook_timestamp}.#{raw_body}"
-      signature = :crypto.mac(:hmac, :sha256, "flow_test_secret", signed_payload) |> Base.encode64()
 
-      conn = build_conn()
-             |> put_req_header("content-type", "application/json")
-             |> put_req_header("webhook-id", webhook_id)
-             |> put_req_header("webhook-timestamp", webhook_timestamp)
-             |> put_req_header("webhook-signature", "v1=#{signature}")
-             |> post("/api/v1/billing/webhooks/dodo", raw_body)
+      signature =
+        :crypto.mac(:hmac, :sha256, "flow_test_secret", signed_payload) |> Base.encode64()
+
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
+        |> put_req_header("webhook-id", webhook_id)
+        |> put_req_header("webhook-timestamp", webhook_timestamp)
+        |> put_req_header("webhook-signature", "v1=#{signature}")
+        |> post("/api/v1/billing/webhooks/dodo", raw_body)
 
       assert json_response(conn, 200)
 
@@ -303,7 +321,8 @@ defmodule SparklineWeb.Api.V1.DodoIntegrationTest do
 
       # Step 5: Verify credits were consumed
       {:ok, final_balance} = LedgerIntegration.get_balance(workspace.id)
-      assert Decimal.equal?(final_balance, 5)  # 6 - 1 for analysis
+      # 6 - 1 for analysis
+      assert Decimal.equal?(final_balance, 5)
     end
   end
 end

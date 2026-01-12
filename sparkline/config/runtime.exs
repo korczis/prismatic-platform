@@ -136,7 +136,8 @@ dodo_environment =
     "sandbox" -> :sandbox
     "test" -> :test
     nil -> if(config_env() == :prod, do: :production, else: :test)
-    _ -> :test  # Safe default for development/test
+    # Safe default for development/test
+    _ -> :test
   end
 
 config :sparkline, :dodo,
@@ -173,20 +174,38 @@ if config_env() == :prod do
 
   # Only configure Repo if DATABASE_URL is actually set
   if System.get_env("DATABASE_URL") do
-    config :sparkline, Sparkline.Repo,
+    # Check if this is a staging environment (Fly internal postgres)
+    is_staging =
+      System.get_env("ENVIRONMENT") == "staging" ||
+        String.contains?(database_url, "sparkline-staging-db.flycast")
+
+    # Different SSL config for staging vs production
+    ssl_config =
+      if is_staging do
+        # Staging uses internal Fly network, no SSL needed
+        [ssl: false]
+      else
+        # Production uses MPG with SSL
+        [
+          ssl: true,
+          ssl_opts: [
+            verify: :verify_none,
+            versions: [:"tlsv1.2", :"tlsv1.3"]
+          ]
+        ]
+      end
+
+    base_config = [
       # Use DATABASE_URL directly for MPG compatibility
       url: database_url,
       pool_size: String.to_integer(System.get_env("POOL_SIZE") || "5"),
-      # SSL configuration for MPG pgbouncer
-      ssl: true,
-      ssl_opts: [
-        verify: :verify_none,
-        versions: [:"tlsv1.2", :"tlsv1.3"]
-      ],
       # Connection pool configuration for pgbouncer
       queue_target: 5000,
       queue_interval: 10000,
       socket_options: maybe_ipv6
+    ]
+
+    config :sparkline, Sparkline.Repo, Keyword.merge(base_config, ssl_config)
   else
     # Disable Repo if no DATABASE_URL is set
     config :sparkline, Sparkline.Repo,

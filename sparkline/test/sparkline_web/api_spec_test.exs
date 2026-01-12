@@ -103,12 +103,28 @@ defmodule SparklineWeb.ApiSpecTest do
 
       # Check a sample endpoint for error responses
       analyze_path = spec.paths["/api/v1/analyze"]
+
       if analyze_path && analyze_path.post do
         responses = analyze_path.post.responses
 
         # Should include common error responses (check for at least one error response)
-        error_response_keys = ["401", "422", "400", "404", "500", 401, 422, 400, 404, 500,
-                              :unauthorized, :unprocessable_entity, :bad_request, :not_found, :internal_server_error]
+        error_response_keys = [
+          "401",
+          "422",
+          "400",
+          "404",
+          "500",
+          401,
+          422,
+          400,
+          404,
+          500,
+          :unauthorized,
+          :unprocessable_entity,
+          :bad_request,
+          :not_found,
+          :internal_server_error
+        ]
 
         assert Enum.any?(error_response_keys, fn key -> Map.has_key?(responses, key) end),
                "Should have at least one error response defined"
@@ -128,8 +144,15 @@ defmodule SparklineWeb.ApiSpecTest do
       # At least check we have some meaningful schemas
       # (The actual names might vary, so we're being flexible here)
       assert Enum.any?(schema_keys, fn key ->
-        String.contains?(String.downcase(to_string(key)), ["request", "response", "analysis", "credit", "workspace"])
-      end), "Should have at least one schema related to the API functionality"
+               String.contains?(String.downcase(to_string(key)), [
+                 "request",
+                 "response",
+                 "analysis",
+                 "credit",
+                 "workspace"
+               ])
+             end),
+             "Should have at least one schema related to the API functionality"
     end
 
     test "all endpoints have operation IDs" do

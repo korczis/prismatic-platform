@@ -143,7 +143,8 @@ defmodule Sparkline.Vision.Analyzer do
       ]
       {:ok, result} = Analyzer.analyze(image_url, opts)
   """
-  @spec analyze(binary() | String.t(), keyword() | map()) :: {:ok, AnalysisResult.t()} | {:error, term()}
+  @spec analyze(binary() | String.t(), keyword() | map()) ::
+          {:ok, AnalysisResult.t()} | {:error, term()}
   def analyze(image_data, opts \\ []) do
     # Normalize opts to keyword list for consistency
     opts = normalize_opts_to_keyword(opts)
@@ -257,17 +258,20 @@ defmodule Sparkline.Vision.Analyzer do
     if Keyword.get(opts, :test_mode, false) do
       # In test mode, create mock perception result with sanitized data
       mock_result = build_mock_perception_result(opts)
+
       metadata = %{
         input_type: :test_mode,
         vision_status: "test_mode",
         preflight_status: "skipped_test"
       }
+
       {:ok, image_data, metadata, mock_result}
     else
       # Normal mode: run preflight checks
       case preflight_image_safety(image_data, request_id) do
         {:ok, safe_data, metadata} ->
           {:ok, safe_data, metadata, nil}
+
         error ->
           error
       end
@@ -278,6 +282,7 @@ defmodule Sparkline.Vision.Analyzer do
     # No mock result, run real perception
     run_perception_layer(safe_image_data, validated_opts)
   end
+
   defp maybe_run_perception(mock_result, _safe_image_data, _opts) do
     # Use mock result from test_mode
     {:ok, mock_result}
@@ -310,6 +315,7 @@ defmodule Sparkline.Vision.Analyzer do
       provider: :test_mode
     }
   end
+
   defp sanitize_ocr_response(_), do: nil
 
   defp sanitize_vision_response(response) when is_map(response) do
@@ -321,6 +327,7 @@ defmodule Sparkline.Vision.Analyzer do
       provider: :test_mode
     }
   end
+
   defp sanitize_vision_response(_), do: nil
 
   defp sanitize_regions(regions) when is_list(regions) do
@@ -331,11 +338,13 @@ defmodule Sparkline.Vision.Analyzer do
       }
     end)
   end
+
   defp sanitize_regions(_), do: []
 
   defp sanitize_list(items) when is_list(items) do
     Enum.map(items, &sanitize_text/1)
   end
+
   defp sanitize_list(_), do: []
 
   defp sanitize_text(text) when is_binary(text) do
@@ -347,6 +356,7 @@ defmodule Sparkline.Vision.Analyzer do
     |> String.replace(~r/eval\(/i, "")
     |> String.replace(~r/system\(/i, "")
   end
+
   defp sanitize_text(text), do: to_string(text) |> sanitize_text()
 
   defp preflight_image_safety(image_data, request_id) when is_binary(image_data) do
@@ -991,11 +1001,14 @@ defmodule Sparkline.Vision.Analyzer do
 
   # Helper function to normalize opts to keyword list
   defp normalize_opts_to_keyword(opts) when is_list(opts), do: opts
+
   defp normalize_opts_to_keyword(opts) when is_map(opts) do
     # Convert map to keyword list
     opts
     |> Enum.map(fn
-      {k, v} when is_atom(k) -> {k, v}
+      {k, v} when is_atom(k) ->
+        {k, v}
+
       {k, v} when is_binary(k) ->
         try do
           {String.to_existing_atom(k), v}
@@ -1005,6 +1018,7 @@ defmodule Sparkline.Vision.Analyzer do
     end)
     |> Enum.reject(&is_nil/1)
   end
+
   defp normalize_opts_to_keyword(_), do: []
 
   # Security validation functions - run BEFORE mock delegation
@@ -1138,12 +1152,22 @@ defmodule Sparkline.Vision.Analyzer do
 
     cond do
       # Check for content type mismatch - executable claiming to be image
-      content_type in ["application/x-executable", "application/exe", "application/x-msdownload", "application/x-sh"] and
-        file_ext in [".jpg", ".png", ".gif", ".jpeg", ".webp"] ->
+      content_type in [
+        "application/x-executable",
+        "application/exe",
+        "application/x-msdownload",
+        "application/x-sh"
+      ] and
+          file_ext in [".jpg", ".png", ".gif", ".jpeg", ".webp"] ->
         {:error, :content_type_mismatch}
 
       # Check for executable content types without image extension
-      content_type in ["application/x-executable", "application/exe", "application/x-msdownload", "application/x-sh"] ->
+      content_type in [
+        "application/x-executable",
+        "application/exe",
+        "application/x-msdownload",
+        "application/x-sh"
+      ] ->
         {:error, :invalid_file_type}
 
       true ->
@@ -1153,8 +1177,10 @@ defmodule Sparkline.Vision.Analyzer do
 
   defp validate_mock_file_extension(opts) do
     case Keyword.get(opts, :mock_file_extension) do
-      ext when ext in [".exe", ".sh", ".bat", ".ps1", ".com", ".scr", ".jar", ".cmd", ".vbs", ".js"] ->
+      ext
+      when ext in [".exe", ".sh", ".bat", ".ps1", ".com", ".scr", ".jar", ".cmd", ".vbs", ".js"] ->
         {:error, :invalid_file_type}
+
       _ ->
         :ok
     end
@@ -1165,6 +1191,7 @@ defmodule Sparkline.Vision.Analyzer do
       sigs when is_list(sigs) and length(sigs) > 1 ->
         # Multiple signatures suggest polyglot file
         {:error, :suspicious_file_format}
+
       _ ->
         :ok
     end
@@ -1175,10 +1202,13 @@ defmodule Sparkline.Vision.Analyzer do
       %{width: w, height: h, file_size: size} when w * h > 100_000_000 and size < 10_000 ->
         # Suspicious compression ratio - possible zip bomb
         {:error, :suspicious_compression_ratio}
+
       %{width: w} when w > 100_000 ->
         {:error, :suspicious_compression_ratio}
+
       %{height: h} when h > 100_000 ->
         {:error, :suspicious_compression_ratio}
+
       _ ->
         :ok
     end
@@ -1205,12 +1235,15 @@ defmodule Sparkline.Vision.Analyzer do
       {key, _value} when is_binary(key) ->
         # Check if key starts with "$"
         String.starts_with?(key, "$")
+
       {_key, nested} when is_map(nested) ->
         has_nosql_operators?(nested)
+
       _ ->
         false
     end)
   end
+
   defp has_nosql_operators?(_), do: false
 
   # Constant-time string comparison to prevent timing attacks

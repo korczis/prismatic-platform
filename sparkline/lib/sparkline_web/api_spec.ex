@@ -251,9 +251,12 @@ defmodule SparklineWeb.ApiSpec do
     # List of endpoints to exclude from the OpenAPI spec
     excluded_endpoints = [
       # Legacy subscription/plan endpoints - MUST BE HIDDEN
-      "/api/v1/billing/subscription",      # GET/PUT/DELETE subscription operations
-      "/api/v1/billing/plans",              # GET plans listing
-      "/api/v1/dev/billing/reset_subscription"  # Dev sandbox subscription reset
+      # GET/PUT/DELETE subscription operations
+      "/api/v1/billing/subscription",
+      # GET plans listing
+      "/api/v1/billing/plans",
+      # Dev sandbox subscription reset
+      "/api/v1/dev/billing/reset_subscription"
     ]
 
     paths

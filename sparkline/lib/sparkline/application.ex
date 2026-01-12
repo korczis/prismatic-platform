@@ -81,11 +81,12 @@ defmodule Sparkline.Application do
     # 1. Repo first (database connection)
     # 2. ProductMappingSeederWorker AFTER Repo (needs database)
     # 3. All other children
-    children = [
-      Sparkline.Repo,
-      # Product mapping seeder - MUST come after Repo to ensure database is ready
-      Sparkline.Billing.ProductMappingSeederWorker
-    ] ++ base_children
+    children =
+      [
+        Sparkline.Repo,
+        # Product mapping seeder - MUST come after Repo to ensure database is ready
+        Sparkline.Billing.ProductMappingSeederWorker
+      ] ++ base_children
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options

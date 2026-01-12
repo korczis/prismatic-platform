@@ -38,7 +38,7 @@ defmodule Sparkline.Billing.ProviderProductMappingTest do
 
     test "upsert_mapping/1 with valid data creates a mapping" do
       assert {:ok, %ProviderProductMapping{} = mapping} =
-        ProviderProductMapping.upsert_mapping(@valid_attrs)
+               ProviderProductMapping.upsert_mapping(@valid_attrs)
 
       assert mapping.provider == "dodo"
       assert mapping.environment == "test"
@@ -58,8 +58,9 @@ defmodule Sparkline.Billing.ProviderProductMappingTest do
       mapping = mapping_fixture()
 
       update_data = Map.merge(@valid_attrs, @update_attrs)
+
       assert {:ok, %ProviderProductMapping{} = updated} =
-        ProviderProductMapping.upsert_mapping(update_data)
+               ProviderProductMapping.upsert_mapping(update_data)
 
       assert updated.id == mapping.id
       assert updated.credits == 10
@@ -70,41 +71,45 @@ defmodule Sparkline.Billing.ProviderProductMappingTest do
     test "get_by_product_id/4 returns mapping for valid product" do
       mapping = mapping_fixture()
 
-      result = ProviderProductMapping.get_by_product_id(
-        "pdt_test_123",
-        "dodo",
-        "test"
-      )
+      result =
+        ProviderProductMapping.get_by_product_id(
+          "pdt_test_123",
+          "dodo",
+          "test"
+        )
 
       assert result.id == mapping.id
       assert result.internal_package_id == "starter"
     end
 
     test "get_by_product_id/4 returns nil for unknown product" do
-      assert nil == ProviderProductMapping.get_by_product_id(
-        "unknown_product",
-        "dodo",
-        "test"
-      )
+      assert nil ==
+               ProviderProductMapping.get_by_product_id(
+                 "unknown_product",
+                 "dodo",
+                 "test"
+               )
     end
 
     test "get_by_product_id/4 respects enabled flag" do
       mapping = mapping_fixture(%{enabled: false})
 
       # Should not return disabled mapping by default
-      assert nil == ProviderProductMapping.get_by_product_id(
-        mapping.external_product_id,
-        "dodo",
-        "test"
-      )
+      assert nil ==
+               ProviderProductMapping.get_by_product_id(
+                 mapping.external_product_id,
+                 "dodo",
+                 "test"
+               )
 
       # Should return when include_disabled is true
-      result = ProviderProductMapping.get_by_product_id(
-        mapping.external_product_id,
-        "dodo",
-        "test",
-        include_disabled: true
-      )
+      result =
+        ProviderProductMapping.get_by_product_id(
+          mapping.external_product_id,
+          "dodo",
+          "test",
+          include_disabled: true
+        )
 
       assert result.id == mapping.id
     end
@@ -113,59 +118,68 @@ defmodule Sparkline.Billing.ProviderProductMappingTest do
       workspace_id = Ecto.UUID.generate()
 
       # Create global mapping
-      global_mapping = mapping_fixture(%{
-        credits: 6,
-        name: "Global Starter"
-      })
+      global_mapping =
+        mapping_fixture(%{
+          credits: 6,
+          name: "Global Starter"
+        })
 
       # Create workspace-specific mapping
-      workspace_mapping = mapping_fixture(%{
-        workspace_id: workspace_id,
-        credits: 10,
-        name: "Workspace Starter"
-      })
+      workspace_mapping =
+        mapping_fixture(%{
+          workspace_id: workspace_id,
+          credits: 10,
+          name: "Workspace Starter"
+        })
 
       # Without workspace_id, should get global
-      result = ProviderProductMapping.get_by_product_id(
-        "pdt_test_123",
-        "dodo",
-        "test"
-      )
+      result =
+        ProviderProductMapping.get_by_product_id(
+          "pdt_test_123",
+          "dodo",
+          "test"
+        )
+
       assert result.id == global_mapping.id
       assert result.credits == 6
 
       # With workspace_id, should get workspace-specific
-      result = ProviderProductMapping.get_by_product_id(
-        "pdt_test_123",
-        "dodo",
-        "test",
-        workspace_id: workspace_id
-      )
+      result =
+        ProviderProductMapping.get_by_product_id(
+          "pdt_test_123",
+          "dodo",
+          "test",
+          workspace_id: workspace_id
+        )
+
       assert result.id == workspace_mapping.id
       assert result.credits == 10
     end
 
     test "priority ordering works correctly" do
       # Create low priority mapping
-      low_priority = mapping_fixture(%{
-        external_product_id: "pdt_priority_test",
-        priority: 50,
-        credits: 5
-      })
+      low_priority =
+        mapping_fixture(%{
+          external_product_id: "pdt_priority_test",
+          priority: 50,
+          credits: 5
+        })
 
       # Create high priority mapping
-      high_priority = mapping_fixture(%{
-        external_product_id: "pdt_priority_test",
-        priority: 150,
-        credits: 15
-      })
+      high_priority =
+        mapping_fixture(%{
+          external_product_id: "pdt_priority_test",
+          priority: 150,
+          credits: 15
+        })
 
       # Should get high priority mapping
-      result = ProviderProductMapping.get_by_product_id(
-        "pdt_priority_test",
-        "dodo",
-        "test"
-      )
+      result =
+        ProviderProductMapping.get_by_product_id(
+          "pdt_priority_test",
+          "dodo",
+          "test"
+        )
 
       assert result.id == high_priority.id
       assert result.credits == 15
@@ -173,18 +187,21 @@ defmodule Sparkline.Billing.ProviderProductMappingTest do
 
     test "list_mappings/3 returns all mappings for provider/environment" do
       mapping1 = mapping_fixture()
-      mapping2 = mapping_fixture(%{
-        external_product_id: "pdt_test_456",
-        internal_package_id: "pro",
-        credits: 25,
-        price_cents: 3000
-      })
+
+      mapping2 =
+        mapping_fixture(%{
+          external_product_id: "pdt_test_456",
+          internal_package_id: "pro",
+          credits: 25,
+          price_cents: 3000
+        })
 
       # Different provider - should not be included
-      _other = mapping_fixture(%{
-        provider: "stripe",
-        external_product_id: "price_stripe_123"
-      })
+      _other =
+        mapping_fixture(%{
+          provider: "stripe",
+          external_product_id: "price_stripe_123"
+        })
 
       mappings = ProviderProductMapping.list_mappings("dodo", "test")
 
@@ -196,11 +213,12 @@ defmodule Sparkline.Billing.ProviderProductMappingTest do
     test "get_package_id/4 returns just the package ID string" do
       mapping_fixture()
 
-      package_id = ProviderProductMapping.get_package_id(
-        "pdt_test_123",
-        "dodo",
-        "test"
-      )
+      package_id =
+        ProviderProductMapping.get_package_id(
+          "pdt_test_123",
+          "dodo",
+          "test"
+        )
 
       assert package_id == "starter"
     end
@@ -210,11 +228,12 @@ defmodule Sparkline.Billing.ProviderProductMappingTest do
         description: "Perfect for getting started"
       })
 
-      details = ProviderProductMapping.get_product_details(
-        "pdt_test_123",
-        "dodo",
-        "test"
-      )
+      details =
+        ProviderProductMapping.get_product_details(
+          "pdt_test_123",
+          "dodo",
+          "test"
+        )
 
       assert details.package_id == "starter"
       assert details.product_id == "pdt_test_123"
@@ -265,11 +284,13 @@ defmodule Sparkline.Billing.ProviderProductMappingTest do
       assert length(mappings) >= 2
 
       # Verify starter mapping
-      starter = ProviderProductMapping.get_by_product_id(
-        "pdt_config_starter",
-        "dodo",
-        "test"
-      )
+      starter =
+        ProviderProductMapping.get_by_product_id(
+          "pdt_config_starter",
+          "dodo",
+          "test"
+        )
+
       assert starter.internal_package_id == "starter"
       assert starter.credits == 6
 
@@ -296,11 +317,12 @@ defmodule Sparkline.Billing.ProviderProductMappingTest do
       assert {:ok, _} = ProviderProductMapping.delete_mapping(mapping.id)
 
       # Should not find after deletion
-      assert nil == ProviderProductMapping.get_by_product_id(
-        mapping.external_product_id,
-        mapping.provider,
-        mapping.environment
-      )
+      assert nil ==
+               ProviderProductMapping.get_by_product_id(
+                 mapping.external_product_id,
+                 mapping.provider,
+                 mapping.environment
+               )
     end
 
     test "metadata field stores arbitrary data" do

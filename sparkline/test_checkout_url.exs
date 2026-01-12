@@ -13,24 +13,33 @@ IO.puts("DODO_ENVIRONMENT env var: #{inspect(System.get_env("DODO_ENVIRONMENT"))
 # Manually test the logic from runtime.exs
 dodo_environment =
   case System.get_env("DODO_ENVIRONMENT") do
-    "production" -> :production
-    "sandbox" -> :sandbox
-    "test" -> :test
+    "production" ->
+      :production
+
+    "sandbox" ->
+      :sandbox
+
+    "test" ->
+      :test
+
     nil ->
       # This is what's happening in production without DODO_ENVIRONMENT set
       if Mix.env() == :prod, do: :production, else: :test
-    _ -> :test
+
+    _ ->
+      :test
   end
 
 IO.puts("Computed environment: #{inspect(dodo_environment)}")
 
 # Test checkout URL generation
-checkout_base = case dodo_environment do
-  :production -> "https://checkout.dodopayments.com"
-  :sandbox -> "https://sandbox.checkout.dodopayments.com"
-  :test -> "https://test.checkout.dodopayments.com"
-  _ -> "https://test.checkout.dodopayments.com"
-end
+checkout_base =
+  case dodo_environment do
+    :production -> "https://checkout.dodopayments.com"
+    :sandbox -> "https://sandbox.checkout.dodopayments.com"
+    :test -> "https://test.checkout.dodopayments.com"
+    _ -> "https://test.checkout.dodopayments.com"
+  end
 
 IO.puts("Checkout base URL: #{checkout_base}")
 
@@ -56,12 +65,13 @@ dodo_environment_test =
 
 IO.puts("Computed environment: #{inspect(dodo_environment_test)}")
 
-checkout_base_test = case dodo_environment_test do
-  :production -> "https://checkout.dodopayments.com"
-  :sandbox -> "https://sandbox.checkout.dodopayments.com"
-  :test -> "https://test.checkout.dodopayments.com"
-  _ -> "https://test.checkout.dodopayments.com"
-end
+checkout_base_test =
+  case dodo_environment_test do
+    :production -> "https://checkout.dodopayments.com"
+    :sandbox -> "https://sandbox.checkout.dodopayments.com"
+    :test -> "https://test.checkout.dodopayments.com"
+    _ -> "https://test.checkout.dodopayments.com"
+  end
 
 checkout_url_test = "#{checkout_base_test}/buy/#{product_id}?session=#{session_id}"
 IO.puts("Sample checkout URL: #{checkout_url_test}")

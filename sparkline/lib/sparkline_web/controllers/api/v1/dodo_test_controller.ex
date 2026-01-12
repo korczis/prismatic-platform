@@ -14,15 +14,16 @@ defmodule SparklineWeb.Api.V1.DodoTestController do
     environment = config[:environment] || :test
 
     # Determine checkout base URL based on environment
-    checkout_base = case environment do
-      :production -> "https://checkout.dodopayments.com"
-      :sandbox -> "https://sandbox.checkout.dodopayments.com"
-      :test -> "https://test.checkout.dodopayments.com"
-      _ -> "https://test.checkout.dodopayments.com"
-    end
+    checkout_base =
+      case environment do
+        :production -> "https://checkout.dodopayments.com"
+        :sandbox -> "https://sandbox.checkout.dodopayments.com"
+        :test -> "https://test.checkout.dodopayments.com"
+        _ -> "https://test.checkout.dodopayments.com"
+      end
 
     # Generate a test checkout URL
-    session_id = "sess_test_#{:rand.uniform(1000000)}"
+    session_id = "sess_test_#{:rand.uniform(1_000_000)}"
     product_id = "pdt_0NVgfw3xekACXtEBDfnWf"
     checkout_url = "#{checkout_base}/buy/#{product_id}?session=#{session_id}"
 

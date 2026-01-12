@@ -130,10 +130,10 @@ defmodule Sparkline.Billing.PaymentIntentParameterTest do
 
         if expected_id do
           assert result.id == expected_id,
-            "Expected to find intent #{expected_id} for payment_id=#{inspect(payment_id)}, session_id=#{inspect(session_id)}"
+                 "Expected to find intent #{expected_id} for payment_id=#{inspect(payment_id)}, session_id=#{inspect(session_id)}"
         else
           assert result == nil,
-            "Expected nil for payment_id=#{inspect(payment_id)}, session_id=#{inspect(session_id)}"
+                 "Expected nil for payment_id=#{inspect(payment_id)}, session_id=#{inspect(session_id)}"
         end
       end
     end

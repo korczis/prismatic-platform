@@ -20,7 +20,11 @@ defmodule SparklineWeb.Api.V1.Dev.CreditsControllerTest do
       %{user: user, workspace: workspace, token: token}
     end
 
-    test "successfully grants credits in test environment", %{conn: conn, workspace: workspace, token: token} do
+    test "successfully grants credits in test environment", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       # Get initial balance
       {:ok, initial_balance} = CreditLedgerRepository.get_balance(workspace.id)
 
@@ -33,18 +37,20 @@ defmodule SparklineWeb.Api.V1.Dev.CreditsControllerTest do
         })
 
       assert json_response(conn, 200) == %{
-        "data" => %{
-          "granted" => 100,
-          "balance" => Decimal.to_integer(Decimal.add(initial_balance, 100)),
-          "workspace_id" => workspace.id,
-          "message" => "Test credits granted successfully"
-        }
-      }
+               "data" => %{
+                 "granted" => 100,
+                 "balance" => Decimal.to_integer(Decimal.add(initial_balance, 100)),
+                 "workspace_id" => workspace.id,
+                 "message" => "Test credits granted successfully"
+               }
+             }
 
       # Verify credits were actually added
       {:ok, new_balance} = CreditLedgerRepository.get_balance(workspace.id)
       assert Decimal.compare(new_balance, initial_balance) == :gt
-      assert Decimal.to_integer(new_balance) == Decimal.to_integer(Decimal.add(initial_balance, 100))
+
+      assert Decimal.to_integer(new_balance) ==
+               Decimal.to_integer(Decimal.add(initial_balance, 100))
     end
 
     test "handles string amounts correctly", %{conn: conn, token: token} do
@@ -90,7 +96,9 @@ defmodule SparklineWeb.Api.V1.Dev.CreditsControllerTest do
           "amount" => 0
         })
 
-      assert %{"error" => %{"code" => "invalid_amount", "message" => message}} = json_response(conn, 400)
+      assert %{"error" => %{"code" => "invalid_amount", "message" => message}} =
+               json_response(conn, 400)
+
       assert message =~ "between 1 and 10,000"
 
       # Test amount > 10000
@@ -101,7 +109,9 @@ defmodule SparklineWeb.Api.V1.Dev.CreditsControllerTest do
           "amount" => 10001
         })
 
-      assert %{"error" => %{"code" => "invalid_amount", "message" => message}} = json_response(conn, 400)
+      assert %{"error" => %{"code" => "invalid_amount", "message" => message}} =
+               json_response(conn, 400)
+
       assert message =~ "between 1 and 10,000"
 
       # Test boundary values that should work
@@ -141,7 +151,11 @@ defmodule SparklineWeb.Api.V1.Dev.CreditsControllerTest do
       assert %{"error" => %{"code" => "missing_amount"}} = json_response(conn, 400)
     end
 
-    test "includes optional note in transaction", %{conn: conn, workspace: workspace, token: token} do
+    test "includes optional note in transaction", %{
+      conn: conn,
+      workspace: workspace,
+      token: token
+    } do
       custom_note = "Testing vision analysis workflow"
 
       conn =

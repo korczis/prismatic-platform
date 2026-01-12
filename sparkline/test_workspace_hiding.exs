@@ -28,12 +28,14 @@ defmodule WorkspaceHidingTest do
     IO.puts("TEST 1: Registration endpoint should not return workspace")
 
     email = "test_#{System.unique_integer([:positive])}@example.com"
-    body = Jason.encode!(%{
-      user: %{
-        email: email,
-        password: "TestPassword123!"
-      }
-    })
+
+    body =
+      Jason.encode!(%{
+        user: %{
+          email: email,
+          password: "TestPassword123!"
+        }
+      })
 
     case HTTPoison.post("#{@base_url}/auth/register", body, [{"Content-Type", "application/json"}]) do
       {:ok, %{status_code: 201, body: body}} ->
@@ -64,14 +66,18 @@ defmodule WorkspaceHidingTest do
 
     # First register a user
     email = "test_#{System.unique_integer([:positive])}@example.com"
-    register_body = Jason.encode!(%{
-      user: %{
-        email: email,
-        password: "TestPassword123!"
-      }
-    })
 
-    case HTTPoison.post("#{@base_url}/auth/register", register_body, [{"Content-Type", "application/json"}]) do
+    register_body =
+      Jason.encode!(%{
+        user: %{
+          email: email,
+          password: "TestPassword123!"
+        }
+      })
+
+    case HTTPoison.post("#{@base_url}/auth/register", register_body, [
+           {"Content-Type", "application/json"}
+         ]) do
       {:ok, %{status_code: 201, body: body}} ->
         response = Jason.decode!(body)
         token = response["data"]["tokens"]["access_token"]
@@ -105,14 +111,18 @@ defmodule WorkspaceHidingTest do
 
     # Register and get token
     email = "test_#{System.unique_integer([:positive])}@example.com"
-    register_body = Jason.encode!(%{
-      user: %{
-        email: email,
-        password: "TestPassword123!"
-      }
-    })
 
-    case HTTPoison.post("#{@base_url}/auth/register", register_body, [{"Content-Type", "application/json"}]) do
+    register_body =
+      Jason.encode!(%{
+        user: %{
+          email: email,
+          password: "TestPassword123!"
+        }
+      })
+
+    case HTTPoison.post("#{@base_url}/auth/register", register_body, [
+           {"Content-Type", "application/json"}
+         ]) do
       {:ok, %{status_code: 201, body: body, headers: headers}} ->
         # Check registration response headers
         check_headers(headers, "registration")
@@ -148,17 +158,18 @@ defmodule WorkspaceHidingTest do
     IO.puts("\nTEST 4: Error messages should not mention workspace")
 
     # Test with invalid API key
-    case HTTPoison.post("#{@base_url}/analyze",
-                       Jason.encode!(%{image_url: "https://example.com/test.jpg"}),
-                       [{"Authorization", "Bearer invalid_key_123"},
-                        {"Content-Type", "application/json"}]) do
+    case HTTPoison.post(
+           "#{@base_url}/analyze",
+           Jason.encode!(%{image_url: "https://example.com/test.jpg"}),
+           [{"Authorization", "Bearer invalid_key_123"}, {"Content-Type", "application/json"}]
+         ) do
       {:ok, %{status_code: 401, body: body}} ->
         response = Jason.decode!(body)
         error_msg = response["error"]["message"] || ""
         error_code = response["error"]["code"] || ""
 
         if String.contains?(String.downcase(error_msg), "workspace") or
-           String.contains?(String.downcase(error_code), "workspace") do
+             String.contains?(String.downcase(error_code), "workspace") do
           IO.puts("  ❌ FAILED: Error message mentions workspace")
           IO.puts("    Code: #{error_code}")
           IO.puts("    Message: #{error_msg}")
@@ -179,10 +190,12 @@ end
 case HTTPoison.get("http://localhost:4002/") do
   {:ok, _} ->
     WorkspaceHidingTest.run()
+
   {:error, %HTTPoison.Error{reason: :econnrefused}} ->
     IO.puts("❌ Server is not running on localhost:4002")
     IO.puts("Please start the server with: mix phx.server")
     System.halt(1)
+
   {:error, reason} ->
     IO.puts("❌ Error connecting to server: #{inspect(reason)}")
     System.halt(1)
