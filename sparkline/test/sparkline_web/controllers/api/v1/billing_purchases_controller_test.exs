@@ -918,7 +918,8 @@ defmodule SparklineWeb.Api.V1.BillingPurchasesControllerTest do
           product_id: "pdt_unmapped2",
           provider: "dodo",
           environment: "test",
-          credits: 1,  # Credits is required, use minimal value
+          # Credits is required, use minimal value
+          credits: 1,
           status: "pending"
         })
 

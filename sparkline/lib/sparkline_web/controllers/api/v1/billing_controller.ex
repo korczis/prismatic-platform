@@ -1531,31 +1531,33 @@ defmodule SparklineWeb.Api.V1.BillingController do
   @doc false
   defp validate_purchases_params(params) do
     # Handle limit parameter - distinguish between not provided and invalid
-    limit_result = case Map.get(params, "limit") do
-      nil ->
-        # Not provided, use default
-        {:ok, 10}
+    limit_result =
+      case Map.get(params, "limit") do
+        nil ->
+          # Not provided, use default
+          {:ok, 10}
 
-      limit_str when is_binary(limit_str) ->
-        # Provided as string, parse and validate
-        case Integer.parse(limit_str) do
-          {value, ""} when value >= 1 and value <= 100 ->
-            {:ok, value}
-          _ ->
+        limit_str when is_binary(limit_str) ->
+          # Provided as string, parse and validate
+          case Integer.parse(limit_str) do
+            {value, ""} when value >= 1 and value <= 100 ->
+              {:ok, value}
+
+            _ ->
+              {:error, :invalid_limit}
+          end
+
+        limit when is_integer(limit) ->
+          # Provided as integer (shouldn't happen in HTTP params but handle it)
+          if limit >= 1 and limit <= 100 do
+            {:ok, limit}
+          else
             {:error, :invalid_limit}
-        end
+          end
 
-      limit when is_integer(limit) ->
-        # Provided as integer (shouldn't happen in HTTP params but handle it)
-        if limit >= 1 and limit <= 100 do
-          {:ok, limit}
-        else
+        _ ->
           {:error, :invalid_limit}
-        end
-
-      _ ->
-        {:error, :invalid_limit}
-    end
+      end
 
     cursor = params |> Map.get("cursor") |> validate_cursor()
 
@@ -1566,7 +1568,6 @@ defmodule SparklineWeb.Api.V1.BillingController do
       {:error, _} = error -> error
     end
   end
-
 
   @doc false
   defp validate_cursor(nil), do: {:ok, nil}

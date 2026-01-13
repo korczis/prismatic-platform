@@ -128,6 +128,13 @@ defmodule SparklineWeb.Router do
     plug SparklineWeb.Plugs.AuditLogger
   end
 
+  # API security pipeline without RequestValidator (which consumes request body)
+  # This is necessary for API endpoints that need to read the body in controllers
+  pipeline :api_security do
+    plug SparklineWeb.Plugs.RateLimiterPlug
+    plug SparklineWeb.Plugs.AuditLogger
+  end
+
   # Health check endpoints (no auth required)
   scope "/health", SparklineWeb do
     pipe_through :api
@@ -226,7 +233,7 @@ defmodule SparklineWeb.Router do
 
   # OpenAPI documentation endpoints
   scope "/api" do
-    pipe_through [:api, :api_spec]
+    pipe_through [:api, :api_spec, SparklineWeb.Plugs.DynamicApiSpec]
 
     # OpenAPI spec endpoint (no auth - publicly accessible)
     get "/openapi", OpenApiSpex.Plug.RenderSpec, []
@@ -234,7 +241,7 @@ defmodule SparklineWeb.Router do
 
   # Swagger UI endpoint (protected with basic auth in production)
   scope "/api" do
-    pipe_through [:api, :api_spec, :swagger_ui_auth]
+    pipe_through [:api, :api_spec, :swagger_ui_auth, SparklineWeb.Plugs.DynamicApiSpec]
 
     get "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
       path: "/api/openapi",
@@ -269,7 +276,7 @@ defmodule SparklineWeb.Router do
 
   # API endpoints - Public
   scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
-    pipe_through [:api, :security]
+    pipe_through [:api, :api_security]
 
     # Authentication endpoints (no auth required)
     scope "/auth" do
@@ -285,7 +292,7 @@ defmodule SparklineWeb.Router do
 
   # Authenticated endpoints with JWT (no workspace needed)
   scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
-    pipe_through [:api, :api_spec, :security, :jwt_auth]
+    pipe_through [:api, :api_spec, :api_security, :jwt_auth]
 
     # Auth endpoints requiring authentication
     post "/auth/logout", AuthController, :logout
@@ -302,7 +309,7 @@ defmodule SparklineWeb.Router do
 
   # Authenticated endpoints with JWT + Workspace context
   scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
-    pipe_through [:api, :api_spec, :security, :jwt_auth_with_workspace]
+    pipe_through [:api, :api_spec, :api_security, :jwt_auth_with_workspace]
 
     # Simplified API key provisioning for Lovable integration
     post "/sparkline_api_key", SparklineApiKeyController, :provision

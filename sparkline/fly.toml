@@ -39,9 +39,8 @@ kill_signal = 'SIGTERM'
   VISION_PROVIDER = 'anthropic'
   VISION_RATE_LIMIT = '100'
 
-[[mounts]]
-  source = 'sparkline_data'
-  destination = '/app/tmp'
+# Removed mount - not required for staging deployment
+# Application uses System.tmp_dir!() and /tmp, not /app/tmp
 
 [http_service]
   internal_port = 8080

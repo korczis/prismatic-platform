@@ -67,6 +67,14 @@ defmodule SparklineWeb.Plugs.CORS do
       "https://sparkline-staging.fly.dev"
     ]
 
+    # Add staging-specific custom domain
+    staging_origins =
+      if is_staging_environment?() do
+        ["https://api.viral.expert"]
+      else
+        []
+      end
+
     # Add Lovable-specific origins (exact matches only)
     lovable_origins = [
       # Lovable main domains
@@ -95,7 +103,7 @@ defmodule SparklineWeb.Plugs.CORS do
         []
       end
 
-    base_origins ++ lovable_origins ++ env_origins ++ dev_origins
+    base_origins ++ staging_origins ++ lovable_origins ++ env_origins ++ dev_origins
   end
 
   @doc """
@@ -149,4 +157,10 @@ defmodule SparklineWeb.Plugs.CORS do
   end
 
   def is_origin_allowed?(_), do: false
+
+  defp is_staging_environment? do
+    System.get_env("ENVIRONMENT") == "staging" ||
+      System.get_env("FLY_APP_NAME") == "sparkline-staging" ||
+      System.get_env("PHX_HOST") == "sparkline-staging.fly.dev"
+  end
 end

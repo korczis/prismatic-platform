@@ -96,8 +96,8 @@ defmodule SparklineWeb.Api.V1.AuthController do
   def register(conn, %{"user" => user_params}) do
     with {:ok, user} <- Auth.register_user(user_params),
          {:ok, _workspace} <- create_default_workspace(user),
-         # Send confirmation email to new user
-         _ <- send_confirmation_email(user, conn),
+         # Send confirmation email to new user with graceful error handling
+         _ <- send_confirmation_email_safe(user, conn),
          {:ok, access_token, refresh_token} <- Guardian.generate_tokens(user) do
       conn
       |> put_status(:created)
@@ -274,12 +274,21 @@ defmodule SparklineWeb.Api.V1.AuthController do
 
         case Repo.insert(user_token) do
           {:ok, _} ->
-            # Send password reset email via Mailgun
+            # Send password reset email via Mailgun with graceful error handling
             # Link to Lovable frontend reset password page
             reset_url =
               "https://sparkline-five.lovable.app/auth/reset-password?token=#{encoded_token}"
 
-            Sparkline.Mailer.deliver_reset_password_instructions(user, reset_url)
+            # Use safe email delivery with error handling
+            try do
+              Sparkline.Mailer.deliver_reset_password_instructions(user, reset_url)
+            rescue
+              error ->
+                require Logger
+                Logger.error("Failed to send password reset email: #{inspect(error)}")
+                # Continue silently - user doesn't need to know email failed
+            end
+
             encoded_token
 
           {:error, _} ->
@@ -379,10 +388,24 @@ defmodule SparklineWeb.Api.V1.AuthController do
   """
   def request_confirmation(conn, %{"email" => email}) do
     if user = Auth.get_user_by_email(email) do
-      Auth.deliver_user_confirmation_instructions(
-        user,
-        &url(~p"/api/v1/auth/confirm?token=#{&1}")
-      )
+      # Use safe email delivery with error handling
+      try do
+        Auth.deliver_user_confirmation_instructions(
+          user,
+          &url(~p"/api/v1/auth/confirm?token=#{&1}")
+        )
+      rescue
+        error ->
+          require Logger
+
+          Logger.error("""
+          Failed to send confirmation email to #{email}: #{inspect(error)}
+          This is likely due to missing email configuration in staging environment.
+          User can still be confirmed manually if needed.
+          """)
+
+          # Continue silently - don't expose email sending failure to client
+      end
     end
 
     conn
@@ -441,16 +464,31 @@ defmodule SparklineWeb.Api.V1.AuthController do
     })
   end
 
-  defp send_confirmation_email(user, _conn) do
-    # Send confirmation email to newly registered user
+  defp send_confirmation_email_safe(user, _conn) do
+    # Send confirmation email with graceful error handling
     # Using hardcoded URL for production environment
     base_url =
       Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] || "sparkline.fly.dev"
 
-    Auth.deliver_user_confirmation_instructions(
-      user,
-      fn token -> "https://#{base_url}/api/v1/auth/confirm?token=#{token}" end
-    )
+    try do
+      Auth.deliver_user_confirmation_instructions(
+        user,
+        fn token -> "https://#{base_url}/api/v1/auth/confirm?token=#{token}" end
+      )
+    rescue
+      error ->
+        require Logger
+
+        Logger.error("""
+        Failed to send confirmation email during registration for #{user.email}: #{inspect(error)}
+        This is likely due to missing email configuration in staging environment.
+        User has been created successfully but will need manual confirmation if email sending is required.
+        """)
+
+        # Return :ok to allow registration to continue
+        # In staging/development, users can still use the API without email confirmation
+        :ok
+    end
   end
 
   defp get_ip_address(conn) do
