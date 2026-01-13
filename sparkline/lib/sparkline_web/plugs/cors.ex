@@ -70,7 +70,7 @@ defmodule SparklineWeb.Plugs.CORS do
     # Add staging-specific custom domain
     staging_origins =
       if is_staging_environment?() do
-        ["https://api.viral.expert"]
+        ["https://viral.expert"]
       else
         []
       end

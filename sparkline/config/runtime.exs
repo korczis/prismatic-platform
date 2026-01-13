@@ -162,6 +162,37 @@ if redis_url = System.get_env("REDIS_URL") do
   config :sparkline, :redis_url, redis_url
 end
 
+# Frontend URL Configuration
+# This is used for generating email links (password reset, confirmation, etc.)
+# Set FRONTEND_URL env var to override (e.g., https://viral.expert for staging)
+config :sparkline, :frontend_url, System.get_env("FRONTEND_URL")
+
+# Staging-specific configuration (before prod block)
+if System.get_env("MIX_ENV") == "staging" || System.get_env("ENVIRONMENT") == "staging" do
+  # Configure Mailgun for staging with viral.expert domain
+  # Uses staging wrapper for safety controls
+  config :sparkline, Sparkline.Mailer,
+    adapter: Swoosh.Adapters.Mailgun,
+    api_key: System.get_env("MAILGUN_API_KEY"),
+    domain: "viral.expert",
+    base_url: System.get_env("MAILGUN_BASE_URL", "https://api.eu.mailgun.net/v3")
+
+  # Configure Swoosh API client for staging
+  config :swoosh, :api_client, Swoosh.ApiClient.Req
+
+  # Enable staging email wrapper for safety controls
+  config :sparkline, :email_wrapper, Sparkline.Email.StagingWrapper
+
+  # Staging email configuration
+  config :sparkline, :staging_email,
+    enabled: System.get_env("STAGING_EMAIL_ENABLED", "false") == "true",
+    allowlist: System.get_env("STAGING_EMAIL_ALLOWLIST", ""),
+    suppress_non_allowlisted: true,
+    log_suppressed: true,
+    mailgun_api_key: System.get_env("MAILGUN_API_KEY"),
+    mailgun_domain: "viral.expert"
+end
+
 if config_env() == :prod do
   # Security: Disable dev API bypass in production
   config :sparkline, :dev_api_bypass, false

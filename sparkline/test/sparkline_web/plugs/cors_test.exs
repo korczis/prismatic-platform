@@ -136,5 +136,40 @@ defmodule SparklineWeb.Plugs.CORSTest do
 
       assert get_resp_header(conn, "access-control-max-age") == ["3600"]
     end
+
+    test "allows requests from viral.expert on staging environment", %{conn: conn} do
+      # Simulate staging environment
+      System.put_env("ENVIRONMENT", "staging")
+
+      conn =
+        conn
+        |> put_req_header("origin", "https://viral.expert")
+        |> CORS.call([])
+
+      assert get_resp_header(conn, "access-control-allow-origin") == ["https://viral.expert"]
+
+      # Clean up
+      System.delete_env("ENVIRONMENT")
+    end
+
+    test "handles OPTIONS preflight requests from viral.expert on staging", %{conn: conn} do
+      # Simulate staging environment
+      System.put_env("FLY_APP_NAME", "sparkline-staging")
+
+      conn =
+        conn
+        |> put_req_header("origin", "https://viral.expert")
+        |> Map.put(:method, "OPTIONS")
+        |> CORS.call([])
+
+      assert conn.status == 200
+      assert conn.halted == true
+      assert get_resp_header(conn, "access-control-allow-origin") == ["https://viral.expert"]
+      assert get_resp_header(conn, "access-control-allow-methods") ==
+               ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
+
+      # Clean up
+      System.delete_env("FLY_APP_NAME")
+    end
   end
 end

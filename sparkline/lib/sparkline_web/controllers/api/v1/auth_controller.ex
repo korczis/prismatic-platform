@@ -275,13 +275,15 @@ defmodule SparklineWeb.Api.V1.AuthController do
         case Repo.insert(user_token) do
           {:ok, _} ->
             # Send password reset email via Mailgun with graceful error handling
-            # Link to Lovable frontend reset password page
-            reset_url =
-              "https://sparkline-five.lovable.app/auth/reset-password?token=#{encoded_token}"
+            # Use configurable frontend URL with fallback
+            frontend_url = get_frontend_url()
+            reset_url = "#{frontend_url}/auth/reset-password?token=#{encoded_token}"
 
-            # Use safe email delivery with error handling
+            # Use staging wrapper for safe email delivery
+            email_module = email_delivery_module()
+
             try do
-              Sparkline.Mailer.deliver_reset_password_instructions(user, reset_url)
+              email_module.deliver_reset_password_instructions(user, reset_url)
             rescue
               error ->
                 require Logger
@@ -388,12 +390,31 @@ defmodule SparklineWeb.Api.V1.AuthController do
   """
   def request_confirmation(conn, %{"email" => email}) do
     if user = Auth.get_user_by_email(email) do
-      # Use safe email delivery with error handling
+      # Use staging wrapper for safe email delivery
+      email_module = email_delivery_module()
+
       try do
-        Auth.deliver_user_confirmation_instructions(
-          user,
-          &url(~p"/api/v1/auth/confirm?token=#{&1}")
-        )
+        # Generate confirmation token
+        {encoded_token, user_token} = UserToken.build_email_token(user, "confirm")
+
+        case Repo.insert(user_token) do
+          {:ok, _} ->
+            # Build confirmation URL
+            base_url =
+              case System.get_env("ENVIRONMENT") do
+                "staging" -> "sparkline-staging.fly.dev"
+                _ -> Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] || "sparkline.fly.dev"
+              end
+
+            confirmation_url = "https://#{base_url}/api/v1/auth/confirm?token=#{encoded_token}"
+
+            # Send via staging wrapper
+            email_module.deliver_confirmation_instructions(user, confirmation_url)
+
+          {:error, error} ->
+            require Logger
+            Logger.error("Failed to generate confirmation token: #{inspect(error)}")
+        end
       rescue
         error ->
           require Logger
@@ -455,6 +476,15 @@ defmodule SparklineWeb.Api.V1.AuthController do
 
   # Private functions
 
+  defp email_delivery_module do
+    # Use staging wrapper if configured (check both MIX_ENV and ENVIRONMENT)
+    if System.get_env("MIX_ENV") == "staging" || System.get_env("ENVIRONMENT") == "staging" do
+      Sparkline.Email.StagingWrapper
+    else
+      Sparkline.Mailer
+    end
+  end
+
   defp create_default_workspace(user) do
     # Create a default workspace for the new user
     Workspace.create_workspace(user, %{
@@ -466,15 +496,37 @@ defmodule SparklineWeb.Api.V1.AuthController do
 
   defp send_confirmation_email_safe(user, _conn) do
     # Send confirmation email with graceful error handling
-    # Using hardcoded URL for production environment
+    # Using environment-appropriate URL (check both MIX_ENV and ENVIRONMENT)
     base_url =
-      Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] || "sparkline.fly.dev"
+      cond do
+        System.get_env("MIX_ENV") == "staging" || System.get_env("ENVIRONMENT") == "staging" ->
+          "sparkline-staging.fly.dev"
+
+        System.get_env("MIX_ENV") in ["prod", "production"] || System.get_env("ENVIRONMENT") == "production" ->
+          Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] || "sparkline.fly.dev"
+
+        true ->
+          "localhost:4002"
+      end
+
+    confirmation_url = fn token -> "https://#{base_url}/api/v1/auth/confirm?token=#{token}" end
+    email_module = email_delivery_module()
 
     try do
-      Auth.deliver_user_confirmation_instructions(
-        user,
-        fn token -> "https://#{base_url}/api/v1/auth/confirm?token=#{token}" end
-      )
+      # Generate token and URL
+      {encoded_token, user_token} = Sparkline.Auth.UserToken.build_email_token(user, "confirm")
+
+      case Sparkline.Repo.insert(user_token) do
+        {:ok, _} ->
+          url = confirmation_url.(encoded_token)
+          email_module.deliver_confirmation_instructions(user, url)
+          :ok
+
+        {:error, error} ->
+          require Logger
+          Logger.error("Failed to generate confirmation token: #{inspect(error)}")
+          :ok  # Still return :ok to allow registration
+      end
     rescue
       error ->
         require Logger
@@ -493,5 +545,26 @@ defmodule SparklineWeb.Api.V1.AuthController do
 
   defp get_ip_address(conn) do
     SparklineWeb.RemoteIP.client_ip(conn)
+  end
+
+  defp get_frontend_url do
+    # First check the Application config
+    configured_url = Application.get_env(:sparkline, :frontend_url)
+
+    # If config is nil or empty, check environment variable directly
+    url = if configured_url && configured_url != "" do
+      configured_url
+    else
+      System.get_env("FRONTEND_URL")
+    end
+
+    # Final fallback if neither config nor env var is set
+    if url && url != "" do
+      url
+    else
+      # Fallback to default Lovable URL
+      # This ensures backward compatibility if FRONTEND_URL is not set
+      "https://sparkline-five.lovable.app"
+    end
   end
 end

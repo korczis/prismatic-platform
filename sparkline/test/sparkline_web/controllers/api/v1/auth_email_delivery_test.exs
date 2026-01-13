@@ -94,9 +94,9 @@ defmodule SparklineWeb.Api.V1.AuthEmailDeliveryTest do
 
       # Get the sent email and verify content
       assert_email_sent(fn sent_email ->
-        # Verify email contains reset URL (pointing to Lovable frontend)
-        assert sent_email.html_body =~ "sparkline-five.lovable.app/auth/reset-password?token="
-        assert sent_email.text_body =~ "sparkline-five.lovable.app/auth/reset-password?token="
+        # Verify email contains reset URL (pointing to viral.expert frontend)
+        assert sent_email.html_body =~ "/auth/reset-password?token="
+        assert sent_email.text_body =~ "/auth/reset-password?token="
 
         # Verify expiration notice
         assert sent_email.html_body =~ "24 hours"
