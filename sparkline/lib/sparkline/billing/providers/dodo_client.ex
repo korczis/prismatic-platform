@@ -44,11 +44,32 @@ defmodule Sparkline.Billing.Providers.DodoClient do
   def create_checkout_session(workspace, package_details, success_url, cancel_url) do
     config = get_config()
 
-    # CRITICAL FIX: Only simulate when NO API key is configured OR explicitly requested
-    # The test environment should still use real API calls with test credentials
-    simulate_mode = System.get_env("DODO_SIMULATE") == "true"
+    # CRITICAL FIX: Only simulate when explicitly requested via DODO_SIMULATE="true"
+    # Production safety: NEVER simulate unless explicitly told to
+    simulate_env = System.get_env("DODO_SIMULATE")
+    force_simulate = simulate_env == "true"
+    has_api_key = not is_nil(config.api_key) and config.api_key != ""
 
-    if simulate_mode or is_nil(config.api_key) or config.api_key == "" do
+    # PRODUCTION SAFETY: Only simulate if explicitly requested
+    # If DODO_SIMULATE is "false" or unset, NEVER simulate even without API key
+    should_simulate = force_simulate or (not has_api_key and simulate_env != "false")
+
+    determination_reason = cond do
+      force_simulate -> "DODO_SIMULATE=true forces simulation"
+      not has_api_key and simulate_env != "false" -> "No API key and simulation not explicitly disabled"
+      has_api_key -> "Using real API (API key configured)"
+      true -> "Simulation disabled, will attempt real API"
+    end
+
+    Logger.info("Dodo checkout mode: will_simulate=#{should_simulate} (#{determination_reason})",
+      dodo_simulate_env: simulate_env,
+      force_simulate: force_simulate,
+      has_api_key: has_api_key,
+      will_simulate: should_simulate,
+      reason: determination_reason
+    )
+
+    if should_simulate do
       create_simulated_checkout_session(
         workspace,
         package_details,
@@ -57,7 +78,7 @@ defmodule Sparkline.Billing.Providers.DodoClient do
         config
       )
     else
-      # Use real API for ALL environments (production, sandbox, test) when API key exists
+      # Use real API - will fail properly if no API key
       create_real_checkout_session(workspace, package_details, success_url, cancel_url, config)
     end
   end
@@ -78,18 +99,23 @@ defmodule Sparkline.Billing.Providers.DodoClient do
     checkout_url = "#{checkout_base}/buy/#{package_details.product_id}?session=#{session_id}"
 
     # CRITICAL DEBUG LOGGING
-    Logger.warning("Creating simulated Dodo checkout session",
-      reason:
-        if(System.get_env("DODO_SIMULATE") == "true",
-          do: "DODO_SIMULATE=true",
-          else: "no API key configured"
-        ),
+    simulate_env = System.get_env("DODO_SIMULATE")
+    has_api_key = not is_nil(config.api_key) and config.api_key != ""
+
+    simulation_reason = cond do
+      simulate_env == "true" -> "DODO_SIMULATE=true forces simulation"
+      not has_api_key -> "No API key configured"
+      true -> "Unknown reason (should not happen)"
+    end
+
+    Logger.warning("Creating simulated Dodo checkout session (#{simulation_reason})",
+      reason: simulation_reason,
       session_id: session_id,
       product_id: package_details.product_id,
       workspace_id: workspace.id,
       environment: config.environment,
-      has_api_key: not is_nil(config.api_key) and config.api_key != "",
-      simulate_flag: System.get_env("DODO_SIMULATE"),
+      has_api_key: has_api_key,
+      dodo_simulate_env: simulate_env,
       checkout_url: checkout_url
     )
 
@@ -122,7 +148,8 @@ defmodule Sparkline.Billing.Providers.DodoClient do
          message: "Dodo API key is not configured. Please set DODO_API_KEY environment variable.",
          details: %{
            environment: config.environment,
-           simulate_mode: System.get_env("DODO_SIMULATE")
+           dodo_simulate_env: System.get_env("DODO_SIMULATE"),
+           simulate_disabled: System.get_env("DODO_SIMULATE") == "false"
          }
        }}
     else
@@ -412,12 +439,15 @@ defmodule Sparkline.Billing.Providers.DodoClient do
     # STARTUP LOGGING: Show configuration status at application boot
     base_url = api_base_url(env_value)
 
+    simulate_env = System.get_env("DODO_SIMULATE")
+
     Logger.info("DodoClient configuration status",
       environment: env_value,
       api_base_url: base_url,
       api_key_configured: not is_nil(api_key) and api_key != "",
       webhook_secret_configured: not is_nil(webhook_secret) and webhook_secret != "",
-      simulate_mode: System.get_env("DODO_SIMULATE") == "true",
+      dodo_simulate_env: simulate_env,
+      will_simulate: simulate_env == "true" or (is_nil(api_key) or api_key == "") and simulate_env != "false",
       source: if(config[:api_key], do: "config", else: "env_var")
     )
 

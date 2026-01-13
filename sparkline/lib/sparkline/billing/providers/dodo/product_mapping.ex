@@ -97,36 +97,64 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
   @doc """
   Gets the number of credits for a given package.
 
+  Returns environment-aware values:
+  - Staging: Starter=49, Pro=119
+  - Production: Starter=6, Pro=25
+
   ## Examples
 
       iex> ProductMapping.get_credits("starter")
-      6
+      6  # (or 49 in staging)
 
       iex> ProductMapping.get_credits("pro")
-      25
+      25  # (or 119 in staging)
 
       iex> ProductMapping.get_credits("invalid")
       nil
   """
   @spec get_credits(package_id()) :: credits() | nil
   def get_credits(package_id) when is_binary(package_id) do
-    Map.get(@package_credits, package_id)
+    if is_staging_environment?() do
+      # Staging pricing
+      case package_id do
+        "starter" -> 49
+        "pro" -> 119
+        _ -> nil
+      end
+    else
+      # Production pricing (default)
+      Map.get(@package_credits, package_id)
+    end
   end
 
   @doc """
   Gets the price for a given package.
 
+  Returns environment-aware values:
+  - Staging: Starter=$19, Pro=$39
+  - Production: Starter=$10, Pro=$30
+
   ## Examples
 
       iex> ProductMapping.get_price("starter")
-      #Decimal<10.00>
+      #Decimal<10.00>  # (or #Decimal<19.00> in staging)
 
       iex> ProductMapping.get_price("pro")
-      #Decimal<30.00>
+      #Decimal<30.00>  # (or #Decimal<39.00> in staging)
   """
   @spec get_price(package_id()) :: Decimal.t() | nil
   def get_price(package_id) when is_binary(package_id) do
-    Map.get(@package_pricing, package_id)
+    if is_staging_environment?() do
+      # Staging pricing
+      case package_id do
+        "starter" -> Decimal.new("19.00")
+        "pro" -> Decimal.new("39.00")
+        _ -> nil
+      end
+    else
+      # Production pricing (default)
+      Map.get(@package_pricing, package_id)
+    end
   end
 
   @doc """
@@ -349,6 +377,31 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
 
       _ ->
         Map.get(products, :test, @default_products)
+    end
+  end
+
+  defp is_staging_environment? do
+    # Check multiple sources to determine if we're in staging
+    environment = System.get_env("ENVIRONMENT")
+    fly_app_name = System.get_env("FLY_APP_NAME")
+    database_url = System.get_env("DATABASE_URL") || ""
+
+    cond do
+      # Explicitly set to staging
+      environment == "staging" ->
+        true
+
+      # Fly.io staging app name
+      fly_app_name == "sparkline-staging" ->
+        true
+
+      # Staging database connection
+      String.contains?(database_url, "sparkline-staging-db.flycast") ->
+        true
+
+      # Default to false (production behavior)
+      true ->
+        false
     end
   end
 end

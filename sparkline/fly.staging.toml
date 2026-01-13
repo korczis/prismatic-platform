@@ -36,7 +36,7 @@ kill_signal = 'SIGTERM'
 
   # Vision processing configuration
   OCR_CONFIDENCE_THRESHOLD = '0.70'
-  PHX_HOST = 'sparkline-staging.fly.dev'
+  PHX_HOST = 'api.viral.expert'
   PHX_SERVER = 'true'
   PORT = '8080'
   TESSERACT_LANG = 'eng'

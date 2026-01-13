@@ -247,14 +247,29 @@ defmodule Sparkline.Billing.ProviderProductMapping do
       environment = attrs[:environment] || attrs["environment"]
       external_product_id = attrs[:external_product_id] || attrs["external_product_id"]
 
-      existing =
+      # Build query dynamically to handle nil values safely
+      # Start with provider and external_product_id (always required)
+      base_query =
         from(m in __MODULE__,
           where: m.provider == ^provider,
-          where: m.environment == ^environment,
-          where: m.external_product_id == ^external_product_id,
-          where:
-            is_nil(m.workspace_id) == ^is_nil(workspace_id) or m.workspace_id == ^workspace_id
+          where: m.external_product_id == ^external_product_id
         )
+
+      # Add environment condition (can be nil)
+      query_with_env =
+        if is_nil(environment) do
+          from(m in base_query, where: is_nil(m.environment))
+        else
+          from(m in base_query, where: m.environment == ^environment)
+        end
+
+      # Add workspace_id condition (can be nil)
+      existing =
+        if is_nil(workspace_id) do
+          from(m in query_with_env, where: is_nil(m.workspace_id))
+        else
+          from(m in query_with_env, where: m.workspace_id == ^workspace_id)
+        end
         |> Repo.one()
 
       case existing do

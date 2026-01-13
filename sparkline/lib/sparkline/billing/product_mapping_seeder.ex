@@ -235,20 +235,31 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
   defp build_default_mappings(_, _), do: []
 
   defp build_starter_mapping(provider, environment, product_id) do
+    # Check if we're in staging environment
+    is_staging = is_staging_environment?()
+
+    # Use different pricing for staging vs production
+    {credits, price_cents} =
+      if is_staging do
+        {49, 1900}  # Staging: $19 USD → 49 Credits
+      else
+        {6, 1000}   # Production/Default: $10 USD → 6 Credits
+      end
+
     %{
       provider: provider,
       environment: environment,
       external_product_id: product_id,
       internal_package_id: "starter",
-      credits: 6,
-      price_cents: 1000,
+      credits: credits,
+      price_cents: price_cents,
       currency: "USD",
       name: "Starter Package",
       description: "Perfect for trying out the platform",
       enabled: true,
       priority: 100,
       metadata: %{
-        "features" => ["6 analysis credits", "Standard support", "API access"],
+        "features" => ["#{credits} analysis credits", "Standard support", "API access"],
         "renewal" => "monthly",
         "recommended" => false
       }
@@ -256,20 +267,31 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
   end
 
   defp build_pro_mapping(provider, environment, product_id) do
+    # Check if we're in staging environment
+    is_staging = is_staging_environment?()
+
+    # Use different pricing for staging vs production
+    {credits, price_cents} =
+      if is_staging do
+        {119, 3900}  # Staging: $39 USD → 119 Credits
+      else
+        {25, 3000}   # Production/Default: $30 USD → 25 Credits
+      end
+
     %{
       provider: provider,
       environment: environment,
       external_product_id: product_id,
       internal_package_id: "pro",
-      credits: 25,
-      price_cents: 3000,
+      credits: credits,
+      price_cents: price_cents,
       currency: "USD",
       name: "Pro Package",
       description: "For power users and small teams",
       enabled: true,
       priority: 100,
       metadata: %{
-        "features" => ["25 analysis credits", "Priority support", "Advanced API access"],
+        "features" => ["#{credits} analysis credits", "Priority support", "Advanced API access"],
         "renewal" => "monthly",
         "recommended" => true,
         "popular" => true
@@ -338,6 +360,32 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
       :sandbox -> "sandbox"
       # Default to test (matches webhook handler)
       _ -> "test"
+    end
+  end
+
+  defp is_staging_environment? do
+    # Check multiple sources to determine if we're in staging
+    # This matches the detection logic used in config/runtime.exs
+    environment = System.get_env("ENVIRONMENT")
+    fly_app_name = System.get_env("FLY_APP_NAME")
+    database_url = System.get_env("DATABASE_URL") || ""
+
+    cond do
+      # Explicitly set to staging
+      environment == "staging" ->
+        true
+
+      # Fly.io staging app name
+      fly_app_name == "sparkline-staging" ->
+        true
+
+      # Staging database connection
+      String.contains?(database_url, "sparkline-staging-db.flycast") ->
+        true
+
+      # Default to false (production behavior)
+      true ->
+        false
     end
   end
 end
