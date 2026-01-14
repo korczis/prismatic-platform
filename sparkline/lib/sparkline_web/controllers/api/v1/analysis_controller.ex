@@ -817,12 +817,143 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
     case api_key do
       nil ->
-        {:error, :conflict,
-         "No active API key found for workspace. Please provision an API key first."}
+        # Self-healing: Automatically create an integration key if none exists
+        ensure_workspace_integration_key!(workspace_id)
 
       key ->
         {:ok, key}
     end
+  end
+
+  # Self-healing function that automatically creates a workspace integration API key.
+  # This ensures the JWT endpoint never returns 409 due to missing API keys.
+  # The function is idempotent and concurrency-safe using database unique constraints.
+  @doc false
+  defp ensure_workspace_integration_key!(workspace_id) do
+    import Ecto.Query
+
+    # First, try to find any existing active API key
+    existing_key =
+      Sparkline.Auth.ApiKey
+      |> where([k], k.workspace_id == ^workspace_id)
+      |> where([k], is_nil(k.revoked_at))
+      |> where(
+        [k],
+        k.name in ["JWT Auto-Provisioned", "Lovable Integration"] or
+          is_nil(k.expires_at) or k.expires_at > ^DateTime.utc_now()
+      )
+      |> order_by([k], [
+        # Prioritize Lovable Integration, then JWT Auto-Provisioned, then others
+        fragment(
+          "CASE WHEN ? = 'Lovable Integration' THEN 0
+                WHEN ? = 'JWT Auto-Provisioned' THEN 1
+                ELSE 2 END",
+          k.name,
+          k.name
+        ),
+        desc: k.inserted_at
+      ])
+      |> limit(1)
+      |> Sparkline.Repo.one()
+
+    case existing_key do
+      nil ->
+        # No existing key, create one
+        create_auto_provisioned_key(workspace_id)
+
+      key ->
+        # Key exists, return it
+        {:ok, key}
+    end
+  end
+
+  defp create_auto_provisioned_key(workspace_id) do
+    attrs = %{
+      "name" => "JWT Auto-Provisioned",
+      "description" => "Automatically provisioned API key for JWT analyze endpoint",
+      "created_by_id" => nil,  # System-created, no specific user
+      "permissions" => ["sparkline.analyze"],
+      "metadata" => %{
+        "source" => "jwt_endpoint_self_healing",
+        "auto_provisioned" => true,
+        "created_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+      }
+    }
+
+    case Sparkline.Auth.create_api_key(workspace_id, attrs) do
+      {:ok, api_key, _raw_key} ->
+        Logger.info("Auto-provisioned API key for workspace",
+          workspace_id: workspace_id,
+          api_key_id: api_key.id,
+          source: "jwt_endpoint_self_healing"
+        )
+        {:ok, api_key}
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        # Log the detailed error for debugging
+        Logger.debug("API key creation failed, checking for race condition",
+          workspace_id: workspace_id,
+          errors: inspect(changeset.errors),
+          changeset: inspect(changeset)
+        )
+
+        # Check if it's any constraint violation (most likely our unique constraint)
+        # In concurrent scenarios, another process might have created the key
+        if has_constraint_error?(changeset) do
+          Logger.info("Race condition detected, fetching existing key",
+            workspace_id: workspace_id
+          )
+          # Another process created the key, fetch it
+          fetch_existing_auto_key(workspace_id)
+        else
+          Logger.error("Failed to auto-provision API key",
+            workspace_id: workspace_id,
+            errors: changeset.errors
+          )
+          {:error, :internal_server_error, "Failed to provision API key"}
+        end
+
+      {:error, reason} ->
+        Logger.error("Failed to auto-provision API key",
+          workspace_id: workspace_id,
+          reason: inspect(reason)
+        )
+        {:error, :internal_server_error, "Failed to provision API key"}
+    end
+  end
+
+  defp fetch_existing_auto_key(workspace_id) do
+    import Ecto.Query
+
+    key =
+      Sparkline.Auth.ApiKey
+      |> where([k], k.workspace_id == ^workspace_id)
+      |> where([k], is_nil(k.revoked_at))
+      |> where([k], k.name == "JWT Auto-Provisioned")
+      |> limit(1)
+      |> Sparkline.Repo.one()
+
+    case key do
+      nil ->
+        # This shouldn't happen, but handle it gracefully
+        {:error, :internal_server_error, "Failed to fetch auto-provisioned key"}
+
+      key ->
+        Logger.info("Found existing auto-provisioned key after race condition",
+          workspace_id: workspace_id,
+          api_key_id: key.id
+        )
+        {:ok, key}
+    end
+  end
+
+  defp has_constraint_error?(changeset) do
+    # Check if any errors have the constraint key set (indicates database constraint violation)
+    # This will catch unique constraints, check constraints, etc.
+    Enum.any?(changeset.errors, fn
+      {_field, {_message, opts}} -> Keyword.has_key?(opts, :constraint)
+      _ -> false
+    end)
   end
 
   defp normalize_params(params) do

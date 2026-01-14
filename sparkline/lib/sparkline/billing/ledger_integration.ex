@@ -148,7 +148,9 @@ defmodule Sparkline.Billing.LedgerIntegration do
       end
 
     plan = get_plan!(plan_id_atom)
-    credits = Decimal.new(plan.credits)
+
+    # Use environment-aware credits from ProductMapping for staging
+    credits = get_environment_aware_credits(plan_id_atom, plan.credits)
 
     description = "Credits purchased - #{plan.name}"
 
@@ -309,6 +311,31 @@ defmodule Sparkline.Billing.LedgerIntegration do
   end
 
   # Private helpers
+
+  defp get_environment_aware_credits(plan_id_atom, default_credits) do
+    # Map atom plan IDs to string package IDs for ProductMapping
+    package_id =
+      case plan_id_atom do
+        :basic -> "starter"
+        :standard -> "pro"
+        :starter -> "starter"
+        :pro -> "pro"
+        _ -> Atom.to_string(plan_id_atom)
+      end
+
+    # Use ProductMapping to get environment-aware credits
+    alias Sparkline.Billing.Providers.Dodo.ProductMapping
+
+    case ProductMapping.get_credits(package_id) do
+      nil ->
+        # Fall back to default credits if not found
+        Logger.warning("No environment-aware credits found for package: #{package_id}, using default: #{default_credits}")
+        Decimal.new(default_credits)
+      credits when is_integer(credits) ->
+        Logger.info("Using environment-aware credits for #{package_id}: #{credits}")
+        Decimal.new(credits)
+    end
+  end
 
   defp log_credit_event(workspace_id, event_type, metadata) do
     # Create audit log entry using existing Billing audit system

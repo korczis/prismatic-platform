@@ -59,5 +59,9 @@ defmodule Sparkline.Auth.ApiKey do
     |> validate_number(:rate_limit_per_minute, greater_than: 0)
     |> validate_number(:rate_limit_per_hour, greater_than: 0)
     |> unique_constraint(:key_hash)
+    |> unique_constraint([:workspace_id, :name],
+      name: :api_keys_workspace_id_name_unique_when_active,
+      message: "An active API key with this name already exists for the workspace"
+    )
   end
 end
