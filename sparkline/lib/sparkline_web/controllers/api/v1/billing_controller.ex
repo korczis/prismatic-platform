@@ -640,6 +640,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     # Validate package_id using ProductMapping
     alias Sparkline.Billing.Providers.Dodo.ProductMapping
     alias Sparkline.Billing.PaymentIntent
+    alias Sparkline.Auth.Guardian
 
     case ProductMapping.get_package_details(package_id) do
       nil ->
@@ -668,6 +669,13 @@ defmodule SparklineWeb.Api.V1.BillingController do
             # May be nil initially
             payment_id = session["payment_id"]
 
+            # Extract purchaser email from JWT for email notifications
+            purchaser_email =
+              case Guardian.Plug.current_resource(conn) do
+                %{email: email} when is_binary(email) -> email
+                _ -> nil
+              end
+
             # Create payment intent to track this checkout session
             intent =
               PaymentIntent.create!(%{
@@ -680,7 +688,8 @@ defmodule SparklineWeb.Api.V1.BillingController do
                 payment_id: payment_id,
                 metadata: %{
                   "package_id" => package_id,
-                  "price_cents" => decimal_to_integer(Decimal.mult(package_details.price, 100))
+                  "price_cents" => decimal_to_integer(Decimal.mult(package_details.price, 100)),
+                  "purchaser_email" => purchaser_email
                 }
               })
 
@@ -1186,7 +1195,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
               {:error, reason} ->
                 PaymentIntent.mark_failed!(intent, reason)
-                Logger.error("Credit failed", reason: reason, intent_id: intent.id)
+                Logger.error("Credit failed", reason: inspect(reason), intent_id: intent.id)
 
                 conn
                 |> put_status(:unprocessable_entity)
@@ -1238,23 +1247,135 @@ defmodule SparklineWeb.Api.V1.BillingController do
   defp credit_workspace_atomic(intent) do
     alias Sparkline.Billing.LedgerIntegration
     alias Sparkline.Billing.PaymentIntent
+    alias Sparkline.Email.PurchaseConfirmation
+    alias Sparkline.Workspace.Workspace
     alias Sparkline.Repo
 
-    Repo.transaction(fn ->
+    transaction_result = Repo.transaction(fn ->
       # Credit the workspace using ledger
-      result =
-        LedgerIntegration.credit_purchase!(
-          intent.workspace_id,
-          intent.metadata["package_id"] || "custom",
-          intent.payment_id || intent.id,
-          provider: intent.provider
-        )
+      case LedgerIntegration.credit_purchase!(
+             intent.workspace_id,
+             intent.metadata["package_id"] || "custom",
+             intent.payment_id || intent.id,
+             provider: intent.provider
+           ) do
+        {:ok, credit_result} ->
+          # Mark intent as credited
+          PaymentIntent.mark_credited!(intent)
 
-      # Mark intent as credited
-      PaymentIntent.mark_credited!(intent)
+          # Return the success result for the transaction
+          credit_result
 
-      result
+        {:error, reason} ->
+          # Roll back the transaction if credit purchase fails
+          Repo.rollback(reason)
+      end
     end)
+
+    # Send email OUTSIDE the transaction, only if transaction succeeded
+    case transaction_result do
+      {:ok, %{credits_added: credits_added, new_balance: new_balance} = result} ->
+        # Send purchase confirmation email asynchronously (non-blocking)
+        # This ensures webhook processing succeeds even if email fails
+        Task.start(fn ->
+          try do
+            # Get workspace details for email
+            workspace = Repo.get(Workspace, intent.workspace_id)
+
+            if workspace do
+              package_id = intent.metadata["package_id"] || "custom"
+              payment_id = intent.payment_id || intent.id
+
+              # Extract user email from PaymentIntent metadata (purchaser) or workspace metadata
+              user_email = extract_workspace_email(workspace, intent)
+
+              if user_email do
+                Logger.info("Sending purchase confirmation email",
+                  workspace_id: intent.workspace_id,
+                  package_id: package_id,
+                  credits_added: credits_added,
+                  email: String.slice(user_email, 0..3) <> "***"
+                )
+
+                PurchaseConfirmation.send_purchase_confirmation_quick(
+                  user_email,
+                  workspace.name,
+                  package_id,
+                  credits_added,
+                  new_balance,
+                  payment_id
+                )
+              else
+                Logger.warning("No email found for workspace, skipping confirmation email",
+                  workspace_id: intent.workspace_id,
+                  workspace_name: workspace.name
+                )
+              end
+            else
+              Logger.warning("Workspace not found for email notification",
+                workspace_id: intent.workspace_id
+              )
+            end
+          rescue
+            error ->
+              # Log error but don't fail the webhook
+              Logger.error("Failed to send purchase confirmation email",
+                error: inspect(error),
+                workspace_id: intent.workspace_id,
+                stacktrace: Exception.format_stacktrace(__STACKTRACE__)
+              )
+          end
+        end)
+
+        # Return the successful transaction result
+        {:ok, result}
+
+      {:error, reason} = error ->
+        # Transaction failed, don't send email, just return the error
+        Logger.error("Credit transaction failed, no email sent",
+          workspace_id: intent.workspace_id,
+          reason: inspect(reason)
+        )
+        error
+    end
+  end
+
+  # Helper function to extract email from workspace and PaymentIntent
+  defp extract_workspace_email(workspace, payment_intent) do
+    # Priority 1: Check PaymentIntent metadata for purchaser_email
+    if payment_intent && payment_intent.metadata["purchaser_email"] do
+      Logger.debug("Using purchaser email from PaymentIntent metadata",
+        workspace_id: workspace.id,
+        payment_intent_id: payment_intent.id
+      )
+      payment_intent.metadata["purchaser_email"]
+    else
+      extract_workspace_email(workspace)
+    end
+  end
+
+  # Helper function to extract email from workspace metadata only
+  defp extract_workspace_email(workspace) do
+    # Try workspace metadata
+    email = workspace.metadata["contact_email"] ||
+            workspace.metadata["email"] ||
+            workspace.metadata["user_email"] ||
+            workspace.metadata["billing_email"]
+
+    if email do
+      Logger.debug("Using email from workspace metadata",
+        workspace_id: workspace.id
+      )
+      email
+    else
+      # Fallback: try to find workspace owner's email
+      # This requires checking workspace memberships for owner role
+      # For now, just return nil - can be enhanced later
+      Logger.debug("No email in workspace metadata, would need to check owner",
+        workspace_id: workspace.id
+      )
+      nil
+    end
   end
 
   # Safe conversion helper that handles both atoms and strings
@@ -1471,7 +1592,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
             Sparkline.Billing.PaymentIntent.mark_failed!(intent, reason)
 
             Logger.error("Credit failed for recovered intent",
-              reason: reason,
+              reason: inspect(reason),
               intent_id: intent.id
             )
 
