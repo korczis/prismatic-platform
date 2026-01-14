@@ -38,6 +38,32 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
   end
 
   def validate_content(%Input{} = input) do
+    # Defensive bypass: if image is present and content is effectively blank/placeholder,
+    # treat as image-only for validation purposes
+    if image_present?(input) && blank_or_placeholder?(input.content) do
+      Logger.debug("Image present with blank/placeholder content - bypassing text validation")
+      :ok
+    else
+      perform_text_validation(input)
+    end
+  end
+
+  # Helper function to check if image is present in input
+  defp image_present?(%Input{image_url: image_url, image_base64: image_base64}) do
+    (is_binary(image_url) && String.trim(image_url) != "") ||
+    (is_binary(image_base64) && String.trim(image_base64) != "")
+  end
+
+  # Helper function to check if content is blank or a known placeholder
+  defp blank_or_placeholder?(content) when is_nil(content), do: true
+  defp blank_or_placeholder?(content) when is_binary(content) do
+    trimmed = String.trim(content)
+    trimmed == "" || trimmed == "[Image-only content]"
+  end
+  defp blank_or_placeholder?(_), do: false
+
+  # Perform the actual text validation (extracted from original validate_content)
+  defp perform_text_validation(%Input{} = input) do
     case ValidityGate.classify_three_tier(input) do
       %{classification: :valid_full_analysis} = result ->
         # Log successful classification for monitoring
