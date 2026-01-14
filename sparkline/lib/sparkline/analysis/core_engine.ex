@@ -26,13 +26,15 @@ defmodule Sparkline.Analysis.CoreEngine do
     DistributionSimulator,
     EpistemicConfidence,
     EpistemicSafety,
-    PlatformGates
+    PlatformGates,
+    PlatformLimits
   }
 
   require Logger
 
   # Platform coherence thresholds - ensures consistent messaging
-  @poor_platform_threshold 0.35  # Below this score = "poor fit" / "consider different platform"
+  # Below this score = "poor fit" / "consider different platform"
+  @poor_platform_threshold 0.35
 
   @doc """
   Performs CORE analysis on content with deterministic guarantees and epistemic safety.
@@ -43,14 +45,15 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     # Safely extract input fields with defaults
     content = Map.get(input, :content, "")
-    platform = Map.get(input, :platform, "x")
+    platform = PlatformLimits.normalize_platform(Map.get(input, :platform, "x"))
     input_metadata = Map.get(input, :input_metadata, %{})
 
     # Build analysis context for epistemic checks (Wave 4 fix)
     analysis_context = %{
       input_content: content,
       input_metadata: input_metadata,
-      metadata: %{"platform" => platform}  # Backward compatibility
+      # Backward compatibility
+      metadata: %{"platform" => platform}
     }
 
     # Check for insufficient signal first (with context for platform/content)
@@ -81,18 +84,19 @@ defmodule Sparkline.Analysis.CoreEngine do
     :rand.seed(:exsss, {deterministic_seed, deterministic_seed, deterministic_seed})
 
     # Create normalized input map with all required fields
-    normalized_input = Map.merge(
-      %{
-        content: content,
-        platform: Map.get(input, :platform, "x"),
-        input_metadata: input_metadata,
-        deterministic_seed: deterministic_seed,
-        target_audience: Map.get(input, :target_audience, "general"),
-        content_goal: Map.get(input, :content_goal, "engagement"),
-        simulation_iterations: Map.get(input, :simulation_iterations, 1000)
-      },
-      input
-    )
+    normalized_input =
+      Map.merge(
+        %{
+          content: content,
+          platform: PlatformLimits.normalize_platform(Map.get(input, :platform, "x")),
+          input_metadata: input_metadata,
+          deterministic_seed: deterministic_seed,
+          target_audience: Map.get(input, :target_audience, "general"),
+          content_goal: Map.get(input, :content_goal, "engagement"),
+          simulation_iterations: Map.get(input, :simulation_iterations, 1000)
+        },
+        input
+      )
 
     # Track assumption: using parallel processing
     epistemic_chain =
@@ -119,37 +123,42 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     # REAL GATES INTEGRATION: Evaluate platform decision gates using simulation results
     # Safe evaluation with error handling for backward compatibility
-    real_platform_gates = try do
-      # Extract follower count from metadata, default to 1000
-      # FIX: Access struct fields directly instead of using get_in
-      metadata = Map.get(input, :input_metadata, %{})
-      follower_count = Map.get(metadata, "follower_count", 1000)
+    real_platform_gates =
+      try do
+        # Extract follower count from metadata, default to 1000
+        # FIX: Access struct fields directly instead of using get_in
+        metadata = Map.get(input, :input_metadata, %{})
+        follower_count = Map.get(metadata, "follower_count", 1000)
 
-      # BRAVO FIX: Transform distribution result to match PlatformGates expected format
-      # DistributionSimulator returns different field names than what PlatformGates expects
-      gates_input = %{
-        viral_probability: distribution.viral_probability,
-        estimated_engagement: get_in(distribution, [:engagement_distribution, :p50]) || 0,
-        confidence_score: get_in(distribution, [:confidence_factors, :base_confidence]) || 0.5,
-        peak_hour: get_in(distribution, [:peak_performance_window, :hour]) || 14,
-        early_performance: %{
-          hour_1: get_in(distribution, [:early_hours_performance, :hour_1, :engagement]) || 0,
-          hour_6: get_in(distribution, [:early_hours_performance, :hour_6, :engagement]) || 0
+        # BRAVO FIX: Transform distribution result to match PlatformGates expected format
+        # DistributionSimulator returns different field names than what PlatformGates expects
+        gates_input = %{
+          viral_probability: distribution.viral_probability,
+          estimated_engagement: get_in(distribution, [:engagement_distribution, :p50]) || 0,
+          confidence_score: get_in(distribution, [:confidence_factors, :base_confidence]) || 0.5,
+          peak_hour: get_in(distribution, [:peak_performance_window, :hour]) || 14,
+          early_performance: %{
+            hour_1: get_in(distribution, [:early_hours_performance, :hour_1, :engagement]) || 0,
+            hour_6: get_in(distribution, [:early_hours_performance, :hour_6, :engagement]) || 0
+          }
         }
-      }
 
-      # Call PlatformGates with properly formatted input
-      gates_result = PlatformGates.evaluate_gates(
-        gates_input,
-        follower_count: follower_count
-      )
+        # Call PlatformGates with properly formatted input
+        gates_result =
+          PlatformGates.evaluate_gates(
+            gates_input,
+            follower_count: follower_count
+          )
 
-      gates_result
-    rescue
-      error ->
-        Logger.warning("PlatformGates.evaluate_gates failed: #{inspect(error)}. Using nil for backward compatibility.")
-        nil
-    end
+        gates_result
+      rescue
+        error ->
+          Logger.warning(
+            "PlatformGates.evaluate_gates failed: #{inspect(error)}. Using nil for backward compatibility."
+          )
+
+          nil
+      end
 
     # Track any conflicts in weak signals
     epistemic_chain = detect_and_track_conflicts(epistemic_chain, weak_signals)
@@ -210,8 +219,10 @@ defmodule Sparkline.Analysis.CoreEngine do
         generate_recommendations(platform_gates, counterfactuals, adjusted_confidence),
       # CORE-specific fields
       distribution_simulation: distribution,
-      platform_gates: platform_gates,  # LEGACY (preserved for backward compatibility)
-      platform_decision_gates: real_platform_gates,  # NEW REAL gates from PlatformGates module
+      # LEGACY (preserved for backward compatibility)
+      platform_gates: platform_gates,
+      # NEW REAL gates from PlatformGates module
+      platform_decision_gates: real_platform_gates,
       counterfactuals: counterfactuals,
       audience_resonance: audience,
       epistemic_split: epistemic_split,
@@ -231,6 +242,7 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     # Generate decision brief (Phase 2)
     decision_brief = DecisionBrief.generate_structured(result_with_emoji)
+
     result_with_brief =
       Map.put(
         result_with_emoji,
@@ -240,43 +252,49 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     # Generate algorithmic lens (Phase 3)
     # Extract verdict from decision brief or recommendations
-    verdict = decision_brief[:verdict] || result_with_brief[:recommendations][:should_post] || false
+    verdict =
+      decision_brief[:verdict] || result_with_brief[:recommendations][:should_post] || false
 
     # DUAL STRUCTURE: Use real_platform_gates if available, fall back to legacy
-    gates_for_lens = if real_platform_gates != nil do
-      # Transform real gates to match expected structure for AlgorithmicLens
-      # The real gates have platforms.{x/linkedin/etc} with gate_pass_probability
-      platform_scores = real_platform_gates
-        |> Map.get(:platforms, %{})
-        |> Enum.map(fn {platform, data} ->
-          # Use gate_pass_probability as the score
-          {Atom.to_string(platform), Map.get(data, :gate_pass_probability, 0.0)}
-        end)
-        |> Map.new()
+    gates_for_lens =
+      if real_platform_gates != nil do
+        # Transform real gates to match expected structure for AlgorithmicLens
+        # The real gates have platforms.{x/linkedin/etc} with gate_pass_probability
+        platform_scores =
+          real_platform_gates
+          |> Map.get(:platforms, %{})
+          |> Enum.map(fn {platform, data} ->
+            # Use gate_pass_probability as the score
+            {Atom.to_string(platform), Map.get(data, :gate_pass_probability, 0.0)}
+          end)
+          |> Map.new()
 
-      # Build structure matching legacy format
-      %{
-        platform_scores: platform_scores,
-        primary_platform: get_in(real_platform_gates, [:summary, :best_platform]) || "x",
-        optimal_platform: get_in(real_platform_gates, [:summary, :best_platform]) || "x"
-      }
-    else
-      # Fall back to legacy gates
-      platform_gates
-    end
+        # Build structure matching legacy format
+        %{
+          platform_scores: platform_scores,
+          primary_platform: get_in(real_platform_gates, [:summary, :best_platform]) || "x",
+          optimal_platform: get_in(real_platform_gates, [:summary, :best_platform]) || "x"
+        }
+      else
+        # Fall back to legacy gates
+        platform_gates
+      end
 
     algorithmic_lens =
       try do
         case AlgorithmicLens.build(
-          features,
-          gates_for_lens,
-          epistemic_result,
-          adjusted_confidence,
-          verdict
-        ) do
-          {:ok, lens} -> lens
+               features,
+               gates_for_lens,
+               epistemic_result,
+               adjusted_confidence,
+               verdict
+             ) do
+          {:ok, lens} ->
+            lens
+
           {:error, reason} ->
             Logger.warning("AlgorithmicLens build returned error: #{reason}")
+
             %{
               summary: %{
                 overall_reach_probability: 0.5,
@@ -289,6 +307,7 @@ defmodule Sparkline.Analysis.CoreEngine do
         error ->
           Logger.warning("AlgorithmicLens build failed with exception: #{inspect(error)}")
           Logger.warning("Platform gates structure: #{inspect(Map.keys(platform_gates))}")
+
           %{
             summary: %{
               overall_reach_probability: 0.5,
@@ -346,7 +365,7 @@ defmodule Sparkline.Analysis.CoreEngine do
   Evaluates content across multiple platform decision gates with explicit, auditable reasoning.
   """
   def evaluate_platform_gates(input, features, weak_signals) do
-    platforms = ["x", "linkedin", "instagram", "tiktok", "threads"]
+    platforms = ["x", "linkedin", "instagram", "tiktok", "facebook"]
 
     # Score content for each platform with detailed reasoning
     platform_analyses =
@@ -562,11 +581,12 @@ defmodule Sparkline.Analysis.CoreEngine do
       base_trait_profile = TraitProfileBuilder.build(normalized_features, normalized_weak_signals)
 
       # Merge vision traits if available
-      trait_profile = if map_size(vision_traits) > 0 do
-        merge_vision_traits(base_trait_profile, vision_traits, features)
-      else
-        base_trait_profile
-      end
+      trait_profile =
+        if map_size(vision_traits) > 0 do
+          merge_vision_traits(base_trait_profile, vision_traits, features)
+        else
+          base_trait_profile
+        end
 
       # Check if PrismaticModalities.Manager is available (using apply to avoid compile warning)
       if Code.ensure_loaded?(PrismaticModalities.Manager) do
@@ -606,6 +626,7 @@ defmodule Sparkline.Analysis.CoreEngine do
     rescue
       error ->
         Logger.warning("Trait analysis failed: #{inspect(error)}")
+
         %{
           trait_profile: %{},
           virality_scores: nil,
@@ -621,6 +642,7 @@ defmodule Sparkline.Analysis.CoreEngine do
   # Normalize text content for trait analysis to ensure it's always a binary
   defp normalize_text_for_traits(nil), do: ""
   defp normalize_text_for_traits(metadata) when is_binary(metadata), do: metadata
+
   defp normalize_text_for_traits(metadata) when is_map(metadata) do
     # Try common text field names in order of preference
     cond do
@@ -632,6 +654,7 @@ defmodule Sparkline.Analysis.CoreEngine do
       true -> ""
     end
   end
+
   defp normalize_text_for_traits(iodata) when is_list(iodata) do
     # Handle iodata (list of binaries or integers)
     try do
@@ -640,6 +663,7 @@ defmodule Sparkline.Analysis.CoreEngine do
       _ -> ""
     end
   end
+
   defp normalize_text_for_traits(_), do: ""
 
   # NEW: Helper functions for platform gate analysis
@@ -690,7 +714,16 @@ defmodule Sparkline.Analysis.CoreEngine do
         hashtag_score = if length(Map.get(features, :hashtags, [])) > 0, do: 0.1, else: 0
         brevity_score + engagement_score + hashtag_score + 0.2
 
+      # Note: "threads" is canonicalized to "facebook" in Input.from_params/2
+      # This case is kept for backward compatibility but should not be reached
       "threads" ->
+        # Delegate to facebook logic
+        discussion_score = if String.contains?(content, "?"), do: 0.3, else: 0.1
+        community_score = if String.match?(content, ~r/we|us|our|community/i), do: 0.3, else: 0.1
+        discussion_score + community_score + 0.2
+
+      "facebook" ->
+        # Facebook scoring (also used for threads after canonicalization)
         discussion_score = if String.contains?(content, "?"), do: 0.3, else: 0.1
         community_score = if String.match?(content, ~r/we|us|our|community/i), do: 0.3, else: 0.1
         discussion_score + community_score + 0.2
@@ -730,7 +763,7 @@ defmodule Sparkline.Analysis.CoreEngine do
       {"linkedin", "professional"} -> 0.9
       {"linkedin", "b2b"} -> 0.9
       {"x", "tech"} -> 0.8
-      {"threads", "community"} -> 0.7
+      {"facebook", "community"} -> 0.7  # threads canonicalized to facebook
       _ -> 0.5
     end
   end
@@ -773,6 +806,9 @@ defmodule Sparkline.Analysis.CoreEngine do
       |> Enum.sort_by(fn {_p, analysis} -> analysis.total_score end, :desc)
       |> Enum.map(fn {p, _} -> p end)
 
+    # Canonicalize platform name for user-facing text (threads -> facebook)
+    display_platform = Sparkline.Core.PlatformLimits.normalize_platform(to_string(primary_platform))
+
     %{
       primary: primary_platform,
       secondary: Enum.at(sorted_platforms, 1),
@@ -783,7 +819,7 @@ defmodule Sparkline.Analysis.CoreEngine do
         tertiary_delay: 240
       },
       adaptations_needed: true,
-      reasoning: "Post first on #{primary_platform} where content fits best"
+      reasoning: "Post first on #{display_platform} where content fits best"
     }
   end
 
@@ -957,7 +993,9 @@ defmodule Sparkline.Analysis.CoreEngine do
     factors = []
 
     factors =
-      if Map.get(features, :engagement_triggers, []) != [], do: factors ++ ["engagement_triggers"], else: factors
+      if Map.get(features, :engagement_triggers, []) != [],
+        do: factors ++ ["engagement_triggers"],
+        else: factors
 
     factors =
       if String.match?(content, ~r/story|journey|experience/i),
@@ -1030,7 +1068,6 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     min(base + adjustment, 1.0)
   end
-
 
   defp calculate_total_confidence(epistemic_conf, viral_prob, split_conf) do
     # Weighted average of different confidence measures
@@ -1174,11 +1211,13 @@ defmodule Sparkline.Analysis.CoreEngine do
     # Add platform-based reasons
     best_platform = platform_gates.primary_platform
     best_score = platform_gates.platform_scores[best_platform]
-    reasons = if best_score do
-      reasons ++ ["Optimized for #{best_platform} (score: #{Float.round(best_score, 2)})"]
-    else
-      reasons ++ ["Optimized for #{best_platform}"]
-    end
+
+    reasons =
+      if best_score do
+        reasons ++ ["Optimized for #{best_platform} (score: #{Float.round(best_score, 2)})"]
+      else
+        reasons ++ ["Optimized for #{best_platform}"]
+      end
 
     # Add counterfactual-based reasons
     if counterfactuals.scenario_count > 0 do
@@ -1200,6 +1239,7 @@ defmodule Sparkline.Analysis.CoreEngine do
   defp format_weak_signals(weak_signals) do
     # Ensure weak_signals is always a list
     normalized_signals = normalize_weak_signals_list(weak_signals)
+
     Enum.map(normalized_signals, fn signal ->
       %{
         type: signal.type,
@@ -1268,19 +1308,22 @@ defmodule Sparkline.Analysis.CoreEngine do
   defp add_analysis_summary(result) do
     # Separate epistemic confidence from performance score
     epistemic_confidence = extract_epistemic_confidence(result)
-    performance_score = Map.get(result, :confidence_score, 0.0)  # Keep for performance prediction
+    # Keep for performance prediction
+    performance_score = Map.get(result, :confidence_score, 0.0)
 
     # Extract decision and improve safety vs quality distinction
     decision = extract_decision_with_clarity(result)
 
     # Use epistemic confidence (not performance score) for epistemic status
-    epistemic_status = determine_epistemic_status_from_epistemic_confidence(result, epistemic_confidence)
+    epistemic_status =
+      determine_epistemic_status_from_epistemic_confidence(result, epistemic_confidence)
 
     # Add the analysis summary with both scores
     Map.put(result, "analysis", %{
       "epistemic_confidence" => epistemic_confidence,
       "performance_score" => performance_score,
-      "score" => epistemic_confidence,  # For backward compatibility in UI
+      # For backward compatibility in UI
+      "score" => epistemic_confidence,
       "decision" => decision,
       "epistemic_status" => epistemic_status
     })
@@ -1316,8 +1359,10 @@ defmodule Sparkline.Analysis.CoreEngine do
     has_safety_issues = check_safety_violations(result)
 
     case {base_decision, has_safety_issues} do
-      {_, true} -> "Do not post"  # Reserve for safety issues only
-      {"Do not post", false} -> "Revise content"  # Quality issue, not safety
+      # Reserve for safety issues only
+      {_, true} -> "Do not post"
+      # Quality issue, not safety
+      {"Do not post", false} -> "Revise content"
       {decision, false} -> decision
     end
   end
@@ -1344,30 +1389,51 @@ defmodule Sparkline.Analysis.CoreEngine do
 
     cond do
       # High confidence with minimal warnings
-      epistemic_confidence >= 0.8 and length(all_warnings) == 0 -> "high_confidence"
-      epistemic_confidence >= 0.7 and truth_laundering_risk in [nil, "low"] -> "high_confidence"
+      epistemic_confidence >= 0.8 and length(all_warnings) == 0 ->
+        "high_confidence"
+
+      epistemic_confidence >= 0.7 and truth_laundering_risk in [nil, "low"] ->
+        "high_confidence"
 
       # Moderate confidence
-      epistemic_confidence >= 0.6 and length(all_warnings) <= 2 -> "moderate_confidence"
-      epistemic_confidence >= 0.5 and truth_laundering_risk in [nil, "low"] -> "moderate_confidence"
+      epistemic_confidence >= 0.6 and length(all_warnings) <= 2 ->
+        "moderate_confidence"
+
+      epistemic_confidence >= 0.5 and truth_laundering_risk in [nil, "low"] ->
+        "moderate_confidence"
 
       # Low confidence
-      epistemic_confidence >= 0.3 -> "low_confidence"
+      epistemic_confidence >= 0.3 ->
+        "low_confidence"
 
       # Insufficient signal
-      true -> "insufficient_signal"
+      true ->
+        "insufficient_signal"
     end
   end
 
   defp merge_vision_traits(base_profile, vision_traits, features) do
     # Extract visual elements from vision analysis
     # Defensive: ensure visual_elements is always a list
-    visual_elements = case Map.get(vision_traits, "visual_elements", []) do
-      elements when is_list(elements) -> elements
-      _ -> []  # Fallback to empty list if not a list
-    end
+    visual_elements =
+      case Map.get(vision_traits, "visual_elements", []) do
+        elements when is_list(elements) -> elements
+        # Fallback to empty list if not a list
+        _ -> []
+      end
+
     detected_text = Map.get(vision_traits, "detected_text", "")
-    vision_confidence = Map.get(vision_traits, "confidence", 0.5)
+    # CRITICAL: Extract FINAL confidence value from rich confidence object for API compliance
+    # VisionAnalyzer produces rich objects: %{final: 0.7, base: 0.8, adjustments: [...], provenance: "..."}
+    # API contract requires: trait_profile._vision_confidence must be simple FLOAT (0.0-1.0)
+    # This extraction prevents "object returned instead of number" regressions
+    vision_confidence_raw = case Map.get(vision_traits, "confidence", 0.5) do
+      %{"final" => final} when is_number(final) -> final
+      %{final: final} when is_number(final) -> final
+      conf when is_number(conf) -> conf
+      _ -> 0.5
+    end
+    vision_confidence = normalize_numeric(vision_confidence_raw)
     algorithmic_signals = Map.get(vision_traits, "algorithmic_signals", %{})
 
     # Derive traits from visual elements
@@ -1392,39 +1458,53 @@ defmodule Sparkline.Analysis.CoreEngine do
     text_weight = if features[:word_count] && features[:word_count] > 10, do: 0.6, else: 0.0
     vision_weight = 1.0 - text_weight
 
-    merged_profile = base_profile
-    |> Map.merge(vision_derived_traits, fn _key, base_val, vision_val ->
-      # Weighted average of base and vision traits
-      base_weighted = (base_val || 0.5) * text_weight
-      vision_weighted = (vision_val || 0.5) * vision_weight * vision_confidence
+    merged_profile =
+      base_profile
+      |> Map.merge(vision_derived_traits, fn _key, base_val, vision_val ->
+        # CRITICAL FIX: Normalize values to floats before arithmetic operations
+        # This prevents "bad argument in arithmetic expression" errors
+        normalized_base = normalize_numeric(base_val, 0.5)
+        normalized_vision = normalize_numeric(vision_val, 0.5)
 
-      Float.round(base_weighted + vision_weighted, 3)
-    end)
+        # Safe arithmetic operations with guaranteed float types
+        base_weighted = normalized_base * text_weight
+        vision_weighted = normalized_vision * vision_weight * vision_confidence
+
+        Float.round(base_weighted + vision_weighted, 3)
+      end)
 
     # Add vision-specific metadata
+    # Use raw confidence to match meta.vision.confidence.final (not normalized)
     Map.put(merged_profile, :_vision_analyzed, true)
-    |> Map.put(:_vision_confidence, vision_confidence)
+    |> Map.put(:_vision_confidence, vision_confidence_raw)
     |> Map.put(:_merge_weights, %{text: text_weight, vision: vision_weight})
   end
 
   defp calculate_visual_creativity(visual_elements, algorithmic_signals) do
     # High creativity: unique composition, artistic elements, unusual perspectives
+    visual_complexity = normalize_numeric(Map.get(algorithmic_signals, :visual_complexity, 0))
+    color_diversity = normalize_numeric(Map.get(algorithmic_signals, :color_diversity, 0))
+
     creativity_indicators = [
       Enum.any?(visual_elements, &String.contains?(&1, "artistic")),
       Enum.any?(visual_elements, &String.contains?(&1, "unique")),
-      Map.get(algorithmic_signals, :visual_complexity, 0) > 0.7,
-      Map.get(algorithmic_signals, :color_diversity, 0) > 0.6
+      visual_complexity > 0.7,
+      color_diversity > 0.6
     ]
 
     score = Enum.count(creativity_indicators, & &1) / length(creativity_indicators)
-    Float.round(0.3 + score * 0.7, 3)  # Base 0.3, can go up to 1.0
+    # Base 0.3, can go up to 1.0
+    Float.round(0.3 + score * 0.7, 3)
   end
 
   defp calculate_visual_openness(visual_elements, algorithmic_signals) do
     # Openness: diverse subjects, exploration themes, novelty
+    scene_diversity = normalize_numeric(Map.get(algorithmic_signals, :scene_diversity, 0))
+
     openness_indicators = [
-      length(visual_elements) > 3,  # Many different elements
-      Map.get(algorithmic_signals, :scene_diversity, 0) > 0.5,
+      # Many different elements
+      length(visual_elements) > 3,
+      scene_diversity > 0.5,
       Enum.any?(visual_elements, &String.contains?(&1, "nature")),
       Enum.any?(visual_elements, &String.contains?(&1, "travel"))
     ]
@@ -1448,10 +1528,12 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   defp calculate_visual_warmth(visual_elements, algorithmic_signals) do
     # Warmth: people, smiles, warm colors, friendly scenes
+    warm_colors = normalize_numeric(Map.get(algorithmic_signals, :warm_colors, 0))
+
     warmth_indicators = [
       Enum.any?(visual_elements, &String.contains?(&1, "people")),
       Enum.any?(visual_elements, &String.contains?(&1, "smile")),
-      Map.get(algorithmic_signals, :warm_colors, 0) > 0.5,
+      warm_colors > 0.5,
       Enum.any?(visual_elements, &String.contains?(&1, "family"))
     ]
 
@@ -1461,10 +1543,12 @@ defmodule Sparkline.Analysis.CoreEngine do
 
   defp calculate_visual_social_confidence(visual_elements, algorithmic_signals) do
     # Social confidence: selfies, group photos, public settings
+    face_prominence = normalize_numeric(Map.get(algorithmic_signals, :face_prominence, 0))
+
     confidence_indicators = [
       Enum.any?(visual_elements, &String.contains?(&1, "selfie")),
       Enum.any?(visual_elements, &String.contains?(&1, "portrait")),
-      Map.get(algorithmic_signals, :face_prominence, 0) > 0.5,
+      face_prominence > 0.5,
       Enum.any?(visual_elements, &String.contains?(&1, "crowd"))
     ]
 
@@ -1488,8 +1572,65 @@ defmodule Sparkline.Analysis.CoreEngine do
   # Type normalization helpers for robust boundary handling
   defp normalize_weak_signals_list(nil), do: []
   defp normalize_weak_signals_list(list) when is_list(list), do: list
+
   defp normalize_weak_signals_list(other) do
     Logger.warning("weak_signals normalization: expected list, got #{inspect(other)}")
     []
+  end
+
+  # CRITICAL FIX: Add numeric normalization helpers
+  # Ensures all numeric values are converted to floats before arithmetic operations
+  # This prevents "bad argument in arithmetic expression" errors
+
+  # Normalizes a value to a float, with a default fallback.
+  # Handles all common numeric types including:
+  # - nil -> default
+  # - String numbers -> float
+  # - Decimal -> float
+  # - Integer/Float -> float
+  # - Any other type -> default
+  defp normalize_numeric(value, default \\ 0.0)
+
+  # Already a float - pass through
+  defp normalize_numeric(value, _default) when is_float(value), do: value
+
+  # Integer to float
+  defp normalize_numeric(value, _default) when is_integer(value), do: Float.round(value / 1, 3)
+
+  # Nil case
+  defp normalize_numeric(nil, default), do: normalize_numeric(default, 0.0)
+
+  # String that could be a number
+  defp normalize_numeric(value, default) when is_binary(value) do
+    case Float.parse(value) do
+      {float_val, ""} -> Float.round(float_val, 3)
+      _ -> normalize_numeric(default, 0.0)
+    end
+  end
+
+  # Decimal (if using Decimal library)
+  defp normalize_numeric(%Decimal{} = decimal, _default) do
+    try do
+      decimal
+      |> Decimal.to_float()
+      |> Float.round(3)
+    rescue
+      _ -> 0.0
+    end
+  end
+
+  # Atom case (shouldn't happen but be safe)
+  defp normalize_numeric(value, default) when is_atom(value) do
+    case value do
+      :infinity -> 1.0
+      :neg_infinity -> 0.0
+      :nan -> 0.0
+      _ -> normalize_numeric(default, 0.0)
+    end
+  end
+
+  # Any other type - use default
+  defp normalize_numeric(_value, default) do
+    normalize_numeric(default, 0.0)
   end
 end

@@ -27,9 +27,11 @@ defmodule SparklineWeb.OpenApiHelpers do
       %OpenApiSpex.Reference{"$ref": "#/components/schemas/UserRequest"}
   """
   def ref_from_module(module) when is_atom(module) do
-    schema_name = module
-                  |> Module.split()
-                  |> List.last()
+    schema_name =
+      module
+      |> Module.split()
+      |> List.last()
+
     ref(schema_name)
   end
 
@@ -47,6 +49,7 @@ defmodule SparklineWeb.OpenApiHelpers do
     Enum.into(responses, %{}, fn
       {status, {desc, content_type, module}} when is_atom(module) ->
         {status, {desc, content_type, ref_from_module(module)}}
+
       other ->
         other
     end)

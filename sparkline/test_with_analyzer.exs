@@ -5,6 +5,7 @@ IO.puts("\n🔍 BRAVO: Testing with Analyzer.analyze/2\n")
 
 # Test input
 content = "Amazing viral content that will definitely go viral!"
+
 metadata = %{
   "platform" => "twitter",
   "follower_count" => 5000
@@ -28,10 +29,11 @@ else
 end
 
 # Now test the Builder
-platform_intelligence = Sparkline.PlatformIntelligence.Builder.build(
-  result,
-  %{"platform" => "twitter"}
-)
+platform_intelligence =
+  Sparkline.PlatformIntelligence.Builder.build(
+    result,
+    %{"platform" => "twitter"}
+  )
 
 IO.puts("\n🏗️ Builder Result:")
 IO.puts("decision_gates_available: #{platform_intelligence["decision_gates_available"]}")

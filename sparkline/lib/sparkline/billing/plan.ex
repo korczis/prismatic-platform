@@ -3,13 +3,13 @@ defmodule Sparkline.Billing.Plan do
   Plan entity struct for billing tiers.
 
   Represents available subscription plans with analysis quotas.
-  Plans are designed around the 10/50 analysis tier model.
+  Plans are designed around simple pay-per-use model.
 
   ## Fields
 
   - `:id` - Unique identifier for the plan
   - `:name` - Display name for the plan
-  - `:tier` - Plan tier (`:free`, `:starter`, `:professional`, `:enterprise`)
+  - `:tier` - Plan tier (`:basic`, `:standard`)
   - `:analysis_quota` - Number of analyses allowed per period
   - `:period` - Billing period (`:monthly`, `:yearly`)
   - `:price_cents` - Price in cents (integer for precision)
@@ -19,27 +19,25 @@ defmodule Sparkline.Billing.Plan do
 
   ## Tier Structure
 
-  - `:free` - 10 analyses/month
-  - `:starter` - 50 analyses/month
-  - `:professional` - 500 analyses/month
-  - `:enterprise` - Unlimited analyses
+  - `:basic` - 6 analyses/month for $10
+  - `:standard` - 25 analyses/month for $30
 
   ## Examples
 
       iex> plan = %Sparkline.Billing.Plan{
-      ...>   id: "plan_starter",
-      ...>   name: "Starter Plan",
-      ...>   tier: :starter,
-      ...>   analysis_quota: 50,
+      ...>   id: "plan_basic",
+      ...>   name: "Basic Plan",
+      ...>   tier: :basic,
+      ...>   analysis_quota: 6,
       ...>   period: :monthly,
-      ...>   price_cents: 999,
+      ...>   price_cents: 1000,
       ...>   currency: "USD"
       ...> }
       iex> plan.analysis_quota
-      50
+      6
   """
 
-  @type tier :: :free | :starter | :professional | :enterprise
+  @type tier :: :basic | :standard
   @type period :: :monthly | :yearly
   @type status :: :active | :legacy | :discontinued
 
@@ -59,10 +57,10 @@ defmodule Sparkline.Billing.Plan do
   defstruct [
     :id,
     :name,
-    tier: :free,
-    analysis_quota: 10,
+    tier: :basic,
+    analysis_quota: 6,
     period: :monthly,
-    price_cents: 0,
+    price_cents: 1000,
     currency: "USD",
     features: %{},
     status: :active
@@ -87,31 +85,17 @@ defmodule Sparkline.Billing.Plan do
 
       iex> plans = Sparkline.Billing.Plan.default_plans()
       iex> Enum.count(plans)
-      4
+      2
   """
   def default_plans do
     [
       %__MODULE__{
-        id: "plan_free",
-        name: "Free Plan",
-        tier: :free,
-        analysis_quota: 10,
+        id: "plan_basic",
+        name: "Basic Plan",
+        tier: :basic,
+        analysis_quota: 6,
         period: :monthly,
-        price_cents: 0,
-        currency: "USD",
-        features: %{
-          "api_access" => false,
-          "export" => false,
-          "priority_support" => false
-        }
-      },
-      %__MODULE__{
-        id: "plan_starter",
-        name: "Starter Plan",
-        tier: :starter,
-        analysis_quota: 50,
-        period: :monthly,
-        price_cents: 999,
+        price_cents: 1000,
         currency: "USD",
         features: %{
           "api_access" => true,
@@ -120,35 +104,17 @@ defmodule Sparkline.Billing.Plan do
         }
       },
       %__MODULE__{
-        id: "plan_professional",
-        name: "Professional Plan",
-        tier: :professional,
-        analysis_quota: 500,
+        id: "plan_standard",
+        name: "Standard Plan",
+        tier: :standard,
+        analysis_quota: 25,
         period: :monthly,
-        price_cents: 4999,
+        price_cents: 3000,
         currency: "USD",
         features: %{
           "api_access" => true,
           "export" => true,
-          "priority_support" => true,
-          "custom_models" => true
-        }
-      },
-      %__MODULE__{
-        id: "plan_enterprise",
-        name: "Enterprise Plan",
-        tier: :enterprise,
-        analysis_quota: :unlimited,
-        period: :yearly,
-        price_cents: 999_900,
-        currency: "USD",
-        features: %{
-          "api_access" => true,
-          "export" => true,
-          "priority_support" => true,
-          "custom_models" => true,
-          "sla" => true,
-          "dedicated_support" => true
+          "priority_support" => true
         }
       }
     ]
@@ -159,11 +125,10 @@ defmodule Sparkline.Billing.Plan do
 
   ## Examples
 
-      iex> plan = %Sparkline.Billing.Plan{tier: :free}
+      iex> plan = %Sparkline.Billing.Plan{tier: :basic}
       iex> Sparkline.Billing.Plan.free?(plan)
-      true
+      false
   """
-  def free?(%__MODULE__{tier: :free}), do: true
   def free?(%__MODULE__{}), do: false
 
   @doc """

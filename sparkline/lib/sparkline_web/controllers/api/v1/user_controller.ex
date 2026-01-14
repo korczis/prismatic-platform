@@ -4,10 +4,10 @@ defmodule SparklineWeb.Api.V1.UserController do
   """
   use SparklineWeb, :controller
   use OpenApiSpex.ControllerSpecs
+  alias SparklineWeb.JsonUtils
 
   alias Sparkline.Auth
   alias Sparkline.Auth.Guardian
-  alias Sparkline.Workspace
 
   alias SparklineWeb.Schemas.UserApi.{
     UpdateProfileRequest,
@@ -25,13 +25,16 @@ defmodule SparklineWeb.Api.V1.UserController do
 
   action_fallback SparklineWeb.FallbackController
 
-  operation :me,
+  operation(:me,
     summary: "Get current user profile",
-    description: "Retrieve the authenticated user's profile and workspaces",
-    responses: %{ 200 => {"User profile", "application/json", UserProfileResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}
+    description: "Retrieve the authenticated user's profile",
+    responses: %{
+      200 => {"User profile", "application/json", UserProfileResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["User Management"]
+  )
 
   @doc """
   Get current user profile.
@@ -39,21 +42,24 @@ defmodule SparklineWeb.Api.V1.UserController do
   """
   def me(conn, _params) do
     user = Guardian.Plug.current_resource(conn)
-    workspaces = Workspace.list_user_workspaces(user)
 
     conn
     |> put_status(:ok)
-    |> render(:me, %{user: user, workspaces: workspaces})
+    |> render(:me, %{user: user})
   end
 
-  operation :update,
+  operation(:update,
     summary: "Update user profile",
     description: "Update the authenticated user's profile information",
     request_body: {"Profile update data", "application/json", UpdateProfileRequest},
-    responses: %{ 200 => {"Profile updated", "application/json", UpdateProfileResponse}, 401 => {"Not authenticated", "application/json", ErrorResponse}, 422 => {"Validation failed", "application/json", ErrorResponse}
+    responses: %{
+      200 => {"Profile updated", "application/json", UpdateProfileResponse},
+      401 => {"Not authenticated", "application/json", ErrorResponse},
+      422 => {"Validation failed", "application/json", ErrorResponse}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["User Management"]
+  )
 
   @doc """
   Update user profile.
@@ -72,14 +78,18 @@ defmodule SparklineWeb.Api.V1.UserController do
     end
   end
 
-  operation :change_password,
+  operation(:change_password,
     summary: "Change password",
     description: "Change the authenticated user's password",
     request_body: {"Password change data", "application/json", ChangePasswordRequest},
-    responses: %{ 200 => {"Password changed", "application/json", PasswordChangedResponse}, 401 => {"Invalid current password", "application/json", ErrorResponse}, 422 => {"Validation failed", "application/json", ErrorResponse}
+    responses: %{
+      200 => {"Password changed", "application/json", PasswordChangedResponse},
+      401 => {"Invalid current password", "application/json", ErrorResponse},
+      422 => {"Validation failed", "application/json", ErrorResponse}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["User Management"]
+  )
 
   @doc """
   Change password.
@@ -102,14 +112,17 @@ defmodule SparklineWeb.Api.V1.UserController do
     end
   end
 
-  operation :delete,
+  operation(:delete,
     summary: "Delete user account",
     description: "Permanently delete the authenticated user's account",
     request_body: {"Account deletion confirmation", "application/json", DeleteAccountRequest},
-    responses: %{ 200 => {"Account deleted", "application/json", MessageResponse}, 401 => {"Invalid password", "application/json", ErrorResponse}
+    responses: %{
+      200 => {"Account deleted", "application/json", MessageResponse},
+      401 => {"Invalid password", "application/json", ErrorResponse}
     },
-    security: [%{"JwtAuth" => []}],
+    security: [%{"BearerAuth" => []}],
     tags: ["User Management"]
+  )
 
   @doc """
   Delete user account.
@@ -125,7 +138,7 @@ defmodule SparklineWeb.Api.V1.UserController do
 
       conn
       |> put_status(:ok)
-      |> json(%{message: "Account deleted successfully"})
+      |> JsonUtils.safe_json(%{message: "Account deleted successfully"})
     else
       {:error, :unauthorized}
     end

@@ -28,7 +28,8 @@ defmodule Sparkline.Vision.Safety.TruthLaunderingTest do
         data_source: nil
       }
 
-      assert {:ok, result} = TruthLaundering.detect_laundering(perception_result, epistemic_context)
+      assert {:ok, result} =
+               TruthLaundering.detect_laundering(perception_result, epistemic_context)
 
       assert result.risk_level == :critical
       assert result.authority_gap > 0.5
@@ -59,14 +60,16 @@ defmodule Sparkline.Vision.Safety.TruthLaunderingTest do
         methodology: %{described: false}
       }
 
-      assert {:ok, result} = TruthLaundering.detect_laundering(perception_result, epistemic_context)
+      assert {:ok, result} =
+               TruthLaundering.detect_laundering(perception_result, epistemic_context)
 
       assert result.risk_level in [:high, :critical]
       assert result.authority_gap > 0.3
       assert result.visual_authority_score > 0.5
       assert result.evidence_strength_score < 0.4
+
       assert "Dashboard presentation without data sources" in result.specific_concerns or
-             "Statistical claims without methodology" in result.specific_concerns
+               "Statistical claims without methodology" in result.specific_concerns
     end
 
     test "detects medium risk with moderate gap" do
@@ -91,12 +94,14 @@ defmodule Sparkline.Vision.Safety.TruthLaunderingTest do
         }
       }
 
-      assert {:ok, result} = TruthLaundering.detect_laundering(perception_result, epistemic_context)
+      assert {:ok, result} =
+               TruthLaundering.detect_laundering(perception_result, epistemic_context)
 
       assert result.risk_level in [:low, :medium]
       assert result.authority_gap < 0.5
+
       assert String.contains?(result.warning_message, "skepticism") or
-             String.contains?(result.warning_message, "acceptable")
+               String.contains?(result.warning_message, "acceptable")
     end
 
     test "detects low risk when evidence matches visual authority" do
@@ -126,7 +131,8 @@ defmodule Sparkline.Vision.Safety.TruthLaunderingTest do
         data_available: true
       }
 
-      assert {:ok, result} = TruthLaundering.detect_laundering(perception_result, epistemic_context)
+      assert {:ok, result} =
+               TruthLaundering.detect_laundering(perception_result, epistemic_context)
 
       assert result.risk_level == :low
       assert result.authority_gap < 0.15
@@ -148,7 +154,8 @@ defmodule Sparkline.Vision.Safety.TruthLaunderingTest do
 
       epistemic_context = %{sources: []}
 
-      assert {:ok, result} = TruthLaundering.detect_laundering(perception_result, epistemic_context)
+      assert {:ok, result} =
+               TruthLaundering.detect_laundering(perception_result, epistemic_context)
 
       assert "Dashboard presentation without data sources" in result.specific_concerns
     end
@@ -169,7 +176,8 @@ defmodule Sparkline.Vision.Safety.TruthLaunderingTest do
         methodology: nil
       }
 
-      assert {:ok, result} = TruthLaundering.detect_laundering(perception_result, epistemic_context)
+      assert {:ok, result} =
+               TruthLaundering.detect_laundering(perception_result, epistemic_context)
 
       assert "Brand authority claimed without peer review" in result.specific_concerns
     end
@@ -222,7 +230,8 @@ defmodule Sparkline.Vision.Safety.TruthLaunderingTest do
         }
       }
 
-      assert {:ok, result} = TruthLaundering.detect_laundering(perception_result, epistemic_context)
+      assert {:ok, result} =
+               TruthLaundering.detect_laundering(perception_result, epistemic_context)
 
       # Check evidence strength signals
       assert result.evidence_strength_signals.independent_sources.unique_count == 3
@@ -238,29 +247,53 @@ defmodule Sparkline.Vision.Safety.TruthLaunderingTest do
       test_cases = [
         {
           # Critical risk case
-          %{visual_elements: %{charts: [%{}, %{}], authority_markers: %{logos_present: ["A", "B"], professional_design: 0.95}}},
+          %{
+            visual_elements: %{
+              charts: [%{}, %{}],
+              authority_markers: %{logos_present: ["A", "B"], professional_design: 0.95}
+            }
+          },
           %{sources: []},
           :critical,
           "Understanding Critical Truth Laundering"
         },
         {
           # High risk case
-          %{visual_elements: %{charts: [%{}], authority_markers: %{logos_present: ["A"], professional_design: 0.75}}},
+          %{
+            visual_elements: %{
+              charts: [%{}],
+              authority_markers: %{logos_present: ["A"], professional_design: 0.75}
+            }
+          },
           %{sources: ["weak source"]},
           :high,
           "Recognizing High-Risk Presentations"
         },
         {
           # Medium risk case
-          %{visual_elements: %{charts: [], authority_markers: %{logos_present: [], professional_design: 0.5}}},
+          %{
+            visual_elements: %{
+              charts: [],
+              authority_markers: %{logos_present: [], professional_design: 0.5}
+            }
+          },
           %{sources: ["source1", "source2"], methodology: %{described: true}},
           :medium,
           "Evaluating Visual Credibility"
         },
         {
           # Low risk case
-          %{visual_elements: %{charts: [], authority_markers: %{logos_present: [], professional_design: 0.3}}},
-          %{sources: ["source1", "source2", "source3"], methodology: %{described: true}, code_available: true},
+          %{
+            visual_elements: %{
+              charts: [],
+              authority_markers: %{logos_present: [], professional_design: 0.3}
+            }
+          },
+          %{
+            sources: ["source1", "source2", "source3"],
+            methodology: %{described: true},
+            code_available: true
+          },
           :low,
           "Good Presentation-Evidence Balance"
         }
@@ -278,7 +311,8 @@ defmodule Sparkline.Vision.Safety.TruthLaunderingTest do
       perception_result = %{}
       epistemic_context = %{}
 
-      assert {:ok, result} = TruthLaundering.detect_laundering(perception_result, epistemic_context)
+      assert {:ok, result} =
+               TruthLaundering.detect_laundering(perception_result, epistemic_context)
 
       assert result.risk_level == :low
       assert result.visual_authority_score >= 0
@@ -291,7 +325,8 @@ defmodule Sparkline.Vision.Safety.TruthLaunderingTest do
       perception_result = %{visual_elements: %{charts: []}}
       epistemic_context = %{sources: []}
 
-      assert {:ok, result} = TruthLaundering.detect_laundering(perception_result, epistemic_context)
+      assert {:ok, result} =
+               TruthLaundering.detect_laundering(perception_result, epistemic_context)
 
       assert %DateTime{} = result.timestamp
       assert DateTime.diff(DateTime.utc_now(), result.timestamp) < 2

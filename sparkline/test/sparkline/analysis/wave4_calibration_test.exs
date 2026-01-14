@@ -14,13 +14,15 @@ defmodule Sparkline.Analysis.Wave4CalibrationTest do
     Analysis,
     EpistemicFramework
   }
+
   alias Sparkline.Core.EpistemicSafety
 
   describe "Instagram Caption Calibration" do
     test "80-150 chars recognized as PERFECT Instagram caption" do
       analysis = %Analysis{
         workspace_id: "test",
-        input_content: "Chasing sunsets and dreams ✨ Sometimes the most beautiful moments can't be planned 🌅💫 #blessed",
+        input_content:
+          "Chasing sunsets and dreams ✨ Sometimes the most beautiful moments can't be planned 🌅💫 #blessed",
         input_type: "text",
         analysis_type: "core",
         input_metadata: %{
@@ -44,8 +46,9 @@ defmodule Sparkline.Analysis.Wave4CalibrationTest do
       assert length_evidence != nil
       assert length_evidence.type == :positive
       assert length_evidence.strength >= 0.7
+
       assert String.contains?(length_evidence.reason, "Perfect") or
-             String.contains?(length_evidence.reason, "Good")
+               String.contains?(length_evidence.reason, "Good")
     end
 
     test "Instagram emojis enhance confidence" do
@@ -112,9 +115,11 @@ defmodule Sparkline.Analysis.Wave4CalibrationTest do
 
       length_evidence =
         result.evidence
-        |> Enum.find(fn e -> String.contains?(e.reason, "length") or
-                             String.contains?(e.reason, "Twitter") or
-                             String.contains?(e.reason, "X") end)
+        |> Enum.find(fn e ->
+          String.contains?(e.reason, "length") or
+            String.contains?(e.reason, "Twitter") or
+            String.contains?(e.reason, "X")
+        end)
 
       assert length_evidence != nil
       assert length_evidence.type == :positive
@@ -158,14 +163,17 @@ defmodule Sparkline.Analysis.Wave4CalibrationTest do
 
       length_evidence =
         result.evidence
-        |> Enum.find(fn e -> String.contains?(e.reason, "brief") or
-                             String.contains?(e.reason, "professional") end)
+        |> Enum.find(fn e ->
+          String.contains?(e.reason, "brief") or
+            String.contains?(e.reason, "professional")
+        end)
 
       assert length_evidence != nil
       assert length_evidence.type == :negative
       assert length_evidence.strength >= 0.8
+
       assert String.contains?(length_evidence.reason, "professional") or
-             String.contains?(length_evidence.reason, "substance")
+               String.contains?(length_evidence.reason, "substance")
     end
 
     test "200-1000 chars optimal for LinkedIn" do
@@ -190,8 +198,10 @@ defmodule Sparkline.Analysis.Wave4CalibrationTest do
 
       length_evidence =
         result.evidence
-        |> Enum.find(fn e -> String.contains?(e.reason, "length") or
-                             String.contains?(e.reason, "Professional") end)
+        |> Enum.find(fn e ->
+          String.contains?(e.reason, "length") or
+            String.contains?(e.reason, "Professional")
+        end)
 
       if length_evidence && length_evidence.type == :positive do
         assert length_evidence.strength >= 0.7
@@ -237,8 +247,9 @@ defmodule Sparkline.Analysis.Wave4CalibrationTest do
       # Should trigger insufficient signal
       assert insufficient == true
       assert message != nil
+
       assert String.contains?(message, "missing") or
-             String.contains?(message, "Insufficient")
+               String.contains?(message, "Insufficient")
     end
 
     test "Signal threshold lowered to 0.15 for pragmatic use" do
@@ -255,7 +266,8 @@ defmodule Sparkline.Analysis.Wave4CalibrationTest do
 
       # Minimal content with platform should generally pass the 0.15 threshold
       # (exact behavior depends on signal calculation)
-      assert insufficient == false or insufficient == true # Test runs either way
+      # Test runs either way
+      assert insufficient == false or insufficient == true
     end
   end
 

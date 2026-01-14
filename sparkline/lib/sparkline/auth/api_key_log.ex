@@ -15,7 +15,7 @@ defmodule Sparkline.Auth.ApiKeyLog do
     field :endpoint, :string
     field :method, :string
     field :status_code, :integer
-    field :ip_address, :string
+    field :ip_address, EctoNetwork.INET
     field :user_agent, :string
     field :request_id, :string
     field :response_time_ms, :integer

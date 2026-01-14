@@ -58,28 +58,30 @@ defmodule Sparkline.PlatformIntelligence.BuilderUIRegressionTest do
 
       # 1. Must have decision_gates_available=true when gates are present
       assert result["decision_gates_available"] == true,
-        "UI regression: decision_gates_available must be true when gates present"
+             "UI regression: decision_gates_available must be true when gates present"
 
       # 2. Must have platform_gates_mode set to "decision_gates" (not "legacy")
       assert result["platform_gates_mode"] == "decision_gates",
-        "UI regression: platform_gates_mode must be 'decision_gates' not 'legacy'"
+             "UI regression: platform_gates_mode must be 'decision_gates' not 'legacy'"
 
       # 3. Must have decision_gates data populated
       assert is_map(result["decision_gates"])
+
       assert Map.keys(result["decision_gates"]) |> length() > 0,
-        "UI regression: decision_gates must contain gate data"
+             "UI regression: decision_gates must contain gate data"
 
       # 4. Must have decision_gates_summary with best platform
       assert result["decision_gates_summary"]["best_platform"] == "linkedin",
-        "UI regression: decision_gates_summary must specify best platform"
+             "UI regression: decision_gates_summary must specify best platform"
 
       assert result["decision_gates_summary"]["best_platform_probability"] == 0.94,
-        "UI regression: best_platform_probability must be present"
+             "UI regression: best_platform_probability must be present"
 
       # 5. Verify recommended platforms are present
       assert is_list(result["decision_gates_summary"]["recommended_platforms"])
+
       assert "linkedin" in result["decision_gates_summary"]["recommended_platforms"],
-        "UI regression: recommended_platforms must include best platform"
+             "UI regression: recommended_platforms must include best platform"
 
       # When all these assertions pass, the UI will render the gates properly
       # without showing "Decision gates not available" fallback message
@@ -140,13 +142,13 @@ defmodule Sparkline.PlatformIntelligence.BuilderUIRegressionTest do
 
       # When no decision gates, these should indicate legacy mode
       assert result["decision_gates_available"] == false,
-        "Should be false when no real decision gates"
+             "Should be false when no real decision gates"
 
       assert result["platform_gates_mode"] == "legacy",
-        "Should show legacy mode when using old platform_gates"
+             "Should show legacy mode when using old platform_gates"
 
       assert result["decision_gates"] == %{},
-        "decision_gates should be empty in legacy mode"
+             "decision_gates should be empty in legacy mode"
 
       # This is when UI SHOULD show "Decision gates not available" message
     end

@@ -146,9 +146,11 @@ defmodule Sparkline.Core.Orchestrator do
     cond do
       mode == :core ->
         {:ok, :core}
+
       mode == :lite ->
         # CORE-ONLY ENFORCEMENT: Auto-coerce lite to core
         {:ok, :core}
+
       true ->
         {:error, {:invalid_mode, mode}}
     end
@@ -157,7 +159,6 @@ defmodule Sparkline.Core.Orchestrator do
   defp generate_request_id do
     {:ok, "sparkline_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"}
   end
-
 
   defp execute_analysis(:core, request, request_id) do
     # CORE mode: LITE + all simulation components

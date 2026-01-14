@@ -160,9 +160,12 @@ defmodule Sparkline.Core.EpistemicSafety do
       if analysis_context != nil do
         features
         |> Map.put(:content, analysis_context[:input_content] || "")
-        |> Map.put(:platform, get_in(analysis_context, [:input_metadata, "platform"]) ||
-                              get_in(analysis_context, [:metadata, "platform"]) ||
-                              "unknown")
+        |> Map.put(
+          :platform,
+          get_in(analysis_context, [:input_metadata, "platform"]) ||
+            get_in(analysis_context, [:metadata, "platform"]) ||
+            "unknown"
+        )
       else
         features
       end
@@ -296,6 +299,9 @@ defmodule Sparkline.Core.EpistemicSafety do
   end
 
   defp calculate_signal_strength(features, weak_signals) do
+    # Normalize weak_signals to ensure it's always a list
+    weak_signals = normalize_weak_signals_to_list(weak_signals)
+
     # Wave 4: More pragmatic signal calculation
 
     # Fast path: If we have content and platform, that's usually sufficient
@@ -332,7 +338,15 @@ defmodule Sparkline.Core.EpistemicSafety do
         min(base_signal + feature_bonus + signal_bonus, 1.0)
       else
         # Missing essentials - use strict calculation
-        expected_features = [:content, :platform, :hashtags, :mentions, :urls, :engagement_triggers]
+        expected_features = [
+          :content,
+          :platform,
+          :hashtags,
+          :mentions,
+          :urls,
+          :engagement_triggers
+        ]
+
         present_features = Enum.count(expected_features, &Map.has_key?(features, &1))
         feature_score = present_features / length(expected_features)
 
@@ -521,4 +535,9 @@ defmodule Sparkline.Core.EpistemicSafety do
     # For now, we assume compliance
     :ok
   end
+
+  # Type normalization helper for robust boundary handling
+  defp normalize_weak_signals_to_list(nil), do: []
+  defp normalize_weak_signals_to_list(list) when is_list(list), do: list
+  defp normalize_weak_signals_to_list(_other), do: []
 end

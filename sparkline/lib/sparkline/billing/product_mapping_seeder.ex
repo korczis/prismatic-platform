@@ -1,0 +1,315 @@
+defmodule Sparkline.Billing.ProductMappingSeeder do
+  @moduledoc """
+  Automatically seeds product mappings on application startup.
+
+  This module is called during application initialization to ensure
+  product mappings are present in the database. It only runs if
+  AUTO_SEED_PRODUCT_MAPPINGS is set to "true" (default).
+
+  ## Configuration
+
+  Set these environment variables before starting the application:
+
+    - `AUTO_SEED_PRODUCT_MAPPINGS` - Enable auto-seeding (default: "true")
+    - `DODO_STARTER_PRODUCT_ID` - Product ID for starter package
+    - `DODO_PRO_PRODUCT_ID` - Product ID for pro package
+    - `DODO_ENTERPRISE_PRODUCT_ID` - Product ID for enterprise package (optional)
+
+  ## Usage
+
+  This module is automatically called by the application supervisor.
+  You can also manually trigger seeding:
+
+      Sparkline.Billing.ProductMappingSeeder.seed()
+  """
+
+  require Logger
+  alias Sparkline.Billing.ProviderProductMapping
+
+  @doc """
+  Seeds product mappings if auto-seeding is enabled.
+
+  Called automatically on application startup.
+  """
+  @spec seed() :: :ok | {:error, any()}
+  def seed do
+    if auto_seed_enabled?() do
+      Logger.info("🌱 Auto-seeding product mappings...")
+      do_seed()
+    else
+      Logger.debug("Product mapping auto-seed disabled")
+      :ok
+    end
+  end
+
+  @doc """
+  Forces seeding regardless of auto-seed configuration.
+  """
+  @spec seed!() :: :ok | {:error, any()}
+  def seed! do
+    Logger.info("🌱 Force seeding product mappings...")
+    do_seed()
+  end
+
+  defp do_seed do
+    provider = get_provider()
+    environment = get_environment()
+
+    # ENHANCED: Structured logging for production debugging
+    Logger.info("🌱 Product mapping seeder starting",
+      provider: provider,
+      environment: environment,
+      auto_seed_enabled: auto_seed_enabled?(),
+      dodo_environment: System.get_env("DODO_ENVIRONMENT"),
+      dodo_config: inspect(Application.get_env(:sparkline, :dodo, [])),
+      fly_app_name: System.get_env("FLY_APP_NAME"),
+      mix_env: System.get_env("MIX_ENV")
+    )
+
+    # Build mappings from environment variables
+    mappings = build_mappings(provider, environment)
+
+    # Enhanced logging with environment variable status
+    env_vars_status = %{
+      dodo_starter: System.get_env("DODO_STARTER_PRODUCT_ID"),
+      dodo_pro: System.get_env("DODO_PRO_PRODUCT_ID"),
+      dodo_enterprise: System.get_env("DODO_ENTERPRISE_PRODUCT_ID"),
+      billing_provider: System.get_env("BILLING_PROVIDER")
+    }
+
+    if Enum.empty?(mappings) do
+      Logger.warning("⚠️  No product mappings configured. Using defaults for test environment.",
+        provider: provider,
+        environment: environment,
+        env_vars_found: env_vars_status
+      )
+
+      if environment == "test" || environment == "sandbox" do
+        # ROBUST FIX: Seed BOTH test and production environments in test mode
+        # This ensures webhooks work regardless of environment detection issues
+        test_mappings = build_default_mappings(provider, "test")
+        prod_mappings = build_default_mappings(provider, "production")
+
+        all_mappings = test_mappings ++ prod_mappings
+
+        Logger.info("📝 Using default mappings for BOTH test and production environments",
+          environment: environment,
+          count: length(all_mappings),
+          mappings: Enum.map(all_mappings, & "#{&1.environment}:#{&1.internal_package_id} => #{&1.external_product_id}")
+        )
+        seed_mappings(all_mappings)
+      else
+        Logger.error("❌ Production/staging requires explicit product ID configuration!",
+          provider: provider,
+          environment: environment,
+          required_env_vars: ["#{String.upcase(provider)}_STARTER_PRODUCT_ID", "#{String.upcase(provider)}_PRO_PRODUCT_ID"],
+          current_env_vars: env_vars_status
+        )
+        {:error, :no_mappings_configured}
+      end
+    else
+      Logger.info("🔧 Using configured environment variable mappings",
+        provider: provider,
+        environment: environment,
+        count: length(mappings),
+        env_vars_found: env_vars_status
+      )
+      seed_mappings(mappings)
+    end
+  end
+
+  defp seed_mappings(mappings) do
+    Logger.info("🚀 Starting upsert of #{length(mappings)} product mappings...")
+
+    case ProviderProductMapping.upsert_mappings(mappings) do
+      {:ok, created} ->
+        # Get the actual total count from database after upsert
+        total_count = try do
+          import Ecto.Query
+
+          query = from m in ProviderProductMapping, select: count(m.id)
+          Sparkline.Repo.one(query) || length(created)
+        rescue
+          _ -> length(created)
+        end
+
+        Logger.info("✅ Successfully seeded #{length(created)} product mapping(s) - Total in DB: #{total_count}",
+          provider: if(length(created) > 0, do: hd(created).provider, else: "unknown"),
+          environment: if(length(created) > 0, do: hd(created).environment, else: "unknown"),
+          seeded_count: length(created),
+          total_mappings: total_count
+        )
+
+        Enum.each(created, fn mapping ->
+          Logger.info("  📦 #{mapping.internal_package_id} => #{mapping.external_product_id} (#{mapping.credits} credits, $#{mapping.price_cents/100})",
+            package_id: mapping.internal_package_id,
+            product_id: mapping.external_product_id,
+            credits: mapping.credits,
+            price_cents: mapping.price_cents,
+            enabled: mapping.enabled
+          )
+        end)
+
+        :ok
+
+      {:error, errors} ->
+        Logger.error("❌ Failed to seed product mappings",
+          error_count: length(errors),
+          errors: inspect(errors, limit: :infinity)
+        )
+        {:error, errors}
+    end
+  end
+
+  defp build_mappings(provider, environment) do
+    provider_upper = String.upcase(provider)
+
+    # Get product IDs from environment
+    starter_id = System.get_env("#{provider_upper}_STARTER_PRODUCT_ID") ||
+                System.get_env("DODO_STARTER_PRODUCT_ID")
+
+    pro_id = System.get_env("#{provider_upper}_PRO_PRODUCT_ID") ||
+            System.get_env("DODO_PRO_PRODUCT_ID")
+
+    enterprise_id = System.get_env("#{provider_upper}_ENTERPRISE_PRODUCT_ID") ||
+                   System.get_env("DODO_ENTERPRISE_PRODUCT_ID")
+
+    mappings = []
+
+    mappings = if starter_id do
+      [build_starter_mapping(provider, environment, starter_id) | mappings]
+    else
+      mappings
+    end
+
+    mappings = if pro_id do
+      [build_pro_mapping(provider, environment, pro_id) | mappings]
+    else
+      mappings
+    end
+
+    mappings = if enterprise_id do
+      [build_enterprise_mapping(provider, environment, enterprise_id) | mappings]
+    else
+      mappings
+    end
+
+    Enum.reverse(mappings)
+  end
+
+  defp build_default_mappings(provider, environment) when environment in ["test", "sandbox"] do
+    # Default test product IDs for Dodo
+    [
+      build_starter_mapping(provider, environment, "pdt_0NVgfw3xekACXtEBDfnWf"),
+      build_pro_mapping(provider, environment, "pdt_0NW0UkePdYk623AZeRwpZ")
+    ]
+  end
+
+  defp build_default_mappings(_, _), do: []
+
+  defp build_starter_mapping(provider, environment, product_id) do
+    %{
+      provider: provider,
+      environment: environment,
+      external_product_id: product_id,
+      internal_package_id: "starter",
+      credits: 6,
+      price_cents: 1000,
+      currency: "USD",
+      name: "Starter Package",
+      description: "Perfect for trying out the platform",
+      enabled: true,
+      priority: 100,
+      metadata: %{
+        "features" => ["6 analysis credits", "Standard support", "API access"],
+        "renewal" => "monthly",
+        "recommended" => false
+      }
+    }
+  end
+
+  defp build_pro_mapping(provider, environment, product_id) do
+    %{
+      provider: provider,
+      environment: environment,
+      external_product_id: product_id,
+      internal_package_id: "pro",
+      credits: 25,
+      price_cents: 3000,
+      currency: "USD",
+      name: "Pro Package",
+      description: "For power users and small teams",
+      enabled: true,
+      priority: 100,
+      metadata: %{
+        "features" => ["25 analysis credits", "Priority support", "Advanced API access"],
+        "renewal" => "monthly",
+        "recommended" => true,
+        "popular" => true
+      }
+    }
+  end
+
+  defp build_enterprise_mapping(provider, environment, product_id) do
+    %{
+      provider: provider,
+      environment: environment,
+      external_product_id: product_id,
+      internal_package_id: "enterprise",
+      credits: 100,
+      price_cents: 10000,
+      currency: "USD",
+      name: "Enterprise Package",
+      description: "For large teams and organizations",
+      enabled: true,
+      priority: 100,
+      metadata: %{
+        "features" => [
+          "100 analysis credits",
+          "Dedicated support",
+          "Full API access",
+          "Custom integrations",
+          "SLA guarantee"
+        ],
+        "renewal" => "monthly",
+        "custom_pricing" => true,
+        "contact_sales" => true
+      }
+    }
+  end
+
+  defp auto_seed_enabled? do
+    Application.get_env(:sparkline, :product_mappings, [])
+    |> Keyword.get(:auto_seed, true)
+  end
+
+  defp get_provider do
+    Application.get_env(:sparkline, :billing_provider_name) ||
+    System.get_env("BILLING_PROVIDER") ||
+    "dodo"
+  end
+
+  defp get_environment do
+    # CRITICAL: This MUST match billing_controller.ex get_webhook_environment() EXACTLY
+    # Both seeder and webhook handler must use identical environment detection
+    config = Application.get_env(:sparkline, :dodo, [])
+    env_atom = config[:environment]
+
+    Logger.warning("🔍 Environment detection DEBUG",
+      config_env_atom: inspect(env_atom),
+      dodo_env_var: System.get_env("DODO_ENVIRONMENT"),
+      will_return: case env_atom do
+        :production -> "production"
+        :sandbox -> "sandbox"
+        _ -> "test"
+      end
+    )
+
+    case env_atom do
+      :production -> "production"
+      :sandbox -> "sandbox"
+      _ -> "test"  # Default to test (matches webhook handler)
+    end
+  end
+
+end

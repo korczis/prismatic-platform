@@ -44,133 +44,133 @@ defmodule Sparkline.Vision.AnalysisResult do
   ]
 
   @type t :: %__MODULE__{
-    # Original inputs
-    image_url: String.t() | nil,
-    base_epistemic_confidence: float(),
-    epistemic_context: map(),
+          # Original inputs
+          image_url: String.t() | nil,
+          base_epistemic_confidence: float(),
+          epistemic_context: map(),
 
-    # Vision input metadata
-    vision_input: vision_input_metadata() | nil,
+          # Vision input metadata
+          vision_input: vision_input_metadata() | nil,
 
-    # Perception layer results
-    perception: perception_result(),
-    ocr_results: ocr_result() | nil,
-    vision_llm_results: vision_llm_result() | nil,
+          # Perception layer results
+          perception: perception_result(),
+          ocr_results: ocr_result() | nil,
+          vision_llm_results: vision_llm_result() | nil,
 
-    # Safety layer results
-    hallucination_guard: hallucination_result(),
-    truth_laundering: laundering_result(),
+          # Safety layer results
+          hallucination_guard: hallucination_result(),
+          truth_laundering: laundering_result(),
 
-    # Algorithmic analysis (educational)
-    algorithmic_analysis: algorithmic_result() | nil,
+          # Algorithmic analysis (educational)
+          algorithmic_analysis: algorithmic_result() | nil,
 
-    # Confidence integration
-    confidence: confidence_result(),
+          # Confidence integration
+          confidence: confidence_result(),
 
-    # Cost tracking
-    cost: cost_breakdown(),
+          # Cost tracking
+          cost: cost_breakdown(),
 
-    # Warnings and recommendations
-    warnings: [warning()],
-    recommendations: recommendations(),
+          # Warnings and recommendations
+          warnings: [warning()],
+          recommendations: recommendations(),
 
-    # Vision safety metadata
-    vision_input: map() | nil,
+          # Vision safety metadata
+          vision_input: map() | nil,
 
-    # Metadata
-    timestamp: DateTime.t(),
-    request_id: String.t(),
-    processing_time_ms: integer()
-  }
+          # Metadata
+          timestamp: DateTime.t(),
+          request_id: String.t(),
+          processing_time_ms: integer()
+        }
 
   @type vision_input_metadata :: %{
-    status: :accepted | :downscaled | :downscale_failed | :rejected | atom(),
-    input_type: :binary | :url | atom(),
-    original_size_bytes: integer() | nil,
-    original_dimensions: {integer(), integer()} | nil,
-    target_dimensions: {integer(), integer()} | nil
-  }
+          status: :accepted | :downscaled | :downscale_failed | :rejected | atom(),
+          input_type: :binary | :url | atom(),
+          original_size_bytes: integer() | nil,
+          original_dimensions: {integer(), integer()} | nil,
+          target_dimensions: {integer(), integer()} | nil
+        }
 
   @type perception_result :: %{
-    text_regions: [map()],
-    scene_description: String.t() | nil,
-    ocr_confidence: float(),
-    vision_confidence: float(),
-    visual_elements: map(),
-    extracted_content: map()
-  }
+          text_regions: [map()],
+          scene_description: String.t() | nil,
+          ocr_confidence: float(),
+          vision_confidence: float(),
+          visual_elements: map(),
+          extracted_content: map()
+        }
 
   @type ocr_result :: %{
-    text: String.t(),
-    regions: [map()],
-    confidence: float(),
-    provider: atom()
-  }
+          text: String.t(),
+          regions: [map()],
+          confidence: float(),
+          provider: atom()
+        }
 
   @type vision_llm_result :: %{
-    scene_description: String.t(),
-    objects_detected: [String.t()],
-    text_summary: String.t(),
-    confidence: float(),
-    provider: atom()
-  }
+          scene_description: String.t(),
+          objects_detected: [String.t()],
+          text_summary: String.t(),
+          confidence: float(),
+          provider: atom()
+        }
 
   @type hallucination_result :: %{
-    marked_regions: [map()],
-    unreadable_count: integer(),
-    warnings: [String.t()],
-    audit_trail: map(),
-    guard_applied: boolean()
-  }
+          marked_regions: [map()],
+          unreadable_count: integer(),
+          warnings: [String.t()],
+          audit_trail: map(),
+          guard_applied: boolean()
+        }
 
   @type laundering_result :: %{
-    risk_level: :none | :low | :medium | :high | :critical,
-    visual_authority_score: float(),
-    evidence_strength_score: float(),
-    authority_gap: float(),
-    warning_message: String.t(),
-    educational_context: String.t(),
-    specific_concerns: [String.t()]
-  }
+          risk_level: :none | :low | :medium | :high | :critical,
+          visual_authority_score: float(),
+          evidence_strength_score: float(),
+          authority_gap: float(),
+          warning_message: String.t(),
+          educational_context: String.t(),
+          specific_concerns: [String.t()]
+        }
 
   @type confidence_result :: %{
-    base: float(),
-    final: float(),
-    adjustments: [map()],
-    provenance: String.t(),
-    transparency_report: String.t()
-  }
+          base: float(),
+          final: float(),
+          adjustments: [map()],
+          provenance: String.t(),
+          transparency_report: String.t()
+        }
 
   @type algorithmic_result :: %{
-    amplification_potential: float(),
-    detected_signals: map(),
-    category_scores: map(),
-    educational_insights: [String.t()],
-    recommendations: map(),
-    warnings: [String.t()],
-    disclaimer: String.t(),
-    metadata: map()
-  }
+          amplification_potential: float(),
+          detected_signals: map(),
+          category_scores: map(),
+          educational_insights: [String.t()],
+          recommendations: map(),
+          warnings: [String.t()],
+          disclaimer: String.t(),
+          metadata: map()
+        }
 
   @type cost_breakdown :: %{
-    ocr: Decimal.t(),
-    vision_llm: Decimal.t(),
-    total: Decimal.t(),
-    currency: String.t()
-  }
+          ocr: Decimal.t(),
+          vision_llm: Decimal.t(),
+          total: Decimal.t(),
+          currency: String.t()
+        }
 
   @type warning :: %{
-    type: atom(),
-    severity: :low | :medium | :high | :critical,
-    message: String.t(),
-    source: atom()
-  }
+          type: atom(),
+          severity: :low | :medium | :high | :critical,
+          message: String.t(),
+          source: atom()
+        }
 
   @type recommendations :: %{
-    for_creators: [String.t()],
-    for_consumers: [String.t()],
-    verification_steps: [String.t()]
-  }
+          for_creators: [String.t()],
+          for_consumers: [String.t()],
+          verification_steps: [String.t()]
+        }
 
   @doc """
   Creates a new AnalysisResult with default values.
@@ -237,10 +237,10 @@ defmodule Sparkline.Vision.AnalysisResult do
   @spec valid?(t()) :: boolean()
   def valid?(%__MODULE__{} = result) do
     result.request_id != "" and
-    result.timestamp != nil and
-    result.cost.total != nil and
-    result.confidence.final >= 0.0 and
-    result.confidence.final <= 1.0
+      result.timestamp != nil and
+      result.cost.total != nil and
+      result.confidence.final >= 0.0 and
+      result.confidence.final <= 1.0
   end
 
   @doc """
@@ -274,7 +274,7 @@ defmodule Sparkline.Vision.AnalysisResult do
   @spec highest_severity_warning(t()) :: warning() | nil
   def highest_severity_warning(%__MODULE__{warnings: warnings}) do
     warnings
-    |> Enum.sort_by(& severity_to_number(&1.severity), :desc)
+    |> Enum.sort_by(&severity_to_number(&1.severity), :desc)
     |> List.first()
   end
 

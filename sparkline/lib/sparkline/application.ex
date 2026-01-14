@@ -7,10 +7,42 @@ defmodule Sparkline.Application do
 
   @impl true
   def start(_type, _args) do
+    require Logger
+
+    # Skip Sparkline entirely in HAWKEYE mode
+    if System.get_env("PRISMATIC_MODE") == "hawkeye" do
+      Logger.info("[Sparkline] Skipping in HAWKEYE mode - not needed")
+      {:ok, self()}
+      # UI Preview mode - only endpoint, no database
+    else
+      if System.get_env("UI_PREVIEW") == "true" do
+        Logger.info("[Sparkline] UI PREVIEW MODE - Starting minimal server for landing page")
+        start_ui_preview()
+      else
+        start_sparkline()
+      end
+    end
+  end
+
+  defp start_ui_preview do
     children = [
+      # Minimal infrastructure for static HTML
+      SparklineWeb.Telemetry,
+      {Phoenix.PubSub, name: Sparkline.PubSub},
+
+      # HTTP server for landing page
+      SparklineWeb.Endpoint
+    ]
+
+    opts = [strategy: :one_for_one, name: Sparkline.Supervisor]
+    Supervisor.start_link(children, opts)
+  end
+
+  defp start_sparkline do
+    # Build children list conditionally
+    base_children = [
       # Core Infrastructure
       SparklineWeb.Telemetry,
-      Sparkline.Repo,
       {DNSCluster, query: Application.get_env(:sparkline, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Sparkline.PubSub},
 
@@ -22,12 +54,20 @@ defmodule Sparkline.Application do
       {DynamicSupervisor, strategy: :one_for_one, name: Sparkline.AnalysisSupervisor},
       {DynamicSupervisor, strategy: :one_for_one, name: Sparkline.WorkerSupervisor},
 
+      # Feature Flags & Monitoring (Production Deployment)
+      Sparkline.FeatureFlags,
+      Sparkline.Telemetry.VisionReporter,
+
       # Core Services
       Sparkline.Services.HealthCheck,
       Sparkline.Services.Telemetry,
 
-      # Rate Limiter
+      # Rate Limiters
       Sparkline.Auth.RateLimiter,
+      Sparkline.Auth.TechnicalRejectRateLimiter,
+
+      # HTTP Client for Image Ingestion
+      {Finch, name: SparklineFinch},
 
       # Background Jobs
       Sparkline.Jobs.UsageAggregator,
@@ -37,9 +77,21 @@ defmodule Sparkline.Application do
       SparklineWeb.Endpoint
     ]
 
+    # Build the complete children list:
+    # 1. Repo first (database connection)
+    # 2. ProductMappingSeederWorker AFTER Repo (needs database)
+    # 3. All other children
+    children = [
+      Sparkline.Repo,
+      # Product mapping seeder - MUST come after Repo to ensure database is ready
+      Sparkline.Billing.ProductMappingSeederWorker
+    ] ++ base_children
+
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: Sparkline.Supervisor]
+
+    # Start the supervisor - no more Task.start needed!
     Supervisor.start_link(children, opts)
   end
 

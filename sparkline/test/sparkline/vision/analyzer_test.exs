@@ -11,13 +11,15 @@ defmodule Sparkline.Vision.AnalyzerTest do
         confidence: 0.92,
         image_type: :chart_screenshot,
         visual_elements: %{
-          charts: [%{
-            type: :line_chart,
-            has_axes_labels: false,
-            has_legend: true,
-            has_source: false,
-            visual_trend: "upward"
-          }],
+          charts: [
+            %{
+              type: :line_chart,
+              has_axes_labels: false,
+              has_legend: true,
+              has_source: false,
+              visual_trend: "upward"
+            }
+          ],
           authority_markers: %{
             dashboard_style: true,
             professional_design: 0.8
@@ -30,8 +32,10 @@ defmodule Sparkline.Vision.AnalyzerTest do
       }
 
       expected_assessment = %{
-        epistemic_confidence: 0.35,  # Low due to missing source
-        truth_laundering_score: 0.72,  # High - visual authority without evidence
+        # Low due to missing source
+        epistemic_confidence: 0.35,
+        # High - visual authority without evidence
+        truth_laundering_score: 0.72,
         truth_laundering_detected: true,
         warnings: [
           "Chart shown without data source",
@@ -77,8 +81,10 @@ defmodule Sparkline.Vision.AnalyzerTest do
       }
 
       expected_assessment = %{
-        epistemic_confidence: 0.55,  # Moderate - attribution present but context removed
-        truth_laundering_score: 0.4,  # Some laundering through presentation
+        # Moderate - attribution present but context removed
+        epistemic_confidence: 0.55,
+        # Some laundering through presentation
+        truth_laundering_score: 0.4,
         truth_laundering_detected: false,
         warnings: [
           "Selective excerpt may remove context"
@@ -107,13 +113,15 @@ defmodule Sparkline.Vision.AnalyzerTest do
         confidence: 0.95,
         image_type: :infographic,
         visual_elements: %{
-          charts: [%{
-            type: :line_chart,
-            has_axes_labels: true,
-            has_legend: true,
-            has_source: true,
-            visual_trend: "upward"
-          }],
+          charts: [
+            %{
+              type: :line_chart,
+              has_axes_labels: true,
+              has_legend: true,
+              has_source: true,
+              visual_trend: "upward"
+            }
+          ],
           authority_markers: %{
             logos_present: ["NASA"],
             professional_design: 0.9
@@ -122,8 +130,10 @@ defmodule Sparkline.Vision.AnalyzerTest do
       }
 
       expected_assessment = %{
-        epistemic_confidence: 0.85,  # High - well sourced and specific
-        truth_laundering_score: 0.1,  # Minimal - authority matches evidence
+        # High - well sourced and specific
+        epistemic_confidence: 0.85,
+        # Minimal - authority matches evidence
+        truth_laundering_score: 0.1,
         truth_laundering_detected: false,
         warnings: []
       }
@@ -148,7 +158,8 @@ defmodule Sparkline.Vision.AnalyzerTest do
     test "Cost constraint enforcement" do
       # Test that analysis stops if cost would exceed $0.30
       mock_expensive_request = %{
-        image_size: 10_000_000,  # 10MB image
+        # 10MB image
+        image_size: 10_000_000,
         require_full_analysis: true,
         platforms: [:linkedin, :x, :tiktok, :instagram, :threads]
       }
@@ -160,7 +171,8 @@ defmodule Sparkline.Vision.AnalyzerTest do
     test "No Hallucinations Contract enforcement" do
       mock_unclear_image = %{
         raw_text: "[PARTIALLY VISIBLE] Sales... [UNREADABLE] ...2024",
-        confidence: 0.3,  # Low confidence
+        # Low confidence
+        confidence: 0.3,
         unclear_regions: ["bottom_half", "watermark_area"]
       }
 
@@ -183,11 +195,13 @@ defmodule Sparkline.Vision.AnalyzerTest do
 
   # Helper to simulate cost checking
   defp simulate_cost_check(request) do
-    base_cost = 0.20  # Vision LLM
+    # Vision LLM
+    base_cost = 0.20
     platform_cost = length(Map.get(request, :platforms, [])) * 0.02
     total = base_cost + platform_cost
 
-    if total > 0.25 do  # Leave buffer under $0.30
+    # Leave buffer under $0.30
+    if total > 0.25 do
       {:error, :cost_exceeded}
     else
       {:ok, total}

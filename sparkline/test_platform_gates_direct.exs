@@ -10,6 +10,7 @@ IO.puts("\n=== DIRECT PLATFORM GATES COMPARISON ===\n")
 
 # 1. Test PlatformGates.evaluate_gates/2 (NEW - Real gates)
 IO.puts("1. Testing PlatformGates.evaluate_gates/2 (REAL GATES)...")
+
 sim_results = %{
   confidence_factors: %{base_confidence: 0.75},
   engagement_distribution: %{p50: 1000},
@@ -24,6 +25,7 @@ IO.puts("Result keys: #{inspect(Map.keys(gates_result))}")
 if gates_result[:platforms] do
   IO.puts("  - :platforms key found (REAL per-platform gates)")
   sample_platform = gates_result[:platforms][:x]
+
   if sample_platform do
     IO.puts("    X platform keys: #{inspect(Map.keys(sample_platform))}")
   end
@@ -73,14 +75,17 @@ if core_result[:platform_gates] do
   IO.puts("\n:platform_gates in CoreEngine.analyze result:")
   IO.puts("  Keys: #{inspect(Map.keys(pg))}")
 
-  shape = cond do
-    Map.has_key?(pg, :platforms) and Map.has_key?(pg, :summary) ->
-      "REAL GATES (from PlatformGates module)"
-    Map.has_key?(pg, :platform_scores) and Map.has_key?(pg, :cross_posting_strategy) ->
-      "LEGACY GATES (from evaluate_platform_gates)"
-    true ->
-      "UNKNOWN SHAPE"
-  end
+  shape =
+    cond do
+      Map.has_key?(pg, :platforms) and Map.has_key?(pg, :summary) ->
+        "REAL GATES (from PlatformGates module)"
+
+      Map.has_key?(pg, :platform_scores) and Map.has_key?(pg, :cross_posting_strategy) ->
+        "LEGACY GATES (from evaluate_platform_gates)"
+
+      true ->
+        "UNKNOWN SHAPE"
+    end
 
   IO.puts("  Shape detected: #{shape}")
 end

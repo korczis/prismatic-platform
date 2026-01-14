@@ -38,13 +38,15 @@ defmodule Sparkline.Analysis.AnalyzerVisionFailureTest do
           assert result_data.vision_status in [:failed, :provider_unavailable, :timeout]
 
           # Verify appropriate scoring strategy was applied
-          assert result_data.confidence_score >= 0.45  # Min floor for image-first
+          # Min floor for image-first
+          assert result_data.confidence_score >= 0.45
 
           # Verify vision analysis metadata
           vision_analysis = Map.get(result_data, :vision_analysis, %{})
           assert vision_analysis.has_image == true
           assert vision_analysis.content_mode == :image_first
-          assert vision_analysis.fallback_mode == :image_aware  # NOT :text_only
+          # NOT :text_only
+          assert vision_analysis.fallback_mode == :image_aware
 
           # Check for image-aware warnings
           warnings = Map.get(result_data, :epistemic_warnings, [])
@@ -154,15 +156,16 @@ defmodule Sparkline.Analysis.AnalyzerVisionFailureTest do
             # Verify degradation reason exists and is an atom
             if Map.has_key?(vision_analysis, :degradation_reason) do
               assert is_atom(vision_analysis.degradation_reason)
+
               assert vision_analysis.degradation_reason in [
-                :provider_config_error,
-                :timeout,
-                :rate_limit,
-                :service_unavailable,
-                :invalid_image,
-                :internal_error,
-                :unknown_error
-              ]
+                       :provider_config_error,
+                       :timeout,
+                       :rate_limit,
+                       :service_unavailable,
+                       :invalid_image,
+                       :internal_error,
+                       :unknown_error
+                     ]
             end
 
           {:error, _} ->

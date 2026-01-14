@@ -57,7 +57,7 @@ workspace =
         name: test_workspace_name,
         slug: test_workspace_slug,
         owner_id: user.id,
-        subscription_plan: "starter",
+        subscription_plan: "basic",
         subscription_status: "trial"
       })
       |> Repo.insert!()

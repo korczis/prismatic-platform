@@ -17,11 +17,11 @@ defmodule SparklineWeb.VisionDemoLive do
       <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-8">
         Vision Analysis Demo
       </h1>
-
-      <!-- Vision Results Component -->
+      
+    <!-- Vision Results Component -->
       <VisionResults.vision_results result={@result} id="demo-vision-results" />
-
-      <!-- Demo Controls -->
+      
+    <!-- Demo Controls -->
       <div class="mt-8 p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
         <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Demo Controls</h3>
         <div class="flex gap-3">
@@ -54,16 +54,18 @@ defmodule SparklineWeb.VisionDemoLive do
     result = socket.assigns.result
     current_risk = result.truth_laundering.risk_level
 
-    new_risk = case current_risk do
-      :none -> :low
-      :low -> :medium
-      :medium -> :high
-      :high -> :critical
-      :critical -> :none
-    end
+    new_risk =
+      case current_risk do
+        :none -> :low
+        :low -> :medium
+        :medium -> :high
+        :high -> :critical
+        :critical -> :none
+      end
 
-    updated_result = put_in(result.truth_laundering.risk_level, new_risk)
-    |> update_laundering_scores(new_risk)
+    updated_result =
+      put_in(result.truth_laundering.risk_level, new_risk)
+      |> update_laundering_scores(new_risk)
 
     {:noreply, assign(socket, result: updated_result)}
   end
@@ -100,7 +102,6 @@ defmodule SparklineWeb.VisionDemoLive do
       image_url: "https://example.com/demo-image.jpg",
       base_epistemic_confidence: 0.75,
       epistemic_context: %{},
-
       perception: %{
         text_regions: [
           %{text: "Market Data Analysis", confidence: 0.92},
@@ -108,9 +109,10 @@ defmodule SparklineWeb.VisionDemoLive do
           %{text: "[Unclear text region]", confidence: 0.35},
           %{text: "Growth Rate: 15%", confidence: 0.88}
         ],
-        scene_description: "Professional infographic with bar charts showing financial data. " <>
-                          "Corporate branding present with blue and gray color scheme. " <>
-                          "Statistical visualizations include pie charts and trend lines.",
+        scene_description:
+          "Professional infographic with bar charts showing financial data. " <>
+            "Corporate branding present with blue and gray color scheme. " <>
+            "Statistical visualizations include pie charts and trend lines.",
         ocr_confidence: 0.75,
         vision_confidence: 0.85,
         visual_elements: %{
@@ -125,14 +127,12 @@ defmodule SparklineWeb.VisionDemoLive do
           growth: "15%"
         }
       },
-
       ocr_results: %{
         text: "Market Data Analysis Q4 Revenue: $2.5M Growth Rate: 15%",
         regions: [],
         confidence: 0.75,
         provider: :tesseract
       },
-
       vision_llm_results: %{
         scene_description: "Professional business infographic",
         objects_detected: ["charts", "text", "logos"],
@@ -140,7 +140,6 @@ defmodule SparklineWeb.VisionDemoLive do
         confidence: 0.85,
         provider: :openai
       },
-
       hallucination_guard: %{
         marked_regions: [
           %{text: "[UNREADABLE]", original: "[Unclear text region]", reason: "Low OCR confidence"}
@@ -154,23 +153,23 @@ defmodule SparklineWeb.VisionDemoLive do
         },
         guard_applied: true
       },
-
       truth_laundering: %{
         risk_level: :high,
         visual_authority_score: 0.85,
         evidence_strength_score: 0.45,
         authority_gap: 0.40,
-        warning_message: "This content appears highly authoritative visually but underlying evidence strength is moderate.",
-        educational_context: "Professional presentation does not guarantee accuracy. The visual polish of this content " <>
-                            "significantly exceeds the strength of the underlying evidence, which may mislead viewers " <>
-                            "into accepting claims without sufficient scrutiny.",
+        warning_message:
+          "This content appears highly authoritative visually but underlying evidence strength is moderate.",
+        educational_context:
+          "Professional presentation does not guarantee accuracy. The visual polish of this content " <>
+            "significantly exceeds the strength of the underlying evidence, which may mislead viewers " <>
+            "into accepting claims without sufficient scrutiny.",
         specific_concerns: [
           "No data sources cited for revenue figures",
           "Growth rate lacks time period context",
           "Visual design implies authority not supported by evidence"
         ]
       },
-
       confidence: %{
         base: 0.75,
         final: 0.525,
@@ -178,17 +177,17 @@ defmodule SparklineWeb.VisionDemoLive do
           %{reason: "Truth laundering", value: -0.15},
           %{reason: "Low OCR quality", value: -0.075}
         ],
-        provenance: "Base epistemic (0.75) → Truth laundering penalty (-0.15) → OCR quality adjustment (-0.075) → Final (0.525)",
-        transparency_report: "Confidence reduced due to high visual authority gap and OCR quality issues"
+        provenance:
+          "Base epistemic (0.75) → Truth laundering penalty (-0.15) → OCR quality adjustment (-0.075) → Final (0.525)",
+        transparency_report:
+          "Confidence reduced due to high visual authority gap and OCR quality issues"
       },
-
       cost: %{
         ocr: Decimal.new("0.00"),
         vision_llm: Decimal.new("0.15"),
         total: Decimal.new("0.18"),
         currency: "USD"
       },
-
       warnings: [
         %{
           type: :truth_laundering,
@@ -203,7 +202,6 @@ defmodule SparklineWeb.VisionDemoLive do
           source: :hallucination_guard
         }
       ],
-
       recommendations: %{
         for_creators: [
           "Add data source citations",
@@ -221,7 +219,6 @@ defmodule SparklineWeb.VisionDemoLive do
           "Check company reports"
         ]
       },
-
       timestamp: DateTime.utc_now(),
       request_id: "demo-#{:rand.uniform(10000)}",
       processing_time_ms: 2300

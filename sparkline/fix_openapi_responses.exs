@@ -54,7 +54,8 @@ defmodule OpenApiResponseFixer do
       before_count = count_keyword_responses(content)
 
       # Apply fixes
-      fixed_content = content
+      fixed_content =
+        content
         |> fix_response_format()
         |> fix_status_codes()
         |> fix_closing_brackets()

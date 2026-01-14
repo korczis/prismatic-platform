@@ -9,7 +9,12 @@ defmodule Sparkline.Analysis.PlatformAdapter do
   Adapts analysis results to a specific platform's requirements.
   """
   def adapt(platform, epistemic_result, content) do
-    platform_key = String.downcase(platform)
+    # Normalize platform (threads -> facebook)
+    platform_key =
+      platform
+      |> String.downcase()
+      |> PlatformLimits.normalize_platform()
+
     limits = PlatformLimits.get_limits(platform_key) || %{}
 
     # Convert new format to old format for compatibility
@@ -158,6 +163,36 @@ defmodule Sparkline.Analysis.PlatformAdapter do
     suggestions ++ ["Post Tuesday-Thursday for highest B2B engagement"]
   end
 
+  defp get_optimization_suggestions("facebook", content, epistemic_result) do
+    suggestions = []
+
+    # Media suggestion for Facebook
+    suggestions =
+      if epistemic_result.confidence < 0.8 do
+        suggestions ++ ["Add images or video for higher Facebook engagement"]
+      else
+        suggestions
+      end
+
+    # Call-to-action
+    suggestions =
+      if not Regex.match?(~r/\b(share|comment|like|react)\b/i, content) do
+        suggestions ++ ["Include engagement prompts for Facebook interactions"]
+      else
+        suggestions
+      end
+
+    # Optimal length for Facebook
+    suggestions =
+      if String.length(content) < 100 or String.length(content) > 500 do
+        suggestions ++ ["Aim for 100-500 characters for optimal Facebook engagement"]
+      else
+        suggestions
+      end
+
+    suggestions ++ ["Post during peak hours (1-3pm weekdays) for Facebook reach"]
+  end
+
   defp get_optimization_suggestions(_, _content, _epistemic_result) do
     ["Optimize content for your target platform"]
   end
@@ -254,6 +289,16 @@ defmodule Sparkline.Analysis.PlatformAdapter do
     ]
   end
 
+  defp get_best_practices("facebook") do
+    [
+      "Use visual content (images/videos) for higher reach",
+      "Keep posts concise (100-500 characters optimal)",
+      "Encourage shares and reactions",
+      "Post during peak hours (1-3pm weekdays)",
+      "Use Facebook Live for 6x more engagement"
+    ]
+  end
+
   defp get_best_practices(_) do
     ["Know your audience", "Post consistently", "Engage authentically"]
   end
@@ -266,6 +311,7 @@ defmodule Sparkline.Analysis.PlatformAdapter do
       case platform do
         "instagram" when epistemic_result.signals_strength == :strong -> 1.2
         "tiktok" when epistemic_result.signals_strength == :strong -> 1.3
+        "facebook" when epistemic_result.signals_strength == :strong -> 1.15
         "linkedin" when epistemic_result.confidence > 0.7 -> 1.1
         _ -> 1.0
       end

@@ -92,12 +92,12 @@ defmodule SparklineWeb.Schemas.BillingApi do
         plan_id: %Schema{
           type: :string,
           description: "Target plan identifier",
-          enum: ["free", "starter", "professional", "enterprise"],
-          example: "professional"
+          enum: ["basic", "standard"],
+          example: "standard"
         }
       },
       example: %{
-        plan_id: "professional"
+        plan_id: "standard"
       }
     })
   end
@@ -172,19 +172,21 @@ defmodule SparklineWeb.Schemas.BillingApi do
     @moduledoc """
     Request schema for creating checkout sessions.
 
-    Initiates payment flow for subscription upgrades.
+    Initiates payment flow for credit packages or subscription upgrades.
     """
 
     OpenApiSpex.schema(%{
       title: "CheckoutSessionRequest",
       description: "Checkout session creation request",
       type: :object,
-      required: [:plan_id],
+      required: [:package_id],
       properties: %{
-        plan_id: %Schema{
+        package_id: %Schema{
           type: :string,
-          description: "Plan to checkout",
-          example: "professional"
+          description: "Package identifier (starter or pro)",
+          enum: ["starter", "pro"],
+          default: "starter",
+          example: "starter"
         },
         success_url: %Schema{
           type: :string,
@@ -200,7 +202,7 @@ defmodule SparklineWeb.Schemas.BillingApi do
         }
       },
       example: %{
-        plan_id: "professional",
+        package_id: "starter",
         success_url: "https://app.sparkline.ai/billing/success",
         cancel_url: "https://app.sparkline.ai/billing/cancel"
       }
@@ -399,49 +401,67 @@ defmodule SparklineWeb.Schemas.BillingApi do
     Response schema for webhook processing.
 
     Confirms webhook was received and processed.
+    Wraps response in standard {data: ...} envelope.
     """
 
     OpenApiSpex.schema(%{
       title: "WebhookResponse",
       description: "Webhook processing confirmation",
       type: :object,
-      required: [:status],
+      required: [:data],
       properties: %{
-        status: %Schema{
-          type: :string,
-          enum: ["success", "acknowledged"],
-          description: "Processing status",
-          example: "success"
-        },
-        message: %Schema{
-          type: :string,
-          description: "Status message",
-          example: "Credits successfully added to account"
-        },
-        credits_added: %Schema{
-          type: :integer,
-          description: "Number of credits added",
-          example: 100,
-          nullable: true
-        },
-        credits_refunded: %Schema{
-          type: :integer,
-          description: "Number of credits refunded",
-          example: 50,
-          nullable: true
-        },
-        new_balance: %Schema{
-          type: :integer,
-          description: "New credit balance",
-          example: 150,
-          nullable: true
+        data: %Schema{
+          type: :object,
+          required: [:status],
+          properties: %{
+            status: %Schema{
+              type: :string,
+              enum: ["success", "acknowledged", "skipped"],
+              description: "Processing status",
+              example: "success"
+            },
+            message: %Schema{
+              type: :string,
+              description: "Status message",
+              example: "Credits successfully added to account"
+            },
+            credits_added: %Schema{
+              type: :integer,
+              description: "Number of credits added",
+              example: 100,
+              nullable: true,
+              minimum: 0
+            },
+            credits_refunded: %Schema{
+              type: :integer,
+              description: "Number of credits refunded",
+              example: 50,
+              nullable: true,
+              minimum: 0
+            },
+            new_balance: %Schema{
+              type: :integer,
+              description: "New credit balance",
+              example: 150,
+              nullable: true,
+              minimum: 0
+            },
+            idempotent: %Schema{
+              type: :boolean,
+              description: "True if this was a duplicate webhook (already processed)",
+              example: false
+            }
+          }
         }
       },
       example: %{
-        status: "success",
-        message: "Credits successfully added to account",
-        credits_added: 100,
-        new_balance: 250
+        data: %{
+          status: "success",
+          message: "Credits successfully added to account",
+          credits_added: 100,
+          new_balance: 250,
+          idempotent: false
+        }
       }
     })
   end
@@ -629,8 +649,8 @@ defmodule SparklineWeb.Schemas.BillingApi do
         plan_id: %Schema{
           type: :string,
           description: "Current plan identifier",
-          enum: ["free", "starter", "professional", "enterprise"],
-          example: "professional"
+          enum: ["basic", "standard"],
+          example: "standard"
         },
         status: %Schema{
           type: :string,
@@ -751,7 +771,15 @@ defmodule SparklineWeb.Schemas.BillingApi do
       title: "InvoiceData",
       description: "Invoice details",
       type: :object,
-      required: [:id, :invoice_number, :status, :amount_due, :currency, :period_start, :period_end],
+      required: [
+        :id,
+        :invoice_number,
+        :status,
+        :amount_due,
+        :currency,
+        :period_start,
+        :period_end
+      ],
       properties: %{
         id: %Schema{
           type: :string,
@@ -1002,25 +1030,45 @@ defmodule SparklineWeb.Schemas.BillingApi do
     Response schema for checkout session creation.
 
     Returns session details for redirecting to payment provider.
+    Contains both `url` (backward compatibility) and `checkout_url` (preferred) fields
+    that contain the exact URL returned by the payment provider.
     """
 
     OpenApiSpex.schema(%{
       title: "CheckoutSessionResponse",
-      description: "Checkout session response",
+      description: "Checkout session response with payment provider URL",
       type: :object,
-      required: [:session_id, :url],
+      required: [:session_id, :url, :checkout_url],
       properties: %{
         session_id: %Schema{
           type: :string,
           description: "Checkout session identifier",
-          example: "cs_test_1234567890"
+          example: "sess_Mn4CvZJXTI"
         },
         url: %Schema{
           type: :string,
           format: :uri,
-          description: "URL to redirect user for payment",
-          example: "https://checkout.stripe.com/pay/cs_test_1234567890"
+          description: "Payment provider checkout URL (backward compatibility)",
+          example: "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI"
+        },
+        checkout_url: %Schema{
+          type: :string,
+          format: :uri,
+          description: "Payment provider checkout URL (preferred field name)",
+          example: "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI"
+        },
+        expires_at: %Schema{
+          type: :string,
+          format: :"date-time",
+          description: "Session expiration timestamp",
+          example: "2026-01-11T12:34:56Z"
         }
+      },
+      example: %{
+        session_id: "sess_Mn4CvZJXTI",
+        url: "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI",
+        checkout_url: "https://test.checkout.dodopayments.com/buy/pdt_0NW0UkePdYk623AZeRwpZ?session=sess_Mn4CvZJXTI",
+        expires_at: "2026-01-11T12:34:56Z"
       }
     })
   end

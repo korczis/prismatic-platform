@@ -387,8 +387,10 @@ defmodule Sparkline.Vision.PerceptionResultTest do
       assert PerceptionResult.to_map(false) == nil
       assert PerceptionResult.to_map({:tuple, "data"}) == nil
       assert PerceptionResult.to_map(fn -> "function" end) == nil
-      assert PerceptionResult.to_map(self()) == nil  # PID
-      assert PerceptionResult.to_map(make_ref()) == nil  # Reference
+      # PID
+      assert PerceptionResult.to_map(self()) == nil
+      # Reference
+      assert PerceptionResult.to_map(make_ref()) == nil
     end
 
     test "integration: safely handles nil perception from vision_result" do
@@ -401,10 +403,11 @@ defmodule Sparkline.Vision.PerceptionResultTest do
       }
 
       # This is what the controller does
-      perception_data = case Map.get(vision_result, :perception) do
-        nil -> nil
-        perception -> PerceptionResult.to_map(perception)
-      end
+      perception_data =
+        case Map.get(vision_result, :perception) do
+          nil -> nil
+          perception -> PerceptionResult.to_map(perception)
+        end
 
       assert perception_data == nil
     end
@@ -424,10 +427,11 @@ defmodule Sparkline.Vision.PerceptionResultTest do
         confidence: 0.8
       }
 
-      perception_data = case Map.get(vision_result, :perception) do
-        nil -> nil
-        perception -> PerceptionResult.to_map(perception)
-      end
+      perception_data =
+        case Map.get(vision_result, :perception) do
+          nil -> nil
+          perception -> PerceptionResult.to_map(perception)
+        end
 
       assert is_map(perception_data)
       assert perception_data.scene_description == "A scene"
@@ -446,8 +450,16 @@ defmodule Sparkline.Vision.PerceptionResultTest do
 
       map = PerceptionResult.to_map(result)
       assert is_map(map)
-      expected_keys = [:text_regions, :scene_description, :ocr_confidence,
-                       :vision_confidence, :cost_breakdown, :provider_metadata]
+
+      expected_keys = [
+        :text_regions,
+        :scene_description,
+        :ocr_confidence,
+        :vision_confidence,
+        :cost_breakdown,
+        :provider_metadata
+      ]
+
       assert Enum.sort(Map.keys(map)) == Enum.sort(expected_keys)
       assert Enum.all?(Map.values(map), &(&1 == nil))
     end
@@ -455,17 +467,29 @@ defmodule Sparkline.Vision.PerceptionResultTest do
     test "handles deeply nested mixed types" do
       complex = %{
         text_regions: [
-          "string",  # Wrong type but shouldn't crash
-          123,       # Wrong type but shouldn't crash
+          # Wrong type but shouldn't crash
+          "string",
+          # Wrong type but shouldn't crash
+          123,
           %{text: "Valid", confidence: 0.9},
-          %URI{host: "example.com", port: 443}  # Struct that needs conversion
+          # Struct that needs conversion
+          %URI{host: "example.com", port: 443}
         ],
-        scene_description: %Date{year: 2024, month: 1, day: 1},  # Struct as description
+        # Struct as description
+        scene_description: %Date{year: 2024, month: 1, day: 1},
         visual_elements: %{
           nested_struct: %DateTime{
-            year: 2024, month: 1, day: 1, hour: 12, minute: 0, second: 0,
-            microsecond: {0, 0}, utc_offset: 0, std_offset: 0,
-            time_zone: "Etc/UTC", zone_abbr: "UTC"
+            year: 2024,
+            month: 1,
+            day: 1,
+            hour: 12,
+            minute: 0,
+            second: 0,
+            microsecond: {0, 0},
+            utc_offset: 0,
+            std_offset: 0,
+            time_zone: "Etc/UTC",
+            zone_abbr: "UTC"
           }
         }
       }

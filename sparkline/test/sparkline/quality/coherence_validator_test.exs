@@ -11,8 +11,10 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
         platform_gates: %{
           platform_analyses: %{
             "instagram" => %{
-              total_score: 0.85,  # High score
-              reasoning: "Poor fit for Instagram due to lack of visual elements"  # Negative reasoning
+              # High score
+              total_score: 0.85,
+              # Negative reasoning
+              reasoning: "Poor fit for Instagram due to lack of visual elements"
             }
           }
         }
@@ -22,19 +24,21 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
 
       # Should detect score/reasoning mismatch
       assert Enum.any?(issues, fn issue ->
-        issue.type == :score_reasoning_mismatch and
-        issue.platform == "instagram" and
-        String.contains?(issue.issue, "High score") and
-        String.contains?(issue.issue, "negative language")
-      end)
+               issue.type == :score_reasoning_mismatch and
+                 issue.platform == "instagram" and
+                 String.contains?(issue.issue, "High score") and
+                 String.contains?(issue.issue, "negative language")
+             end)
     end
 
     test "detects unjustified limitations" do
       analysis_result = %{
         decision_brief: %{
           limitations: [
-            "Content is too brief",  # No threshold mentioned
-            "Platform score below 0.35 indicates poor fit"  # Has threshold - OK
+            # No threshold mentioned
+            "Content is too brief",
+            # Has threshold - OK
+            "Platform score below 0.35 indicates poor fit"
           ]
         }
       }
@@ -50,12 +54,14 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
     test "detects emoji signal misalignment" do
       analysis_result = %{
         emoji_signal: %{
-          emojis: []  # No emojis detected
+          # No emojis detected
+          emojis: []
         },
         platform_gates: %{
           platform_analyses: %{
             "instagram" => %{
-              reasoning: "Emojis enhance engagement and create an excellent fit for Instagram"  # Claims emojis present
+              # Claims emojis present
+              reasoning: "Emojis enhance engagement and create an excellent fit for Instagram"
             }
           }
         }
@@ -72,7 +78,8 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
 
     test "detects confidence band mismatches" do
       analysis_result = %{
-        confidence_score: 0.85,  # High confidence
+        # High confidence
+        confidence_score: 0.85,
         decision_brief: %{
           summary: "Analysis completed with low confidence due to insufficient data"
         }
@@ -169,12 +176,13 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
           IO.inspect(limitations, label: "DEBUG - Actual limitations found")
 
           # Analysis has contradictions - this should fail the test
-          formatted_issues = Enum.map(issues, fn issue ->
-            case issue.type do
-              :unjustified_limitation -> "#{issue.type}: #{issue.limitation}"
-              _ -> "#{issue.type}: #{issue.issue}"
-            end
-          end)
+          formatted_issues =
+            Enum.map(issues, fn issue ->
+              case issue.type do
+                :unjustified_limitation -> "#{issue.type}: #{issue.limitation}"
+                _ -> "#{issue.type}: #{issue.issue}"
+              end
+            end)
 
           flunk("""
           COHERENCE FAILURE: Analysis contains contradictory language:
@@ -201,8 +209,10 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
               reasoning: "Moderate fit, could be more concise"
             },
             "linkedin" => %{
-              total_score: 0.25,  # Low score
-              reasoning: "Poor professional fit, too casual for business audience"  # Appropriately negative
+              # Low score
+              total_score: 0.25,
+              # Appropriately negative
+              reasoning: "Poor professional fit, too casual for business audience"
             }
           }
         },
@@ -247,7 +257,8 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
           platform_specific_edits: %{
             "x" => [
               "Add hashtags",
-              "Consider different platform - low compatibility score"  # CONTRADICTION!
+              # CONTRADICTION!
+              "Consider different platform - low compatibility score"
             ]
           }
         }
@@ -256,10 +267,16 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
       {:error, %{contradictions: issues}} = CoherenceValidator.validate_coherence(analysis_result)
 
       # Should detect platform edits threshold contradiction
-      platform_contradiction = Enum.find(issues, &(&1.type == :platform_edits_threshold_contradiction))
+      platform_contradiction =
+        Enum.find(issues, &(&1.type == :platform_edits_threshold_contradiction))
+
       assert platform_contradiction != nil
       assert platform_contradiction.platform == "x"
-      assert String.contains?(platform_contradiction.issue, "good fit but edits suggest switching platforms")
+
+      assert String.contains?(
+               platform_contradiction.issue,
+               "good fit but edits suggest switching platforms"
+             )
     end
 
     test "detects algorithmic lens coherence violations (RULE 7)" do
@@ -270,35 +287,46 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
         },
         algorithmic_lens: %{
           platform_lens: %{
-            "instagram" => %{risk: :low},  # Violation - says low risk when verdict is "do not post"
-            "linkedin" => %{risk: :high}    # OK - high risk aligns with do not post
+            # Violation - says low risk when verdict is "do not post"
+            "instagram" => %{risk: :low},
+            # OK - high risk aligns with do not post
+            "linkedin" => %{risk: :high}
           }
         }
       }
 
-      {:error, %{contradictions: issues_7a}} = CoherenceValidator.validate_coherence(do_not_post_result)
+      {:error, %{contradictions: issues_7a}} =
+        CoherenceValidator.validate_coherence(do_not_post_result)
 
-      rule_7a_violation = Enum.find(issues_7a, fn issue ->
-        issue.type == :algorithmic_lens_coherence and issue.rule == "7A"
-      end)
+      rule_7a_violation =
+        Enum.find(issues_7a, fn issue ->
+          issue.type == :algorithmic_lens_coherence and issue.rule == "7A"
+        end)
 
       assert rule_7a_violation != nil
       assert rule_7a_violation.platform == "instagram"
-      assert String.contains?(rule_7a_violation.issue, "suggests posting when epistemic says don't post")
+
+      assert String.contains?(
+               rule_7a_violation.issue,
+               "suggests posting when epistemic says don't post"
+             )
 
       # Test RULE 7B: High divergence must have explicit disclaimer
       high_divergence_result = %{
         algorithmic_lens: %{
           divergence_band: :high,
-          disclaimer: "Results may vary"  # Missing required warning language
+          # Missing required warning language
+          disclaimer: "Results may vary"
         }
       }
 
-      {:error, %{contradictions: issues_7b}} = CoherenceValidator.validate_coherence(high_divergence_result)
+      {:error, %{contradictions: issues_7b}} =
+        CoherenceValidator.validate_coherence(high_divergence_result)
 
-      rule_7b_violation = Enum.find(issues_7b, fn issue ->
-        issue.type == :algorithmic_lens_coherence and issue.rule == "7B"
-      end)
+      rule_7b_violation =
+        Enum.find(issues_7b, fn issue ->
+          issue.type == :algorithmic_lens_coherence and issue.rule == "7B"
+        end)
 
       assert rule_7b_violation != nil
       assert String.contains?(rule_7b_violation.issue, "High divergence lacks explicit warning")
@@ -308,43 +336,54 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
         algorithmic_lens: %{
           algorithm_factors: [
             %{
-              type: "",  # Missing type
-              reason: "engagement",  # Too generic
-              strength: 1.5  # Out of range
+              # Missing type
+              type: "",
+              # Too generic
+              reason: "engagement",
+              # Out of range
+              strength: 1.5
             },
             %{
               type: "timing",
               reason: "Optimal posting time based on historical engagement patterns",
-              strength: 0.75  # Valid factor
+              # Valid factor
+              strength: 0.75
             }
           ]
         }
       }
 
-      {:error, %{contradictions: issues_7c}} = CoherenceValidator.validate_coherence(bad_factors_result)
+      {:error, %{contradictions: issues_7c}} =
+        CoherenceValidator.validate_coherence(bad_factors_result)
 
-      rule_7c_violations = Enum.filter(issues_7c, fn issue ->
-        issue.type == :algorithmic_lens_coherence and issue.rule == "7C"
-      end)
+      rule_7c_violations =
+        Enum.filter(issues_7c, fn issue ->
+          issue.type == :algorithmic_lens_coherence and issue.rule == "7C"
+        end)
 
-      assert length(rule_7c_violations) == 1  # Only the bad factor should trigger
+      # Only the bad factor should trigger
+      assert length(rule_7c_violations) == 1
       assert String.contains?(hd(rule_7c_violations).issue, "not properly explainable")
 
       # Test RULE 7D: Epistemic conflicts must reference thresholds
       no_threshold_result = %{
         algorithmic_lens: %{
           epistemic_conflicts: [
-            "Confidence is too low",  # No specific threshold
-            "Confidence 0.45 < 0.6 threshold required"  # Valid - has numbers
+            # No specific threshold
+            "Confidence is too low",
+            # Valid - has numbers
+            "Confidence 0.45 < 0.6 threshold required"
           ]
         }
       }
 
-      {:error, %{contradictions: issues_7d}} = CoherenceValidator.validate_coherence(no_threshold_result)
+      {:error, %{contradictions: issues_7d}} =
+        CoherenceValidator.validate_coherence(no_threshold_result)
 
-      rule_7d_violations = Enum.filter(issues_7d, fn issue ->
-        issue.type == :algorithmic_lens_coherence and issue.rule == "7D"
-      end)
+      rule_7d_violations =
+        Enum.filter(issues_7d, fn issue ->
+          issue.type == :algorithmic_lens_coherence and issue.rule == "7D"
+        end)
 
       assert length(rule_7d_violations) == 1
       assert String.contains?(hd(rule_7d_violations).issue, "lacks specific threshold reference")
@@ -354,28 +393,36 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
         platform_gates: %{
           platform_analyses: %{
             "twitter" => %{
-              total_score: 0.25  # Low platform score
+              # Low platform score
+              total_score: 0.25
             }
           }
         },
         algorithmic_lens: %{
           platform_lens: %{
             "twitter" => %{
-              reach_score: 0.85  # High reach score - contradictory
+              # High reach score - contradictory
+              reach_score: 0.85
             }
           }
         }
       }
 
-      {:error, %{contradictions: issues_7e}} = CoherenceValidator.validate_coherence(misaligned_reach_result)
+      {:error, %{contradictions: issues_7e}} =
+        CoherenceValidator.validate_coherence(misaligned_reach_result)
 
-      rule_7e_violation = Enum.find(issues_7e, fn issue ->
-        issue.type == :algorithmic_lens_coherence and issue.rule == "7E"
-      end)
+      rule_7e_violation =
+        Enum.find(issues_7e, fn issue ->
+          issue.type == :algorithmic_lens_coherence and issue.rule == "7E"
+        end)
 
       assert rule_7e_violation != nil
       assert rule_7e_violation.platform == "twitter"
-      assert String.contains?(rule_7e_violation.issue, "Reach score contradicts low platform compatibility")
+
+      assert String.contains?(
+               rule_7e_violation.issue,
+               "Reach score contradicts low platform compatibility"
+             )
 
       # Test valid algorithmic lens (no violations)
       valid_result = %{
@@ -401,7 +448,8 @@ defmodule Sparkline.Quality.CoherenceValidatorTest do
           algorithm_factors: [
             %{
               type: "engagement",
-              reason: "Historical data shows 3x higher engagement for similar content on weekday mornings",
+              reason:
+                "Historical data shows 3x higher engagement for similar content on weekday mornings",
               strength: 0.8
             }
           ],

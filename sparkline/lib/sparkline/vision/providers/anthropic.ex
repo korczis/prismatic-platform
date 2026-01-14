@@ -14,8 +14,10 @@ defmodule Sparkline.Vision.Providers.Anthropic do
   @retry_delay 1000
 
   # Token pricing (as of 2025)
-  @input_token_price 0.015 / 1000    # $0.015 per 1K input tokens
-  @output_token_price 0.075 / 1000   # $0.075 per 1K output tokens
+  # $0.015 per 1K input tokens
+  @input_token_price 0.015 / 1000
+  # $0.075 per 1K output tokens
+  @output_token_price 0.075 / 1000
 
   @doc """
   Analyze an image using Anthropic's Claude Vision model.
@@ -47,12 +49,42 @@ defmodule Sparkline.Vision.Providers.Anthropic do
     end
   end
 
+  @doc """
+  Analyze image directly from URL without downloading.
+
+  This is the OPTIMIZED interface for Cloudinary URLs.
+  Claude API fetches the image directly, eliminating server-side downloads.
+  """
+  @spec analyze_image_url(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def analyze_image_url(image_url, opts \\ []) do
+    api_key = get_api_key()
+
+    if is_nil(api_key) do
+      {:error, :missing_api_key}
+    else
+      do_analyze_url(image_url, api_key, opts)
+    end
+  end
+
   defp do_analyze(image_data, api_key, opts) do
     request_body = build_request(image_data, opts)
 
     case make_request(request_body, api_key, @max_retries) do
       {:ok, response} ->
         parse_response(response)
+
+      {:error, _reason} = error ->
+        error
+    end
+  end
+
+  defp do_analyze_url(image_url, api_key, opts) do
+    request_body = build_request_url(image_url, opts)
+
+    case make_request(request_body, api_key, @max_retries) do
+      {:ok, response} ->
+        parse_response(response)
+
       {:error, _reason} = error ->
         error
     end
@@ -75,6 +107,34 @@ defmodule Sparkline.Vision.Providers.Anthropic do
                 type: "base64",
                 media_type: detect_media_type(image_data),
                 data: base64_image
+              }
+            },
+            %{
+              type: "text",
+              text: prompt
+            }
+          ]
+        }
+      ],
+      temperature: opts[:temperature] || 0.7
+    }
+  end
+
+  defp build_request_url(image_url, opts) do
+    prompt = opts[:prompt] || default_prompt()
+
+    %{
+      model: @vision_model,
+      max_tokens: opts[:max_tokens] || 1024,
+      messages: [
+        %{
+          role: "user",
+          content: [
+            %{
+              type: "image",
+              source: %{
+                type: "url",
+                url: image_url
               }
             },
             %{
@@ -135,7 +195,8 @@ defmodule Sparkline.Vision.Providers.Anthropic do
       <<0x89, 0x50, 0x4E, 0x47, _::binary>> -> "image/png"
       <<0x47, 0x49, 0x46, _::binary>> -> "image/gif"
       <<0x42, 0x4D, _::binary>> -> "image/bmp"
-      _ -> "image/jpeg"  # Default fallback
+      # Default fallback
+      _ -> "image/jpeg"
     end
   end
 
@@ -149,9 +210,10 @@ defmodule Sparkline.Vision.Providers.Anthropic do
     json_body = Jason.encode!(body)
 
     case Req.post("#{@api_base}/messages",
-                   body: json_body,
-                   headers: headers,
-                   receive_timeout: 60_000) do
+           body: json_body,
+           headers: headers,
+           receive_timeout: 60_000
+         ) do
       {:ok, %{status: 200, body: response_body, headers: headers}} ->
         {:ok, %{body: response_body, headers: headers}}
 
@@ -169,6 +231,7 @@ defmodule Sparkline.Vision.Providers.Anthropic do
 
       {:error, reason} ->
         Logger.error("HTTP request failed: #{inspect(reason)}")
+
         if retries_left > 1 do
           # Intentional delay for HTTP retry
           # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
@@ -195,34 +258,37 @@ defmodule Sparkline.Vision.Providers.Anthropic do
 
   defp parse_response(%{body: body, headers: headers}) do
     # body may already be decoded by Req
-    decoded_body = case body do
-      body when is_binary(body) -> Jason.decode(body)
-      body when is_map(body) -> {:ok, body}
-    end
+    decoded_body =
+      case body do
+        body when is_binary(body) -> Jason.decode(body)
+        body when is_map(body) -> {:ok, body}
+      end
 
     case decoded_body do
       {:ok, %{"content" => [%{"text" => content} | _], "usage" => usage}} ->
         # Try to parse the content as JSON first
-        result = case Jason.decode(content) do
-          {:ok, parsed} -> parsed
-          {:error, _} -> parse_text_response(content)
-        end
+        result =
+          case Jason.decode(content) do
+            {:ok, parsed} -> parsed
+            {:error, _} -> parse_text_response(content)
+          end
 
         cost = calculate_cost(usage)
 
-        {:ok, %{
-          scene_description: result["scene_description"] || result["description"],
-          objects_detected: result["objects_detected"] || [],
-          text_summary: result["text_content"] || result["text"],
-          confidence: parse_confidence(result["confidence"]),
-          cost: cost,
-          provider: :anthropic,
-          metadata: %{
-            model: @vision_model,
-            tokens_used: format_usage(usage),
-            processing_time_ms: extract_processing_time(headers)
-          }
-        }}
+        {:ok,
+         %{
+           scene_description: result["scene_description"] || result["description"],
+           objects_detected: result["objects_detected"] || [],
+           text_summary: result["text_content"] || result["text"],
+           confidence: parse_confidence(result["confidence"]),
+           cost: cost,
+           provider: :anthropic,
+           metadata: %{
+             model: @vision_model,
+             tokens_used: format_usage(usage),
+             processing_time_ms: extract_processing_time(headers)
+           }
+         }}
 
       {:ok, data} ->
         Logger.warning("Unexpected Anthropic response format: #{inspect(data)}")
@@ -239,7 +305,8 @@ defmodule Sparkline.Vision.Providers.Anthropic do
       "scene_description" => text,
       "objects_detected" => extract_objects_from_text(text),
       "text_content" => extract_quoted_text(text),
-      "confidence" => 0.75  # Default confidence for fallback parsing
+      # Default confidence for fallback parsing
+      "confidence" => 0.75
     }
   end
 
@@ -263,11 +330,13 @@ defmodule Sparkline.Vision.Providers.Anthropic do
 
   defp parse_confidence(nil), do: 0.85
   defp parse_confidence(conf) when is_number(conf), do: conf
+
   defp parse_confidence(conf) when is_binary(conf) do
     # Use safe coercion and clamp to [0.0, 1.0]
     value = Sparkline.Util.Coerce.to_float(conf, 0.85)
     min(max(value, 0.0), 1.0)
   end
+
   defp parse_confidence(_), do: 0.85
 
   defp format_usage(%{"input_tokens" => input, "output_tokens" => output}) do
@@ -277,12 +346,15 @@ defmodule Sparkline.Vision.Providers.Anthropic do
       total: input + output
     }
   end
+
   defp format_usage(_), do: %{input: 0, output: 0, total: 0}
 
   defp calculate_cost(%{"input_tokens" => input, "output_tokens" => output}) do
-    (input * @input_token_price) + (output * @output_token_price)
+    input * @input_token_price + output * @output_token_price
   end
-  defp calculate_cost(_), do: 0.008  # Default cost estimate
+
+  # Default cost estimate
+  defp calculate_cost(_), do: 0.008
 
   defp extract_processing_time(headers) do
     # Look for processing time in headers
@@ -306,21 +378,22 @@ defmodule Sparkline.Vision.Providers.Anthropic do
     extracted_text = raw_result[:text_summary] || raw_result[:text_content] || ""
 
     # Parse text into regions with confidence scores
-    text_regions = if extracted_text != "" do
-      extracted_text
-      |> String.split("\n", trim: true)
-      |> Enum.with_index()
-      |> Enum.map(fn {line, index} ->
-        %{
-          text: String.trim(line),
-          bbox: %{x: 0, y: index * 20, width: 100, height: 20},
-          confidence: raw_result[:confidence] || 0.85
-        }
-      end)
-      |> Enum.filter(fn region -> region.text != "" end)
-    else
-      []
-    end
+    text_regions =
+      if extracted_text != "" do
+        extracted_text
+        |> String.split("\n", trim: true)
+        |> Enum.with_index()
+        |> Enum.map(fn {line, index} ->
+          %{
+            text: String.trim(line),
+            bbox: %{x: 0, y: index * 20, width: 100, height: 20},
+            confidence: raw_result[:confidence] || 0.85
+          }
+        end)
+        |> Enum.filter(fn region -> region.text != "" end)
+      else
+        []
+      end
 
     # Calculate OCR confidence from vision confidence
     ocr_confidence = calculate_ocr_confidence(raw_result[:confidence])
@@ -332,6 +405,8 @@ defmodule Sparkline.Vision.Providers.Anthropic do
       ocr_confidence: ocr_confidence,
       vision_confidence: raw_result[:confidence] || 0.85,
       warnings: build_warnings(raw_result),
+      # ENFORCEMENT: Always set provider as :anthropic (atom)
+      provider: :anthropic,
       provenance: %{
         provider: "anthropic",
         mode: "llm",
@@ -345,15 +420,18 @@ defmodule Sparkline.Vision.Providers.Anthropic do
           }
         ]
       },
-      metadata: Map.merge(
-        raw_result[:metadata] || %{},
-        %{
-          objects_detected: raw_result[:objects_detected] || [],
-          has_extracted_text: extracted_text != "",
-          text_regions_count: length(text_regions),
-          budget_used: raw_result[:cost] || 0.0
-        }
-      )
+      metadata:
+        Map.merge(
+          raw_result[:metadata] || %{},
+          %{
+            objects_detected: raw_result[:objects_detected] || [],
+            has_extracted_text: extracted_text != "",
+            text_regions_count: length(text_regions),
+            budget_used: raw_result[:cost] || 0.0,
+            # ENFORCEMENT: Add provider metadata
+            vision_provider: "anthropic"
+          }
+        )
     }
 
     {:ok, standardized}
@@ -361,10 +439,12 @@ defmodule Sparkline.Vision.Providers.Anthropic do
 
   # Calculate OCR confidence as conservative estimate from vision confidence
   defp calculate_ocr_confidence(nil), do: 0.75
+
   defp calculate_ocr_confidence(vision_conf) when is_number(vision_conf) do
     # Conservative: OCR is slightly less confident than overall vision
     max(vision_conf * 0.9, 0.0) |> min(1.0)
   end
+
   defp calculate_ocr_confidence(_), do: 0.75
 
   # Build warnings list from analysis
@@ -372,18 +452,20 @@ defmodule Sparkline.Vision.Providers.Anthropic do
     warnings = []
 
     # Add warning if low confidence
-    warnings = if raw_result[:confidence] && raw_result[:confidence] < 0.7 do
-      ["Low confidence analysis: #{Float.round(raw_result[:confidence], 2)}" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if raw_result[:confidence] && raw_result[:confidence] < 0.7 do
+        ["Low confidence analysis: #{Float.round(raw_result[:confidence], 2)}" | warnings]
+      else
+        warnings
+      end
 
     # Add warning if no text extracted
-    warnings = if !raw_result[:text_summary] || raw_result[:text_summary] == "" do
-      ["No text extracted from image" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if !raw_result[:text_summary] || raw_result[:text_summary] == "" do
+        ["No text extracted from image" | warnings]
+      else
+        warnings
+      end
 
     warnings
   end

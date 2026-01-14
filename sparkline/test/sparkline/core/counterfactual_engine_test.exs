@@ -321,7 +321,7 @@ defmodule Sparkline.Core.CounterfactualEngineTest do
       content_features: features
     } do
       # Test different platforms
-      platforms = ["instagram", "tiktok", "linkedin", "x", "threads"]
+      platforms = ["instagram", "tiktok", "linkedin", "x", "facebook"]
 
       results =
         for platform <- platforms do

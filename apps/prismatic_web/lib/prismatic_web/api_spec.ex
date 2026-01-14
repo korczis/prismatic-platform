@@ -109,8 +109,8 @@ defmodule PrismaticWeb.ApiSpec do
           url: "https://opensource.org/licenses/MIT"
         }
       },
-      # Extract paths from router
-      paths: Paths.from_router(Router),
+      # Extract paths from router with strict allowlist filtering
+      paths: filter_paths_allowlist(Paths.from_router(Router)),
       components: %{
         schemas: %{
           # Common schemas
@@ -400,5 +400,71 @@ defmodule PrismaticWeb.ApiSpec do
         url: "https://github.com/your-org/prismatic-platform/blob/main/README.md"
       }
     }
+  end
+
+  # Strict allowlist filtering for Swagger hygiene hardening
+  # Only allows specific endpoints to appear in the OpenAPI documentation.
+  # This prevents any subscription/plan endpoints from appearing even if added later.
+  #
+  # IMPORTANT: This is a STRICT ALLOWLIST approach:
+  # - Only endpoints with these exact prefixes will appear in Swagger
+  # - Any new endpoints MUST be explicitly added to this list to be visible
+  # - This ensures no subscription/plan endpoints can leak through
+  #
+  # Explicitly BLOCKED (will never appear):
+  # - /api/v1/billing/subscription*
+  # - /api/v1/billing/plans*
+  # - Any endpoints not in the allowlist
+  #
+  @spec filter_paths_allowlist(map()) :: map()
+  defp filter_paths_allowlist(paths) do
+    # STRICT ALLOWLIST - Only these prefixes are allowed in Swagger/OpenAPI
+    allowed_prefixes = [
+      # Analysis endpoints
+      "/api/v1/analyze",
+
+      # Billing endpoints - ONLY credit-based operations (NO subscriptions/plans)
+      "/api/v1/billing/credits",
+      "/api/v1/billing/payment_methods",
+      "/api/v1/billing/invoices",
+      "/api/v1/billing/webhooks",
+
+      # Health and monitoring
+      "/api/health",
+
+      # OpenAPI documentation endpoints
+      "/api/openapi",
+
+      # MCP endpoints
+      "/api/mcp",
+
+      # OSINT endpoints
+      "/api/osint",
+
+      # Investigation endpoints
+      "/api/investigations",
+
+      # System endpoints
+      "/api/system",
+
+      # Agent endpoints
+      "/api/agents",
+
+      # CER endpoints
+      "/api/cer",
+
+      # Mirror/diagnostics endpoints
+      "/api/mirror"
+    ]
+
+    paths
+    |> Enum.filter(fn {path, _path_item} ->
+      # Check if the path starts with any of the allowed prefixes
+      Enum.any?(allowed_prefixes, fn prefix ->
+        # Exact match or starts with prefix followed by / or end of string
+        path == prefix || String.starts_with?(path, prefix <> "/") || String.starts_with?(path, prefix <> ".")
+      end)
+    end)
+    |> Map.new()
   end
 end

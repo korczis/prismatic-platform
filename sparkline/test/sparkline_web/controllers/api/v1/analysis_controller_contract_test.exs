@@ -26,32 +26,34 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
 
     # Create test user and workspace
-    {:ok, user} = Auth.register_user(%{
-      "email" => "test@sparkline.ai",
-      "password" => "SecurePass123!",
-      "name" => "Test User"
-    })
+    {:ok, user} =
+      Auth.register_user(%{
+        "email" => "test@sparkline.ai",
+        "password" => "SecurePass123!",
+        "name" => "Test User"
+      })
 
-    {:ok, workspace} = Workspace.create_workspace(%{
-      name: "Test Workspace",
-      owner_id: user.id
-    })
+    {:ok, workspace} =
+      Workspace.create_workspace(%{
+        name: "Test Workspace",
+        owner_id: user.id
+      })
 
     # Create API key for the workspace
-    {:ok, api_key} = Workspace.create_api_key(workspace, %{
-      name: "Test API Key",
-      scopes: ["read", "write"]
-    })
+    {:ok, api_key} =
+      Workspace.create_api_key(workspace, %{
+        name: "Test API Key",
+        scopes: ["read", "write"]
+      })
 
     {:ok, access_token, _} = Sparkline.Auth.Guardian.generate_tokens(user)
 
     {:ok,
-      conn: build_conn(),
-      user: user,
-      workspace: workspace,
-      api_key: api_key,
-      access_token: access_token
-    }
+     conn: build_conn(),
+     user: user,
+     workspace: workspace,
+     api_key: api_key,
+     access_token: access_token}
   end
 
   describe "POST /api/v1/analyze - Create Analysis Contract" do
@@ -75,7 +77,8 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
         |> put_req_header("content-type", "application/json")
         |> post("/api/v1/analyze", request_body)
 
-      assert conn.status == 202  # Accepted
+      # Accepted
+      assert conn.status == 202
 
       response = Jason.decode!(conn.resp_body)
 
@@ -262,37 +265,38 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
   describe "GET /api/v1/analyses/:id - Get Analysis Contract" do
     setup %{workspace: workspace, api_key: api_key} do
       # Create a test analysis
-      {:ok, analysis} = Analysis.create_analysis(%{
-        "content" => @test_content,
-        "platform" => "linkedin",
-        "workspace_id" => workspace.id,
-        "api_key_id" => api_key.id,
-        "status" => "completed",
-        "result" => %{
-          "confidence_score" => 0.85,
-          "mode" => "core",
-          "platform_intelligence" => %{
-            "platform" => "linkedin",
-            "optimal_platform" => "linkedin",
-            "decision_gates_available" => true,
-            "platform_gates_mode" => "decision_gates",
-            "decision_gates_summary" => %{
-              "best_platform" => "linkedin",
-              "best_platform_probability" => 0.82,
-              "viral_potential_detected" => true
-            },
-            "decision_gates" => %{
-              "linkedin" => %{
-                "probability" => 0.82,
-                "score" => 8.2,
-                "gate_type" => "professional",
-                "passed" => true,
-                "reasons" => ["Professional tone", "Industry relevance"]
+      {:ok, analysis} =
+        Analysis.create_analysis(%{
+          "content" => @test_content,
+          "platform" => "linkedin",
+          "workspace_id" => workspace.id,
+          "api_key_id" => api_key.id,
+          "status" => "completed",
+          "result" => %{
+            "confidence_score" => 0.85,
+            "mode" => "core",
+            "platform_intelligence" => %{
+              "platform" => "linkedin",
+              "optimal_platform" => "linkedin",
+              "decision_gates_available" => true,
+              "platform_gates_mode" => "decision_gates",
+              "decision_gates_summary" => %{
+                "best_platform" => "linkedin",
+                "best_platform_probability" => 0.82,
+                "viral_potential_detected" => true
+              },
+              "decision_gates" => %{
+                "linkedin" => %{
+                  "probability" => 0.82,
+                  "score" => 8.2,
+                  "gate_type" => "professional",
+                  "passed" => true,
+                  "reasons" => ["Professional tone", "Industry relevance"]
+                }
               }
             }
           }
-        }
-      })
+        })
 
       {:ok, analysis: analysis}
     end
@@ -379,16 +383,19 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
   describe "GET /api/v1/analyses - List Analyses Contract" do
     setup %{workspace: workspace, api_key: api_key} do
       # Create multiple analyses for pagination testing
-      analyses = for i <- 1..25 do
-        {:ok, analysis} = Analysis.create_analysis(%{
-          "content" => "Test content #{i}",
-          "platform" => Enum.random(["x", "linkedin", "instagram"]),
-          "workspace_id" => workspace.id,
-          "api_key_id" => api_key.id,
-          "status" => Enum.random(["pending", "completed", "failed"])
-        })
-        analysis
-      end
+      analyses =
+        for i <- 1..25 do
+          {:ok, analysis} =
+            Analysis.create_analysis(%{
+              "content" => "Test content #{i}",
+              "platform" => Enum.random(["x", "linkedin", "instagram"]),
+              "workspace_id" => workspace.id,
+              "api_key_id" => api_key.id,
+              "status" => Enum.random(["pending", "completed", "failed"])
+            })
+
+          analysis
+        end
 
       {:ok, analyses: analyses}
     end
@@ -413,7 +420,8 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
       metadata = response["metadata"]
       assert metadata["page"] == 1
       assert metadata["per_page"] == 10
-      assert metadata["total_pages"] >= 3  # We created 25 items
+      # We created 25 items
+      assert metadata["total_pages"] >= 3
       assert metadata["total_entries"] == 25
 
       # Data array
@@ -452,7 +460,8 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
       conn =
         conn
         |> put_req_header("x-api-key", api_key.key)
-        |> get("/api/v1/analyses?per_page=200")  # Exceeds max
+        # Exceeds max
+        |> get("/api/v1/analyses?per_page=200")
 
       assert conn.status == 200
 
@@ -474,11 +483,12 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
 
   describe "DELETE /api/v1/analyses/:id - Delete Analysis Contract" do
     setup %{workspace: workspace, api_key: api_key} do
-      {:ok, analysis} = Analysis.create_analysis(%{
-        "content" => @test_content,
-        "workspace_id" => workspace.id,
-        "api_key_id" => api_key.id
-      })
+      {:ok, analysis} =
+        Analysis.create_analysis(%{
+          "content" => @test_content,
+          "workspace_id" => workspace.id,
+          "api_key_id" => api_key.id
+        })
 
       {:ok, analysis: analysis}
     end
@@ -527,25 +537,24 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
 
   describe "POST /api/v1/analyses/:id/retry - Retry Analysis Contract" do
     setup %{workspace: workspace, api_key: api_key} do
-      {:ok, failed_analysis} = Analysis.create_analysis(%{
-        "content" => @test_content,
-        "workspace_id" => workspace.id,
-        "api_key_id" => api_key.id,
-        "status" => "failed",
-        "error" => %{"message" => "Processing failed"}
-      })
+      {:ok, failed_analysis} =
+        Analysis.create_analysis(%{
+          "content" => @test_content,
+          "workspace_id" => workspace.id,
+          "api_key_id" => api_key.id,
+          "status" => "failed",
+          "error" => %{"message" => "Processing failed"}
+        })
 
-      {:ok, completed_analysis} = Analysis.create_analysis(%{
-        "content" => "Other content",
-        "workspace_id" => workspace.id,
-        "api_key_id" => api_key.id,
-        "status" => "completed"
-      })
+      {:ok, completed_analysis} =
+        Analysis.create_analysis(%{
+          "content" => "Other content",
+          "workspace_id" => workspace.id,
+          "api_key_id" => api_key.id,
+          "status" => "completed"
+        })
 
-      {:ok,
-        failed_analysis: failed_analysis,
-        completed_analysis: completed_analysis
-      }
+      {:ok, failed_analysis: failed_analysis, completed_analysis: completed_analysis}
     end
 
     test "retry failed analysis returns valid response", %{
@@ -617,27 +626,33 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
   describe "GET /api/v1/analyses/stats - Statistics Contract" do
     setup %{workspace: workspace, api_key: api_key} do
       # Create analyses with different statuses
-      for _ <- 1..10, do: Analysis.create_analysis(%{
-        "content" => "Test",
-        "workspace_id" => workspace.id,
-        "api_key_id" => api_key.id,
-        "status" => "completed",
-        "processing_time_ms" => Enum.random(5000..10000)
-      })
+      for _ <- 1..10,
+          do:
+            Analysis.create_analysis(%{
+              "content" => "Test",
+              "workspace_id" => workspace.id,
+              "api_key_id" => api_key.id,
+              "status" => "completed",
+              "processing_time_ms" => Enum.random(5000..10000)
+            })
 
-      for _ <- 1..3, do: Analysis.create_analysis(%{
-        "content" => "Test",
-        "workspace_id" => workspace.id,
-        "api_key_id" => api_key.id,
-        "status" => "failed"
-      })
+      for _ <- 1..3,
+          do:
+            Analysis.create_analysis(%{
+              "content" => "Test",
+              "workspace_id" => workspace.id,
+              "api_key_id" => api_key.id,
+              "status" => "failed"
+            })
 
-      for _ <- 1..2, do: Analysis.create_analysis(%{
-        "content" => "Test",
-        "workspace_id" => workspace.id,
-        "api_key_id" => api_key.id,
-        "status" => "processing"
-      })
+      for _ <- 1..2,
+          do:
+            Analysis.create_analysis(%{
+              "content" => "Test",
+              "workspace_id" => workspace.id,
+              "api_key_id" => api_key.id,
+              "status" => "processing"
+            })
 
       :ok
     end
@@ -669,7 +684,10 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
       assert data["completed"] == 10
       assert data["failed"] == 3
       assert data["processing"] == 2
-      assert is_float(data["average_processing_time_ms"]) or is_integer(data["average_processing_time_ms"])
+
+      assert is_float(data["average_processing_time_ms"]) or
+               is_integer(data["average_processing_time_ms"])
+
       assert data["average_processing_time_ms"] > 0
     end
 
@@ -688,7 +706,8 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
       # Try to specify lite mode (should be ignored)
       request_body = %{
         "content" => @test_content,
-        "mode" => "lite"  # Should be ignored!
+        # Should be ignored!
+        "mode" => "lite"
       }
 
       conn =
@@ -718,27 +737,30 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerContractTest do
       api_key: api_key
     } do
       # Create completed analysis
-      {:ok, analysis} = Analysis.create_analysis(%{
-        "content" => @test_content,
-        "workspace_id" => workspace.id,
-        "api_key_id" => api_key.id,
-        "status" => "completed",
-        "result" => %{
-          "confidence_score" => 0.9,
-          "mode" => "core",
-          "platform_intelligence" => %{
-            "platform" => "x",
-            "optimal_platform" => "x",
-            "decision_gates_available" => true,  # MUST be true
-            "platform_gates_mode" => "decision_gates",
-            "decision_gates_summary" => %{
-              "best_platform" => "x",  # MUST not be nil
-              "best_platform_probability" => 0.88,
-              "viral_potential_detected" => true
+      {:ok, analysis} =
+        Analysis.create_analysis(%{
+          "content" => @test_content,
+          "workspace_id" => workspace.id,
+          "api_key_id" => api_key.id,
+          "status" => "completed",
+          "result" => %{
+            "confidence_score" => 0.9,
+            "mode" => "core",
+            "platform_intelligence" => %{
+              "platform" => "x",
+              "optimal_platform" => "x",
+              # MUST be true
+              "decision_gates_available" => true,
+              "platform_gates_mode" => "decision_gates",
+              "decision_gates_summary" => %{
+                # MUST not be nil
+                "best_platform" => "x",
+                "best_platform_probability" => 0.88,
+                "viral_potential_detected" => true
+              }
             }
           }
-        }
-      })
+        })
 
       conn =
         conn

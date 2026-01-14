@@ -36,7 +36,8 @@ defmodule VisionTextExtractionTest do
     IO.puts("=========================================")
 
     # Create mock image data
-    mock_image = <<137, 80, 78, 71, 13, 10, 26, 10>>  # PNG header
+    # PNG header
+    mock_image = <<137, 80, 78, 71, 13, 10, 26, 10>>
 
     # Test perception without API key (should use mock)
     case Perception.perceive(mock_image, vision_provider: :openai) do
@@ -57,25 +58,27 @@ defmodule VisionTextExtractionTest do
     test_image_path = "/tmp/test_meme.jpg"
 
     # Check if we have a test image
-    image_data = case File.read(test_image_path) do
-      {:ok, data} ->
-        IO.puts("✓ Using test image: #{test_image_path}")
-        data
+    image_data =
+      case File.read(test_image_path) do
+        {:ok, data} ->
+          IO.puts("✓ Using test image: #{test_image_path}")
+          data
 
-      {:error, _} ->
-        # Create a simple test case
-        IO.puts("ℹ️  No test image found, using sample PNG data")
-        # In production, you'd use the actual meme image
-        <<137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82>>
-    end
+        {:error, _} ->
+          # Create a simple test case
+          IO.puts("ℹ️  No test image found, using sample PNG data")
+          # In production, you'd use the actual meme image
+          <<137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82>>
+      end
 
     # Test with actual API
     case Perception.perceive(image_data,
-      vision_provider: :openai,
-      ocr_enabled: false,  # Skip OCR, use vision only
-      vision_enabled: true,
-      caption: "Test meme with text: WOMEN WHO SLEEP NAKED LIVE 7 YEARS LONGER"
-    ) do
+           vision_provider: :openai,
+           # Skip OCR, use vision only
+           ocr_enabled: false,
+           vision_enabled: true,
+           caption: "Test meme with text: WOMEN WHO SLEEP NAKED LIVE 7 YEARS LONGER"
+         ) do
       {:ok, result} ->
         display_result(result, "Real API")
         validate_extraction(result)
@@ -100,6 +103,7 @@ defmodule VisionTextExtractionTest do
 
     if result_map[:text_regions] && length(result_map[:text_regions]) > 0 do
       IO.puts("\nText Regions:")
+
       Enum.each(result_map[:text_regions], fn region ->
         IO.puts("  - #{inspect(region[:text])} (confidence: #{region[:confidence]})")
       end)
@@ -127,12 +131,14 @@ defmodule VisionTextExtractionTest do
       "live longer"
     ]
 
-    found_phrases = Enum.filter(expected_phrases, fn phrase ->
-      String.contains?(String.downcase(extracted), String.downcase(phrase))
-    end)
+    found_phrases =
+      Enum.filter(expected_phrases, fn phrase ->
+        String.contains?(String.downcase(extracted), String.downcase(phrase))
+      end)
 
     if length(found_phrases) > 0 do
       IO.puts("✅ SUCCESS: Found expected phrases:")
+
       Enum.each(found_phrases, fn phrase ->
         IO.puts("   ✓ #{phrase}")
       end)

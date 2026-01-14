@@ -31,10 +31,11 @@ IO.puts("\n🎯 platform_decision_gates present?: #{Map.has_key?(result, :platfo
 IO.puts("🏛️ platform_gates present?: #{Map.has_key?(result, :platform_gates)}")
 
 # Build the platform intelligence
-platform_intelligence = Sparkline.PlatformIntelligence.Builder.build(
-  result,
-  %{"platform" => "twitter"}
-)
+platform_intelligence =
+  Sparkline.PlatformIntelligence.Builder.build(
+    result,
+    %{"platform" => "twitter"}
+  )
 
 IO.puts("\n✅ FINAL RESULTS:")
 IO.puts("decision_gates_available: #{platform_intelligence["decision_gates_available"]}")

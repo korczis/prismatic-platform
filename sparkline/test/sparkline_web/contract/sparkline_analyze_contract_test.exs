@@ -30,7 +30,7 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
   @api_path "/api/sparkline/v1/analyze"
 
   # Engine version MUST be frozen
-  @engine_version "1.1.0"
+  @engine_version "1.3.0"
 
   # Allowed decision values (enum)
   @allowed_decisions ["strong_post", "weak_post", "do_not_post"]
@@ -513,6 +513,81 @@ defmodule SparklineWeb.Contract.SparklineAnalyzeContractTest do
 
       assert total_time < 30_000,
              "Total test execution time #{total_time}ms exceeds 30s limit"
+    end
+  end
+
+  describe "OpenAPI Contract" do
+    test "OpenAPI spec includes image_url in AnalyzeRequest schema" do
+      # Fetch the OpenAPI spec
+      conn = get(build_conn(), "/api/openapi")
+      assert conn.status == 200
+
+      openapi_spec = json_response(conn, 200)
+
+      # Verify the schema exists
+      assert is_map(openapi_spec["components"])
+      assert is_map(openapi_spec["components"]["schemas"])
+      assert is_map(openapi_spec["components"]["schemas"]["SparklineAnalyzeRequest"])
+
+      # Check that image_url is in the schema properties
+      request_schema = openapi_spec["components"]["schemas"]["SparklineAnalyzeRequest"]
+      assert is_map(request_schema["properties"])
+      assert is_map(request_schema["properties"]["image_url"])
+
+      # Verify image_url has correct type and description
+      image_url_prop = request_schema["properties"]["image_url"]
+      assert image_url_prop["type"] == "string"
+      assert image_url_prop["format"] == "uri"
+      assert String.contains?(image_url_prop["description"], "HTTPS protocol")
+    end
+
+    test "OpenAPI spec includes examples in analyze operation" do
+      # Fetch the OpenAPI spec
+      conn = get(build_conn(), "/api/openapi")
+      assert conn.status == 200
+
+      openapi_spec = json_response(conn, 200)
+
+      # Find the analyze operation
+      paths = openapi_spec["paths"]
+      analyze_path = paths["/api/sparkline/v1/analyze"]
+      assert is_map(analyze_path)
+
+      post_operation = analyze_path["post"]
+      assert is_map(post_operation)
+
+      # Verify requestBody has examples
+      request_body = post_operation["requestBody"]
+      assert is_map(request_body)
+
+      content = request_body["content"]
+      assert is_map(content)
+
+      json_content = content["application/json"]
+      assert is_map(json_content)
+
+      examples = json_content["examples"]
+      assert is_map(examples)
+
+      # Verify the 3 required examples exist
+      assert is_map(examples["text_only"])
+      assert is_map(examples["image_only_url"])
+      assert is_map(examples["combined_text_and_image_url"])
+
+      # Verify image_only_url example structure
+      image_only = examples["image_only_url"]["value"]
+      assert is_map(image_only)
+      assert is_binary(image_only["image_url"])
+      assert String.starts_with?(image_only["image_url"], "https://")
+      assert is_binary(image_only["platform"])
+
+      # Verify combined example structure
+      combined = examples["combined_text_and_image_url"]["value"]
+      assert is_map(combined)
+      assert is_binary(combined["content"])
+      assert is_binary(combined["image_url"])
+      assert String.starts_with?(combined["image_url"], "https://")
+      assert is_binary(combined["platform"])
     end
   end
 

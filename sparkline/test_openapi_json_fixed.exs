@@ -24,6 +24,7 @@ billing_subscription = spec.paths["/api/v1/billing/subscription"]
 
 if billing_subscription do
   get_op = billing_subscription.get
+
   if get_op do
     IO.puts("\n🔍 Sample Endpoint: GET /api/v1/billing/subscription")
     IO.puts("  Responses type: #{inspect(is_map(get_op.responses))}")
@@ -45,6 +46,7 @@ end
 # Check for Elixir struct contamination
 IO.puts("\n🔍 Checking for struct contamination...")
 spec_string = inspect(spec, limit: :infinity)
+
 if String.contains?(spec_string, "__struct__") do
   IO.puts("  ❌ WARNING: Found '__struct__' in spec - possible contamination")
 else

@@ -28,11 +28,12 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     specific_issues = detect_specific_patterns(extracted_content, authority_score, evidence_score)
 
     # Calculate overall laundering score
-    laundering_score = calculate_laundering_score(
-      authority_score,
-      evidence_score,
-      specific_issues
-    )
+    laundering_score =
+      calculate_laundering_score(
+        authority_score,
+        evidence_score,
+        specific_issues
+      )
 
     result = %{
       score: Float.round(laundering_score, 2),
@@ -101,16 +102,21 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     if Enum.empty?(charts) do
       0.0
     else
-      chart_scores = Enum.map(charts, fn chart ->
-        score = 0.5  # Base score for having a chart
+      chart_scores =
+        Enum.map(charts, fn chart ->
+          # Base score for having a chart
+          score = 0.5
 
-        # Bonus for professional features
-        score = if Map.get(chart, :has_legend), do: score + 0.2, else: score
-        score = if Map.get(chart, :type) in [:line_chart, :bar_chart], do: score + 0.2, else: score
-        score = if Map.get(chart, :visual_trend), do: score + 0.1, else: score
+          # Bonus for professional features
+          score = if Map.get(chart, :has_legend), do: score + 0.2, else: score
 
-        min(score, 1.0)
-      end)
+          score =
+            if Map.get(chart, :type) in [:line_chart, :bar_chart], do: score + 0.2, else: score
+
+          score = if Map.get(chart, :visual_trend), do: score + 0.1, else: score
+
+          min(score, 1.0)
+        end)
 
       Enum.sum(chart_scores) / length(chart_scores)
     end
@@ -124,7 +130,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     professional_design = Map.get(authority_markers, :professional_design, 0.0)
 
     logo_score = min(length(logos) * 0.3, 0.6)
-    logo_score + (professional_design * 0.4)
+    logo_score + professional_design * 0.4
   end
 
   # Calculate design quality score
@@ -132,22 +138,26 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     visual_elements = Map.get(content, :visual_elements, %{})
     persuasion_cues = Map.get(content, :persuasion_cues, %{})
 
-    base_score = 0.3  # Default minimal design
+    # Default minimal design
+    base_score = 0.3
 
     # Professional markers increase score
-    score = if get_in(visual_elements, [:authority_markers, :professional_design]),
-      do: base_score + 0.4,
-      else: base_score
+    score =
+      if get_in(visual_elements, [:authority_markers, :professional_design]),
+        do: base_score + 0.4,
+        else: base_score
 
     # Clean layout increases score
-    score = if not has_aggressive_cues?(persuasion_cues),
-      do: score + 0.2,
-      else: score
+    score =
+      if not has_aggressive_cues?(persuasion_cues),
+        do: score + 0.2,
+        else: score
 
     # Consistent typography increases score
-    score = if has_consistent_formatting?(content),
-      do: score + 0.1,
-      else: score
+    score =
+      if has_consistent_formatting?(content),
+        do: score + 0.1,
+        else: score
 
     min(score, 1.0)
   end
@@ -158,7 +168,7 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
 
     Enum.any?(aggressive_patterns, fn pattern ->
       pattern in Map.get(cues, :emphasis_text, []) or
-      pattern in Map.get(cues, :arrows, [])
+        pattern in Map.get(cues, :arrows, [])
     end)
   end
 
@@ -167,7 +177,8 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     text_data = Map.get(content, :visible_text, %{})
 
     # Simple heuristic: consistent confidence across text segments
-    confidences = text_data
+    confidences =
+      text_data
       |> Map.values()
       |> Enum.map(fn segment ->
         if is_map(segment), do: Map.get(segment, :confidence, 0.5), else: 0.5
@@ -175,7 +186,8 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
 
     if length(confidences) > 0 do
       std_dev = calculate_std_deviation(confidences)
-      std_dev < 0.2  # Low variation suggests consistent formatting
+      # Low variation suggests consistent formatting
+      std_dev < 0.2
     else
       false
     end
@@ -184,7 +196,9 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
   # Calculate standard deviation
   defp calculate_std_deviation(values) when length(values) > 0 do
     mean = Enum.sum(values) / length(values)
-    variance = values
+
+    variance =
+      values
       |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
       |> Enum.sum()
       |> Kernel./(length(values))
@@ -201,7 +215,9 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     # Count numbers and percentages
     numbers = Regex.scan(~r/\d+\.?\d*%?/, text) |> length()
     has_percentages = Regex.match?(~r/\d+\.?\d*%/, text)
-    has_comparisons = Regex.match?(~r/\b(increase|decrease|growth|decline|vs|versus|compared)\b/i, text)
+
+    has_comparisons =
+      Regex.match?(~r/\b(increase|decrease|growth|decline|vs|versus|compared)\b/i, text)
 
     score = 0.0
     score = if numbers > 0, do: score + min(numbers * 0.1, 0.4), else: score
@@ -261,17 +277,24 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     text = extract_all_text(content) <> " " <> (caption || "")
 
     specific_indicators = [
-      {~r/\d{4}/i, 0.2},  # Years
-      {~r/\d+\.?\d*%/i, 0.2},  # Percentages
-      {~r/\$[\d,]+/i, 0.2},  # Money amounts
-      {~r/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/i, 0.1},
-      {~r/\b(Q[1-4])\b/i, 0.1},  # Quarters
-      {~r/\b\d+\s*(days?|weeks?|months?|years?)\b/i, 0.1}  # Time periods
+      # Years
+      {~r/\d{4}/i, 0.2},
+      # Percentages
+      {~r/\d+\.?\d*%/i, 0.2},
+      # Money amounts
+      {~r/\$[\d,]+/i, 0.2},
+      {~r/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/i,
+       0.1},
+      # Quarters
+      {~r/\b(Q[1-4])\b/i, 0.1},
+      # Time periods
+      {~r/\b\d+\s*(days?|weeks?|months?|years?)\b/i, 0.1}
     ]
 
-    score = Enum.reduce(specific_indicators, 0.0, fn {pattern, value}, acc ->
-      if Regex.match?(pattern, text), do: acc + value, else: acc
-    end)
+    score =
+      Enum.reduce(specific_indicators, 0.0, fn {pattern, value}, acc ->
+        if Regex.match?(pattern, text), do: acc + value, else: acc
+      end)
 
     min(score, 1.0)
   end
@@ -284,12 +307,14 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
       {~r/\b(according to|based on|study|research|survey|report)\b/i, 0.3},
       {~r/\b(published|released|announced)\b/i, 0.2},
       {~r/\b(data from|source:|via|credit)\b/i, 0.3},
-      {~r/https?:\/\/\S+/i, 0.2}  # URLs
+      # URLs
+      {~r/https?:\/\/\S+/i, 0.2}
     ]
 
-    score = Enum.reduce(verifiable_patterns, 0.0, fn {pattern, value}, acc ->
-      if Regex.match?(pattern, text), do: acc + value, else: acc
-    end)
+    score =
+      Enum.reduce(verifiable_patterns, 0.0, fn {pattern, value}, acc ->
+        if Regex.match?(pattern, text), do: acc + value, else: acc
+      end)
 
     min(score, 1.0)
   end
@@ -304,13 +329,14 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
       if String.length(text) > 100, do: 0.7, else: 0.3
     else
       # Check chart completeness
-      chart_scores = Enum.map(charts, fn chart ->
-        score = 0.0
-        score = if Map.get(chart, :has_axes_labels), do: score + 0.4, else: score
-        score = if Map.get(chart, :has_legend), do: score + 0.3, else: score
-        score = if Map.get(chart, :has_source), do: score + 0.3, else: score
-        score
-      end)
+      chart_scores =
+        Enum.map(charts, fn chart ->
+          score = 0.0
+          score = if Map.get(chart, :has_axes_labels), do: score + 0.4, else: score
+          score = if Map.get(chart, :has_legend), do: score + 0.3, else: score
+          score = if Map.get(chart, :has_source), do: score + 0.3, else: score
+          score
+        end)
 
       Enum.sum(chart_scores) / length(chart_scores)
     end
@@ -321,59 +347,78 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     issues = []
 
     # Dashboard without source
-    issues = if has_dashboard?(content) and evidence_score < 0.3 do
-      [%{
-        type: :dashboard_no_source,
-        severity: :high,
-        description: "Professional dashboard shown without data source",
-        impact: 0.8
-      } | issues]
-    else
-      issues
-    end
+    issues =
+      if has_dashboard?(content) and evidence_score < 0.3 do
+        [
+          %{
+            type: :dashboard_no_source,
+            severity: :high,
+            description: "Professional dashboard shown without data source",
+            impact: 0.8
+          }
+          | issues
+        ]
+      else
+        issues
+      end
 
     # Chart without proper labels
     charts = get_in(content, [:visual_elements, :charts]) || []
-    unlabeled_charts = Enum.filter(charts, fn c ->
-      not Map.get(c, :has_axes_labels, true) or
-      not Map.get(c, :has_source, true)
-    end)
 
-    issues = if length(unlabeled_charts) > 0 do
-      [%{
-        type: :chart_missing_info,
-        severity: :high,
-        description: "Chart missing critical labels or units",
-        impact: 0.75
-      } | issues]
-    else
-      issues
-    end
+    unlabeled_charts =
+      Enum.filter(charts, fn c ->
+        not Map.get(c, :has_axes_labels, true) or
+          not Map.get(c, :has_source, true)
+      end)
+
+    issues =
+      if length(unlabeled_charts) > 0 do
+        [
+          %{
+            type: :chart_missing_info,
+            severity: :high,
+            description: "Chart missing critical labels or units",
+            impact: 0.75
+          }
+          | issues
+        ]
+      else
+        issues
+      end
 
     # Scientific appearance with vague claims
-    issues = if authority_score > 0.7 and evidence_score < 0.4 do
-      [%{
-        type: :scientific_vague,
-        severity: :medium,
-        description: "Scientific presentation with vague claims",
-        impact: 0.6
-      } | issues]
-    else
-      issues
-    end
+    issues =
+      if authority_score > 0.7 and evidence_score < 0.4 do
+        [
+          %{
+            type: :scientific_vague,
+            severity: :medium,
+            description: "Scientific presentation with vague claims",
+            impact: 0.6
+          }
+          | issues
+        ]
+      else
+        issues
+      end
 
     # Logo/brand with unverified claims
     logos = get_in(content, [:visual_elements, :authority_markers, :logos_present]) || []
-    issues = if length(logos) > 0 and evidence_score < 0.5 do
-      [%{
-        type: :brand_unverified,
-        severity: :medium,
-        description: "Brand authority claimed but statements unverified",
-        impact: 0.5
-      } | issues]
-    else
-      issues
-    end
+
+    issues =
+      if length(logos) > 0 and evidence_score < 0.5 do
+        [
+          %{
+            type: :brand_unverified,
+            severity: :medium,
+            description: "Brand authority claimed but statements unverified",
+            impact: 0.5
+          }
+          | issues
+        ]
+      else
+        issues
+      end
 
     issues
   end
@@ -381,30 +426,33 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
   # Calculate overall laundering score
   defp calculate_laundering_score(authority_score, evidence_score, issues) do
     # Base score: difference between authority and evidence
-    base_score = if authority_score > evidence_score do
-      (authority_score - evidence_score) * 1.2
-    else
-      0.0
-    end
+    base_score =
+      if authority_score > evidence_score do
+        (authority_score - evidence_score) * 1.2
+      else
+        0.0
+      end
 
     # Add impact from specific issues
-    issue_impact = issues
+    issue_impact =
+      issues
       |> Enum.map(& &1.impact)
       |> Enum.sum()
       |> Kernel./(max(length(issues), 1))
 
     # Weighted combination
-    combined_score = (base_score * 0.7) + (issue_impact * 0.3)
+    combined_score = base_score * 0.7 + issue_impact * 0.3
 
     # Apply threshold adjustments
-    adjusted_score = cond do
-      # High authority + very low evidence = severe laundering
-      authority_score > 0.8 and evidence_score < 0.2 -> max(combined_score, 0.85)
-      # Moderate authority + low evidence = likely laundering
-      authority_score > 0.6 and evidence_score < 0.3 -> max(combined_score, 0.65)
-      # Default
-      true -> combined_score
-    end
+    adjusted_score =
+      cond do
+        # High authority + very low evidence = severe laundering
+        authority_score > 0.8 and evidence_score < 0.2 -> max(combined_score, 0.85)
+        # Moderate authority + low evidence = likely laundering
+        authority_score > 0.6 and evidence_score < 0.3 -> max(combined_score, 0.65)
+        # Default
+        true -> combined_score
+      end
 
     min(adjusted_score, 1.0)
   end
@@ -426,21 +474,21 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     case risk_level do
       :high ->
         "High truth laundering risk: Visual presentation suggests authority " <>
-        "(#{round(authority_score * 100)}%) but evidence quality is poor " <>
-        "(#{round(evidence_score * 100)}%). Professional appearance may mislead viewers."
+          "(#{round(authority_score * 100)}%) but evidence quality is poor " <>
+          "(#{round(evidence_score * 100)}%). Professional appearance may mislead viewers."
 
       :medium ->
         "Moderate truth laundering detected: Visual authority " <>
-        "(#{round(authority_score * 100)}%) exceeds evidence quality " <>
-        "(#{round(evidence_score * 100)}%). Viewers should verify claims independently."
+          "(#{round(authority_score * 100)}%) exceeds evidence quality " <>
+          "(#{round(evidence_score * 100)}%). Viewers should verify claims independently."
 
       :low ->
         "Minor presentation-evidence gap: Visual design is somewhat more " <>
-        "authoritative than the evidence warrants. Exercise normal skepticism."
+          "authoritative than the evidence warrants. Exercise normal skepticism."
 
       :none ->
         "No significant truth laundering detected. Visual presentation " <>
-        "appropriately matches evidence quality."
+          "appropriately matches evidence quality."
     end
   end
 
@@ -449,19 +497,21 @@ defmodule Sparkline.Vision.Safety.TruthLauncher do
     text_parts = []
 
     # Get visible text
-    text_parts = if visible = Map.get(content, :visible_text) do
-      parts = extract_text_recursive(visible)
-      text_parts ++ parts
-    else
-      text_parts
-    end
+    text_parts =
+      if visible = Map.get(content, :visible_text) do
+        parts = extract_text_recursive(visible)
+        text_parts ++ parts
+      else
+        text_parts
+      end
 
     # Get caption if any
-    text_parts = if caption = Map.get(content, :caption) do
-      [caption | text_parts]
-    else
-      text_parts
-    end
+    text_parts =
+      if caption = Map.get(content, :caption) do
+        [caption | text_parts]
+      else
+        text_parts
+      end
 
     Enum.join(text_parts, " ")
   end

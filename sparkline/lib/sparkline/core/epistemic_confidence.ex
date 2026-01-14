@@ -97,7 +97,12 @@ defmodule Sparkline.Core.EpistemicConfidence do
     # Wave 4: Add coherence explanation when confidence differs
     epistemic_split =
       if abs(content_confidence - model_confidence) > 0.3 do
-        generate_confidence_split_explanation(content_confidence, model_confidence, features, context)
+        generate_confidence_split_explanation(
+          content_confidence,
+          model_confidence,
+          features,
+          context
+        )
       else
         nil
       end
@@ -481,9 +486,16 @@ defmodule Sparkline.Core.EpistemicConfidence do
       model_conf > content_conf + 0.3 ->
         # Model confident but content needs work
         missing = []
-        missing = if length(features[:hashtags] || []) == 0, do: ["hashtags" | missing], else: missing
+
+        missing =
+          if length(features[:hashtags] || []) == 0, do: ["hashtags" | missing], else: missing
+
         missing = if features[:length] < 50, do: ["more detail" | missing], else: missing
-        missing = if not Map.get(features, :has_call_to_action, false), do: ["clear CTA" | missing], else: missing
+
+        missing =
+          if not Map.get(features, :has_call_to_action, false),
+            do: ["clear CTA" | missing],
+            else: missing
 
         if Enum.empty?(missing) do
           "Analysis model is confident (#{Float.round(model_conf * 100, 0)}%) but content could be enhanced. Consider adding personality or unique perspective."

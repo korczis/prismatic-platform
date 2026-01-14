@@ -55,9 +55,14 @@ defmodule SparklineWeb.Router do
   """
 
   use SparklineWeb, :router
+  import Plug.Conn
 
   pipeline :api_spec do
     plug OpenApiSpex.Plug.PutApiSpec, module: SparklineWeb.ApiSpec
+  end
+
+  pipeline :swagger_ui_auth do
+    plug SparklineWeb.Plugs.SwaggerBasicAuth
   end
 
   pipeline :browser do
@@ -67,6 +72,31 @@ defmodule SparklineWeb.Router do
     plug :put_root_layout, html: {SparklineWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug :fetch_current_user
+  end
+
+  pipeline :require_authenticated_user do
+    plug :ensure_authenticated
+  end
+
+  defp fetch_current_user(conn, _opts) do
+    if user_token = get_session(conn, :user_token) do
+      user = Sparkline.Auth.get_user_by_session_token(user_token)
+      assign(conn, :current_user, user)
+    else
+      assign(conn, :current_user, nil)
+    end
+  end
+
+  defp ensure_authenticated(conn, _opts) do
+    if conn.assigns[:current_user] do
+      conn
+    else
+      conn
+      |> put_flash(:error, "You must be logged in to access this page")
+      |> redirect(to: "/auth/log-in")
+      |> halt()
+    end
   end
 
   pipeline :api do
@@ -77,8 +107,19 @@ defmodule SparklineWeb.Router do
     plug SparklineWeb.Plugs.ApiAuth
   end
 
+  pipeline :webhook do
+    plug :accepts, ["json"]
+    plug SparklineWeb.Plugs.CaptureRawBody
+  end
+
   pipeline :jwt_auth do
-    plug SparklineWeb.Plugs.JwtAuth
+    plug SparklineWeb.Plugs.JwtAuthWithCORS
+  end
+
+  # JWT auth with workspace loading for billing/workspace operations
+  pipeline :jwt_auth_with_workspace do
+    plug SparklineWeb.Plugs.JwtAuthWithCORS
+    plug SparklineWeb.Plugs.LoadWorkspaceWithCORS
   end
 
   pipeline :security do
@@ -109,37 +150,92 @@ defmodule SparklineWeb.Router do
 
   # Webhook endpoints (no auth, signature verification in controller)
   scope "/webhooks", SparklineWeb do
-    pipe_through :api
+    pipe_through :webhook
 
     post "/dodo", WebhookController, :dodo
     post "/aiad", WebhookController, :aiad
     get "/health", WebhookController, :health
+
+    # TEMPORARY: Test endpoint to verify Dodo configuration (REMOVE AFTER TESTING)
+    get "/test-dodo-config", Api.V1.DodoTestController, :test_config
   end
 
   # Billing webhook endpoints
   scope "/api/v1/billing/webhooks", SparklineWeb.Api.V1 do
-    pipe_through :api
+    pipe_through :webhook
 
     post "/dodo", BillingController, :process_dodo_webhook
+  end
+
+  # Credits webhook endpoints
+  scope "/api/v1/credits/webhooks", SparklineWeb.Api.V1 do
+    pipe_through :webhook
+
+    post "/credits", CreditsController, :webhook
   end
 
   scope "/", SparklineWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    # Landing page (classic controller, no LiveView)
+    get "/", PageController, :landing
+    get "/elegant", PageController, :landing_elegant
 
-    # Vision Analysis LiveView
+    # Test route for development (NO AUTH - REMOVE IN PRODUCTION)
+    # TODO: Remove these routes before deploying to production
+    get "/test", TestAppController, :index
+    post "/test/analyze", TestAppController, :analyze
+    post "/test/clear", TestAppController, :clear
+
+    # Authentication pages (no auth required)
+    scope "/auth" do
+      live "/sign-up", Auth.SignUpLive, :index
+      live "/log-in", Auth.LogInLive, :index
+      post "/register", UserSessionController, :register
+      post "/session", UserSessionController, :create
+      delete "/session", UserSessionController, :delete
+    end
+
+    # App pages (authentication required)
+    scope "/app" do
+      pipe_through :require_authenticated_user
+
+      # Classic controller routes (non-LiveView)
+      get "/", AppHomeController, :index
+      post "/analyze", AppAnalyzeController, :analyze
+      post "/clear", AppHomeController, :clear
+
+      # UI-based analysis with file upload
+      get "/ui", UIAppController, :index
+      post "/ui/analyze", UIAppController, :analyze
+      post "/ui/clear", UIAppController, :clear
+
+      live_session :authenticated,
+        on_mount: [{SparklineWeb.UserAuth, :ensure_authenticated}] do
+        live "/usage", App.UsageLive, :index
+        live "/subscription", App.SubscriptionLive, :index
+        live "/settings", App.SettingsLive, :index
+      end
+    end
+
+    # Legacy routes (keeping for compatibility)
+    get "/legacy", PageController, :home
     live "/vision", VisionUploadLive, :index
-
-    # Vision Results Demo (Progressive Disclosure UI)
     live "/vision/demo", VisionDemoLive, :index
   end
 
-  # OpenAPI documentation endpoints (no auth required for testing)
+  # OpenAPI documentation endpoints
   scope "/api" do
     pipe_through [:api, :api_spec]
 
+    # OpenAPI spec endpoint (no auth - publicly accessible)
     get "/openapi", OpenApiSpex.Plug.RenderSpec, []
+  end
+
+  # Swagger UI endpoint (protected with basic auth in production)
+  scope "/api" do
+    pipe_through [:api, :api_spec, :swagger_ui_auth]
+
     get "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
       path: "/api/openapi",
       swagger_ui_opts: %{
@@ -157,9 +253,12 @@ defmodule SparklineWeb.Router do
   # result in a new version (v2). See docs/api-versioning.md for policy.
 
   scope "/api/sparkline/v1", SparklineWeb do
-    pipe_through [:api, :api_spec]
+    pipe_through [:api, :api_spec, :api_auth]
 
     post "/analyze", SparklineAnalyzeController, :analyze
+
+    # Email testing endpoint
+    post "/test-email", EmailTestController, :send_test
   end
 
   # Future v2 support (when breaking changes are needed)
@@ -184,18 +283,30 @@ defmodule SparklineWeb.Router do
     end
   end
 
-  # Authenticated endpoints with JWT
+  # Authenticated endpoints with JWT (no workspace needed)
   scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
     pipe_through [:api, :api_spec, :security, :jwt_auth]
 
     # Auth endpoints requiring authentication
     post "/auth/logout", AuthController, :logout
 
-    # User profile management
+    # User profile management (no workspace needed)
     get "/me", UserController, :me
     put "/me", UserController, :update
     put "/me/password", UserController, :change_password
     delete "/me", UserController, :delete
+
+    # JWT-based analysis endpoint (frontend-friendly, no API key handling required)
+    post "/analyze_jwt", AnalysisController, :create_jwt
+  end
+
+  # Authenticated endpoints with JWT + Workspace context
+  scope "/api/v1", SparklineWeb.Api.V1, as: :api_v1 do
+    pipe_through [:api, :api_spec, :security, :jwt_auth_with_workspace]
+
+    # Simplified API key provisioning for Lovable integration
+    post "/sparkline_api_key", SparklineApiKeyController, :provision
+
 
     # Workspace management
     resources "/workspaces", WorkspaceController do
@@ -203,7 +314,15 @@ defmodule SparklineWeb.Router do
       resources "/api_keys", ApiKeyController
     end
 
-    # Billing management
+    # Credits management (requires workspace context) - JWT endpoints
+    scope "/credits" do
+      get "/packages", CreditsController, :packages
+      get "/balance", CreditsController, :balance
+      # User purchase endpoint (moved from API key auth)
+      post "/purchase", CreditsController, :purchase
+    end
+
+    # Billing management (requires workspace context) - JWT endpoints
     scope "/billing" do
       get "/subscription", BillingController, :subscription
       put "/subscription", BillingController, :update_subscription
@@ -214,17 +333,23 @@ defmodule SparklineWeb.Router do
       get "/invoices/:id", BillingController, :invoice
       get "/reconciliation", BillingController, :reconciliation_report
 
+      # User checkout endpoint (moved from API key auth)
+      post "/checkout", BillingController, :create_checkout_session
+
       # Payment methods
       get "/payment_methods", BillingController, :payment_methods
       post "/payment_methods", BillingController, :add_payment_method
       delete "/payment_methods/:id", BillingController, :remove_payment_method
       put "/payment_methods/:id/default", BillingController, :set_default_payment_method
 
-      # Checkout and portal
-      post "/checkout", BillingController, :create_checkout_session
+      # Portal (JWT auth for customer portal)
       post "/portal", BillingController, :create_portal_session
       get "/plans", BillingController, :plans
     end
+
+    # Analysis history endpoints (JWT auth with workspace context)
+    get "/history", AnalysisHistoryController, :index
+    delete "/history/:id", AnalysisHistoryController, :delete
   end
 
   # Authenticated API endpoints
@@ -271,6 +396,16 @@ defmodule SparklineWeb.Router do
       post "/sparkline_console/logout", DevSparklineConsoleController, :logout
       post "/sparkline_console/grant_100", DevSparklineConsoleController, :grant_100
       post "/sparkline_console/analyze", DevSparklineConsoleController, :analyze
+
+      # UI Playground Routes - DEV ONLY
+      # Pure HEEx templates with Prismatic UI components for layout/spacing tuning
+      # NO authentication, NO database calls, hardcoded mock data only
+      get "/ui/landing", DevUIController, :landing
+      get "/ui/landing-alt", DevUIController, :landing_alt
+      get "/ui/auth", DevUIController, :auth
+      get "/ui/app", DevUIController, :app
+      get "/ui/analyze", DevUIController, :analyze
+      get "/ui/components", DevUIController, :components
     end
 
     # Development API endpoints for Swagger UI testing
@@ -291,6 +426,17 @@ defmodule SparklineWeb.Router do
       post "/generate_invoice", BillingSandboxController, :generate_invoice
       post "/simulate_usage", BillingSandboxController, :simulate_usage
       post "/reset_subscription", BillingSandboxController, :reset_subscription
+    end
+
+    # Development credit granting endpoint for Swagger UI testing (JWT auth required)
+    # CRITICAL: This endpoint is ONLY available in dev/staging environments
+    # Production access is blocked at multiple levels for safety
+    if Application.compile_env(:sparkline, :environment, :dev) in [:dev, :staging, :test] do
+      scope "/api/v1/dev/credits", SparklineWeb.Api.V1.Dev do
+        pipe_through [:api, :api_spec, :jwt_auth_with_workspace]
+
+        post "/grant", CreditsController, :grant
+      end
     end
 
     # Mailbox Preview needs to be in separate scope without the SparklineWeb alias

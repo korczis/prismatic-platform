@@ -13,7 +13,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
   describe "Platform-Specific Heuristics - LinkedIn" do
     test "optimizes for professional content with optimal word count" do
       features = %{
-        text: String.duplicate("Professional insights about industry growth and innovation. ", 20),
+        text:
+          String.duplicate("Professional insights about industry growth and innovation. ", 20),
         word_count: 160
       }
 
@@ -29,8 +30,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       # Check for length optimization factor
       assert Enum.any?(linkedin_lens.algorithm_factors, fn factor ->
-        factor.type == "length_optimal"
-      end)
+               factor.type == "length_optimal"
+             end)
     end
 
     test "detects LinkedIn bullet points and list structures" do
@@ -51,8 +52,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       linkedin_lens = result.platform_lens["linkedin"]
 
       assert Enum.any?(linkedin_lens.algorithm_factors, fn factor ->
-        factor.type == "list_structure"
-      end)
+               factor.type == "list_structure"
+             end)
     end
 
     test "penalizes LinkedIn content outside optimal length range" do
@@ -67,9 +68,10 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       linkedin_lens = result.platform_lens["linkedin"]
 
       assert linkedin_lens.reach_score < 0.5
+
       assert Enum.any?(linkedin_lens.algorithm_factors, fn factor ->
-        factor.type == "length_suboptimal"
-      end)
+               factor.type == "length_suboptimal"
+             end)
     end
   end
 
@@ -86,9 +88,10 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       x_lens = result.platform_lens["x"]
 
       assert x_lens.reach_score > 0.6
+
       assert Enum.any?(x_lens.algorithm_factors, fn factor ->
-        factor.type == "length_optimal" and factor.strength > 0.8
-      end)
+               factor.type == "length_optimal" and factor.strength > 0.8
+             end)
     end
 
     test "detects contrarian framing for X engagement" do
@@ -117,8 +120,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       x_lens = result.platform_lens["x"]
 
       assert Enum.any?(x_lens.algorithm_factors, fn factor ->
-        factor.type == "engagement_hook"
-      end)
+               factor.type == "engagement_hook"
+             end)
     end
   end
 
@@ -135,13 +138,14 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       instagram_lens = result.platform_lens["instagram"]
 
       assert Enum.any?(instagram_lens.algorithm_factors, fn factor ->
-        factor.type == "emoji_optimization"
-      end)
+               factor.type == "emoji_optimization"
+             end)
     end
 
     test "validates hashtag strategy in discovery sweet spot" do
       features = %{
-        text: "Check out this view! #travel #wanderlust #nature #photography #explore #adventure #sunset",
+        text:
+          "Check out this view! #travel #wanderlust #nature #photography #explore #adventure #sunset",
         word_count: 10
       }
 
@@ -151,8 +155,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       instagram_lens = result.platform_lens["instagram"]
 
       assert Enum.any?(instagram_lens.algorithm_factors, fn factor ->
-        factor.type == "hashtag_strategy"
-      end)
+               factor.type == "hashtag_strategy"
+             end)
     end
 
     test "penalizes excessive emojis" do
@@ -184,8 +188,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       tiktok_lens = result.platform_lens["tiktok"]
 
       assert Enum.any?(tiktok_lens.algorithm_factors, fn factor ->
-        factor.type == "scroll_stopper" and factor.strength > 0.8
-      end)
+               factor.type == "scroll_stopper" and factor.strength > 0.8
+             end)
     end
 
     test "identifies trending format alignment" do
@@ -200,8 +204,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       tiktok_lens = result.platform_lens["tiktok"]
 
       assert Enum.any?(tiktok_lens.algorithm_factors, fn factor ->
-        factor.type == "trend_alignment"
-      end)
+               factor.type == "trend_alignment"
+             end)
     end
 
     test "rewards novelty and urgency keywords" do
@@ -222,18 +226,19 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
   describe "Platform-Specific Heuristics - Threads" do
     test "optimizes for conversational tone" do
       features = %{
-        text: "Just had an interesting thought about the future of social media. What do you think - are we heading in the right direction?",
+        text:
+          "Just had an interesting thought about the future of social media. What do you think - are we heading in the right direction?",
         word_count: 22
       }
 
-      platform_gates = %{platform_scores: %{"threads" => 0.75}}
+      platform_gates = %{platform_scores: %{"facebook" => 0.75}}
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
-      threads_lens = result.platform_lens["threads"]
+      threads_lens = result.platform_lens["facebook"]
 
       assert Enum.any?(threads_lens.algorithm_factors, fn factor ->
-        factor.type == "conversation_starter"
-      end)
+               factor.type == "conversation_starter"
+             end)
     end
 
     test "validates optimal length for Threads (100-500 chars)" do
@@ -242,26 +247,27 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
         word_count: 30
       }
 
-      platform_gates = %{platform_scores: %{"threads" => 0.8}}
+      platform_gates = %{platform_scores: %{"facebook" => 0.8}}
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.6, :post)
-      threads_lens = result.platform_lens["threads"]
+      threads_lens = result.platform_lens["facebook"]
 
       assert Enum.any?(threads_lens.algorithm_factors, fn factor ->
-        factor.type == "length_optimal"
-      end)
+               factor.type == "length_optimal"
+             end)
     end
 
     test "rewards personal voice markers" do
       features = %{
-        text: "I've been thinking about this a lot lately. My experience has shown me that we need change.",
+        text:
+          "I've been thinking about this a lot lately. My experience has shown me that we need change.",
         word_count: 17
       }
 
-      platform_gates = %{platform_scores: %{"threads" => 0.7}}
+      platform_gates = %{platform_scores: %{"facebook" => 0.7}}
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.7, :post)
-      threads_lens = result.platform_lens["threads"]
+      threads_lens = result.platform_lens["facebook"]
 
       assert threads_lens.reach_score > 0.5
     end
@@ -274,9 +280,12 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       # Mix of good and poor platforms
       platform_gates = %{
         platform_scores: %{
-          "linkedin" => 0.8,  # Good
-          "x" => 0.2,         # Poor (< 0.35)
-          "instagram" => 0.7  # Good
+          # Good
+          "linkedin" => 0.8,
+          # Poor (< 0.35)
+          "x" => 0.2,
+          # Good
+          "instagram" => 0.7
         }
       }
 
@@ -326,7 +335,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
     test "normalizes scores to 0.0-1.0 range" do
       features = %{text: "Test", word_count: 1}
-      platform_gates = %{platform_scores: %{"x" => 100.0}}  # Intentionally out of range
+      # Intentionally out of range
+      platform_gates = %{platform_scores: %{"x" => 100.0}}
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
 
@@ -343,6 +353,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
   describe "Analysis Functions" do
     test "detect_primary_tension identifies controversy" do
       features = %{text: "Content", word_count: 1}
+
       epistemic = %{
         controversy_score: 0.85,
         claim_strength: 0.3,
@@ -350,6 +361,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
         # Add evidence to avoid it overriding controversy
         evidence: %{sources: ["source1", "source2", "source3", "source4"]}
       }
+
       platform_gates = %{platform_scores: %{"x" => 0.7}}
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.5, :post)
@@ -359,6 +371,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
     test "detect_primary_tension identifies strong claims" do
       features = %{text: "Strong claim", word_count: 2}
+
       epistemic = %{
         controversy_score: 0.3,
         claim_strength: 0.9,
@@ -366,6 +379,7 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
         # Add evidence to avoid it overriding claims
         evidence: %{sources: ["source1", "source2", "source3", "source4"]}
       }
+
       platform_gates = %{platform_scores: %{"linkedin" => 0.8}}
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.7, :post)
@@ -375,12 +389,14 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
     test "detect_primary_tension identifies evidence issues" do
       features = %{text: "Unsupported claim", word_count: 2}
+
       epistemic = %{
         controversy_score: 0.2,
         claim_strength: 0.3,
         evidence: %{},
         confidence: 0.3
       }
+
       platform_gates = %{platform_scores: %{"instagram" => 0.6}}
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.3, :post)
@@ -393,12 +409,14 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       platform_gates = %{platform_scores: %{"x" => 0.9}}
 
       # High divergence case (need larger gap for high divergence)
-      epistemic_high = %{confidence: 0.05}  # 0.7 - 0.05 = 0.65 > 0.6
+      # 0.7 - 0.05 = 0.65 > 0.6
+      epistemic_high = %{confidence: 0.05}
       result_high = AlgorithmicLens.build(features, platform_gates, epistemic_high, 0.05, :post)
       assert String.contains?(result_high.summary.disclaimer, "High divergence")
 
       # Low divergence case
-      epistemic_low = %{confidence: 0.6}  # 0.7 - 0.6 = 0.1 < 0.3
+      # 0.7 - 0.6 = 0.1 < 0.3
+      epistemic_low = %{confidence: 0.6}
       result_low = AlgorithmicLens.build(features, platform_gates, epistemic_low, 0.6, :post)
       assert String.contains?(result_low.summary.disclaimer, "Minimal divergence")
     end
@@ -411,9 +429,10 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.2, :post)
 
       x_conflicts = result.platform_lens["x"].epistemic_conflicts
+
       assert Enum.any?(x_conflicts, fn conflict ->
-        conflict.conflict == "confidence_mismatch"
-      end)
+               conflict.conflict == "confidence_mismatch"
+             end)
     end
 
     test "build_conflicts includes threshold references" do
@@ -455,7 +474,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
     end
 
     test "handles missing text in features" do
-      features = %{word_count: 10}  # No text field
+      # No text field
+      features = %{word_count: 10}
       platform_gates = %{platform_scores: %{"linkedin" => 0.7}}
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
@@ -467,10 +487,12 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
     test "handles malformed platform names" do
       features = %{text: "Test", word_count: 1}
+
       platform_gates = %{
         platform_scores: %{
           "unknown_platform" => 0.7,
-          123 => 0.8  # Invalid key type
+          # Invalid key type
+          123 => 0.8
         }
       }
 
@@ -495,7 +517,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
     test "handles out-of-range confidence scores" do
       features = %{text: "Test", word_count: 1}
       platform_gates = %{platform_scores: %{"x" => 0.7}}
-      epistemic = %{confidence: 150.0}  # Way out of range
+      # Way out of range
+      epistemic = %{confidence: 150.0}
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 150.0, :post)
 
@@ -504,7 +527,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
     end
 
     test "handles NaN values gracefully" do
-      features = %{text: "Test", word_count: 0}  # Could cause division by zero
+      # Could cause division by zero
+      features = %{text: "Test", word_count: 0}
       platform_gates = %{platform_scores: %{}}
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, %{}, 0.5, :post)
@@ -562,8 +586,10 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       # Test poor platform filtering
       platform_gates = %{
         platform_scores: %{
-          "linkedin" => 0.2,  # Below poor threshold (0.35)
-          "x" => 0.4          # Above poor threshold
+          # Below poor threshold (0.35)
+          "linkedin" => 0.2,
+          # Above poor threshold
+          "x" => 0.4
         }
       }
 
@@ -597,10 +623,11 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
         platform_scores: %{
           "linkedin" => 0.7,
           "x" => 0.8,
-          "twitter" => 0.75,  # Legacy alias
+          # Legacy alias
+          "twitter" => 0.75,
           "instagram" => 0.6,
           "tiktok" => 0.65,
-          "threads" => 0.7
+          "facebook" => 0.7
         }
       }
 
@@ -628,9 +655,12 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
 
       # Test different score ranges
       test_cases = [
-        {0.8, :high},    # >= 0.7
-        {0.5, :medium},  # >= 0.4 and < 0.7
-        {0.2, :low}      # < 0.4
+        # >= 0.7
+        {0.8, :high},
+        # >= 0.4 and < 0.7
+        {0.5, :medium},
+        # < 0.4
+        {0.2, :low}
       ]
 
       Enum.each(test_cases, fn {score_modifier, expected_risk} ->
@@ -650,7 +680,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       # Use a longer text to ensure higher platform score
       features = %{text: "This is a longer test post with more content", word_count: 9}
       platform_gates = %{platform_scores: %{"x" => 0.95}}
-      epistemic = %{confidence: 0.05}  # Very low confidence to ensure high divergence
+      # Very low confidence to ensure high divergence
+      epistemic = %{confidence: 0.05}
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.05, :post)
 
@@ -673,18 +704,39 @@ defmodule Sparkline.Analysis.AlgorithmicLensTest do
       ]
 
       Enum.each(test_cases, fn {tension_type, score_value, expected_text} ->
-        epistemic = case tension_type do
-          :controversy -> %{controversy_score: score_value, claim_strength: 0.2, evidence: %{sources: ["s1", "s2", "s3", "s4"]}}
-          :claims -> %{claim_strength: score_value, controversy_score: 0.2, evidence: %{sources: ["s1", "s2", "s3", "s4"]}}
-          :evidence -> %{evidence: %{}, controversy_score: 0.2, claim_strength: 0.2}
-          _ -> %{controversy_score: 0.2, claim_strength: 0.2, evidence: %{sources: ["s1", "s2", "s3", "s4"]}}
-        end
+        epistemic =
+          case tension_type do
+            :controversy ->
+              %{
+                controversy_score: score_value,
+                claim_strength: 0.2,
+                evidence: %{sources: ["s1", "s2", "s3", "s4"]}
+              }
 
-        features = case tension_type do
-          :nuance -> %{text: "Perhaps this might be the case", word_count: 7}
-          :format -> %{text: String.duplicate("x", 600), word_count: 600}
-          _ -> %{text: "Test content", word_count: 2}
-        end
+            :claims ->
+              %{
+                claim_strength: score_value,
+                controversy_score: 0.2,
+                evidence: %{sources: ["s1", "s2", "s3", "s4"]}
+              }
+
+            :evidence ->
+              %{evidence: %{}, controversy_score: 0.2, claim_strength: 0.2}
+
+            _ ->
+              %{
+                controversy_score: 0.2,
+                claim_strength: 0.2,
+                evidence: %{sources: ["s1", "s2", "s3", "s4"]}
+              }
+          end
+
+        features =
+          case tension_type do
+            :nuance -> %{text: "Perhaps this might be the case", word_count: 7}
+            :format -> %{text: String.duplicate("x", 600), word_count: 600}
+            _ -> %{text: "Test content", word_count: 2}
+          end
 
         platform_gates = %{platform_scores: %{"x" => 0.8}}
 

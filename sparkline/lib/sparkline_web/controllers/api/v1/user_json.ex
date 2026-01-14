@@ -4,19 +4,14 @@ defmodule SparklineWeb.Api.V1.UserJSON do
   """
 
   alias Sparkline.Auth.User
-  alias Sparkline.Workspace.Workspace
 
   @doc """
-  Renders user profile with workspaces.
+  Renders user profile.
   """
-  def me(%{user: user, workspaces: workspaces}) do
+  def me(%{user: user}) do
     %{
       data: %{
-        user: user_data(user),
-        workspaces:
-          Enum.map(workspaces, fn {workspace, role} ->
-            workspace_data(workspace, role)
-          end)
+        user: user_data(user)
       }
     }
   end
@@ -57,14 +52,4 @@ defmodule SparklineWeb.Api.V1.UserJSON do
     }
   end
 
-  defp workspace_data(%Workspace{} = workspace, role) do
-    %{
-      id: workspace.id,
-      name: workspace.name,
-      slug: workspace.slug,
-      role: role,
-      subscription_plan: workspace.subscription_plan,
-      trial_ends_at: workspace.trial_expires_at
-    }
-  end
 end

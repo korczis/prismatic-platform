@@ -300,9 +300,9 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
       Repo.all(
         from i in Invoice,
           where: i.workspace_id == ^workspace.id,
-          where: i.created_at >= ^start_date,
-          where: i.created_at <= ^end_date,
-          order_by: [desc: i.created_at]
+          where: i.inserted_at >= ^start_date,
+          where: i.inserted_at <= ^end_date,
+          order_by: [desc: i.inserted_at]
       )
 
     {:ok, invoices}
@@ -585,11 +585,9 @@ defmodule Sparkline.Billing.Providers.LemonSqueezy do
 
   defp get_stub_plan_amount(plan_id) do
     case plan_id do
-      id when id in ["free", "prod_free"] -> Decimal.new("0")
-      id when id in ["starter", "prod_starter"] -> Decimal.new("29")
-      id when id in ["professional", "prod_professional"] -> Decimal.new("99")
-      id when id in ["enterprise", "prod_enterprise"] -> Decimal.new("299")
-      _ -> Decimal.new("0")
+      id when id in ["basic", "prod_basic"] -> Decimal.new("10")
+      id when id in ["standard", "prod_standard"] -> Decimal.new("30")
+      _ -> Decimal.new("10")
     end
   end
 

@@ -33,9 +33,10 @@ defmodule Sparkline.Quality.PlatformGatesCoherenceTest do
 
       # Verify edits do not contain the problematic suggestion
       x_edits = get_in(analysis_result, [:platform_gates, :platform_specific_edits, "x"]) || []
+
       refute Enum.any?(x_edits, fn edit ->
-        String.contains?(edit, "Consider different platform - low compatibility score")
-      end)
+               String.contains?(edit, "Consider different platform - low compatibility score")
+             end)
     end
 
     test "Case B: platform_score = 0.30 for 'linkedin' => edits MUST include 'Consider different platform'" do
@@ -52,7 +53,8 @@ defmodule Sparkline.Quality.PlatformGatesCoherenceTest do
             "linkedin" => [
               "Add professional insights",
               "Include industry context",
-              "Consider different platform - low compatibility score"  # This SHOULD be here
+              # This SHOULD be here
+              "Consider different platform - low compatibility score"
             ]
           }
         }
@@ -62,10 +64,12 @@ defmodule Sparkline.Quality.PlatformGatesCoherenceTest do
       assert validated_result == analysis_result
 
       # Verify edits DO contain the suggestion for low scores
-      linkedin_edits = get_in(analysis_result, [:platform_gates, :platform_specific_edits, "linkedin"]) || []
+      linkedin_edits =
+        get_in(analysis_result, [:platform_gates, :platform_specific_edits, "linkedin"]) || []
+
       assert Enum.any?(linkedin_edits, fn edit ->
-        String.contains?(edit, "Consider different platform - low compatibility score")
-      end)
+               String.contains?(edit, "Consider different platform - low compatibility score")
+             end)
     end
 
     test "detects contradiction when 'Reasonable fit' reasoning conflicts with 'Consider different platform' edit" do
@@ -81,7 +85,8 @@ defmodule Sparkline.Quality.PlatformGatesCoherenceTest do
           platform_specific_edits: %{
             "instagram" => [
               "Add visual elements",
-              "Consider different platform - low compatibility score"  # CONTRADICTION!
+              # CONTRADICTION!
+              "Consider different platform - low compatibility score"
             ]
           }
         }
@@ -90,10 +95,16 @@ defmodule Sparkline.Quality.PlatformGatesCoherenceTest do
       {:error, %{contradictions: issues}} = CoherenceValidator.validate_coherence(analysis_result)
 
       # Should detect platform edits threshold contradiction
-      contradiction_issue = Enum.find(issues, &(&1.type == :platform_edits_threshold_contradiction))
+      contradiction_issue =
+        Enum.find(issues, &(&1.type == :platform_edits_threshold_contradiction))
+
       assert contradiction_issue != nil
       assert contradiction_issue.platform == "instagram"
-      assert String.contains?(contradiction_issue.issue, "good fit but edits suggest switching platforms")
+
+      assert String.contains?(
+               contradiction_issue.issue,
+               "good fit but edits suggest switching platforms"
+             )
     end
 
     test "no contradiction when low score reasoning aligns with 'Consider different platform' edit" do
@@ -110,7 +121,8 @@ defmodule Sparkline.Quality.PlatformGatesCoherenceTest do
             "tiktok" => [
               "Add trending hashtags",
               "Create engaging hook",
-              "Consider different platform - low compatibility score"  # This is OK for low scores
+              # This is OK for low scores
+              "Consider different platform - low compatibility score"
             ]
           }
         }
@@ -123,11 +135,16 @@ defmodule Sparkline.Quality.PlatformGatesCoherenceTest do
     test "threshold consistency across all platforms" do
       # Test all major platforms with the 0.35 threshold
       platforms_and_scores = [
-        {"x", 0.36},          # Just above threshold - should NOT suggest switching
-        {"instagram", 0.34},  # Just below threshold - should suggest switching
-        {"linkedin", 0.35},   # Exactly at threshold - should NOT suggest switching
-        {"threads", 0.25},    # Well below threshold - should suggest switching
-        {"tiktok", 0.40}      # Well above threshold - should NOT suggest switching
+        # Just above threshold - should NOT suggest switching
+        {"x", 0.36},
+        # Just below threshold - should suggest switching
+        {"instagram", 0.34},
+        # Exactly at threshold - should NOT suggest switching
+        {"linkedin", 0.35},
+        # Well below threshold - should suggest switching
+        {"threads", 0.25},
+        # Well above threshold - should NOT suggest switching
+        {"tiktok", 0.40}
       ]
 
       for {platform, score} <- platforms_and_scores do
@@ -138,17 +155,19 @@ defmodule Sparkline.Quality.PlatformGatesCoherenceTest do
             platform_analyses: %{
               platform => %{
                 total_score: score,
-                reasoning: if(should_suggest_switching,
-                  do: "Limited compatibility with #{platform} format",
-                  else: "Reasonable fit for #{platform} platform"
-                )
+                reasoning:
+                  if(should_suggest_switching,
+                    do: "Limited compatibility with #{platform} format",
+                    else: "Reasonable fit for #{platform} platform"
+                  )
               }
             },
             platform_specific_edits: %{
-              platform => if(should_suggest_switching,
-                do: ["Consider different platform - low compatibility score"],
-                else: ["Optimize content formatting"]
-              )
+              platform =>
+                if(should_suggest_switching,
+                  do: ["Consider different platform - low compatibility score"],
+                  else: ["Optimize content formatting"]
+                )
             }
           }
         }
@@ -156,17 +175,20 @@ defmodule Sparkline.Quality.PlatformGatesCoherenceTest do
         {:ok, validated_result} = CoherenceValidator.validate_coherence(analysis_result)
         assert validated_result == analysis_result
 
-        edits = get_in(analysis_result, [:platform_gates, :platform_specific_edits, platform]) || []
-        has_switch_suggestion = Enum.any?(edits, fn edit ->
-          String.contains?(edit, "Consider different platform - low compatibility score")
-        end)
+        edits =
+          get_in(analysis_result, [:platform_gates, :platform_specific_edits, platform]) || []
+
+        has_switch_suggestion =
+          Enum.any?(edits, fn edit ->
+            String.contains?(edit, "Consider different platform - low compatibility score")
+          end)
 
         if should_suggest_switching do
           assert has_switch_suggestion,
-            "Platform #{platform} with score #{score} should suggest switching but doesn't"
+                 "Platform #{platform} with score #{score} should suggest switching but doesn't"
         else
           refute has_switch_suggestion,
-            "Platform #{platform} with score #{score} should NOT suggest switching but does"
+                 "Platform #{platform} with score #{score} should NOT suggest switching but does"
         end
       end
     end

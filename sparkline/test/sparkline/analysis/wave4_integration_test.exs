@@ -13,7 +13,8 @@ defmodule Sparkline.Analysis.Wave4IntegrationTest do
       # Classic Instagram aesthetic caption
       analysis = %Analysis{
         workspace_id: "test",
-        input_content: "Sundays are for self-care ✨💕 Taking time to recharge and reset for the week ahead 🌸 #selfcare #sundayvibes #wellness #mindfulness #selflove",
+        input_content:
+          "Sundays are for self-care ✨💕 Taking time to recharge and reset for the week ahead 🌸 #selfcare #sundayvibes #wellness #mindfulness #selflove",
         input_type: "text",
         analysis_type: "core",
         input_metadata: %{
@@ -29,7 +30,7 @@ defmodule Sparkline.Analysis.Wave4IntegrationTest do
 
       # Check epistemic warnings
       assert result.epistemic_warnings == [] or
-             not Enum.any?(result.epistemic_warnings, &String.contains?(&1, "INSUFFICIENT"))
+               not Enum.any?(result.epistemic_warnings, &String.contains?(&1, "INSUFFICIENT"))
 
       # Platform gates should recognize Instagram
       if result.platform_gates do
@@ -44,7 +45,8 @@ defmodule Sparkline.Analysis.Wave4IntegrationTest do
       # Typical engaging X post
       analysis = %Analysis{
         workspace_id: "test",
-        input_content: "The best code is no code. The second best is well-documented code. Everything else is technical debt waiting to happen.",
+        input_content:
+          "The best code is no code. The second best is well-documented code. Everything else is technical debt waiting to happen.",
         input_type: "text",
         analysis_type: "core",
         input_metadata: %{
@@ -177,7 +179,7 @@ defmodule Sparkline.Analysis.Wave4IntegrationTest do
         {"instagram", "Beach day! 🏖️ #summer #beach #vibes #sunshine #ocean"},
         {"x", "Ship fast, learn faster."},
         {"tiktok", "Wait for it... 😱 #fyp #viral"},
-        {"threads", "What's everyone reading this week? 📚"}
+        {"facebook", "What's everyone reading this week? 📚"}
       ]
 
       for {platform, content} <- test_cases do
@@ -195,9 +197,9 @@ defmodule Sparkline.Analysis.Wave4IntegrationTest do
 
         # Should not have insufficient signal warnings
         refute Enum.any?(result.epistemic_warnings || [], fn warning ->
-          String.contains?(warning, "INSUFFICIENT SIGNAL")
-        end),
-        "Platform #{platform} incorrectly triggered insufficient signal"
+                 String.contains?(warning, "INSUFFICIENT SIGNAL")
+               end),
+               "Platform #{platform} incorrectly triggered insufficient signal"
       end
     end
   end
@@ -236,8 +238,8 @@ defmodule Sparkline.Analysis.Wave4IntegrationTest do
           if hashtag_suggestion do
             # Verify it matches platform expectations
             assert String.contains?(hashtag_suggestion, "#{min_tags}") or
-                   String.contains?(hashtag_suggestion, "#{max_tags}") or
-                   String.contains?(hashtag_suggestion, "hashtag"),
+                     String.contains?(hashtag_suggestion, "#{max_tags}") or
+                     String.contains?(hashtag_suggestion, "hashtag"),
                    message
           end
         end
@@ -246,7 +248,8 @@ defmodule Sparkline.Analysis.Wave4IntegrationTest do
 
     test "Emoji usage assessment is platform-aware" do
       # More balanced emoji content with better substance
-      emoji_content = "Living my best life! 💕✨ Taking time to appreciate the little things that make each day special 🌟 #lifestyle #happiness #gratitude"
+      emoji_content =
+        "Living my best life! 💕✨ Taking time to appreciate the little things that make each day special 🌟 #lifestyle #happiness #gratitude"
 
       # Test Instagram (should be positive)
       instagram_analysis = %Analysis{
@@ -264,7 +267,9 @@ defmodule Sparkline.Analysis.Wave4IntegrationTest do
       assert instagram_result.confidence_score > 0.4
 
       # Test LinkedIn (should be less positive for emoji content)
-      linkedin_content = "Living my best life! 💕✨🌟💫🎉 Professional growth happens when we celebrate wins #business #leadership"
+      linkedin_content =
+        "Living my best life! 💕✨🌟💫🎉 Professional growth happens when we celebrate wins #business #leadership"
+
       linkedin_analysis = %Analysis{
         workspace_id: "test",
         input_content: linkedin_content,

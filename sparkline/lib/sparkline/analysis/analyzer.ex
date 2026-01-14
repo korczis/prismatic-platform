@@ -70,12 +70,13 @@ defmodule Sparkline.Analysis.Analyzer do
   """
   def analyze_core(%Analysis{} = analysis) do
     # Determine content mode early for proper scoring strategy
-    {:ok, content_mode} = ContentModeClassifier.classify(%{
-      has_image: analysis.input_type in ["image", "combined"],
-      input_type: analysis.input_type,
-      input_content: analysis.input_content,
-      input_metadata: analysis.input_metadata
-    })
+    {:ok, content_mode} =
+      ContentModeClassifier.classify(%{
+        has_image: analysis.input_type in ["image", "combined"],
+        input_type: analysis.input_type,
+        input_content: analysis.input_content,
+        input_metadata: analysis.input_metadata
+      })
 
     # Check if vision analysis is needed
     vision_result =
@@ -84,14 +85,33 @@ defmodule Sparkline.Analysis.Analyzer do
           # Run vision analysis with base epistemic confidence from text
           base_confidence = if analysis.input_content, do: 0.65, else: 0.5
 
-          # Fix: Properly resolve :auto provider based on API key availability
+          # ENFORCEMENT: Anthropic Claude Vision ONLY - NO other providers allowed
           vision_provider =
             case analysis.input_metadata["vision_provider"] do
-              "anthropic" -> :anthropic
-              "openai" -> :openai
-              "auto" -> determine_best_vision_provider()
-              nil -> determine_best_vision_provider()
-              _ -> determine_best_vision_provider()
+              "anthropic" ->
+                :anthropic
+
+              "openai" ->
+                Logger.error(
+                  "OpenAI provider BLOCKED per security policy - only Anthropic allowed"
+                )
+
+                raise "OpenAI provider STRICTLY PROHIBITED - Anthropic Claude Vision ONLY"
+
+              # Will enforce Anthropic only
+              "auto" ->
+                determine_best_vision_provider()
+
+              # Will enforce Anthropic only
+              nil ->
+                determine_best_vision_provider()
+
+              other ->
+                Logger.error(
+                  "Unknown vision provider '#{other}' BLOCKED - only Anthropic allowed"
+                )
+
+                raise "Vision provider '#{other}' STRICTLY PROHIBITED - Anthropic Claude Vision ONLY"
             end
 
           Vision.Analyzer.analyze(
@@ -111,17 +131,29 @@ defmodule Sparkline.Analysis.Analyzer do
       end
 
     # Determine vision status for scoring strategy
-    vision_status = case vision_result do
-      {:ok, _} -> :ok
-      {:error, {:vision_failed, reason}} ->
-        cond do
-          String.contains?(reason, ["unavailable", "not available"]) -> :provider_unavailable
-          String.contains?(reason, "timeout") -> :timeout
-          String.contains?(reason, ["key", "authentication", "unauthorized"]) -> :provider_unavailable
-          true -> :failed
-        end
-      _ -> :not_applicable
-    end
+    vision_status =
+      case vision_result do
+        {:ok, _} ->
+          :ok
+
+        {:error, {:vision_failed, reason}} ->
+          cond do
+            String.contains?(reason, ["unavailable", "not available"]) ->
+              :provider_unavailable
+
+            String.contains?(reason, "timeout") ->
+              :timeout
+
+            String.contains?(reason, ["key", "authentication", "unauthorized"]) ->
+              :provider_unavailable
+
+            true ->
+              :failed
+          end
+
+        _ ->
+          :not_applicable
+      end
 
     # CORE-ONLY: No lite baseline processing
     # All analyses run only CORE pipeline
@@ -148,9 +180,10 @@ defmodule Sparkline.Analysis.Analyzer do
       {:ok, validated_input} ->
         # Extract features (reuse from LITE baseline)
         # Wave 4 fix: Include content and platform for epistemic checks
-        features = extract_features(analysis.input_content)
-        |> Map.put(:content, analysis.input_content || "")
-        |> Map.put(:platform, get_in(analysis.input_metadata, ["platform"]) || "unknown")
+        features =
+          extract_features(analysis.input_content)
+          |> Map.put(:content, analysis.input_content || "")
+          |> Map.put(:platform, get_in(analysis.input_metadata, ["platform"]) || "unknown")
 
         # Detect weak signals
         weak_signals = WeakSignalDetector.detect(analysis.input_content, features)
@@ -164,9 +197,10 @@ defmodule Sparkline.Analysis.Analyzer do
             result = CoreEngine.analyze(validated_input, features, weak_signals)
 
             # Add content mode and vision status to result
-            result = result
-            |> Map.put(:content_mode, content_mode)
-            |> Map.put(:vision_status, vision_status)
+            result =
+              result
+              |> Map.put(:content_mode, content_mode)
+              |> Map.put(:vision_status, vision_status)
 
             # Add vision analysis results if present
             result =
@@ -186,15 +220,20 @@ defmodule Sparkline.Analysis.Analyzer do
                     reason: reason,
                     has_image: true,
                     content_mode: content_mode,
-                    fallback_mode: if(content_mode == :image_first, do: :image_aware, else: :text_only),
+                    fallback_mode:
+                      if(content_mode == :image_first, do: :image_aware, else: :text_only),
                     degradation_reason: categorize_vision_failure(reason)
                   })
                   |> Map.put(:has_vision, false)
-                  |> Map.put(:has_image, true)  # PRESERVE image presence
+                  # PRESERVE image presence
+                  |> Map.put(:has_image, true)
                   |> apply_vision_failure_scoring(content_mode, scoring_strategy)
                   |> Map.update(:epistemic_warnings, [], fn warnings ->
                     if content_mode == :image_first do
-                      ["Vision unavailable for image content: #{reason} (image-aware scoring applied)" | warnings]
+                      [
+                        "Vision unavailable for image content: #{reason} (image-aware scoring applied)"
+                        | warnings
+                      ]
                     else
                       ["Vision analysis unavailable: #{reason}" | warnings]
                     end
@@ -382,9 +421,10 @@ defmodule Sparkline.Analysis.Analyzer do
   # Merge vision analysis confidence with text analysis confidence
   defp update_confidence_with_vision(result, vision_data, scoring_strategy) do
     # Extract confidence from vision analysis
-    vision_confidence = get_in(vision_data, [:confidence]) ||
-                       get_in(vision_data, [:confidence, :final_confidence]) ||
-                       0.5
+    vision_confidence =
+      get_in(vision_data, [:confidence]) ||
+        get_in(vision_data, [:confidence, :final_confidence]) ||
+        0.5
 
     # Get existing confidence from text analysis
     text_confidence = result[:confidence_score] || 0.5
@@ -464,36 +504,26 @@ defmodule Sparkline.Analysis.Analyzer do
 
   defp categorize_vision_failure(_), do: :unknown_error
 
-
   # Determines the best available vision provider based on API key availability.
   #
-  # Priority:
-  # 1. OpenAI (if OPENAI_API_KEY is set)
-  # 2. Anthropic (if ANTHROPIC_API_KEY is set)
-  # 3. Default to OpenAI (for graceful degradation)
-  #
-  # This ensures :auto provider resolution works correctly and prevents
-  # the {:unsupported_vision_provider, :auto} error.
+  # ENFORCEMENT: Anthropic Claude Vision ONLY
+  # NO fallbacks, NO OpenAI, NO exceptions
+  # As per zero-tolerance requirement: Anthropic is the ONLY supported provider
   defp determine_best_vision_provider do
-    openai_key = System.get_env("OPENAI_API_KEY") || Application.get_env(:sparkline, :openai_api_key)
-    anthropic_key = System.get_env("ANTHROPIC_API_KEY") || Application.get_env(:sparkline, :anthropic_api_key)
+    anthropic_key =
+      System.get_env("ANTHROPIC_API_KEY") || Application.get_env(:sparkline, :anthropic_api_key)
 
-    cond do
-      # Prefer OpenAI if available (most stable)
-      openai_key && openai_key != "" ->
-        Logger.debug("Vision provider auto-resolved to :openai (API key available)")
-        :openai
+    # STRICT ENFORCEMENT: Only Anthropic is allowed
+    if anthropic_key && anthropic_key != "" do
+      Logger.debug("Vision provider ENFORCED to :anthropic (ONLY supported provider)")
+      :anthropic
+    else
+      # FAIL HARD: No API key means no vision analysis
+      Logger.error(
+        "Vision provider BLOCKED: ANTHROPIC_API_KEY required (OpenAI STRICTLY PROHIBITED)"
+      )
 
-      # Fall back to Anthropic if available
-      anthropic_key && anthropic_key != "" ->
-        Logger.debug("Vision provider auto-resolved to :anthropic (API key available)")
-        :anthropic
-
-      # Default to OpenAI for graceful degradation
-      # The provider itself will handle the missing API key error
-      true ->
-        Logger.debug("Vision provider auto-resolved to :openai (default fallback)")
-        :openai
+      raise "ANTHROPIC_API_KEY required - OpenAI provider STRICTLY PROHIBITED per security policy"
     end
   end
 end

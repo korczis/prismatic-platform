@@ -22,11 +22,12 @@ defmodule Sparkline.Vision.PerceptionIntegrationTest do
         image_data = <<137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13>>
 
         # Call perception with OpenAI provider
-        {:ok, result} = Perception.perceive(image_data,
-          vision_provider: :openai,
-          ocr_enabled: false,
-          vision_enabled: true
-        )
+        {:ok, result} =
+          Perception.perceive(image_data,
+            vision_provider: :openai,
+            ocr_enabled: false,
+            vision_enabled: true
+          )
 
         # Result should be a PerceptionResult struct
         assert %PerceptionResult{} = result
@@ -60,11 +61,12 @@ defmodule Sparkline.Vision.PerceptionIntegrationTest do
       try do
         image_data = <<137, 80, 78, 71, 13, 10, 26, 10>>
 
-        {:ok, result} = Perception.perceive(image_data,
-          vision_provider: :openai,
-          ocr_enabled: false,
-          vision_enabled: true
-        )
+        {:ok, result} =
+          Perception.perceive(image_data,
+            vision_provider: :openai,
+            ocr_enabled: false,
+            vision_enabled: true
+          )
 
         assert %PerceptionResult{} = result
 
@@ -73,8 +75,8 @@ defmodule Sparkline.Vision.PerceptionIntegrationTest do
 
         # Mock should indicate it's a mock
         assert result_map[:provider_metadata][:mock] == true ||
-               result_map[:scene_description] =~ "Mock" ||
-               result_map[:vision_confidence] == 0.0
+                 result_map[:scene_description] =~ "Mock" ||
+                 result_map[:vision_confidence] == 0.0
       after
         # Restore API key if it was set
         if original_key, do: System.put_env("OPENAI_API_KEY", original_key)
@@ -87,14 +89,15 @@ defmodule Sparkline.Vision.PerceptionIntegrationTest do
         image_data = <<137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13>>
 
         # Use the full analyzer pipeline
-        {:ok, analysis_result} = Analyzer.analyze(image_data,
-          base_epistemic_confidence: 0.75,
-          platform: :general,
-          epistemic_context: %{
-            caption: "Test image with text",
-            sources: ["test"]
-          }
-        )
+        {:ok, analysis_result} =
+          Analyzer.analyze(image_data,
+            base_epistemic_confidence: 0.75,
+            platform: :general,
+            epistemic_context: %{
+              caption: "Test image with text",
+              sources: ["test"]
+            }
+          )
 
         # Check that perception data includes extracted text
         assert analysis_result.perception
@@ -114,12 +117,13 @@ defmodule Sparkline.Vision.PerceptionIntegrationTest do
       image_data = <<137, 80, 78, 71, 13, 10, 26, 10>>
 
       # Even without API key, the perception module should build the prompt
-      {:ok, _result} = Perception.perceive(image_data,
-        vision_provider: :openai,
-        caption: "Test meme with important text",
-        ocr_enabled: false,
-        vision_enabled: true
-      )
+      {:ok, _result} =
+        Perception.perceive(image_data,
+          vision_provider: :openai,
+          caption: "Test meme with important text",
+          ocr_enabled: false,
+          vision_enabled: true
+        )
 
       # The prompt building happens internally, but we've verified it compiles
       # and includes the caption in the prompt construction
@@ -138,12 +142,13 @@ defmodule Sparkline.Vision.PerceptionIntegrationTest do
       if File.exists?(meme_path) and System.get_env("OPENAI_API_KEY") do
         {:ok, image_data} = File.read(meme_path)
 
-        {:ok, result} = Perception.perceive(image_data,
-          vision_provider: :openai,
-          caption: "Meme about sleeping naked and living longer",
-          ocr_enabled: false,
-          vision_enabled: true
-        )
+        {:ok, result} =
+          Perception.perceive(image_data,
+            vision_provider: :openai,
+            caption: "Meme about sleeping naked and living longer",
+            ocr_enabled: false,
+            vision_enabled: true
+          )
 
         result_map = PerceptionResult.to_map(result)
         extracted_text = result_map[:extracted_text] || ""
@@ -156,9 +161,11 @@ defmodule Sparkline.Vision.PerceptionIntegrationTest do
 
         # At least one of these phrases should be found
         expected_phrases = ["sleep", "naked", "women", "years", "longer", "live"]
-        found_any = Enum.any?(expected_phrases, fn phrase ->
-          String.contains?(downcase_text, phrase)
-        end)
+
+        found_any =
+          Enum.any?(expected_phrases, fn phrase ->
+            String.contains?(downcase_text, phrase)
+          end)
 
         assert found_any, "Expected to find meme text but got: #{extracted_text}"
 

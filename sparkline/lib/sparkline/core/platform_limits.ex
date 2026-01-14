@@ -16,7 +16,6 @@ defmodule Sparkline.Core.PlatformLimits do
   - LinkedIn: 3000 chars, 9 images, 1 video
   - Instagram: 2200 chars, 30 hashtags, 10 images
   - TikTok: 2200 chars, 100 hashtags, 1 video
-  - Threads: 500 chars, 4 images, 1 video
   - Facebook: 63206 chars, 10 hashtags, unlimited media
   """
 
@@ -57,15 +56,7 @@ defmodule Sparkline.Core.PlatformLimits do
       optimal_length: {50, 150},
       formats_to_avoid: ["horizontal video", "no audio"]
     },
-    threads: %{
-      characters: 500,
-      images: 4,
-      videos: 1,
-      hashtags: 5,
-      media_recommended: true,
-      optimal_length: {80, 300},
-      formats_to_avoid: ["excessive hashtags", "spam-like content"]
-    },
+    # threads removed - use facebook instead (backward compatibility via aliases)
     facebook: %{
       characters: 63206,
       images: :unlimited,
@@ -84,13 +75,59 @@ defmodule Sparkline.Core.PlatformLimits do
     "linkedin" => :linkedin,
     "instagram" => :instagram,
     "tiktok" => :tiktok,
-    "threads" => :threads,
+    # DEPRECATED: threads now maps to facebook
+    "threads" => :facebook,
     "facebook" => :facebook,
     "fb" => :facebook
   }
 
   @type platform :: :x | :linkedin | :instagram | :tiktok | :threads | :facebook
   @type limit_type :: :characters | :images | :videos | :hashtags
+
+  @doc """
+  Normalizes platform names to canonical form.
+  IMPORTANT: "threads" is deprecated and maps to "facebook"
+
+  ## Examples
+
+      iex> PlatformLimits.normalize_platform("threads")
+      "facebook"
+
+      iex> PlatformLimits.normalize_platform("facebook")
+      "facebook"
+
+      iex> PlatformLimits.normalize_platform("twitter")
+      "x"
+  """
+  @spec normalize_platform(String.t() | atom()) :: String.t() | atom()
+  def normalize_platform(platform) when is_binary(platform) do
+    case String.downcase(platform) do
+      "threads" ->
+        # Log telemetry for deprecated usage
+        require Logger
+        Logger.warning("Platform 'threads' is deprecated, using 'facebook' instead")
+        "facebook"
+
+      other ->
+        # Use existing alias resolution
+        case Map.get(@platform_aliases, other) do
+          nil -> other
+          aliased -> Atom.to_string(aliased)
+        end
+    end
+  end
+
+  def normalize_platform(platform) when is_atom(platform) do
+    case platform do
+      :threads ->
+        require Logger
+        Logger.warning("Platform :threads is deprecated, using :facebook instead")
+        :facebook
+
+      other ->
+        other
+    end
+  end
 
   @doc """
   Get all limits for a platform.
@@ -136,7 +173,8 @@ defmodule Sparkline.Core.PlatformLimits do
   def get_character_limit(platform) do
     case get_limits(platform) do
       %{characters: limit} -> limit
-      nil -> 5000  # Safe default for unknown platforms
+      # Safe default for unknown platforms
+      nil -> 5000
     end
   end
 
@@ -352,7 +390,7 @@ defmodule Sparkline.Core.PlatformLimits do
   ## Examples
 
       iex> PlatformLimits.list_platforms()
-      [:x, :linkedin, :instagram, :tiktok, :threads, :facebook]
+      [:x, :linkedin, :instagram, :tiktok, :facebook]
   """
   @spec list_platforms() :: list(platform())
   def list_platforms do
@@ -384,7 +422,9 @@ defmodule Sparkline.Core.PlatformLimits do
 
   defp resolve_platform_alias(platform_string) do
     case Map.fetch(@platform_aliases, platform_string) do
-      {:ok, platform} -> platform
+      {:ok, platform} ->
+        platform
+
       :error ->
         # Use to_existing_atom to prevent atom table exhaustion
         # Only known platform atoms should exist

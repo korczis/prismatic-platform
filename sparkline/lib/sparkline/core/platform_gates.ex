@@ -133,6 +133,36 @@ defmodule Sparkline.Core.PlatformGates do
       "TikTok's algorithm focuses on completion rate and replay rate. 1000+ views in first hour with 60%+ completion typically triggers FYP testing. Algorithm runs in waves - can go viral days later."
   }
 
+  @facebook_gates %{
+    # Facebook prioritizes "meaningful social interactions" - conversations over passive consumption
+    primary_gate: :meaningful_interaction,
+    # 3% engagement rate with heavy comment/share weighting
+    threshold: 0.03,
+    # 2-hour evaluation window
+    time_window: 7200,
+    engagement_types: %{
+      likes: 1.0,
+      # Comments are critical for Facebook
+      comments: 3.5,
+      # Shares extend reach significantly
+      shares: 4.0,
+      # Reactions (love, wow, etc.) signal quality
+      reactions: 1.5
+    },
+    boost_factors: %{
+      # Groups get priority
+      group_post: 2.0,
+      # Friends/family content prioritized
+      personal_connection: 1.8,
+      # Video completion matters
+      video_watch_time: 1.4,
+      # Profile visits indicate strong interest
+      profile_clicks: 1.3
+    },
+    documentation:
+      "Facebook algorithm prioritizes 'meaningful social interactions' - posts that spark conversations. Comments and shares weighted 3-4x more than likes. 3% engagement rate with meaningful interactions triggers broader News Feed distribution."
+  }
+
   @doc """
   Evaluate platform gates for given engagement metrics.
 
@@ -193,13 +223,22 @@ defmodule Sparkline.Core.PlatformGates do
         viral_probability
       )
 
+    facebook_result =
+      evaluate_facebook_gate(
+        p50_engagement,
+        follower_count,
+        confidence,
+        early_performance
+      )
+
     # Calculate aggregate metrics
     avg_gate_probability =
       calculate_average_probability([
         linkedin_result.gate_pass_probability,
         twitter_result.gate_pass_probability,
         instagram_result.gate_pass_probability,
-        tiktok_result.gate_pass_probability
+        tiktok_result.gate_pass_probability,
+        facebook_result.gate_pass_probability
       ])
 
     best_platform =
@@ -207,7 +246,8 @@ defmodule Sparkline.Core.PlatformGates do
         {:linkedin, linkedin_result},
         {:x, twitter_result},
         {:instagram, instagram_result},
-        {:tiktok, tiktok_result}
+        {:tiktok, tiktok_result},
+        {:facebook, facebook_result}
       ])
 
     processing_time_us = System.monotonic_time(:microsecond) - start_time
@@ -217,7 +257,8 @@ defmodule Sparkline.Core.PlatformGates do
         linkedin: linkedin_result,
         x: twitter_result,
         instagram: instagram_result,
-        tiktok: tiktok_result
+        tiktok: tiktok_result,
+        facebook: facebook_result
       },
       summary: %{
         average_gate_probability: Float.round(avg_gate_probability, 3),
@@ -229,7 +270,8 @@ defmodule Sparkline.Core.PlatformGates do
             {:linkedin, linkedin_result},
             {:x, twitter_result},
             {:instagram, instagram_result},
-            {:tiktok, tiktok_result}
+            {:tiktok, tiktok_result},
+            {:facebook, facebook_result}
           ])
       },
       metadata: %{
@@ -408,6 +450,49 @@ defmodule Sparkline.Core.PlatformGates do
     }
   end
 
+  # Facebook Gate: Meaningful social interactions (comments + shares)
+  defp evaluate_facebook_gate(engagement, followers, confidence, early_perf) do
+    # Get 2-hour performance window (Facebook evaluates over longer period than Instagram)
+    two_hour_engagement = Map.get(early_perf, :hour_0_1, engagement * 0.4) +
+                          Map.get(early_perf, :hour_1_2, engagement * 0.3)
+
+    # Calculate engagement rate (protect against zero followers)
+    engagement_rate =
+      if followers > 0 do
+        two_hour_engagement / followers
+      else
+        0.0
+      end
+
+    # Facebook heavily weights "meaningful interactions" - estimate comments/shares
+    # Assume 20% of engagements are comments/shares (higher quality than Instagram)
+    meaningful_interaction_rate = engagement_rate * 0.20
+
+    # Check threshold for meaningful interactions
+    passes_gate = meaningful_interaction_rate >= (@facebook_gates.threshold * 0.33)
+
+    # Meaningful interaction bonus (Facebook's core metric)
+    meaningful_bonus = if confidence > 0.75, do: 1.4, else: 1.0
+
+    base_probability = min(engagement_rate / @facebook_gates.threshold, 1.0)
+
+    final_probability =
+      (base_probability * confidence * meaningful_bonus)
+      |> min(1.0)
+      |> Float.round(3)
+
+    %{
+      gate_type: :meaningful_interaction,
+      threshold: @facebook_gates.threshold,
+      measured_value: Float.round(engagement_rate, 4),
+      meaningful_interaction_rate: Float.round(meaningful_interaction_rate, 4),
+      passes_gate: passes_gate,
+      gate_pass_probability: final_probability,
+      expected_reach_multiplier: calculate_facebook_reach(passes_gate, meaningful_interaction_rate),
+      notes: @facebook_gates.documentation
+    }
+  end
+
   # Calculate Twitter reach multiplier
   defp calculate_twitter_reach(passes_gate, viral_prob) do
     cond do
@@ -437,6 +522,18 @@ defmodule Sparkline.Core.PlatformGates do
       passes_fyp -> 20.0
       passes_view -> 5.0
       true -> 1.0
+    end
+  end
+
+  # Calculate Facebook reach multiplier
+  defp calculate_facebook_reach(passes_gate, meaningful_rate) do
+    cond do
+      # High meaningful interaction rate = News Feed priority
+      meaningful_rate > 0.015 -> 5.0
+      # Passes meaningful interaction gate
+      passes_gate -> 3.0
+      # Base reach (friends only)
+      true -> 1.5
     end
   end
 

@@ -239,7 +239,7 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
   end
 
   describe "Authentication" do
-    test "rejects requests without API key", %{conn: conn} do
+    test "rejects requests without authentication", %{conn: conn} do
       conn =
         conn
         |> delete_req_header("authorization")
@@ -272,6 +272,73 @@ defmodule SparklineWeb.Api.V1.AnalysisControllerTest do
         |> get(~p"/api/v1/analyses", %{api_key: raw_key})
 
       assert json_response(conn, 200)
+    end
+
+    test "accepts JWT authentication", %{conn: _conn} do
+      import Sparkline.AuthFixtures
+      import Sparkline.WorkspaceFixtures
+
+      # Create user and workspace
+      user = user_fixture()
+      workspace = workspace_fixture(user)
+
+      # Generate JWT token
+      {:ok, token, _claims} = Sparkline.Auth.Guardian.encode_and_sign(user)
+
+      # Make request with JWT
+      conn =
+        build_conn()
+        |> put_req_header("accept", "application/json")
+        |> put_req_header("authorization", "Bearer #{token}")
+        |> post(~p"/api/v1/analyze", %{
+          content: "Test content with JWT",
+          platform: "x",
+          mode: "lite"
+        })
+
+      assert %{
+               "data" => %{
+                 "id" => _id,
+                 "status" => "pending"
+               }
+             } = json_response(conn, 202)
+
+      # Verify workspace_id is from JWT's user
+      # Note: This would need actual implementation in the controller
+      # to extract workspace_id from JWT-authenticated user
+    end
+
+    test "JWT authentication takes precedence over API key" do
+      import Sparkline.AuthFixtures
+      import Sparkline.WorkspaceFixtures
+
+      # Create user and workspace for JWT
+      user = user_fixture()
+      jwt_workspace = workspace_fixture(user)
+
+      # Create different workspace with API key
+      api_workspace_id = Ecto.UUID.generate()
+      {:ok, _api_key, raw_key} =
+        Auth.create_api_key(api_workspace_id, %{
+          name: "API Key for different workspace"
+        })
+
+      # Generate JWT token
+      {:ok, token, _claims} = Sparkline.Auth.Guardian.encode_and_sign(user)
+
+      # Make request with both JWT and API key (JWT should win)
+      conn =
+        build_conn()
+        |> put_req_header("accept", "application/json")
+        |> put_req_header("authorization", "Bearer #{token}")
+        |> put_req_header("x-api-key", raw_key)  # Also provide API key
+        |> get(~p"/api/v1/analyses")
+
+      # Should succeed with JWT authentication
+      assert json_response(conn, 200)
+
+      # The workspace should be from JWT, not API key
+      # (This would need verification in actual implementation)
     end
   end
 

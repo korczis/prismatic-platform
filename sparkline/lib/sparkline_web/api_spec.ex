@@ -11,8 +11,14 @@ defmodule SparklineWeb.ApiSpec do
     AnalysisApi,
     AuthApi,
     BillingApi,
-    UserApi
+    UserApi,
+    EmailTestApi,
+    SparklineApiKey,
+    CreditApi,
+    Common
   }
+
+  alias SparklineWeb.Schemas.Api.V1.AnalysisHistory
 
   @behaviour OpenApi
 
@@ -53,7 +59,7 @@ defmodule SparklineWeb.ApiSpec do
       servers: [
         Server.from_endpoint(Endpoint)
       ],
-      paths: OpenApiSpex.Paths.from_router(Router),
+      paths: filter_paths(OpenApiSpex.Paths.from_router(Router)),
       components: %OpenApiSpex.Components{
         securitySchemes: %{
           "BearerAuth" => %OpenApiSpex.SecurityScheme{
@@ -61,55 +67,56 @@ defmodule SparklineWeb.ApiSpec do
             scheme: "bearer",
             bearerFormat: "JWT",
             description: """
-            JWT Bearer token authentication.
+            JWT Bearer token authentication for user-authenticated endpoints.
 
             To authenticate:
             1. Call POST /api/v1/auth/login with your email and password
             2. Copy the 'access_token' from the response
             3. Click the 'Authorize' button at the top of this page
-            4. Paste the token (without 'Bearer' prefix) and click 'Authorize'
+            4. In the BearerAuth field, paste the token (without 'Bearer' prefix)
+            5. Click 'Authorize'
 
-            The token will be automatically included in all subsequent requests.
+            The token will be sent as: Authorization: Bearer eyJ...
+            Used for: Billing, User Profile, Workspace Management endpoints
             """
           },
-          "ApiKeyAuth" => %OpenApiSpex.SecurityScheme{
-            type: "apiKey",
-            in: "header",
-            name: "X-API-Key",
-            description: """
-            API Key authentication for programmatic access.
-
-            To use API Key:
-            1. Generate an API key from your workspace settings
-            2. Click the 'Authorize' button at the top of this page
-            3. Enter your API key in the ApiKeyAuth field
-            4. Click 'Authorize'
-
-            The API key will be automatically included as X-API-Key header.
-            """
-          },
-          "JwtAuth" => %OpenApiSpex.SecurityScheme{
+          "ApiKeyBearerAuth" => %OpenApiSpex.SecurityScheme{
             type: "http",
             scheme: "bearer",
-            bearerFormat: "JWT",
+            bearerFormat: "API_KEY",
             description: """
-            JWT Bearer token authentication (alias for BearerAuth).
+            API Key authentication using Bearer scheme for programmatic access.
 
-            To authenticate:
-            1. Call POST /api/v1/auth/login with your email and password
-            2. Copy the 'access_token' from the response
-            3. Click the 'Authorize' button at the top of this page
-            4. Paste the token (without 'Bearer' prefix) and click 'Authorize'
+            To authenticate with API Key:
+            1. Generate an API key from your workspace settings or use the provisioning endpoint
+            2. Click the 'Authorize' button at the top of this page
+            3. In the ApiKeyBearerAuth field, enter your API key (without 'Bearer' prefix)
+            4. Click 'Authorize'
 
-            The token will be automatically included in all subsequent requests.
+            The API key will be sent as: Authorization: Bearer sk_...
+            Used for: Analysis endpoints (/api/sparkline/v1/analyze, /api/v1/analyze, /api/sparkline/v1/history)
             """
           }
         },
         schemas: %{
+          # Common schemas used across multiple endpoints
+          "ErrorResponse" => Common.ErrorResponse.schema(),
+
           # Legacy Sparkline schemas - explicitly call schema() method
           "SparklineAnalyzeRequest" => SparklineAnalyzeApi.AnalyzeRequest.schema(),
           "SparklineAnalyzeResponse" => SparklineAnalyzeApi.AnalyzeResponse.schema(),
           "SparklineErrorResponse" => SparklineAnalyzeApi.ErrorResponse.schema(),
+
+          # Email Testing schemas
+          "TestEmailRequest" => EmailTestApi.TestEmailRequest.schema(),
+          "TestEmailResponse" => EmailTestApi.TestEmailResponse.schema(),
+          "EmailTestErrorResponse" => EmailTestApi.ErrorResponse.schema(),
+
+          # Sparkline API Key Provisioning schemas
+          "SparklineApiKeyProvisionRequest" => SparklineApiKey.ProvisionRequest.schema(),
+          "SparklineApiKeyCreatedResponse" => SparklineApiKey.ProvisionCreatedResponse.schema(),
+          "SparklineApiKeyExistsResponse" => SparklineApiKey.ProvisionExistsResponse.schema(),
+          "SparklineApiKeyErrorResponse" => SparklineApiKey.ErrorResponse.schema(),
 
           # Analysis API schemas
           "AnalysisCreateRequest" => AnalysisApi.AnalysisCreateRequest.schema(),
@@ -183,26 +190,51 @@ defmodule SparklineWeb.ApiSpec do
           "UserDetails" => UserApi.UserDetails.schema(),
           "WorkspaceWithRole" => UserApi.WorkspaceWithRole.schema(),
           "UserMessageResponse" => UserApi.MessageResponse.schema(),
-          "UserErrorResponse" => UserApi.ErrorResponse.schema()
+          "UserErrorResponse" => UserApi.ErrorResponse.schema(),
+
+          # Credit API schemas
+          "CreditPurchaseRequest" => CreditApi.PurchaseRequest.schema(),
+          "CreditPackage" => CreditApi.CreditPackage.schema(),
+          "CreditBalanceResponse" => CreditApi.CreditBalanceResponse.schema(),
+          "CreditPurchaseResponse" => CreditApi.PurchaseResponse.schema(),
+          "CreditWebhookRequest" => CreditApi.WebhookRequest.schema(),
+          "CreditWebhookResponse" => CreditApi.WebhookResponse.schema(),
+          "CreditErrorResponse" => CreditApi.CreditError.schema(),
+          "CreditTransaction" => CreditApi.CreditTransaction.schema(),
+          "CreditHistoryResponse" => CreditApi.CreditHistoryResponse.schema(),
+
+          # Analysis History API schemas
+          "AnalysisHistoryItem" => AnalysisHistory.AnalysisHistoryItem.schema(),
+          "AnalysisHistoryMeta" => AnalysisHistory.AnalysisHistoryMeta.schema(),
+          "AnalysisHistoryResponse" => AnalysisHistory.AnalysisHistoryResponse.schema(),
+          "AnalysisHistoryErrorResponse" => AnalysisHistory.ErrorResponse.schema()
         }
       },
-      security: [
-        # Default security - can be overridden per operation
-        %{"BearerAuth" => []},
-        %{"ApiKeyAuth" => []}
-      ],
+      # No default security - each endpoint must declare its own
       tags: [
+        %{
+          name: "Analyze",
+          description: "Content analysis and processing with CORE engine"
+        },
+        %{
+          name: "Credits",
+          description: "Credit management and purchase operations"
+        },
+        %{
+          name: "Payments",
+          description: "Payment methods and checkout operations"
+        },
+        %{
+          name: "Invoices",
+          description: "Invoice management and history"
+        },
+        %{
+          name: "Webhooks",
+          description: "Webhook endpoints for payment processors"
+        },
         %{
           name: "Authentication",
           description: "User authentication and session management"
-        },
-        %{
-          name: "Billing",
-          description: "Subscription, payment, and billing operations"
-        },
-        %{
-          name: "Analysis",
-          description: "Content analysis and processing"
         },
         %{
           name: "User Management",
@@ -210,5 +242,28 @@ defmodule SparklineWeb.ApiSpec do
         }
       ]
     }
+  end
+
+  # Filters out legacy subscription/plan endpoints from the OpenAPI spec.
+  # This function removes endpoints that use legacy subscription terminology
+  # and keeps only credit-based billing endpoints.
+  defp filter_paths(paths) do
+    # List of endpoints to exclude from the OpenAPI spec
+    excluded_endpoints = [
+      # Legacy subscription/plan endpoints - MUST BE HIDDEN
+      "/api/v1/billing/subscription",      # GET/PUT/DELETE subscription operations
+      "/api/v1/billing/plans",              # GET plans listing
+      "/api/v1/dev/billing/reset_subscription"  # Dev sandbox subscription reset
+    ]
+
+    paths
+    |> Enum.reject(fn {path, _path_item} ->
+      # Check if the path should be excluded
+      Enum.any?(excluded_endpoints, fn excluded ->
+        # Match exact path or path with parameters (e.g., /api/v1/billing/subscription/{id})
+        path == excluded || String.starts_with?(path, excluded <> "/")
+      end)
+    end)
+    |> Map.new()
   end
 end

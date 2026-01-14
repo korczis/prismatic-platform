@@ -25,7 +25,10 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
       {:ok, features: features, epistemic: epistemic}
     end
 
-    test "handles nil platform_gates without crashing", %{features: features, epistemic: epistemic} do
+    test "handles nil platform_gates without crashing", %{
+      features: features,
+      epistemic: epistemic
+    } do
       {:ok, result} = AlgorithmicLens.build(features, nil, epistemic, 0.8, :post)
 
       assert is_map(result)
@@ -48,7 +51,10 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
       assert map_size(result.platform_lens) == 0
     end
 
-    test "handles platform_gates with string reason key", %{features: features, epistemic: epistemic} do
+    test "handles platform_gates with string reason key", %{
+      features: features,
+      epistemic: epistemic
+    } do
       platform_gates = [%{"reason" => "Another error"}]
 
       {:ok, result} = AlgorithmicLens.build(features, platform_gates, epistemic, 0.8, :post)
@@ -59,7 +65,10 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
       assert map_size(result.platform_lens) == 0
     end
 
-    test "handles platform_gates as list of platform data", %{features: features, epistemic: epistemic} do
+    test "handles platform_gates as list of platform data", %{
+      features: features,
+      epistemic: epistemic
+    } do
       platform_gates = [
         %{platform: "x", score: 0.8},
         %{platform: "linkedin", score: 0.6}
@@ -75,7 +84,10 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
       assert Map.has_key?(result.platform_lens, "linkedin")
     end
 
-    test "handles platform_gates with missing platform_scores", %{features: features, epistemic: epistemic} do
+    test "handles platform_gates with missing platform_scores", %{
+      features: features,
+      epistemic: epistemic
+    } do
       platform_gates = %{
         verdict: :post
         # Missing platform_scores key
@@ -89,7 +101,10 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
       assert map_size(result.platform_lens) == 0
     end
 
-    test "handles platform_gates with platform_scores as list", %{features: features, epistemic: epistemic} do
+    test "handles platform_gates with platform_scores as list", %{
+      features: features,
+      epistemic: epistemic
+    } do
       platform_gates = %{
         verdict: :post,
         platform_scores: [
@@ -106,7 +121,10 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
       assert map_size(result.platform_lens) == 2
     end
 
-    test "handles completely invalid platform_gates type", %{features: features, epistemic: epistemic} do
+    test "handles completely invalid platform_gates type", %{
+      features: features,
+      epistemic: epistemic
+    } do
       # Test with string, integer, etc.
       for invalid_gates <- ["invalid", 123, :atom, ["not", "maps"]] do
         {:ok, result} = AlgorithmicLens.build(features, invalid_gates, epistemic, 0.8, :post)
@@ -142,14 +160,20 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
       end
     end
 
-    test "handles mixed valid and invalid data in platform_scores", %{features: features, epistemic: epistemic} do
+    test "handles mixed valid and invalid data in platform_scores", %{
+      features: features,
+      epistemic: epistemic
+    } do
       platform_gates = %{
         verdict: :post,
         platform_scores: %{
           "x" => 0.8,
-          "linkedin" => "invalid",  # Invalid score
-          123 => 0.5,  # Invalid key
-          :instagram => nil  # Nil score
+          # Invalid score
+          "linkedin" => "invalid",
+          # Invalid key
+          123 => 0.5,
+          # Nil score
+          :instagram => nil
         }
       }
 
@@ -197,13 +221,18 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
       assert result.summary.overall_reach_probability <= 1.0
     end
 
-    test "always returns partial results even on internal errors", %{features: features, epistemic: epistemic} do
+    test "always returns partial results even on internal errors", %{
+      features: features,
+      epistemic: epistemic
+    } do
       # Test with data that might cause internal errors
       platform_gates = %{
         verdict: :post,
         platform_scores: %{
-          "unknown_platform_12345" => 1.5,  # Out of range score
-          "" => -0.5  # Empty key, negative score
+          # Out of range score
+          "unknown_platform_12345" => 1.5,
+          # Empty key, negative score
+          "" => -0.5
         }
       }
 
@@ -226,16 +255,18 @@ defmodule Sparkline.Analysis.AlgorithmicLensDefensiveTest do
       epistemic = %{confidence: 0.5}
 
       # Test nil normalization logging
-      log = capture_log([level: :debug], fn ->
-        {:ok, _} = AlgorithmicLens.build(features, nil, epistemic, 0.8, :post)
-      end)
+      log =
+        capture_log([level: :debug], fn ->
+          {:ok, _} = AlgorithmicLens.build(features, nil, epistemic, 0.8, :post)
+        end)
 
       assert log =~ "platform_gates was nil" or log == ""
 
       # Test error list normalization logging
-      log = capture_log(fn ->
-        {:ok, _} = AlgorithmicLens.build(features, [%{reason: "error"}], epistemic, 0.8, :post)
-      end)
+      log =
+        capture_log(fn ->
+          {:ok, _} = AlgorithmicLens.build(features, [%{reason: "error"}], epistemic, 0.8, :post)
+        end)
 
       assert log =~ "contains errors" or log == ""
     end

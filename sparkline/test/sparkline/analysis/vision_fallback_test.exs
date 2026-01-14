@@ -75,9 +75,11 @@ defmodule Sparkline.Analysis.VisionFallbackTest do
 
       # May include vision failure context
       vision_analysis = result[:vision_analysis]
+
       if vision_analysis && is_map(vision_analysis) do
         # If vision analysis is included, check for failure indicators
-        assert vision_analysis[:status] == :failed || vision_analysis[:fallback_mode] == :text_only
+        assert vision_analysis[:status] == :failed ||
+                 vision_analysis[:fallback_mode] == :text_only
       end
     end
 
@@ -91,13 +93,14 @@ defmodule Sparkline.Analysis.VisionFallbackTest do
       verdict = nil
 
       # Should not crash, should use defaults
-      result = Sparkline.Analysis.AlgorithmicLens.build(
-        features,
-        platform_gates,
-        epistemic,
-        confidence,
-        verdict
-      )
+      result =
+        Sparkline.Analysis.AlgorithmicLens.build(
+          features,
+          platform_gates,
+          epistemic,
+          confidence,
+          verdict
+        )
 
       assert is_map(result)
       assert result[:summary]
@@ -108,7 +111,8 @@ defmodule Sparkline.Analysis.VisionFallbackTest do
   describe "Content Mode Classification" do
     test "correctly identifies image-first content" do
       analysis = %Analysis{
-        input_content: "📊",  # Minimal text (just emoji)
+        # Minimal text (just emoji)
+        input_content: "📊",
         input_type: "image",
         input_metadata: %{
           "image_url" => "https://example.com/infographic.jpg",

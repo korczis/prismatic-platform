@@ -79,30 +79,40 @@ defmodule Sparkline.Analysis.ContentModeClassifier do
   """
   def get_scoring_strategy(content_mode, vision_status) do
     case {content_mode, vision_status} do
-      # Image-first with failed vision - apply generous heuristics
-      {:image_first, status} when status in [:failed, :provider_unavailable, :timeout] ->
+      # Image-first with failed/unavailable vision - apply generous heuristics
+      {:image_first, status}
+      when status in [:failed, :provider_unavailable, :timeout, :not_applicable] ->
         %{
-          base_confidence_boost: 0.15,  # Don't penalize for vision failure
-          weak_caption_tolerance: true,  # Ignore weak caption signals
-          apply_visual_heuristics: true, # Use image-aware scoring
-          min_confidence_floor: 0.45,    # Never go below this
+          # Don't penalize for vision failure
+          base_confidence_boost: 0.15,
+          # Ignore weak caption signals
+          weak_caption_tolerance: true,
+          # Use image-aware scoring
+          apply_visual_heuristics: true,
+          # Never go below this
+          min_confidence_floor: 0.45,
           reason: "Image-dominant content with vision unavailable"
         }
 
       # Image-first with successful vision
       {:image_first, :ok} ->
         %{
-          vision_weight: 0.7,           # Vision dominates scoring
-          text_weight: 0.3,             # Text is supplementary
-          weak_caption_tolerance: true, # Captions less important
+          # Vision dominates scoring
+          vision_weight: 0.7,
+          # Text is supplementary
+          text_weight: 0.3,
+          # Captions less important
+          weak_caption_tolerance: true,
           reason: "Image-dominant content with vision analysis"
         }
 
       # Text-first with any vision status
       {:text_first, _} ->
         %{
-          vision_weight: 0.3,  # Vision is supplementary
-          text_weight: 0.7,    # Text dominates
+          # Vision is supplementary
+          vision_weight: 0.3,
+          # Text dominates
+          text_weight: 0.7,
           weak_caption_tolerance: false,
           reason: "Text-dominant content"
         }
@@ -118,7 +128,8 @@ defmodule Sparkline.Analysis.ContentModeClassifier do
 
       {:hybrid, _} ->
         %{
-          text_weight: 0.8,  # Rely more on text when vision fails
+          # Rely more on text when vision fails
+          text_weight: 0.8,
           vision_weight: 0.2,
           apply_visual_heuristics: true,
           min_confidence_floor: 0.4,

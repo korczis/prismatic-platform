@@ -14,8 +14,10 @@ defmodule Sparkline.Vision.Providers.OpenAI do
   @retry_delay 1000
 
   # Token pricing (as of 2025)
-  @input_token_price 0.01 / 1000    # $0.01 per 1K input tokens
-  @output_token_price 0.03 / 1000   # $0.03 per 1K output tokens
+  # $0.01 per 1K input tokens
+  @input_token_price 0.01 / 1000
+  # $0.03 per 1K output tokens
+  @output_token_price 0.03 / 1000
 
   @doc """
   Analyze an image using OpenAI's GPT-4V model.
@@ -39,6 +41,7 @@ defmodule Sparkline.Vision.Providers.OpenAI do
     case make_request(request_body, api_key, @max_retries) do
       {:ok, response} ->
         parse_response(response)
+
       {:error, _reason} = error ->
         error
     end
@@ -122,9 +125,10 @@ defmodule Sparkline.Vision.Providers.OpenAI do
     json_body = Jason.encode!(body)
 
     case Req.post("#{@api_base}/chat/completions",
-                   body: json_body,
-                   headers: headers,
-                   receive_timeout: 30_000) do
+           body: json_body,
+           headers: headers,
+           receive_timeout: 30_000
+         ) do
       {:ok, %{status: 200, body: response_body, headers: headers}} ->
         {:ok, %{body: response_body, headers: headers}}
 
@@ -141,6 +145,7 @@ defmodule Sparkline.Vision.Providers.OpenAI do
 
       {:error, reason} ->
         Logger.error("HTTP request failed: #{inspect(reason)}")
+
         if retries_left > 1 do
           # Intentional delay for HTTP retry
           # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
@@ -158,39 +163,45 @@ defmodule Sparkline.Vision.Providers.OpenAI do
 
   defp parse_response(%{body: body, headers: headers}) do
     # body may already be decoded by Req
-    decoded_body = case body do
-      body when is_binary(body) -> Jason.decode(body)
-      body when is_map(body) -> {:ok, body}
-    end
+    decoded_body =
+      case body do
+        body when is_binary(body) -> Jason.decode(body)
+        body when is_map(body) -> {:ok, body}
+      end
 
     case decoded_body do
       {:ok, %{"choices" => [%{"message" => %{"content" => content}} | _], "usage" => usage}} ->
         # Try to parse the content as JSON first (if model followed instructions)
-        result = case Jason.decode(content) do
-          {:ok, parsed} -> parsed
-          {:error, _} -> parse_text_response(content)
-        end
+        result =
+          case Jason.decode(content) do
+            {:ok, parsed} -> parsed
+            {:error, _} -> parse_text_response(content)
+          end
 
         cost = calculate_cost(usage)
 
         # Prioritize text_content field for text extraction
         extracted_text = result["text_content"] || result["text"] || ""
 
-        {:ok, %{
-          scene_description: result["scene_description"] || result["description"] || "Image analyzed",
-          objects_detected: result["objects_detected"] || [],
-          text_summary: extracted_text,
-          text_content: extracted_text,  # Ensure text_content field is present
-          confidence: parse_confidence(result["confidence"]),
-          cost: cost,
-          provider: :openai,
-          metadata: %{
-            model: @vision_model,
-            tokens_used: usage,
-            processing_time_ms: extract_processing_time(headers),
-            raw_response_keys: Map.keys(result)  # For debugging
-          }
-        }}
+        {:ok,
+         %{
+           scene_description:
+             result["scene_description"] || result["description"] || "Image analyzed",
+           objects_detected: result["objects_detected"] || [],
+           text_summary: extracted_text,
+           # Ensure text_content field is present
+           text_content: extracted_text,
+           confidence: parse_confidence(result["confidence"]),
+           cost: cost,
+           provider: :openai,
+           metadata: %{
+             model: @vision_model,
+             tokens_used: usage,
+             processing_time_ms: extract_processing_time(headers),
+             # For debugging
+             raw_response_keys: Map.keys(result)
+           }
+         }}
 
       {:ok, data} ->
         Logger.warning("Unexpected OpenAI response format: #{inspect(data)}")
@@ -207,7 +218,8 @@ defmodule Sparkline.Vision.Providers.OpenAI do
       "scene_description" => text,
       "objects_detected" => extract_objects_from_text(text),
       "text_content" => extract_quoted_text(text),
-      "confidence" => 0.7  # Default confidence for fallback parsing
+      # Default confidence for fallback parsing
+      "confidence" => 0.7
     }
   end
 
@@ -230,16 +242,20 @@ defmodule Sparkline.Vision.Providers.OpenAI do
 
   defp parse_confidence(nil), do: 0.8
   defp parse_confidence(conf) when is_number(conf), do: conf
+
   defp parse_confidence(conf) when is_binary(conf) do
     # Use safe coercion
     Sparkline.Util.Coerce.to_float(conf, 0.8)
   end
+
   defp parse_confidence(_), do: 0.8
 
   defp calculate_cost(%{"prompt_tokens" => input, "completion_tokens" => output}) do
-    (input * @input_token_price) + (output * @output_token_price)
+    input * @input_token_price + output * @output_token_price
   end
-  defp calculate_cost(_), do: 0.01  # Default cost estimate
+
+  # Default cost estimate
+  defp calculate_cost(_), do: 0.01
 
   defp extract_processing_time(headers) do
     # Look for processing time in headers (if provided)

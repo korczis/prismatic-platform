@@ -15,8 +15,8 @@ defmodule Sparkline.Billing.LedgerIntegration do
 
   ## Plan Configuration
 
-  - `starter_6` - $10 for 6 analysis credits
-  - `pro_25` - $30 for 25 analysis credits
+  - `basic` - $10 for 6 analysis credits
+  - `standard` - $30 for 25 analysis credits
   """
 
   alias Sparkline.Billing.CreditLedgerRepository
@@ -27,21 +27,37 @@ defmodule Sparkline.Billing.LedgerIntegration do
   require Logger
 
   # Plan definitions with stable identifiers
+  # Note: We support both old naming (basic/standard) and new naming (starter/pro)
   @plans %{
-    "starter_6" => %{
-      name: "Starter Plan",
-      price_cents: 1000,  # $10.00
+    basic: %{
+      name: "Basic Plan",
+      # $10.00
+      price_cents: 1000,
       credits: 6,
       description: "Perfect for getting started with content analysis"
     },
-    "pro_25" => %{
-      name: "Professional Plan",
-      price_cents: 3000,  # $30.00
+    standard: %{
+      name: "Standard Plan",
+      # $30.00
+      price_cents: 3000,
+      credits: 25,
+      description: "Ideal for regular content creators and marketers"
+    },
+    starter: %{
+      name: "Starter Package",
+      # $10.00
+      price_cents: 1000,
+      credits: 6,
+      description: "Perfect for getting started with content analysis"
+    },
+    pro: %{
+      name: "Pro Package",
+      # $30.00
+      price_cents: 3000,
       credits: 25,
       description: "Ideal for regular content creators and marketers"
     }
   }
-
 
   @doc """
   Gets the current credit balance for a workspace.
@@ -71,25 +87,26 @@ defmodule Sparkline.Billing.LedgerIntegration do
     description = Keyword.get(opts, :description, "Analysis performed")
 
     case CreditLedgerRepository.deduct_credit(
-      workspace_id,
-      amount,
-      description,
-      %{
-        reference_type: "invoice",
-        reference_id: request_id,
-        metadata: %{
-          consumed_at: DateTime.utc_now(),
-          request_id: request_id
-        },
-        idempotency_key: "analysis_#{request_id}"
-      }
-    ) do
+           workspace_id,
+           amount,
+           description,
+           %{
+             reference_type: "invoice",
+             reference_id: request_id,
+             metadata: %{
+               consumed_at: DateTime.utc_now(),
+               request_id: request_id
+             },
+             idempotency_key: "analysis_#{request_id}"
+           }
+         ) do
       {:ok, _new_balance} ->
         # Log successful consumption for audit
         log_credit_event(workspace_id, :analysis_consumed, %{
           request_id: request_id,
           amount: amount
         })
+
         :ok
 
       {:error, :insufficient_credits} ->
@@ -110,6 +127,7 @@ defmodule Sparkline.Billing.LedgerIntegration do
           request_id: request_id,
           reason: inspect(reason)
         )
+
         raise "Credit consumption failed: #{inspect(reason)}"
     end
   end
@@ -121,28 +139,36 @@ defmodule Sparkline.Billing.LedgerIntegration do
   analysis credits to the workspace account.
   """
   def credit_purchase!(workspace_id, plan_id, payment_id, opts \\ []) do
-    plan = get_plan!(plan_id)
+    # Convert string plan_id to atom if needed
+    plan_id_atom =
+      cond do
+        is_atom(plan_id) -> plan_id
+        is_binary(plan_id) -> String.to_atom(plan_id)
+        true -> raise ArgumentError, "Invalid plan_id type: #{inspect(plan_id)}"
+      end
+
+    plan = get_plan!(plan_id_atom)
     credits = Decimal.new(plan.credits)
 
     description = "Credits purchased - #{plan.name}"
 
     case CreditLedgerRepository.add_credit(
-      workspace_id,
-      credits,
-      description,
-      %{
-        reference_type: "purchase",
-        reference_id: payment_id,
-        metadata: %{
-          plan_id: plan_id,
-          plan_name: plan.name,
-          price_cents: plan.price_cents,
-          purchased_at: DateTime.utc_now(),
-          payment_provider: Keyword.get(opts, :provider, "dodo")
-        },
-        idempotency_key: "purchase_#{payment_id}"
-      }
-    ) do
+           workspace_id,
+           credits,
+           description,
+           %{
+             reference_type: "purchase",
+             reference_id: payment_id,
+             metadata: %{
+               plan_id: plan_id,
+               plan_name: plan.name,
+               price_cents: plan.price_cents,
+               purchased_at: DateTime.utc_now(),
+               payment_provider: Keyword.get(opts, :provider, "dodo")
+             },
+             idempotency_key: "purchase_#{payment_id}"
+           }
+         ) do
       {:ok, new_balance} ->
         log_credit_event(workspace_id, :credits_purchased, %{
           plan_id: plan_id,
@@ -160,6 +186,7 @@ defmodule Sparkline.Billing.LedgerIntegration do
           payment_id: payment_id,
           reason: inspect(reason)
         )
+
         {:error, reason}
     end
   end
@@ -170,30 +197,34 @@ defmodule Sparkline.Billing.LedgerIntegration do
   def process_refund!(workspace_id, original_payment_id, refund_amount, reason) do
     description = "Refund processed - #{reason}"
 
-    case CreditLedgerRepository.add_credit(
-      workspace_id,
-      refund_amount,
-      description,
-      %{
-        reference_type: "refund",
-        reference_id: original_payment_id,
-        metadata: %{
-          reason: reason,
-          refunded_at: DateTime.utc_now(),
-          original_payment: original_payment_id
-        },
-        idempotency_key: "refund_#{original_payment_id}"
-      }
-    ) do
+    # For refunds, we need to deduct (subtract) credits using deduct_credit
+    case CreditLedgerRepository.deduct_credit(
+           workspace_id,
+           refund_amount,
+           description,
+           %{
+             reference_type: "refund",
+             reference_id: original_payment_id,
+             metadata: %{
+               reason: reason,
+               refunded_at: DateTime.utc_now(),
+               original_payment: original_payment_id
+             },
+             idempotency_key: "refund_#{original_payment_id}"
+           }
+         ) do
       {:ok, new_balance} ->
+        # Return the absolute value of credits refunded for consistency
+        absolute_refund = Decimal.abs(refund_amount)
+
         log_credit_event(workspace_id, :refund, %{
-          credits_refunded: refund_amount,
+          credits_refunded: absolute_refund,
           new_balance: new_balance,
           original_payment_id: original_payment_id,
           reason: reason
         })
 
-        {:ok, %{credits_refunded: refund_amount, new_balance: new_balance}}
+        {:ok, %{credits_refunded: absolute_refund, new_balance: new_balance}}
 
       {:error, reason} ->
         {:error, reason}
@@ -226,8 +257,8 @@ defmodule Sparkline.Billing.LedgerIntegration do
     limit = Keyword.get(opts, :limit, 10)
 
     with {:ok, current_balance} <- get_balance(workspace_id),
-         {:ok, transactions} <- CreditLedgerRepository.get_transactions(workspace_id, limit: limit) do
-
+         {:ok, transactions} <-
+           CreditLedgerRepository.get_transactions(workspace_id, limit: limit) do
       # Calculate recent usage stats
       recent_consumption =
         transactions
@@ -239,13 +270,14 @@ defmodule Sparkline.Billing.LedgerIntegration do
         |> Enum.filter(&(&1.transaction_type == "credit"))
         |> Enum.reduce(Decimal.new(0), &Decimal.add(&2, &1.amount))
 
-      {:ok, %{
-        current_balance: current_balance,
-        recent_consumption: recent_consumption,
-        recent_purchases: recent_purchases,
-        recent_transactions: transactions,
-        transaction_count: length(transactions)
-      }}
+      {:ok,
+       %{
+         current_balance: current_balance,
+         recent_consumption: recent_consumption,
+         recent_purchases: recent_purchases,
+         recent_transactions: transactions,
+         transaction_count: length(transactions)
+       }}
     end
   end
 
@@ -259,17 +291,19 @@ defmodule Sparkline.Billing.LedgerIntegration do
       required = Decimal.new(required_amount)
 
       if Decimal.compare(balance, required) != :lt do
-        {:ok, :within_quota, %{
-          current_balance: balance,
-          required: required,
-          remaining: Decimal.sub(balance, required)
-        }}
+        {:ok, :within_quota,
+         %{
+           current_balance: balance,
+           required: required,
+           remaining: Decimal.sub(balance, required)
+         }}
       else
-        {:error, :quota_exceeded, %{
-          current_balance: balance,
-          required: required,
-          shortfall: Decimal.sub(required, balance)
-        }}
+        {:error, :quota_exceeded,
+         %{
+           current_balance: balance,
+           required: required,
+           shortfall: Decimal.sub(required, balance)
+         }}
       end
     end
   end
@@ -280,7 +314,10 @@ defmodule Sparkline.Billing.LedgerIntegration do
     # Create audit log entry using existing Billing audit system
     case Repo.get(Workspace, workspace_id) do
       nil ->
-        Logger.warning("Could not log credit event - workspace not found", workspace_id: workspace_id)
+        Logger.warning("Could not log credit event - workspace not found",
+          workspace_id: workspace_id
+        )
+
       workspace ->
         Billing.create_audit_log(workspace, "credit.#{event_type}", metadata)
     end

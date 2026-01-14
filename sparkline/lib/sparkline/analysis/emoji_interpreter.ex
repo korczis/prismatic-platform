@@ -104,7 +104,9 @@ defmodule Sparkline.Analysis.EmojiInterpreter do
       "instagram" => generate_instagram_impact(count, density),
       "x" => generate_x_impact(count, density),
       "tiktok" => generate_tiktok_impact(count, density),
-      "threads" => generate_threads_impact(count, density)
+      # threads is canonicalized to facebook, keeping for backward compatibility
+      "threads" => generate_facebook_impact(count, density),
+      "facebook" => generate_facebook_impact(count, density)
     }
 
     # Return specific platform impact if specified, otherwise all
@@ -173,19 +175,25 @@ defmodule Sparkline.Analysis.EmojiInterpreter do
     end
   end
 
-  defp generate_threads_impact(count, density) do
+  # DEPRECATED: threads is canonicalized to facebook
+  # This function is kept for backward compatibility but no longer used
+  # defp generate_threads_impact(count, density) do
+  #   generate_facebook_impact(count, density)
+  # end
+
+  defp generate_facebook_impact(count, density) do
     cond do
       density > 0.15 ->
-        "May feel forced - Threads favors authentic expression"
+        "May feel forced - Facebook favors authentic expression"
 
       count in 1..3 ->
-        "Balanced emoji use for Threads community"
+        "Balanced emoji use for Facebook community"
 
       count > 3 ->
         "Consider reducing for more conversational tone"
 
       true ->
-        "Optional - Threads values substance over decoration"
+        "Optional - Facebook values substance over decoration"
     end
   end
 

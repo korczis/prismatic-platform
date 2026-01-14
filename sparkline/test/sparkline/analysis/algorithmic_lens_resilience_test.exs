@@ -6,11 +6,13 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
 
   describe "nil platform_gates handling" do
     test "handles nil platform_gates gracefully" do
-      result = AlgorithmicLens.analyze(%{
-        content: "Test content",
-        platform_scores: nil,  # This was causing crashes
-        uncertainty: %{total: 0.1}
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: "Test content",
+          # This was causing crashes
+          platform_scores: nil,
+          uncertainty: %{total: 0.1}
+        })
 
       assert is_map(result)
       assert Map.has_key?(result, :platforms)
@@ -18,25 +20,28 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
     end
 
     test "handles missing platform_scores key gracefully" do
-      result = AlgorithmicLens.analyze(%{
-        content: "Test content",
-        uncertainty: %{total: 0.1}
-        # platform_scores completely missing
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: "Test content",
+          uncertainty: %{total: 0.1}
+          # platform_scores completely missing
+        })
 
       assert is_map(result)
       assert Map.has_key?(result, :platforms)
     end
 
     test "returns default recommendations when platform_scores nil" do
-      result = AlgorithmicLens.analyze(%{
-        content: "Test content",
-        platform_scores: nil
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: "Test content",
+          platform_scores: nil
+        })
 
       # Should still provide basic platform analysis
       assert is_map(result.platforms)
-      assert map_size(result.platforms) > 0  # Has platform recommendations
+      # Has platform recommendations
+      assert map_size(result.platforms) > 0
 
       # Each platform should have basic structure
       for {_platform, analysis} <- result.platforms do
@@ -50,10 +55,12 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
   describe "malformed platform_scores handling" do
     test "handles platform_scores as list instead of map" do
       # This was a real production crash scenario
-      result = AlgorithmicLens.analyze(%{
-        content: "Test content",
-        platform_scores: [%{reason: "invalid data structure"}]  # Wrong type!
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: "Test content",
+          # Wrong type!
+          platform_scores: [%{reason: "invalid data structure"}]
+        })
 
       assert is_map(result)
       assert Map.has_key?(result, :platforms)
@@ -61,14 +68,15 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
     end
 
     test "handles platform_scores with non-numeric values" do
-      result = AlgorithmicLens.analyze(%{
-        content: "Test content",
-        platform_scores: %{
-          "x" => "not a number",
-          "linkedin" => nil,
-          "instagram" => %{nested: "map"}
-        }
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: "Test content",
+          platform_scores: %{
+            "x" => "not a number",
+            "linkedin" => nil,
+            "instagram" => %{nested: "map"}
+          }
+        })
 
       assert is_map(result)
       # Should handle gracefully, using defaults
@@ -76,13 +84,14 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
     end
 
     test "handles platform_scores with unknown platforms" do
-      result = AlgorithmicLens.analyze(%{
-        content: "Test content",
-        platform_scores: %{
-          "unknown_platform" => 0.8,
-          "x" => 0.7
-        }
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: "Test content",
+          platform_scores: %{
+            "unknown_platform" => 0.8,
+            "x" => 0.7
+          }
+        })
 
       assert is_map(result)
       assert Map.has_key?(result.platforms, :x)
@@ -93,13 +102,14 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
   describe "error list handling" do
     test "handles error lists in platform_scores" do
       # Another production crash scenario
-      result = AlgorithmicLens.analyze(%{
-        content: "Test content",
-        platform_scores: [
-          %{error: "API failure", reason: "timeout"},
-          %{error: "Invalid response"}
-        ]
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: "Test content",
+          platform_scores: [
+            %{error: "API failure", reason: "timeout"},
+            %{error: "Invalid response"}
+          ]
+        })
 
       assert is_map(result)
       assert Map.has_key?(result, :platforms)
@@ -107,14 +117,15 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
     end
 
     test "handles mixed valid and error data" do
-      result = AlgorithmicLens.analyze(%{
-        content: "Test content",
-        platform_scores: %{
-          "x" => 0.8,
-          "error" => %{reason: "partial failure"},
-          "linkedin" => nil
-        }
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: "Test content",
+          platform_scores: %{
+            "x" => 0.8,
+            "error" => %{reason: "partial failure"},
+            "linkedin" => nil
+          }
+        })
 
       assert is_map(result)
       # Should use valid data where available
@@ -124,11 +135,13 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
 
   describe "partial results preservation" do
     test "returns partial results on processing errors" do
-      result = AlgorithmicLens.analyze(%{
-        content: String.duplicate("a", 10000),  # Very long content
-        platform_scores: %{"x" => 0.5},
-        invalid_key: :crashes_somewhere
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          # Very long content
+          content: String.duplicate("a", 10000),
+          platform_scores: %{"x" => 0.5},
+          invalid_key: :crashes_somewhere
+        })
 
       # Should still return structured result
       assert is_map(result)
@@ -137,18 +150,21 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
 
       # Platform-specific analysis should exist
       assert Map.has_key?(result.platforms, :x)
-      assert result.platforms.x.verdict.within_limit == false  # Too long for X
+      # Too long for X
+      assert result.platforms.x.verdict.within_limit == false
     end
 
     test "preserves successful platform analysis even with failures" do
-      result = AlgorithmicLens.analyze(%{
-        content: "Great content for social media!",
-        platform_scores: %{
-          "x" => 0.9,
-          "linkedin" => "invalid",  # This one fails
-          "instagram" => 0.7
-        }
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: "Great content for social media!",
+          platform_scores: %{
+            "x" => 0.9,
+            # This one fails
+            "linkedin" => "invalid",
+            "instagram" => 0.7
+          }
+        })
 
       # X and Instagram should work
       assert result.platforms.x.base_confidence == 0.9
@@ -156,7 +172,8 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
 
       # LinkedIn should have safe defaults
       assert Map.has_key?(result.platforms, :linkedin)
-      assert result.platforms.linkedin.base_confidence <= 0.5  # Default/degraded
+      # Default/degraded
+      assert result.platforms.linkedin.base_confidence <= 0.5
     end
   end
 
@@ -164,14 +181,17 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
     test "produces exactly one verdict per platform" do
       content = String.duplicate("a", 250)
 
-      result = AlgorithmicLens.analyze(%{
-        content: content,
-        platform_scores: %{"x" => 0.8, "twitter" => 0.8}  # Aliases
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: content,
+          # Aliases
+          platform_scores: %{"x" => 0.8, "twitter" => 0.8}
+        })
 
       # Should consolidate twitter -> x
       assert Map.has_key?(result.platforms, :x)
-      refute Map.has_key?(result.platforms, :twitter)  # Normalized to :x
+      # Normalized to :x
+      refute Map.has_key?(result.platforms, :twitter)
 
       # Single verdict for the platform
       x_verdict = result.platforms.x.verdict
@@ -182,12 +202,14 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
     end
 
     test "no contradictory platform messages" do
-      test_content = String.duplicate("a", 300)  # Over X limit, under LinkedIn
+      # Over X limit, under LinkedIn
+      test_content = String.duplicate("a", 300)
 
-      result = AlgorithmicLens.analyze(%{
-        content: test_content,
-        platform_scores: %{"x" => 0.7, "linkedin" => 0.8}
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: test_content,
+          platform_scores: %{"x" => 0.7, "linkedin" => 0.8}
+        })
 
       # X should consistently show over limit
       x_analysis = result.platforms.x
@@ -203,21 +225,25 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
 
   describe "character limit consistency" do
     test "uses PlatformLimits as single source of truth" do
-      result = AlgorithmicLens.analyze(%{
-        content: "Test",
-        platform_scores: %{"x" => 0.5, "linkedin" => 0.5}
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: "Test",
+          platform_scores: %{"x" => 0.5, "linkedin" => 0.5}
+        })
 
       # Verify limits match PlatformLimits module
       assert result.platforms.x.verdict.character_limit == PlatformLimits.get_character_limit(:x)
-      assert result.platforms.linkedin.verdict.character_limit == PlatformLimits.get_character_limit(:linkedin)
+
+      assert result.platforms.linkedin.verdict.character_limit ==
+               PlatformLimits.get_character_limit(:linkedin)
     end
 
     test "platform aliases have identical limits" do
-      result = AlgorithmicLens.analyze(%{
-        content: "Test content",
-        platform_scores: %{"twitter" => 0.6}
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          content: "Test content",
+          platform_scores: %{"twitter" => 0.6}
+        })
 
       # Twitter should resolve to X with same limits
       assert result.platforms.x.verdict.character_limit == 280
@@ -264,11 +290,12 @@ defmodule Sparkline.Analysis.AlgorithmicLensResilienceTest do
 
     test "maintains minimum viable output on any failure" do
       # Even in worst case, should return usable structure
-      result = AlgorithmicLens.analyze(%{
-        # Minimal valid input
-        content: "Hello"
-        # Everything else missing or invalid
-      })
+      result =
+        AlgorithmicLens.analyze(%{
+          # Minimal valid input
+          content: "Hello"
+          # Everything else missing or invalid
+        })
 
       # Must have essential structure
       assert is_map(result)

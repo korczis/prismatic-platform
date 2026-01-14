@@ -29,6 +29,23 @@ defmodule Sparkline.Workspace do
   def get_workspace(id), do: Repo.get(Workspace, id)
 
   @doc """
+  Gets a workspace for a specific user, ensuring they have access.
+  Returns nil if the workspace doesn't exist or the user doesn't have access.
+  """
+  def get_user_workspace(%User{id: user_id}, workspace_id) do
+    from(w in Workspace,
+      join: m in Membership,
+      on: m.workspace_id == w.id,
+      where: w.id == ^workspace_id,
+      where: m.user_id == ^user_id,
+      where: is_nil(m.revoked_at),
+      where: is_nil(w.archived_at),
+      limit: 1
+    )
+    |> Repo.one()
+  end
+
+  @doc """
   Gets a workspace by slug.
   """
   def get_workspace_by_slug(slug) when is_binary(slug) do
@@ -200,6 +217,13 @@ defmodule Sparkline.Workspace do
   end
 
   @doc """
+  Checks if a user has any access to a workspace (is a member).
+  """
+  def user_has_access?(%User{} = user, %Workspace{} = workspace) do
+    get_membership(user, workspace) != nil
+  end
+
+  @doc """
   Checks workspace usage against limits.
   """
   def check_usage_limits(%Workspace{} = workspace) do
@@ -211,5 +235,15 @@ defmodule Sparkline.Workspace do
       # Default storage limit since field doesn't exist
       storage_mb: %{used: 0, limit: 1000}
     }
+  end
+
+  @doc """
+  Creates an API key for a workspace.
+
+  Thin wrapper around Sparkline.Auth.create_api_key/2 to provide a stable
+  workspace-focused API for tests and workspace management.
+  """
+  def create_api_key(%Workspace{id: workspace_id}, attrs \\ %{}) do
+    Sparkline.Auth.create_api_key(workspace_id, attrs)
   end
 end

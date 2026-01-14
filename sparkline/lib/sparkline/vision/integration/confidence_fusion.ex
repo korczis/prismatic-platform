@@ -34,19 +34,19 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
   alias Sparkline.Vision.PerceptionResult
 
   @type confidence_result :: %{
-    base_confidence: float(),
-    visual_adjusted_confidence: float(),
-    final_confidence: float(),
-    adjustments: list(adjustment()),
-    provenance: String.t(),
-    transparency_report: String.t()
-  }
+          base_confidence: float(),
+          visual_adjusted_confidence: float(),
+          final_confidence: float(),
+          adjustments: list(adjustment()),
+          provenance: String.t(),
+          transparency_report: String.t()
+        }
 
   @type adjustment :: %{
-    reason: String.t(),
-    impact: float(),
-    source: :truth_laundering | :ocr | :inconsistency | :enforcement
-  }
+          reason: String.t(),
+          impact: float(),
+          source: :truth_laundering | :ocr | :inconsistency | :enforcement
+        }
 
   @doc """
   Fuse visual analysis results with base epistemic confidence.
@@ -68,9 +68,8 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
   @spec fuse_confidence(float(), map(), map()) :: {:ok, confidence_result()} | {:error, term()}
   def fuse_confidence(base_epistemic_confidence, vision_result, truth_laundering_result)
       when is_number(base_epistemic_confidence) and
-           base_epistemic_confidence >= 0.0 and
-           base_epistemic_confidence <= 1.0 do
-
+             base_epistemic_confidence >= 0.0 and
+             base_epistemic_confidence <= 1.0 do
     # Start tracking adjustments
     adjustments = []
     current_confidence = base_epistemic_confidence
@@ -109,11 +108,13 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
 
     # 5. Generate provenance and transparency report
     provenance = generate_provenance(adjustments)
-    transparency_report = generate_transparency_report(
-      base_epistemic_confidence,
-      final_confidence,
-      adjustments
-    )
+
+    transparency_report =
+      generate_transparency_report(
+        base_epistemic_confidence,
+        final_confidence,
+        adjustments
+      )
 
     result = %{
       base_confidence: Float.round(base_epistemic_confidence, 3),
@@ -140,26 +141,33 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
     risk_level = Map.get(truth_laundering_result, :risk_level, :none)
     laundering_score = Map.get(truth_laundering_result, :score, 0.0)
 
-    {decrease, reason} = case risk_level do
-      :critical ->
-        {0.20, "Critical truth laundering risk detected (score: #{laundering_score})"}
-      :high ->
-        {0.15, "High truth laundering risk: visual authority exceeds evidence quality"}
-      :medium ->
-        {0.10, "Medium truth laundering risk: presentation-evidence mismatch"}
-      :low ->
-        {0.05, "Low truth laundering risk: minor presentation concerns"}
-      _ ->
-        {0.0, nil}
-    end
+    {decrease, reason} =
+      case risk_level do
+        :critical ->
+          {0.20, "Critical truth laundering risk detected (score: #{laundering_score})"}
+
+        :high ->
+          {0.15, "High truth laundering risk: visual authority exceeds evidence quality"}
+
+        :medium ->
+          {0.10, "Medium truth laundering risk: presentation-evidence mismatch"}
+
+        :low ->
+          {0.05, "Low truth laundering risk: minor presentation concerns"}
+
+        _ ->
+          {0.0, nil}
+      end
 
     if decrease > 0 do
       new_confidence = max(confidence - decrease, 0.0)
+
       adjustment = %{
         reason: reason,
         impact: -decrease,
         source: :truth_laundering
       }
+
       {new_confidence, [adjustment | adjustments]}
     else
       {confidence, adjustments}
@@ -176,7 +184,8 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
       new_confidence = max(confidence - decrease, 0.0)
 
       adjustment = %{
-        reason: "Low OCR confidence (#{Float.round(ocr_confidence * 100, 1)}%) reduces reliability",
+        reason:
+          "Low OCR confidence (#{Float.round(ocr_confidence * 100, 1)}%) reduces reliability",
         impact: -decrease,
         source: :ocr
       }
@@ -194,13 +203,14 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
 
     if length(inconsistencies) > 0 do
       # Calculate total decrease based on inconsistencies
-      total_decrease = Enum.reduce(inconsistencies, 0.0, fn inconsistency, acc ->
-        case inconsistency.severity do
-          :major -> acc + 0.15
-          :minor -> acc + 0.05
-          _ -> acc
-        end
-      end)
+      total_decrease =
+        Enum.reduce(inconsistencies, 0.0, fn inconsistency, acc ->
+          case inconsistency.severity do
+            :major -> acc + 0.15
+            :minor -> acc + 0.05
+            _ -> acc
+          end
+        end)
 
       # Cap maximum decrease from inconsistencies
       total_decrease = min(total_decrease, 0.30)
@@ -225,39 +235,53 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
     inconsistencies = []
 
     # Check for hallucination warnings
-    inconsistencies = if safe_get_in(vision_result, [:hallucination_check, :detected], false) do
-      [%{
-        severity: :major,
-        description: "Potential hallucination detected in visual content"
-      } | inconsistencies]
-    else
-      inconsistencies
-    end
+    inconsistencies =
+      if safe_get_in(vision_result, [:hallucination_check, :detected], false) do
+        [
+          %{
+            severity: :major,
+            description: "Potential hallucination detected in visual content"
+          }
+          | inconsistencies
+        ]
+      else
+        inconsistencies
+      end
 
     # Check for chart-data mismatches
     charts = safe_get_in(vision_result, [:visual_elements, :charts], [])
-    mismatched_charts = Enum.filter(charts, fn chart ->
-      Map.get(chart, :data_mismatch, false)
-    end)
 
-    inconsistencies = if length(mismatched_charts) > 0 do
-      [%{
-        severity: :major,
-        description: "Chart data does not match displayed values"
-      } | inconsistencies]
-    else
-      inconsistencies
-    end
+    mismatched_charts =
+      Enum.filter(charts, fn chart ->
+        Map.get(chart, :data_mismatch, false)
+      end)
+
+    inconsistencies =
+      if length(mismatched_charts) > 0 do
+        [
+          %{
+            severity: :major,
+            description: "Chart data does not match displayed values"
+          }
+          | inconsistencies
+        ]
+      else
+        inconsistencies
+      end
 
     # Check for missing critical information
-    inconsistencies = if missing_critical_info?(vision_result) do
-      [%{
-        severity: :minor,
-        description: "Critical contextual information missing from visual"
-      } | inconsistencies]
-    else
-      inconsistencies
-    end
+    inconsistencies =
+      if missing_critical_info?(vision_result) do
+        [
+          %{
+            severity: :minor,
+            description: "Critical contextual information missing from visual"
+          }
+          | inconsistencies
+        ]
+      else
+        inconsistencies
+      end
 
     inconsistencies
   end
@@ -268,10 +292,11 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
 
     # Charts without sources or labels are missing critical info
     # If there are charts and at least one is missing info, return true
-    length(charts) > 0 and Enum.any?(charts, fn chart ->
-      not Map.get(chart, :has_source, true) or
-      not Map.get(chart, :has_axes_labels, true)
-    end)
+    length(charts) > 0 and
+      Enum.any?(charts, fn chart ->
+        not Map.get(chart, :has_source, true) or
+          not Map.get(chart, :has_axes_labels, true)
+      end)
   end
 
   # CRITICAL: Enforce the never-increase rule
@@ -301,12 +326,15 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
     if Enum.empty?(adjustments) do
       "No visual adjustments applied. Confidence maintained at base level."
     else
-      adjustment_descriptions = adjustments
-        |> Enum.reverse()  # Show in chronological order
+      adjustment_descriptions =
+        adjustments
+        # Show in chronological order
+        |> Enum.reverse()
         |> Enum.map(fn adj ->
-          impact_str = if adj.impact < 0,
-            do: "decreased by #{Float.round(abs(adj.impact), 3)}",
-            else: "maintained"
+          impact_str =
+            if adj.impact < 0,
+              do: "decreased by #{Float.round(abs(adj.impact), 3)}",
+              else: "maintained"
 
           "#{adj.source}: #{impact_str} - #{adj.reason}"
         end)
@@ -331,7 +359,8 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
       Conclusion: Visual evidence supports the epistemic assessment.
       """
     else
-      total_impact = adjustments
+      total_impact =
+        adjustments
         |> Enum.map(& &1.impact)
         |> Enum.sum()
         |> abs()
@@ -340,7 +369,8 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
       decrease_pct = Float.round(total_impact * 100, 1)
 
       # Build adjustment summary
-      adjustment_summary = adjustments
+      adjustment_summary =
+        adjustments
         |> Enum.reverse()
         |> Enum.map(fn adj ->
           impact_pct = Float.round(abs(adj.impact) * 100, 1)
@@ -372,19 +402,24 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
 
   # Describe the main concerns found
   defp describe_concerns(adjustments) do
-    sources = adjustments
+    sources =
+      adjustments
       |> Enum.map(& &1.source)
       |> Enum.uniq()
 
     cond do
       :truth_laundering in sources and :ocr in sources ->
         "truth laundering risk and low text recognition confidence"
+
       :truth_laundering in sources ->
         "potential truth laundering through misleading visuals"
+
       :ocr in sources ->
         "poor text recognition quality"
+
       :inconsistency in sources ->
         "visual inconsistencies and missing information"
+
       true ->
         "quality concerns"
     end
@@ -399,10 +434,13 @@ defmodule Sparkline.Vision.Integration.ConfidenceFusion do
     cond do
       decrease_rounded >= 0.20 ->
         "Exercise significant caution. Visual analysis revealed major concerns. Verify all claims independently."
+
       decrease_rounded >= 0.10 ->
         "Be skeptical of visual claims. Cross-reference with textual evidence and external sources."
+
       decrease_rounded >= 0.05 ->
         "Minor visual concerns detected. Standard verification recommended."
+
       true ->
         "Visual evidence aligns with epistemic assessment. Standard confidence applies."
     end

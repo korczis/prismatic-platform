@@ -39,7 +39,8 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
           description: "Text content to analyze",
           minLength: 1,
           maxLength: 10_000,
-          example: "🚀 Just launched our new AI platform! This changes everything for content creators."
+          example:
+            "🚀 Just launched our new AI platform! This changes everything for content creators."
         },
         image_url: %Schema{
           type: :string,
@@ -49,8 +50,8 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
         },
         platform: %Schema{
           type: :string,
-          enum: ["x", "linkedin", "instagram", "tiktok", "threads"],
-          description: "Target social media platform",
+          enum: ["x", "linkedin", "instagram", "tiktok", "facebook"],
+          description: "Target social media platform. Note: 'threads' is accepted for backward compatibility",
           default: "x",
           example: "x"
         },
@@ -438,7 +439,8 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
           type: :number,
           minimum: 0.0,
           maximum: 1.0,
-          description: "Canonical risk score (inverse engagement - high engagement = low numeric score)",
+          description:
+            "Canonical risk score (inverse engagement - high engagement = low numeric score)",
           example: 0.35
         },
         semantics: %Schema{
@@ -451,8 +453,10 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
           },
           description: "Semantic documentation explaining what each canonical key represents",
           example: %{
-            reach_score: "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
-            risk_score: "Inverse engagement score - may not reflect actual content risk, controversy, or brand safety"
+            reach_score:
+              "Proxy for social amplification capability - measures influence potential, not guaranteed audience reach",
+            risk_score:
+              "Inverse engagement score - may not reflect actual content risk, controversy, or brand safety"
           }
         },
         version: %Schema{
@@ -706,7 +710,8 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
             SparklineWeb.Schemas.AnalysisApi.TraitAnalysis,
             %Schema{type: :null}
           ],
-          description: "Psychological trait-based virality analysis (when PrismaticModalities available)"
+          description:
+            "Psychological trait-based virality analysis (when PrismaticModalities available)"
         },
         analysis_traits: %Schema{
           anyOf: [

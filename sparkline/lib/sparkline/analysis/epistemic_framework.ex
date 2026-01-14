@@ -10,7 +10,10 @@ defmodule Sparkline.Analysis.EpistemicFramework do
   Evaluates content using lite mode epistemic analysis.
   """
   def evaluate_lite(features, weak_signals) do
-    evidence = collect_evidence_lite(features, weak_signals)
+    # Normalize weak_signals to ensure it's always a list
+    normalized_signals = normalize_weak_signals(weak_signals)
+
+    evidence = collect_evidence_lite(features, normalized_signals)
     uncertainty = calculate_uncertainty(evidence)
     confidence = calculate_confidence(evidence, uncertainty)
 
@@ -18,7 +21,7 @@ defmodule Sparkline.Analysis.EpistemicFramework do
       evidence: evidence,
       uncertainty: uncertainty,
       confidence: confidence,
-      signals_strength: rate_signals(weak_signals),
+      signals_strength: rate_signals(normalized_signals),
       recommendation: generate_recommendation_lite(confidence, evidence)
     }
   end
@@ -27,7 +30,10 @@ defmodule Sparkline.Analysis.EpistemicFramework do
   Evaluates content using pro mode with AI insights.
   """
   def evaluate_pro(features, weak_signals, ai_insights) do
-    evidence = collect_evidence_pro(features, weak_signals, ai_insights)
+    # Normalize weak_signals to ensure it's always a list
+    normalized_signals = normalize_weak_signals(weak_signals)
+
+    evidence = collect_evidence_pro(features, normalized_signals, ai_insights)
     uncertainty = calculate_uncertainty(evidence)
     confidence = calculate_confidence(evidence, uncertainty)
     top_evidence = rank_evidence(evidence)
@@ -36,7 +42,7 @@ defmodule Sparkline.Analysis.EpistemicFramework do
       evidence: evidence,
       uncertainty: uncertainty,
       confidence: confidence,
-      signals_strength: rate_signals(weak_signals),
+      signals_strength: rate_signals(normalized_signals),
       ai_confidence: ai_insights[:confidence] || 0.5,
       combined_confidence: merge_confidence(confidence, ai_insights[:confidence]),
       top_evidence: Enum.take(top_evidence, 3),
@@ -51,7 +57,7 @@ defmodule Sparkline.Analysis.EpistemicFramework do
     # Length-based evidence - platform-specific thresholds (Wave 4 calibration)
     evidence =
       evidence ++
-        case {features[:platform], features.length} do
+        case {features[:platform], Map.get(features, :length, 0)} do
           # Instagram: 80-150 chars is PERFECT for caption + emoji aesthetic
           {"instagram", l} when l >= 80 and l <= 150 ->
             [%{type: :positive, strength: 0.9, reason: "Perfect Instagram caption length"}]
@@ -60,23 +66,56 @@ defmodule Sparkline.Analysis.EpistemicFramework do
             [%{type: :positive, strength: 0.7, reason: "Good brief Instagram caption"}]
 
           {"instagram", l} when l < 40 ->
-            [%{type: :negative, strength: 0.3, reason: "Very brief, consider adding more context"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.3,
+                reason: "Very brief, consider adding more context"
+              }
+            ]
 
           {"instagram", l} when l > 500 ->
-            [%{type: :negative, strength: 0.4, reason: "Consider breaking into carousel for better readability"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.4,
+                reason: "Consider breaking into carousel for better readability"
+              }
+            ]
 
           # Twitter/X: Check against centralized limits
           {platform, l} when platform in ["x", "twitter"] ->
             limit = PlatformLimits.get_character_limit(platform)
+
             if l > limit do
-              [%{type: :negative, strength: 0.8, reason: "Exceeds #{String.capitalize(platform)} character limit"}]
+              [
+                %{
+                  type: :negative,
+                  strength: 0.8,
+                  reason: "Exceeds #{String.capitalize(platform)} character limit"
+                }
+              ]
             else
               # Check optimal length
               case PlatformLimits.get_optimal_length(platform) do
                 {min, max} when l >= min and l <= max ->
-                  [%{type: :positive, strength: 0.9, reason: "Optimal #{String.capitalize(platform)} engagement length"}]
+                  [
+                    %{
+                      type: :positive,
+                      strength: 0.9,
+                      reason: "Optimal #{String.capitalize(platform)} engagement length"
+                    }
+                  ]
+
                 {_min, _max} when l < 20 ->
-                  [%{type: :negative, strength: 0.5, reason: "Too brief even for #{String.capitalize(platform)}"}]
+                  [
+                    %{
+                      type: :negative,
+                      strength: 0.5,
+                      reason: "Too brief even for #{String.capitalize(platform)}"
+                    }
+                  ]
+
                 _ ->
                   []
               end
@@ -84,7 +123,13 @@ defmodule Sparkline.Analysis.EpistemicFramework do
 
           # LinkedIn: Requires substantial content (100+ chars minimum)
           {"linkedin", l} when l < 100 ->
-            [%{type: :negative, strength: 0.9, reason: "Too brief for professional platform - needs substance"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.9,
+                reason: "Too brief for professional platform - needs substance"
+              }
+            ]
 
           {"linkedin", l} when l >= 200 and l <= 1000 ->
             [%{type: :positive, strength: 0.8, reason: "Professional content length"}]
@@ -94,7 +139,13 @@ defmodule Sparkline.Analysis.EpistemicFramework do
             [%{type: :positive, strength: 0.8, reason: "Perfect brief TikTok caption"}]
 
           {"tiktok", l} when l > 300 ->
-            [%{type: :negative, strength: 0.5, reason: "Too long for TikTok - let the video tell the story"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.5,
+                reason: "Too long for TikTok - let the video tell the story"
+              }
+            ]
 
           # Generic fallback for unknown platforms
           {_, l} when l < 50 ->
@@ -113,16 +164,28 @@ defmodule Sparkline.Analysis.EpistemicFramework do
     # Hashtag evidence - platform-aware (Wave 4 calibration)
     evidence =
       evidence ++
-        case {features[:platform], length(features.hashtags)} do
+        case {features[:platform], length(Map.get(features, :hashtags, []))} do
           # Instagram: 5-8 hashtags optimal, up to 30 allowed
           {"instagram", 0} ->
-            [%{type: :negative, strength: 0.7, reason: "Add hashtags for Instagram discoverability"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.7,
+                reason: "Add hashtags for Instagram discoverability"
+              }
+            ]
 
           {"instagram", n} when n >= 5 and n <= 8 ->
             [%{type: :positive, strength: 0.9, reason: "Perfect hashtag count for Instagram"}]
 
           {"instagram", n} when n > 15 ->
-            [%{type: :negative, strength: 0.4, reason: "Consider reducing hashtags for cleaner aesthetic"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.4,
+                reason: "Consider reducing hashtags for cleaner aesthetic"
+              }
+            ]
 
           # X/Twitter: 1-2 hashtags maximum
           {platform, n} when platform in ["x", "twitter"] and n > 3 ->
@@ -147,7 +210,13 @@ defmodule Sparkline.Analysis.EpistemicFramework do
             [%{type: :negative, strength: 0.4, reason: "Consider adding hashtags"}]
 
           {_, n} when n > 10 ->
-            [%{type: :negative, strength: 0.5, reason: "May appear spammy with too many hashtags"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.5,
+                reason: "May appear spammy with too many hashtags"
+              }
+            ]
 
           {_, n} when n >= 2 and n <= 5 ->
             [%{type: :positive, strength: 0.7, reason: "Good hashtag balance"}]
@@ -157,16 +226,18 @@ defmodule Sparkline.Analysis.EpistemicFramework do
         end
 
     # Engagement triggers
+    engagement_triggers = Map.get(features, :engagement_triggers, [])
+
     evidence =
       evidence ++
-        Enum.map(features.engagement_triggers, fn trigger ->
+        Enum.map(engagement_triggers, fn trigger ->
           %{type: :positive, strength: 0.6, reason: "Contains #{trigger} trigger"}
         end)
 
     # Emoji evidence - platform-aware (Wave 4 calibration)
     evidence =
       evidence ++
-        case {features[:platform], length(features.emojis || [])} do
+        case {features[:platform], length(Map.get(features, :emojis, []))} do
           # Instagram/TikTok: Emojis enhance engagement
           {platform, n} when platform in ["instagram", "tiktok"] and n >= 2 and n <= 5 ->
             [%{type: :positive, strength: 0.8, reason: "Perfect emoji usage for visual platform"}]
@@ -176,7 +247,13 @@ defmodule Sparkline.Analysis.EpistemicFramework do
 
           # LinkedIn: Minimal emojis preferred
           {"linkedin", n} when n > 3 ->
-            [%{type: :negative, strength: 0.4, reason: "Too many emojis for professional platform"}]
+            [
+              %{
+                type: :negative,
+                strength: 0.4,
+                reason: "Too many emojis for professional platform"
+              }
+            ]
 
           {"linkedin", n} when n == 1 ->
             [%{type: :positive, strength: 0.5, reason: "Subtle emoji usage appropriate"}]
@@ -341,4 +418,9 @@ defmodule Sparkline.Analysis.EpistemicFramework do
       true -> :very_low
     end
   end
+
+  # Type normalization helper for robust boundary handling
+  defp normalize_weak_signals(nil), do: []
+  defp normalize_weak_signals(list) when is_list(list), do: list
+  defp normalize_weak_signals(_other), do: []
 end

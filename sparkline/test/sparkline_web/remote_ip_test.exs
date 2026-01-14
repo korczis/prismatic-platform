@@ -113,6 +113,7 @@ defmodule SparklineWeb.RemoteIPTest do
         ],
         remote_ip: {192, 168, 1, 1}
       }
+
       assert RemoteIP.client_ip(conn) == {203, 0, 113, 1}
 
       # No x-forwarded-for
@@ -120,6 +121,7 @@ defmodule SparklineWeb.RemoteIPTest do
         req_headers: [{"x-real-ip", "198.51.100.1"}],
         remote_ip: {192, 168, 1, 1}
       }
+
       assert RemoteIP.client_ip(conn) == {198, 51, 100, 1}
 
       # Only remote_ip
@@ -127,6 +129,7 @@ defmodule SparklineWeb.RemoteIPTest do
         req_headers: [],
         remote_ip: {192, 168, 1, 1}
       }
+
       assert RemoteIP.client_ip(conn) == {192, 168, 1, 1}
     end
   end

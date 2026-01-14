@@ -39,7 +39,8 @@ defmodule SemanticClarityTest do
       emojis: [],
       engagement_triggers: ["trending topic"],
       sentiment_indicators: %{positive_count: 1},
-      confidence_score: 0.75,  # Performance score
+      # Performance score
+      confidence_score: 0.75,
       quality_score: 0.8
     }
 
@@ -82,26 +83,39 @@ defmodule SemanticClarityTest do
     # Test with vision analysis data
     IO.puts("\n=== Testing Vision Confidence Priority ===\n")
 
-    result_with_vision = Map.put(result, "vision_analysis", %{
-      "confidence" => %{
-        "final" => 0.92  # High vision confidence
-      },
-      "truth_laundering" => %{
-        "risk_level" => "low"
-      }
-    })
+    result_with_vision =
+      Map.put(result, "vision_analysis", %{
+        "confidence" => %{
+          # High vision confidence
+          "final" => 0.92
+        },
+        "truth_laundering" => %{
+          "risk_level" => "low"
+        }
+      })
 
     # Simulate re-running add_analysis_summary by updating the result
     # Since we can't call private functions, we'll just verify the logic
     IO.puts("Result has vision_analysis: #{Map.has_key?(result_with_vision, "vision_analysis")}")
-    IO.puts("Vision confidence: #{get_in(result_with_vision, ["vision_analysis", "confidence", "final"])}")
+
+    IO.puts(
+      "Vision confidence: #{get_in(result_with_vision, ["vision_analysis", "confidence", "final"])}"
+    )
 
     # Test safety violation detection
     IO.puts("\n=== Testing Safety Violation Detection ===\n")
 
-    result_with_high_risk = put_in(result_with_vision, ["vision_analysis", "truth_laundering", "risk_level"], "critical")
+    result_with_high_risk =
+      put_in(
+        result_with_vision,
+        ["vision_analysis", "truth_laundering", "risk_level"],
+        "critical"
+      )
 
-    IO.puts("Truth laundering risk level: #{get_in(result_with_high_risk, ["vision_analysis", "truth_laundering", "risk_level"])}")
+    IO.puts(
+      "Truth laundering risk level: #{get_in(result_with_high_risk, ["vision_analysis", "truth_laundering", "risk_level"])}"
+    )
+
     IO.puts("Expected decision for critical risk: 'Do not post'")
 
     IO.puts("\n=== Test Complete ===\n")

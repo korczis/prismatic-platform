@@ -44,13 +44,14 @@ dist_input = %{
   content_goal: "engagement"
 }
 
-dist_result = Sparkline.Core.DistributionSimulator.simulate(
-  dist_input.confidence_score,
-  dist_input.platform,
-  dist_input.target_audience,
-  dist_input.content_goal,
-  deterministic_seed: 12345
-)
+dist_result =
+  Sparkline.Core.DistributionSimulator.simulate(
+    dist_input.confidence_score,
+    dist_input.platform,
+    dist_input.target_audience,
+    dist_input.content_goal,
+    deterministic_seed: 12345
+  )
 
 IO.puts("   DistributionSimulator keys: #{inspect(Map.keys(dist_result))}")
 IO.puts("   Has viral_probability? #{Map.has_key?(dist_result, :viral_probability)}")
@@ -107,16 +108,20 @@ try do
   if result[:platform_decision_gates] do
     IO.puts("   ✅ platform_decision_gates is present!")
     IO.puts("   Gates keys: #{inspect(Map.keys(result.platform_decision_gates))}")
-    IO.puts("   Best platform: #{get_in(result, [:platform_decision_gates, :summary, :best_platform])}")
+
+    IO.puts(
+      "   Best platform: #{get_in(result, [:platform_decision_gates, :summary, :best_platform])}"
+    )
   else
     IO.puts("   ❌ platform_decision_gates is NIL")
   end
 
   # Test Builder
-  platform_intelligence = Sparkline.PlatformIntelligence.Builder.build(
-    result,
-    %{"platform" => "twitter"}
-  )
+  platform_intelligence =
+    Sparkline.PlatformIntelligence.Builder.build(
+      result,
+      %{"platform" => "twitter"}
+    )
 
   IO.puts("\n   Builder results:")
   IO.puts("   decision_gates_available: #{platform_intelligence["decision_gates_available"]}")
@@ -124,11 +129,13 @@ try do
 
   if platform_intelligence["decision_gates_available"] do
     IO.puts("\n   🎉 SUCCESS: Decision gates are working!")
-    IO.puts("   Best platform: #{platform_intelligence["decision_gates_summary"]["best_platform"]}")
+
+    IO.puts(
+      "   Best platform: #{platform_intelligence["decision_gates_summary"]["best_platform"]}"
+    )
   else
     IO.puts("\n   ⚠️  Decision gates still showing as unavailable")
   end
-
 rescue
   e ->
     IO.puts("   ❌ Error: #{inspect(e)}")

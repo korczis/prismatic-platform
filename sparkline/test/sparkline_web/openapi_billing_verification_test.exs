@@ -17,7 +17,8 @@ defmodule SparklineWeb.OpenAPIBillingVerificationTest do
         openapi_json["paths"]
         |> Map.keys()
         |> Enum.filter(&String.contains?(&1, "/billing/"))
-        |> Enum.take(5)  # Check first 5 billing endpoints
+        # Check first 5 billing endpoints
+        |> Enum.take(5)
 
       assert length(billing_paths) > 0, "Should have billing endpoints in OpenAPI spec"
 
@@ -39,8 +40,10 @@ defmodule SparklineWeb.OpenAPIBillingVerificationTest do
             # Check for valid HTTP status codes
             for {status_code, response_spec} <- responses do
               assert is_binary(status_code), "Status code should be a string"
+
               assert Regex.match?(~r/^\d{3}$/, status_code),
                      "#{status_code} should be a 3-digit HTTP status code"
+
               assert is_map(response_spec), "Response spec should be a map"
             end
           end

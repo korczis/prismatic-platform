@@ -7,6 +7,7 @@ defmodule Sparkline.Billing.Subscription do
 
   @type t :: %__MODULE__{}
 
+  @derive {Jason.Encoder, except: [:__meta__, :workspace, :usage_events, :invoices]}
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
@@ -66,7 +67,7 @@ defmodule Sparkline.Billing.Subscription do
       "incomplete"
     ])
     |> validate_inclusion(:interval, ["month", "year"])
-    |> validate_inclusion(:plan_id, ["free", "starter", "professional", "enterprise"])
+    |> validate_inclusion(:plan_id, ["basic", "standard"])
     |> foreign_key_constraint(:workspace_id)
   end
 end

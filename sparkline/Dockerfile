@@ -7,7 +7,8 @@ RUN apk add --no-cache \
     build-base \
     npm \
     git \
-    python3
+    python3 \
+    vips-dev
 
 # Set environment variables
 ENV MIX_ENV=prod
@@ -30,19 +31,27 @@ RUN mix deps.get --only $MIX_ENV && \
 # Copy assets
 COPY assets assets
 
-# Build assets
-RUN cd assets && npm install && npm run deploy
+# Build assets (skip if package.json doesn't exist - for Phoenix without npm)
+RUN if [ -f assets/package.json ]; then \
+      cd assets && npm install && npm run deploy; \
+    else \
+      echo "No package.json found - skipping npm (API-only mode)"; \
+      mkdir -p /app/priv/static; \
+    fi
 
 # Copy source code
 COPY lib lib
 COPY priv priv
 
+# Copy Mix Release configuration (if exists)
+COPY rel rel
+
 # Compile application
 RUN mix compile
 
-# Build release
-RUN mix phx.digest && \
-    mix release
+# Build release using Mix Release (built-in to Elixir 1.15+)
+RUN mix phx.digest
+RUN MIX_ENV=prod mix release
 
 # Runtime stage
 FROM alpine:3.18 AS runtime
@@ -52,7 +61,8 @@ RUN apk add --no-cache \
     openssl \
     ncurses-libs \
     libstdc++ \
-    libgcc
+    libgcc \
+    vips
 
 # Create app user
 RUN addgroup -g 1000 sparkline && \
@@ -72,7 +82,7 @@ USER sparkline
 
 # Set environment variables
 ENV HOME=/app \
-    PORT=4000 \
+    PORT=8080 \
     MIX_ENV=prod \
     REPLACE_OS_VARS=true
 
@@ -81,7 +91,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD /app/bin/sparkline eval "Sparkline.HealthCheck.healthy?()" || exit 1
 
 # Expose port
-EXPOSE 4000
+EXPOSE 8080
 
 # Start command
 CMD ["bin/sparkline", "start"]

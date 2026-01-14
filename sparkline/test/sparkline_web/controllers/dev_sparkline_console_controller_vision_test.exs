@@ -38,7 +38,8 @@ defmodule SparklineWeb.DevSparklineConsoleControllerVisionTest do
   describe "vision safety limits enforcement" do
     test "accepts valid small image", %{conn: conn} do
       # Create a small valid PNG (100x100)
-      image_data = create_test_png(100, 100, 1024) # 1KB size
+      # 1KB size
+      image_data = create_test_png(100, 100, 1024)
 
       upload = %Plug.Upload{
         path: write_temp_file(image_data),
@@ -46,11 +47,12 @@ defmodule SparklineWeb.DevSparklineConsoleControllerVisionTest do
         filename: "test.png"
       }
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        "content" => "Test analysis",
-        "platform" => "linkedin",
-        "image" => upload
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          "content" => "Test analysis",
+          "platform" => "linkedin",
+          "image" => upload
+        })
 
       assert html = html_response(conn, 200)
       # Should complete successfully without warnings
@@ -70,11 +72,12 @@ defmodule SparklineWeb.DevSparklineConsoleControllerVisionTest do
         filename: "large.png"
       }
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        "content" => "Test analysis",
-        "platform" => "linkedin",
-        "image" => upload
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          "content" => "Test analysis",
+          "platform" => "linkedin",
+          "image" => upload
+        })
 
       assert html = html_response(conn, 200)
       # Should show file size error and proceed with text-only
@@ -93,11 +96,12 @@ defmodule SparklineWeb.DevSparklineConsoleControllerVisionTest do
         filename: "medium.png"
       }
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        "content" => "Test analysis",
-        "platform" => "linkedin",
-        "image" => upload
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          "content" => "Test analysis",
+          "platform" => "linkedin",
+          "image" => upload
+        })
 
       assert html = html_response(conn, 200)
       # Should process successfully (downscaling handled internally)
@@ -115,11 +119,12 @@ defmodule SparklineWeb.DevSparklineConsoleControllerVisionTest do
         filename: "huge.png"
       }
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        "content" => "Test analysis",
-        "platform" => "linkedin",
-        "image" => upload
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          "content" => "Test analysis",
+          "platform" => "linkedin",
+          "image" => upload
+        })
 
       assert html = html_response(conn, 200)
       # Should show dimension error and proceed with text-only
@@ -138,11 +143,12 @@ defmodule SparklineWeb.DevSparklineConsoleControllerVisionTest do
         filename: "test.gif"
       }
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        "content" => "Test analysis",
-        "platform" => "linkedin",
-        "image" => upload
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          "content" => "Test analysis",
+          "platform" => "linkedin",
+          "image" => upload
+        })
 
       assert html = html_response(conn, 200)
       # Should show format error and proceed with text-only
@@ -162,11 +168,12 @@ defmodule SparklineWeb.DevSparklineConsoleControllerVisionTest do
         filename: "rejected.png"
       }
 
-      conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-        "content" => "Test with rejected image",
-        "platform" => "linkedin",
-        "image" => upload
-      })
+      conn =
+        post(conn, ~p"/dev/sparkline_console/analyze", %{
+          "content" => "Test with rejected image",
+          "platform" => "linkedin",
+          "image" => upload
+        })
 
       assert html = html_response(conn, 200)
       # Check that rejection info is properly displayed
@@ -191,11 +198,12 @@ defmodule SparklineWeb.DevSparklineConsoleControllerVisionTest do
           filename: "test.#{content_type |> String.split("/") |> List.last()}"
         }
 
-        conn = post(conn, ~p"/dev/sparkline_console/analyze", %{
-          "content" => "Test #{content_type}",
-          "platform" => "linkedin",
-          "image" => upload
-        })
+        conn =
+          post(conn, ~p"/dev/sparkline_console/analyze", %{
+            "content" => "Test #{content_type}",
+            "platform" => "linkedin",
+            "image" => upload
+          })
 
         assert html = html_response(conn, 200)
         # Should process successfully
@@ -224,11 +232,16 @@ defmodule SparklineWeb.DevSparklineConsoleControllerVisionTest do
     ihdr = <<
       width::32,
       height::32,
-      8::8,  # bit depth
-      2::8,  # color type (RGB)
-      0::8,  # compression
-      0::8,  # filter
-      0::8   # interlace
+      # bit depth
+      8::8,
+      # color type (RGB)
+      2::8,
+      # compression
+      0::8,
+      # filter
+      0::8,
+      # interlace
+      0::8
     >>
 
     # PNG structure
@@ -236,7 +249,8 @@ defmodule SparklineWeb.DevSparklineConsoleControllerVisionTest do
     ihdr_chunk = create_png_chunk("IHDR", ihdr)
 
     # Calculate padding needed to reach target size
-    current_size = byte_size(png_header) + byte_size(ihdr_chunk) + 12 # +12 for IEND
+    # +12 for IEND
+    current_size = byte_size(png_header) + byte_size(ihdr_chunk) + 12
     padding_size = max(0, target_size_bytes - current_size)
     idat_data = :binary.copy(<<0>>, padding_size)
     idat_chunk = create_png_chunk("IDAT", idat_data)
@@ -255,30 +269,59 @@ defmodule SparklineWeb.DevSparklineConsoleControllerVisionTest do
   defp create_test_jpeg(width, height) do
     # Create a minimal valid JPEG with specified dimensions
     <<
-      0xFF, 0xD8,                    # SOI
-      0xFF, 0xC0,                    # SOF0
-      0x00, 0x11,                    # Length
-      0x08,                          # Precision
-      height::16,                    # Height
-      width::16,                     # Width
-      0x03,                          # Components
-      0x01, 0x22, 0x00,             # Component 1
-      0x02, 0x11, 0x01,             # Component 2
-      0x03, 0x11, 0x01,             # Component 3
-      0xFF, 0xD9                     # EOI
+      # SOI
+      0xFF,
+      0xD8,
+      # SOF0
+      0xFF,
+      0xC0,
+      # Length
+      0x00,
+      0x11,
+      # Precision
+      0x08,
+      # Height
+      height::16,
+      # Width
+      width::16,
+      # Components
+      0x03,
+      # Component 1
+      0x01,
+      0x22,
+      0x00,
+      # Component 2
+      0x02,
+      0x11,
+      0x01,
+      # Component 3
+      0x03,
+      0x11,
+      0x01,
+      # EOI
+      0xFF,
+      0xD9
     >>
   end
 
   defp create_test_webp(width, height) do
     # Create a minimal valid WebP with specified dimensions
     vp8_data = <<
-      0x00, 0x00, 0x00,                      # Frame tag
-      (width - 1)::14-little, 0::2,          # Width - 1
-      (height - 1)::14-little, 0::2          # Height - 1
+      # Frame tag
+      0x00,
+      0x00,
+      0x00,
+      # Width - 1
+      width - 1::14-little,
+      0::2,
+      # Height - 1
+      height - 1::14-little,
+      0::2
     >>
 
     chunk_size = byte_size(vp8_data)
-    file_size = 4 + 8 + chunk_size  # "WEBP" + VP8 header + data
+    # "WEBP" + VP8 header + data
+    file_size = 4 + 8 + chunk_size
 
     <<
       "RIFF",

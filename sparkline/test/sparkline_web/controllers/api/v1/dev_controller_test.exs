@@ -16,18 +16,20 @@ defmodule SparklineWeb.Api.V1.DevControllerTest do
       conn = get(conn, ~p"/api/v1/dev/confirmation_token?email=nonexistent@example.com")
 
       assert json_response(conn, 404) == %{
-        "error" => "not_found",
-        "message" => "No user found with email: nonexistent@example.com"
-      }
+               "error" => "not_found",
+               "message" => "No user found with email: nonexistent@example.com"
+             }
     end
 
     test "generates new confirmation token for unconfirmed user", %{conn: conn} do
       # Create an unconfirmed user with unique email
       unique_email = "test_#{System.unique_integer([:positive])}@example.com"
-      {:ok, user} = Auth.register_user(%{
-        email: unique_email,
-        password: "Password123!"
-      })
+
+      {:ok, user} =
+        Auth.register_user(%{
+          email: unique_email,
+          password: "Password123!"
+        })
 
       # Get confirmation token
       conn = get(conn, ~p"/api/v1/dev/confirmation_token?email=#{unique_email}")
@@ -45,10 +47,12 @@ defmodule SparklineWeb.Api.V1.DevControllerTest do
     test "returns error for already confirmed user", %{conn: conn} do
       # Create and confirm a user with unique email
       unique_email = "confirmed_#{System.unique_integer([:positive])}@example.com"
-      {:ok, user} = Auth.register_user(%{
-        email: unique_email,
-        password: "Password123!"
-      })
+
+      {:ok, user} =
+        Auth.register_user(%{
+          email: unique_email,
+          password: "Password123!"
+        })
 
       # Confirm the user
       user
@@ -69,18 +73,20 @@ defmodule SparklineWeb.Api.V1.DevControllerTest do
       conn = get(conn, ~p"/api/v1/dev/reset_token?email=nonexistent@example.com")
 
       assert json_response(conn, 404) == %{
-        "error" => "not_found",
-        "message" => "No user found with email: nonexistent@example.com"
-      }
+               "error" => "not_found",
+               "message" => "No user found with email: nonexistent@example.com"
+             }
     end
 
     test "generates reset token for existing user", %{conn: conn} do
       # Create a user with unique email
       unique_email = "reset_#{System.unique_integer([:positive])}@example.com"
-      {:ok, user} = Auth.register_user(%{
-        email: unique_email,
-        password: "OldPassword123!"
-      })
+
+      {:ok, user} =
+        Auth.register_user(%{
+          email: unique_email,
+          password: "OldPassword123!"
+        })
 
       # Get reset token
       conn = get(conn, ~p"/api/v1/dev/reset_token?email=#{unique_email}")
@@ -99,7 +105,9 @@ defmodule SparklineWeb.Api.V1.DevControllerTest do
   describe "email confirmation flow integration" do
     test "full flow: register -> get token -> confirm email", %{conn: conn} do
       # Step 1: Register a new user with unique email (using timestamp for uniqueness)
-      unique_email = "flow_#{:os.system_time(:millisecond)}_#{System.unique_integer([:positive])}@example.com"
+      unique_email =
+        "flow_#{:os.system_time(:millisecond)}_#{System.unique_integer([:positive])}@example.com"
+
       register_conn =
         conn
         |> put_req_header("content-type", "application/json")
@@ -124,9 +132,10 @@ defmodule SparklineWeb.Api.V1.DevControllerTest do
       confirm_conn =
         build_conn()
         |> get(~p"/api/v1/auth/confirm?token=#{token}")
+
       assert json_response(confirm_conn, 200) == %{
-        "message" => "Email confirmed successfully"
-      }
+               "message" => "Email confirmed successfully"
+             }
 
       # Step 4: Verify user is now confirmed
       user = Auth.get_user_by_email(unique_email)
@@ -137,11 +146,14 @@ defmodule SparklineWeb.Api.V1.DevControllerTest do
   describe "password reset flow integration" do
     test "full flow: register -> get reset token -> reset password", %{conn: conn} do
       # Step 1: Register and confirm a user with unique email (using timestamp for uniqueness)
-      unique_email = "resetflow_#{:os.system_time(:millisecond)}_#{System.unique_integer([:positive])}@example.com"
-      {:ok, user} = Auth.register_user(%{
-        email: unique_email,
-        password: "OldPassword123!"
-      })
+      unique_email =
+        "resetflow_#{:os.system_time(:millisecond)}_#{System.unique_integer([:positive])}@example.com"
+
+      {:ok, user} =
+        Auth.register_user(%{
+          email: unique_email,
+          password: "OldPassword123!"
+        })
 
       user
       |> User.confirm_changeset()
@@ -162,8 +174,8 @@ defmodule SparklineWeb.Api.V1.DevControllerTest do
         })
 
       assert json_response(reset_conn, 200) == %{
-        "message" => "Password reset successfully"
-      }
+               "message" => "Password reset successfully"
+             }
 
       # Step 4: Verify can login with new password
       login_conn =

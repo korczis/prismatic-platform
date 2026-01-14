@@ -180,8 +180,13 @@ defmodule Sparkline.Vision.Safety.HallucinationGuardTest do
       guarded_result = %{
         text_regions: [
           %{text: "Good", confidence: 0.90, guard_passed: true},
-          %{text: "[UNREADABLE]", confidence: 0.30, marked_unreadable: true,
-           original_attempt: "Bad", original_confidence: 0.30}
+          %{
+            text: "[UNREADABLE]",
+            confidence: 0.30,
+            marked_unreadable: true,
+            original_attempt: "Bad",
+            original_confidence: 0.30
+          }
         ],
         ocr_blocks: [
           %{text: "OCR Good", confidence: 0.75, guard_passed: true}
@@ -373,7 +378,8 @@ defmodule Sparkline.Vision.Safety.HallucinationGuardTest do
       # Test that we NEVER try to guess or interpolate
       perception_result = %{
         text_regions: [
-          %{text: "Par_ially re_dable", confidence: 0.68}  # Just below threshold
+          # Just below threshold
+          %{text: "Par_ially re_dable", confidence: 0.68}
         ]
       }
 

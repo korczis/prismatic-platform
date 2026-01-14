@@ -11,9 +11,13 @@ defmodule SparklineWeb.Integration.ApiIntegrationTest do
 
   setup do
     # Clean database state
-    Repo.delete_all(Analysis.Result)
-    Repo.delete_all(Analysis.Document)
-    Repo.delete_all(Billing.UsageEvent)
+    # Note: Analysis.Result and Analysis.Document don't exist, use Analysis.Analysis instead
+    Repo.delete_all(Analysis.Analysis)
+    # Only clean Billing.UsageEvent if it exists
+    if Code.ensure_loaded?(Billing.UsageEvent) do
+      Repo.delete_all(Billing.UsageEvent)
+    end
+
     :ok
   end
 

@@ -30,7 +30,17 @@ config :sparkline, :lemon_squeezy,
 config :sparkline, :dodo,
   api_key: System.get_env("DODO_API_KEY"),
   webhook_secret: System.get_env("DODO_WEBHOOK_SECRET"),
-  environment: if(config_env() == :prod, do: :production, else: :sandbox)
+  environment: if(config_env() == :prod, do: :production, else: :sandbox),
+  products: %{
+    test: %{
+      "starter" => System.get_env("DODO_PRODUCT_TEST_STARTER", "pdt_0NVgfw3xekACXtEBDfnWf"),
+      "pro" => System.get_env("DODO_PRODUCT_TEST_PRO", "pdt_0NW0UkePdYk623AZeRwpZ")
+    },
+    production: %{
+      "starter" => System.get_env("DODO_PRODUCT_PROD_STARTER"),
+      "pro" => System.get_env("DODO_PRODUCT_PROD_PRO")
+    }
+  }
 
 # Provider Feature Flags
 config :sparkline, :billing_features,

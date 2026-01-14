@@ -16,9 +16,12 @@ defmodule SparklineWeb.Components.VisionResultsTest do
         """)
 
       assert html =~ "Vision Analysis Results"
-      assert html =~ "52.5%"  # Final confidence
-      assert html =~ "reduced from 75.0%"  # Base confidence
-      assert html =~ "$0.18"  # Cost
+      # Final confidence
+      assert html =~ "52.5%"
+      # Base confidence
+      assert html =~ "reduced from 75.0%"
+      # Cost
+      assert html =~ "$0.18"
     end
 
     test "shows high risk warning when truth laundering detected" do
@@ -69,10 +72,12 @@ defmodule SparklineWeb.Components.VisionResultsTest do
     test "marks low confidence text as UNREADABLE" do
       result = build_test_result()
       # Add a low confidence region
-      result = put_in(result.perception.text_regions, [
-        %{text: "Clear text", confidence: 0.9},
-        %{text: "Unclear text", confidence: 0.3}
-      ])
+      result =
+        put_in(result.perception.text_regions, [
+          %{text: "Clear text", confidence: 0.9},
+          %{text: "Unclear text", confidence: 0.3}
+        ])
+
       assigns = %{result: result}
 
       html =
@@ -130,7 +135,8 @@ defmodule SparklineWeb.Components.VisionResultsTest do
       assert html =~ "Provider Details"
       assert html =~ "Tesseract 5.0"
       assert html =~ "OpenAI GPT-4V"
-      assert html =~ "2.3s"  # Processing time
+      # Processing time
+      assert html =~ "2.3s"
     end
 
     test "shows visual authority gap visualization" do
@@ -174,7 +180,6 @@ defmodule SparklineWeb.Components.VisionResultsTest do
       image_url: "https://example.com/test.jpg",
       base_epistemic_confidence: 0.75,
       epistemic_context: %{},
-
       perception: %{
         text_regions: [
           %{text: "Market Data Analysis", confidence: 0.92},
@@ -190,14 +195,12 @@ defmodule SparklineWeb.Components.VisionResultsTest do
         },
         extracted_content: %{}
       },
-
       ocr_results: %{
         text: "Market Data Analysis",
         regions: [],
         confidence: 0.75,
         provider: :tesseract
       },
-
       vision_llm_results: %{
         scene_description: "Business infographic",
         objects_detected: ["charts", "text"],
@@ -205,7 +208,6 @@ defmodule SparklineWeb.Components.VisionResultsTest do
         confidence: 0.85,
         provider: :openai
       },
-
       hallucination_guard: %{
         marked_regions: [],
         unreadable_count: 1,
@@ -213,9 +215,7 @@ defmodule SparklineWeb.Components.VisionResultsTest do
         audit_trail: %{},
         guard_applied: true
       },
-
       truth_laundering: build_laundering_data(risk_level),
-
       confidence: %{
         base: 0.75,
         final: 0.525,
@@ -226,21 +226,18 @@ defmodule SparklineWeb.Components.VisionResultsTest do
         provenance: "Base → Adjustments → Final",
         transparency_report: "Confidence reduced due to truth laundering"
       },
-
       cost: %{
         ocr: Decimal.new("0.00"),
         vision_llm: Decimal.new("0.15"),
         total: Decimal.new("0.18"),
         currency: "USD"
       },
-
       warnings: [],
       recommendations: %{
         for_creators: [],
         for_consumers: [],
         verification_steps: []
       },
-
       timestamp: DateTime.utc_now(),
       request_id: "test-123",
       processing_time_ms: 2300
@@ -277,8 +274,10 @@ defmodule SparklineWeb.Components.VisionResultsTest do
       visual_authority_score: 0.85,
       evidence_strength_score: 0.45,
       authority_gap: 0.4,
-      warning_message: "This content appears highly authoritative visually but underlying evidence strength is moderate.",
-      educational_context: "Professional presentation does not guarantee accuracy. The visual polish significantly exceeds evidence strength.",
+      warning_message:
+        "This content appears highly authoritative visually but underlying evidence strength is moderate.",
+      educational_context:
+        "Professional presentation does not guarantee accuracy. The visual polish significantly exceeds evidence strength.",
       specific_concerns: [
         "No data sources cited",
         "Visual design implies unwarranted authority"
@@ -293,7 +292,8 @@ defmodule SparklineWeb.Components.VisionResultsTest do
       evidence_strength_score: 0.25,
       authority_gap: 0.7,
       warning_message: "CRITICAL: Extreme visual authority with minimal evidence",
-      educational_context: "This content uses highly sophisticated visual design to mask lack of evidence",
+      educational_context:
+        "This content uses highly sophisticated visual design to mask lack of evidence",
       specific_concerns: [
         "No verifiable sources",
         "Extreme visual manipulation",

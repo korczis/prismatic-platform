@@ -47,6 +47,7 @@ defmodule SparklineWeb.RemoteIP do
   """
   @spec parse_ip(String.t() | nil) :: :inet.ip_address() | nil
   def parse_ip(nil), do: nil
+
   def parse_ip(ip_string) when is_binary(ip_string) do
     ip_string
     |> String.trim()
@@ -57,6 +58,7 @@ defmodule SparklineWeb.RemoteIP do
       {:error, _} -> nil
     end
   end
+
   def parse_ip(_), do: nil
 
   # Private functions
@@ -68,6 +70,7 @@ defmodule SparklineWeb.RemoteIP do
         |> String.split(",")
         |> List.first()
         |> parse_ip()
+
       [] ->
         nil
     end

@@ -272,7 +272,7 @@ defmodule SparklineWeb.BillingTestHelpers do
   @doc """
   Create a test subscription for a workspace.
   """
-  def create_test_subscription(workspace_id, plan \\ "professional") do
+  def create_test_subscription(workspace_id, plan \\ "standard") do
     %{
       id: "sub_test_#{Ecto.UUID.generate()}",
       workspace_id: workspace_id,
@@ -294,8 +294,8 @@ defmodule SparklineWeb.BillingTestHelpers do
           "event_type" => "payment.succeeded",
           "workspace_id" => workspace_id,
           "payment_id" => "pay_#{Ecto.UUID.generate()}",
-          "plan_id" => "professional",
-          "amount" => 9900,
+          "plan_id" => "standard",
+          "amount" => 3000,
           "currency" => "usd"
         }
 
@@ -330,6 +330,7 @@ defmodule SparklineWeb.BillingTestHelpers do
   """
   def generate_webhook_signature(payload, secret \\ "test_webhook_secret") do
     payload_string = Jason.encode!(payload)
+
     :crypto.mac(:hmac, :sha256, secret, payload_string)
     |> Base.encode16(case: :lower)
   end
@@ -348,7 +349,10 @@ defmodule SparklineWeb.BillingTestHelpers do
 
     for endpoint <- endpoints do
       # OPTIONS request to check if endpoint exists
-      test_conn = Phoenix.ConnTest.build_conn() |> Plug.Conn.put_req_header("access-control-request-method", "GET")
+      test_conn =
+        Phoenix.ConnTest.build_conn()
+        |> Plug.Conn.put_req_header("access-control-request-method", "GET")
+
       test_conn = Phoenix.ConnTest.dispatch(test_conn, SparklineWeb.Endpoint, :options, endpoint)
 
       # Should not return 404
@@ -364,58 +368,64 @@ defmodule SparklineWeb.MockBillingProvider do
   """
 
   def create_checkout_session(_workspace, plan_id, _success_url, _cancel_url) do
-    {:ok, %{
-      id: "cs_test_#{Ecto.UUID.generate()}",
-      url: "https://mock.example.com/checkout/#{plan_id}",
-      plan_id: plan_id
-    }}
+    {:ok,
+     %{
+       id: "cs_test_#{Ecto.UUID.generate()}",
+       url: "https://mock.example.com/checkout/#{plan_id}",
+       plan_id: plan_id
+     }}
   end
 
   def create_portal_session(_workspace, _return_url) do
-    {:ok, %{
-      id: "ps_test_#{Ecto.UUID.generate()}",
-      url: "https://mock.example.com/portal"
-    }}
+    {:ok,
+     %{
+       id: "ps_test_#{Ecto.UUID.generate()}",
+       url: "https://mock.example.com/portal"
+     }}
   end
 
   def get_subscription(_workspace) do
-    {:ok, %{
-      id: "sub_test_mock",
-      status: "active",
-      plan_id: "professional"
-    }}
+    {:ok,
+     %{
+       id: "sub_test_mock",
+       status: "active",
+       plan_id: "standard"
+     }}
   end
 
   def cancel_subscription(_subscription, opts \\ []) do
     immediate = Keyword.get(opts, :immediate, false)
 
-    {:ok, %{
-      id: "sub_test_canceled",
-      status: if(immediate, do: "canceled", else: "active"),
-      cancel_at_period_end: not immediate
-    }}
+    {:ok,
+     %{
+       id: "sub_test_canceled",
+       status: if(immediate, do: "canceled", else: "active"),
+       cancel_at_period_end: not immediate
+     }}
   end
 
   def list_payment_methods(_workspace) do
-    {:ok, [
-      %{
-        id: "pm_test_1",
-        type: "card",
-        last4: "4242",
-        brand: "visa",
-        is_default: true
-      }
-    ]}
+    {:ok,
+     [
+       %{
+         id: "pm_test_1",
+         type: "card",
+         last4: "4242",
+         brand: "visa",
+         is_default: true
+       }
+     ]}
   end
 
   def add_payment_method(_workspace, payment_details) do
-    {:ok, %{
-      id: "pm_test_new",
-      type: Map.get(payment_details, "type", "card"),
-      last4: "1234",
-      brand: "visa",
-      is_default: false
-    }}
+    {:ok,
+     %{
+       id: "pm_test_new",
+       type: Map.get(payment_details, "type", "card"),
+       last4: "1234",
+       brand: "visa",
+       is_default: false
+     }}
   end
 
   def remove_payment_method(_method) do

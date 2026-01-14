@@ -25,7 +25,7 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
       mock_analysis_result = build_comprehensive_mock_result()
 
       # Step 2: Perform analysis request through API
-      TestHelpers.with_mocked_analysis(mock_analysis_result) do
+      TestHelpers.with_mocked_analysis mock_analysis_result do
         api_conn =
           conn
           |> put_req_header("content-type", "application/json")
@@ -36,10 +36,10 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
 
         # Step 3: Verify API response contains Platform Decision Gates
         assert %{
-          "meta" => meta,
-          "analysis" => analysis,
-          "platform_intelligence" => platform_intel
-        } = json_response(api_conn, 200)
+                 "meta" => meta,
+                 "analysis" => analysis,
+                 "platform_intelligence" => platform_intel
+               } = json_response(api_conn, 200)
 
         # Verify basic response structure
         assert meta["engine_version"]
@@ -47,7 +47,8 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
 
         # Step 4: Verify decision_gates field is properly extracted
         assert decision_gates = platform_intel["decision_gates"]
-        assert map_size(decision_gates) == 4  # x, linkedin, instagram, tiktok
+        # x, linkedin, instagram, tiktok
+        assert map_size(decision_gates) == 4
 
         # Verify each platform's gate data
         verify_platform_gate_data(decision_gates["x"], "x")
@@ -64,9 +65,12 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
         assert summary["recommended_platforms"] == ["x", "linkedin", "instagram"]
 
         # Step 6: Test backward compatibility
-        assert platform_intel["gates_passed"]  # Legacy field exists
-        assert platform_intel["platform_scores"]  # Legacy field exists
-        assert platform_intel["optimal_platform"] == "x"  # Legacy field exists
+        # Legacy field exists
+        assert platform_intel["gates_passed"]
+        # Legacy field exists
+        assert platform_intel["platform_scores"]
+        # Legacy field exists
+        assert platform_intel["optimal_platform"] == "x"
       end
 
       # Step 7: Test Dev Console UI rendering with the same data
@@ -104,7 +108,7 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
         processing_time_ms: 45
       }
 
-      TestHelpers.with_mocked_analysis(mock_analysis_result) do
+      TestHelpers.with_mocked_analysis mock_analysis_result do
         api_conn =
           conn
           |> put_req_header("content-type", "application/json")
@@ -114,9 +118,10 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
           })
 
         response = json_response(api_conn, 200)
+
         assert %{
-          "platform_intelligence" => platform_intel
-        } = response
+                 "platform_intelligence" => platform_intel
+               } = response
 
         # Debug output
         IO.inspect(platform_intel, label: "platform_intel")
@@ -194,13 +199,15 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
             }
           },
           summary: %{
-            best_platform: :x,  # atom
-            recommended_platforms: [:x, :linkedin]  # atoms
+            # atom
+            best_platform: :x,
+            # atoms
+            recommended_platforms: [:x, :linkedin]
           }
         }
       }
 
-      TestHelpers.with_mocked_analysis(mock_analysis_result) do
+      TestHelpers.with_mocked_analysis mock_analysis_result do
         api_conn =
           conn
           |> put_req_header("content-type", "application/json")
@@ -209,8 +216,8 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
           })
 
         assert %{
-          "platform_intelligence" => platform_intel
-        } = json_response(api_conn, 200)
+                 "platform_intelligence" => platform_intel
+               } = json_response(api_conn, 200)
 
         # Verify all platform IDs are strings in JSON output
         decision_gates = platform_intel["decision_gates"]
@@ -239,31 +246,46 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
           platforms: %{
             x: %{
               gate_type: :retweet_velocity,
-              threshold: 0.0,  # Zero threshold
-              measured_value: nil,  # Nil measured value
-              gate_pass_probability: 1.0,  # 100% probability
-              expected_reach_multiplier: 999.9,  # Very high multiplier
-              viral_amplification_likely: nil  # Nil boolean
+              # Zero threshold
+              threshold: 0.0,
+              # Nil measured value
+              measured_value: nil,
+              # 100% probability
+              gate_pass_probability: 1.0,
+              # Very high multiplier
+              expected_reach_multiplier: 999.9,
+              # Nil boolean
+              viral_amplification_likely: nil
             },
             linkedin: %{
-              gate_type: nil,  # Missing gate type
-              threshold: -0.5,  # Negative threshold (invalid)
-              measured_value: "not_a_number",  # Invalid type
-              gate_pass_probability: -0.1,  # Invalid probability
-              expected_reach_multiplier: 0.0  # Zero multiplier
+              # Missing gate type
+              gate_type: nil,
+              # Negative threshold (invalid)
+              threshold: -0.5,
+              # Invalid type
+              measured_value: "not_a_number",
+              # Invalid probability
+              gate_pass_probability: -0.1,
+              # Zero multiplier
+              expected_reach_multiplier: 0.0
             }
           },
           summary: %{
-            best_platform: "invalid_platform",  # Invalid platform
-            best_platform_probability: 1.5,  # Invalid probability > 1
-            average_gate_probability: "not_a_number",  # Invalid type
-            viral_potential_detected: "yes",  # String instead of boolean
-            recommended_platforms: nil  # Nil instead of list
+            # Invalid platform
+            best_platform: "invalid_platform",
+            # Invalid probability > 1
+            best_platform_probability: 1.5,
+            # Invalid type
+            average_gate_probability: "not_a_number",
+            # String instead of boolean
+            viral_potential_detected: "yes",
+            # Nil instead of list
+            recommended_platforms: nil
           }
         }
       }
 
-      TestHelpers.with_mocked_analysis(mock_analysis_result) do
+      TestHelpers.with_mocked_analysis mock_analysis_result do
         api_conn =
           conn
           |> put_req_header("content-type", "application/json")
@@ -273,8 +295,8 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
 
         # Should still return 200 despite edge cases
         assert %{
-          "platform_intelligence" => platform_intel
-        } = json_response(api_conn, 200)
+                 "platform_intelligence" => platform_intel
+               } = json_response(api_conn, 200)
 
         # Verify system handles edge cases gracefully
         assert decision_gates = platform_intel["decision_gates"]
@@ -282,7 +304,8 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
 
         # Check that invalid values are handled
         x_gate = decision_gates["x"]
-        assert x_gate["gate_pass_probability"] == 1.0  # Valid value preserved
+        # Valid value preserved
+        assert x_gate["gate_pass_probability"] == 1.0
 
         linkedin_gate = decision_gates["linkedin"]
         # Invalid values should be present but may be transformed
@@ -293,23 +316,26 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
     @tag :integration
     test "performance: handles large gate data efficiently", %{conn: conn} do
       # Create a large platform_gates structure
-      large_platforms = for i <- 1..20, into: %{} do
-        platform_name = "platform_#{i}" |> String.to_atom()
-        gate_data = %{
-          gate_type: :generic_gate,
-          threshold: :rand.uniform(),
-          measured_value: :rand.uniform(),
-          gate_pass_probability: :rand.uniform(),
-          expected_reach_multiplier: :rand.uniform() * 10,
-          viral_amplification_likely: :rand.uniform() > 0.5,
-          metadata: %{
-            processing_time_us: :rand.uniform(1000),
-            confidence: :rand.uniform(),
-            signals_used: Enum.random(1..10)
+      large_platforms =
+        for i <- 1..20, into: %{} do
+          platform_name = "platform_#{i}" |> String.to_atom()
+
+          gate_data = %{
+            gate_type: :generic_gate,
+            threshold: :rand.uniform(),
+            measured_value: :rand.uniform(),
+            gate_pass_probability: :rand.uniform(),
+            expected_reach_multiplier: :rand.uniform() * 10,
+            viral_amplification_likely: :rand.uniform() > 0.5,
+            metadata: %{
+              processing_time_us: :rand.uniform(1000),
+              confidence: :rand.uniform(),
+              signals_used: Enum.random(1..10)
+            }
           }
-        }
-        {platform_name, gate_data}
-      end
+
+          {platform_name, gate_data}
+        end
 
       mock_analysis_result = %{
         confidence: 0.8,
@@ -328,7 +354,7 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
       # Measure processing time
       start_time = System.monotonic_time(:microsecond)
 
-      TestHelpers.with_mocked_analysis(mock_analysis_result) do
+      TestHelpers.with_mocked_analysis mock_analysis_result do
         api_conn =
           conn
           |> put_req_header("content-type", "application/json")
@@ -448,8 +474,10 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
       "platform_intelligence" => %{
         "platform" => "x",
         "optimal_platform" => "x",
-        "gates_passed" => 3,  # Legacy field
-        "platform_scores" => %{  # Legacy field
+        # Legacy field
+        "gates_passed" => 3,
+        # Legacy field
+        "platform_scores" => %{
           "x" => 0.92,
           "linkedin" => 0.78,
           "instagram" => 0.71,
@@ -506,15 +534,19 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
     # Common fields
     assert Map.has_key?(gate_data, "gate_type"), "#{platform} should have gate_type"
     assert Map.has_key?(gate_data, "gate_pass_probability"), "#{platform} should have probability"
-    assert Map.has_key?(gate_data, "expected_reach_multiplier"), "#{platform} should have multiplier"
+
+    assert Map.has_key?(gate_data, "expected_reach_multiplier"),
+           "#{platform} should have multiplier"
 
     # Verify probability is in valid range
     prob = gate_data["gate_pass_probability"]
+
     assert is_number(prob) and prob >= 0 and prob <= 1,
            "#{platform} probability should be between 0 and 1, got #{inspect(prob)}"
 
     # Verify multiplier is positive
     multiplier = gate_data["expected_reach_multiplier"]
+
     assert is_number(multiplier) and multiplier > 0,
            "#{platform} multiplier should be positive, got #{inspect(multiplier)}"
   end
@@ -522,7 +554,8 @@ defmodule SparklineWeb.Integration.PlatformDecisionGatesIntegrationTest do
   defp verify_ui_renders_gates_section(html) do
     assert html =~ "Platform Decision Gates", "Should render section title"
     # The section is wrapped in a gradient background div
-    assert html =~ "bg-gradient-to-br from-indigo-50 to-purple-50", "Should have gradient background"
+    assert html =~ "bg-gradient-to-br from-indigo-50 to-purple-50",
+           "Should have gradient background"
   end
 
   defp verify_ui_renders_summary(html) do

@@ -48,7 +48,10 @@ defmodule SemanticClarityValidator do
 
     IO.puts("Input: vision_analysis.confidence.final = 0.75")
     IO.puts("Result: epistemic_confidence = #{inspect(normalized[:epistemic_confidence])}")
-    IO.puts("✅ Vision confidence properly extracted: #{normalized[:epistemic_confidence] == 0.75}")
+
+    IO.puts(
+      "✅ Vision confidence properly extracted: #{normalized[:epistemic_confidence] == 0.75}"
+    )
   end
 
   defp test_epistemic_performance_separation do
@@ -102,8 +105,11 @@ defmodule SemanticClarityValidator do
       mapped = AnalysisResultPresenter.map_decision(input)
 
       IO.puts("  #{input} → #{mapped}")
-      correct = (input == "safety_violation" && mapped == "Do not post") ||
-                (input != "safety_violation" && mapped != "Do not post")
+
+      correct =
+        (input == "safety_violation" && mapped == "Do not post") ||
+          (input != "safety_violation" && mapped != "Do not post")
+
       IO.puts("    ✅ Correct: #{correct}")
     end
   end

@@ -30,7 +30,9 @@ defmodule Sparkline.Vision.ProviderResilienceTest do
     test "preserves explicitly set providers" do
       # Even with OpenAI available, should use specified provider
       with_env([{"OPENAI_API_KEY", "test-key"}], fn ->
-        config = Perception.resolve_provider_config(:anthropic, %{model: "claude-3-haiku-20240307"})
+        config =
+          Perception.resolve_provider_config(:anthropic, %{model: "claude-3-haiku-20240307"})
+
         assert config.provider == :anthropic
         assert config.model == "claude-3-haiku-20240307"
       end)
@@ -62,6 +64,7 @@ defmodule Sparkline.Vision.ProviderResilienceTest do
         case result do
           {:error, reason} ->
             assert is_binary(reason) or is_atom(reason)
+
           {:ok, analysis} ->
             # Even on failure, might return default analysis
             assert is_map(analysis)
@@ -111,7 +114,8 @@ defmodule Sparkline.Vision.ProviderResilienceTest do
         content_mode: :image_first,
         text: "Check this out!",
         image: "https://example.com/meme.jpg",
-        confidence_modifier: -0.1  # Lower confidence without vision
+        # Lower confidence without vision
+        confidence_modifier: -0.1
       }
 
       # Text-first: text is primary, image supplements
@@ -119,7 +123,8 @@ defmodule Sparkline.Vision.ProviderResilienceTest do
         content_mode: :text_first,
         text: "Here's my detailed analysis of the market trends...",
         image: "https://example.com/chart.jpg",
-        confidence_modifier: 0.0  # No penalty without vision
+        # No penalty without vision
+        confidence_modifier: 0.0
       }
 
       assert image_first.confidence_modifier < text_first.confidence_modifier
@@ -127,14 +132,16 @@ defmodule Sparkline.Vision.ProviderResilienceTest do
 
     test "weak captions don't override image importance" do
       # Even with a weak caption, image-first content maintains priority
-      result = analyze_with_weak_caption(
-        image: "https://example.com/powerful-visual.jpg",
-        caption: "lol",
-        content_mode: :image_first
-      )
+      result =
+        analyze_with_weak_caption(
+          image: "https://example.com/powerful-visual.jpg",
+          caption: "lol",
+          content_mode: :image_first
+        )
 
       assert result.primary_signal == :image
-      assert result.caption_weight < 0.3  # Weak caption has low weight
+      # Weak caption has low weight
+      assert result.caption_weight < 0.3
       assert result.requires_vision_for_accuracy == true
     end
   end

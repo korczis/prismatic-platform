@@ -32,7 +32,8 @@ config :sparkline,
 config :sparkline, Sparkline.Vision,
   enabled: System.get_env("VISION_ANALYSIS_ENABLED", "true") == "true",
   # Provider selection: defaults to Anthropic if key present
-  default_provider: System.get_env("VISION_PROVIDER"),  # nil defaults to auto-detect
+  # nil defaults to auto-detect
+  default_provider: System.get_env("VISION_PROVIDER"),
   fallback_enabled: System.get_env("VISION_FALLBACK_ENABLED") == "true",
   max_cost_per_analysis: System.get_env("VISION_MAX_COST", "0.30") |> Decimal.new(),
 
@@ -52,7 +53,8 @@ config :sparkline, Sparkline.Vision,
 
   # Safety Thresholds
   ocr_confidence_threshold: String.to_float(System.get_env("OCR_CONFIDENCE_THRESHOLD", "0.70")),
-  truth_laundering_critical_gap: String.to_float(System.get_env("TRUTH_LAUNDERING_THRESHOLD", "0.50")),
+  truth_laundering_critical_gap:
+    String.to_float(System.get_env("TRUTH_LAUNDERING_THRESHOLD", "0.50")),
 
   # Rate Limiting
   max_analyses_per_hour: String.to_integer(System.get_env("VISION_RATE_LIMIT", "100")),
@@ -60,25 +62,138 @@ config :sparkline, Sparkline.Vision,
 
   # Cost Control
   daily_cost_limit: System.get_env("VISION_DAILY_COST_LIMIT", "100.00") |> Decimal.new(),
-  alert_at_cost_percentage: String.to_float(System.get_env("VISION_COST_ALERT_PERCENTAGE", "0.80"))
+  alert_at_cost_percentage:
+    String.to_float(System.get_env("VISION_COST_ALERT_PERCENTAGE", "0.80"))
+
+# Feature Flags Configuration (All Environments)
+config :sparkline, :feature_flags, %{
+  vision_processing: %{
+    enabled: System.get_env("FF_VISION_ENABLED", "false") == "true",
+    rollout_percentage: String.to_integer(System.get_env("FF_VISION_ROLLOUT", "0")),
+    allowed_users: System.get_env("FF_VISION_USERS", "") |> String.split(",", trim: true),
+    allowed_workspaces:
+      System.get_env("FF_VISION_WORKSPACES", "") |> String.split(",", trim: true),
+    description: "Vision processing with Vix/libvips backend"
+  },
+  image_preflight: %{
+    enabled: System.get_env("FF_PREFLIGHT_ENABLED", "false") == "true",
+    rollout_percentage: String.to_integer(System.get_env("FF_PREFLIGHT_ROLLOUT", "0")),
+    allowed_users: System.get_env("FF_PREFLIGHT_USERS", "") |> String.split(",", trim: true),
+    allowed_workspaces:
+      System.get_env("FF_PREFLIGHT_WORKSPACES", "") |> String.split(",", trim: true),
+    description: "Image preflight validation"
+  },
+  anthropic_vision: %{
+    enabled: System.get_env("FF_ANTHROPIC_ENABLED", "true") == "true",
+    rollout_percentage: String.to_integer(System.get_env("FF_ANTHROPIC_ROLLOUT", "100")),
+    allowed_users: [],
+    allowed_workspaces: [],
+    description: "Anthropic Claude vision API"
+  }
+}
+
+# Monitoring Configuration
+config :sparkline, :telemetry,
+  # 1 minute
+  reporting_interval: String.to_integer(System.get_env("TELEMETRY_INTERVAL", "60000")),
+  # 50% triggers rollback
+  error_threshold: String.to_float(System.get_env("ERROR_THRESHOLD", "0.5")),
+  # 75% triggers rollback
+  preflight_threshold: String.to_float(System.get_env("PREFLIGHT_THRESHOLD", "0.75"))
+
+# Health Check Configuration
+config :sparkline, :health,
+  memory_limit_mb: String.to_integer(System.get_env("MEMORY_LIMIT_MB", "2048")),
+  disk_space_min_mb: String.to_integer(System.get_env("DISK_SPACE_MIN_MB", "100"))
+
+# Rollback Configuration
+config :sparkline, :rollback,
+  auto_rollback: System.get_env("AUTO_ROLLBACK", "true") == "true",
+  # 5 minutes
+  rollback_timeout: String.to_integer(System.get_env("ROLLBACK_TIMEOUT", "300000"))
+
+# Cloudinary Gateway Configuration
+config :sparkline, :cloudinary,
+  cloud_name: System.get_env("CLOUDINARY_CLOUD_NAME"),
+  gateway_enabled: System.get_env("CLOUDINARY_GATEWAY_ENABLED", "false") == "true",
+  secure: System.get_env("CLOUDINARY_SECURE", "true") != "false",
+  transformations: System.get_env("CLOUDINARY_TRANSFORMATIONS", "w_2048,f_auto,q_auto")
+
+# External Services
+config :sparkline, :external_services,
+  datadog_api_key: System.get_env("DATADOG_API_KEY"),
+  pagerduty_key: System.get_env("PAGERDUTY_KEY"),
+  slack_webhook_url: System.get_env("SLACK_WEBHOOK_URL")
+
+# Dodo Payments Configuration (Runtime)
+# Environment determines API and checkout domain selection:
+# production -> api.dodopayments.com + checkout.dodopayments.com
+# sandbox -> sandbox-api.dodopayments.com + sandbox.checkout.dodopayments.com
+# test -> test-api.dodopayments.com + test.checkout.dodopayments.com
+dodo_environment =
+  case System.get_env("DODO_ENVIRONMENT") do
+    "production" -> :production
+    "sandbox" -> :sandbox
+    "test" -> :test
+    nil -> if(config_env() == :prod, do: :production, else: :test)
+    _ -> :test  # Safe default for development/test
+  end
+
+config :sparkline, :dodo,
+  api_key: System.get_env("DODO_API_KEY"),
+  webhook_secret: System.get_env("DODO_WEBHOOK_SECRET"),
+  environment: dodo_environment
+
+# Provider Product Mapping Configuration
+# These env vars are used to seed the database with product mappings
+# Set these in Fly.io secrets for production
+config :sparkline, :product_mappings,
+  dodo_starter_product_id: System.get_env("DODO_STARTER_PRODUCT_ID"),
+  dodo_pro_product_id: System.get_env("DODO_PRO_PRODUCT_ID"),
+  dodo_enterprise_product_id: System.get_env("DODO_ENTERPRISE_PRODUCT_ID"),
+  auto_seed: System.get_env("AUTO_SEED_PRODUCT_MAPPINGS", "true") == "true"
+
+# Billing provider name for product mapping
+config :sparkline, :billing_provider_name, System.get_env("BILLING_PROVIDER", "dodo")
+
+# Redis Configuration (if used)
+if redis_url = System.get_env("REDIS_URL") do
+  config :sparkline, :redis_url, redis_url
+end
 
 if config_env() == :prod do
-  database_url =
-    System.get_env("DATABASE_URL") ||
-      raise """
-      environment variable DATABASE_URL is missing.
-      For example: ecto://USER:PASS@HOST/DATABASE
-      """
+  # Security: Disable dev API bypass in production
+  config :sparkline, :dev_api_bypass, false
 
-  maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
+  # Make database optional for now - if DATABASE_URL not set, use a dummy SQLite database
+  database_url = System.get_env("DATABASE_URL") || "ecto://localhost/sparkline_prod"
 
-  config :sparkline, Sparkline.Repo,
-    # ssl: true,
-    url: database_url,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
-    # For machines with several cores, consider starting multiple pools of `pool_size`
-    # pool_count: 4,
-    socket_options: maybe_ipv6
+  # Force IPv6 for Fly.io networking
+  maybe_ipv6 = [:inet6]
+
+  # Only configure Repo if DATABASE_URL is actually set
+  if System.get_env("DATABASE_URL") do
+    config :sparkline, Sparkline.Repo,
+      # Use DATABASE_URL directly for MPG compatibility
+      url: database_url,
+      pool_size: String.to_integer(System.get_env("POOL_SIZE") || "5"),
+      # SSL configuration for MPG pgbouncer
+      ssl: true,
+      ssl_opts: [
+        verify: :verify_none,
+        versions: [:"tlsv1.2", :"tlsv1.3"]
+      ],
+      # Connection pool configuration for pgbouncer
+      queue_target: 5000,
+      queue_interval: 10000,
+      socket_options: maybe_ipv6
+  else
+    # Disable Repo if no DATABASE_URL is set
+    config :sparkline, Sparkline.Repo,
+      database: "sparkline_prod",
+      pool_size: 1,
+      adapter: Ecto.Adapters.SQLite3
+  end
 
   # The secret key base is used to sign/encrypt cookies and other secrets.
   # A default value is used in config/dev.exs and config/test.exs but you
@@ -141,19 +256,63 @@ if config_env() == :prod do
 
   # ## Configuring the mailer
   #
-  # In production you need to configure the mailer to use a different adapter.
-  # Here is an example configuration for Mailgun:
-  #
-  #     config :sparkline, Sparkline.Mailer,
-  #       adapter: Swoosh.Adapters.Mailgun,
-  #       api_key: System.get_env("MAILGUN_API_KEY"),
-  #       domain: System.get_env("MAILGUN_DOMAIN")
-  #
-  # Most non-SMTP adapters require an API client. Swoosh supports Req, Hackney,
-  # and Finch out-of-the-box. This configuration is typically done at
-  # compile-time in your config/prod.exs:
-  #
-  #     config :swoosh, :api_client, Swoosh.ApiClient.Req
-  #
-  # See https://hexdocs.pm/swoosh/Swoosh.html#module-installation for details.
+  # Production email configuration with multiple provider options
+  # Priority: 1. Mailgun (RECOMMENDED), 2. SendGrid, 3. Gmail SMTP
+
+  # Configure API client for HTTP-based email providers
+  config :swoosh, :api_client, Swoosh.ApiClient.Req
+
+  # Determine which email provider to use based on environment variables
+  cond do
+    # Option 1: Mailgun (RECOMMENDED - Free tier: 1,000 emails/month)
+    System.get_env("MAILGUN_API_KEY") && System.get_env("MAILGUN_DOMAIN") ->
+      config :sparkline, Sparkline.Mailer,
+        adapter: Swoosh.Adapters.Mailgun,
+        api_key: System.get_env("MAILGUN_API_KEY"),
+        domain: System.get_env("MAILGUN_DOMAIN"),
+        base_url: System.get_env("MAILGUN_BASE_URL", "https://api.mailgun.net/v3")
+
+    # Option 2: SendGrid (Alternative - Free tier: 100 emails/day)
+    System.get_env("SENDGRID_API_KEY") ->
+      config :sparkline, Sparkline.Mailer,
+        adapter: Swoosh.Adapters.Sendgrid,
+        api_key: System.get_env("SENDGRID_API_KEY")
+
+    # Option 3: Gmail SMTP (Simple fallback - requires app password)
+    System.get_env("GMAIL_USERNAME") && System.get_env("GMAIL_PASSWORD") ->
+      config :sparkline, Sparkline.Mailer,
+        adapter: Swoosh.Adapters.SMTP,
+        relay: "smtp.gmail.com",
+        username: System.get_env("GMAIL_USERNAME"),
+        password: System.get_env("GMAIL_PASSWORD"),
+        ssl: true,
+        tls: :always,
+        auth: :always,
+        port: 465,
+        retries: 2,
+        no_mx_lookups: false
+
+    # Option 4: Generic SMTP (for any SMTP provider)
+    System.get_env("SMTP_SERVER") ->
+      config :sparkline, Sparkline.Mailer,
+        adapter: Swoosh.Adapters.SMTP,
+        relay: System.get_env("SMTP_SERVER"),
+        username: System.get_env("SMTP_USERNAME"),
+        password: System.get_env("SMTP_PASSWORD"),
+        ssl: System.get_env("SMTP_SSL", "true") == "true",
+        tls:
+          if(System.get_env("SMTP_TLS", "always") == "always", do: :always, else: :if_available),
+        auth: :always,
+        port: String.to_integer(System.get_env("SMTP_PORT", "465")),
+        retries: 2,
+        no_mx_lookups: false
+
+    # Fallback: Keep local adapter with warning
+    true ->
+      IO.puts(
+        "WARNING: No email provider configured. Using Local adapter (emails won't be sent)."
+      )
+
+      config :sparkline, Sparkline.Mailer, adapter: Swoosh.Adapters.Local
+  end
 end

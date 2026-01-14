@@ -9,7 +9,7 @@ IO.puts("Testing algorithmic_lens integration in CoreEngine...")
 IO.puts("✅ CoreEngine module compiles")
 
 # Check that AlgorithmicLens is aliased
-{:module, _} = Code.ensure_compiled(Sparkline.Analysis.AlgorithmicLens) 
+{:module, _} = Code.ensure_compiled(Sparkline.Analysis.AlgorithmicLens)
 IO.puts("✅ AlgorithmicLens module is available")
 
 # The fact that we can call it with fallback error handling means integration is complete

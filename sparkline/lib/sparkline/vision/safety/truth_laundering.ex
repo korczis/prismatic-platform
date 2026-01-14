@@ -52,25 +52,27 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
   @type risk_level :: :low | :medium | :high | :critical
 
   @type detection_result :: %{
-    visual_authority_score: float(),
-    evidence_strength_score: float(),
-    authority_gap: float(),
-    risk_level: risk_level(),
-    warning_message: String.t(),
-    educational_context: String.t(),
-    visual_authority_signals: map(),
-    evidence_strength_signals: map(),
-    specific_concerns: [String.t()],
-    timestamp: DateTime.t()
-  }
+          visual_authority_score: float(),
+          evidence_strength_score: float(),
+          authority_gap: float(),
+          risk_level: risk_level(),
+          warning_message: String.t(),
+          educational_context: String.t(),
+          visual_authority_signals: map(),
+          evidence_strength_signals: map(),
+          specific_concerns: [String.t()],
+          timestamp: DateTime.t()
+        }
 
   # Safely get field from perception result (handles both struct and map)
   defp safe_get_field(%Sparkline.Vision.PerceptionResult{} = pr, field, default) do
     Map.get(pr, field, default)
   end
+
   defp safe_get_field(map, field, default) when is_map(map) do
     Map.get(map, field, default)
   end
+
   defp safe_get_field(_, _, default), do: default
 
   @doc """
@@ -88,12 +90,13 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
   @spec detect_laundering(map(), map()) :: {:ok, detection_result()} | {:error, term()}
   def detect_laundering(perception_result, epistemic_context) do
     with {:ok, visual_authority} <- calculate_visual_authority(perception_result),
-         {:ok, evidence_strength} <- calculate_evidence_strength(epistemic_context, perception_result),
+         {:ok, evidence_strength} <-
+           calculate_evidence_strength(epistemic_context, perception_result),
          {:ok, gap} <- compute_authority_gap(visual_authority, evidence_strength),
          risk_level <- determine_risk_level(gap),
          warning <- generate_warning(visual_authority, evidence_strength, gap, risk_level),
-         education <- generate_educational_context(risk_level, visual_authority, evidence_strength) do
-
+         education <-
+           generate_educational_context(risk_level, visual_authority, evidence_strength) do
       result = %{
         visual_authority_score: Float.round(visual_authority.score, 3),
         evidence_strength_score: Float.round(evidence_strength.score, 3),
@@ -137,11 +140,12 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
 
     total_score = Enum.sum(Map.values(scores))
 
-    {:ok, %{
-      score: min(total_score, 1.0),
-      signals: signals,
-      component_scores: scores
-    }}
+    {:ok,
+     %{
+       score: min(total_score, 1.0),
+       signals: signals,
+       component_scores: scores
+     }}
   end
 
   @doc """
@@ -164,16 +168,18 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
       peer_review: score_peer_review(signals.peer_review_indicators) * @peer_review_weight,
       methodology: score_methodology(signals.methodology_transparency) * @methodology_weight,
       provenance: score_provenance(signals.data_provenance) * @provenance_weight,
-      reproducibility: score_reproducibility(signals.reproducibility_info) * @reproducibility_weight
+      reproducibility:
+        score_reproducibility(signals.reproducibility_info) * @reproducibility_weight
     }
 
     total_score = Enum.sum(Map.values(scores))
 
-    {:ok, %{
-      score: min(total_score, 1.0),
-      signals: signals,
-      component_scores: scores
-    }}
+    {:ok,
+     %{
+       score: min(total_score, 1.0),
+       signals: signals,
+       component_scores: scores
+     }}
   end
 
   # Visual Authority Detection Functions
@@ -188,7 +194,8 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
         type: Map.get(chart, :type),
         has_legend: Map.get(chart, :has_legend, false),
         has_axes_labels: Map.get(chart, :has_axes_labels, false),
-        appears_professional: Map.get(chart, :visual_trend, false) or Map.get(chart, :has_legend, false)
+        appears_professional:
+          Map.get(chart, :visual_trend, false) or Map.get(chart, :has_legend, false)
       }
     end)
   end
@@ -236,7 +243,9 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     visual_elements = safe_get_field(perception_result, :visual_elements, %{})
 
     %{
-      has_headers_footers: Map.get(visual_elements, :has_headers, false) or Map.get(visual_elements, :has_footers, false),
+      has_headers_footers:
+        Map.get(visual_elements, :has_headers, false) or
+          Map.get(visual_elements, :has_footers, false),
       copyright_notice: Regex.match?(~r/©|copyright|all rights reserved/i, text),
       official_terminology: detect_official_language(text),
       report_style_formatting: Map.get(visual_elements, :report_style, false)
@@ -249,7 +258,8 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     sources = Map.get(epistemic_context, :sources, [])
 
     # Count unique sources
-    unique_sources = sources
+    unique_sources =
+      sources
       |> Enum.map(&normalize_source/1)
       |> Enum.uniq()
       |> length()
@@ -316,17 +326,19 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     if Enum.empty?(charts) do
       0.0
     else
-      chart_scores = Enum.map(charts, fn chart ->
-        base_score = 0.4
-        score = if chart.has_legend, do: base_score + 0.2, else: base_score
-        score = if chart.has_axes_labels, do: score + 0.2, else: score
-        score = if chart.appears_professional, do: score + 0.2, else: score
-        min(score, 1.0)
-      end)
+      chart_scores =
+        Enum.map(charts, fn chart ->
+          base_score = 0.4
+          score = if chart.has_legend, do: base_score + 0.2, else: base_score
+          score = if chart.has_axes_labels, do: score + 0.2, else: score
+          score = if chart.appears_professional, do: score + 0.2, else: score
+          min(score, 1.0)
+        end)
 
       Enum.sum(chart_scores) / length(chart_scores)
     end
   end
+
   defp score_charts(_), do: 0.0
 
   defp score_branding(branding) do
@@ -351,7 +363,12 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
 
   defp score_statistics(stats) do
     base_score = 0.0
-    score = if stats.percentages_shown > 0, do: base_score + min(stats.percentages_shown * 0.15, 0.4), else: base_score
+
+    score =
+      if stats.percentages_shown > 0,
+        do: base_score + min(stats.percentages_shown * 0.15, 0.4),
+        else: base_score
+
     score = if stats.trend_indicators > 0, do: score + 0.2, else: score
     score = if stats.comparison_metrics, do: score + 0.2, else: score
     score = if stats.confidence_intervals, do: score + 0.2, else: score
@@ -596,36 +613,40 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     concerns = []
 
     # Check for dashboard without sources
-    concerns = if length(visual_authority.signals.charts_present) >= 2 and
-       evidence_strength.signals.independent_sources.unique_count == 0 do
-      ["Dashboard presentation without data sources" | concerns]
-    else
-      concerns
-    end
+    concerns =
+      if length(visual_authority.signals.charts_present) >= 2 and
+           evidence_strength.signals.independent_sources.unique_count == 0 do
+        ["Dashboard presentation without data sources" | concerns]
+      else
+        concerns
+      end
 
     # Check for logos without verification
-    concerns = if length(visual_authority.signals.branding_present.logos) > 0 and
-       not evidence_strength.signals.peer_review_indicators.peer_review_claimed do
-      ["Brand authority claimed without peer review" | concerns]
-    else
-      concerns
-    end
+    concerns =
+      if length(visual_authority.signals.branding_present.logos) > 0 and
+           not evidence_strength.signals.peer_review_indicators.peer_review_claimed do
+        ["Brand authority claimed without peer review" | concerns]
+      else
+        concerns
+      end
 
     # Check for statistics without methodology
-    concerns = if visual_authority.signals.statistical_visualizations.percentages_shown > 2 and
-       not evidence_strength.signals.methodology_transparency.described do
-      ["Statistical claims without methodology" | concerns]
-    else
-      concerns
-    end
+    concerns =
+      if visual_authority.signals.statistical_visualizations.percentages_shown > 2 and
+           not evidence_strength.signals.methodology_transparency.described do
+        ["Statistical claims without methodology" | concerns]
+      else
+        concerns
+      end
 
     # Check for professional format with no provenance
-    concerns = if visual_authority.component_scores.formatting > 0.15 and
-       not evidence_strength.signals.data_provenance.data_source_specified do
-      ["Professional formatting masks unknown data provenance" | concerns]
-    else
-      concerns
-    end
+    concerns =
+      if visual_authority.component_scores.formatting > 0.15 and
+           not evidence_strength.signals.data_provenance.data_source_specified do
+        ["Professional formatting masks unknown data provenance" | concerns]
+      else
+        concerns
+      end
 
     concerns
   end
@@ -636,19 +657,21 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     text_parts = []
 
     # Get visible text
-    text_parts = if visible = Map.get(perception_result, :visible_text) do
-      parts = extract_text_recursive(visible)
-      text_parts ++ parts
-    else
-      text_parts
-    end
+    text_parts =
+      if visible = Map.get(perception_result, :visible_text) do
+        parts = extract_text_recursive(visible)
+        text_parts ++ parts
+      else
+        text_parts
+      end
 
     # Get caption if any
-    text_parts = if caption = Map.get(perception_result, :caption) do
-      [caption | text_parts]
-    else
-      text_parts
-    end
+    text_parts =
+      if caption = Map.get(perception_result, :caption) do
+        [caption | text_parts]
+      else
+        text_parts
+      end
 
     Enum.join(text_parts, " ")
   end
@@ -680,7 +703,8 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
   defp check_typography_consistency(perception_result) do
     text_data = Map.get(perception_result, :visible_text, %{})
 
-    confidences = text_data
+    confidences =
+      text_data
       |> Map.values()
       |> Enum.map(fn segment ->
         if is_map(segment), do: Map.get(segment, :confidence, 0.5), else: 0.5
@@ -696,13 +720,16 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
 
   defp calculate_std_deviation(values) when length(values) > 0 do
     mean = Enum.sum(values) / length(values)
-    variance = values
+
+    variance =
+      values
       |> Enum.map(fn v -> :math.pow(v - mean, 2) end)
       |> Enum.sum()
       |> Kernel./(length(values))
 
     :math.sqrt(variance)
   end
+
   defp calculate_std_deviation(_), do: 0.0
 
   defp has_cluttered_design?(visual_elements) do
@@ -713,18 +740,20 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
   defp check_professional_colors(visual_elements) do
     # Simple heuristic - could be enhanced with actual color analysis
     not Map.get(visual_elements, :has_rainbow_colors, false) and
-    not Map.get(visual_elements, :has_neon_colors, false)
+      not Map.get(visual_elements, :has_neon_colors, false)
   end
 
   defp count_trend_indicators(charts) do
     Enum.count(charts, fn chart ->
       Map.get(chart, :visual_trend, false) or
-      Map.get(chart, :type) in [:line_chart, :area_chart]
+        Map.get(chart, :type) in [:line_chart, :area_chart]
     end)
   end
 
   defp detect_official_language(text) do
-    official_terms = ~r/\b(report|analysis|study|findings|conclusion|recommendation|executive summary)\b/i
+    official_terms =
+      ~r/\b(report|analysis|study|findings|conclusion|recommendation|executive summary)\b/i
+
     Regex.match?(official_terms, text)
   end
 
@@ -736,46 +765,53 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
     |> String.split("/")
     |> List.first()
   end
+
   defp normalize_source(_), do: ""
 
   defp is_primary_source?(source) when is_binary(source) do
     primary_indicators = ~r/\b(study|research|survey|experiment|trial|data|dataset)\b/i
     Regex.match?(primary_indicators, source)
   end
+
   defp is_primary_source?(_), do: false
 
   defp describe_visual_authority_factors(visual_authority) do
     factors = []
 
-    factors = if visual_authority.component_scores.charts > 0.15 do
-      ["• Professional charts and graphs present" | factors]
-    else
-      factors
-    end
+    factors =
+      if visual_authority.component_scores.charts > 0.15 do
+        ["• Professional charts and graphs present" | factors]
+      else
+        factors
+      end
 
-    factors = if visual_authority.component_scores.branding > 0.15 do
-      ["• Authoritative branding/logos displayed" | factors]
-    else
-      factors
-    end
+    factors =
+      if visual_authority.component_scores.branding > 0.15 do
+        ["• Authoritative branding/logos displayed" | factors]
+      else
+        factors
+      end
 
-    factors = if visual_authority.component_scores.formatting > 0.15 do
-      ["• Clean, professional formatting" | factors]
-    else
-      factors
-    end
+    factors =
+      if visual_authority.component_scores.formatting > 0.15 do
+        ["• Clean, professional formatting" | factors]
+      else
+        factors
+      end
 
-    factors = if visual_authority.component_scores.statistics > 0.15 do
-      ["• Statistical visualizations prominent" | factors]
-    else
-      factors
-    end
+    factors =
+      if visual_authority.component_scores.statistics > 0.15 do
+        ["• Statistical visualizations prominent" | factors]
+      else
+        factors
+      end
 
-    factors = if visual_authority.component_scores.official > 0.15 do
-      ["• Official report-style presentation" | factors]
-    else
-      factors
-    end
+    factors =
+      if visual_authority.component_scores.official > 0.15 do
+        ["• Official report-style presentation" | factors]
+      else
+        factors
+      end
 
     Enum.join(factors, "\n")
   end
@@ -783,35 +819,40 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
   defp describe_evidence_weaknesses(evidence_strength) do
     weaknesses = []
 
-    weaknesses = if evidence_strength.component_scores.sources < 0.3 do
-      ["• No independent sources cited" | weaknesses]
-    else
-      weaknesses
-    end
+    weaknesses =
+      if evidence_strength.component_scores.sources < 0.3 do
+        ["• No independent sources cited" | weaknesses]
+      else
+        weaknesses
+      end
 
-    weaknesses = if evidence_strength.component_scores.peer_review < 0.2 do
-      ["• No peer review indicators" | weaknesses]
-    else
-      weaknesses
-    end
+    weaknesses =
+      if evidence_strength.component_scores.peer_review < 0.2 do
+        ["• No peer review indicators" | weaknesses]
+      else
+        weaknesses
+      end
 
-    weaknesses = if evidence_strength.component_scores.methodology < 0.2 do
-      ["• Methodology not transparent" | weaknesses]
-    else
-      weaknesses
-    end
+    weaknesses =
+      if evidence_strength.component_scores.methodology < 0.2 do
+        ["• Methodology not transparent" | weaknesses]
+      else
+        weaknesses
+      end
 
-    weaknesses = if evidence_strength.component_scores.provenance < 0.2 do
-      ["• Data provenance unclear" | weaknesses]
-    else
-      weaknesses
-    end
+    weaknesses =
+      if evidence_strength.component_scores.provenance < 0.2 do
+        ["• Data provenance unclear" | weaknesses]
+      else
+        weaknesses
+      end
 
-    weaknesses = if evidence_strength.component_scores.reproducibility < 0.2 do
-      ["• Cannot be independently reproduced" | weaknesses]
-    else
-      weaknesses
-    end
+    weaknesses =
+      if evidence_strength.component_scores.reproducibility < 0.2 do
+        ["• Cannot be independently reproduced" | weaknesses]
+      else
+        weaknesses
+      end
 
     Enum.join(weaknesses, "\n")
   end
@@ -819,23 +860,26 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
   defp describe_evidence_strengths(evidence_strength) do
     strengths = []
 
-    strengths = if evidence_strength.component_scores.sources > 0.5 do
-      ["• Multiple sources referenced" | strengths]
-    else
-      strengths
-    end
+    strengths =
+      if evidence_strength.component_scores.sources > 0.5 do
+        ["• Multiple sources referenced" | strengths]
+      else
+        strengths
+      end
 
-    strengths = if evidence_strength.component_scores.methodology > 0.5 do
-      ["• Methodology described" | strengths]
-    else
-      strengths
-    end
+    strengths =
+      if evidence_strength.component_scores.methodology > 0.5 do
+        ["• Methodology described" | strengths]
+      else
+        strengths
+      end
 
-    strengths = if evidence_strength.component_scores.provenance > 0.3 do
-      ["• Some data provenance provided" | strengths]
-    else
-      strengths
-    end
+    strengths =
+      if evidence_strength.component_scores.provenance > 0.3 do
+        ["• Some data provenance provided" | strengths]
+      else
+        strengths
+      end
 
     Enum.join(strengths, "\n")
   end
@@ -843,19 +887,25 @@ defmodule Sparkline.Vision.Safety.TruthLaundering do
   defp describe_visual_inflation(visual_authority, evidence_strength) do
     inflation_points = []
 
-    charts_gap = visual_authority.component_scores.charts - evidence_strength.component_scores.sources
-    inflation_points = if charts_gap > 0.2 do
-      ["• Charts appear more authoritative than sources warrant" | inflation_points]
-    else
-      inflation_points
-    end
+    charts_gap =
+      visual_authority.component_scores.charts - evidence_strength.component_scores.sources
 
-    branding_gap = visual_authority.component_scores.branding - evidence_strength.component_scores.peer_review
-    inflation_points = if branding_gap > 0.2 do
-      ["• Brand authority exceeds verification level" | inflation_points]
-    else
-      inflation_points
-    end
+    inflation_points =
+      if charts_gap > 0.2 do
+        ["• Charts appear more authoritative than sources warrant" | inflation_points]
+      else
+        inflation_points
+      end
+
+    branding_gap =
+      visual_authority.component_scores.branding - evidence_strength.component_scores.peer_review
+
+    inflation_points =
+      if branding_gap > 0.2 do
+        ["• Brand authority exceeds verification level" | inflation_points]
+      else
+        inflation_points
+      end
 
     Enum.join(inflation_points, "\n")
   end

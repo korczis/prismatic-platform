@@ -17,7 +17,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
         platform_algorithm_lens: %{
           platform_lens: %{
             "linkedin" => %{
-              risk: :low,  # VIOLATION: Low risk with "Do not post"
+              # VIOLATION: Low risk with "Do not post"
+              risk: :low,
               reach_score: 0.2
             }
           }
@@ -27,10 +28,10 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7A") and
-        String.contains?(error, "Do not post") and
-        String.contains?(error, "low risk")
-      end)
+               String.contains?(error, "RULE 7A") and
+                 String.contains?(error, "Do not post") and
+                 String.contains?(error, "low risk")
+             end)
     end
 
     test "passes when 'Do not post' verdict has high risk recommendation" do
@@ -39,7 +40,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
         platform_algorithm_lens: %{
           platform_lens: %{
             "linkedin" => %{
-              risk: :high,  # CORRECT: High risk aligns with "Do not post"
+              # CORRECT: High risk aligns with "Do not post"
+              risk: :high,
               reach_score: 0.2
             }
           }
@@ -58,7 +60,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
           platform_algorithm_lens: %{
             platform_lens: %{
               "x" => %{
-                risk: :low,  # Any risk level is fine for non-"Do not post"
+                # Any risk level is fine for non-"Do not post"
+                risk: :low,
                 reach_score: 0.8
               }
             }
@@ -74,9 +77,12 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
         verdict: "Do not post",
         platform_algorithm_lens: %{
           platform_lens: %{
-            "linkedin" => %{risk: :high, reach_score: 0.2},  # OK
-            "x" => %{risk: :low, reach_score: 0.3},          # VIOLATION
-            "instagram" => %{risk: :high, reach_score: 0.1}  # OK
+            # OK
+            "linkedin" => %{risk: :high, reach_score: 0.2},
+            # VIOLATION
+            "x" => %{risk: :low, reach_score: 0.3},
+            # OK
+            "instagram" => %{risk: :high, reach_score: 0.1}
           }
         }
       }
@@ -84,9 +90,9 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7A") and
-        String.contains?(error, "x")
-      end)
+               String.contains?(error, "RULE 7A") and
+                 String.contains?(error, "x")
+             end)
     end
   end
 
@@ -96,7 +102,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
         platform_algorithm_lens: %{
           summary: %{
             divergence_band: :high,
-            disclaimer: "Content appears balanced for platform distribution."  # Too generic
+            # Too generic
+            disclaimer: "Content appears balanced for platform distribution."
           }
         }
       }
@@ -104,9 +111,9 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7B") and
-        String.contains?(error, "divergence")
-      end)
+               String.contains?(error, "RULE 7B") and
+                 String.contains?(error, "divergence")
+             end)
     end
 
     test "passes when high divergence has explicit warning" do
@@ -114,7 +121,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
         platform_algorithm_lens: %{
           summary: %{
             divergence_band: :high,
-            disclaimer: "High divergence detected between algorithmic reach and epistemic confidence. Critical review recommended."
+            disclaimer:
+              "High divergence detected between algorithmic reach and epistemic confidence. Critical review recommended."
           }
         }
       }
@@ -123,7 +131,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
     end
 
     test "passes for low/medium divergence regardless of disclaimer" do
-      [:low, :medium] |> Enum.each(fn band ->
+      [:low, :medium]
+      |> Enum.each(fn band ->
         analysis = %{
           platform_algorithm_lens: %{
             summary: %{
@@ -150,8 +159,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7B")
-      end)
+               String.contains?(error, "RULE 7B")
+             end)
     end
   end
 
@@ -163,7 +172,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
             "linkedin" => %{
               algorithm_factors: [
                 %{
-                  type: "",  # VIOLATION: Empty type
+                  # VIOLATION: Empty type
+                  type: "",
                   reason: "Some reason",
                   strength: 0.7
                 }
@@ -176,9 +186,9 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7C") and
-        String.contains?(error, "type")
-      end)
+               String.contains?(error, "RULE 7C") and
+                 String.contains?(error, "type")
+             end)
     end
 
     test "fails with generic 'engagement' without detail" do
@@ -188,8 +198,10 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
             "x" => %{
               algorithm_factors: [
                 %{
-                  type: "engagement",  # Too generic
-                  reason: "engagement",  # VIOLATION: No detail
+                  # Too generic
+                  type: "engagement",
+                  # VIOLATION: No detail
+                  reason: "engagement",
                   strength: 0.5
                 }
               ]
@@ -201,9 +213,9 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7C") and
-        String.contains?(error, "generic")
-      end)
+               String.contains?(error, "RULE 7C") and
+                 String.contains?(error, "generic")
+             end)
     end
 
     test "fails with strength outside 0.0-1.0 range" do
@@ -215,7 +227,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
                 %{
                   type: "hashtag_strategy",
                   reason: "Good hashtag usage",
-                  strength: 1.5  # VIOLATION: > 1.0
+                  # VIOLATION: > 1.0
+                  strength: 1.5
                 }
               ]
             }
@@ -226,10 +239,10 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7C") and
-        String.contains?(error, "strength") and
-        String.contains?(error, "1.5")
-      end)
+               String.contains?(error, "RULE 7C") and
+                 String.contains?(error, "strength") and
+                 String.contains?(error, "1.5")
+             end)
     end
 
     test "passes with detailed, valid factors" do
@@ -266,7 +279,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
                 %{
                   type: "scroll_stopper",
                   reason: "Strong hook",
-                  strength: -0.2  # VIOLATION: < 0.0
+                  # VIOLATION: < 0.0
+                  strength: -0.2
                 }
               ]
             }
@@ -277,9 +291,9 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7C") and
-        String.contains?(error, "-0.2")
-      end)
+               String.contains?(error, "RULE 7C") and
+                 String.contains?(error, "-0.2")
+             end)
     end
   end
 
@@ -292,8 +306,10 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
               epistemic_conflicts: [
                 %{
                   conflict: "confidence_mismatch",
-                  threshold: "high",  # VIOLATION: Not numeric
-                  current: "low"      # VIOLATION: Not numeric
+                  # VIOLATION: Not numeric
+                  threshold: "high",
+                  # VIOLATION: Not numeric
+                  current: "low"
                 }
               ]
             }
@@ -304,9 +320,9 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7D") and
-        String.contains?(error, "numeric")
-      end)
+               String.contains?(error, "RULE 7D") and
+                 String.contains?(error, "numeric")
+             end)
     end
 
     test "passes with proper threshold references" do
@@ -317,8 +333,10 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
               epistemic_conflicts: [
                 %{
                   conflict: "insufficient_evidence",
-                  threshold: "0.30",  # Numeric threshold
-                  current: "0.15"     # Numeric current value
+                  # Numeric threshold
+                  threshold: "0.30",
+                  # Numeric current value
+                  current: "0.15"
                 }
               ]
             }
@@ -337,8 +355,10 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
               epistemic_conflicts: [
                 %{
                   conflict: "viral_risk",
-                  threshold: "confidence > 0.5 for high reach",  # Contains number
-                  current: "confidence: 0.35"                    # Contains number
+                  # Contains number
+                  threshold: "confidence > 0.5 for high reach",
+                  # Contains number
+                  current: "confidence: 0.35"
                 }
               ]
             }
@@ -369,8 +389,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7D")
-      end)
+               String.contains?(error, "RULE 7D")
+             end)
     end
   end
 
@@ -379,13 +399,15 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       analysis = %{
         platform_gates: %{
           platform_scores: %{
-            "linkedin" => 0.25  # Poor platform (< 0.35)
+            # Poor platform (< 0.35)
+            "linkedin" => 0.25
           }
         },
         platform_algorithm_lens: %{
           platform_lens: %{
             "linkedin" => %{
-              reach_score: 0.8  # VIOLATION: High reach for poor platform
+              # VIOLATION: High reach for poor platform
+              reach_score: 0.8
             }
           }
         }
@@ -394,23 +416,25 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7E") and
-        String.contains?(error, "0.25") and
-        String.contains?(error, "0.8")
-      end)
+               String.contains?(error, "RULE 7E") and
+                 String.contains?(error, "0.25") and
+                 String.contains?(error, "0.8")
+             end)
     end
 
     test "passes when poor platform has low reach score" do
       analysis = %{
         platform_gates: %{
           platform_scores: %{
-            "x" => 0.20  # Poor platform
+            # Poor platform
+            "x" => 0.20
           }
         },
         platform_algorithm_lens: %{
           platform_lens: %{
             "x" => %{
-              reach_score: 0.3  # OK: Low reach for poor platform
+              # OK: Low reach for poor platform
+              reach_score: 0.3
             }
           }
         }
@@ -423,13 +447,15 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       analysis = %{
         platform_gates: %{
           platform_scores: %{
-            "instagram" => 0.75  # Good platform
+            # Good platform
+            "instagram" => 0.75
           }
         },
         platform_algorithm_lens: %{
           platform_lens: %{
             "instagram" => %{
-              reach_score: 0.9  # Any score is OK for good platform
+              # Any score is OK for good platform
+              reach_score: 0.9
             }
           }
         }
@@ -442,13 +468,15 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       analysis = %{
         platform_gates: %{
           platform_scores: %{
-            "tiktok" => 0.35  # Exactly at threshold
+            # Exactly at threshold
+            "tiktok" => 0.35
           }
         },
         platform_algorithm_lens: %{
           platform_lens: %{
             "tiktok" => %{
-              reach_score: 0.8  # Should be OK (>= 0.35)
+              # Should be OK (>= 0.35)
+              reach_score: 0.8
             }
           }
         }
@@ -461,13 +489,15 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       analysis = %{
         platform_gates: %{
           platform_scores: %{
-            "threads" => 0.30  # Poor platform
+            # Poor platform
+            "threads" => 0.30
           }
         },
         platform_algorithm_lens: %{
           platform_lens: %{
             "threads" => %{
-              reach_score: 0.7  # Exactly at high reach threshold
+              # Exactly at high reach threshold
+              reach_score: 0.7
             }
           }
         }
@@ -476,21 +506,23 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       {:error, errors} = CoherenceValidator.validate_coherence(analysis)
 
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7E")
-      end)
+               String.contains?(error, "RULE 7E")
+             end)
     end
 
     test "passes when reach is just below 0.7 for poor platform" do
       analysis = %{
         platform_gates: %{
           platform_scores: %{
-            "linkedin" => 0.30  # Poor platform
+            # Poor platform
+            "linkedin" => 0.30
           }
         },
         platform_algorithm_lens: %{
           platform_lens: %{
             "linkedin" => %{
-              reach_score: 0.69  # Just below threshold
+              # Just below threshold
+              reach_score: 0.69
             }
           }
         }
@@ -512,23 +544,28 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
         platform_algorithm_lens: %{
           summary: %{
             divergence_band: :high,
-            disclaimer: "Simple disclaimer"  # Missing "divergence" keyword
+            # Missing "divergence" keyword
+            disclaimer: "Simple disclaimer"
           },
           platform_lens: %{
             "linkedin" => %{
-              risk: :low,  # RULE 7A violation
-              reach_score: 0.8,  # RULE 7E violation
+              # RULE 7A violation
+              risk: :low,
+              # RULE 7E violation
+              reach_score: 0.8,
               algorithm_factors: [
                 %{
                   type: "engagement",
-                  reason: "engagement",  # RULE 7C violation
+                  # RULE 7C violation
+                  reason: "engagement",
                   strength: 0.5
                 }
               ],
               epistemic_conflicts: [
                 %{
                   conflict: "test",
-                  threshold: "high",  # RULE 7D violation
+                  # RULE 7D violation
+                  threshold: "high",
                   current: "low"
                 }
               ]
@@ -544,9 +581,12 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
 
       # Check that different rules are violated
       rules = ["RULE 7A", "RULE 7B", "RULE 7C", "RULE 7D", "RULE 7E"]
-      violated_rules = rules |> Enum.filter(fn rule ->
-        Enum.any?(errors, &String.contains?(&1, rule))
-      end)
+
+      violated_rules =
+        rules
+        |> Enum.filter(fn rule ->
+          Enum.any?(errors, &String.contains?(&1, rule))
+        end)
 
       assert length(violated_rules) >= 4
     end
@@ -570,7 +610,8 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
             divergence_band: :low,
             disclaimer: "Test"
           },
-          platform_lens: %{}  # Empty
+          # Empty
+          platform_lens: %{}
         }
       }
 
@@ -596,25 +637,31 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
       analysis = %{
         platform_gates: %{
           platform_scores: %{
-            "linkedin" => 0.8,  # Good
-            "x" => 0.2,         # Poor
-            "instagram" => 0.7  # Good
+            # Good
+            "linkedin" => 0.8,
+            # Poor
+            "x" => 0.2,
+            # Good
+            "instagram" => 0.7
           }
         },
         platform_algorithm_lens: %{
           platform_lens: %{
             "linkedin" => %{
-              reach_score: 0.9,  # OK
+              # OK
+              reach_score: 0.9,
               algorithm_factors: [
                 %{type: "valid", reason: "detailed reason", strength: 0.8}
               ]
             },
             "x" => %{
-              reach_score: 0.85,  # VIOLATION for poor platform
+              # VIOLATION for poor platform
+              reach_score: 0.85,
               algorithm_factors: []
             },
             "instagram" => %{
-              reach_score: 0.7,  # OK
+              # OK
+              reach_score: 0.7,
               algorithm_factors: []
             }
           }
@@ -625,10 +672,11 @@ defmodule Sparkline.Quality.CoherenceValidatorAlgorithmicLensTest do
 
       # Should only have violation for X platform
       assert length(errors) == 1
+
       assert Enum.any?(errors, fn error ->
-        String.contains?(error, "RULE 7E") and
-        String.contains?(error, "x")
-      end)
+               String.contains?(error, "RULE 7E") and
+                 String.contains?(error, "x")
+             end)
     end
   end
 end

@@ -10,14 +10,16 @@ spec = SparklineWeb.ApiSpec.spec()
 IO.puts("=== OpenAPI Spec Analysis ===\n")
 
 # Check billing paths
-billing_paths = spec.paths
+billing_paths =
+  spec.paths
   |> Enum.filter(fn {path, _} -> String.contains?(path, "billing") end)
   |> Enum.map(fn {path, ops} ->
-    methods = Map.keys(ops) |> Enum.reject(& &1 == :__struct__)
+    methods = Map.keys(ops) |> Enum.reject(&(&1 == :__struct__))
     {path, methods}
   end)
 
 IO.puts("Billing Endpoints Found:")
+
 Enum.each(billing_paths, fn {path, methods} ->
   IO.puts("  #{path}: #{inspect(methods)}")
 end)
@@ -37,21 +39,24 @@ Enum.each(targets, fn {path, method} ->
   case Map.get(spec.paths, path) do
     nil ->
       IO.puts("✗ #{String.upcase(to_string(method))} #{path} - NOT FOUND")
+
     ops ->
       if Map.has_key?(ops, method) do
         operation = Map.get(ops, method)
 
         # Check for request body
-        request_info = case operation.request_body do
-          nil -> "no request body"
-          rb -> "request: #{inspect(rb.content["application/json"].schema)}"
-        end
+        request_info =
+          case operation.request_body do
+            nil -> "no request body"
+            rb -> "request: #{inspect(rb.content["application/json"].schema)}"
+          end
 
         # Check for responses
-        response_info = case operation.responses do
-          %{ok: resp} -> "response: #{inspect(resp.content["application/json"].schema)}"
-          _ -> "response structure varies"
-        end
+        response_info =
+          case operation.responses do
+            %{ok: resp} -> "response: #{inspect(resp.content["application/json"].schema)}"
+            _ -> "response structure varies"
+          end
 
         IO.puts("✓ #{String.upcase(to_string(method))} #{path}")
         IO.puts("    └─ #{request_info}")

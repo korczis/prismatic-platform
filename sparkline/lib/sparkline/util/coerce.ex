@@ -138,11 +138,17 @@ defmodule Sparkline.Util.Coerce do
     value = String.trim(value)
 
     cond do
-      value == "" -> default
-      value in ["N/A", "n/a", "NA", "null", "nil", "-", "--"] -> default
+      value == "" ->
+        default
+
+      value in ["N/A", "n/a", "NA", "null", "nil", "-", "--"] ->
+        default
+
       true ->
         case Integer.parse(value) do
-          {int_val, _rest} -> int_val
+          {int_val, _rest} ->
+            int_val
+
           :error ->
             case Float.parse(value) do
               {float_val, _rest} -> trunc(float_val)

@@ -91,7 +91,10 @@ if provider == :mock do
         {:ok, result} ->
           IO.puts("   Perception successful (mock):")
           IO.puts("     - Guard applied: #{Map.get(result, :guard_applied, false)}")
-          IO.puts("     - Has warnings: #{length(Map.get(result, :hallucination_guard_warnings, [])) > 0}")
+
+          IO.puts(
+            "     - Has warnings: #{length(Map.get(result, :hallucination_guard_warnings, [])) > 0}"
+          )
 
           if metadata = Map.get(result, :hallucination_guard_metadata) do
             IO.puts("     - Total regions: #{metadata.total_regions}")
@@ -122,8 +125,14 @@ defmodule TestConfiguration do
     vision_provider = System.get_env("VISION_PROVIDER")
     fallback_enabled = System.get_env("VISION_FALLBACK_ENABLED")
 
-    IO.puts("   ANTHROPIC_API_KEY: #{if anthropic_key, do: "Set (#{String.slice(anthropic_key, 0..15)}...)", else: "Not set"}")
-    IO.puts("   OPENAI_API_KEY: #{if openai_key, do: "Set (#{String.slice(openai_key, 0..15)}...)", else: "Not set"}")
+    IO.puts(
+      "   ANTHROPIC_API_KEY: #{if anthropic_key, do: "Set (#{String.slice(anthropic_key, 0..15)}...)", else: "Not set"}"
+    )
+
+    IO.puts(
+      "   OPENAI_API_KEY: #{if openai_key, do: "Set (#{String.slice(openai_key, 0..15)}...)", else: "Not set"}"
+    )
+
     IO.puts("   VISION_PROVIDER: #{vision_provider || "Not set (auto-detect)"}")
     IO.puts("   VISION_FALLBACK_ENABLED: #{fallback_enabled || "Not set (defaults to false)"}")
 
@@ -161,9 +170,10 @@ defmodule TestDefaultBehavior do
     alias Sparkline.Vision.ProviderResolver
 
     # Test 10 times to ensure consistency
-    results = for _ <- 1..10 do
-      ProviderResolver.resolve_provider()
-    end
+    results =
+      for _ <- 1..10 do
+        ProviderResolver.resolve_provider()
+      end
 
     all_anthropic = Enum.all?(results, &(&1 == :anthropic))
 
@@ -176,12 +186,17 @@ defmodule TestDefaultBehavior do
     end
 
     # Restore original env
-    if original_anthropic, do: System.put_env("ANTHROPIC_API_KEY", original_anthropic),
-                          else: System.delete_env("ANTHROPIC_API_KEY")
-    if original_openai, do: System.put_env("OPENAI_API_KEY", original_openai),
-                       else: System.delete_env("OPENAI_API_KEY")
-    if original_provider, do: System.put_env("VISION_PROVIDER", original_provider),
-                         else: System.delete_env("VISION_PROVIDER")
+    if original_anthropic,
+      do: System.put_env("ANTHROPIC_API_KEY", original_anthropic),
+      else: System.delete_env("ANTHROPIC_API_KEY")
+
+    if original_openai,
+      do: System.put_env("OPENAI_API_KEY", original_openai),
+      else: System.delete_env("OPENAI_API_KEY")
+
+    if original_provider,
+      do: System.put_env("VISION_PROVIDER", original_provider),
+      else: System.delete_env("VISION_PROVIDER")
   end
 end
 

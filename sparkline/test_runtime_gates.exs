@@ -25,11 +25,12 @@ IO.puts("\n🚀 Executing CoreEngine.analyze/3...")
 IO.puts("=" <> String.duplicate("=", 60))
 
 # Run the analysis
-result = Sparkline.Analysis.CoreEngine.analyze(
-  input[:content],
-  input[:platform],
-  input[:input_metadata]
-)
+result =
+  Sparkline.Analysis.CoreEngine.analyze(
+    input[:content],
+    input[:platform],
+    input[:input_metadata]
+  )
 
 IO.puts("\n" <> String.duplicate("=", 60))
 IO.puts("📊 Analysis Complete - Checking Results:")
@@ -50,10 +51,11 @@ IO.puts("\n" <> String.duplicate("=", 60))
 IO.puts("🏗️ Building Platform Intelligence Response...")
 IO.puts("=" <> String.duplicate("=", 60))
 
-platform_intelligence = Sparkline.PlatformIntelligence.Builder.build(
-  result,
-  %{"platform" => "twitter"}
-)
+platform_intelligence =
+  Sparkline.PlatformIntelligence.Builder.build(
+    result,
+    %{"platform" => "twitter"}
+  )
 
 IO.puts("\n" <> String.duplicate("=", 60))
 IO.puts("✅ Final Platform Intelligence Response:")

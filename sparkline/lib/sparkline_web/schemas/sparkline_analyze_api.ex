@@ -21,13 +21,28 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
     Request schema for Sparkline CORE analysis.
 
     Provides comprehensive epistemic and engagement analysis with platform-specific context.
+    Supports text-only, image-only, and combined text+image analysis.
     """
 
     OpenApiSpex.schema(%{
       title: "SparklineAnalyzeRequest",
-      description: "Content analysis request for Sparkline CORE engine",
+      description: """
+      Content analysis request for Sparkline CORE engine with optional image support.
+
+      ## Supported Modes:
+      - **TEXT ONLY**: Provide 'content' field only
+      - **IMAGE ONLY**: Provide 'image_url' OR 'image_base64' only
+      - **COMBINED**: Provide 'content' AND ('image_url' OR 'image_base64')
+
+      ## Important Notes:
+      - `image_url` and `image_base64` are mutually exclusive (provide only one)
+      - At least one input (content, image_url, or image_base64) is required
+      - Image limits: max 10MB, max 4096x4096, max 12MP
+      - Image formats: PNG, JPEG, WebP only (GIFs not supported)
+      """,
       type: :object,
-      required: [:content],
+      # No required fields at schema level - controller validates based on mode
+      required: [],
       properties: %{
         content: %Schema{
           type: :string,
@@ -38,10 +53,46 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
           example:
             "🚀 Just launched our new AI-powered content optimization platform! After 18 months of development, we're finally ready to help content creators 10x their engagement. Built with cutting-edge machine learning algorithms that analyze millions of viral posts to predict what resonates with your audience."
         },
+        image_url: %Schema{
+          type: :string,
+          format: :uri,
+          description: """
+          URL of image to analyze for visual content understanding.
+
+          Requirements:
+          - Must use HTTPS protocol
+          - Maximum file size: 10MB
+          - Maximum dimensions: 4096x4096 pixels
+          - Maximum total pixels: 12MP (12 million pixels)
+          - Supported formats: PNG, JPEG, WebP (GIFs not supported)
+
+          Note: Mutually exclusive with image_base64 - provide only one.
+          """,
+          pattern: "^https://.*",
+          example: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32"
+        },
+        image_base64: %Schema{
+          type: :string,
+          description: """
+          Raw base64-encoded image data for direct image upload.
+
+          Requirements:
+          - Raw base64 string (NOT a data URI - do not include 'data:image/png;base64,' prefix)
+          - Maximum encoded size: 6MB
+          - Maximum dimensions: 4096x4096 pixels
+          - Maximum total pixels: 12MP (12 million pixels)
+          - Supported formats when decoded: PNG, JPEG, WebP
+
+          Note: Mutually exclusive with image_url - provide only one.
+          """,
+          pattern: "^[A-Za-z0-9+/=]+$",
+          example:
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+        },
         platform: %Schema{
           type: :string,
-          enum: ["x", "linkedin", "instagram", "tiktok", "threads"],
-          description: "Target social media platform for analysis (optional)",
+          enum: ["x", "linkedin", "instagram", "tiktok", "facebook", "threads"],
+          description: "Target social media platform for analysis (optional). Note: 'threads' is accepted for backward compatibility but maps to 'facebook'",
           default: "x",
           example: "x"
         },
@@ -52,12 +103,8 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
           default: "now",
           example: "evening"
         }
-      },
-      example: %{
-        content:
-          "Test via Swagger UI. Verify CORE analysis and decision gates.",
-        platform: "x"
       }
+      # Removed single example - examples will be provided at the operation level
     })
   end
 
@@ -73,17 +120,32 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
       title: "SparklineAnalyzeResponse",
       description: "Successful analysis response from Sparkline CORE engine",
       type: :object,
-      required: [:meta, :analysis, :platform_intelligence, :counterfactuals, :explanations, :debug_available],
+      required: [
+        :meta,
+        :analysis,
+        :platform_intelligence,
+        :counterfactuals,
+        :explanations,
+        :debug_available
+      ],
       properties: %{
         meta: %Schema{
           type: :object,
           description: "Analysis metadata and engine information",
-          required: [:engine_version, :request_id, :deterministic, :timestamp, :processing_time_ms, :deterministic_seed],
+          required: [
+            :engine_version,
+            :request_id,
+            :deterministic,
+            :timestamp,
+            :processing_time_ms,
+            :deterministic_seed,
+            :input_type
+          ],
           properties: %{
             engine_version: %Schema{
               type: :string,
               description: "Sparkline CORE engine version",
-              example: "1.1.0"
+              example: "1.3.0"
             },
             request_id: %Schema{
               type: :string,
@@ -112,13 +174,145 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               type: :integer,
               description: "Seed used for deterministic analysis",
               example: 12345
+            },
+            input_type: %Schema{
+              type: :string,
+              enum: ["text", "image", "combined"],
+              description: "Type of input provided for analysis",
+              example: "combined"
+            },
+            vision_analyzed: %Schema{
+              type: :boolean,
+              description: "Whether vision analysis was performed",
+              example: true
+            },
+            vision: %Schema{
+              type: :object,
+              description: "Vision analysis metadata",
+              properties: %{
+                status: %Schema{
+                  type: :string,
+                  enum: ["success", "failed", "skipped"],
+                  description: "Vision analysis status (skipped for text-only)",
+                  example: "success"
+                },
+                provider: %Schema{
+                  type: [:string, :null],
+                  nullable: true,
+                  description: "Vision provider used (null if not analyzed)",
+                  example: "openai"
+                },
+                duration_ms: %Schema{
+                  type: [:integer, :null],
+                  nullable: true,
+                  minimum: 0,
+                  description: "Vision processing time in milliseconds",
+                  example: 1250
+                },
+                confidence: %Schema{
+                  type: [:number, :null],
+                  nullable: true,
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Vision analysis confidence score",
+                  example: 0.85
+                },
+                warning_code: %Schema{
+                  type: :string,
+                  description: "Warning code if vision failed (field only present on failure)",
+                  example: "vision_failed"
+                }
+              }
+            },
+            image: %Schema{
+              type: [:object, :null],
+              nullable: true,
+              description: "Image processing metadata and limits",
+              properties: %{
+                limits_applied: %Schema{
+                  type: :object,
+                  description: "Security and size limits applied to image",
+                  properties: %{
+                    max_bytes: %Schema{type: :integer, example: 6_291_456},
+                    max_width: %Schema{type: :integer, example: 4096},
+                    max_height: %Schema{type: :integer, example: 4096},
+                    max_pixels: %Schema{type: :integer, example: 12_000_000},
+                    allowed_formats: %Schema{
+                      type: :array,
+                      items: %Schema{type: :string},
+                      example: ["png", "jpeg", "webp"]
+                    },
+                    blocked_formats: %Schema{
+                      type: :array,
+                      items: %Schema{type: :string},
+                      example: ["gif", "svg", "tiff", "bmp"]
+                    }
+                  }
+                },
+                source: %Schema{
+                  type: :string,
+                  enum: ["url", "base64"],
+                  description: "Source of image data",
+                  example: "url"
+                },
+                validation_performed: %Schema{
+                  type: :boolean,
+                  description: "Whether image validation was performed",
+                  example: true
+                }
+              }
+            },
+            counterfactuals_total: %Schema{
+              type: :integer,
+              minimum: 0,
+              description: "Total number of counterfactual scenarios generated before truncation",
+              example: 5
+            },
+            warnings: %Schema{
+              type: :array,
+              items: %Schema{
+                type: :object,
+                properties: %{
+                  code: %Schema{
+                    type: :string,
+                    description: "Warning code",
+                    example: "vision_failed"
+                  },
+                  message: %Schema{
+                    type: :string,
+                    description: "Human-readable warning message",
+                    example: "Vision analysis failed, proceeding with text-only analysis"
+                  },
+                  details: %Schema{
+                    type: [:object, :null],
+                    nullable: true,
+                    description: "Additional warning context",
+                    example: %{"error" => "provider_timeout"}
+                  }
+                }
+              },
+              description: "Structured warnings for graceful degradation",
+              example: [
+                %{
+                  "code" => "vision_failed",
+                  "message" => "Vision analysis failed, proceeding with text-only analysis",
+                  "details" => %{"error" => "provider_timeout"}
+                }
+              ]
             }
           }
         },
         analysis: %Schema{
           type: :object,
           description: "Core analysis results and metrics",
-          required: [:score, :confidence, :uncertainty, :decision, :decision_label, :epistemic_status],
+          required: [
+            :score,
+            :confidence,
+            :uncertainty,
+            :decision,
+            :decision_label,
+            :epistemic_status
+          ],
           properties: %{
             score: %Schema{
               type: :number,
@@ -177,7 +371,12 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               description: "Big Five personality traits detected in content",
               properties: %{
                 openness: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.8},
-                conscientiousness: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.65},
+                conscientiousness: %Schema{
+                  type: :number,
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  example: 0.65
+                },
                 extraversion: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.75},
                 agreeableness: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.7},
                 neuroticism: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.3}
@@ -196,7 +395,12 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               type: :object,
               description: "Cognitive style traits",
               properties: %{
-                analytical_thinking: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.7},
+                analytical_thinking: %Schema{
+                  type: :number,
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  example: 0.7
+                },
                 creativity: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.85},
                 curiosity: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.75}
               }
@@ -205,7 +409,12 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               type: :object,
               description: "Social interaction traits",
               properties: %{
-                social_confidence: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.8},
+                social_confidence: %Schema{
+                  type: :number,
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  example: 0.8
+                },
                 empathy: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.65},
                 leadership: %Schema{type: :number, minimum: 0.0, maximum: 1.0, example: 0.75}
               }
@@ -266,10 +475,51 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             trait_confidence: 0.82
           }
         },
+        interpretation: %Schema{
+          type: :object,
+          description: "Human-readable interpretation of analysis results",
+          required: [:headline, :what_is_happening, :why_this_limits, :summary],
+          properties: %{
+            headline: %Schema{
+              type: :string,
+              description: "Brief analysis summary headline",
+              example: "Analysis complete: Approval (High confidence)"
+            },
+            what_is_happening: %Schema{
+              type: :string,
+              description: "Description of identified patterns in the content",
+              example: "No specific issues identified in content"
+            },
+            why_this_limits: %Schema{
+              type: :string,
+              description: "Explanation of how this impacts engagement potential",
+              example: "Content meets platform engagement patterns"
+            },
+            summary: %Schema{
+              type: :string,
+              description: "Concise overall summary of the analysis",
+              example: "Content analysis complete without identified issues"
+            }
+          },
+          example: %{
+            headline: "Analysis complete: Approval (High confidence)",
+            what_is_happening: "No specific issues identified in content",
+            why_this_limits: "Content meets platform engagement patterns",
+            summary: "Content analysis complete without identified issues"
+          }
+        },
         platform_intelligence: %Schema{
           type: :object,
           description: "Platform-specific intelligence and optimization insights",
-          required: [:platform, :optimal_platform, :decision_gates_available, :platform_gates_mode, :decision_gates, :decision_gates_summary, :cross_posting_strategy],
+          required: [
+            :platform,
+            :optimal_platform,
+            :decision_gates_available,
+            :platform_gates_mode,
+            :decision_gates,
+            :decision_gates_summary,
+            :cross_posting_strategy
+          ],
           properties: %{
             platform: %Schema{
               type: :string,
@@ -294,13 +544,17 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             },
             decision_gates: %Schema{
               type: :object,
-              description: "Detailed platform decision gates analysis with x/linkedin/instagram/tiktok keys",
+              description:
+                "Detailed platform decision gates analysis with x/linkedin/instagram/tiktok keys",
               properties: %{
                 "x" => %Schema{
                   type: :object,
                   properties: %{
                     "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
-                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "decision" => %Schema{
+                      type: :string,
+                      enum: ["post", "revise_content", "do_not_post"]
+                    },
                     "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
                   }
                 },
@@ -308,7 +562,10 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
                   type: :object,
                   properties: %{
                     "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
-                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "decision" => %Schema{
+                      type: :string,
+                      enum: ["post", "revise_content", "do_not_post"]
+                    },
                     "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
                   }
                 },
@@ -316,7 +573,10 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
                   type: :object,
                   properties: %{
                     "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
-                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "decision" => %Schema{
+                      type: :string,
+                      enum: ["post", "revise_content", "do_not_post"]
+                    },
                     "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
                   }
                 },
@@ -324,7 +584,10 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
                   type: :object,
                   properties: %{
                     "score" => %Schema{type: :number, minimum: 0.0, maximum: 1.0},
-                    "decision" => %Schema{type: :string, enum: ["post", "revise_content", "do_not_post"]},
+                    "decision" => %Schema{
+                      type: :string,
+                      enum: ["post", "revise_content", "do_not_post"]
+                    },
                     "confidence" => %Schema{type: :number, minimum: 0.0, maximum: 1.0}
                   }
                 }
@@ -332,7 +595,11 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               example: %{
                 "x" => %{"score" => 0.85, "decision" => "post", "confidence" => 0.9},
                 "linkedin" => %{"score" => 0.92, "decision" => "post", "confidence" => 0.95},
-                "instagram" => %{"score" => 0.65, "decision" => "revise_content", "confidence" => 0.7},
+                "instagram" => %{
+                  "score" => 0.65,
+                  "decision" => "revise_content",
+                  "confidence" => 0.7
+                },
                 "tiktok" => %{"score" => 0.45, "decision" => "do_not_post", "confidence" => 0.8}
               }
             },
@@ -368,7 +635,14 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             cross_posting_strategy: %Schema{
               type: :object,
               description: "Cross-platform posting strategy",
-              required: [:primary, :secondary, :tertiary, :timing, :adaptations_needed, :reasoning],
+              required: [
+                :primary,
+                :secondary,
+                :tertiary,
+                :timing,
+                :adaptations_needed,
+                :reasoning
+              ],
               properties: %{
                 primary: %Schema{
                   type: :string,
@@ -407,7 +681,7 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
         },
         counterfactuals: %Schema{
           type: :array,
-          description: "Counterfactual scenarios showing potential improvements",
+          description: "Top 3 counterfactual scenarios (maintained for backward compatibility)",
           items: %Schema{
             type: :object,
             required: [:change, :delta, :explanation, :confidence],
@@ -445,6 +719,70 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             }
           ]
         },
+        counterfactuals_all: %Schema{
+          type: :array,
+          description: "All generated counterfactual scenarios (complete list without truncation)",
+          items: %Schema{
+            type: :object,
+            required: [:change, :delta, :explanation, :confidence],
+            properties: %{
+              change: %Schema{
+                type: :string,
+                description: "Suggested change to the content",
+                example: "Add specific metrics and data points"
+              },
+              delta: %Schema{
+                type: :number,
+                description: "Expected improvement in score",
+                example: 12.5
+              },
+              explanation: %Schema{
+                type: :string,
+                description: "Why this change would help",
+                example: "Data-driven posts see 40% higher engagement on LinkedIn"
+              },
+              confidence: %Schema{
+                type: :number,
+                minimum: 0.0,
+                maximum: 1.0,
+                description: "Confidence in this counterfactual prediction",
+                example: 0.75
+              }
+            }
+          },
+          example: [
+            %{
+              change: "Add specific metrics",
+              delta: 12.5,
+              explanation: "Data-driven posts perform better",
+              confidence: 0.75
+            },
+            %{
+              change: "Post during peak hours",
+              delta: 8.3,
+              explanation: "Optimal timing increases visibility",
+              confidence: 0.82
+            },
+            %{
+              change: "Include trending hashtags",
+              delta: 6.7,
+              explanation: "Improves discoverability",
+              confidence: 0.68
+            },
+            %{
+              change: "Add visual content",
+              delta: 5.2,
+              explanation: "Images increase engagement rate",
+              confidence: 0.71
+            },
+            %{
+              change: "Shorten content length",
+              delta: 3.4,
+              explanation: "Concise posts have better completion rates",
+              confidence: 0.65
+            }
+          ]
+        },
         explanations: %Schema{
           type: :object,
           description: "Explanatory information about the analysis",
@@ -466,7 +804,10 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
               type: :array,
               items: %Schema{type: :string},
               description: "Limitations of the analysis",
-              example: ["Limited historical data for new trends", "Platform algorithm changes not reflected"]
+              example: [
+                "Limited historical data for new trends",
+                "Platform algorithm changes not reflected"
+              ]
             }
           }
         },
@@ -478,12 +819,21 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
       },
       example: %{
         meta: %{
-          engine_version: "1.1.0",
+          engine_version: "1.2.0",
           request_id: "sparkline_abc123",
           deterministic: true,
           timestamp: "2025-01-01T12:00:00Z",
           processing_time_ms: 8234,
-          deterministic_seed: 12345
+          deterministic_seed: 12345,
+          input_type: "combined",
+          vision_analyzed: true,
+          vision: %{
+            status: "success",
+            provider: "openai",
+            duration_ms: 1250,
+            confidence: 0.85
+          },
+          counterfactuals_total: 5
         },
         analysis: %{
           score: 85.5,
@@ -524,6 +874,12 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
           ],
           trait_confidence: 0.82
         },
+        interpretation: %{
+          headline: "Analysis complete: Approval (High confidence)",
+          what_is_happening: "No specific issues identified in content",
+          why_this_limits: "Content meets platform engagement patterns",
+          summary: "Content analysis complete without identified issues"
+        },
         platform_intelligence: %{
           platform: "x",
           optimal_platform: "linkedin",
@@ -557,10 +913,45 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             confidence: 0.75
           }
         ],
+        counterfactuals_all: [
+          %{
+            change: "Add specific metrics and data points",
+            delta: 12.5,
+            explanation: "Data-driven posts see 40% higher engagement on LinkedIn",
+            confidence: 0.75
+          },
+          %{
+            change: "Post during peak hours",
+            delta: 8.3,
+            explanation: "Optimal timing increases visibility by 30%",
+            confidence: 0.82
+          },
+          %{
+            change: "Include trending hashtags",
+            delta: 6.7,
+            explanation: "Improves discoverability in platform algorithms",
+            confidence: 0.68
+          },
+          %{
+            change: "Add visual content",
+            delta: 5.2,
+            explanation: "Images increase engagement rate by 20%",
+            confidence: 0.71
+          },
+          %{
+            change: "Shorten content length",
+            delta: 3.4,
+            explanation: "Concise posts have 15% better completion rates",
+            confidence: 0.65
+          }
+        ],
         explanations: %{
           why: ["Strong hook", "Clear value proposition", "Trending topic"],
           assumptions: ["Target audience is tech professionals", "Posted during business hours"],
-          limits: ["Limited historical data for new trends", "Platform algorithm changes not reflected"]
+          limits: [
+            "Limited historical data for new trends",
+            "Platform algorithm changes not reflected"
+          ]
         },
         debug_available: false
       }
@@ -585,8 +976,24 @@ defmodule SparklineWeb.Schemas.SparklineAnalyzeApi do
             code: %Schema{
               type: :string,
               description: "Machine-readable error code",
-              enum: ["invalid_content", "invalid_platform", "analysis_failed"],
-              example: "invalid_content"
+              enum: [
+                "missing_input",
+                "invalid_content",
+                "content_too_long",
+                "invalid_platform",
+                "analysis_failed",
+                "invalid_image_url",
+                "blocked_image_url",
+                "image_base64_invalid",
+                "image_too_large_bytes",
+                "image_too_large_dimensions",
+                "image_too_large_pixels",
+                "image_unsupported_mime",
+                "image_invalid_format",
+                "gif_not_supported",
+                "vision_failed"
+              ],
+              example: "missing_input"
             },
             message: %Schema{
               type: :string,

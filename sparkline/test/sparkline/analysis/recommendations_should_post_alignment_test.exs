@@ -19,7 +19,8 @@ defmodule Sparkline.Analysis.RecommendationsShouldPostAlignmentTest do
           recommendation: %{should_post: true}
         },
         recommendations: %{
-          existing_field: "test"  # Simulate pre-existing recommendations
+          # Simulate pre-existing recommendations
+          existing_field: "test"
         }
       }
 
@@ -80,9 +81,16 @@ defmodule Sparkline.Analysis.RecommendationsShouldPostAlignmentTest do
       # Test all confidence bands
       assert DecisionBrief.determine_verdict_from_confidence(0.3) == "Do not post"
       assert DecisionBrief.determine_verdict_from_confidence(0.39) == "Do not post"
-      assert DecisionBrief.determine_verdict_from_confidence(0.4) == "Consider improvements before posting"
-      assert DecisionBrief.determine_verdict_from_confidence(0.5) == "Consider improvements before posting"
-      assert DecisionBrief.determine_verdict_from_confidence(0.59) == "Consider improvements before posting"
+
+      assert DecisionBrief.determine_verdict_from_confidence(0.4) ==
+               "Consider improvements before posting"
+
+      assert DecisionBrief.determine_verdict_from_confidence(0.5) ==
+               "Consider improvements before posting"
+
+      assert DecisionBrief.determine_verdict_from_confidence(0.59) ==
+               "Consider improvements before posting"
+
       assert DecisionBrief.determine_verdict_from_confidence(0.6) == "Post"
       assert DecisionBrief.determine_verdict_from_confidence(0.8) == "Post"
     end
@@ -106,10 +114,12 @@ defmodule Sparkline.Analysis.RecommendationsShouldPostAlignmentTest do
   describe "Gate Tracking for Epistemic vs Confidence Conflicts" do
     test "tracks gate conflict when epistemic.should_post differs from confidence.should_post" do
       analysis_result = %{
-        confidence_score: 0.35,  # Would give "Do not post" -> should_post: false
+        # Would give "Do not post" -> should_post: false
+        confidence_score: 0.35,
         epistemic: %{
           confidence: 0.8,
-          recommendation: %{should_post: true}  # Conflicts with confidence gate
+          # Conflicts with confidence gate
+          recommendation: %{should_post: true}
         },
         recommendations: %{}
       }
@@ -133,10 +143,12 @@ defmodule Sparkline.Analysis.RecommendationsShouldPostAlignmentTest do
 
     test "no gate tracking when epistemic and confidence agree" do
       analysis_result = %{
-        confidence_score: 0.65,  # Would give "Post" -> should_post: true
+        # Would give "Post" -> should_post: true
+        confidence_score: 0.65,
         epistemic: %{
           confidence: 0.7,
-          recommendation: %{should_post: true}  # Agrees with confidence gate
+          # Agrees with confidence gate
+          recommendation: %{should_post: true}
         },
         recommendations: %{}
       }
@@ -154,7 +166,8 @@ defmodule Sparkline.Analysis.RecommendationsShouldPostAlignmentTest do
 
     test "gate tracking with missing epistemic recommendation" do
       analysis_result = %{
-        confidence_score: 0.45,  # "Consider improvements before posting"
+        # "Consider improvements before posting"
+        confidence_score: 0.45,
         # No epistemic data
         recommendations: %{}
       }
@@ -172,9 +185,11 @@ defmodule Sparkline.Analysis.RecommendationsShouldPostAlignmentTest do
   describe "Consistency Enforcement Integration" do
     test "ensures recommendations.should_post aligns with verdict for low confidence" do
       analysis_result = %{
-        confidence_score: 0.32,  # Low confidence -> "Do not post"
+        # Low confidence -> "Do not post"
+        confidence_score: 0.32,
         recommendations: %{
-          should_post: true,  # This should be corrected to false
+          # This should be corrected to false
+          should_post: true,
           other_field: "preserved"
         }
       }
@@ -193,9 +208,11 @@ defmodule Sparkline.Analysis.RecommendationsShouldPostAlignmentTest do
 
     test "ensures recommendations.should_post aligns with verdict for medium confidence" do
       analysis_result = %{
-        confidence_score: 0.55,  # Medium confidence -> "Consider improvements"
+        # Medium confidence -> "Consider improvements"
+        confidence_score: 0.55,
         recommendations: %{
-          should_post: false,  # This should be corrected to true
+          # This should be corrected to true
+          should_post: false,
           other_field: "preserved"
         }
       }
@@ -206,15 +223,19 @@ defmodule Sparkline.Analysis.RecommendationsShouldPostAlignmentTest do
       assert structured.verdict == "Consider improvements before posting"
 
       # Verify the alignment logic works
-      confidence_should_post = DecisionBrief.verdict_to_should_post("Consider improvements before posting")
+      confidence_should_post =
+        DecisionBrief.verdict_to_should_post("Consider improvements before posting")
+
       assert confidence_should_post == true
     end
 
     test "ensures recommendations.should_post aligns with verdict for high confidence" do
       analysis_result = %{
-        confidence_score: 0.75,  # High confidence -> "Post"
+        # High confidence -> "Post"
+        confidence_score: 0.75,
         recommendations: %{
-          should_post: false,  # This should be corrected to true
+          # This should be corrected to true
+          should_post: false,
           other_field: "preserved"
         }
       }
@@ -246,7 +267,8 @@ defmodule Sparkline.Analysis.RecommendationsShouldPostAlignmentTest do
     test "handles malformed epistemic data gracefully" do
       analysis_result = %{
         confidence_score: 0.6,
-        epistemic: "not_a_map",  # Invalid format
+        # Invalid format
+        epistemic: "not_a_map",
         recommendations: %{}
       }
 
@@ -260,7 +282,8 @@ defmodule Sparkline.Analysis.RecommendationsShouldPostAlignmentTest do
 
       # Should not crash and provide sensible defaults
       assert {:ok, structured} = {:ok, DecisionBrief.generate_structured(analysis_result)}
-      assert structured.verdict == "Do not post"  # Default low confidence
+      # Default low confidence
+      assert structured.verdict == "Do not post"
     end
   end
 end

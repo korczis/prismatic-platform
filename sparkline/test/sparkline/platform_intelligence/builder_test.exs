@@ -122,7 +122,10 @@ defmodule Sparkline.PlatformIntelligence.BuilderTest do
       # REAL gates should populate decision_gates
       assert Map.has_key?(result, "decision_gates")
       assert is_map(result["decision_gates"])
-      assert Map.has_key?(result["decision_gates"], "x"), "Platform ID should be normalized to string"
+
+      assert Map.has_key?(result["decision_gates"], "x"),
+             "Platform ID should be normalized to string"
+
       # Inner data still has atom keys (as returned by PlatformGates.evaluate_gates)
       assert result["decision_gates"]["x"][:probability] == 0.85
       assert result["decision_gates"]["linkedin"][:probability] == 0.42
@@ -214,9 +217,10 @@ defmodule Sparkline.PlatformIntelligence.BuilderTest do
       assert result["platform_scores"]["linkedin"] == 0.68
       # Note: timing_delays has string keys for JSON safety (security hardening)
       assert result["cross_posting_strategy"] == %{
-        recommended_order: [:x, :linkedin],
-        timing_delays: %{"linkedin" => 30, "facebook" => 60}
-      }
+               recommended_order: [:x, :linkedin],
+               timing_delays: %{"linkedin" => 30, "facebook" => 60}
+             }
+
       assert result["platform_specific_edits"] == ["Expand professional context"]
       assert result["gates_passed"] == ["x"], "Gates passed based on >0.7 threshold"
     end
@@ -439,9 +443,11 @@ defmodule Sparkline.PlatformIntelligence.BuilderTest do
 
       # Legacy fields should still be there
       assert result["platform_scores"]["linkedin"] == 0.91
+
       assert result["cross_posting_strategy"] == %{
-        recommended_order: [:linkedin, :x]
-      }
+               recommended_order: [:linkedin, :x]
+             }
+
       assert result["platform_specific_edits"] == ["Add professional context"]
       assert result["gates_passed"] == ["linkedin"], "Gates passed for scores > 0.7"
     end

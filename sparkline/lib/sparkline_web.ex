@@ -44,6 +44,8 @@ defmodule SparklineWeb do
 
       import Plug.Conn
 
+      import Phoenix.Controller
+
       unquote(verified_routes())
     end
   end
@@ -86,6 +88,8 @@ defmodule SparklineWeb do
       import Phoenix.HTML
       # Core UI components
       import SparklineWeb.CoreComponents
+      # Prismatic UI components
+      import SparklineWeb.PrismaticComponents
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS

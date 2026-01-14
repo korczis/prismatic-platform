@@ -8,23 +8,30 @@ defmodule Sparkline.Vision.PerceptionResult do
   require Logger
 
   @type t :: %__MODULE__{
-    text_regions: list(map()),
-    scene_description: String.t() | nil,
-    extracted_text: String.t() | nil,
-    ocr_confidence: float(),
-    vision_confidence: float(),
-    cost_breakdown: map(),
-    provider_metadata: map()
-  }
+          text_regions: list(map()),
+          scene_description: String.t() | nil,
+          extracted_text: String.t() | nil,
+          ocr_confidence: float(),
+          vision_confidence: float(),
+          cost_breakdown: map(),
+          provider_metadata: map()
+        }
 
   defstruct [
-    :text_regions,       # OCR extracted text with positions
-    :scene_description,  # LLM vision scene understanding
-    :extracted_text,     # All extracted text combined
-    :ocr_confidence,     # Overall OCR confidence (0.0-1.0)
-    :vision_confidence,  # LLM vision confidence (0.0-1.0)
-    :cost_breakdown,     # Detailed cost tracking
-    :provider_metadata   # API response metadata
+    # OCR extracted text with positions
+    :text_regions,
+    # LLM vision scene understanding
+    :scene_description,
+    # All extracted text combined
+    :extracted_text,
+    # Overall OCR confidence (0.0-1.0)
+    :ocr_confidence,
+    # LLM vision confidence (0.0-1.0)
+    :vision_confidence,
+    # Detailed cost tracking
+    :cost_breakdown,
+    # API response metadata
+    :provider_metadata
   ]
 
   @doc """
@@ -76,7 +83,10 @@ defmodule Sparkline.Vision.PerceptionResult do
   # Handle any other unexpected input types
   def to_map(other) do
     # Log unexpected input and return nil to prevent crashes
-    Logger.warning("PerceptionResult.to_map/1 called with unexpected input type: #{inspect(other, pretty: true, limit: :infinity)}")
+    Logger.warning(
+      "PerceptionResult.to_map/1 called with unexpected input type: #{inspect(other, pretty: true, limit: :infinity)}"
+    )
+
     nil
   end
 
@@ -86,13 +96,17 @@ defmodule Sparkline.Vision.PerceptionResult do
       map
     else
       # Try to extract text from text_regions if available
-      extracted = case map[:text_regions] do
-        regions when is_list(regions) and length(regions) > 0 ->
-          regions
-          |> Enum.map(fn r -> Map.get(r, :text, "") end)
-          |> Enum.join("\n")
-        _ -> ""
-      end
+      extracted =
+        case map[:text_regions] do
+          regions when is_list(regions) and length(regions) > 0 ->
+            regions
+            |> Enum.map(fn r -> Map.get(r, :text, "") end)
+            |> Enum.join("\n")
+
+          _ ->
+            ""
+        end
+
       Map.put(map, :extracted_text, extracted)
     end
   end
@@ -103,7 +117,9 @@ defmodule Sparkline.Vision.PerceptionResult do
     end)
   end
 
-  defp normalize_value(value) when is_struct(value), do: value |> Map.from_struct() |> normalize_nested_values()
+  defp normalize_value(value) when is_struct(value),
+    do: value |> Map.from_struct() |> normalize_nested_values()
+
   defp normalize_value(value) when is_list(value), do: Enum.map(value, &normalize_value/1)
   defp normalize_value(value) when is_map(value), do: normalize_nested_values(value)
   defp normalize_value(value), do: value

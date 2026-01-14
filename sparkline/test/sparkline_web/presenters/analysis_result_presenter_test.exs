@@ -92,22 +92,22 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenterTest do
 
     test "handles empty and nil input" do
       assert AnalysisResultPresenter.normalize_analysis_result(%{}) == %{
-        scene_description: nil,
-        extracted_text: nil,
-        vision_confidence_base: nil,
-        vision_confidence_final: nil,
-        truth_laundering_risk: nil,
-        truth_laundering_message: nil,
-        warnings: [],
-        overall_confidence: nil,
-        summary_confidence: nil,
-        summary_confidence_source: nil,
-        score: nil,
-        decision: nil,
-        epistemic_status: nil,
-        has_vision: false,
-        vision_status: nil
-      }
+               scene_description: nil,
+               extracted_text: nil,
+               vision_confidence_base: nil,
+               vision_confidence_final: nil,
+               truth_laundering_risk: nil,
+               truth_laundering_message: nil,
+               warnings: [],
+               overall_confidence: nil,
+               summary_confidence: nil,
+               summary_confidence_source: nil,
+               score: nil,
+               decision: nil,
+               epistemic_status: nil,
+               has_vision: false,
+               vision_status: nil
+             }
 
       assert AnalysisResultPresenter.normalize_analysis_result(nil) == %{}
       assert AnalysisResultPresenter.normalize_analysis_result("not a map") == %{}
@@ -211,7 +211,8 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenterTest do
 
       assert normalized.summary_confidence == 0.95
       assert normalized.summary_confidence_source == :analysis
-      assert normalized.overall_confidence == 0.95  # backward compatibility
+      # backward compatibility
+      assert normalized.overall_confidence == 0.95
     end
 
     test "falls back to vision confidence when analysis confidence missing" do
@@ -229,7 +230,8 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenterTest do
 
       assert normalized.summary_confidence == 0.7
       assert normalized.summary_confidence_source == :vision
-      assert normalized.overall_confidence == nil  # analysis confidence is nil
+      # analysis confidence is nil
+      assert normalized.overall_confidence == nil
     end
 
     test "handles both confidences being nil" do
@@ -381,7 +383,10 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenterTest do
     test "humanizes gate type atoms" do
       assert AnalysisResultPresenter.humanize_gate_type(:retweet_velocity) == "Retweet Velocity"
       assert AnalysisResultPresenter.humanize_gate_type(:engagement_ratio) == "Engagement Ratio"
-      assert AnalysisResultPresenter.humanize_gate_type(:early_engagement_window) == "Early Engagement Window"
+
+      assert AnalysisResultPresenter.humanize_gate_type(:early_engagement_window) ==
+               "Early Engagement Window"
+
       assert AnalysisResultPresenter.humanize_gate_type(:performance_score) == "Performance Score"
     end
 
@@ -445,7 +450,9 @@ defmodule SparklineWeb.Presenters.AnalysisResultPresenterTest do
 
       normalized = AnalysisResultPresenter.normalize_analysis_result(real_result)
 
-      assert normalized.scene_description == "The image shows a professional looking infographic..."
+      assert normalized.scene_description ==
+               "The image shows a professional looking infographic..."
+
       assert normalized.extracted_text == "WOMEN WHO SLEEP AROUND HAVE HEALTHIER STRESS..."
       assert normalized.vision_confidence_base == 0.75
       assert normalized.vision_confidence_final == 0.60

@@ -48,6 +48,7 @@ case HTTPoison.get("http://localhost:4000/api/openapi") do
       |> Enum.filter(&String.contains?(&1, "/billing/"))
 
     IO.puts("\n📊 Billing endpoints found: #{length(billing_paths)}")
+
     Enum.each(billing_paths, fn path ->
       IO.puts("   - #{path}")
     end)

@@ -18,6 +18,7 @@ defmodule SparklineWeb.Api.V1.DevController do
   """
   use SparklineWeb, :controller
   use OpenApiSpex.ControllerSpecs
+  alias SparklineWeb.JsonUtils
 
   alias Sparkline.Auth
   alias Sparkline.Auth.UserToken
@@ -25,7 +26,7 @@ defmodule SparklineWeb.Api.V1.DevController do
 
   # Only compile these functions in development
   if Application.compile_env(:sparkline, :dev_routes) do
-    operation :get_confirmation_token,
+    operation(:get_confirmation_token,
       summary: "Get confirmation token for development testing",
       description: """
       Retrieves the latest email confirmation token for a user.
@@ -44,11 +45,16 @@ defmodule SparklineWeb.Api.V1.DevController do
           example: "test@example.com"
         ]
       ],
-      responses: %{ 200 => {"Token retrieved successfully", "application/json",
-             %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevConfirmationTokenResponse"}}, 404 => {"User or token not found", "application/json",
-                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevErrorResponse"}}
+      responses: %{
+        200 =>
+          {"Token retrieved successfully", "application/json",
+           %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevConfirmationTokenResponse"}},
+        404 =>
+          {"User or token not found", "application/json",
+           %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevErrorResponse"}}
       },
       tags: ["Development"]
+    )
 
     @doc """
     Retrieves the confirmation token for a user's email address.
@@ -61,9 +67,11 @@ defmodule SparklineWeb.Api.V1.DevController do
         nil ->
           conn
           |> put_status(:not_found)
-          |> json(%{
-            error: "not_found",
-            message: "No user found with email: #{email}"
+          |> JsonUtils.safe_json(%{
+            error: %{
+              code: "not_found",
+              message: "No user found with email: #{email}"
+            }
           })
 
         user ->
@@ -73,7 +81,7 @@ defmodule SparklineWeb.Api.V1.DevController do
             {:ok, token, expires_at} ->
               conn
               |> put_status(:ok)
-              |> json(%{
+              |> JsonUtils.safe_json(%{
                 confirmation_token: token,
                 expires_at: DateTime.to_iso8601(expires_at),
                 message: "New confirmation token generated",
@@ -83,9 +91,11 @@ defmodule SparklineWeb.Api.V1.DevController do
             {:error, reason} ->
               conn
               |> put_status(:internal_server_error)
-              |> json(%{
-                error: "token_generation_failed",
-                message: "Failed to generate confirmation token: #{inspect(reason)}"
+              |> JsonUtils.safe_json(%{
+                error: %{
+                  code: "token_generation_failed",
+                  message: "Failed to generate confirmation token: #{inspect(reason)}"
+                }
               })
           end
       end
@@ -110,7 +120,7 @@ defmodule SparklineWeb.Api.V1.DevController do
       end
     end
 
-    operation :get_reset_token,
+    operation(:get_reset_token,
       summary: "Get password reset token for development testing",
       description: """
       Retrieves or generates a password reset token for a user.
@@ -126,11 +136,16 @@ defmodule SparklineWeb.Api.V1.DevController do
           example: "test@example.com"
         ]
       ],
-      responses: %{ 200 => {"Token retrieved successfully", "application/json",
-             %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevResetTokenResponse"}}, 404 => {"User not found", "application/json",
-                    %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevErrorResponse"}}
+      responses: %{
+        200 =>
+          {"Token retrieved successfully", "application/json",
+           %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevResetTokenResponse"}},
+        404 =>
+          {"User not found", "application/json",
+           %OpenApiSpex.Reference{"$ref": "#/components/schemas/DevErrorResponse"}}
       },
       tags: ["Development"]
+    )
 
     @doc """
     Retrieves or generates a password reset token for testing.
@@ -142,9 +157,11 @@ defmodule SparklineWeb.Api.V1.DevController do
         nil ->
           conn
           |> put_status(:not_found)
-          |> json(%{
-            error: "not_found",
-            message: "No user found with email: #{email}"
+          |> JsonUtils.safe_json(%{
+            error: %{
+              code: "not_found",
+              message: "No user found with email: #{email}"
+            }
           })
 
         user ->
@@ -157,7 +174,7 @@ defmodule SparklineWeb.Api.V1.DevController do
 
               conn
               |> put_status(:ok)
-              |> json(%{
+              |> JsonUtils.safe_json(%{
                 reset_token: encoded_token,
                 expires_at: DateTime.to_iso8601(expires_at),
                 message: "Password reset token generated",
@@ -167,26 +184,27 @@ defmodule SparklineWeb.Api.V1.DevController do
             {:error, reason} ->
               conn
               |> put_status(:internal_server_error)
-              |> json(%{
-                error: "token_generation_failed",
-                message: "Failed to generate reset token: #{inspect(reason)}"
+              |> JsonUtils.safe_json(%{
+                error: %{
+                  code: "token_generation_failed",
+                  message: "Failed to generate reset token: #{inspect(reason)}"
+                }
               })
           end
       end
     end
-
   else
     # Production build - endpoints return 404
     def get_confirmation_token(conn, _params) do
       conn
       |> put_status(:not_found)
-      |> json(%{error: "not_found", message: "Endpoint not available"})
+      |> JsonUtils.safe_json(%{error: %{code: "not_found", message: "Endpoint not available"}})
     end
 
     def get_reset_token(conn, _params) do
       conn
       |> put_status(:not_found)
-      |> json(%{error: "not_found", message: "Endpoint not available"})
+      |> JsonUtils.safe_json(%{error: %{code: "not_found", message: "Endpoint not available"}})
     end
   end
 end

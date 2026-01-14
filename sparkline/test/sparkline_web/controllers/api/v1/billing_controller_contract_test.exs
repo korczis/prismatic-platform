@@ -19,42 +19,45 @@ defmodule SparklineWeb.Api.V1.BillingControllerContractTest do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
 
     # Create test user and workspace
-    {:ok, user} = Auth.register_user(%{
-      "email" => "billing@sparkline.ai",
-      "password" => "SecurePass123!",
-      "name" => "Billing Test User"
-    })
+    {:ok, user} =
+      Auth.register_user(%{
+        "email" => "billing@sparkline.ai",
+        "password" => "SecurePass123!",
+        "name" => "Billing Test User"
+      })
 
-    {:ok, workspace} = Workspace.create_workspace(%{
-      name: "Billing Test Workspace",
-      owner_id: user.id
-    })
+    {:ok, workspace} =
+      Workspace.create_workspace(%{
+        name: "Billing Test Workspace",
+        owner_id: user.id
+      })
 
     # Create API key
-    {:ok, api_key} = Workspace.create_api_key(workspace, %{
-      name: "Billing API Key",
-      scopes: ["read", "write", "billing"]
-    })
+    {:ok, api_key} =
+      Workspace.create_api_key(workspace, %{
+        name: "Billing API Key",
+        scopes: ["read", "write", "billing"]
+      })
 
     {:ok, access_token, _} = Sparkline.Auth.Guardian.generate_tokens(user)
 
     # Create test subscription
-    {:ok, subscription} = Billing.create_subscription(workspace, %{
-      plan: "professional",
-      status: "active",
-      current_period_start: DateTime.utc_now() |> DateTime.add(-15, :day),
-      current_period_end: DateTime.utc_now() |> DateTime.add(15, :day),
-      stripe_subscription_id: "sub_test_#{Ecto.UUID.generate()}"
-    })
+    {:ok, subscription} =
+      Billing.create_subscription(workspace, %{
+        plan: "professional",
+        status: "active",
+        current_period_start: DateTime.utc_now() |> DateTime.add(-15, :day),
+        current_period_end: DateTime.utc_now() |> DateTime.add(15, :day),
+        stripe_subscription_id: "sub_test_#{Ecto.UUID.generate()}"
+      })
 
     {:ok,
-      conn: build_conn(),
-      user: user,
-      workspace: workspace,
-      api_key: api_key,
-      access_token: access_token,
-      subscription: subscription
-    }
+     conn: build_conn(),
+     user: user,
+     workspace: workspace,
+     api_key: api_key,
+     access_token: access_token,
+     subscription: subscription}
   end
 
   describe "GET /api/v1/billing/subscription - Get Subscription Contract" do
@@ -109,15 +112,17 @@ defmodule SparklineWeb.Api.V1.BillingControllerContractTest do
 
     test "get subscription for free plan workspace", %{conn: conn, workspace: workspace} do
       # Create free workspace (no subscription)
-      {:ok, free_workspace} = Workspace.create_workspace(%{
-        name: "Free Workspace",
-        owner_id: workspace.owner_id
-      })
+      {:ok, free_workspace} =
+        Workspace.create_workspace(%{
+          name: "Free Workspace",
+          owner_id: workspace.owner_id
+        })
 
-      {:ok, free_api_key} = Workspace.create_api_key(free_workspace, %{
-        name: "Free API Key",
-        scopes: ["read"]
-      })
+      {:ok, free_api_key} =
+        Workspace.create_api_key(free_workspace, %{
+          name: "Free API Key",
+          scopes: ["read"]
+        })
 
       conn =
         conn
@@ -400,6 +405,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerContractTest do
 
       # Should have filtered data
       data = response["data"]
+
       if Map.has_key?(data, "period") do
         assert data["period"]["start_date"] == start_date
         assert data["period"]["end_date"] == end_date
@@ -421,7 +427,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerContractTest do
       # Create test invoices
       for i <- 1..5 do
         Billing.create_invoice(workspace, %{
-          amount: 9900 + i * 1000,  # $99.00+
+          # $99.00+
+          amount: 9900 + i * 1000,
           currency: "usd",
           status: Enum.random(["paid", "pending", "failed"]),
           stripe_invoice_id: "in_test_#{i}",
@@ -533,7 +540,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerContractTest do
       # Simulate payment failure
       request_body = %{
         "plan" => "professional",
-        "payment_method_id" => "pm_card_declined"  # Test card that triggers decline
+        # Test card that triggers decline
+        "payment_method_id" => "pm_card_declined"
       }
 
       conn =
@@ -542,7 +550,8 @@ defmodule SparklineWeb.Api.V1.BillingControllerContractTest do
         |> put_req_header("content-type", "application/json")
         |> post("/api/v1/billing/subscription", request_body)
 
-      if conn.status == 402 do  # Payment Required
+      # Payment Required
+      if conn.status == 402 do
         response = assert_error_response!(conn, 402)
         assert_openapi_valid!(response, BillingApi.ErrorResponse)
 
@@ -552,7 +561,7 @@ defmodule SparklineWeb.Api.V1.BillingControllerContractTest do
         # May have additional details
         if Map.has_key?(error, "details") do
           assert Map.has_key?(error["details"], "decline_code") or
-                 Map.has_key?(error["details"], "failure_reason")
+                   Map.has_key?(error["details"], "failure_reason")
         end
       end
     end

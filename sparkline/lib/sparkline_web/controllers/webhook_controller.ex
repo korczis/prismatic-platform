@@ -11,11 +11,20 @@ defmodule SparklineWeb.WebhookController do
   require Logger
 
   @doc """
-  Handles Dodo payment provider webhooks.
+  Handles Dodo payment provider webhooks with proper signature verification.
   """
   def dodo(conn, params) do
-    signature = get_req_header(conn, "x-dodo-signature") |> List.first()
-    event_id = params["event_id"]
+    # Get the raw body for signature verification (must be exact bytes)
+    raw_body = conn.assigns[:raw_body] || Jason.encode!(params)
+
+    # Collect all relevant headers for Dodo webhook verification
+    headers = %{
+      "webhook-id" => get_req_header(conn, "webhook-id") |> List.first(),
+      "webhook-timestamp" => get_req_header(conn, "webhook-timestamp") |> List.first(),
+      "webhook-signature" => get_req_header(conn, "webhook-signature") |> List.first()
+    }
+
+    event_id = headers["webhook-id"] || params["event_id"]
 
     # Check if this webhook event was already processed (idempotency)
     case check_webhook_processed(event_id, "dodo") do
@@ -30,8 +39,8 @@ defmodule SparklineWeb.WebhookController do
         |> json(%{received: true})
 
       :not_processed ->
-        # Process the webhook
-        with {:ok, _result} <- process_dodo_webhook(params, signature),
+        # Process the webhook with proper signature verification
+        with {:ok, _result} <- process_dodo_webhook(raw_body, headers),
              {:ok, _audit} <- log_webhook_received(conn, params, "dodo"),
              :ok <- mark_webhook_processed(event_id, "dodo") do
           conn
@@ -114,11 +123,12 @@ defmodule SparklineWeb.WebhookController do
 
   # Private functions
 
-  defp process_dodo_webhook(params, signature) do
+  defp process_dodo_webhook(raw_body, headers) do
     provider =
       Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
 
-    provider.process_webhook(params, signature)
+    # Use the new signature verification method
+    provider.process_webhook(raw_body, headers)
   end
 
   defp log_webhook_received(conn, params, source) do

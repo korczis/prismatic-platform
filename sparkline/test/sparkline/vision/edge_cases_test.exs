@@ -28,13 +28,15 @@ defmodule Sparkline.Vision.EdgeCasesTest do
       large_image_mock = String.duplicate("A", 100_000_000)
 
       # Should either resize or fail gracefully
-      result = Analyzer.analyze(large_image_mock, [max_image_size: 10_000_000])
+      result = Analyzer.analyze(large_image_mock, max_image_size: 10_000_000)
 
       case result do
         {:error, :image_too_large} ->
           assert true
+
         {:ok, %{warnings: warnings}} ->
           assert "Image resized" in warnings
+
         _ ->
           flunk("Expected either :image_too_large error or success with 'Image resized' warning")
       end
@@ -42,14 +44,16 @@ defmodule Sparkline.Vision.EdgeCasesTest do
 
     test "handles corrupted image data" do
       # Test with corrupted PNG header
-      corrupted_png = <<0x89, 0x50, 0x4E, 0x47, 0xFF, 0xFF, 0xFF, 0xFF>> <>
-                      String.duplicate(<<0>>, 100)
+      corrupted_png =
+        <<0x89, 0x50, 0x4E, 0x47, 0xFF, 0xFF, 0xFF, 0xFF>> <>
+          String.duplicate(<<0>>, 100)
 
       assert {:error, :invalid_image_format} = Analyzer.analyze(corrupted_png)
 
       # Test with corrupted JPEG header
-      corrupted_jpeg = <<0xFF, 0xD8, 0xFF, 0x00>> <>
-                       String.duplicate(<<0>>, 100)
+      corrupted_jpeg =
+        <<0xFF, 0xD8, 0xFF, 0x00>> <>
+          String.duplicate(<<0>>, 100)
 
       assert {:error, :invalid_image_format} = Analyzer.analyze(corrupted_jpeg)
     end
@@ -66,7 +70,8 @@ defmodule Sparkline.Vision.EdgeCasesTest do
 
       assert result.ocr_results == nil or result.ocr_results == %{}
       assert result.vision_results != nil
-      assert result.confidence.final <= 0.5  # Limited by epistemic confidence
+      # Limited by epistemic confidence
+      assert result.confidence.final <= 0.5
     end
 
     test "handles images with only symbols/emojis" do
@@ -87,7 +92,8 @@ defmodule Sparkline.Vision.EdgeCasesTest do
 
       # Should handle emoji text gracefully
       assert result.ocr_results != nil
-      assert result.confidence.ocr_quality < 0.5  # Low confidence for symbols
+      # Low confidence for symbols
+      assert result.confidence.ocr_quality < 0.5
     end
 
     test "handles very low quality scans" do
@@ -108,16 +114,19 @@ defmodule Sparkline.Vision.EdgeCasesTest do
       {:ok, result} = Analyzer.analyze("https://example.com/blurry.jpg", opts)
 
       assert result.ocr_results.text =~ "[UNREADABLE]"
-      assert result.confidence.final <= 0.2  # Very low confidence
+      # Very low confidence
+      assert result.confidence.final <= 0.2
       assert "Low quality scan detected" in result.warnings
     end
 
     test "handles API timeout gracefully" do
       # Mock slow API response
       opts = [
-        timeout: 100,  # 100ms timeout
+        # 100ms timeout
+        timeout: 100,
         test_mode: true,
-        mock_delay: 200  # Simulate 200ms delay
+        # Simulate 200ms delay
+        mock_delay: 200
       ]
 
       assert {:error, :timeout} = Analyzer.analyze("https://example.com/image.jpg", opts)
@@ -133,14 +142,15 @@ defmodule Sparkline.Vision.EdgeCasesTest do
       result = Analyzer.analyze("https://example.com/image.jpg", opts)
 
       assert match?({:error, :rate_limited}, result) or
-             match?({:error, {:rate_limited, _}}, result)
+               match?({:error, {:rate_limited, _}}, result)
     end
 
     test "handles cost budget exceeded mid-analysis" do
       # Start with cost near limit
       opts = [
         base_epistemic_confidence: 0.7,
-        max_cost: Decimal.new("0.05"),  # Very low budget
+        # Very low budget
+        max_cost: Decimal.new("0.05"),
         include_ocr: true,
         skip_algorithmic: false
       ]
@@ -179,7 +189,8 @@ defmodule Sparkline.Vision.EdgeCasesTest do
     test "handles missing required parameters gracefully" do
       # Test with various missing/nil options
       assert {:ok, result} = Analyzer.analyze("https://example.com/image.jpg", [])
-      assert result.confidence.epistemic_base == 0.5  # Default value
+      # Default value
+      assert result.confidence.epistemic_base == 0.5
 
       # Test with nil options
       assert {:ok, _} = Analyzer.analyze("https://example.com/image.jpg", nil)
@@ -187,21 +198,22 @@ defmodule Sparkline.Vision.EdgeCasesTest do
 
     test "handles concurrent analysis requests" do
       # Run multiple analyses in parallel
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          Analyzer.analyze("https://example.com/image#{i}.jpg", [
-            base_epistemic_confidence: 0.5 + i * 0.01
-          ])
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            Analyzer.analyze("https://example.com/image#{i}.jpg",
+              base_epistemic_confidence: 0.5 + i * 0.01
+            )
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
       # All should complete successfully
       assert Enum.all?(results, fn
-        {:ok, _} -> true
-        _ -> false
-      end)
+               {:ok, _} -> true
+               _ -> false
+             end)
     end
 
     test "handles invalid provider selection" do
@@ -215,11 +227,11 @@ defmodule Sparkline.Vision.EdgeCasesTest do
 
     test "handles network failures during image fetch" do
       # Unreachable URL
-      result = Analyzer.analyze("https://192.0.2.0/unreachable.jpg", [timeout: 1000])
+      result = Analyzer.analyze("https://192.0.2.0/unreachable.jpg", timeout: 1000)
 
       assert match?({:error, :network_error}, result) or
-             match?({:error, :unreachable}, result) or
-             match?({:error, :timeout}, result)
+               match?({:error, :unreachable}, result) or
+               match?({:error, :timeout}, result)
     end
 
     test "handles unsupported image formats" do
@@ -238,10 +250,14 @@ defmodule Sparkline.Vision.EdgeCasesTest do
         case result do
           {:error, :unsupported_format} ->
             assert true
+
           {:ok, analysis} ->
             assert "Format converted" in Map.get(analysis, :warnings, [])
+
           _ ->
-            flunk("Expected either :unsupported_format error or success with 'Format converted' warning")
+            flunk(
+              "Expected either :unsupported_format error or success with 'Format converted' warning"
+            )
         end
       end
     end
@@ -250,7 +266,8 @@ defmodule Sparkline.Vision.EdgeCasesTest do
       # Ensure cost calculations don't overflow or loop
       opts = [
         base_epistemic_confidence: 0.5,
-        max_cost: Decimal.new("999999999.99")  # Huge but valid number
+        # Huge but valid number
+        max_cost: Decimal.new("999999999.99")
       ]
 
       {:ok, result} = Analyzer.analyze("https://example.com/image.jpg", opts)

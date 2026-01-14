@@ -25,9 +25,11 @@ defmodule MockCreditLedgerRepository do
   end
 
   def get_balance(workspace_id) do
-    balance = Agent.get(__MODULE__, fn state ->
-      Map.get(state.balances, workspace_id, Decimal.new(0))
-    end)
+    balance =
+      Agent.get(__MODULE__, fn state ->
+        Map.get(state.balances, workspace_id, Decimal.new(0))
+      end)
+
     {:ok, balance}
   end
 
@@ -35,38 +37,40 @@ defmodule MockCreditLedgerRepository do
     idempotency_key = Map.get(opts, :idempotency_key)
 
     # Check idempotency
-    existing = Agent.get(__MODULE__, fn state ->
-      Enum.find(state.transactions, fn t ->
-        t.idempotency_key == idempotency_key
+    existing =
+      Agent.get(__MODULE__, fn state ->
+        Enum.find(state.transactions, fn t ->
+          t.idempotency_key == idempotency_key
+        end)
       end)
-    end)
 
     if existing do
       {:error, :duplicate_transaction}
     else
-      new_balance = Agent.get_and_update(__MODULE__, fn state ->
-        current_balance = Map.get(state.balances, workspace_id, Decimal.new(0))
-        new_balance = Decimal.add(current_balance, amount)
+      new_balance =
+        Agent.get_and_update(__MODULE__, fn state ->
+          current_balance = Map.get(state.balances, workspace_id, Decimal.new(0))
+          new_balance = Decimal.add(current_balance, amount)
 
-        transaction = %{
-          id: "txn_#{System.unique_integer()}",
-          workspace_id: workspace_id,
-          transaction_type: "credit",
-          amount: amount,
-          balance_before: current_balance,
-          balance_after: new_balance,
-          description: description,
-          idempotency_key: idempotency_key,
-          inserted_at: DateTime.utc_now()
-        }
+          transaction = %{
+            id: "txn_#{System.unique_integer()}",
+            workspace_id: workspace_id,
+            transaction_type: "credit",
+            amount: amount,
+            balance_before: current_balance,
+            balance_after: new_balance,
+            description: description,
+            idempotency_key: idempotency_key,
+            inserted_at: DateTime.utc_now()
+          }
 
-        new_state = %{
-          balances: Map.put(state.balances, workspace_id, new_balance),
-          transactions: [transaction | state.transactions]
-        }
+          new_state = %{
+            balances: Map.put(state.balances, workspace_id, new_balance),
+            transactions: [transaction | state.transactions]
+          }
 
-        {new_balance, new_state}
-      end)
+          {new_balance, new_state}
+        end)
 
       {:ok, new_balance}
     end
@@ -76,11 +80,12 @@ defmodule MockCreditLedgerRepository do
     idempotency_key = Map.get(opts, :idempotency_key)
 
     # Check idempotency
-    existing = Agent.get(__MODULE__, fn state ->
-      Enum.find(state.transactions, fn t ->
-        t.idempotency_key == idempotency_key
+    existing =
+      Agent.get(__MODULE__, fn state ->
+        Enum.find(state.transactions, fn t ->
+          t.idempotency_key == idempotency_key
+        end)
       end)
-    end)
 
     if existing do
       {:ok, existing.balance_after}
@@ -119,12 +124,13 @@ defmodule MockCreditLedgerRepository do
   def get_transactions(workspace_id, opts \\ []) do
     limit = Keyword.get(opts, :limit, 50)
 
-    transactions = Agent.get(__MODULE__, fn state ->
-      state.transactions
-      |> Enum.filter(&(&1.workspace_id == workspace_id))
-      |> Enum.sort_by(&(&1.inserted_at), :desc)
-      |> Enum.take(limit)
-    end)
+    transactions =
+      Agent.get(__MODULE__, fn state ->
+        state.transactions
+        |> Enum.filter(&(&1.workspace_id == workspace_id))
+        |> Enum.sort_by(& &1.inserted_at, :desc)
+        |> Enum.take(limit)
+      end)
 
     {:ok, transactions}
   end
@@ -367,12 +373,13 @@ defmodule BillingIntegrationTest do
     assert_equal(balance, Decimal.new(0), "Initial balance should be zero")
 
     # Test credit purchase
-    {:ok, result} = Sparkline.Billing.LedgerIntegration.credit_purchase!(
-      workspace_id,
-      "starter_6",
-      "pay_123",
-      provider: "test"
-    )
+    {:ok, result} =
+      Sparkline.Billing.LedgerIntegration.credit_purchase!(
+        workspace_id,
+        "starter_6",
+        "pay_123",
+        provider: "test"
+      )
 
     assert_equal(result.credits_added, Decimal.new(6), "Should add 6 credits")
 
@@ -389,7 +396,10 @@ defmodule BillingIntegrationTest do
 
     # Add credits first
     Sparkline.Billing.LedgerIntegration.credit_purchase!(
-      workspace_id, "starter_6", "pay_456", provider: "test"
+      workspace_id,
+      "starter_6",
+      "pay_456",
+      provider: "test"
     )
 
     # Consume a credit
@@ -420,8 +430,8 @@ defmodule BillingIntegrationTest do
 
     plans = Sparkline.Billing.LedgerIntegration.get_plans()
 
-    unless Map.has_key?(plans, "starter_6"), do: raise "Should have starter_6 plan"
-    unless Map.has_key?(plans, "pro_25"), do: raise "Should have pro_25 plan"
+    unless Map.has_key?(plans, "starter_6"), do: raise("Should have starter_6 plan")
+    unless Map.has_key?(plans, "pro_25"), do: raise("Should have pro_25 plan")
 
     starter = plans["starter_6"]
     assert_equal(starter.price_cents, 1000, "Starter plan should cost $10")
@@ -441,22 +451,31 @@ defmodule BillingIntegrationTest do
 
     # Add credits
     Sparkline.Billing.LedgerIntegration.credit_purchase!(
-      workspace_id, "pro_25", "pay_789", provider: "test"
+      workspace_id,
+      "pro_25",
+      "pay_789",
+      provider: "test"
     )
 
     # Test sufficient credits
-    {:ok, :within_quota, details} = Sparkline.Billing.LedgerIntegration.check_quota(
-      workspace_id, "analysis", 1
-    )
+    {:ok, :within_quota, details} =
+      Sparkline.Billing.LedgerIntegration.check_quota(
+        workspace_id,
+        "analysis",
+        1
+      )
 
     assert_equal(details.current_balance, Decimal.new(25), "Should have 25 credits")
     assert_equal(details.required, Decimal.new(1), "Should require 1 credit")
     assert_equal(details.remaining, Decimal.new(24), "Should have 24 remaining")
 
     # Test insufficient credits
-    {:error, :quota_exceeded, details} = Sparkline.Billing.LedgerIntegration.check_quota(
-      workspace_id, "analysis", 30
-    )
+    {:error, :quota_exceeded, details} =
+      Sparkline.Billing.LedgerIntegration.check_quota(
+        workspace_id,
+        "analysis",
+        30
+      )
 
     assert_equal(details.shortfall, Decimal.new(5), "Should have shortfall of 5")
 
@@ -470,7 +489,10 @@ defmodule BillingIntegrationTest do
 
     # Add credits and consume some
     Sparkline.Billing.LedgerIntegration.credit_purchase!(
-      workspace_id, "pro_25", "pay_summary", provider: "test"
+      workspace_id,
+      "pro_25",
+      "pay_summary",
+      provider: "test"
     )
 
     Sparkline.Billing.LedgerIntegration.consume_credits!(workspace_id, "req_sum_1")
@@ -492,13 +514,21 @@ defmodule BillingIntegrationTest do
     workspace_id = "ws_#{System.unique_integer()}"
 
     # Double purchase with same payment ID
-    {:ok, _result1} = Sparkline.Billing.LedgerIntegration.credit_purchase!(
-      workspace_id, "starter_6", "idem_pay_123", provider: "test"
-    )
+    {:ok, _result1} =
+      Sparkline.Billing.LedgerIntegration.credit_purchase!(
+        workspace_id,
+        "starter_6",
+        "idem_pay_123",
+        provider: "test"
+      )
 
-    {:error, _reason} = Sparkline.Billing.LedgerIntegration.credit_purchase!(
-      workspace_id, "starter_6", "idem_pay_123", provider: "test"
-    )
+    {:error, _reason} =
+      Sparkline.Billing.LedgerIntegration.credit_purchase!(
+        workspace_id,
+        "starter_6",
+        "idem_pay_123",
+        provider: "test"
+      )
 
     {:ok, balance} = Sparkline.Billing.LedgerIntegration.get_balance(workspace_id)
     assert_equal(balance, Decimal.new(6), "Should only credit once despite double call")
@@ -520,20 +550,28 @@ defmodule BillingIntegrationTest do
 
     # Add limited credits
     Sparkline.Billing.LedgerIntegration.credit_purchase!(
-      workspace_id, "starter_6", "concurrent_pay", provider: "test"
+      workspace_id,
+      "starter_6",
+      "concurrent_pay",
+      provider: "test"
     )
 
     # Simulate concurrent consumption
-    tasks = for i <- 1..10 do
-      Task.async(fn ->
-        try do
-          Sparkline.Billing.LedgerIntegration.consume_credits!(workspace_id, "concurrent_req_#{i}")
-          :success
-        rescue
-          Sparkline.Billing.InsufficientCreditsException -> :insufficient_credits
-        end
-      end)
-    end
+    tasks =
+      for i <- 1..10 do
+        Task.async(fn ->
+          try do
+            Sparkline.Billing.LedgerIntegration.consume_credits!(
+              workspace_id,
+              "concurrent_req_#{i}"
+            )
+
+            :success
+          rescue
+            Sparkline.Billing.InsufficientCreditsException -> :insufficient_credits
+          end
+        end)
+      end
 
     results = Task.await_many(tasks, 5000)
 

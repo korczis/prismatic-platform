@@ -49,9 +49,9 @@ defmodule Sparkline.Auth do
 
     attrs =
       attrs
-      |> Map.put(:workspace_id, workspace_id)
-      |> Map.put(:key_hash, key_hash)
-      |> Map.put(:key_prefix, key_prefix)
+      |> Map.put("workspace_id", workspace_id)
+      |> Map.put("key_hash", key_hash)
+      |> Map.put("key_prefix", key_prefix)
 
     case %ApiKey{} |> ApiKey.changeset(attrs) |> Repo.insert() do
       {:ok, api_key} ->
@@ -112,7 +112,8 @@ defmodule Sparkline.Auth do
       method: conn.method,
       ip_address: get_ip_address(conn),
       user_agent: get_user_agent(conn),
-      request_id: get_request_id(conn)
+      request_id: get_request_id(conn),
+      inserted_at: DateTime.utc_now()
     })
     |> Repo.insert()
 
@@ -158,6 +159,9 @@ defmodule Sparkline.Auth do
 
   @doc """
   Authenticates a user and generates JWT tokens.
+
+  Security Policy: Unconfirmed accounts cannot login (returns :unconfirmed_account error).
+  This is enforced before token generation to prevent security bypass.
   """
   def authenticate_user(email, password, ip_address \\ nil) do
     user = get_user_by_email(email)
@@ -172,10 +176,15 @@ defmodule Sparkline.Auth do
         {:error, :account_locked}
 
       User.valid_password?(user, password) ->
-        with {:ok, user} <- User.reset_failed_attempts(user),
-             {:ok, user} <- User.track_sign_in(user, ip_address),
-             {:ok, access_token, refresh_token} <- Guardian.generate_tokens(user) do
-          {:ok, user, access_token, refresh_token}
+        # Check confirmation status BEFORE generating tokens (security enforcement)
+        if user.confirmed_at == nil do
+          {:error, :unconfirmed_account}
+        else
+          with {:ok, user} <- User.reset_failed_attempts(user),
+               {:ok, user} <- User.track_sign_in(user, ip_address),
+               {:ok, access_token, refresh_token} <- Guardian.generate_tokens(user) do
+            {:ok, user, access_token, refresh_token}
+          end
         end
 
       true ->
@@ -370,6 +379,60 @@ defmodule Sparkline.Auth do
   end
 
   @doc """
+  Generates a confirmation token for a user and stores it in the database.
+
+  This function creates a hashed confirmation token using the existing UserToken
+  infrastructure and returns the user with virtual token fields populated for test compatibility.
+  """
+  @spec generate_confirmation_token(User.t()) :: {:ok, User.t()} | {:error, any()}
+  def generate_confirmation_token(%User{} = user) do
+    # Generate token using existing infrastructure
+    {encoded_token, user_token} = UserToken.build_email_token(user, "confirm")
+
+    case Repo.insert(user_token) do
+      {:ok, _token_record} ->
+        # Return user with virtual token fields populated for test compatibility
+        updated_user = %{
+          user
+          | confirmation_token: encoded_token,
+            confirmation_sent_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+        }
+
+        {:ok, updated_user}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Generates a password reset token for a user and stores it in the database.
+
+  This function creates a hashed password reset token using the existing UserToken
+  infrastructure and returns the user with virtual token fields populated for test compatibility.
+  """
+  @spec generate_password_reset_token(User.t()) :: {:ok, User.t()} | {:error, any()}
+  def generate_password_reset_token(%User{} = user) do
+    # Generate token using existing infrastructure
+    {encoded_token, user_token} = UserToken.build_email_token(user, "reset_password")
+
+    case Repo.insert(user_token) do
+      {:ok, _token_record} ->
+        # Return user with virtual token fields populated for test compatibility
+        updated_user = %{
+          user
+          | reset_password_token: encoded_token,
+            reset_password_sent_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+        }
+
+        {:ok, updated_user}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
   Updates a user.
   """
   def update_user(%User{} = user, attrs) do
@@ -422,8 +485,25 @@ defmodule Sparkline.Auth do
     forwarded_for = Plug.Conn.get_req_header(conn, "x-forwarded-for")
 
     case forwarded_for do
-      [h | _] -> h |> String.split(",") |> List.first() |> String.trim()
-      [] -> to_string(:inet.ntoa(conn.remote_ip))
+      [h | _] ->
+        h |> String.split(",") |> List.first() |> String.trim()
+
+      [] ->
+        # Convert tuple IP to string properly
+        case conn.remote_ip do
+          {a, b, c, d} ->
+            "#{a}.#{b}.#{c}.#{d}"
+
+          {a, b, c, d, e, f, g, h} ->
+            # Format IPv6 address
+            "#{Integer.to_string(a, 16)}:#{Integer.to_string(b, 16)}:#{Integer.to_string(c, 16)}:#{Integer.to_string(d, 16)}:#{Integer.to_string(e, 16)}:#{Integer.to_string(f, 16)}:#{Integer.to_string(g, 16)}:#{Integer.to_string(h, 16)}"
+
+          nil ->
+            "127.0.0.1"
+
+          _ ->
+            "127.0.0.1"
+        end
     end
   end
 

@@ -55,34 +55,34 @@ config :esbuild,
   ]
 
 # ============================================================================
-# HAWKEYE HEADLESS CONFIGURATION
+# HAWKEYE CONFIGURATION (DISABLED - Using prismatic_hawkeye_web instead)
 # ============================================================================
-# Hawkeye is configured as a backend-only API service with no UI components
-# See HAWKEYE_HEADLESS_ARCHITECTURE.md for complete architecture details
-config :hawkeye,
-  # Enforce API-only mode
-  api_only: true,
-  headless: true,
-
-  # Disable all UI features
-  render_views: false,
-  serve_static: false,
-  compile_templates: false,
-  enable_ui: false,
-
-  # API configuration
-  api_version: "v1",
-  response_format: :json,
-
-  # Authentication methods (no browser auth)
-  auth_methods: [:bearer_token, :api_key, :hmac],
-  disable_browser_auth: true,
-
-  # CORS configuration for API access
-  cors_enabled: true,
-  cors_origins: ["*"],
-  cors_methods: ["GET", "POST", "OPTIONS"],
-  cors_headers: ["Authorization", "Content-Type", "X-API-Key", "X-Signature"]
+# Legacy headless configuration - now replaced by dedicated prismatic_hawkeye_web app
+# Commented out to prevent config errors for non-existent :hawkeye OTP app
+# config :hawkeye,
+#   # Enforce API-only mode
+#   api_only: true,
+#   headless: true,
+#
+#   # Disable all UI features
+#   render_views: false,
+#   serve_static: false,
+#   compile_templates: false,
+#   enable_ui: false,
+#
+#   # API configuration
+#   api_version: "v1",
+#   response_format: :json,
+#
+#   # Authentication methods (no browser auth)
+#   auth_methods: [:bearer_token, :api_key, :hmac],
+#   disable_browser_auth: true,
+#
+#   # CORS configuration for API access
+#   cors_enabled: true,
+#   cors_origins: ["*"],
+#   cors_methods: ["GET", "POST", "OPTIONS"],
+#   cors_headers: ["Authorization", "Content-Type", "X-API-Key", "X-Signature"]
 
 # Configure Horde for distributed registry and supervisor
 config :horde,

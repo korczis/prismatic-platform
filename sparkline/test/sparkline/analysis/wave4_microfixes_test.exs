@@ -30,9 +30,11 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
 
       # Check epistemic evidence doesn't have harsh penalty
       epistemic_evidence = result.epistemic.evidence
-      content_penalty = Enum.find(epistemic_evidence, fn e ->
-        String.contains?(e.reason, "brief") || String.contains?(e.reason, "short")
-      end)
+
+      content_penalty =
+        Enum.find(epistemic_evidence, fn e ->
+          String.contains?(e.reason, "brief") || String.contains?(e.reason, "short")
+        end)
 
       if content_penalty do
         # Should have mild penalty (0.4 strength) for Instagram
@@ -52,9 +54,11 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
       {:ok, result} = Analyzer.analyze(analysis)
 
       epistemic_evidence = result.epistemic.evidence
-      content_penalty = Enum.find(epistemic_evidence, fn e ->
-        String.contains?(e.reason, "brief")
-      end)
+
+      content_penalty =
+        Enum.find(epistemic_evidence, fn e ->
+          String.contains?(e.reason, "brief")
+        end)
 
       if content_penalty do
         # Should have mild penalty (0.5 strength)
@@ -77,9 +81,10 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
       brief = result.decision_brief
       limitations = brief.limitations || []
 
-      has_brief_limitation = Enum.any?(limitations, fn l ->
-        String.contains?(l, "brief") && String.contains?(l, "professional")
-      end)
+      has_brief_limitation =
+        Enum.any?(limitations, fn l ->
+          String.contains?(l, "brief") && String.contains?(l, "professional")
+        end)
 
       assert has_brief_limitation,
              "LinkedIn should flag content as too brief for professional platform"
@@ -98,6 +103,7 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
 
       # Check features don't include question trigger
       engagement_triggers = result.features[:engagement_triggers] || []
+
       refute :question in engagement_triggers,
              "Should not detect question without literal '?'"
     end
@@ -112,6 +118,7 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
       {:ok, result} = Analyzer.analyze(analysis)
 
       engagement_triggers = result.features[:engagement_triggers] || []
+
       refute :question in engagement_triggers,
              "Should not detect question without literal '?'"
     end
@@ -126,6 +133,7 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
       {:ok, result} = Analyzer.analyze(analysis)
 
       engagement_triggers = result.features[:engagement_triggers] || []
+
       assert :question in engagement_triggers,
              "Should detect question with literal '?'"
     end
@@ -156,14 +164,16 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
         limitations = brief.limitations || []
 
         refute Enum.any?(limitations, fn l ->
-          String.contains?(l, "Poor fit for instagram")
-        end), "Should not label platform as 'Poor fit' when score >= 0.35"
+                 String.contains?(l, "Poor fit for instagram")
+               end),
+               "Should not label platform as 'Poor fit' when score >= 0.35"
       end
     end
 
     test "Multiple platforms with scores >= 0.35 get appropriate labels" do
       analysis = %Analysis{
-        input_content: "Technology is transforming business. Here's what I learned today about AI and productivity.",
+        input_content:
+          "Technology is transforming business. Here's what I learned today about AI and productivity.",
         input_metadata: %{"platform" => "linkedin"},
         analysis_type: "core"
       }
@@ -198,9 +208,10 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
       # Check platform-specific edits
       instagram_edits = result.platform_gates.platform_specific_edits["instagram"] || []
 
-      hashtag_recommendation = Enum.find(instagram_edits, fn edit ->
-        String.contains?(edit, "hashtag")
-      end)
+      hashtag_recommendation =
+        Enum.find(instagram_edits, fn edit ->
+          String.contains?(edit, "hashtag")
+        end)
 
       if hashtag_recommendation do
         # Should recommend 5-8 hashtags
@@ -210,6 +221,7 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
         # Should NOT recommend 10 or 12 hashtags
         refute String.contains?(hashtag_recommendation, "10"),
                "Should not recommend 10 hashtags"
+
         refute String.contains?(hashtag_recommendation, "12"),
                "Should not recommend 12 hashtags"
       end
@@ -225,15 +237,18 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
       {:ok, result} = Analyzer.analyze(analysis)
 
       # Find all recommendations that mention hashtags
-      all_recommendations = [
-        result.platform_gates.platform_specific_edits["instagram"] || [],
-        result.recommendations[:platform_recommendations][:suggestions] || [],
-        result.counterfactuals[:top_improvements] || []
-      ] |> List.flatten()
+      all_recommendations =
+        [
+          result.platform_gates.platform_specific_edits["instagram"] || [],
+          result.recommendations[:platform_recommendations][:suggestions] || [],
+          result.counterfactuals[:top_improvements] || []
+        ]
+        |> List.flatten()
 
-      hashtag_recs = Enum.filter(all_recommendations, fn rec ->
-        String.contains?(String.downcase(rec), "hashtag")
-      end)
+      hashtag_recs =
+        Enum.filter(all_recommendations, fn rec ->
+          String.contains?(String.downcase(rec), "hashtag")
+        end)
 
       Enum.each(hashtag_recs, fn rec ->
         if Regex.match?(~r/\d+-\d+/, rec) do
@@ -259,19 +274,22 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
       # 1. Content length: should have mild penalty for Instagram
       brief_limitations = result.decision_brief.limitations || []
       brief_limitation = Enum.find(brief_limitations, &String.contains?(&1, "brief"))
+
       if brief_limitation do
         assert String.contains?(brief_limitation, "quite brief") ||
-               String.contains?(brief_limitation, "Instagram"),
+                 String.contains?(brief_limitation, "Instagram"),
                "Should have Instagram-specific brief message"
       end
 
       # 2. Question trigger: should NOT trigger
       engagement_triggers = result.features[:engagement_triggers] || []
+
       refute :question in engagement_triggers,
              "Should not detect question without '?'"
 
       # 3. Platform fit: if >= 0.35, no "poor fit"
       instagram_score = result.platform_gates.platform_scores["instagram"]
+
       if instagram_score >= 0.35 do
         refute Enum.any?(brief_limitations, &String.contains?(&1, "Poor fit")),
                "Should not label as poor fit when score >= 0.35"
@@ -280,6 +298,7 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
       # 4. Hashtag recommendation: 5-8
       edits = result.platform_gates.platform_specific_edits["instagram"] || []
       hashtag_edit = Enum.find(edits, &String.contains?(&1, "hashtag"))
+
       if hashtag_edit do
         assert String.contains?(hashtag_edit, "5-8"),
                "Should recommend 5-8 hashtags"
@@ -301,11 +320,13 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
       limitations = brief.limitations || []
 
       assert Enum.any?(limitations, fn l ->
-        String.contains?(l, "brief") && String.contains?(l, "professional")
-      end), "LinkedIn should flag as too brief for professional platform"
+               String.contains?(l, "brief") && String.contains?(l, "professional")
+             end),
+             "LinkedIn should flag as too brief for professional platform"
 
       # Should detect question (has '?')
       engagement_triggers = result.features[:engagement_triggers] || []
+
       assert :question in engagement_triggers,
              "Should detect question with '?'"
     end

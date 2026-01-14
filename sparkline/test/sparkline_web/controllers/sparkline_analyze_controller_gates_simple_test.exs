@@ -6,8 +6,15 @@ defmodule SparklineWeb.SparklineAnalyzeControllerGatesSimpleTest do
 
   use SparklineWeb.ConnCase, async: false
   import Phoenix.ConnTest
+  import SparklineWeb.SparklineApiTestHelpers
 
   @endpoint SparklineWeb.Endpoint
+
+  setup %{conn: conn} do
+    # Set up authenticated connection with API key
+    conn = setup_authenticated_conn(conn, credits: 100)
+    {:ok, conn: conn}
+  end
 
   describe "platform decision gates fields" do
     test "response includes decision_gates and decision_gates_summary fields", %{conn: conn} do
@@ -81,12 +88,12 @@ defmodule SparklineWeb.SparklineAnalyzeControllerGatesSimpleTest do
           "platform" => platform
         }
 
-        conn =
-          build_conn()
+        response_conn =
+          conn
           |> put_req_header("content-type", "application/json")
           |> post("/api/sparkline/v1/analyze", request_body)
 
-        response = json_response(conn, 200)
+        response = json_response(response_conn, 200)
         platform_intel = response["platform_intelligence"]
 
         # Should have the new fields for all platforms

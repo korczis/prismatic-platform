@@ -16,7 +16,8 @@ defmodule Sparkline.PlatformIntelligence.BuilderCrossPostingSanitizationTest do
           },
           cross_posting_strategy: %{
             primary: :x,
-            secondary: :x,  # Duplicate!
+            # Duplicate!
+            secondary: :x,
             tertiary: :linkedin,
             timing: %{
               primary_delay: 0,
@@ -50,8 +51,10 @@ defmodule Sparkline.PlatformIntelligence.BuilderCrossPostingSanitizationTest do
           },
           cross_posting_strategy: %{
             primary: :x,
-            secondary: :x,  # Duplicate!
-            tertiary: :x,   # Also duplicate!
+            # Duplicate!
+            secondary: :x,
+            # Also duplicate!
+            tertiary: :x,
             timing: %{
               primary_delay: 0,
               secondary_delay: 60,
@@ -84,7 +87,8 @@ defmodule Sparkline.PlatformIntelligence.BuilderCrossPostingSanitizationTest do
           cross_posting_strategy: %{
             primary: :x,
             secondary: :linkedin,
-            tertiary: :linkedin,  # Duplicate of secondary!
+            # Duplicate of secondary!
+            tertiary: :linkedin,
             timing: %{
               primary_delay: 0,
               secondary_delay: 60,
@@ -114,8 +118,10 @@ defmodule Sparkline.PlatformIntelligence.BuilderCrossPostingSanitizationTest do
           },
           cross_posting_strategy: %{
             primary: :x,
-            secondary: :x,  # Duplicate!
-            tertiary: :x,   # Also duplicate!
+            # Duplicate!
+            secondary: :x,
+            # Also duplicate!
+            tertiary: :x,
             timing: %{
               primary_delay: 0,
               secondary_delay: 60,
@@ -142,7 +148,8 @@ defmodule Sparkline.PlatformIntelligence.BuilderCrossPostingSanitizationTest do
           platform_scores: %{},
           cross_posting_strategy: %{
             primary: :x,
-            secondary: :x,  # Duplicate!
+            # Duplicate!
+            secondary: :x,
             tertiary: :linkedin,
             timing: %{
               primary_delay: 0,
@@ -196,7 +203,9 @@ defmodule Sparkline.PlatformIntelligence.BuilderCrossPostingSanitizationTest do
       assert result["cross_posting_strategy"][:secondary] == :linkedin
       assert result["cross_posting_strategy"][:tertiary] == :facebook
       assert result["cross_posting_strategy"][:adaptations_needed] == true
-      assert result["cross_posting_strategy"][:reasoning] == "Post first on x where content fits best"
+
+      assert result["cross_posting_strategy"][:reasoning] ==
+               "Post first on x where content fits best"
     end
   end
 end

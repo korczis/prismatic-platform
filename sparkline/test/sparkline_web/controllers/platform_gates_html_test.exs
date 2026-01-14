@@ -79,10 +79,13 @@ defmodule SparklineWeb.PlatformGatesHTMLTest do
 
       # Check for summary section
       assert html =~ "Best Platform"
-      assert html =~ "X" # Uppercase platform name
-      assert html =~ "87%" # Best platform probability
+      # Uppercase platform name
+      assert html =~ "X"
+      # Best platform probability
+      assert html =~ "87%"
       assert html =~ "Avg Gate Pass"
-      assert html =~ "74%" # Average probability (rounded)
+      # Average probability (rounded)
+      assert html =~ "74%"
       assert html =~ "Viral Potential"
       assert html =~ "Detected"
 
@@ -197,9 +200,12 @@ defmodule SparklineWeb.PlatformGatesHTMLTest do
       assert html =~ "Platform Decision Gates"
 
       # Check nil handling
-      assert html =~ "N/A" # For nil best_platform
-      assert html =~ "Unknown" # For nil gate_type
-      assert html =~ "—" # For nil threshold/multiplier
+      # For nil best_platform
+      assert html =~ "N/A"
+      # For nil gate_type
+      assert html =~ "Unknown"
+      # For nil threshold/multiplier
+      assert html =~ "—"
     end
 
     test "formats percentage values correctly" do
@@ -228,8 +234,10 @@ defmodule SparklineWeb.PlatformGatesHTMLTest do
       html = render_to_string(DevSparklineConsoleHTML, "index", "html", assigns)
 
       # Check percentage formatting
-      assert html =~ "100%" # 0.999 rounds to 100%
-      assert html =~ "33%"  # 0.333 rounds to 33%
+      # 0.999 rounds to 100%
+      assert html =~ "100%"
+      # 0.333 rounds to 33%
+      assert html =~ "33%"
     end
   end
 end

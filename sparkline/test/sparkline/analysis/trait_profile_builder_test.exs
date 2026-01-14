@@ -53,7 +53,8 @@ defmodule Sparkline.Analysis.TraitProfileBuilderTest do
 
     test "all trait values are between 0.0 and 1.0" do
       features = %{
-        word_count: 500,  # Very high
+        # Very high
+        word_count: 500,
         sentences: 20,
         hashtags: ["#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8", "#9", "#10"],
         mentions: ["@user1", "@user2", "@user3", "@user4", "@user5"],
@@ -64,17 +65,37 @@ defmodule Sparkline.Analysis.TraitProfileBuilderTest do
       }
 
       weak_signals = [
-        %{type: :emotional, impact: :positive, confidence: 0.9, description: "High emotional intensity"},
+        %{
+          type: :emotional,
+          impact: :positive,
+          confidence: 0.9,
+          description: "High emotional intensity"
+        },
         %{type: :trend, impact: :positive, confidence: 0.8, description: "Trending topic"},
         %{type: :format, impact: :positive, confidence: 0.7, description: "List format"}
       ]
 
       result = TraitProfileBuilder.build(features, weak_signals)
 
-      trait_keys = [:openness, :conscientiousness, :extraversion, :agreeableness, :neuroticism,
-                    :assertiveness, :enthusiasm, :warmth, :analytical_thinking, :creativity,
-                    :curiosity, :social_confidence, :empathy, :leadership, :achievement_orientation,
-                    :persistence, :risk_taking]
+      trait_keys = [
+        :openness,
+        :conscientiousness,
+        :extraversion,
+        :agreeableness,
+        :neuroticism,
+        :assertiveness,
+        :enthusiasm,
+        :warmth,
+        :analytical_thinking,
+        :creativity,
+        :curiosity,
+        :social_confidence,
+        :empathy,
+        :leadership,
+        :achievement_orientation,
+        :persistence,
+        :risk_taking
+      ]
 
       Enum.each(trait_keys, fn key ->
         value = Map.get(result, key)
@@ -87,7 +108,8 @@ defmodule Sparkline.Analysis.TraitProfileBuilderTest do
       result = TraitProfileBuilder.build(nil, [])
 
       assert is_map(result)
-      assert Map.get(result, :openness) == 0.5  # Base value
+      # Base value
+      assert Map.get(result, :openness) == 0.5
     end
 
     test "handles nil weak_signals gracefully" do
@@ -100,6 +122,7 @@ defmodule Sparkline.Analysis.TraitProfileBuilderTest do
 
     test "openness increases with hashtags and emojis" do
       base_features = %{hashtags: [], emojis: []}
+
       rich_features = %{
         hashtags: ["#viral", "#trending", "#new"],
         emojis: ["😊", "🎉", "❤️"]
