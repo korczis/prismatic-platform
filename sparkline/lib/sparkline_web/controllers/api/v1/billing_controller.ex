@@ -218,9 +218,15 @@ defmodule SparklineWeb.Api.V1.BillingController do
       ]
     ],
     responses: %{
-      200 => {"Purchase history", "application/json", PurchasesResponse},
-      401 => {"Not authenticated", "application/json", ErrorResponse},
-      422 => {"Invalid parameters", "application/json", ErrorResponse}
+      200 =>
+        {"Purchase history", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/PurchasesResponse"}},
+      401 =>
+        {"Not authenticated", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}},
+      422 =>
+        {"Invalid parameters", "application/json",
+         %OpenApiSpex.Reference{"$ref": "#/components/schemas/ErrorResponse"}}
     },
     security: [%{"BearerAuth" => []}],
     tags: ["Billing"]
@@ -700,6 +706,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
               payment_id: payment_id,
               product_id: package_details.product_id,
               credits: package_details.credits,
+              purchaser_email_captured: not is_nil(purchaser_email),
               environment: PaymentIntent.current_environment()
             )
 

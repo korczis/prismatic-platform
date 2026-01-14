@@ -43,8 +43,8 @@ defmodule Sparkline.Analysis.ValidityGate do
     :malformed_encoding
 
   # Minimum content requirements
-  @min_meaningful_length 10
-  @min_word_count 2
+  @min_meaningful_length 3  # Reduced from 10 to allow short but valid queries like "help", "viral"
+  @min_word_count 1  # Reduced from 2 to allow single meaningful words
   @min_unique_chars_ratio 0.15
   @max_repetition_ratio 0.7
 
@@ -52,6 +52,19 @@ defmodule Sparkline.Analysis.ValidityGate do
   @keyboard_patterns [
     "qwerty", "asdf", "zxcv", "qwertyuiop", "asdfghjkl", "zxcvbnm",
     "1234567890", "abcdefgh", "12345", "qwer", "asdfg"
+  ]
+
+  # Common short but valid queries/commands - always allow these
+  @valid_short_queries [
+    "help", "test", "viral", "stats", "post", "time", "best",
+    "analyze", "check", "score", "trend", "tips", "seo",
+    "ai", "go", "new", "idea", "edit", "fix", "run",
+    # Common abbreviations and codes
+    "lol", "wtf", "omg", "404", "api", "url", "seo", "roi",
+    # Numbers that might be meaningful
+    "200", "301", "403", "500",
+    # Additional common short terms
+    "it", "uk", "us", "eu", "faq", "pdf", "csv", "xml", "json"
   ]
 
   # Escape sequence patterns
@@ -75,15 +88,21 @@ defmodule Sparkline.Analysis.ValidityGate do
   end
 
   def validate(content) when is_binary(content) do
-    # Layer 1: Deterministic validation
-    with {:ok, :valid} <- validate_deterministic(content),
-         # Layer 2: Advanced heuristics
-         {:ok, :valid} <- validate_heuristic(content),
-         # Layer 3: LLM only if still suspicious
-         {:ok, :valid} <- validate_llm_if_suspicious(content) do
+    # Check whitelist first - if it's a known valid short query, skip all other checks
+    normalized = content |> String.trim() |> String.downcase()
+    if normalized in @valid_short_queries do
       {:ok, :valid}
     else
-      {:invalid, _} = error -> error
+      # Layer 1: Deterministic validation
+      with {:ok, :valid} <- validate_deterministic(content),
+           # Layer 2: Advanced heuristics
+           {:ok, :valid} <- validate_heuristic(content),
+           # Layer 3: LLM only if still suspicious
+           {:ok, :valid} <- validate_llm_if_suspicious(content) do
+        {:ok, :valid}
+      else
+        {:invalid, _} = error -> error
+      end
     end
   end
 
@@ -111,7 +130,7 @@ defmodule Sparkline.Analysis.ValidityGate do
           layer: :deterministic
         }}
 
-      # Too short
+      # Too short (whitelist already checked in main validate function)
       String.length(trimmed) < @min_meaningful_length ->
         {:invalid, %{
           failure_code: :too_short,
@@ -212,10 +231,19 @@ defmodule Sparkline.Analysis.ValidityGate do
     if suspicion_score > 0.5 do
       # Trigger LLM classification
       case classify_with_llm(content) do
-        {:ok, %{valid: true, confidence: conf}} when conf >= 0.6 ->
+        {:ok, %{"valid" => true, "confidence" => conf}} when conf >= 0.6 ->
           {:ok, :valid}
 
-        {:ok, %{valid: false, confidence: conf, failure_code: code, reason: reason}} ->
+        {:ok, %{"valid" => false, "confidence" => conf, "failure_code" => code_str, "reason" => reason}} ->
+          # Convert string failure_code to atom
+          code = case code_str do
+            "nonsensical" -> :nonsensical
+            "too_short" -> :too_short
+            "noise" -> :noise
+            "unclear_intent" -> :unclear_intent
+            _ -> :unclear_intent
+          end
+
           {:invalid, %{
             failure_code: code,
             reason: reason,
@@ -349,13 +377,19 @@ defmodule Sparkline.Analysis.ValidityGate do
       |> String.split(~r/\s+/, trim: true)
       |> Enum.filter(&(String.length(&1) >= 2))
 
-    # Need at least minimum word count
-    if length(words) >= @min_word_count do
-      # Check if any words look valid
-      valid_words = Enum.filter(words, &looks_like_word?/1)
-      length(valid_words) >= 1
+    # For very short content, be more lenient
+    if String.length(content) <= 10 do
+      # Short inputs just need at least one word-like token
+      length(words) >= 1
     else
-      false
+      # Longer content needs at least minimum word count with valid structure
+      if length(words) >= @min_word_count do
+        # Check if any words look valid
+        valid_words = Enum.filter(words, &looks_like_word?/1)
+        length(valid_words) >= 1
+      else
+        false
+      end
     end
   end
 
