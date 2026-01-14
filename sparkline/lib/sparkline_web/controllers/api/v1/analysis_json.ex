@@ -22,9 +22,23 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     %{data: data(analysis)}
   end
 
+  @doc """
+  Renders a create response with minimal data and permalink.
+  """
+  def create(%{analysis: analysis}) do
+    %{
+      data: %{
+        id: analysis.id,
+        status: analysis.status,
+        permalink: "/api/v1/analyses/#{analysis.id}"
+      }
+    }
+  end
+
   defp data(%Analysis{} = analysis) do
     %{
       id: analysis.id,
+      permalink: "/api/v1/analyses/#{analysis.id}",
       external_id: analysis.external_id,
       title: analysis.title,
       description: analysis.description,

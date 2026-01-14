@@ -23,11 +23,13 @@ defmodule Sparkline.Analysis.ContentModeClassifier do
     content = Map.get(analysis_data, :input_content, "")
     metadata = Map.get(analysis_data, :input_metadata, %{})
 
-    # Extract signals
-    text_length = String.length(content || "")
-    word_count = length(String.split(content || "", ~r/\s+/))
+    # Extract signals - ensure content is always a string
+    content_str = normalize_to_string(content)
+    text_length = String.length(content_str)
+    word_count = length(String.split(content_str, ~r/\s+/))
     _has_caption = Map.get(metadata, "vision_caption") != nil
-    caption_length = String.length(Map.get(metadata, "vision_caption", ""))
+    caption_str = normalize_to_string(Map.get(metadata, "vision_caption"))
+    caption_length = String.length(caption_str)
     platform = Map.get(metadata, "platform", "unknown")
 
     # Platform-specific heuristics
@@ -165,6 +167,13 @@ defmodule Sparkline.Analysis.ContentModeClassifier do
   end
 
   def apply_image_heuristics(result, _content_mode), do: result
+
+  # Helper function to normalize any value to a string safely
+  defp normalize_to_string(nil), do: ""
+  defp normalize_to_string(value) when is_binary(value), do: value
+  defp normalize_to_string(value) when is_integer(value), do: Integer.to_string(value)
+  defp normalize_to_string(value) when is_atom(value), do: Atom.to_string(value)
+  defp normalize_to_string(_value), do: ""
 
   # Private functions
 

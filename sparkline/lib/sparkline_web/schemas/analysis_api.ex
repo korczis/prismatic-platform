@@ -46,7 +46,7 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
           type: :string,
           format: :uri,
           description: "URL of image to analyze (vision analysis)",
-          example: "https://example.com/images/product-launch.jpg"
+          example: "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
         },
         platform: %Schema{
           type: :string,
@@ -86,6 +86,7 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
       },
       example: %{
         content: "🚀 Introducing our revolutionary AI-powered content optimization platform!",
+        image_url: "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
         platform: "linkedin",
         title: "Product Launch Post Analysis",
         metadata: %{
@@ -729,9 +730,55 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
   # RESPONSE SCHEMAS - API RESPONSES
   # ============================================================================
 
+  defmodule AnalysisCreateResponse do
+    @moduledoc """
+    Minimal response for POST /api/v1/analyze endpoint.
+    Returns only essential fields with permalink for async retrieval.
+    """
+
+    OpenApiSpex.schema(%{
+      title: "AnalysisCreateResponse",
+      description: "Minimal analysis creation response with permalink",
+      type: :object,
+      required: [:data],
+      properties: %{
+        data: %Schema{
+          type: :object,
+          required: [:id, :status, :permalink],
+          properties: %{
+            id: %Schema{
+              type: :string,
+              format: :uuid,
+              description: "Analysis unique identifier (UUID)",
+              example: "550e8400-e29b-41d4-a716-446655440000"
+            },
+            status: %Schema{
+              type: :string,
+              enum: ["pending", "processing"],
+              description: "Initial analysis status (always 'pending' on creation)",
+              example: "pending"
+            },
+            permalink: %Schema{
+              type: :string,
+              description: "API endpoint to retrieve full analysis results",
+              example: "/api/v1/analyses/550e8400-e29b-41d4-a716-446655440000"
+            }
+          }
+        }
+      },
+      example: %{
+        data: %{
+          id: "550e8400-e29b-41d4-a716-446655440000",
+          status: "pending",
+          permalink: "/api/v1/analyses/550e8400-e29b-41d4-a716-446655440000"
+        }
+      }
+    })
+  end
+
   defmodule AnalysisResponse do
     @moduledoc """
-    Single analysis response.
+    Full analysis response for GET /api/v1/analyses/:id endpoint.
     """
 
     OpenApiSpex.schema(%{
@@ -749,6 +796,11 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
               format: :uuid,
               description: "Analysis unique identifier",
               example: "550e8400-e29b-41d4-a716-446655440000"
+            },
+            permalink: %Schema{
+              type: :string,
+              description: "Canonical API endpoint for this analysis",
+              example: "/api/v1/analyses/550e8400-e29b-41d4-a716-446655440000"
             },
             external_id: %Schema{
               type: :string,
@@ -962,9 +1014,45 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
     })
   end
 
+  defmodule AnalysisErrorResponse do
+    @moduledoc """
+    Error response schema for Analysis API endpoints.
+    """
+
+    OpenApiSpex.schema(%{
+      title: "AnalysisErrorResponse",
+      description: "Error response for failed analysis requests",
+      type: :object,
+      required: [:error],
+      properties: %{
+        error: %Schema{
+          type: :object,
+          required: [:message],
+          properties: %{
+            message: %Schema{
+              type: :string,
+              description: "Error message",
+              example: "Invalid analysis request"
+            },
+            code: %Schema{
+              type: :string,
+              description: "Error code",
+              example: "INVALID_REQUEST"
+            },
+            details: %Schema{
+              type: :object,
+              additionalProperties: true,
+              description: "Additional error details"
+            }
+          }
+        }
+      }
+    })
+  end
+
   defmodule ErrorResponse do
     @moduledoc """
-    Error response schema.
+    Generic error response schema.
     """
 
     OpenApiSpex.schema(%{

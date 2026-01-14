@@ -120,6 +120,7 @@ defmodule SparklineWeb.ApiSpec do
 
           # Analysis API schemas
           "AnalysisCreateRequest" => AnalysisApi.AnalysisCreateRequest.schema(),
+          "AnalysisCreateResponse" => AnalysisApi.AnalysisCreateResponse.schema(),
           "PlatformIntelligence" => AnalysisApi.PlatformIntelligence.schema(),
           "DecisionGatesSummary" => AnalysisApi.DecisionGatesSummary.schema(),
           "EpistemicAnalysis" => AnalysisApi.EpistemicAnalysis.schema(),
@@ -131,7 +132,7 @@ defmodule SparklineWeb.ApiSpec do
           "AnalysisListResponse" => AnalysisApi.AnalysisListResponse.schema(),
           "AnalysisStatsResponse" => AnalysisApi.AnalysisStatsResponse.schema(),
           "DeleteResponse" => AnalysisApi.DeleteResponse.schema(),
-          "AnalysisErrorResponse" => AnalysisApi.ErrorResponse.schema(),
+          "AnalysisErrorResponse" => AnalysisApi.AnalysisErrorResponse.schema(),
 
           # Auth API schemas
           "RegisterRequest" => AuthApi.RegisterRequest.schema(),

@@ -9,13 +9,42 @@ defmodule Sparkline.Analysis do
   alias Sparkline.Analysis.{Analysis, Analyzer}
 
   @doc """
-  Creates and executes an analysis.
+  Creates and executes an analysis with HARD retention.
+  Enforces maximum 10 active analyses per workspace.
   """
   def create_analysis(attrs \\ %{}) do
-    %Analysis{}
-    |> Analysis.changeset(attrs)
-    |> Repo.insert()
-    |> case do
+    workspace_id = attrs["workspace_id"] || attrs[:workspace_id]
+
+    # Normalize result_data if present to ensure JSON safety
+    normalized_attrs =
+      if Map.has_key?(attrs, :result_data) || Map.has_key?(attrs, "result_data") do
+        result_data = attrs[:result_data] || attrs["result_data"]
+        attrs
+        |> Map.delete(:result_data)
+        |> Map.delete("result_data")
+        |> Map.put(:result_data, normalize_json_term(result_data))
+      else
+        attrs
+      end
+
+    # Transaction to ensure atomicity of insert + retention
+    result =
+      Repo.transaction(fn ->
+        # Insert the new analysis
+        case %Analysis{}
+             |> Analysis.changeset(normalized_attrs)
+             |> Repo.insert() do
+          {:ok, analysis} ->
+            # Enforce retention within same transaction
+            enforce_retention(workspace_id, 10)
+            analysis
+
+          {:error, changeset} ->
+            Repo.rollback(changeset)
+        end
+      end)
+
+    case result do
       {:ok, analysis} ->
         # Check config for sync vs async processing
         if Application.get_env(:sparkline, :analysis_async, true) do
@@ -159,6 +188,7 @@ defmodule Sparkline.Analysis do
 
   @doc """
   Lists analyses for a workspace with pagination.
+  Only returns non-archived analyses.
   """
   def list_analyses(workspace_id, params \\ %{}) do
     page = Map.get(params, "page", 1)
@@ -167,6 +197,7 @@ defmodule Sparkline.Analysis do
     query =
       from a in Analysis,
         where: a.workspace_id == ^workspace_id,
+        where: is_nil(a.archived_at),
         order_by: [desc: a.inserted_at]
 
     query
@@ -337,6 +368,33 @@ defmodule Sparkline.Analysis do
     Repo.one(query)
   end
 
+  @doc """
+  Enforces retention limit for analyses in a workspace.
+  Soft-archives older analyses beyond the limit.
+  Must be called within a transaction for consistency.
+  """
+  def enforce_retention(workspace_id, keep_count \\ 10) do
+    # Subquery to find the IDs to keep (newest N)
+    keep_ids_query =
+      from a in Analysis,
+        where: a.workspace_id == ^workspace_id,
+        where: is_nil(a.archived_at),
+        order_by: [desc: a.inserted_at, desc: a.id],
+        limit: ^keep_count,
+        select: a.id
+
+    # Update everything NOT in the keep list to be archived
+    archive_query =
+      from a in Analysis,
+        where: a.workspace_id == ^workspace_id,
+        where: is_nil(a.archived_at),
+        where: a.id not in subquery(keep_ids_query),
+        update: [set: [archived_at: ^DateTime.utc_now()]]
+
+    {archived_count, _} = Repo.update_all(archive_query, [])
+    archived_count
+  end
+
   # Helper function to normalize data structures for JSON encoding
   defp normalize_json_term(term) do
     cond do
@@ -355,9 +413,21 @@ defmodule Sparkline.Analysis do
           {normalize_key(k), normalize_json_term(v)}
         end)
 
-      # Preserve structs like DateTime and Decimal as-is
+      # Handle Vision.AnalysisResult struct specially to prevent Jason.Encoder errors
+      is_struct(term, Sparkline.Vision.AnalysisResult) ->
+        term
+        |> Sparkline.Vision.AnalysisResult.to_public_map()
+        |> normalize_json_term()
+
+      # Preserve safe structs like DateTime and Decimal as-is
+      is_struct(term, DateTime) or is_struct(term, Decimal) ->
+        term
+
+      # Convert other structs to maps to prevent JSON encoding errors
       is_struct(term) ->
         term
+        |> Map.from_struct()
+        |> normalize_json_term()
 
       # Pass through primitive types
       true ->

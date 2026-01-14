@@ -282,4 +282,49 @@ defmodule Sparkline.Vision.AnalysisResult do
   defp severity_to_number(:high), do: 3
   defp severity_to_number(:medium), do: 2
   defp severity_to_number(:low), do: 1
+
+  @doc """
+  Converts the AnalysisResult struct to a JSON-safe map for API responses.
+  This prevents struct leakage and ensures all data is serializable.
+  """
+  @spec to_public_map(t()) :: map()
+  def to_public_map(%__MODULE__{} = result) do
+    # Convert struct to plain map, preserving all fields
+    result
+    |> Map.from_struct()
+    |> Enum.into(%{}, fn {k, v} ->
+      key = if is_atom(k), do: Atom.to_string(k), else: k
+      value = convert_value_to_json_safe(v)
+      {key, value}
+    end)
+  end
+
+  # Convert specific types to JSON-safe formats
+  defp convert_value_to_json_safe(%Decimal{} = decimal), do: Decimal.to_string(decimal)
+  defp convert_value_to_json_safe(%DateTime{} = datetime), do: DateTime.to_iso8601(datetime)
+  defp convert_value_to_json_safe(%Date{} = date), do: Date.to_iso8601(date)
+  defp convert_value_to_json_safe(%Time{} = time), do: Time.to_iso8601(time)
+
+  # Handle nested maps
+  defp convert_value_to_json_safe(map) when is_map(map) and not is_struct(map) do
+    Enum.into(map, %{}, fn {k, v} ->
+      key = if is_atom(k), do: Atom.to_string(k), else: k
+      {key, convert_value_to_json_safe(v)}
+    end)
+  end
+
+  # Handle structs (convert to maps first)
+  defp convert_value_to_json_safe(struct) when is_struct(struct) do
+    struct
+    |> Map.from_struct()
+    |> convert_value_to_json_safe()
+  end
+
+  # Handle lists
+  defp convert_value_to_json_safe(list) when is_list(list) do
+    Enum.map(list, &convert_value_to_json_safe/1)
+  end
+
+  # Pass through primitives
+  defp convert_value_to_json_safe(value), do: value
 end

@@ -303,8 +303,9 @@ defmodule SparklineWeb.Router do
     put "/me/password", UserController, :change_password
     delete "/me", UserController, :delete
 
-    # JWT-based analysis endpoint (frontend-friendly, no API key handling required)
+    # JWT-based analysis endpoints (frontend-friendly, no API key handling required)
     post "/analyze_jwt", AnalysisController, :create_jwt
+    get "/analyses/:id", AnalysisController, :show_jwt
   end
 
   # Authenticated endpoints with JWT + Workspace context

@@ -331,7 +331,7 @@ defmodule Sparkline.Analysis.Analyzer do
 
   defp extract_features(nil), do: %{}
 
-  defp extract_features(content) do
+  defp extract_features(content) when is_binary(content) do
     %{
       length: String.length(content),
       word_count: length(String.split(content)),
@@ -344,6 +344,9 @@ defmodule Sparkline.Analysis.Analyzer do
       engagement_triggers: detect_engagement_triggers(content)
     }
   end
+
+  # Fallback for non-binary content (shouldn't happen but prevents crashes)
+  defp extract_features(_content), do: %{}
 
   defp extract_hashtags(content) do
     ~r/#\w+/
@@ -420,11 +423,32 @@ defmodule Sparkline.Analysis.Analyzer do
 
   # Merge vision analysis confidence with text analysis confidence
   defp update_confidence_with_vision(result, vision_data, scoring_strategy) do
-    # Extract confidence from vision analysis
+    # Extract confidence from vision analysis - handle both struct and map formats
     vision_confidence =
-      get_in(vision_data, [:confidence]) ||
-        get_in(vision_data, [:confidence, :final_confidence]) ||
-        0.5
+      case vision_data do
+        %Sparkline.Vision.AnalysisResult{confidence: %{final: final}} when is_number(final) ->
+          final
+
+        %Sparkline.Vision.AnalysisResult{confidence: confidence} when is_map(confidence) ->
+          Map.get(confidence, :final, 0.5)
+
+        %Sparkline.Vision.AnalysisResult{} ->
+          # Struct without confidence field or invalid confidence
+          0.5
+
+        # Backward compatibility: handle map format
+        %{confidence: %{final: final}} when is_number(final) ->
+          final
+
+        %{confidence: %{final_confidence: final}} when is_number(final) ->
+          final
+
+        %{confidence: confidence} when is_number(confidence) ->
+          confidence
+
+        _ ->
+          0.5
+      end
 
     # Get existing confidence from text analysis
     text_confidence = result[:confidence_score] || 0.5
@@ -442,8 +466,18 @@ defmodule Sparkline.Analysis.Analyzer do
         vision_confidence
       end
 
-    # Add vision warnings if any
-    vision_warnings = get_in(vision_data, [:warnings]) || []
+    # Add vision warnings if any - handle both struct and map formats
+    vision_warnings =
+      case vision_data do
+        %Sparkline.Vision.AnalysisResult{warnings: warnings} when is_list(warnings) ->
+          warnings
+
+        %{warnings: warnings} when is_list(warnings) ->
+          warnings
+
+        _ ->
+          []
+      end
     existing_warnings = result[:epistemic_warnings] || []
 
     result

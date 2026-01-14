@@ -797,12 +797,20 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           confidence: stop_metadata.confidence
         )
 
-        # Enrich input with vision results
+        # Enrich input with vision results (convert struct to safe map)
+        safe_vision_result =
+          case vision_result do
+            %Sparkline.Vision.AnalysisResult{} = result ->
+              Sparkline.Vision.AnalysisResult.to_public_map(result)
+            other ->
+              other
+          end
+
         enriched_input = %{
           input
           | input_metadata:
               Map.merge(input.input_metadata, %{
-                "vision_results" => vision_result,
+                "vision_results" => safe_vision_result,
                 "vision_status" => "success",
                 "vision_duration_ms" => vision_duration_ms,
                 "image_bytes_processed" => byte_size(image_bytes),
@@ -1130,17 +1138,15 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     # Handle nil or non-map inputs gracefully
     case vision_results do
       %{} = results ->
+        # Try string keys first (from converted struct), then atom keys
+        perception = Map.get(results, "perception", Map.get(results, :perception, %{}))
+        ocr = Map.get(results, "ocr_results", Map.get(results, :ocr_results, %{}))
+
         %{
-          "visual_elements" =>
-            results
-            |> Map.get(:perception, %{})
-            |> safe_map_get(:visual_elements, []),
-          "detected_text" =>
-            results
-            |> Map.get(:ocr_results, %{})
-            |> safe_map_get(:text, ""),
+          "visual_elements" => safe_map_get(perception, "visual_elements", []),
+          "detected_text" => safe_map_get(ocr, "text", ""),
           "confidence" => safe_get_confidence(results),
-          "algorithmic_signals" => Map.get(results, :algorithmic_analysis, %{})
+          "algorithmic_signals" => Map.get(results, "algorithmic_analysis", Map.get(results, :algorithmic_analysis, %{}))
         }
 
       _ ->
@@ -1165,9 +1171,11 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
   # Helper to safely get confidence with default
   defp safe_get_confidence(results) when is_map(results) do
-    case Map.get(results, :confidence) do
+    # Try string key first (from converted struct), then atom key
+    case Map.get(results, "confidence", Map.get(results, :confidence)) do
       nil -> 0.5
       conf when is_number(conf) -> conf
+      conf when is_map(conf) -> Map.get(conf, "final", Map.get(conf, :final, 0.5))
       _ -> 0.5
     end
   end
@@ -1246,43 +1254,18 @@ defmodule SparklineWeb.SparklineAnalyzeController do
             {status, _} -> status
           end
 
-        # Get vision confidence if available
+        # Get vision confidence if available (now always a map, not struct)
         vision_confidence =
           case Map.get(input.input_metadata, "vision_results") do
             nil ->
               nil
 
-            %Sparkline.Vision.AnalysisResult{confidence: confidence} when is_number(confidence) ->
-              # Handle direct number confidence
-              confidence
-
-            %Sparkline.Vision.AnalysisResult{confidence: confidence_map}
-            when is_map(confidence_map) ->
-              # Access the final confidence from the confidence map
-              Map.get(confidence_map, :final)
-
-            %Sparkline.Vision.AnalysisResult{confidence: nil} ->
-              # Handle struct with nil confidence
-              nil
-
-            %Sparkline.Vision.AnalysisResult{} = result ->
-              # Handle any other struct case (shouldn't happen, but be safe)
-              try do
-                case result.confidence do
-                  conf when is_number(conf) -> conf
-                  conf when is_map(conf) -> Map.get(conf, :final)
-                  _ -> nil
-                end
-              rescue
-                _ -> nil
-              end
-
-            vision_results when is_map(vision_results) and not is_struct(vision_results) ->
-              # Handle case where it's a plain map (not a struct)
-              case Map.get(vision_results, :confidence) || Map.get(vision_results, "confidence") do
+            vision_results when is_map(vision_results) ->
+              # Handle map (converted from struct)
+              case Map.get(vision_results, "confidence") do
                 nil -> nil
                 conf when is_number(conf) -> conf
-                conf when is_map(conf) -> Map.get(conf, :final) || Map.get(conf, "final")
+                conf when is_map(conf) -> Map.get(conf, "final") || Map.get(conf, :final)
                 _ -> nil
               end
 

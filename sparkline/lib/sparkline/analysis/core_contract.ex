@@ -99,12 +99,16 @@ defmodule Sparkline.Analysis.CoreContract do
         nil ->
           changeset
 
-        content ->
+        content when is_binary(content) ->
           if String.length(content) > 10000 do
             add_error(changeset, :content, "content too long (max 10000 chars)")
           else
             changeset
           end
+
+        _non_binary_content ->
+          # If content is not a binary, add an error
+          add_error(changeset, :content, "must be a string")
       end
     end
   end
