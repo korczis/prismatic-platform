@@ -9,6 +9,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   alias Sparkline.Analysis
   alias Sparkline.Analysis.Input
+  alias Sparkline.Analysis.ValidityGateIntegration
   alias Sparkline.Billing.LedgerIntegration
 
   require Logger
@@ -394,7 +395,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
     with {:ok, workspace_id} <- get_workspace_id_from_header(conn),
          {:ok, _workspace} <- get_workspace_with_access(user, workspace_id),
-         {:ok, _api_key} <- get_workspace_api_key(workspace_id) do
+         {:ok, _api_key} <- get_or_create_workspace_api_key(workspace_id) do
       # Set workspace_id in conn.assigns for compatibility with CORE logic
       conn = assign(conn, :current_workspace_id, workspace_id)
 
@@ -438,7 +439,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
     # Run the same analysis pipeline as CORE endpoint
     with {:ok, validated_input} <- Input.validate(input),
-         :ok <- check_for_nonsense_input(validated_input),
+         :ok <- ValidityGateIntegration.check_content_validity(validated_input),
          {:ok, enriched_input} <- process_image_if_present(validated_input, workspace_id),
          :ok <- charge_credit_after_preflight(workspace_id, request_id),
          analysis <- build_analysis_from_input(enriched_input),
@@ -453,10 +454,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       |> put_status(:ok)
       |> JsonUtils.safe_json(response)
     else
-      {:error, {:nonsense_input, reason}} ->
-        conn
-        |> put_status(:ok)
-        |> JsonUtils.safe_json(build_nonsense_response(reason, input, params))
+      {:error, {:invalid_content, error_details}} ->
+        ValidityGateIntegration.build_invalid_content_response(conn, error_details, request_id)
 
       {:error, {:technical_rejection, reason}} ->
         handle_technical_rejection(conn, workspace_id, reason, input)
@@ -490,14 +489,6 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   # Helper functions needed for CORE analysis (copied from SparklineAnalyzeController)
   # These ensure feature parity between JWT and API key endpoints
 
-  defp check_for_nonsense_input(%Input{input_type: :image}), do: :ok
-
-  defp check_for_nonsense_input(%Input{content: content}) do
-    case Sparkline.Analysis.NonsenseDetector.detect(content) do
-      {:ok, :valid} -> :ok
-      {:nonsense, reason} -> {:error, {:nonsense_input, reason}}
-    end
-  end
 
   defp process_image_if_present(%Input{} = input, _workspace_id) do
     if Input.requires_vision?(input) do
@@ -683,40 +674,6 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     ResponseFormatter.format_response(analysis_result, input, interpret)
   end
 
-  defp build_nonsense_response(reason, input, _params) do
-    %{
-      meta: %{
-        engine_version: "1.3.0",
-        request_id: input.request_id,
-        deterministic: true,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-        processing_time_ms: 0,
-        input_type: "text",
-        vision_analyzed: false
-      },
-      analysis: %{
-        score: nil,
-        confidence: 0.0,
-        uncertainty: 1.0,
-        decision: "needs_revision",
-        decision_label: "Needs Revision",
-        epistemic_status: "nonsense_input"
-      },
-      interpretation: Sparkline.Analysis.NonsenseDetector.get_nonsense_interpretation(reason),
-      platform_intelligence: %{
-        decision_gates: %{
-          nonsense_detected: true,
-          reason: reason
-        }
-      },
-      counterfactuals: [],
-      explanations: %{
-        why: ["Input detected as nonsense"],
-        assumptions: [],
-        limits: ["Cannot analyze nonsense input"]
-      }
-    }
-  end
 
   defp handle_technical_rejection(conn, workspace_id, reason, input) do
     alias Sparkline.Auth.TechnicalRejectRateLimiter
@@ -794,7 +751,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     end
   end
 
-  defp get_workspace_api_key(workspace_id) do
+  # Gets an existing workspace API key or creates one if none exists.
+  # This function has a side effect: it will create a new API key if needed.
+  # The name explicitly indicates this behavior to prevent confusion.
+  @doc false
+  defp get_or_create_workspace_api_key(workspace_id) do
     # Find the workspace's active API key (prioritize "Lovable Integration" key)
     # This mirrors the logic from SparklineApiKeyController
     import Ecto.Query
@@ -818,7 +779,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     case api_key do
       nil ->
         # Self-healing: Automatically create an integration key if none exists
-        ensure_workspace_integration_key!(workspace_id)
+        create_workspace_integration_key(workspace_id)
 
       key ->
         {:ok, key}
@@ -827,9 +788,10 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   # Self-healing function that automatically creates a workspace integration API key.
   # This ensures the JWT endpoint never returns 409 due to missing API keys.
+  # Returns {:ok, key} on success or {:error, reason} on failure.
   # The function is idempotent and concurrency-safe using database unique constraints.
   @doc false
-  defp ensure_workspace_integration_key!(workspace_id) do
+  defp create_workspace_integration_key(workspace_id) do
     import Ecto.Query
 
     # First, try to find any existing active API key
