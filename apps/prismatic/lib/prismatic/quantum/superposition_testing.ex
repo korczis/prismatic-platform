@@ -318,7 +318,7 @@ defmodule Prismatic.Quantum.SuperpositionTesting do
 
   @impl true
   def handle_call({:create_superposition, states, metadata}, _from, state) do
-    if length(states) == 0 do
+    if Enum.empty?(states) do
       {:reply, {:error, :empty_states}, state}
     else
       superposition_id = generate_superposition_id()

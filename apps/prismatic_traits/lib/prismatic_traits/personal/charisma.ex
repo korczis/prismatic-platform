@@ -78,8 +78,6 @@ defmodule PrismaticTraits.Personal.Charisma do
       - Approach interactions with openness and genuine interestHandles event and updates trait state.
     """
 
-  use PrismaticTraits.TraitBehaviour
-
   @impl true
   def prompt_instructions(state) do
     public_speaking = Map.get(state, :public_speaking, 0.8)

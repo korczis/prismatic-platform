@@ -122,8 +122,6 @@ defmodule PrismaticTraits.Personal.Empathy do
       trueGenerates dynamic prompt instructions.
   """
 
-  use PrismaticTraits.TraitBehaviour
-
   @impl true
   def prompt_instructions(state) do
     emotional_awareness = Map.get(state, :emotional_awareness, 0.85)

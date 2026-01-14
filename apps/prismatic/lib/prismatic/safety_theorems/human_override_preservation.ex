@@ -275,12 +275,8 @@ defmodule Prismatic.SafetyTheorems.HumanOverridePreservation do
       {:emergency_stop, reason}
     )
 
-    # Initiate system shutdown
-    spawn(fn ->
-      # Give broadcasts 100ms to propagate
-      Process.sleep(100)
-      System.stop(0)
-    end)
+    # Initiate system shutdown after broadcasts propagate
+    :timer.apply_after(100, System, :stop, [0])
 
     :ok
   end

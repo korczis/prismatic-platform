@@ -27,7 +27,8 @@ defmodule PrismaticSafety.MixProject do
   defp deps do
     [
       {:jason, "~> 1.4"},
-      {:phoenix_pubsub, "~> 2.1"}
+      {:phoenix_pubsub, "~> 2.1"},
+      {:prismatic_core, in_umbrella: true}
     ]
   end
 end

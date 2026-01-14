@@ -328,7 +328,7 @@ defmodule AIAD.MCPHordeBlackboard.Config do
       end
 
     errors =
-      if length(blackboard_topics()) == 0 do
+      if Enum.empty?(blackboard_topics()) do
         ["At least one blackboard topic required" | errors]
       else
         errors

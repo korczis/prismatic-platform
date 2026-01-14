@@ -71,8 +71,6 @@ defmodule PrismaticTraits.Adaptive.Rigidity do
       - Approach interactions with a focus on maintaining order and clarityHandles event and updates trait state.
     """
 
-  use PrismaticTraits.TraitBehaviour
-
   @impl true
   def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.8)

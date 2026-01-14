@@ -515,7 +515,7 @@ defmodule Prismatic.Safety.Gen20.FederationNode do
   @impl true
   def handle_info(:consciousness_sync, state) do
     # Periodic consciousness synchronization
-    if state.federation_role != :observer and length(state.federation_peers) > 0 do
+    if state.federation_role != :observer and match?([_ | _], state.federation_peers) do
       # sync_consciousness_with_peers always succeeds in current implementation
       {:ok, synced_state} = sync_consciousness_with_peers(state)
       schedule_consciousness_sync()

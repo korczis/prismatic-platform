@@ -33,26 +33,12 @@ defmodule PrismaticStorageCore.Adapters.OsintReportsPropertyTest do
   property "put/4 satisfies properties" do
     check all(
             adapter <- StreamData.term(),
-            _namespace <- non_empty_string(),
+            namespace <- non_empty_string(),
             key <- StreamData.term(),
             report <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Adapters.OsintReports.put(adapter, _namespace, key, report)
-      assert result != nil or is_nil(result)
-    end
-  end
-
-  @tag :property
-  property "put/4 satisfies properties" do
-    check all(
-            _adapter <- StreamData.term(),
-            _namespace <- non_empty_string(),
-            _key <- StreamData.term(),
-            value <- StreamData.term()
-          ) do
-      # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Adapters.OsintReports.put(_adapter, _namespace, _key, value)
+      result = PrismaticStorageCore.Adapters.OsintReports.put(adapter, namespace, key, report)
       assert result != nil or is_nil(result)
     end
   end
@@ -61,11 +47,11 @@ defmodule PrismaticStorageCore.Adapters.OsintReportsPropertyTest do
   property "get/3 satisfies properties" do
     check all(
             adapter <- StreamData.term(),
-            _namespace <- non_empty_string(),
+            namespace <- non_empty_string(),
             key <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Adapters.OsintReports.get(adapter, _namespace, key)
+      result = PrismaticStorageCore.Adapters.OsintReports.get(adapter, namespace, key)
       assert result != nil or is_nil(result)
     end
   end
@@ -74,11 +60,11 @@ defmodule PrismaticStorageCore.Adapters.OsintReportsPropertyTest do
   property "delete/3 satisfies properties" do
     check all(
             adapter <- StreamData.term(),
-            _namespace <- non_empty_string(),
+            namespace <- non_empty_string(),
             key <- StreamData.term()
           ) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Adapters.OsintReports.delete(adapter, _namespace, key)
+      result = PrismaticStorageCore.Adapters.OsintReports.delete(adapter, namespace, key)
       assert result != nil or is_nil(result)
     end
   end

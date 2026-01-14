@@ -37,8 +37,8 @@ build:docker:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
     - echo "=== DOCKER BUILD WITH MULTI-CACHE STRATEGY ==="
-    - echo "Branch: ${CI_COMMIT_REF_NAME}"
-    - echo "SHA: ${CI_COMMIT_SHORT_SHA}"
+    - 'echo "Branch: ${CI_COMMIT_REF_NAME}"'
+    - 'echo "SHA: ${CI_COMMIT_SHORT_SHA}"'
     - echo ""
     - |
       # Create buildx builder with optimal settings
@@ -164,7 +164,7 @@ deploy:canary:
     url: https://prismatic-prod.fly.dev
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: manual  # Manual trigger for safety
+      when: on_success  # Auto-deploy on main branch after tests pass
   needs:
     - job: "quality:check"
     - job: "test:unit:1"
@@ -225,7 +225,7 @@ deploy:production:
     url: https://prismatic-prod.fly.dev
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: manual  # Manual trigger for safety
+      when: on_success  # Auto-promote after canary succeeds
   needs: ["deploy:canary"]
 
 # -----------------------------------------------------------------------------

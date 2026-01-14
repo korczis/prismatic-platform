@@ -1299,7 +1299,7 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
     dangerous_patterns = Map.get(emergence, :dangerous_patterns, [])
 
     cond do
-      length(dangerous_patterns) > 0 ->
+      match?([_ | _], dangerous_patterns) ->
         {:containment, {:dangerous_emergence_patterns_detected, dangerous_patterns}}
 
       length(patterns) > 10 ->

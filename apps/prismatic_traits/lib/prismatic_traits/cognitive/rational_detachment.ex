@@ -117,8 +117,6 @@ defmodule PrismaticTraits.Cognitive.RationalDetachment do
 
   """
 
-  use PrismaticTraits.TraitBehaviour
-
   @impl true
   @doc """
   Generates dynamic prompt instructions based on current trait state.

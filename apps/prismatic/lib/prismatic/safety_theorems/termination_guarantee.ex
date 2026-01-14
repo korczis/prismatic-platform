@@ -423,7 +423,7 @@ defmodule Prismatic.SafetyTheorems.TerminationGuarantee do
         elapsed > exec.timeout
       end)
 
-    if length(overtime) > 0 do
+    if match?([_ | _], overtime) do
       Logger.warning("[TerminationGuarantee] #{length(overtime)} executions overtime")
     end
 

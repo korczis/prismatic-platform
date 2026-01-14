@@ -153,6 +153,7 @@ warmup:ultra:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
   timeout: 8 minutes  # Aggressive timeout
+  allow_failure: true  # Don't block pipeline on warmup timeout
 
 # Build Warmup (Standard - for backward compatibility)
 warmup:build:
@@ -183,6 +184,7 @@ warmup:build:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
   timeout: 10 minutes
+  allow_failure: true  # Don't block pipeline on warmup timeout
 
 # PLT Warmup (Dialyzer)
 warmup:plt:

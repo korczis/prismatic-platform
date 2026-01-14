@@ -243,7 +243,7 @@ defmodule Mix.Tasks.Quality.Doctests do
     case apply_to_source(file, analysis, doctests, specs) do
       :ok ->
         # Generate property test file
-        if config.generate_property_tests and length(property_tests) > 0 do
+        if config.generate_property_tests and match?([_ | _], property_tests) do
           PropertyTestGenerator.write_test_file(file, property_tests, config)
         end
 
