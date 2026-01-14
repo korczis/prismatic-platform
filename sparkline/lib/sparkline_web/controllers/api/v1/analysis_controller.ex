@@ -437,9 +437,10 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       # Normalize platform (threads → facebook) for consistent analysis
       |> normalize_input_platform()
 
-    # Run the same analysis pipeline as CORE endpoint
+    # Run the same analysis pipeline as CORE endpoint with three-tier validation
     with {:ok, validated_input} <- Input.validate(input),
-         :ok <- ValidityGateIntegration.check_content_validity(validated_input),
+         validity_result <- ValidityGateIntegration.check_content_validity(validated_input),
+         :ok <- handle_validity_result(validity_result, conn, request_id),
          {:ok, enriched_input} <- process_image_if_present(validated_input, workspace_id),
          :ok <- charge_credit_after_preflight(workspace_id, request_id),
          analysis <- build_analysis_from_input(enriched_input),
@@ -454,6 +455,10 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       |> put_status(:ok)
       |> JsonUtils.safe_json(response)
     else
+      {:error, {:needs_context_response, response_conn}} ->
+        # Return the pre-built needs context response
+        response_conn
+
       {:error, {:invalid_content, error_details}} ->
         ValidityGateIntegration.build_invalid_content_response(conn, error_details, request_id)
 
@@ -489,6 +494,22 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   # Helper functions needed for CORE analysis (copied from SparklineAnalyzeController)
   # These ensure feature parity between JWT and API key endpoints
 
+  # Handles the three-tier validity gate result
+  defp handle_validity_result(:ok, _conn, _request_id) do
+    # Content ready for full analysis - continue pipeline
+    :ok
+  end
+
+  defp handle_validity_result({:needs_context, result}, conn, request_id) do
+    # Content needs more context - return guidance without analysis
+    response_conn = ValidityGateIntegration.build_needs_context_response(conn, result, request_id)
+    {:error, {:needs_context_response, response_conn}}
+  end
+
+  defp handle_validity_result({:error, {:invalid_content, error_details}}, _conn, _request_id) do
+    # Invalid content - will be handled in the with statement's else clause
+    {:error, {:invalid_content, error_details}}
+  end
 
   defp process_image_if_present(%Input{} = input, _workspace_id) do
     if Input.requires_vision?(input) do

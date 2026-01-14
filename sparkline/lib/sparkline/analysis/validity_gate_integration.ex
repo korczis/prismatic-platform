@@ -21,33 +21,55 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
   require Logger
 
   @doc """
-  Validates input content using ValidityGate.
+  Validates input content using ValidityGate three-tier classification.
 
   This should be called AFTER Input.validate() (structure validation)
   but BEFORE charge_credit_after_preflight() (credit consumption).
 
-  Returns :ok for valid content or {:error, {:invalid_content, details}} for invalid.
+  Returns:
+  - :ok for content ready for full analysis (consumes credits)
+  - {:needs_context, result} for content needing more context (no credits, returns guidance)
+  - {:error, {:invalid_content, details}} for invalid content (no credits, returns error)
   """
-  @spec validate_content(Input.t()) :: :ok | {:error, {:invalid_content, map()}}
+  @spec validate_content(Input.t()) :: :ok | {:needs_context, map()} | {:error, {:invalid_content, map()}}
   def validate_content(%Input{input_type: :image} = _input) do
-    # Image-only inputs are always valid (no text to validate)
+    # Image-only inputs are always ready for full analysis (no text to validate)
     :ok
   end
 
   def validate_content(%Input{} = input) do
-    case ValidityGate.validate(input) do
-      {:ok, :valid} ->
+    case ValidityGate.classify_three_tier(input) do
+      %{classification: :valid_full_analysis} = result ->
+        # Log successful classification for monitoring
+        Logger.debug("Content classified for full analysis",
+          confidence: result.confidence,
+          warnings: result.warnings
+        )
         :ok
 
-      {:invalid, error_details} ->
+      %{classification: :valid_but_needs_more_context} = result ->
+        # Log context request for monitoring
+        Logger.info("Content needs more context",
+          confidence: result.confidence,
+          reason: result.reason
+        )
+        {:needs_context, result}
+
+      %{classification: :invalid_nonsense} = result ->
         # Log validation failure for monitoring
         Logger.info("Content validation failed",
-          failure_code: error_details.failure_code,
-          layer: error_details.layer,
-          confidence: error_details.confidence
+          failure_code: result.failure_code,
+          confidence: result.confidence,
+          reason: result.reason
         )
 
-        # Return structured error
+        # Return structured error (compatible with existing error format)
+        error_details = %{
+          failure_code: result.failure_code,
+          confidence: result.confidence,
+          reason: result.reason,
+          layer: "validity_gate_three_tier"
+        }
         {:error, {:invalid_content, error_details}}
     end
   end
@@ -66,6 +88,50 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
 
     conn
     |> Plug.Conn.put_status(:bad_request)
+    |> JsonUtils.safe_json(response)
+  end
+
+  @doc """
+  Builds HTTP response for content that needs more context.
+
+  Returns HTTP 200 with guidance message and NO credit consumption.
+  """
+  @spec build_needs_context_response(Plug.Conn.t(), map(), String.t()) :: Plug.Conn.t()
+  def build_needs_context_response(conn, validity_result, request_id \\ nil) do
+    response = %{
+      meta: %{
+        engine_version: "1.3.0",
+        request_id: request_id || generate_request_id(),
+        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        validation_gate_version: "1.0.0",
+        processing_time_ms: 0,
+        credits_charged: false
+      },
+      analysis: %{
+        decision: "needs_more_context",
+        reason: validity_result.reason,
+        confidence: validity_result.confidence,
+        guidance: %{
+          message: "Your input is understood but needs more context for a meaningful analysis.",
+          suggestions: [
+            "Add more details about what you want to analyze",
+            "Provide specific context about your goals",
+            "Include more descriptive text",
+            "Consider combining with additional information"
+          ],
+          examples: [
+            "Instead of 'viral' try: 'How can I make my LinkedIn post about our product launch go viral?'",
+            "Instead of 'help' try: 'I need help improving the engagement rate of my social media content'",
+            "Instead of '404' try: 'I'm getting 404 errors on my website and need to understand the impact'"
+          ]
+        },
+        credits_consumed: 0,
+        status: "guidance_provided"
+      }
+    }
+
+    conn
+    |> Plug.Conn.put_status(:ok)
     |> JsonUtils.safe_json(response)
   end
 
@@ -143,12 +209,17 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
 
   ```elixir
   with {:ok, validated_input} <- Input.validate(input),
-       :ok <- ValidityGateIntegration.check_content_validity(validated_input),
-       :ok <- check_for_nonsense_input(validated_input),  # Can be removed
+       validity_result <- ValidityGateIntegration.check_content_validity(validated_input),
+       :ok <- handle_validity_result(validity_result),
        # ... rest of pipeline
   ```
+
+  Returns:
+  - :ok for content ready for full analysis
+  - {:needs_context, result} for content needing guidance (no analysis)
+  - {:error, {:invalid_content, details}} for invalid content
   """
-  @spec check_content_validity(Input.t()) :: :ok | {:error, {:invalid_content, map()}}
+  @spec check_content_validity(Input.t()) :: :ok | {:needs_context, map()} | {:error, {:invalid_content, map()}}
   def check_content_validity(%Input{} = input) do
     validate_content(input)
   end

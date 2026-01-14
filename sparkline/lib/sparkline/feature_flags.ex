@@ -112,8 +112,8 @@ defmodule Sparkline.FeatureFlags do
 
   @impl true
   def init(_opts) do
-    # Create ETS table for fast lookups
-    :ets.new(@table_name, [:set, :protected, :named_table])
+    # Create or get ETS table for fast lookups
+    ensure_table_exists()
 
     # Load initial flags from config or database
     flags = load_flags()
@@ -230,6 +230,29 @@ defmodule Sparkline.FeatureFlags do
   end
 
   ## Private Functions
+
+  defp ensure_table_exists do
+    case :ets.whereis(@table_name) do
+      :undefined ->
+        # Table doesn't exist, try to create it
+        try do
+          # Use :public to allow any process to write to the table
+          # This prevents "insufficient access rights" errors
+          :ets.new(@table_name, [:set, :public, :named_table])
+          Logger.debug("Created new ETS table: #{@table_name}")
+        rescue
+          ArgumentError ->
+            # Another process created it between our check and creation attempt
+            # This is fine, just use the existing table
+            Logger.debug("ETS table #{@table_name} already exists (race condition handled)")
+        end
+
+      tid ->
+        # Table already exists, reuse it
+        Logger.debug("Reusing existing ETS table: #{@table_name} (tid: #{inspect(tid)})")
+        tid
+    end
+  end
 
   defp check_flag_enabled?(%{enabled: false}, _context), do: false
 

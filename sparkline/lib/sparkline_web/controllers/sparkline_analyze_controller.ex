@@ -40,7 +40,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     Input,
     InterpretationLayer,
     InterpretationLLM,
-    NonsenseDetector
+    NonsenseDetector,
+    ValidityGateIntegration
   }
 
   alias Sparkline.Image.{CloudinaryGateway, Ingestor}
@@ -200,9 +201,10 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         conn
 
       :ok ->
-        # Continue with normal processing
+        # Continue with normal processing using three-tier validity gate
         with {:ok, validated_input} <- Input.validate(input),
-             :ok <- check_for_nonsense_input(validated_input),
+             validity_result <- ValidityGateIntegration.check_content_validity(validated_input),
+             :ok <- handle_validity_result_sparkline(validity_result, conn, request_id, input, params),
              {:ok, enriched_input} <- process_image_if_present(validated_input, workspace_id),
              :ok <- charge_credit_after_preflight(workspace_id, request_id),
              analysis <- build_analysis_from_input(enriched_input),
@@ -216,6 +218,10 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           |> put_status(:ok)
           |> JsonUtils.safe_json(response)
         else
+          {:error, {:needs_context_response, response_conn}} ->
+            # Return the pre-built needs context response (no credits consumed)
+            response_conn
+
           {:error, {:nonsense_input, reason}} ->
             # Nonsense input doesn't count as technical rejection
             conn
@@ -2119,17 +2125,94 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   defp format_llm_error_reason(reason) when is_atom(reason), do: to_string(reason)
   defp format_llm_error_reason(_), do: "unknown_error"
 
-  # Nonsense detection helper functions
+  # Three-tier validity gate helper functions
 
-  # Image-only is always OK
-  defp check_for_nonsense_input(%Input{input_type: :image}), do: :ok
+  # Handles the three-tier validity gate result for SparklineAnalyzeController
+  defp handle_validity_result_sparkline(:ok, _conn, _request_id, _input, _params) do
+    # Content ready for full analysis - continue pipeline
+    :ok
+  end
 
-  defp check_for_nonsense_input(%Input{content: content}) do
-    case NonsenseDetector.detect(content) do
-      {:ok, :valid} -> :ok
-      {:nonsense, reason} -> {:error, {:nonsense_input, reason}}
+  defp handle_validity_result_sparkline({:needs_context, result}, conn, request_id, input, params) do
+    # Content needs more context - return guidance without analysis (no credits consumed)
+    response = build_needs_context_response_sparkline(result, input, params, request_id)
+    response_conn = conn
+                   |> put_status(:ok)
+                   |> JsonUtils.safe_json(response)
+    {:error, {:needs_context_response, response_conn}}
+  end
+
+  defp handle_validity_result_sparkline({:error, {:invalid_content, error_details}}, _conn, _request_id, _input, _params) do
+    # Invalid content - will be handled as nonsense_input for compatibility
+    legacy_reason = map_validity_error_to_legacy_reason(error_details.failure_code)
+    {:error, {:nonsense_input, legacy_reason}}
+  end
+
+  # Maps three-tier validation errors to legacy nonsense reasons for compatibility
+  defp map_validity_error_to_legacy_reason(code) do
+    case code do
+      :nonsensical -> "random_gibberish"
+      :empty -> "empty_input"
+      :too_short -> "input_too_short"
+      :repetitive -> "repetitive_characters"
+      :keyboard_mash -> "keyboard_mashing"
+      :noise -> "low_character_diversity"
+      :random_characters -> "random_gibberish"
+      _ -> "random_gibberish"
     end
   end
+
+  # Builds the "needs more context" response for SparklineAnalyzeController
+  defp build_needs_context_response_sparkline(validity_result, %Input{} = _input, params, request_id) do
+    interpret = params["interpret"] == "true" || params["interpret"] == true
+
+    response = %{
+      meta: %{
+        engine_version: "1.3.0",
+        request_id: request_id,
+        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        validation_gate_version: "1.0.0",
+        processing_time_ms: 0,
+        credits_charged: false,
+        confidence: validity_result.confidence
+      },
+      analysis: %{
+        decision: "needs_more_context",
+        reason: validity_result.reason,
+        confidence: validity_result.confidence,
+        guidance: %{
+          message: "Your input is understood but needs more context for a meaningful analysis.",
+          suggestions: [
+            "Add more details about what you want to analyze",
+            "Provide specific context about your goals",
+            "Include more descriptive text",
+            "Consider combining with additional information"
+          ],
+          examples: [
+            "Instead of 'viral' try: 'How can I make my LinkedIn post about our product launch go viral?'",
+            "Instead of 'help' try: 'I need help improving the engagement rate of my social media content'",
+            "Instead of '404' try: 'I'm getting 404 errors on my website and need to understand the impact'"
+          ]
+        },
+        credits_consumed: 0,
+        status: "guidance_provided"
+      }
+    }
+
+    # Add interpretation section if requested (to match existing response format)
+    if interpret do
+      Map.put(response, :interpretation, %{
+        summary: "Input needs more context",
+        explanation: validity_result.reason,
+        confidence_assessment: "Medium confidence that this input needs more context for meaningful analysis"
+      })
+    else
+      response
+    end
+  end
+
+  # Legacy nonsense detection helper functions (removed - replaced with three-tier system)
+  # These functions were replaced by ValidityGateIntegration.check_content_validity/1
 
   defp build_nonsense_response(reason, %Input{} = input, _params) do
     request_id = input.request_id

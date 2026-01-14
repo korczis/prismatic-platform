@@ -92,7 +92,37 @@ defmodule Sparkline.Analysis.NonsenseDetector do
     Enum.any?(@keyboard_patterns, fn pattern ->
       String.contains?(no_spaces, pattern) or
         String.contains?(no_spaces, String.reverse(pattern))
-    end)
+    end) or has_repeated_short_sequence?(no_spaces)
+  end
+
+  # Detect repeated short sequences like "asfdasfasf" or "fdafdafda"
+  defp has_repeated_short_sequence?(content) do
+    # Check for 3-5 character sequences repeated 2+ times
+    content_length = String.length(content)
+
+    # Only check if content is long enough
+    if content_length >= 6 do
+      Enum.any?(3..5, fn seq_length ->
+        # Try all possible starting positions
+        Enum.any?(0..(content_length - seq_length), fn start_pos ->
+          sequence = String.slice(content, start_pos, seq_length)
+          # Count how many times this sequence appears
+          count = count_occurrences(content, sequence)
+          # If it appears 2+ times and covers significant portion, it's keyboard mashing
+          count >= 2 and count * seq_length >= content_length * 0.6
+        end)
+      end)
+    else
+      false
+    end
+  end
+
+  defp count_occurrences(string, pattern) do
+    string
+    |> String.graphemes()
+    |> Enum.chunk_every(String.length(pattern), 1, :discard)
+    |> Enum.map(&Enum.join/1)
+    |> Enum.count(&(&1 == pattern))
   end
 
   defp has_low_diversity?(content) do

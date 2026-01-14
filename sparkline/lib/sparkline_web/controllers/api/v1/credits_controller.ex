@@ -84,42 +84,24 @@ defmodule SparklineWeb.Api.V1.CreditsController do
   @doc """
   Get available credit packages.
 
-  Maps internal 'basic' and 'standard' plans to external 'starter' and 'pro' packages.
+  Uses ProductMapping to get environment-aware pricing (staging vs production).
   """
   def packages(conn, _params) do
-    plans = LedgerIntegration.get_plans()
+    alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
-    # Map internal plans to external packages
+    # Get environment-aware packages from ProductMapping
     packages =
-      plans
-      |> Enum.map(fn {plan_id, plan} ->
-        # Map internal plan names to external package names
-        package_id =
-          case Atom.to_string(plan_id) do
-            "basic" -> "starter"
-            "standard" -> "pro"
-            other -> other
-          end
-
-        package_name =
-          case Atom.to_string(plan_id) do
-            "basic" -> "Starter Package"
-            "standard" -> "Pro Package"
-            _ -> plan.name
-          end
-
+      ProductMapping.list_packages()
+      |> Enum.map(fn package ->
         %{
-          id: package_id,
-          name: package_name,
-          # Default to 10 if not set
-          credits: Map.get(plan, :credits, 10),
-          # Use price_cents as integer
-          price_cents: Map.get(plan, :price_cents, 1000),
-          description: Map.get(plan, :description) || get_package_description(package_id)
+          id: package.id,
+          name: package.name,
+          credits: package.credits,
+          # Convert Decimal price to cents (integer)
+          price_cents: Decimal.to_integer(Decimal.mult(package.price, 100)),
+          description: get_package_description(package.id)
         }
       end)
-      # Only show starter and pro
-      |> Enum.filter(fn p -> p.id in ["starter", "pro"] end)
       # Sort by credits ascending
       |> Enum.sort_by(& &1.credits)
 
@@ -468,11 +450,15 @@ defmodule SparklineWeb.Api.V1.CreditsController do
   end
 
   defp get_package_description("starter") do
-    "Perfect for getting started with website analysis. Includes 6 analysis credits."
+    alias Sparkline.Billing.Providers.Dodo.ProductMapping
+    credits = ProductMapping.get_credits("starter") || 6
+    "Perfect for getting started with content analysis. Includes #{credits} analysis credits."
   end
 
   defp get_package_description("pro") do
-    "Best value for regular users. Includes 25 analysis credits with priority support."
+    alias Sparkline.Billing.Providers.Dodo.ProductMapping
+    credits = ProductMapping.get_credits("pro") || 25
+    "Best value for regular users. Includes #{credits} analysis credits with priority support."
   end
 
   defp get_package_description(_) do
