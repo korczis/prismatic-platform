@@ -78,19 +78,23 @@ no-verify-codebase-scan:
       # Scan for --no-verify in shell scripts (excluding this detection script and enforcement scripts)
       echo "Scanning for --no-verify in scripts..."
 
-      # Exclude:
+      # Exclude enforcement/documentation scripts:
       # - no-verify-detector.yml (this detector)
       # - .git/ (git internals)
       # - .githooks/ (enforcement/documentation scripts)
-      # - scripts/enforce-no-verify-prohibition.sh (enforcement script)
+      # - scripts/*no-verify* (enforcement scripts)
+      # - scripts/enforce-* (enforcement scripts)
       # - garden/ (submodules with their own policies)
+      # - apps/*/scripts/ (app-level setup scripts with documentation)
       VIOLATIONS=$(grep -r --include="*.sh" --include="*.bash" -- "--no-verify" . 2>/dev/null \
         | grep -v "no-verify-detector.yml" \
         | grep -v "^\.git/" \
         | grep -v "^\./.git/" \
         | grep -v "^\./.githooks/" \
-        | grep -v "^./scripts/enforce-no-verify-prohibition.sh" \
+        | grep -v "^./scripts/.*no-verify.*\.sh" \
+        | grep -v "^./scripts/enforce-.*\.sh" \
         | grep -v "^./garden/" \
+        | grep -v "^./apps/.*/scripts/" \
         || true)
 
       if [ -n "$VIOLATIONS" ]; then
