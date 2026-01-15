@@ -14,8 +14,8 @@ defmodule SparklineWeb.Api.CounterfactualsIntegrationTest do
 
   setup do
     # Create test user and workspace
-    user = create_user()
-    workspace = create_workspace(%{owner_id: user.id})
+    user = user_fixture()
+    workspace = workspace_fixture(user)
 
     # Generate a test API key for the workspace
     {:ok, api_key} =

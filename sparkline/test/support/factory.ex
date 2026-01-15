@@ -29,13 +29,18 @@ defmodule Sparkline.Factory do
     end)
   end
 
+  # Convenience wrapper for build/2 with empty attrs
+  def build(factory_name) do
+    build(factory_name, %{})
+  end
+
   def build(:user, attrs) do
     # Convert to map if it's a keyword list
     attrs = Enum.into(attrs, %{})
 
     default = %Sparkline.Auth.User{
       id: Ecto.UUID.generate(),
-      email: "test_#{:rand.uniform(999_999)}@example.com",
+      email: "test-#{Ecto.UUID.generate()}@example.com",
       hashed_password: hash_password("password123"),
       confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
     }

@@ -35,15 +35,15 @@ defmodule SparklineWeb.BillingControllerEmailTest do
         %PaymentIntent{
           workspace_id: workspace.id,
           product_id: "prod_starter_test",
-          package_id: "starter",
           credits: 6,
-          amount_cents: 1000,
-          currency: "USD",
           status: "pending",
           provider: "dodo",
+          environment: "test",
           checkout_session_id: "cs_test_123",
           metadata: %{
-            "package_id" => "starter"
+            "package_id" => "starter",
+            "amount_cents" => 1000,
+            "currency" => "USD"
           }
         }
         |> Repo.insert!()
