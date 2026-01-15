@@ -58,7 +58,8 @@ defmodule Sparkline.Analysis.ValidityGateIntegrationImageBypassTest do
         input_type: :combined,
         content: "",
         image_url: nil,
-        image_base64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
+        image_base64:
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
       }
 
       assert ValidityGateIntegration.validate_content(input) == :ok

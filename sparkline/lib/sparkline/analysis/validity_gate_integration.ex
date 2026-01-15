@@ -31,7 +31,8 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
   - {:needs_context, result} for content needing more context (no credits, returns guidance)
   - {:error, {:invalid_content, details}} for invalid content (no credits, returns error)
   """
-  @spec validate_content(Input.t()) :: :ok | {:needs_context, map()} | {:error, {:invalid_content, map()}}
+  @spec validate_content(Input.t()) ::
+          :ok | {:needs_context, map()} | {:error, {:invalid_content, map()}}
   def validate_content(%Input{input_type: :image} = _input) do
     # Image-only inputs are always ready for full analysis (no text to validate)
     :ok
@@ -51,15 +52,17 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
   # Helper function to check if image is present in input
   defp image_present?(%Input{image_url: image_url, image_base64: image_base64}) do
     (is_binary(image_url) && String.trim(image_url) != "") ||
-    (is_binary(image_base64) && String.trim(image_base64) != "")
+      (is_binary(image_base64) && String.trim(image_base64) != "")
   end
 
   # Helper function to check if content is blank or a known placeholder
   defp blank_or_placeholder?(content) when is_nil(content), do: true
+
   defp blank_or_placeholder?(content) when is_binary(content) do
     trimmed = String.trim(content)
     trimmed == "" || trimmed == "[Image-only content]"
   end
+
   defp blank_or_placeholder?(_), do: false
 
   # Perform the actual text validation (extracted from original validate_content)
@@ -71,6 +74,7 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
           confidence: result.confidence,
           warnings: result.warnings
         )
+
         :ok
 
       %{classification: :valid_but_needs_more_context} = result ->
@@ -79,6 +83,7 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
           confidence: result.confidence,
           reason: result.reason
         )
+
         {:needs_context, result}
 
       %{classification: :invalid_nonsense} = result ->
@@ -96,6 +101,7 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
           reason: result.reason,
           layer: "validity_gate_three_tier"
         }
+
         {:error, {:invalid_content, error_details}}
     end
   end
@@ -245,7 +251,8 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
   - {:needs_context, result} for content needing guidance (no analysis)
   - {:error, {:invalid_content, details}} for invalid content
   """
-  @spec check_content_validity(Input.t()) :: :ok | {:needs_context, map()} | {:error, {:invalid_content, map()}}
+  @spec check_content_validity(Input.t()) ::
+          :ok | {:needs_context, map()} | {:error, {:invalid_content, map()}}
   def check_content_validity(%Input{} = input) do
     validate_content(input)
   end
@@ -301,11 +308,12 @@ defmodule Sparkline.Analysis.ValidityGateIntegration do
         {:ok, :valid}
 
       {:invalid, error_details} ->
-        {:block, %{
-          message: ValidityGate.format_error(error_details).message,
-          suggestion: ValidityGate.format_error(error_details).details.suggestion,
-          code: error_details.failure_code
-        }}
+        {:block,
+         %{
+           message: ValidityGate.format_error(error_details).message,
+           suggestion: ValidityGate.format_error(error_details).details.suggestion,
+           code: error_details.failure_code
+         }}
     end
   end
 end

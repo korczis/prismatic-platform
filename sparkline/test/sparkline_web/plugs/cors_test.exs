@@ -165,6 +165,7 @@ defmodule SparklineWeb.Plugs.CORSTest do
       assert conn.status == 200
       assert conn.halted == true
       assert get_resp_header(conn, "access-control-allow-origin") == ["https://viral.expert"]
+
       assert get_resp_header(conn, "access-control-allow-methods") ==
                ["GET, POST, PUT, PATCH, DELETE, OPTIONS"]
 

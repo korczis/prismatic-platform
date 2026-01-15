@@ -24,7 +24,8 @@ defmodule SparklineWeb.ViralScoreRegressionTest do
       api_key = insert(:api_key, workspace: workspace)
 
       # Add credits to the workspace for testing
-      {:ok, _} = Sparkline.Billing.CreditLedgerRepository.add_credit(workspace.id, 100, "test credits")
+      {:ok, _} =
+        Sparkline.Billing.CreditLedgerRepository.add_credit(workspace.id, 100, "test credits")
 
       conn =
         build_conn()
@@ -33,7 +34,10 @@ defmodule SparklineWeb.ViralScoreRegressionTest do
       {:ok, conn: conn, api_key: api_key, workspace_id: workspace.id}
     end
 
-    test "sparkline analyze controller saves viral scores to database", %{conn: conn, workspace_id: workspace_id} do
+    test "sparkline analyze controller saves viral scores to database", %{
+      conn: conn,
+      workspace_id: workspace_id
+    } do
       # Perform analysis via sparkline endpoint
       response =
         conn
@@ -74,7 +78,10 @@ defmodule SparklineWeb.ViralScoreRegressionTest do
       assert saved_scores["subscores"]["emotional_contagion"] == subscores["emotional_contagion"]
     end
 
-    test "API v1 analysis endpoint returns viral scores in show", %{conn: conn, workspace_id: workspace_id} do
+    test "API v1 analysis endpoint returns viral scores in show", %{
+      conn: conn,
+      workspace_id: workspace_id
+    } do
       # First create an analysis via sparkline endpoint to get proper data
       sparkline_response =
         conn
@@ -85,7 +92,8 @@ defmodule SparklineWeb.ViralScoreRegressionTest do
         |> json_response(200)
 
       # Extract viral scores from sparkline response
-      expected_viral_potential = sparkline_response["analysis_traits"]["virality_scores"]["viral_potential"]
+      expected_viral_potential =
+        sparkline_response["analysis_traits"]["virality_scores"]["viral_potential"]
 
       # Get the saved analysis
       [analysis] = Analysis.list_analyses(workspace_id, %{})
@@ -123,7 +131,10 @@ defmodule SparklineWeb.ViralScoreRegressionTest do
       assert analysis_traits["virality_score"] == expected_viral_potential
     end
 
-    test "viral scores are normalized properly for JSON safety", %{conn: conn, workspace_id: workspace_id} do
+    test "viral scores are normalized properly for JSON safety", %{
+      conn: conn,
+      workspace_id: workspace_id
+    } do
       # Create analysis
       conn
       |> post("/api/sparkline/v1/analyze", %{
@@ -146,12 +157,17 @@ defmodule SparklineWeb.ViralScoreRegressionTest do
 
       # Helper to check if float is properly rounded to 2 decimal places
       properly_rounded? = fn
-        nil -> true
+        nil ->
+          true
+
         num when is_number(num) ->
           str = Float.to_string(num)
+
           case String.split(str, ".") do
-            [_] -> true  # Integer
-            [_, decimals] -> String.length(decimals) <= 3  # Allow for 0.123 format
+            # Integer
+            [_] -> true
+            # Allow for 0.123 format
+            [_, decimals] -> String.length(decimals) <= 3
           end
       end
 
@@ -165,23 +181,24 @@ defmodule SparklineWeb.ViralScoreRegressionTest do
 
     test "handles missing viral scores gracefully", %{conn: conn, workspace_id: workspace_id} do
       # Directly create an analysis without viral scores (simulating old data)
-      analysis = insert(:analysis, %{
-        workspace_id: workspace_id,
-        input_type: "text",
-        input_content: "Test content",
-        status: "completed",
-        result_data: %{
-          "decision" => "post",
-          "score" => 0.75,
-          "trait_analysis" => %{
-            "trait_profile" => %{
-              "openness" => 0.6,
-              "conscientiousness" => 0.7
+      analysis =
+        insert(:analysis, %{
+          workspace_id: workspace_id,
+          input_type: "text",
+          input_content: "Test content",
+          status: "completed",
+          result_data: %{
+            "decision" => "post",
+            "score" => 0.75,
+            "trait_analysis" => %{
+              "trait_profile" => %{
+                "openness" => 0.6,
+                "conscientiousness" => 0.7
+              }
+              # Note: virality_scores is missing
             }
-            # Note: virality_scores is missing
           }
-        }
-      })
+        })
 
       # Fetch via API
       api_response =
@@ -195,6 +212,7 @@ defmodule SparklineWeb.ViralScoreRegressionTest do
 
       # May have null analysis_traits or empty virality_scores
       analysis_traits = result["analysis_traits"]
+
       if analysis_traits do
         # Should have structure even if values are nil
         assert is_map(analysis_traits)
@@ -208,7 +226,8 @@ defmodule SparklineWeb.ViralScoreRegressionTest do
       api_key = insert(:api_key, workspace: workspace)
 
       # Add credits to the workspace for testing
-      {:ok, _} = Sparkline.Billing.CreditLedgerRepository.add_credit(workspace.id, 100, "test credits")
+      {:ok, _} =
+        Sparkline.Billing.CreditLedgerRepository.add_credit(workspace.id, 100, "test credits")
 
       conn =
         build_conn()

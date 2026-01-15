@@ -83,19 +83,24 @@ defmodule SparklineWeb.Contracts.CanonicalOutputContractTest do
       # CONTRACT: These fields MUST be present or derivable
       assert_canonical_field_present(result, "viral_potential", engine_output)
       assert_canonical_field_present(result, "counterfactuals", engine_output)
-      assert_canonical_field_present(result, "counterfactuals_total", engine_output,
-        fn r -> r.counterfactuals_total || get_in(r, [:counterfactuals, "scenario_count"]) end)
-      assert_canonical_field_present(result, "counterfactuals_all", engine_output,
-        fn r -> r.counterfactuals_all || get_in(r, [:counterfactuals, "scenarios"]) end)
+
+      assert_canonical_field_present(result, "counterfactuals_total", engine_output, fn r ->
+        r.counterfactuals_total || get_in(r, [:counterfactuals, "scenario_count"])
+      end)
+
+      assert_canonical_field_present(result, "counterfactuals_all", engine_output, fn r ->
+        r.counterfactuals_all || get_in(r, [:counterfactuals, "scenarios"])
+      end)
+
       assert_canonical_field_present(result, "distribution_simulation", engine_output)
       assert_canonical_field_present(result, "audience_resonance", engine_output)
 
       # Nested fields must be accessible
       assert get_in(result, [:analysis_traits, :virality_scores, :viral_potential]) != nil,
-        "analysis_traits.virality_scores.viral_potential MUST be accessible"
+             "analysis_traits.virality_scores.viral_potential MUST be accessible"
 
       assert get_in(result, [:platform_intelligence, :decision_gates]) != nil,
-        "platform_intelligence.decision_gates MUST be accessible"
+             "platform_intelligence.decision_gates MUST be accessible"
 
       # Meta and interpretation must be generated
       assert result.meta != nil, "meta MUST be present"
@@ -173,8 +178,9 @@ defmodule SparklineWeb.Contracts.CanonicalOutputContractTest do
 
       # Platform scores must be extracted
       assert platform_intel.platform_scores != nil
+
       assert Map.get(platform_intel.platform_scores, "x") ||
-             Map.get(platform_intel.platform_scores, :x) == 0.78
+               Map.get(platform_intel.platform_scores, :x) == 0.78
 
       # Cross-posting strategy must be generated
       assert platform_intel.cross_posting_strategy != nil
@@ -223,7 +229,8 @@ defmodule SparklineWeb.Contracts.CanonicalOutputContractTest do
     %{"content_confidence" => 0.65, "model_confidence" => 0.75}
   end
 
-  defp create_mock_value(field) when field in ["epistemic_warnings", "weak_signals", "top_reasons"] do
+  defp create_mock_value(field)
+       when field in ["epistemic_warnings", "weak_signals", "top_reasons"] do
     []
   end
 
@@ -245,13 +252,14 @@ defmodule SparklineWeb.Contracts.CanonicalOutputContractTest do
   end
 
   defp assert_canonical_field_present(result, field_name, _engine_output, accessor \\ nil) do
-    value = if accessor do
-      accessor.(result)
-    else
-      Map.get(result, String.to_atom(field_name))
-    end
+    value =
+      if accessor do
+        accessor.(result)
+      else
+        Map.get(result, String.to_atom(field_name))
+      end
 
     assert value != nil,
-      "CANONICAL FIELD '#{field_name}' MUST be present in API response but was nil"
+           "CANONICAL FIELD '#{field_name}' MUST be present in API response but was nil"
   end
 end

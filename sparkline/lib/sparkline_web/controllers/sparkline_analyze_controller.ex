@@ -204,7 +204,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         # Continue with normal processing using three-tier validity gate
         with {:ok, validated_input} <- Input.validate(input),
              validity_result <- ValidityGateIntegration.check_content_validity(validated_input),
-             :ok <- handle_validity_result_sparkline(validity_result, conn, request_id, input, params),
+             :ok <-
+               handle_validity_result_sparkline(validity_result, conn, request_id, input, params),
              {:ok, enriched_input} <- process_image_if_present(validated_input, workspace_id),
              :ok <- charge_credit_after_preflight(workspace_id, request_id),
              analysis <- build_analysis_from_input(enriched_input),
@@ -802,6 +803,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           case vision_result do
             %Sparkline.Vision.AnalysisResult{} = result ->
               Sparkline.Vision.AnalysisResult.to_public_map(result)
+
             other ->
               other
           end
@@ -1146,7 +1148,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
           "visual_elements" => safe_map_get(perception, "visual_elements", []),
           "detected_text" => safe_map_get(ocr, "text", ""),
           "confidence" => safe_get_confidence(results),
-          "algorithmic_signals" => Map.get(results, "algorithmic_analysis", Map.get(results, :algorithmic_analysis, %{}))
+          "algorithmic_signals" =>
+            Map.get(results, "algorithmic_analysis", Map.get(results, :algorithmic_analysis, %{}))
         }
 
       _ ->
@@ -2119,13 +2122,22 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   defp handle_validity_result_sparkline({:needs_context, result}, conn, request_id, input, params) do
     # Content needs more context - return guidance without analysis (no credits consumed)
     response = build_needs_context_response_sparkline(result, input, params, request_id)
-    response_conn = conn
-                   |> put_status(:ok)
-                   |> JsonUtils.safe_json(response)
+
+    response_conn =
+      conn
+      |> put_status(:ok)
+      |> JsonUtils.safe_json(response)
+
     {:error, {:needs_context_response, response_conn}}
   end
 
-  defp handle_validity_result_sparkline({:error, {:invalid_content, error_details}}, _conn, _request_id, _input, _params) do
+  defp handle_validity_result_sparkline(
+         {:error, {:invalid_content, error_details}},
+         _conn,
+         _request_id,
+         _input,
+         _params
+       ) do
     # Invalid content - will be handled as nonsense_input for compatibility
     legacy_reason = map_validity_error_to_legacy_reason(error_details.failure_code)
     {:error, {:nonsense_input, legacy_reason}}
@@ -2146,7 +2158,12 @@ defmodule SparklineWeb.SparklineAnalyzeController do
   end
 
   # Builds the "needs more context" response for SparklineAnalyzeController
-  defp build_needs_context_response_sparkline(validity_result, %Input{} = _input, params, request_id) do
+  defp build_needs_context_response_sparkline(
+         validity_result,
+         %Input{} = _input,
+         params,
+         request_id
+       ) do
     interpret = params["interpret"] == "true" || params["interpret"] == true
 
     response = %{
@@ -2187,7 +2204,8 @@ defmodule SparklineWeb.SparklineAnalyzeController do
       Map.put(response, :interpretation, %{
         summary: "Input needs more context",
         explanation: validity_result.reason,
-        confidence_assessment: "Medium confidence that this input needs more context for meaningful analysis"
+        confidence_assessment:
+          "Medium confidence that this input needs more context for meaningful analysis"
       })
     else
       response

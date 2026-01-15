@@ -27,7 +27,9 @@ defmodule Sparkline.Billing.StagingPackageConfigurationTest do
       assert :ok = ProductMappingSeeder.seed!()
 
       # Check starter package
-      starter_mappings = ProviderProductMapping.list_mappings("dodo", "test", package_id: "starter")
+      starter_mappings =
+        ProviderProductMapping.list_mappings("dodo", "test", package_id: "starter")
+
       assert [starter | _] = starter_mappings
       assert starter.credits == 49
       assert starter.price_cents == 1900
@@ -56,17 +58,23 @@ defmodule Sparkline.Billing.StagingPackageConfigurationTest do
       assert :ok = ProductMappingSeeder.seed!()
 
       # Check starter package (should have original pricing)
-      starter_mappings = ProviderProductMapping.list_mappings("dodo", "test", package_id: "starter")
+      starter_mappings =
+        ProviderProductMapping.list_mappings("dodo", "test", package_id: "starter")
+
       assert [starter | _] = starter_mappings
-      assert starter.credits == 6  # Original credits
-      assert starter.price_cents == 1000  # Original price
+      # Original credits
+      assert starter.credits == 6
+      # Original price
+      assert starter.price_cents == 1000
       assert starter.internal_package_id == "starter"
 
       # Check pro package (should have original pricing)
       pro_mappings = ProviderProductMapping.list_mappings("dodo", "test", package_id: "pro")
       assert [pro | _] = pro_mappings
-      assert pro.credits == 25  # Original credits
-      assert pro.price_cents == 3000  # Original price
+      # Original credits
+      assert pro.credits == 25
+      # Original price
+      assert pro.price_cents == 3000
       assert pro.internal_package_id == "pro"
 
       # Cleanup
@@ -80,27 +88,29 @@ defmodule Sparkline.Billing.StagingPackageConfigurationTest do
       Repo.delete_all(ProviderProductMapping)
 
       # Create test mappings with staging prices
-      {:ok, _starter} = ProviderProductMapping.upsert_mapping(%{
-        provider: "dodo",
-        environment: "test",
-        external_product_id: "pdt_test_starter",
-        internal_package_id: "starter",
-        credits: 49,
-        price_cents: 1900,
-        currency: "USD",
-        name: "Starter Package"
-      })
+      {:ok, _starter} =
+        ProviderProductMapping.upsert_mapping(%{
+          provider: "dodo",
+          environment: "test",
+          external_product_id: "pdt_test_starter",
+          internal_package_id: "starter",
+          credits: 49,
+          price_cents: 1900,
+          currency: "USD",
+          name: "Starter Package"
+        })
 
-      {:ok, _pro} = ProviderProductMapping.upsert_mapping(%{
-        provider: "dodo",
-        environment: "test",
-        external_product_id: "pdt_test_pro",
-        internal_package_id: "pro",
-        credits: 119,
-        price_cents: 3900,
-        currency: "USD",
-        name: "Pro Package"
-      })
+      {:ok, _pro} =
+        ProviderProductMapping.upsert_mapping(%{
+          provider: "dodo",
+          environment: "test",
+          external_product_id: "pdt_test_pro",
+          internal_package_id: "pro",
+          credits: 119,
+          price_cents: 3900,
+          currency: "USD",
+          name: "Pro Package"
+        })
 
       :ok
     end

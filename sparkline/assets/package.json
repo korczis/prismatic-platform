@@ -1,0 +1,6 @@
+{
+  "scripts": {
+    "deploy": "echo 'API-only mode - no assets to deploy'",
+    "build": "echo 'API-only mode - no assets to build'"
+  }
+}

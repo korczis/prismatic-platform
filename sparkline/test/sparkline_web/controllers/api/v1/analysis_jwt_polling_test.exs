@@ -37,12 +37,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJWTPollingTest do
         })
 
       {:ok,
-        user: user,
-        workspace: workspace,
-        jwt_token: jwt_token,
-        analysis: analysis,
-        conn: build_conn()
-      }
+       user: user,
+       workspace: workspace,
+       jwt_token: jwt_token,
+       analysis: analysis,
+       conn: build_conn()}
     end
 
     test "successfully retrieves analysis with valid JWT and workspace header", %{
@@ -265,6 +264,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJWTPollingTest do
 
       # Verify API key was created
       import Ecto.Query
+
       api_keys =
         Sparkline.Auth.ApiKey
         |> where([k], k.workspace_id == ^new_workspace.id)
@@ -355,6 +355,5 @@ defmodule SparklineWeb.Api.V1.AnalysisJWTPollingTest do
         assert response["data"]["result"] != nil
       end
     end
-
   end
 end

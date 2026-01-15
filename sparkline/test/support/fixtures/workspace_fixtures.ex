@@ -3,7 +3,6 @@ defmodule Sparkline.WorkspaceFixtures do
   Fixtures for workspace-related test data.
   """
 
-
   @doc """
   Creates a workspace fixture for a user with optional attributes.
   """

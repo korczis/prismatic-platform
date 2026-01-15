@@ -56,8 +56,10 @@ defmodule Sparkline.Analysis.LLMTextClassifierTest do
         assert result["valid"] == false, "Expected '#{text}' to be classified as invalid"
         # Just check confidence is below valid threshold
         assert result["confidence"] < 0.6, "Expected confidence < 0.6 for gibberish"
+
         assert result["failure_code"] in ["nonsensical", "noise", "unclear_intent"],
                "Expected appropriate failure code for gibberish"
+
         assert is_binary(result["reason"]), "Should have a reason"
       end
     end
@@ -93,6 +95,7 @@ defmodule Sparkline.Analysis.LLMTextClassifierTest do
         {:ok, result} = LLMTextClassifier.classify(pattern)
 
         assert result["valid"] == false, "Expected keyboard pattern '#{pattern}' to be invalid"
+
         assert result["failure_code"] in ["nonsensical", "noise", "unclear_intent"],
                "Expected appropriate failure code for keyboard patterns"
       end
@@ -110,6 +113,7 @@ defmodule Sparkline.Analysis.LLMTextClassifierTest do
         {:ok, result} = LLMTextClassifier.classify(text)
 
         assert result["valid"] == false, "Expected repetitive text '#{text}' to be invalid"
+
         assert result["failure_code"] in ["noise", "nonsensical"],
                "Expected noise or nonsensical failure code for repetitive text"
       end
@@ -117,9 +121,12 @@ defmodule Sparkline.Analysis.LLMTextClassifierTest do
 
     test "handles mixed valid and invalid content conservatively" do
       mixed_texts = [
-        "hello qwfqwfqw world",  # Some valid words with gibberish
-        "the asdfasdf is good",   # Mixed content
-        "qqqq nice day"           # Starts with repetition
+        # Some valid words with gibberish
+        "hello qwfqwfqw world",
+        # Mixed content
+        "the asdfasdf is good",
+        # Starts with repetition
+        "qqqq nice day"
       ]
 
       for text <- mixed_texts do
@@ -197,10 +204,14 @@ defmodule Sparkline.Analysis.LLMTextClassifierTest do
 
     test "handles unicode and special characters" do
       texts = [
-        "Hello 世界! This is a test.",  # Mixed languages
-        "Café résumé naïve",            # Accented characters
-        "Price: $99.99 🎉",             # Symbols and emoji
-        "Email: test@example.com"       # Special formats
+        # Mixed languages
+        "Hello 世界! This is a test.",
+        # Accented characters
+        "Café résumé naïve",
+        # Symbols and emoji
+        "Price: $99.99 🎉",
+        # Special formats
+        "Email: test@example.com"
       ]
 
       for text <- texts do
@@ -275,6 +286,7 @@ defmodule Sparkline.Analysis.LLMTextClassifierTest do
         case expected_validity do
           :valid ->
             assert result["valid"] == true
+
             assert result["confidence"] >= threshold,
                    "Expected confidence >= #{threshold} for valid text '#{text}'"
 

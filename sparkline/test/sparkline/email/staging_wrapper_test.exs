@@ -29,14 +29,22 @@ defmodule Sparkline.Email.StagingWrapperTest do
       System.put_env("STAGING_EMAIL_ENABLED", "true")
       assert StagingWrapper.staging_enabled?() == false
 
-      if original_env, do: System.put_env("MIX_ENV", original_env), else: System.delete_env("MIX_ENV")
-      if original_flag, do: System.put_env("STAGING_EMAIL_ENABLED", original_flag), else: System.delete_env("STAGING_EMAIL_ENABLED")
+      if original_env,
+        do: System.put_env("MIX_ENV", original_env),
+        else: System.delete_env("MIX_ENV")
+
+      if original_flag,
+        do: System.put_env("STAGING_EMAIL_ENABLED", original_flag),
+        else: System.delete_env("STAGING_EMAIL_ENABLED")
     end
   end
 
   describe "allowlist management" do
     test "parses comma-separated allowlist" do
-      System.put_env("STAGING_EMAIL_ALLOWLIST", "user1@example.com,user2@example.com, user3@example.com ")
+      System.put_env(
+        "STAGING_EMAIL_ALLOWLIST",
+        "user1@example.com,user2@example.com, user3@example.com "
+      )
 
       allowed = StagingWrapper.allowed_emails()
 
@@ -73,7 +81,10 @@ defmodule Sparkline.Email.StagingWrapperTest do
 
   describe "domain allowlist management" do
     test "parses comma-separated domain list" do
-      System.put_env("STAGING_EMAIL_ALLOWLIST_DOMAINS", "futuretics.com,viral.expert, example.com ")
+      System.put_env(
+        "STAGING_EMAIL_ALLOWLIST_DOMAINS",
+        "futuretics.com,viral.expert, example.com "
+      )
 
       domains = StagingWrapper.allowed_domains()
 
@@ -164,17 +175,20 @@ defmodule Sparkline.Email.StagingWrapperTest do
     test "allows all emails when no allowlist configured" do
       System.delete_env("STAGING_EMAIL_ALLOWLIST")
 
-      log = capture_log(fn ->
-        assert StagingWrapper.email_allowed?("any@example.com") == true
-      end)
+      log =
+        capture_log(fn ->
+          assert StagingWrapper.email_allowed?("any@example.com") == true
+        end)
 
-      assert log =~ "Neither STAGING_EMAIL_ALLOWLIST_DOMAINS nor STAGING_EMAIL_ALLOWLIST configured"
+      assert log =~
+               "Neither STAGING_EMAIL_ALLOWLIST_DOMAINS nor STAGING_EMAIL_ALLOWLIST configured"
     end
   end
 
   describe "email_allowed?/1 with domain allowlist" do
     setup do
       System.put_env("STAGING_EMAIL_ALLOWLIST_DOMAINS", "futuretics.com,viral.expert")
+
       on_exit(fn ->
         System.delete_env("STAGING_EMAIL_ALLOWLIST_DOMAINS")
         System.delete_env("STAGING_EMAIL_ALLOWLIST")
@@ -217,6 +231,7 @@ defmodule Sparkline.Email.StagingWrapperTest do
     setup do
       System.put_env("STAGING_EMAIL_ALLOWLIST_DOMAINS", "futuretics.com")
       System.put_env("STAGING_EMAIL_ALLOWLIST", "special@example.com,admin@otherdomain.com")
+
       on_exit(fn ->
         System.delete_env("STAGING_EMAIL_ALLOWLIST_DOMAINS")
         System.delete_env("STAGING_EMAIL_ALLOWLIST")
@@ -273,9 +288,17 @@ defmodule Sparkline.Email.StagingWrapperTest do
       System.put_env("STAGING_EMAIL_ALLOWLIST", "allowed@example.com")
 
       on_exit(fn ->
-        if original_env, do: System.put_env("MIX_ENV", original_env), else: System.delete_env("MIX_ENV")
-        if original_enabled, do: System.put_env("STAGING_EMAIL_ENABLED", original_enabled), else: System.delete_env("STAGING_EMAIL_ENABLED")
-        if original_allowlist, do: System.put_env("STAGING_EMAIL_ALLOWLIST", original_allowlist), else: System.delete_env("STAGING_EMAIL_ALLOWLIST")
+        if original_env,
+          do: System.put_env("MIX_ENV", original_env),
+          else: System.delete_env("MIX_ENV")
+
+        if original_enabled,
+          do: System.put_env("STAGING_EMAIL_ENABLED", original_enabled),
+          else: System.delete_env("STAGING_EMAIL_ENABLED")
+
+        if original_allowlist,
+          do: System.put_env("STAGING_EMAIL_ALLOWLIST", original_allowlist),
+          else: System.delete_env("STAGING_EMAIL_ALLOWLIST")
       end)
     end
 

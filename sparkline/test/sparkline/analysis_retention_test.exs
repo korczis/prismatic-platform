@@ -217,8 +217,8 @@ defmodule Sparkline.AnalysisRetentionTest do
 
       # All should succeed
       assert Enum.all?(results, fn result ->
-        match?({:ok, _}, result)
-      end)
+               match?({:ok, _}, result)
+             end)
 
       # Should have at most 10 active analyses (concurrent creates might cause slight variance)
       active_count =

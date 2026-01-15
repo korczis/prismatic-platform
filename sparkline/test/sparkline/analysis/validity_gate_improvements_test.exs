@@ -59,6 +59,7 @@ defmodule Sparkline.Analysis.ValidityGateImprovementsTest do
     test "accepts the infamous 'Input lacks sufficient variety' message as input" do
       # This was the reported false negative - the error message itself being tested as input
       input = "Input lacks sufficient variety for analysis"
+
       assert {:ok, :valid} = ValidityGate.validate(input),
              "Should accept error message text as valid input"
     end
@@ -150,6 +151,7 @@ defmodule Sparkline.Analysis.ValidityGateImprovementsTest do
 
       for pattern <- repetitive do
         assert {:invalid, error} = ValidityGate.validate(pattern)
+
         assert error.failure_code in [:keyboard_mash, :repetitive],
                "Should reject repetitive pattern: '#{pattern}'"
       end
@@ -187,8 +189,10 @@ defmodule Sparkline.Analysis.ValidityGateImprovementsTest do
     test "handles very short valid acronyms" do
       # Two-letter acronyms that should be valid
       assert {:ok, :valid} = ValidityGate.validate("AI")
-      assert {:ok, :valid} = ValidityGate.validate("IT")  # Add "it" to whitelist if needed
-      assert {:ok, :valid} = ValidityGate.validate("UK")  # Add "uk" to whitelist if needed
+      # Add "it" to whitelist if needed
+      assert {:ok, :valid} = ValidityGate.validate("IT")
+      # Add "uk" to whitelist if needed
+      assert {:ok, :valid} = ValidityGate.validate("UK")
     end
   end
 

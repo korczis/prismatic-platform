@@ -54,12 +54,20 @@ defmodule Sparkline.Billing.Providers.DodoClient do
     # If DODO_SIMULATE is "false" or unset, NEVER simulate even without API key
     should_simulate = force_simulate or (not has_api_key and simulate_env != "false")
 
-    determination_reason = cond do
-      force_simulate -> "DODO_SIMULATE=true forces simulation"
-      not has_api_key and simulate_env != "false" -> "No API key and simulation not explicitly disabled"
-      has_api_key -> "Using real API (API key configured)"
-      true -> "Simulation disabled, will attempt real API"
-    end
+    determination_reason =
+      cond do
+        force_simulate ->
+          "DODO_SIMULATE=true forces simulation"
+
+        not has_api_key and simulate_env != "false" ->
+          "No API key and simulation not explicitly disabled"
+
+        has_api_key ->
+          "Using real API (API key configured)"
+
+        true ->
+          "Simulation disabled, will attempt real API"
+      end
 
     Logger.info("Dodo checkout mode: will_simulate=#{should_simulate} (#{determination_reason})",
       dodo_simulate_env: simulate_env,
@@ -102,11 +110,12 @@ defmodule Sparkline.Billing.Providers.DodoClient do
     simulate_env = System.get_env("DODO_SIMULATE")
     has_api_key = not is_nil(config.api_key) and config.api_key != ""
 
-    simulation_reason = cond do
-      simulate_env == "true" -> "DODO_SIMULATE=true forces simulation"
-      not has_api_key -> "No API key configured"
-      true -> "Unknown reason (should not happen)"
-    end
+    simulation_reason =
+      cond do
+        simulate_env == "true" -> "DODO_SIMULATE=true forces simulation"
+        not has_api_key -> "No API key configured"
+        true -> "Unknown reason (should not happen)"
+      end
 
     Logger.warning("Creating simulated Dodo checkout session (#{simulation_reason})",
       reason: simulation_reason,
@@ -447,7 +456,8 @@ defmodule Sparkline.Billing.Providers.DodoClient do
       api_key_configured: not is_nil(api_key) and api_key != "",
       webhook_secret_configured: not is_nil(webhook_secret) and webhook_secret != "",
       dodo_simulate_env: simulate_env,
-      will_simulate: simulate_env == "true" or (is_nil(api_key) or api_key == "") and simulate_env != "false",
+      will_simulate:
+        simulate_env == "true" or ((is_nil(api_key) or api_key == "") and simulate_env != "false"),
       source: if(config[:api_key], do: "config", else: "env_var")
     )
 

@@ -87,7 +87,8 @@ defmodule Sparkline.Analysis.ValidityGateTest do
       test_cases = [
         "xqz vfg bhj mkl",
         "zzzxxx qqq ppp",
-        "bcdfghjklmnpqrstvwxyz"  # No vowels
+        # No vowels
+        "bcdfghjklmnpqrstvwxyz"
       ]
 
       for content <- test_cases do
@@ -112,9 +113,12 @@ defmodule Sparkline.Analysis.ValidityGateTest do
     test "rejects malformed encoding" do
       # Note: Some of these may be caught by earlier layers
       test_cases = [
-        "test\x00content",  # Null byte
-        "data\x7Fmore",     # DEL character
-        "text�replacement"   # Replacement character
+        # Null byte
+        "test\x00content",
+        # DEL character
+        "data\x7Fmore",
+        # Replacement character
+        "text�replacement"
       ]
 
       for content <- test_cases do
@@ -168,10 +172,14 @@ defmodule Sparkline.Analysis.ValidityGateTest do
 
     test "accepts multi-language content" do
       valid_cases = [
-        "Bonjour le monde!",  # French
-        "Hola mundo!",        # Spanish
-        "Hallo Welt!",        # German
-        "Hello world! こんにちは"  # English + Japanese
+        # French
+        "Bonjour le monde!",
+        # Spanish
+        "Hola mundo!",
+        # German
+        "Hallo Welt!",
+        # English + Japanese
+        "Hello world! こんにちは"
       ]
 
       for content <- valid_cases do
@@ -291,9 +299,10 @@ defmodule Sparkline.Analysis.ValidityGateTest do
     test "deterministic validation is fast" do
       content = "This is a valid sentence for testing performance."
 
-      {time, result} = :timer.tc(fn ->
-        ValidityGate.validate(content)
-      end)
+      {time, result} =
+        :timer.tc(fn ->
+          ValidityGate.validate(content)
+        end)
 
       assert {:ok, :valid} = result
       # Should complete in under 1ms
@@ -302,15 +311,17 @@ defmodule Sparkline.Analysis.ValidityGateTest do
 
     test "handles large valid content efficiently" do
       # Generate a large valid text
-      content = Enum.join(
-        for _ <- 1..100 do
-          "This is a valid sentence with meaningful content. "
-        end
-      )
+      content =
+        Enum.join(
+          for _ <- 1..100 do
+            "This is a valid sentence with meaningful content. "
+          end
+        )
 
-      {time, result} = :timer.tc(fn ->
-        ValidityGate.validate(content)
-      end)
+      {time, result} =
+        :timer.tc(fn ->
+          ValidityGate.validate(content)
+        end)
 
       assert {:ok, :valid} = result
       # Should still be fast even with large content

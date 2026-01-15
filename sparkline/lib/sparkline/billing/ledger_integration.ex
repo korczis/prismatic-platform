@@ -329,8 +329,12 @@ defmodule Sparkline.Billing.LedgerIntegration do
     case ProductMapping.get_credits(package_id) do
       nil ->
         # Fall back to default credits if not found
-        Logger.warning("No environment-aware credits found for package: #{package_id}, using default: #{default_credits}")
+        Logger.warning(
+          "No environment-aware credits found for package: #{package_id}, using default: #{default_credits}"
+        )
+
         Decimal.new(default_credits)
+
       credits when is_integer(credits) ->
         Logger.info("Using environment-aware credits for #{package_id}: #{credits}")
         Decimal.new(credits)

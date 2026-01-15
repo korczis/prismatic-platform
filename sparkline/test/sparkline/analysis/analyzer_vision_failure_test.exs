@@ -321,6 +321,7 @@ defmodule Sparkline.Analysis.AnalyzerVisionFailureTest do
         {:ok, data} ->
           assert is_map(data)
           assert is_number(data.confidence_score)
+
         {:error, _reason} ->
           # Provider errors are ok, Access errors are not
           assert true
@@ -334,6 +335,7 @@ defmodule Sparkline.Analysis.AnalyzerVisionFailureTest do
         {:ok, data} ->
           assert is_map(data)
           assert is_number(data.confidence_score)
+
         {:error, _reason} ->
           assert true
       end
@@ -383,6 +385,7 @@ defmodule Sparkline.Analysis.AnalyzerVisionFailureTest do
           {:ok, data} ->
             assert is_map(data)
             assert is_number(data.confidence_score || 0.5)
+
           {:error, reason} ->
             # Verify it's not an Access behavior error
             refute String.contains?(inspect(reason), "UndefinedFunctionError")

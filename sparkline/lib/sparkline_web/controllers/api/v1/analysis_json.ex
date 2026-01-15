@@ -71,7 +71,50 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp render_result(%{status: "completed"} = analysis) do
     result = analysis.result_data || %{}
 
-    # CANONICAL RESTORATION: Return FULL engine output with proper extraction
+    # CANONICAL PASSTHROUGH: The result_data ALREADY contains the fully formatted canonical structure
+    # from ResponseFormatter.format_response(). We just need to pass it through directly.
+    # This ensures 1:1 parity with the sync endpoint which returns the same formatted structure.
+
+    # Check if this is already a canonical formatted response (has the canonical structure)
+    if is_canonical_response?(result) do
+      # Already formatted by ResponseFormatter - return as-is with minimal transformation
+      # Just ensure atom keys are converted to strings for JSON consistency
+      result
+      |> ensure_string_keys()
+    else
+      # Legacy path for old data before canonical fix
+      render_legacy_result(analysis, result)
+    end
+  end
+
+  # Check if the result has the canonical structure from ResponseFormatter
+  defp is_canonical_response?(result) when is_map(result) do
+    # A canonical response will have these top-level keys from ResponseFormatter
+    Map.has_key?(result, "meta") and
+    Map.has_key?(result, "analysis") and
+    Map.has_key?(result, "platform_intelligence") and
+    Map.has_key?(result, "interpretation")
+  end
+  defp is_canonical_response?(_), do: false
+
+  # Ensure all keys are strings for JSON encoding
+  defp ensure_string_keys(map) when is_map(map) do
+    map
+    |> Enum.map(fn {k, v} ->
+      key = if is_atom(k) and k != nil, do: Atom.to_string(k), else: k
+      {key, ensure_string_keys(v)}
+    end)
+    |> Map.new()
+  end
+  defp ensure_string_keys(list) when is_list(list) do
+    Enum.map(list, &ensure_string_keys/1)
+  end
+  defp ensure_string_keys(value), do: value
+
+  # Legacy rendering path for old data (before canonical fix)
+  defp render_legacy_result(analysis, result) do
+    # LEGACY: Reconstruct canonical structure from raw engine output
+    # This path is only for backwards compatibility with old data
     base_result = %{
       # Core identification
       summary: analysis.result_summary,
@@ -108,28 +151,30 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       # Trait-based analysis
       analysis_traits: render_analysis_traits(result),
 
-      # CANONICAL FIELDS RESTORATION - Direct from engine output
-      # These were missing causing the regression
-      counterfactuals: result["counterfactuals"],
-      counterfactuals_total: get_in(result, ["counterfactuals", "scenario_count"]),
-      counterfactuals_all: get_in(result, ["counterfactuals", "scenarios"]),
+      # CANONICAL FIELDS - Convert to proper structure
+      # ResponseFormatter ensures these are present in result_data
+      counterfactuals: render_counterfactuals_list(result["counterfactuals"]),
+      counterfactuals_total:
+        get_in(result, ["meta", "counterfactuals_total"]) ||
+        length(result["counterfactuals"] || []),
+      counterfactuals_all: render_counterfactuals_list(result["counterfactuals_all"]),
       distribution_simulation: result["distribution_simulation"],
       audience_resonance: result["audience_resonance"],
 
-      # Meta information
-      meta: extract_canonical_meta(result, analysis),
+      # CANONICAL EXPLANATIONS BLOCK - Convert to atom keys
+      explanations: render_explanations(result["explanations"]),
 
-      # Interpretation layer
-      interpretation: extract_canonical_interpretation(result, analysis),
+      # DEBUG AVAILABILITY FLAG - Direct passthrough
+      debug_available: result["debug_available"],
 
-      # Final analysis summary
-      analysis: %{
-        decision: result["verdict"] || get_in(result, ["decision_brief", "verdict"]) || false,
-        score: analysis.confidence_score || result["confidence_score"],
-        confidence: result["confidence_metrics"] || %{},
-        epistemic_status: get_in(result, ["epistemic", "status"]),
-        decision_label: determine_decision_label(result)
-      }
+      # Meta information - Convert to atom keys for API consistency
+      meta: render_meta(result["meta"]),
+
+      # Interpretation layer - Convert to atom keys for API consistency
+      interpretation: render_interpretation(result["interpretation"]),
+
+      # Final analysis summary - Convert to atom keys for API consistency
+      analysis: render_analysis(result["analysis"])
     }
 
     # Add vision analysis if present
@@ -139,8 +184,6 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       base_result
     end
   end
-
-  defp render_result(_), do: nil
 
   defp render_error(%{status: "failed"} = analysis) do
     %{
@@ -179,6 +222,85 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         []
     end
   end
+
+  defp render_meta(nil), do: nil
+
+  defp render_meta(meta) when is_map(meta) do
+    %{
+      engine_version: meta["engine_version"],
+      request_id: meta["request_id"],
+      deterministic: meta["deterministic"],
+      timestamp: meta["timestamp"],
+      processing_time_ms: meta["processing_time_ms"],
+      deterministic_seed: meta["deterministic_seed"],
+      input_type: meta["input_type"],
+      vision_analyzed: meta["vision_analyzed"],
+      vision: meta["vision"],
+      warnings: meta["warnings"] || [],
+      counterfactuals_total: meta["counterfactuals_total"],
+      has_vision: meta["has_vision"]
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp render_meta(_), do: nil
+
+  defp render_interpretation(nil), do: nil
+
+  defp render_interpretation(interpretation) when is_map(interpretation) do
+    %{
+      summary: interpretation["summary"],
+      headline: interpretation["headline"],
+      what_is_happening: interpretation["what_is_happening"],
+      why_this_limits: interpretation["why_this_limits"],
+      context: interpretation["context"],
+      recommendations: interpretation["recommendations"]
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp render_interpretation(_), do: nil
+
+  defp render_analysis(nil), do: nil
+
+  defp render_analysis(analysis) when is_map(analysis) do
+    %{
+      score: analysis["score"],
+      confidence: analysis["confidence"],
+      uncertainty: analysis["uncertainty"],
+      decision: analysis["decision"],
+      decision_label: analysis["decision_label"],
+      epistemic_status: analysis["epistemic_status"]
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp render_analysis(_), do: nil
+
+  defp render_counterfactuals_list(nil), do: []
+  defp render_counterfactuals_list(counterfactuals) when is_list(counterfactuals) do
+    # Already formatted as list by ResponseFormatter
+    counterfactuals
+  end
+  defp render_counterfactuals_list(counterfactuals) when is_map(counterfactuals) do
+    # Legacy format with scenarios inside
+    scenarios = counterfactuals["scenarios"] || []
+    if is_list(scenarios), do: scenarios, else: []
+  end
+  defp render_counterfactuals_list(_), do: []
+
+  defp render_explanations(nil), do: nil
+  defp render_explanations(explanations) when is_map(explanations) do
+    %{
+      why: explanations["why"] || [],
+      assumptions: explanations["assumptions"] || [],
+      limits: explanations["limits"] || []
+    }
+  end
+  defp render_explanations(_), do: nil
 
   defp render_epistemic(nil), do: nil
 
@@ -764,8 +886,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp normalize_virality_scores(nil), do: nil
 
   defp normalize_virality_scores(virality_scores) when is_map(virality_scores) do
-    # Normalize the complete virality scores structure
-    %{
+    # Normalize the complete virality scores structure INCLUDING MODALITY SCORES
+    base_scores = %{
       viral_potential:
         normalize_trait_score(
           virality_scores["viral_potential"] || virality_scores[:viral_potential]
@@ -782,8 +904,15 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       confidence:
         normalize_trait_score(virality_scores["confidence"] || virality_scores[:confidence]),
       dominant_category:
-        virality_scores["dominant_category"] || virality_scores[:dominant_category]
+        virality_scores["dominant_category"] || virality_scores[:dominant_category],
+      # CANONICAL: Include modality_scores with full breakdown
+      modality_scores: normalize_modality_scores(
+        virality_scores["modality_scores"] || virality_scores[:modality_scores]
+      ),
+      active_modalities: virality_scores["active_modalities"] || virality_scores[:active_modalities]
     }
+
+    base_scores
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Map.new()
   end
@@ -813,119 +942,22 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   defp normalize_subscores(_), do: nil
 
-  # Extract canonical meta information from engine output
-  defp extract_canonical_meta(result, analysis) do
-    %{
-      deterministic: result["deterministic_seed"] != nil,
-      timestamp: result["timestamp"] || analysis.inserted_at,
-      warnings: result["epistemic_warnings"] || [],
-      request_id: analysis.id,
-      processing_time_ms: analysis.processing_time_ms || result["processing_time_ms"],
-      engine_version: result["api_version"] || "1.0.0",
-      vision_info: extract_vision_meta(result)
-    }
+  # CANONICAL: Normalize the full modality_scores breakdown
+  defp normalize_modality_scores(nil), do: nil
+
+  defp normalize_modality_scores(modality_scores) when is_map(modality_scores) do
+    # Include ALL modalities from the canonical structure (25+ modalities)
+    modality_scores
+    |> Enum.map(fn {modality, score} ->
+      key = if is_atom(modality), do: Atom.to_string(modality), else: modality
+      {key, normalize_trait_score(score)}
+    end)
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
   end
 
-  defp extract_vision_meta(result) do
-    if result["has_vision"] || result["vision_analysis"] do
-      %{
-        has_vision: true,
-        vision_status: get_in(result, ["vision_analysis", "status"]) || "completed",
-        vision_confidence: get_in(result, ["vision_analysis", "confidence"])
-      }
-    else
-      nil
-    end
-  end
+  defp normalize_modality_scores(_), do: nil
 
-  # Extract canonical interpretation layer from engine output
-  defp extract_canonical_interpretation(result, analysis) do
-    %{
-      summary: analysis.result_summary || generate_summary_from_result(result),
-      headline: get_in(result, ["decision_brief", "verdict"]) || generate_headline(result),
-      what_is_happening: extract_what_is_happening(result),
-      why_this_limits: extract_why_this_limits(result)
-    }
-  end
-
-  defp generate_summary_from_result(result) do
-    confidence = result["confidence_score"] || 0.5
-    viral_potential = result["viral_potential"] || 0.3
-
-    cond do
-      confidence >= 0.8 && viral_potential >= 0.7 ->
-        "High-confidence analysis indicates strong viral potential with excellent engagement indicators."
-
-      confidence >= 0.6 ->
-        "Moderate confidence analysis with identified optimization opportunities."
-
-      true ->
-        "Analysis complete with actionable insights for content improvement."
-    end
-  end
-
-  defp generate_headline(result) do
-    verdict = get_in(result, ["decision_brief", "verdict"])
-
-    cond do
-      verdict == true || verdict == "post" ->
-        "Ready to Post - Strong Engagement Expected"
-
-      verdict == "optimize" ->
-        "Optimize Before Posting - Clear Improvements Available"
-
-      true ->
-        "Content Analyzed - Review Recommendations"
-    end
-  end
-
-  defp extract_what_is_happening(result) do
-    # Extract key patterns and signals from the analysis
-    signals = result["weak_signals"] || []
-    epistemic = result["epistemic"] || %{}
-
-    if length(signals) > 0 do
-      "Analysis detected #{length(signals)} signals affecting content performance. " <>
-        "Epistemic confidence: #{epistemic["confidence"] || "unknown"}."
-    else
-      "Standard content pattern detected with typical engagement characteristics."
-    end
-  end
-
-  defp extract_why_this_limits(result) do
-    # Extract limiting factors from counterfactuals and recommendations
-    counterfactuals = result["counterfactuals"] || %{}
-    scenarios = counterfactuals["scenarios"] || []
-
-    if length(scenarios) > 0 do
-      top_scenario = List.first(scenarios) || %{}
-
-      "Primary limitation: #{top_scenario["description"] || "suboptimal timing/format"}. " <>
-        "Potential improvement: #{format_percentage(top_scenario["predicted_improvement"])}."
-    else
-      "No significant limitations detected. Content is well-optimized for the platform."
-    end
-  end
-
-  defp determine_decision_label(result) do
-    verdict = get_in(result, ["decision_brief", "verdict"])
-    confidence = result["confidence_score"] || 0.5
-
-    cond do
-      verdict == true || verdict == "post" -> "RECOMMENDED"
-      verdict == "optimize" -> "OPTIMIZE_FIRST"
-      confidence < 0.4 -> "NOT_RECOMMENDED"
-      true -> "REVIEW_NEEDED"
-    end
-  end
-
-  defp format_percentage(nil), do: "N/A"
-
-  defp format_percentage(value) when is_number(value) do
-    "#{Float.round(value * 100, 1)}%"
-  end
-
-  defp format_percentage(_), do: "N/A"
 
   # Extract platform scores from decision gates or result
   defp extract_platform_scores(decision_gates, _result) when map_size(decision_gates) > 0 do
@@ -986,4 +1018,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   end
 
   defp extract_cross_posting_strategy(_), do: nil
+
+  # These helper functions are no longer needed since ResponseFormatter
+  # ensures the canonical structure is already persisted.
+  # Keeping minimal helpers for backward compatibility with old data.
 end

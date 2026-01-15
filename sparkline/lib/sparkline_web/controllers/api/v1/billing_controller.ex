@@ -1258,26 +1258,27 @@ defmodule SparklineWeb.Api.V1.BillingController do
     alias Sparkline.Workspace.Workspace
     alias Sparkline.Repo
 
-    transaction_result = Repo.transaction(fn ->
-      # Credit the workspace using ledger
-      case LedgerIntegration.credit_purchase!(
-             intent.workspace_id,
-             intent.metadata["package_id"] || "custom",
-             intent.payment_id || intent.id,
-             provider: intent.provider
-           ) do
-        {:ok, credit_result} ->
-          # Mark intent as credited
-          PaymentIntent.mark_credited!(intent)
+    transaction_result =
+      Repo.transaction(fn ->
+        # Credit the workspace using ledger
+        case LedgerIntegration.credit_purchase!(
+               intent.workspace_id,
+               intent.metadata["package_id"] || "custom",
+               intent.payment_id || intent.id,
+               provider: intent.provider
+             ) do
+          {:ok, credit_result} ->
+            # Mark intent as credited
+            PaymentIntent.mark_credited!(intent)
 
-          # Return the success result for the transaction
-          credit_result
+            # Return the success result for the transaction
+            credit_result
 
-        {:error, reason} ->
-          # Roll back the transaction if credit purchase fails
-          Repo.rollback(reason)
-      end
-    end)
+          {:error, reason} ->
+            # Roll back the transaction if credit purchase fails
+            Repo.rollback(reason)
+        end
+      end)
 
     # Send email OUTSIDE the transaction, only if transaction succeeded
     case transaction_result do
@@ -1343,6 +1344,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
           workspace_id: intent.workspace_id,
           reason: inspect(reason)
         )
+
         error
     end
   end
@@ -1355,6 +1357,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
         workspace_id: workspace.id,
         payment_intent_id: payment_intent.id
       )
+
       payment_intent.metadata["purchaser_email"]
     else
       extract_workspace_email(workspace)
@@ -1364,15 +1367,17 @@ defmodule SparklineWeb.Api.V1.BillingController do
   # Helper function to extract email from workspace metadata only
   defp extract_workspace_email(workspace) do
     # Try workspace metadata
-    email = workspace.metadata["contact_email"] ||
-            workspace.metadata["email"] ||
-            workspace.metadata["user_email"] ||
-            workspace.metadata["billing_email"]
+    email =
+      workspace.metadata["contact_email"] ||
+        workspace.metadata["email"] ||
+        workspace.metadata["user_email"] ||
+        workspace.metadata["billing_email"]
 
     if email do
       Logger.debug("Using email from workspace metadata",
         workspace_id: workspace.id
       )
+
       email
     else
       # Fallback: try to find workspace owner's email
@@ -1381,6 +1386,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
       Logger.debug("No email in workspace metadata, would need to check owner",
         workspace_id: workspace.id
       )
+
       nil
     end
   end

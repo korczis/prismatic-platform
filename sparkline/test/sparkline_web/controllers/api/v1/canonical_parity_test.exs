@@ -9,19 +9,35 @@ defmodule SparklineWeb.Api.V1.CanonicalParityTest do
   alias SparklineWeb.Api.V1.AnalysisJSON
 
   @canonical_engine_output %{
+    # META block - structured as ResponseFormatter creates it
+    "meta" => %{
+      "engine_version" => "1.3.0",
+      "deterministic" => true,
+      "deterministic_seed" => 42,
+      "timestamp" => "2024-01-15T10:00:00Z",
+      "processing_time_ms" => 1250,
+      "input_type" => "text",
+      "vision_analyzed" => false,
+      "warnings" => ["low_signal_count"],
+      "counterfactuals_total" => 3
+    },
+
+    # Top-level fields
     "api_version" => "1.0.0",
-    "deterministic_seed" => 42,
-    "timestamp" => "2024-01-15T10:00:00Z",
     "mode" => "comprehensive",
     "confidence_score" => 0.75,
     "viral_potential" => 0.62,
-
-    # META block fields
-    "processing_time_ms" => 1250,
     "has_vision" => false,
-    "epistemic_warnings" => ["low_signal_count"],
 
-    # INTERPRETATION block fields
+    # INTERPRETATION block - structured as ResponseFormatter creates it
+    "interpretation" => %{
+      "summary" => "Content shows strong viral potential on X platform",
+      "headline" => "Recommended: Post with High Engagement Potential",
+      "what_is_happening" => "Content aligns with trending topics and audience interests",
+      "why_this_limits" => "Missing visual elements may reduce reach potential"
+    },
+
+    # Decision brief (separate from interpretation)
     "decision_brief" => %{
       "verdict" => "post",
       "platform" => "x",
@@ -31,6 +47,16 @@ defmodule SparklineWeb.Api.V1.CanonicalParityTest do
       "improvements" => ["add_images"],
       "viral_odds" => "moderate",
       "emoji_note" => "Consider adding emojis"
+    },
+
+    # ANALYSIS block - structured as ResponseFormatter creates it
+    "analysis" => %{
+      "score" => 0.75,
+      "confidence" => 0.75,
+      "uncertainty" => 0.25,
+      "decision" => "post",
+      "decision_label" => "RECOMMENDED",
+      "epistemic_status" => "high"
     },
 
     # PLATFORM INTELLIGENCE block
@@ -85,27 +111,70 @@ defmodule SparklineWeb.Api.V1.CanonicalParityTest do
       "extraversion" => 0.8
     },
 
-    # COUNTERFACTUALS block - CRITICAL MISSING BLOCK
-    "counterfactuals" => %{
-      "scenario_count" => 3,
-      "scenarios" => [
-        %{
-          "description" => "Post at peak hours",
-          "predicted_improvement" => 0.25,
-          "confidence" => 0.7
-        },
-        %{
-          "description" => "Add relevant hashtags",
-          "predicted_improvement" => 0.15,
-          "confidence" => 0.65
-        },
-        %{
-          "description" => "Include visual content",
-          "predicted_improvement" => 0.3,
-          "confidence" => 0.8
-        }
+    # COUNTERFACTUALS block - structured as ResponseFormatter formats them
+    "counterfactuals" => [
+      %{
+        "change" => "Post at peak hours",
+        "delta" => 0.25,
+        "explanation" => "Post at peak hours could improve engagement by 25.0%",
+        "confidence" => 0.7
+      },
+      %{
+        "change" => "Add relevant hashtags",
+        "delta" => 0.15,
+        "explanation" => "Add relevant hashtags could improve engagement by 15.0%",
+        "confidence" => 0.65
+      },
+      %{
+        "change" => "Include visual content",
+        "delta" => 0.3,
+        "explanation" => "Include visual content could improve engagement by 30.0%",
+        "confidence" => 0.8
+      }
+    ],
+
+    # Full counterfactuals list (ResponseFormatter creates this)
+    "counterfactuals_all" => [
+      %{
+        "change" => "Post at peak hours",
+        "delta" => 0.25,
+        "explanation" => "Post at peak hours could improve engagement by 25.0%",
+        "confidence" => 0.7
+      },
+      %{
+        "change" => "Add relevant hashtags",
+        "delta" => 0.15,
+        "explanation" => "Add relevant hashtags could improve engagement by 15.0%",
+        "confidence" => 0.65
+      },
+      %{
+        "change" => "Include visual content",
+        "delta" => 0.3,
+        "explanation" => "Include visual content could improve engagement by 30.0%",
+        "confidence" => 0.8
+      }
+    ],
+
+    # EXPLANATIONS block - structured as ResponseFormatter creates it
+    "explanations" => %{
+      "why" => [
+        "Content has 62% viral probability",
+        "Content optimized for x"
+      ],
+      "assumptions" => [
+        "Target audience is general",
+        "Content goal is engagement",
+        "Platform algorithms favor engagement",
+        "Historical patterns predict future performance"
+      ],
+      "limits" => [
+        "Cannot predict external events impact",
+        "Limited to textual analysis"
       ]
     },
+
+    # DEBUG flag
+    "debug_available" => true,
 
     # ANALYSIS block fields
     "verdict" => "post",
@@ -187,6 +256,7 @@ defmodule SparklineWeb.Api.V1.CanonicalParityTest do
       assert result.meta.timestamp != nil
       assert result.meta.warnings == ["low_signal_count"]
       assert result.meta.processing_time_ms == 1250
+      assert result.meta.counterfactuals_total == 3
 
       # 2. INTERPRETATION block
       assert result.interpretation != nil, "INTERPRETATION block MISSING"
@@ -215,10 +285,17 @@ defmodule SparklineWeb.Api.V1.CanonicalParityTest do
 
       # 5. COUNTERFACTUALS block - CRITICAL
       assert result.counterfactuals != nil, "COUNTERFACTUALS block MISSING - CRITICAL FAILURE"
-      assert result.counterfactuals["scenario_count"] == 3
-      assert length(result.counterfactuals["scenarios"]) == 3
+      assert is_list(result.counterfactuals), "COUNTERFACTUALS must be a list"
+      assert length(result.counterfactuals) == 3
       assert result.counterfactuals_total == 3
       assert length(result.counterfactuals_all) == 3
+
+      # Verify counterfactual structure
+      first_counterfactual = List.first(result.counterfactuals)
+      assert first_counterfactual["change"] != nil
+      assert first_counterfactual["delta"] != nil
+      assert first_counterfactual["explanation"] != nil
+      assert first_counterfactual["confidence"] != nil
 
       # 6. ANALYSIS summary block
       assert result.analysis != nil, "ANALYSIS block MISSING"
@@ -252,6 +329,7 @@ defmodule SparklineWeb.Api.V1.CanonicalParityTest do
 
     test "ALL virality_scores subfields MUST be preserved without loss" do
       engine_output = %{
+        "meta" => %{"engine_version" => "1.3.0", "deterministic" => true},
         "trait_analysis" => %{
           "virality_scores" => %{
             "viral_potential" => 0.62,
@@ -291,6 +369,7 @@ defmodule SparklineWeb.Api.V1.CanonicalParityTest do
 
     test "Decision gates MUST preserve ALL canonical fields" do
       engine_output = %{
+        "meta" => %{"engine_version" => "1.3.0", "deterministic" => true},
         "platform_decision_gates" => %{
           "platforms" => %{
             "x" => %{

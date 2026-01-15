@@ -38,8 +38,10 @@ defmodule Sparkline.Analysis.ValidityGateThreeTierTest do
 
       for content <- needs_context_cases do
         result = ValidityGate.classify_three_tier(content)
+
         assert result.classification == :valid_but_needs_more_context,
                "#{content} should be valid_but_needs_more_context but got #{result.classification}. Full result: #{inspect(result)}"
+
         assert result.confidence >= 0.6
         assert result.failure_code == nil
       end
@@ -53,8 +55,10 @@ defmodule Sparkline.Analysis.ValidityGateThreeTierTest do
 
       for content <- full_analysis_cases do
         result = ValidityGate.classify_three_tier(content)
+
         assert result.classification == :valid_full_analysis,
                "#{content} should be valid_full_analysis but got #{result.classification}. Full result: #{inspect(result)}"
+
         assert result.confidence >= 0.7
         assert result.failure_code == nil
       end
@@ -96,14 +100,17 @@ defmodule Sparkline.Analysis.ValidityGateThreeTierTest do
       no_words_cases = [
         "xzqvxzqv",
         "###%%%@@@",
-        "😀😀😀😀😀😀😀😀😀😀", # Just emojis without context
+        # Just emojis without context
+        "😀😀😀😀😀😀😀😀😀😀",
         "1234567890!@#$%^&*()"
       ]
 
       for content <- no_words_cases do
         result = ValidityGate.classify_three_tier(content)
+
         assert result.classification == :invalid_nonsense,
                "#{content} should be invalid_nonsense but got #{result.classification}. Full result: #{inspect(result)}"
+
         assert result.failure_code == :nonsensical
       end
     end
@@ -228,8 +235,10 @@ defmodule Sparkline.Analysis.ValidityGateThreeTierTest do
 
       for content <- marketing_cases do
         result = ValidityGate.classify_three_tier(content)
+
         assert result.classification == :valid_full_analysis,
                "Marketing content should be valid_full_analysis: #{content}"
+
         assert result.confidence >= 0.7
         assert result.failure_code == nil
       end
@@ -340,7 +349,11 @@ defmodule Sparkline.Analysis.ValidityGateThreeTierTest do
       assert Map.has_key?(result, :reason)
 
       # Classification must be one of three values
-      assert result.classification in [:invalid_nonsense, :valid_but_needs_more_context, :valid_full_analysis]
+      assert result.classification in [
+               :invalid_nonsense,
+               :valid_but_needs_more_context,
+               :valid_full_analysis
+             ]
 
       # Confidence must be float between 0.0 and 1.0
       assert is_float(result.confidence)
@@ -369,6 +382,7 @@ defmodule Sparkline.Analysis.ValidityGateThreeTierTest do
         # Should NOT be invalid_nonsense
         refute result.classification == :invalid_nonsense,
                "#{content} should not be classified as nonsense"
+
         # Should be either needs_context or full_analysis
         assert result.classification in [:valid_but_needs_more_context, :valid_full_analysis]
       end
@@ -385,6 +399,7 @@ defmodule Sparkline.Analysis.ValidityGateThreeTierTest do
 
       for content <- true_nonsense do
         result = ValidityGate.classify_three_tier(content)
+
         assert result.classification == :invalid_nonsense,
                "True nonsense should still be rejected: #{content}"
       end

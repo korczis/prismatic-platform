@@ -98,11 +98,12 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
 
   defp build_classification_prompt(content) do
     # Truncate very long content for efficient processing
-    truncated = if String.length(content) > 500 do
-      String.slice(content, 0, 500) <> "..."
-    else
-      content
-    end
+    truncated =
+      if String.length(content) > 500 do
+        String.slice(content, 0, 500) <> "..."
+      else
+        content
+      end
 
     """
     Analyze if this text is meaningful human language suitable for content analysis.
@@ -151,8 +152,10 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
 
     body = %{
       model: @claude_model,
-      max_tokens: 200,  # Small response needed
-      temperature: 0.1,  # Low temperature for consistent classification
+      # Small response needed
+      max_tokens: 200,
+      # Low temperature for consistent classification
+      temperature: 0.1,
       messages: [
         %{
           role: "user",
@@ -224,11 +227,12 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
     final_valid = valid && confidence >= 0.6
 
     # Determine failure code
-    failure_code = if final_valid do
-      nil
-    else
-      parsed["failure_code"] || determine_failure_code(confidence)
-    end
+    failure_code =
+      if final_valid do
+        nil
+      else
+        parsed["failure_code"] || determine_failure_code(confidence)
+      end
 
     %{
       "valid" => final_valid,
@@ -289,28 +293,31 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
         {:ok, invalid_response("noise", "Highly repetitive character patterns", 0.15)}
 
       gibberish_ratio > 0.5 ->
-        {:ok, invalid_response("nonsensical", "Text appears to be random character combinations", 0.15)}
+        {:ok,
+         invalid_response("nonsensical", "Text appears to be random character combinations", 0.15)}
 
       word_ratio < 0.3 ->
         {:ok, invalid_response("nonsensical", "Too few recognizable word patterns", 0.2)}
 
       # Valid if has common words OR good word ratio with low gibberish
       (has_common_words || (word_ratio >= 0.7 && gibberish_ratio < 0.3)) && length(words) >= 3 ->
-        {:ok, %{
-          "valid" => true,
-          "confidence" => min(0.6 + word_ratio * 0.2, 0.8),
-          "failure_code" => nil,
-          "reason" => "Text contains recognizable word patterns"
-        }}
+        {:ok,
+         %{
+           "valid" => true,
+           "confidence" => min(0.6 + word_ratio * 0.2, 0.8),
+           "failure_code" => nil,
+           "reason" => "Text contains recognizable word patterns"
+         }}
 
       # Also valid if mostly good words and minimal gibberish
       word_ratio >= 0.8 && gibberish_ratio < 0.2 && length(words) >= 2 ->
-        {:ok, %{
-          "valid" => true,
-          "confidence" => 0.65,
-          "failure_code" => nil,
-          "reason" => "Text appears meaningful with good word structure"
-        }}
+        {:ok,
+         %{
+           "valid" => true,
+           "confidence" => 0.65,
+           "failure_code" => nil,
+           "reason" => "Text appears meaningful with good word structure"
+         }}
 
       true ->
         # Conservative: mark uncertain cases as invalid with lower confidence
@@ -321,12 +328,18 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
   defp is_keyboard_mash?(word) do
     # Check for common keyboard mashing patterns
     patterns = [
-      ~r/^[qwerty]{4,}$/,      # qwerty row
-      ~r/^[asdfgh]{4,}$/,      # home row
-      ~r/^[zxcvbn]{4,}$/,      # bottom row
-      ~r/^(.)\1{4,}$/,         # same character repeated
-      ~r/^[qweasdzxc]{5,}$/,   # left hand mashing
-      ~r/^[yuiophjklnm]{5,}$/  # right hand mashing
+      # qwerty row
+      ~r/^[qwerty]{4,}$/,
+      # home row
+      ~r/^[asdfgh]{4,}$/,
+      # bottom row
+      ~r/^[zxcvbn]{4,}$/,
+      # same character repeated
+      ~r/^(.)\1{4,}$/,
+      # left hand mashing
+      ~r/^[qweasdzxc]{5,}$/,
+      # right hand mashing
+      ~r/^[yuiophjklnm]{5,}$/
     ]
 
     Enum.any?(patterns, &Regex.match?(&1, word))
@@ -339,8 +352,8 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
       substring_length = div(String.length(text), 3)
       substring = String.slice(text, 0, substring_length)
       repeated = String.duplicate(substring, 3)
+      # Check for single character repetition
       String.starts_with?(repeated, text) ||
-        # Check for single character repetition
         Regex.match?(~r/^(.)\1{5,}/, text)
     else
       false
@@ -352,39 +365,159 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
     if String.length(word) < 3 do
       false
     else
-      vowel_count = String.graphemes(word)
-                    |> Enum.count(&(&1 in ["a", "e", "i", "o", "u", "y"]))
+      vowel_count =
+        String.graphemes(word)
+        |> Enum.count(&(&1 in ["a", "e", "i", "o", "u", "y"]))
 
       vowel_ratio = vowel_count / String.length(word)
 
       # Words with very few vowels are likely gibberish
       # Most English words have 30-40% vowels
+      # Check for excessive consonant clusters (4+ consonants in a row)
+      # Check for random-looking patterns
       vowel_ratio < 0.15 ||
-        # Check for excessive consonant clusters (4+ consonants in a row)
         Regex.match?(~r/[^aeiou]{5,}/, word) ||
-        # Check for random-looking patterns
         (String.length(word) >= 5 && vowel_ratio < 0.2)
     end
   end
 
   defp has_common_english_words?(words) do
     # Check for common English words to boost confidence
-    common_words = MapSet.new([
-      "the", "be", "to", "of", "and", "a", "in", "that", "have", "i",
-      "it", "for", "not", "on", "with", "he", "as", "you", "do", "at",
-      "this", "but", "his", "by", "from", "they", "we", "say", "her", "she",
-      "or", "an", "will", "my", "one", "all", "would", "there", "their",
-      "what", "so", "up", "out", "if", "about", "who", "get", "which", "go",
-      "me", "when", "make", "can", "like", "time", "no", "just", "him", "know",
-      "take", "people", "into", "year", "your", "good", "some", "could", "them",
-      "see", "other", "than", "then", "now", "look", "only", "come", "its", "over",
-      "think", "also", "back", "after", "use", "two", "how", "our", "work",
-      "first", "well", "way", "even", "new", "want", "because", "any", "these",
-      "give", "day", "most", "us", "is", "was", "are", "been", "has", "had",
-      "were", "said", "did", "getting", "made", "find", "where", "much", "too",
-      "very", "still", "being", "going", "great", "love", "help", "best", "life",
-      "world", "should", "really", "something", "right", "things", "need", "why"
-    ])
+    common_words =
+      MapSet.new([
+        "the",
+        "be",
+        "to",
+        "of",
+        "and",
+        "a",
+        "in",
+        "that",
+        "have",
+        "i",
+        "it",
+        "for",
+        "not",
+        "on",
+        "with",
+        "he",
+        "as",
+        "you",
+        "do",
+        "at",
+        "this",
+        "but",
+        "his",
+        "by",
+        "from",
+        "they",
+        "we",
+        "say",
+        "her",
+        "she",
+        "or",
+        "an",
+        "will",
+        "my",
+        "one",
+        "all",
+        "would",
+        "there",
+        "their",
+        "what",
+        "so",
+        "up",
+        "out",
+        "if",
+        "about",
+        "who",
+        "get",
+        "which",
+        "go",
+        "me",
+        "when",
+        "make",
+        "can",
+        "like",
+        "time",
+        "no",
+        "just",
+        "him",
+        "know",
+        "take",
+        "people",
+        "into",
+        "year",
+        "your",
+        "good",
+        "some",
+        "could",
+        "them",
+        "see",
+        "other",
+        "than",
+        "then",
+        "now",
+        "look",
+        "only",
+        "come",
+        "its",
+        "over",
+        "think",
+        "also",
+        "back",
+        "after",
+        "use",
+        "two",
+        "how",
+        "our",
+        "work",
+        "first",
+        "well",
+        "way",
+        "even",
+        "new",
+        "want",
+        "because",
+        "any",
+        "these",
+        "give",
+        "day",
+        "most",
+        "us",
+        "is",
+        "was",
+        "are",
+        "been",
+        "has",
+        "had",
+        "were",
+        "said",
+        "did",
+        "getting",
+        "made",
+        "find",
+        "where",
+        "much",
+        "too",
+        "very",
+        "still",
+        "being",
+        "going",
+        "great",
+        "love",
+        "help",
+        "best",
+        "life",
+        "world",
+        "should",
+        "really",
+        "something",
+        "right",
+        "things",
+        "need",
+        "why"
+      ])
 
     # Check if at least one common word exists
     Enum.any?(words, &MapSet.member?(common_words, &1))

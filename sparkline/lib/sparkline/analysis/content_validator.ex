@@ -25,16 +25,26 @@ defmodule Sparkline.Analysis.ContentValidator do
 
   # Common gibberish patterns
   @gibberish_patterns [
-    ~r/^[aeiou]{10,}$/i,           # Only vowels
-    ~r/^[bcdfghjklmnpqrstvwxyz]{10,}$/i, # Only consonants
-    ~r/^(\w)\1{5,}$/,               # Same character repeated 6+ times
-    ~r/^([a-z]{1,3})\1{4,}$/i,     # Short pattern repeated 5+ times (e.g., "abcabcabcabc")
-    ~r/^[^a-zA-Z0-9\s]{10,}$/,     # Only symbols
-    ~r/^(\w{1,2}\s*){15,}$/,       # Only 1-2 char "words"
-    ~r/^(test\s*){5,}$/i,          # "test" repeated many times
-    ~r/^(blah\s*){5,}$/i,          # "blah" repeated many times
-    ~r/(lorem\s+ipsum)/i,           # Lorem ipsum placeholder text (anywhere in text)
-    ~r/^(foo|bar|baz|qux|quux)/i   # Programming placeholders
+    # Only vowels
+    ~r/^[aeiou]{10,}$/i,
+    # Only consonants
+    ~r/^[bcdfghjklmnpqrstvwxyz]{10,}$/i,
+    # Same character repeated 6+ times
+    ~r/^(\w)\1{5,}$/,
+    # Short pattern repeated 5+ times (e.g., "abcabcabcabc")
+    ~r/^([a-z]{1,3})\1{4,}$/i,
+    # Only symbols
+    ~r/^[^a-zA-Z0-9\s]{10,}$/,
+    # Only 1-2 char "words"
+    ~r/^(\w{1,2}\s*){15,}$/,
+    # "test" repeated many times
+    ~r/^(test\s*){5,}$/i,
+    # "blah" repeated many times
+    ~r/^(blah\s*){5,}$/i,
+    # Lorem ipsum placeholder text (anywhere in text)
+    ~r/(lorem\s+ipsum)/i,
+    # Programming placeholders
+    ~r/^(foo|bar|baz|qux|quux)/i
   ]
 
   # Patterns that indicate random keyboarding
@@ -42,9 +52,12 @@ defmodule Sparkline.Analysis.ContentValidator do
     ~r/asdf|qwer|zxcv|uiop|hjkl|bnm/i,
     ~r/1234|2345|3456|4567|5678|6789|7890/,
     ~r/abcd|bcde|cdef|defg|efgh|fghi/i,
-    ~r/([a-z])\1{4,}/i,  # Same letter 5+ times
-    ~r/^[jkl;asdf]+$/i,   # Home row mashing
-    ~r/^[qwerty]+$/i      # Top row mashing
+    # Same letter 5+ times
+    ~r/([a-z])\1{4,}/i,
+    # Home row mashing
+    ~r/^[jkl;asdf]+$/i,
+    # Top row mashing
+    ~r/^[qwerty]+$/i
   ]
 
   @doc """
@@ -81,7 +94,11 @@ defmodule Sparkline.Analysis.ContentValidator do
         build_error_response(:empty_input, 0.0, "Content is empty or whitespace only")
 
       String.length(trimmed) < @min_content_length ->
-        build_error_response(:too_short, 0.1, "Content is too short to analyze (minimum #{@min_content_length} characters)")
+        build_error_response(
+          :too_short,
+          0.1,
+          "Content is too short to analyze (minimum #{@min_content_length} characters)"
+        )
 
       true ->
         # Perform comprehensive validation
@@ -103,11 +120,12 @@ defmodule Sparkline.Analysis.ContentValidator do
     confidence = calculate_confidence(validation_results)
 
     if confidence >= 0.6 do
-      {:ok, %{
-        content: text,
-        confidence: confidence,
-        validation_details: validation_results
-      }}
+      {:ok,
+       %{
+         content: text,
+         confidence: confidence,
+         validation_details: validation_results
+       }}
     else
       reason = determine_failure_reason(validation_results)
       details = format_failure_details(validation_results, reason)
@@ -125,9 +143,10 @@ defmodule Sparkline.Analysis.ContentValidator do
   defp check_gibberish_patterns(text) do
     normalized = String.downcase(text)
 
-    gibberish_detected = Enum.any?(@gibberish_patterns, fn pattern ->
-      Regex.match?(pattern, normalized)
-    end)
+    gibberish_detected =
+      Enum.any?(@gibberish_patterns, fn pattern ->
+        Regex.match?(pattern, normalized)
+      end)
 
     %{
       passed: not gibberish_detected,
@@ -139,9 +158,10 @@ defmodule Sparkline.Analysis.ContentValidator do
   defp check_keyboard_mashing(text) do
     normalized = String.downcase(text) |> String.replace(~r/\s+/, "")
 
-    keyboard_detected = Enum.any?(@keyboard_mash_patterns, fn pattern ->
-      Regex.match?(pattern, normalized)
-    end)
+    keyboard_detected =
+      Enum.any?(@keyboard_mash_patterns, fn pattern ->
+        Regex.match?(pattern, normalized)
+      end)
 
     %{
       passed: not keyboard_detected,
@@ -152,11 +172,12 @@ defmodule Sparkline.Analysis.ContentValidator do
 
   defp analyze_word_structure(text) do
     # Extract words (letters only)
-    words = text
-            |> String.downcase()
-            |> String.replace(~r/[^a-z\s]/i, " ")
-            |> String.split(~r/\s+/, trim: true)
-            |> Enum.filter(&(String.length(&1) > 0))
+    words =
+      text
+      |> String.downcase()
+      |> String.replace(~r/[^a-z\s]/i, " ")
+      |> String.split(~r/\s+/, trim: true)
+      |> Enum.filter(&(String.length(&1) > 0))
 
     word_count = length(words)
 
@@ -171,12 +192,13 @@ defmodule Sparkline.Analysis.ContentValidator do
       unique_words = words |> Enum.uniq() |> length()
       unique_ratio = unique_words / word_count
 
-      avg_word_length = if word_count > 0 do
-        total_length = Enum.reduce(words, 0, &(String.length(&1) + &2))
-        total_length / word_count
-      else
-        0
-      end
+      avg_word_length =
+        if word_count > 0 do
+          total_length = Enum.reduce(words, 0, &(String.length(&1) + &2))
+          total_length / word_count
+        else
+          0
+        end
 
       # Check for valid word patterns
       valid_words = Enum.count(words, &looks_like_real_word?/1)
@@ -231,12 +253,14 @@ defmodule Sparkline.Analysis.ContentValidator do
     words = String.split(normalized, ~r/\s+/, trim: true)
 
     case length(words) do
-      n when n < 4 -> false
+      n when n < 4 ->
+        false
+
       _n ->
         # Check if the text is just a repeated sequence
         check_repeated_sequence(words, 2) or
-        check_repeated_sequence(words, 3) or
-        check_repeated_sequence(words, 4)
+          check_repeated_sequence(words, 3) or
+          check_repeated_sequence(words, 4)
     end
   end
 
@@ -246,9 +270,10 @@ defmodule Sparkline.Analysis.ContentValidator do
       first_chunk = List.first(chunks)
 
       # Check if all chunks are the same
-      similar_chunks = Enum.count(chunks, fn chunk ->
-        length(chunk) == sequence_length and chunk == first_chunk
-      end)
+      similar_chunks =
+        Enum.count(chunks, fn chunk ->
+          length(chunk) == sequence_length and chunk == first_chunk
+        end)
 
       # If more than 60% of chunks are identical, it's repetitive
       similar_chunks / length(chunks) > 0.6
@@ -278,13 +303,14 @@ defmodule Sparkline.Analysis.ContentValidator do
     has_common_words = common_word_count > 0
     common_word_ratio = if length(words) > 0, do: common_word_count / length(words), else: 0
 
-    score = calculate_semantic_score(
-      has_sentence_structure,
-      has_capital_letters,
-      has_normal_spacing,
-      has_common_words,
-      common_word_ratio
-    )
+    score =
+      calculate_semantic_score(
+        has_sentence_structure,
+        has_capital_letters,
+        has_normal_spacing,
+        has_common_words,
+        common_word_ratio
+      )
 
     %{
       passed: score > 0.4,
@@ -332,9 +358,10 @@ defmodule Sparkline.Analysis.ContentValidator do
   defp check_common_bigrams(text) do
     common_bigrams = ~w(th he in er an re nd at on nt ha es st en ed to it ou ea hi is or)
 
-    found_bigrams = Enum.count(common_bigrams, fn bigram ->
-      String.contains?(text, bigram)
-    end)
+    found_bigrams =
+      Enum.count(common_bigrams, fn bigram ->
+        String.contains?(text, bigram)
+      end)
 
     found_bigrams >= 2
   end
@@ -343,7 +370,8 @@ defmodule Sparkline.Analysis.ContentValidator do
     len = String.length(word)
 
     cond do
-      len < 2 or len > 15 -> false
+      len < 2 or len > 15 ->
+        false
 
       # Check for vowels and consonants
       true ->
@@ -354,34 +382,37 @@ defmodule Sparkline.Analysis.ContentValidator do
         # Most real words have both vowels and consonants
         # with reasonable ratios
         vowel_count > 0 and
-        consonant_count > 0 and
-        vowel_count / len > 0.15 and
-        vowel_count / len < 0.75
+          consonant_count > 0 and
+          vowel_count / len > 0.15 and
+          vowel_count / len < 0.75
     end
   end
 
   defp calculate_word_score(unique_ratio, avg_length, valid_ratio) do
-    unique_score = cond do
-      unique_ratio < 0.2 -> 0.0
-      unique_ratio < 0.4 -> 0.3
-      unique_ratio < 0.6 -> 0.7
-      true -> 1.0
-    end
+    unique_score =
+      cond do
+        unique_ratio < 0.2 -> 0.0
+        unique_ratio < 0.4 -> 0.3
+        unique_ratio < 0.6 -> 0.7
+        true -> 1.0
+      end
 
-    length_score = cond do
-      avg_length < @min_avg_word_length -> 0.2
-      avg_length > @max_avg_word_length -> 0.3
-      true -> 1.0
-    end
+    length_score =
+      cond do
+        avg_length < @min_avg_word_length -> 0.2
+        avg_length > @max_avg_word_length -> 0.3
+        true -> 1.0
+      end
 
-    valid_score = cond do
-      valid_ratio < 0.3 -> 0.0
-      valid_ratio < 0.5 -> 0.4
-      valid_ratio < 0.7 -> 0.7
-      true -> 1.0
-    end
+    valid_score =
+      cond do
+        valid_ratio < 0.3 -> 0.0
+        valid_ratio < 0.5 -> 0.4
+        valid_ratio < 0.7 -> 0.7
+        true -> 1.0
+      end
 
-    (unique_score * 0.3 + length_score * 0.2 + valid_score * 0.5)
+    unique_score * 0.3 + length_score * 0.2 + valid_score * 0.5
   end
 
   defp calculate_semantic_score(sentence, caps, spacing, common, ratio) do
@@ -393,7 +424,7 @@ defmodule Sparkline.Analysis.ContentValidator do
     base_score = if common, do: base_score + 0.3, else: base_score
 
     # Add bonus for common word ratio
-    base_score + (ratio * 0.3)
+    base_score + ratio * 0.3
   end
 
   defp calculate_confidence(results) do
@@ -408,11 +439,12 @@ defmodule Sparkline.Analysis.ContentValidator do
       language_check: 0.05
     }
 
-    total_score = Enum.reduce(results, 0.0, fn {key, result}, acc ->
-      weight = Map.get(weights, key, 0.0)
-      score = Map.get(result, :score, 0.0)
-      acc + (weight * score)
-    end)
+    total_score =
+      Enum.reduce(results, 0.0, fn {key, result}, acc ->
+        weight = Map.get(weights, key, 0.0)
+        score = Map.get(result, :score, 0.0)
+        acc + weight * score
+      end)
 
     # Ensure confidence is between 0 and 1
     Float.round(min(max(total_score, 0.0), 1.0), 3)
@@ -462,11 +494,13 @@ defmodule Sparkline.Analysis.ContentValidator do
 
       :invalid_word_structure ->
         word_data = Map.get(results, :word_analysis, %{})
+
         "Invalid word structure: #{Map.get(word_data, :word_count, 0)} words, " <>
-        "#{Float.round(Map.get(word_data, :valid_word_ratio, 0) * 100, 1)}% valid words"
+          "#{Float.round(Map.get(word_data, :valid_word_ratio, 0) * 100, 1)}% valid words"
 
       :excessive_repetition ->
         rep_data = Map.get(results, :repetition_check, %{})
+
         "Excessive repetition detected: #{Float.round(Map.get(rep_data, :repetition_ratio, 0) * 100, 1)}% repetition"
 
       :no_semantic_meaning ->
@@ -484,12 +518,13 @@ defmodule Sparkline.Analysis.ContentValidator do
   end
 
   defp build_error_response(reason, confidence, details) do
-    {:error, %{
-      reason: reason,
-      confidence: confidence,
-      details: details,
-      suggestion: get_suggestion(reason)
-    }}
+    {:error,
+     %{
+       reason: reason,
+       confidence: confidence,
+       details: details,
+       suggestion: get_suggestion(reason)
+     }}
   end
 
   defp get_suggestion(reason) do

@@ -19,6 +19,7 @@ defmodule Sparkline.Analysis do
     normalized_attrs =
       if Map.has_key?(attrs, :result_data) || Map.has_key?(attrs, "result_data") do
         result_data = attrs[:result_data] || attrs["result_data"]
+
         attrs
         |> Map.delete(:result_data)
         |> Map.delete("result_data")

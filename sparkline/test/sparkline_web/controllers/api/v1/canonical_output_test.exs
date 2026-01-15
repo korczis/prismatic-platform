@@ -2,16 +2,23 @@ defmodule SparklineWeb.Api.V1.CanonicalOutputTest do
   @moduledoc """
   Test suite to verify canonical engine output is preserved across async boundary.
   This test ensures NO DATA LOSS between engine output and API response.
+
+  CRITICAL: Verifies that ResponseFormatter.format_response() is used correctly
+  in BOTH sync and async paths to guarantee 1:1 parity.
   """
 
   use SparklineWeb.ConnCase
+  import Sparkline.Factory
   alias Sparkline.Analysis
   alias Sparkline.Auth
+  alias Sparkline.Analysis.{Analyzer, ResponseFormatter, Input}
 
   describe "canonical output preservation" do
     setup %{conn: conn} do
-      # Create test workspace ID and API key
-      workspace_id = Ecto.UUID.generate()
+      # Create test data using factory
+      user = insert(:user)
+      workspace = insert(:workspace, owner_id: user.id)
+      workspace_id = workspace.id
 
       {:ok, api_key, raw_key} =
         Auth.create_api_key(workspace_id, %{
@@ -24,6 +31,9 @@ defmodule SparklineWeb.Api.V1.CanonicalOutputTest do
         |> put_req_header("authorization", "Bearer #{raw_key}")
         |> put_req_header("content-type", "application/json")
         |> put_req_header("accept", "application/json")
+        |> Plug.Conn.assign(:current_workspace, workspace)
+        |> Plug.Conn.assign(:current_workspace_id, workspace_id)
+        |> Plug.Conn.assign(:current_api_key, api_key)
 
       {:ok, conn: conn, workspace_id: workspace_id, api_key: api_key}
     end
@@ -33,6 +43,9 @@ defmodule SparklineWeb.Api.V1.CanonicalOutputTest do
       workspace_id: workspace_id,
       api_key: api_key
     } do
+      # Set to sync mode for testing
+      Application.put_env(:sparkline, :analysis_async, false)
+
       # Create analysis with mock canonical engine output
       canonical_engine_output = %{
         "api_version" => "1.0.0",

@@ -26,11 +26,12 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtSelfHealingTest do
     {:ok, _membership} = Sparkline.Workspace.create_membership(workspace, user, "owner")
 
     # Add credits to the workspace for testing
-    {:ok, _} = Sparkline.Billing.CreditLedgerRepository.add_credit(
-      workspace.id,
-      100,
-      "Test setup credits"
-    )
+    {:ok, _} =
+      Sparkline.Billing.CreditLedgerRepository.add_credit(
+        workspace.id,
+        100,
+        "Test setup credits"
+      )
 
     # Generate JWT token for user
     {:ok, token, _claims} = Auth.Guardian.encode_and_sign(user)
@@ -59,7 +60,14 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtSelfHealingTest do
 
       # Should succeed (200 OK) instead of 409 Conflict
       assert %{"analysis" => analysis} = json_response(conn, 200)
-      assert analysis["decision"] in ["post", "review", "no-post", "needs_revision", "do_not_post"]
+
+      assert analysis["decision"] in [
+               "post",
+               "review",
+               "no-post",
+               "needs_revision",
+               "do_not_post"
+             ]
 
       # Verify API key was auto-created
       api_keys = Repo.all(from k in ApiKey, where: k.workspace_id == ^workspace.id)
@@ -78,11 +86,12 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtSelfHealingTest do
       token: token
     } do
       # Create existing Lovable Integration key
-      {:ok, lovable_key, _raw} = Auth.create_api_key(workspace.id, %{
-        "name" => "Lovable Integration",
-        "description" => "Pre-existing key",
-        "permissions" => ["sparkline.analyze"]
-      })
+      {:ok, lovable_key, _raw} =
+        Auth.create_api_key(workspace.id, %{
+          "name" => "Lovable Integration",
+          "description" => "Pre-existing key",
+          "permissions" => ["sparkline.analyze"]
+        })
 
       # Make request to JWT analyze endpoint
       conn =
@@ -150,18 +159,20 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtSelfHealingTest do
       user: user
     } do
       # Create a regular API key
-      {:ok, _regular_key, _} = Auth.create_api_key(workspace.id, %{
-        "name" => "Regular Key",
-        "created_by_id" => user.id,
-        "permissions" => ["sparkline.analyze"]
-      })
+      {:ok, _regular_key, _} =
+        Auth.create_api_key(workspace.id, %{
+          "name" => "Regular Key",
+          "created_by_id" => user.id,
+          "permissions" => ["sparkline.analyze"]
+        })
 
       # Create Lovable Integration key
-      {:ok, lovable_key, _} = Auth.create_api_key(workspace.id, %{
-        "name" => "Lovable Integration",
-        "created_by_id" => user.id,
-        "permissions" => ["sparkline.analyze"]
-      })
+      {:ok, lovable_key, _} =
+        Auth.create_api_key(workspace.id, %{
+          "name" => "Lovable Integration",
+          "created_by_id" => user.id,
+          "permissions" => ["sparkline.analyze"]
+        })
 
       # Make request
       conn =
@@ -270,11 +281,12 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtSelfHealingTest do
       user: user
     } do
       # Create and then revoke a key
-      {:ok, key, _} = Auth.create_api_key(workspace.id, %{
-        "name" => "JWT Auto-Provisioned",
-        "created_by_id" => user.id,
-        "permissions" => ["sparkline.analyze"]
-      })
+      {:ok, key, _} =
+        Auth.create_api_key(workspace.id, %{
+          "name" => "JWT Auto-Provisioned",
+          "created_by_id" => user.id,
+          "permissions" => ["sparkline.analyze"]
+        })
 
       # Revoke the key
       Auth.revoke_api_key(key.id, user.id, "Test revocation")
@@ -307,11 +319,13 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtSelfHealingTest do
     } do
       # Create an expired key
       past_time = DateTime.utc_now() |> DateTime.add(-3600, :second)
-      {:ok, _expired_key, _} = Auth.create_api_key(workspace.id, %{
-        "name" => "Expired Key",
-        "permissions" => ["sparkline.analyze"],
-        "expires_at" => past_time
-      })
+
+      {:ok, _expired_key, _} =
+        Auth.create_api_key(workspace.id, %{
+          "name" => "Expired Key",
+          "permissions" => ["sparkline.analyze"],
+          "expires_at" => past_time
+        })
 
       # Make request - should create new key since old one is expired
       conn =
@@ -332,7 +346,9 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtSelfHealingTest do
 
       active_key = Enum.find(api_keys, &(&1.name == "JWT Auto-Provisioned"))
       assert active_key
-      assert is_nil(active_key.expires_at) || DateTime.compare(active_key.expires_at, DateTime.utc_now()) == :gt
+
+      assert is_nil(active_key.expires_at) ||
+               DateTime.compare(active_key.expires_at, DateTime.utc_now()) == :gt
     end
   end
 end

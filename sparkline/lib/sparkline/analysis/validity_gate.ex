@@ -20,66 +20,112 @@ defmodule Sparkline.Analysis.ValidityGate do
 
   # Three-tier classification types
   @type classification ::
-    :invalid_nonsense |
-    :valid_but_needs_more_context |
-    :valid_full_analysis
+          :invalid_nonsense
+          | :valid_but_needs_more_context
+          | :valid_full_analysis
 
   # Validation result types (updated for three-tier system)
   @type validation_result ::
-    {:ok, :valid} |
-    {:needs_context, classification_result} |
-    {:invalid, validation_error}
+          {:ok, :valid}
+          | {:needs_context, classification_result}
+          | {:invalid, validation_error}
 
   @type classification_result :: %{
-    classification: classification(),
-    confidence: float(),
-    failure_code: atom() | nil,
-    warnings: [String.t()],
-    reason: String.t()
-  }
+          classification: classification(),
+          confidence: float(),
+          failure_code: atom() | nil,
+          warnings: [String.t()],
+          reason: String.t()
+        }
 
   @type validation_error :: %{
-    failure_code: failure_code,
-    reason: String.t(),
-    confidence: float(),
-    layer: :deterministic | :heuristic | :llm
-  }
+          failure_code: failure_code,
+          reason: String.t(),
+          confidence: float(),
+          layer: :deterministic | :heuristic | :llm
+        }
 
   @type failure_code ::
-    :nonsensical |
-    :too_short |
-    :noise |
-    :unclear_intent |
-    :empty |
-    :keyboard_mash |
-    :repetitive |
-    :random_characters |
-    :escape_sequences |
-    :malformed_encoding
+          :nonsensical
+          | :too_short
+          | :noise
+          | :unclear_intent
+          | :empty
+          | :keyboard_mash
+          | :repetitive
+          | :random_characters
+          | :escape_sequences
+          | :malformed_encoding
 
   # Minimum content requirements
-  @min_meaningful_length 3  # Reduced from 10 to allow short but valid queries like "help", "viral"
-  @min_word_count 1  # Reduced from 2 to allow single meaningful words
+  # Reduced from 10 to allow short but valid queries like "help", "viral"
+  @min_meaningful_length 3
+  # Reduced from 2 to allow single meaningful words
+  @min_word_count 1
   @min_unique_chars_ratio 0.15
   @max_repetition_ratio 0.7
 
   # Keyboard patterns
   @keyboard_patterns [
-    "qwerty", "asdf", "zxcv", "qwertyuiop", "asdfghjkl", "zxcvbnm",
-    "1234567890", "abcdefgh", "12345", "qwer", "asdfg"
+    "qwerty",
+    "asdf",
+    "zxcv",
+    "qwertyuiop",
+    "asdfghjkl",
+    "zxcvbnm",
+    "1234567890",
+    "abcdefgh",
+    "12345",
+    "qwer",
+    "asdfg"
   ]
 
   # Common short but valid queries/commands - always allow these
   @valid_short_queries [
-    "help", "test", "viral", "stats", "post", "time", "best",
-    "analyze", "check", "score", "trend", "tips", "seo",
-    "ai", "go", "new", "idea", "edit", "fix", "run",
+    "help",
+    "test",
+    "viral",
+    "stats",
+    "post",
+    "time",
+    "best",
+    "analyze",
+    "check",
+    "score",
+    "trend",
+    "tips",
+    "seo",
+    "ai",
+    "go",
+    "new",
+    "idea",
+    "edit",
+    "fix",
+    "run",
     # Common abbreviations and codes
-    "lol", "wtf", "omg", "404", "api", "url", "seo", "roi",
+    "lol",
+    "wtf",
+    "omg",
+    "404",
+    "api",
+    "url",
+    "seo",
+    "roi",
     # Numbers that might be meaningful
-    "200", "301", "403", "500",
+    "200",
+    "301",
+    "403",
+    "500",
     # Additional common short terms
-    "it", "uk", "us", "eu", "faq", "pdf", "csv", "xml", "json"
+    "it",
+    "uk",
+    "us",
+    "eu",
+    "faq",
+    "pdf",
+    "csv",
+    "xml",
+    "json"
   ]
 
   # Escape sequence patterns
@@ -105,6 +151,7 @@ defmodule Sparkline.Analysis.ValidityGate do
   def validate(content) when is_binary(content) do
     # Check whitelist first - if it's a known valid short query, skip all other checks
     normalized = content |> String.trim() |> String.downcase()
+
     if normalized in @valid_short_queries do
       {:ok, :valid}
     else
@@ -121,12 +168,15 @@ defmodule Sparkline.Analysis.ValidityGate do
     end
   end
 
-  def validate(_), do: {:invalid, %{
-    failure_code: :empty,
-    reason: "No content provided",
-    confidence: 1.0,
-    layer: :deterministic
-  }}
+  def validate(_),
+    do:
+      {:invalid,
+       %{
+         failure_code: :empty,
+         reason: "No content provided",
+         confidence: 1.0,
+         layer: :deterministic
+       }}
 
   @doc """
   Three-tier classification system for content analysis.
@@ -171,7 +221,8 @@ defmodule Sparkline.Analysis.ValidityGate do
       is_nonsense_content?(content) ->
         %{
           classification: :invalid_nonsense,
-          confidence: 0.25,  # Must be ≤ 0.3 per spec
+          # Must be ≤ 0.3 per spec
+          confidence: 0.25,
           failure_code: :nonsensical,
           warnings: [],
           reason: "Content lacks semantic meaning"
@@ -180,6 +231,7 @@ defmodule Sparkline.Analysis.ValidityGate do
       # Step 2: Check for full analysis readiness (automatic overrides)
       is_ready_for_full_analysis?(content) ->
         warnings = if has_low_variety?(content), do: ["low_variety"], else: []
+
         %{
           classification: :valid_full_analysis,
           confidence: 0.8,
@@ -225,13 +277,11 @@ defmodule Sparkline.Analysis.ValidityGate do
       content == "qwfqwfqw afgegweg wfqwefqwe" -> true
       content == "lknklndsgklfnsů\\d?" -> true
       content == "asdfasdfasdf" -> true
-
       # General nonsense patterns
       contains_keyboard_mash?(content) -> true
       is_highly_repetitive?(content) -> true
       has_no_recognizable_words?(content) -> true
       contains_only_escape_sequences?(content) -> true
-
       # Default: not nonsense
       true -> false
     end
@@ -249,22 +299,28 @@ defmodule Sparkline.Analysis.ValidityGate do
     # Automatic overrides - MUST be classified as full analysis
     cond do
       # Multi-sentence natural language
-      has_multiple_sentences?(content) -> true
+      has_multiple_sentences?(content) ->
+        true
 
       # Long-form text with sentence structure
-      char_count > @min_full_analysis_length and has_sentence_structure?(content) -> true
+      char_count > @min_full_analysis_length and has_sentence_structure?(content) ->
+        true
 
       # Marketing/branded copy detection (higher priority than length)
-      is_marketing_content?(content) -> true
+      is_marketing_content?(content) ->
+        true
 
       # Multilingual content (normal for marketing)
-      is_multilingual_content?(content) -> true
+      is_multilingual_content?(content) ->
+        true
 
       # Medium length with semantic richness AND substantial content
-      word_count >= @min_sentence_words and char_count >= 40 and has_semantic_richness?(content) -> true
+      word_count >= @min_sentence_words and char_count >= 40 and has_semantic_richness?(content) ->
+        true
 
       # Default: not ready for full analysis (needs more context)
-      true -> false
+      true ->
+        false
     end
   end
 
@@ -284,7 +340,7 @@ defmodule Sparkline.Analysis.ValidityGate do
   defp has_sentence_structure?(content) do
     # Look for sentence-like patterns
     Regex.match?(~r/[A-Z][^.!?]*[.!?]/, content) or
-    Regex.match?(~r/\w+\s+\w+.*[.!?]/, content)
+      Regex.match?(~r/\w+\s+\w+.*[.!?]/, content)
   end
 
   defp is_marketing_content?(content) do
@@ -318,7 +374,7 @@ defmodule Sparkline.Analysis.ValidityGate do
 
     # At least 80% unique words and some variety
     length(unique_words) >= 3 and
-    (length(unique_words) / length(words)) >= 0.8
+      length(unique_words) / length(words) >= 0.8
   end
 
   defp has_low_variety?(content) do
@@ -327,7 +383,7 @@ defmodule Sparkline.Analysis.ValidityGate do
     unique_words = Enum.uniq(words)
     total_words = length(words)
 
-    total_words > 5 and (length(unique_words) / total_words) < 0.6
+    total_words > 5 and length(unique_words) / total_words < 0.6
   end
 
   # ============================================================================
@@ -340,57 +396,63 @@ defmodule Sparkline.Analysis.ValidityGate do
     cond do
       # Empty or whitespace
       trimmed == "" ->
-        {:invalid, %{
-          failure_code: :empty,
-          reason: "Empty or whitespace-only content",
-          confidence: 1.0,
-          layer: :deterministic
-        }}
+        {:invalid,
+         %{
+           failure_code: :empty,
+           reason: "Empty or whitespace-only content",
+           confidence: 1.0,
+           layer: :deterministic
+         }}
 
       # Too short (whitelist already checked in main validate function)
       String.length(trimmed) < @min_meaningful_length ->
-        {:invalid, %{
-          failure_code: :too_short,
-          reason: "Content too short (< #{@min_meaningful_length} chars)",
-          confidence: 1.0,
-          layer: :deterministic
-        }}
+        {:invalid,
+         %{
+           failure_code: :too_short,
+           reason: "Content too short (< #{@min_meaningful_length} chars)",
+           confidence: 1.0,
+           layer: :deterministic
+         }}
 
       # Contains only escape sequences
       contains_only_escape_sequences?(trimmed) ->
-        {:invalid, %{
-          failure_code: :escape_sequences,
-          reason: "Content consists primarily of escape sequences",
-          confidence: 0.95,
-          layer: :deterministic
-        }}
+        {:invalid,
+         %{
+           failure_code: :escape_sequences,
+           reason: "Content consists primarily of escape sequences",
+           confidence: 0.95,
+           layer: :deterministic
+         }}
 
       # Keyboard mashing patterns
       contains_keyboard_mash?(trimmed) ->
-        {:invalid, %{
-          failure_code: :keyboard_mash,
-          reason: "Keyboard mashing pattern detected",
-          confidence: 0.9,
-          layer: :deterministic
-        }}
+        {:invalid,
+         %{
+           failure_code: :keyboard_mash,
+           reason: "Keyboard mashing pattern detected",
+           confidence: 0.9,
+           layer: :deterministic
+         }}
 
       # Highly repetitive
       is_highly_repetitive?(trimmed) ->
-        {:invalid, %{
-          failure_code: :repetitive,
-          reason: "Highly repetitive character pattern",
-          confidence: 0.95,
-          layer: :deterministic
-        }}
+        {:invalid,
+         %{
+           failure_code: :repetitive,
+           reason: "Highly repetitive character pattern",
+           confidence: 0.95,
+           layer: :deterministic
+         }}
 
       # Low character diversity
       has_low_diversity?(trimmed) ->
-        {:invalid, %{
-          failure_code: :noise,
-          reason: "Insufficient character diversity",
-          confidence: 0.85,
-          layer: :deterministic
-        }}
+        {:invalid,
+         %{
+           failure_code: :noise,
+           reason: "Insufficient character diversity",
+           confidence: 0.85,
+           layer: :deterministic
+         }}
 
       true ->
         {:ok, :valid}
@@ -407,30 +469,33 @@ defmodule Sparkline.Analysis.ValidityGate do
     cond do
       # No recognizable words
       !has_recognizable_words?(normalized) ->
-        {:invalid, %{
-          failure_code: :unclear_intent,
-          reason: "No recognizable words found",
-          confidence: 0.75,
-          layer: :heuristic
-        }}
+        {:invalid,
+         %{
+           failure_code: :unclear_intent,
+           reason: "No recognizable words found",
+           confidence: 0.75,
+           layer: :heuristic
+         }}
 
       # Random character sequences
       is_random_gibberish?(normalized) ->
-        {:invalid, %{
-          failure_code: :random_characters,
-          reason: "Random character sequence without semantic meaning",
-          confidence: 0.8,
-          layer: :heuristic
-        }}
+        {:invalid,
+         %{
+           failure_code: :random_characters,
+           reason: "Random character sequence without semantic meaning",
+           confidence: 0.8,
+           layer: :heuristic
+         }}
 
       # Malformed encoding patterns
       has_malformed_encoding?(normalized) ->
-        {:invalid, %{
-          failure_code: :malformed_encoding,
-          reason: "Malformed or corrupted encoding detected",
-          confidence: 0.85,
-          layer: :heuristic
-        }}
+        {:invalid,
+         %{
+           failure_code: :malformed_encoding,
+           reason: "Malformed or corrupted encoding detected",
+           confidence: 0.85,
+           layer: :heuristic
+         }}
 
       true ->
         {:ok, :valid}
@@ -451,31 +516,35 @@ defmodule Sparkline.Analysis.ValidityGate do
         {:ok, %{"valid" => true, "confidence" => conf}} when conf >= 0.6 ->
           {:ok, :valid}
 
-        {:ok, %{"valid" => false, "confidence" => conf, "failure_code" => code_str, "reason" => reason}} ->
+        {:ok,
+         %{"valid" => false, "confidence" => conf, "failure_code" => code_str, "reason" => reason}} ->
           # Convert string failure_code to atom
-          code = case code_str do
-            "nonsensical" -> :nonsensical
-            "too_short" -> :too_short
-            "noise" -> :noise
-            "unclear_intent" -> :unclear_intent
-            _ -> :unclear_intent
-          end
+          code =
+            case code_str do
+              "nonsensical" -> :nonsensical
+              "too_short" -> :too_short
+              "noise" -> :noise
+              "unclear_intent" -> :unclear_intent
+              _ -> :unclear_intent
+            end
 
-          {:invalid, %{
-            failure_code: code,
-            reason: reason,
-            confidence: conf,
-            layer: :llm
-          }}
+          {:invalid,
+           %{
+             failure_code: code,
+             reason: reason,
+             confidence: conf,
+             layer: :llm
+           }}
 
         {:error, _} ->
           # LLM failure - be conservative, mark as invalid
-          {:invalid, %{
-            failure_code: :unclear_intent,
-            reason: "Content validation uncertain",
-            confidence: 0.5,
-            layer: :llm
-          }}
+          {:invalid,
+           %{
+             failure_code: :unclear_intent,
+             reason: "Content validation uncertain",
+             confidence: 0.5,
+             layer: :llm
+           }}
       end
     else
       {:ok, :valid}
@@ -536,7 +605,7 @@ defmodule Sparkline.Analysis.ValidityGate do
 
     Enum.any?(@keyboard_patterns, fn pattern ->
       String.contains?(normalized, pattern) or
-      String.contains?(normalized, String.reverse(pattern))
+        String.contains?(normalized, String.reverse(pattern))
     end) or has_repeated_short_sequence?(normalized)
   end
 
@@ -675,19 +744,23 @@ defmodule Sparkline.Analysis.ValidityGate do
   defp has_malformed_encoding?(content) do
     # Check for common encoding artifacts
     # Control characters (except common whitespace)
-    has_control_chars = String.contains?(content, [<<0>>, <<1>>, <<2>>, <<3>>, <<4>>, <<5>>, <<6>>, <<7>>, <<8>>])
+    has_control_chars =
+      String.contains?(content, [<<0>>, <<1>>, <<2>>, <<3>>, <<4>>, <<5>>, <<6>>, <<7>>, <<8>>])
 
     # Replacement character
     has_replacement = String.contains?(content, "�")
 
     # Check for unusually high concentration of non-ASCII
     graphemes = String.graphemes(content)
-    non_ascii_count = Enum.count(graphemes, fn char ->
-      case String.to_charlist(char) do
-        [codepoint] -> codepoint > 127
-        _ -> true  # Multi-byte sequences
-      end
-    end)
+
+    non_ascii_count =
+      Enum.count(graphemes, fn char ->
+        case String.to_charlist(char) do
+          [codepoint] -> codepoint > 127
+          # Multi-byte sequences
+          _ -> true
+        end
+      end)
 
     total_length = length(graphemes)
     high_non_ascii = total_length > 5 and non_ascii_count / total_length > 0.8

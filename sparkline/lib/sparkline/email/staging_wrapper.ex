@@ -50,8 +50,12 @@ defmodule Sparkline.Email.StagingWrapper do
   """
   def allowed_emails do
     case System.get_env("STAGING_EMAIL_ALLOWLIST") do
-      nil -> []
-      "" -> []
+      nil ->
+        []
+
+      "" ->
+        []
+
       list ->
         list
         |> String.split(",")
@@ -67,8 +71,12 @@ defmodule Sparkline.Email.StagingWrapper do
   """
   def allowed_domains do
     case System.get_env("STAGING_EMAIL_ALLOWLIST_DOMAINS") do
-      nil -> []
-      "" -> []
+      nil ->
+        []
+
+      "" ->
+        []
+
       list ->
         list
         |> String.split(",")
@@ -91,8 +99,12 @@ defmodule Sparkline.Email.StagingWrapper do
       # Check domain-based allowlist first
       !Enum.empty?(allowed_domains) ->
         domain = extract_domain(normalized_email)
+
         if domain && Enum.member?(allowed_domains, domain) do
-          Logger.debug("[Email] Allowed by domain: #{sanitize_email_log(email)} (domain: #{domain})")
+          Logger.debug(
+            "[Email] Allowed by domain: #{sanitize_email_log(email)} (domain: #{domain})"
+          )
+
           true
         else
           # Check individual email allowlist as fallback
@@ -100,7 +112,10 @@ defmodule Sparkline.Email.StagingWrapper do
             Logger.debug("[Email] Allowed by individual allowlist: #{sanitize_email_log(email)}")
             true
           else
-            Logger.debug("[Email] Blocked (not in domain or email allowlist): #{sanitize_email_log(email)}")
+            Logger.debug(
+              "[Email] Blocked (not in domain or email allowlist): #{sanitize_email_log(email)}"
+            )
+
             false
           end
         end
@@ -116,7 +131,10 @@ defmodule Sparkline.Email.StagingWrapper do
 
       # No allowlists configured at all
       true ->
-        Logger.warning("Neither STAGING_EMAIL_ALLOWLIST_DOMAINS nor STAGING_EMAIL_ALLOWLIST configured - allowing all emails")
+        Logger.warning(
+          "Neither STAGING_EMAIL_ALLOWLIST_DOMAINS nor STAGING_EMAIL_ALLOWLIST configured - allowing all emails"
+        )
+
         true
     end
   end
@@ -131,6 +149,7 @@ defmodule Sparkline.Email.StagingWrapper do
     case String.split(email, "@") do
       [local, domain] when local != "" and domain != "" ->
         String.downcase(domain)
+
       _ ->
         nil
     end
@@ -166,21 +185,30 @@ defmodule Sparkline.Email.StagingWrapper do
             deliver_via_mailgun(to, subject, text, html)
           else
             Logger.info("[Email] Staging blocked (not in allowlist): #{sanitize_email_log(to)}")
-            {:ok, %{"id" => "staging-blocked-#{System.unique_integer([:positive])}",
-                    "message" => "Blocked by allowlist"}}
+
+            {:ok,
+             %{
+               "id" => "staging-blocked-#{System.unique_integer([:positive])}",
+               "message" => "Blocked by allowlist"
+             }}
           end
 
         staging_environment?() ->
           # Staging but email disabled
           Logger.info("[Email] Staging disabled: #{sanitize_email_log(to)}")
-          {:ok, %{"id" => "staging-disabled-#{System.unique_integer([:positive])}",
-                  "message" => "Staging email disabled"}}
+
+          {:ok,
+           %{
+             "id" => "staging-disabled-#{System.unique_integer([:positive])}",
+             "message" => "Staging email disabled"
+           }}
 
         true ->
           # Development/test environment
           Logger.info("[Email] Dev/test mode - not sending to #{sanitize_email_log(to)}")
-          {:ok, %{"id" => "dev-#{System.unique_integer([:positive])}",
-                  "message" => "Development mode"}}
+
+          {:ok,
+           %{"id" => "dev-#{System.unique_integer([:positive])}", "message" => "Development mode"}}
       end
     rescue
       error ->
@@ -193,8 +221,11 @@ defmodule Sparkline.Email.StagingWrapper do
         """)
 
         # Return fake success to prevent 500 errors
-        {:ok, %{"id" => "error-suppressed-#{System.unique_integer([:positive])}",
-                "message" => "Error suppressed for safety"}}
+        {:ok,
+         %{
+           "id" => "error-suppressed-#{System.unique_integer([:positive])}",
+           "message" => "Error suppressed for safety"
+         }}
     end
   end
 
@@ -221,21 +252,26 @@ defmodule Sparkline.Email.StagingWrapper do
         text: text
       ]
 
-      form_data = if html do
-        form_data ++ [html: html]
-      else
-        form_data
-      end
+      form_data =
+        if html do
+          form_data ++ [html: html]
+        else
+          form_data
+        end
 
       # Use Req for HTTP requests (available in the project)
-      response = Req.post(url,
-        auth: {:basic, "api:#{api_key}"},
-        form: form_data
-      )
+      response =
+        Req.post(url,
+          auth: {:basic, "api:#{api_key}"},
+          form: form_data
+        )
 
       case response do
         {:ok, %{status: status, body: body}} when status in 200..299 ->
-          Logger.info("[Email] Successfully sent to #{sanitize_email_log(to)} (status: #{status})")
+          Logger.info(
+            "[Email] Successfully sent to #{sanitize_email_log(to)} (status: #{status})"
+          )
+
           {:ok, body}
 
         {:ok, %{status: status, body: body}} ->
@@ -261,6 +297,7 @@ defmodule Sparkline.Email.StagingWrapper do
       [local, domain] when byte_size(local) > 3 ->
         masked = String.slice(local, 0, 2) <> "***"
         "#{masked}@#{domain}"
+
       _ ->
         "***@***"
     end

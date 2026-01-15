@@ -11,25 +11,28 @@ defmodule SparklineWeb.Controllers.Api.V1.AnalysisJwtImageBypassTest do
 
   setup %{conn: conn} do
     # Create a test user and workspace
-    {:ok, user} = Accounts.create_user(%{
-      email: "test@example.com",
-      password: "Test123!",
-      first_name: "Test",
-      last_name: "User"
-    })
+    {:ok, user} =
+      Accounts.create_user(%{
+        email: "test@example.com",
+        password: "Test123!",
+        first_name: "Test",
+        last_name: "User"
+      })
 
-    {:ok, workspace} = Workspaces.create_workspace(%{
-      name: "Test Workspace",
-      user_id: user.id
-    })
+    {:ok, workspace} =
+      Workspaces.create_workspace(%{
+        name: "Test Workspace",
+        user_id: user.id
+      })
 
     # Generate JWT token for authentication
     {:ok, token, _claims} = SparklineWeb.Auth.Guardian.encode_and_sign(user)
 
-    conn = conn
-    |> put_req_header("authorization", "Bearer #{token}")
-    |> put_req_header("x-workspace-id", workspace.id)
-    |> put_req_header("content-type", "application/json")
+    conn =
+      conn
+      |> put_req_header("authorization", "Bearer #{token}")
+      |> put_req_header("x-workspace-id", workspace.id)
+      |> put_req_header("content-type", "application/json")
 
     %{conn: conn, user: user, workspace: workspace, token: token}
   end
@@ -40,9 +43,10 @@ defmodule SparklineWeb.Controllers.Api.V1.AnalysisJwtImageBypassTest do
         "image_url" => "https://example.com/test-image.png"
       }
 
-      response = conn
-      |> post("/api/v1/analyze_jwt", params)
-      |> json_response(200)
+      response =
+        conn
+        |> post("/api/v1/analyze_jwt", params)
+        |> json_response(200)
 
       # Should NOT be guidance response
       refute get_in(response, ["analysis", "status"]) == "guidance_provided"
@@ -56,15 +60,18 @@ defmodule SparklineWeb.Controllers.Api.V1.AnalysisJwtImageBypassTest do
       # but the key is that it's NOT blocked by validity gate with guidance
     end
 
-    test "image_url with empty content string - should NOT return guidance_provided", %{conn: conn} do
+    test "image_url with empty content string - should NOT return guidance_provided", %{
+      conn: conn
+    } do
       params = %{
         "image_url" => "https://example.com/test-image.png",
         "content" => ""
       }
 
-      response = conn
-      |> post("/api/v1/analyze_jwt", params)
-      |> json_response(200)
+      response =
+        conn
+        |> post("/api/v1/analyze_jwt", params)
+        |> json_response(200)
 
       # Should NOT be guidance response
       refute get_in(response, ["analysis", "status"]) == "guidance_provided"
@@ -80,9 +87,10 @@ defmodule SparklineWeb.Controllers.Api.V1.AnalysisJwtImageBypassTest do
         "content" => "[Image-only content]"
       }
 
-      response = conn
-      |> post("/api/v1/analyze_jwt", params)
-      |> json_response(200)
+      response =
+        conn
+        |> post("/api/v1/analyze_jwt", params)
+        |> json_response(200)
 
       # Should NOT be guidance response
       refute get_in(response, ["analysis", "status"]) == "guidance_provided"
@@ -98,9 +106,10 @@ defmodule SparklineWeb.Controllers.Api.V1.AnalysisJwtImageBypassTest do
         "content" => "   "
       }
 
-      response = conn
-      |> post("/api/v1/analyze_jwt", params)
-      |> json_response(200)
+      response =
+        conn
+        |> post("/api/v1/analyze_jwt", params)
+        |> json_response(200)
 
       # Should NOT be guidance response
       refute get_in(response, ["analysis", "status"]) == "guidance_provided"
@@ -112,14 +121,16 @@ defmodule SparklineWeb.Controllers.Api.V1.AnalysisJwtImageBypassTest do
   end
 
   describe "POST /api/v1/analyze_jwt - normal validation preserved" do
-    test "no image with empty content - should still return guidance_provided (normal behavior)", %{conn: conn} do
+    test "no image with empty content - should still return guidance_provided (normal behavior)",
+         %{conn: conn} do
       params = %{
         "content" => ""
       }
 
-      response = conn
-      |> post("/api/v1/analyze_jwt", params)
-      |> json_response(200)
+      response =
+        conn
+        |> post("/api/v1/analyze_jwt", params)
+        |> json_response(200)
 
       # Should still get guidance for text-only empty content (normal behavior preserved)
       assert get_in(response, ["analysis", "status"]) == "guidance_provided"
@@ -127,15 +138,18 @@ defmodule SparklineWeb.Controllers.Api.V1.AnalysisJwtImageBypassTest do
       assert get_in(response, ["meta", "credits_charged"]) == false
     end
 
-    test "image_url with substantial content - should proceed normally (not bypass)", %{conn: conn} do
+    test "image_url with substantial content - should proceed normally (not bypass)", %{
+      conn: conn
+    } do
       params = %{
         "image_url" => "https://example.com/test-image.png",
         "content" => "Please analyze this image for viral potential on Instagram"
       }
 
-      response = conn
-      |> post("/api/v1/analyze_jwt", params)
-      |> json_response(200)
+      response =
+        conn
+        |> post("/api/v1/analyze_jwt", params)
+        |> json_response(200)
 
       # Should proceed normally (not bypass) since content is substantial
       # The exact response depends on downstream processing, but should not be guidance
@@ -151,9 +165,10 @@ defmodule SparklineWeb.Controllers.Api.V1.AnalysisJwtImageBypassTest do
         "content" => ""
       }
 
-      response = conn
-      |> post("/api/v1/analyze_jwt", params)
-      |> json_response(200)
+      response =
+        conn
+        |> post("/api/v1/analyze_jwt", params)
+        |> json_response(200)
 
       # Should get guidance because image_url is empty (no bypass)
       assert get_in(response, ["analysis", "status"]) == "guidance_provided"

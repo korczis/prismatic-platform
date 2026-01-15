@@ -29,12 +29,12 @@ defmodule SparklineWeb.Api.V1.JwtAnalysisTest do
         })
 
       assert %{
-        "data" => %{
-          "id" => id,
-          "permalink" => permalink,
-          "status" => "pending"
-        }
-      } = json_response(conn, 202)
+               "data" => %{
+                 "id" => id,
+                 "permalink" => permalink,
+                 "status" => "pending"
+               }
+             } = json_response(conn, 202)
 
       # Verify the analysis was created
       assert analysis = Analysis.get_analysis(id)
@@ -80,10 +80,10 @@ defmodule SparklineWeb.Api.V1.JwtAnalysisTest do
         })
 
       assert %{
-        "error" => %{
-          "message" => "Missing X-Workspace-ID header"
-        }
-      } = json_response(conn, 400)
+               "error" => %{
+                 "message" => "Missing X-Workspace-ID header"
+               }
+             } = json_response(conn, 400)
     end
 
     test "returns 403 when user is not member of workspace", %{token: token} do
@@ -101,10 +101,10 @@ defmodule SparklineWeb.Api.V1.JwtAnalysisTest do
         })
 
       assert %{
-        "error" => %{
-          "message" => "User is not a member of this workspace"
-        }
-      } = json_response(conn, 403)
+               "error" => %{
+                 "message" => "User is not a member of this workspace"
+               }
+             } = json_response(conn, 403)
     end
 
     test "returns 401 without JWT authentication" do
@@ -133,12 +133,12 @@ defmodule SparklineWeb.Api.V1.JwtAnalysisTest do
         })
 
       assert %{
-        "data" => %{
-          "id" => id,
-          "permalink" => _permalink,
-          "status" => "pending"
-        }
-      } = json_response(conn, 202)
+               "data" => %{
+                 "id" => id,
+                 "permalink" => _permalink,
+                 "status" => "pending"
+               }
+             } = json_response(conn, 202)
 
       # Verify the analysis was created with correct type
       assert analysis = Analysis.get_analysis(id)
@@ -154,16 +154,17 @@ defmodule SparklineWeb.Api.V1.JwtAnalysisTest do
         |> put_req_header("x-workspace-id", workspace.id)
         |> post(~p"/api/v1/analyze_jwt", %{
           content: "Test content",
-          platform: "threads"  # Should be normalized to "facebook"
+          # Should be normalized to "facebook"
+          platform: "threads"
         })
 
       assert %{
-        "data" => %{
-          "id" => id,
-          "permalink" => _permalink,
-          "status" => "pending"
-        }
-      } = json_response(conn, 202)
+               "data" => %{
+                 "id" => id,
+                 "permalink" => _permalink,
+                 "status" => "pending"
+               }
+             } = json_response(conn, 202)
 
       # Verify platform was normalized
       assert analysis = Analysis.get_analysis(id)

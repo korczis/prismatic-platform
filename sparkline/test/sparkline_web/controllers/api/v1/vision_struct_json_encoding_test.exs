@@ -16,7 +16,6 @@ defmodule SparklineWeb.Api.V1.VisionStructJsonEncodingTest do
         processing_time_ms: 500,
         base_epistemic_confidence: 0.75,
         epistemic_context: %{"key" => "value"},
-
         perception: %{
           text_regions: [%{x: 10, y: 20, text: "Hello"}],
           scene_description: "Test scene",
@@ -25,7 +24,6 @@ defmodule SparklineWeb.Api.V1.VisionStructJsonEncodingTest do
           visual_elements: %{objects: ["cat", "dog"]},
           extracted_content: %{text: "Hello World"}
         },
-
         confidence: %{
           base: 0.75,
           final: 0.85,
@@ -33,14 +31,12 @@ defmodule SparklineWeb.Api.V1.VisionStructJsonEncodingTest do
           provenance: "test",
           transparency_report: "report"
         },
-
         cost: %{
           ocr: Decimal.new("0.01"),
           vision_llm: Decimal.new("0.02"),
           total: Decimal.new("0.03"),
           currency: "USD"
         },
-
         warnings: [
           %{
             type: :low_confidence,
@@ -49,13 +45,11 @@ defmodule SparklineWeb.Api.V1.VisionStructJsonEncodingTest do
             source: :ocr
           }
         ],
-
         recommendations: %{
           for_creators: ["Add more text"],
           for_consumers: ["Verify content"],
           verification_steps: ["Check source"]
         },
-
         timestamp: ~U[2024-01-10 12:00:00Z]
       }
 
@@ -73,7 +67,10 @@ defmodule SparklineWeb.Api.V1.VisionStructJsonEncodingTest do
       assert public_map["base_epistemic_confidence"] == 0.75
 
       # Verify nested structures are preserved (with string keys)
-      assert public_map["perception"]["text_regions"] == [%{"x" => 10, "y" => 20, "text" => "Hello"}]
+      assert public_map["perception"]["text_regions"] == [
+               %{"x" => 10, "y" => 20, "text" => "Hello"}
+             ]
+
       assert public_map["confidence"]["final"] == 0.85
 
       # Verify cost is converted to strings

@@ -113,7 +113,8 @@ defmodule SparklineWeb.Api.V1.AnalysisValidityGateIntegrationTest do
       assert gibberish_response["validation"]["valid"] == false
       assert gibberish_response["validation"]["stage"] == "llm_validation"
       assert gibberish_response["validation"]["failure_code"] in ["nonsensical", "noise"]
-      assert is_nil(gibberish_response["confidence"])  # No analysis performed
+      # No analysis performed
+      assert is_nil(gibberish_response["confidence"])
 
       # Test with valid content
       valid_response =
@@ -129,17 +130,24 @@ defmodule SparklineWeb.Api.V1.AnalysisValidityGateIntegrationTest do
       assert valid_response["validation"]["valid"] == true
       assert valid_response["validation"]["stage"] == "complete"
       assert is_nil(valid_response["validation"]["failure_code"])
-      assert is_nil(valid_response["confidence"])  # No analysis performed
+      # No analysis performed
+      assert is_nil(valid_response["confidence"])
     end
 
     test "handles edge cases in LLM classification", %{conn: conn} do
       edge_cases = [
-        {"", "too_short"},           # Empty string
-        {" ", "too_short"},          # Whitespace only
-        {"a", "too_short"},          # Single character
-        {"!!!!!!", "nonsensical"},   # Only punctuation
-        {"123123123", "noise"},      # Repetitive numbers
-        {"qwerty", "nonsensical"}    # Keyboard pattern
+        # Empty string
+        {"", "too_short"},
+        # Whitespace only
+        {" ", "too_short"},
+        # Single character
+        {"a", "too_short"},
+        # Only punctuation
+        {"!!!!!!", "nonsensical"},
+        # Repetitive numbers
+        {"123123123", "noise"},
+        # Keyboard pattern
+        {"qwerty", "nonsensical"}
       ]
 
       for {content, expected_code} <- edge_cases do
@@ -159,16 +167,19 @@ defmodule SparklineWeb.Api.V1.AnalysisValidityGateIntegrationTest do
         # Some edge cases might be caught by early checks
         if validation["stage"] == "llm_validation" do
           assert validation["failure_code"] == expected_code ||
-                 validation["failure_code"] in ["nonsensical", "noise", "unclear_intent"]
+                   validation["failure_code"] in ["nonsensical", "noise", "unclear_intent"]
         end
       end
     end
 
     test "conservative classification for uncertain content", %{conn: conn} do
       uncertain_content = [
-        "hello qwfqwfqw world",    # Mixed valid and gibberish
-        "the asdfasdf is good",    # Mixed content
-        "nice qqqqq day"           # Some repetition
+        # Mixed valid and gibberish
+        "hello qwfqwfqw world",
+        # Mixed content
+        "the asdfasdf is good",
+        # Some repetition
+        "nice qqqqq day"
       ]
 
       for content <- uncertain_content do
@@ -188,12 +199,14 @@ defmodule SparklineWeb.Api.V1.AnalysisValidityGateIntegrationTest do
 
           # If it made it to LLM validation
           if validation["stage"] == "llm_validation" do
-            assert validation["confidence"] < 0.6  # Below threshold
+            # Below threshold
+            assert validation["confidence"] < 0.6
           end
         else
           # If it passed, ensure high confidence
           json = json_response(response, 200)
           telemetry = json["telemetry"]["validity_gate"]
+
           if telemetry["llm_validation"] do
             assert telemetry["llm_validation"]["confidence"] >= 0.6
           end

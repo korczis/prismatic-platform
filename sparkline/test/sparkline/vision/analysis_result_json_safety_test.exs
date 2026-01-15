@@ -7,24 +7,25 @@ defmodule Sparkline.Vision.AnalysisResultJsonSafetyTest do
       result = AnalysisResult.new()
 
       # Set some test data
-      result = %{result |
-        image_url: "https://example.com/image.jpg",
-        request_id: "test-123",
-        processing_time_ms: 500,
-        confidence: %{
-          base: 0.5,
-          final: 0.8,
-          adjustments: [],
-          provenance: "test",
-          transparency_report: "test report"
-        },
-        cost: %{
-          ocr: Decimal.new("0.01"),
-          vision_llm: Decimal.new("0.02"),
-          total: Decimal.new("0.03"),
-          currency: "USD"
-        },
-        timestamp: ~U[2024-01-10 12:00:00Z]
+      result = %{
+        result
+        | image_url: "https://example.com/image.jpg",
+          request_id: "test-123",
+          processing_time_ms: 500,
+          confidence: %{
+            base: 0.5,
+            final: 0.8,
+            adjustments: [],
+            provenance: "test",
+            transparency_report: "test report"
+          },
+          cost: %{
+            ocr: Decimal.new("0.01"),
+            vision_llm: Decimal.new("0.02"),
+            total: Decimal.new("0.03"),
+            currency: "USD"
+          },
+          timestamp: ~U[2024-01-10 12:00:00Z]
       }
 
       # Convert to public map

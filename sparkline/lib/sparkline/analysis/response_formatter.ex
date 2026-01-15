@@ -212,6 +212,10 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   defp build_meta(input, result, warnings) do
     vision_meta = build_vision_metadata(input, result)
 
+    # Count total counterfactuals
+    scenarios = get_in(result, [:counterfactuals, :scenarios]) || []
+    counterfactuals_total = length(scenarios)
+
     %{
       engine_version: "1.3.0",
       request_id: input.request_id,
@@ -222,7 +226,8 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       input_type: fix_input_type(input, vision_meta),
       vision_analyzed: Map.get(vision_meta, :analyzed, false),
       vision: vision_meta,
-      warnings: warnings
+      warnings: warnings,
+      counterfactuals_total: counterfactuals_total
     }
   end
 
@@ -334,7 +339,9 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         if virality_scores do
           Logger.debug("Found virality_scores: #{inspect(virality_scores, limit: :infinity)}")
         else
-          Logger.debug("No virality_scores found in trait_analysis: #{inspect(Map.keys(trait_analysis))}")
+          Logger.debug(
+            "No virality_scores found in trait_analysis: #{inspect(Map.keys(trait_analysis))}"
+          )
         end
 
         # Build properly structured analysis traits
@@ -344,25 +351,43 @@ defmodule Sparkline.Analysis.ResponseFormatter do
           # Also include the main viral_potential as virality_score for backward compatibility
           virality_score: get_in(virality_scores, [:viral_potential]),
           # Extract trait categories from trait profile
-          personality_traits: extract_trait_category(trait_profile, [
-            :openness, :conscientiousness, :extraversion, :agreeableness, :neuroticism
-          ]),
-          communication_traits: extract_trait_category(trait_profile, [
-            :assertiveness, :enthusiasm, :warmth
-          ]),
-          cognitive_traits: extract_trait_category(trait_profile, [
-            :analytical_thinking, :creativity, :curiosity
-          ]),
-          social_traits: extract_trait_category(trait_profile, [
-            :social_confidence, :empathy, :leadership
-          ]),
+          personality_traits:
+            extract_trait_category(trait_profile, [
+              :openness,
+              :conscientiousness,
+              :extraversion,
+              :agreeableness,
+              :neuroticism
+            ]),
+          communication_traits:
+            extract_trait_category(trait_profile, [
+              :assertiveness,
+              :enthusiasm,
+              :warmth
+            ]),
+          cognitive_traits:
+            extract_trait_category(trait_profile, [
+              :analytical_thinking,
+              :creativity,
+              :curiosity
+            ]),
+          social_traits:
+            extract_trait_category(trait_profile, [
+              :social_confidence,
+              :empathy,
+              :leadership
+            ]),
           dominant_traits: extract_dominant_traits(trait_profile),
           trait_confidence: calculate_trait_confidence(trait_profile),
           # Include debug information if available
           debug: %{
             status: Map.get(trait_analysis, :status),
             method: Map.get(trait_analysis, :method),
-            modality_count: if(virality_scores, do: map_size(Map.get(virality_scores, :modality_scores, %{})), else: 0),
+            modality_count:
+              if(virality_scores,
+                do: map_size(Map.get(virality_scores, :modality_scores, %{})),
+                else: 0
+              ),
             active_modalities: Map.get(virality_scores, :active_modalities, 0)
           }
         }
@@ -375,6 +400,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     trait_names
     |> Enum.reduce(%{}, fn trait_name, acc ->
       value = Map.get(trait_profile, trait_name)
+
       if value && is_number(value) do
         Map.put(acc, trait_name, Float.round(value, 2))
       else
@@ -409,18 +435,30 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     cond do
       trait in [:openness, :conscientiousness, :extraversion, :agreeableness, :neuroticism] ->
         "personality"
+
       trait in [:assertiveness, :enthusiasm, :warmth] ->
         "communication"
+
       trait in [:analytical_thinking, :creativity, :curiosity] ->
         "cognitive"
+
       trait in [:social_confidence, :empathy, :leadership] ->
         "social"
+
       trait in [:achievement_orientation, :persistence, :risk_taking] ->
         "task"
+
       trait in [:storytelling, :humor, :metaphor_usage, :wisdom_expression] ->
         "content_shareability"
-      trait in [:question_formulation, :alternative_consideration, :problem_reframing, :creative_risk_taking] ->
+
+      trait in [
+        :question_formulation,
+        :alternative_consideration,
+        :problem_reframing,
+        :creative_risk_taking
+      ] ->
         "engagement_triggers"
+
       true ->
         "other"
     end
@@ -434,6 +472,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
 
     if length(numeric_values) >= 3 do
       mean = Enum.sum(numeric_values) / length(numeric_values)
+
       variance =
         Enum.reduce(numeric_values, 0, fn v, acc ->
           acc + :math.pow(v - mean, 2)

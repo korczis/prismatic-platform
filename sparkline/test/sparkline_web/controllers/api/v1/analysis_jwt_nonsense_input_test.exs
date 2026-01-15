@@ -24,11 +24,12 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtNonsenseInputTest do
     {:ok, _membership} = Sparkline.Workspace.create_membership(workspace, user, "owner")
 
     # Add credits to the workspace for testing
-    {:ok, _} = Sparkline.Billing.CreditLedgerRepository.add_credit(
-      workspace.id,
-      10,
-      "Test setup credits"
-    )
+    {:ok, _} =
+      Sparkline.Billing.CreditLedgerRepository.add_credit(
+        workspace.id,
+        10,
+        "Test setup credits"
+      )
 
     # Generate JWT token for user
     {:ok, token, _claims} = Auth.Guardian.encode_and_sign(user)
@@ -114,7 +115,15 @@ defmodule SparklineWeb.Api.V1.AnalysisJwtNonsenseInputTest do
 
       # Should return HTTP 200 OK with real analysis
       assert %{"analysis" => analysis} = json_response(conn, 200)
-      assert analysis["decision"] in ["post", "review", "no-post", "needs_revision", "do_not_post"]
+
+      assert analysis["decision"] in [
+               "post",
+               "review",
+               "no-post",
+               "needs_revision",
+               "do_not_post"
+             ]
+
       # Should NOT have epistemic_status of "nonsense_input"
       refute analysis["epistemic_status"] == "nonsense_input"
     end

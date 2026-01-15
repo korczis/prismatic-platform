@@ -402,8 +402,12 @@ defmodule SparklineWeb.Api.V1.AuthController do
             # Build confirmation URL
             base_url =
               case System.get_env("ENVIRONMENT") do
-                "staging" -> "sparkline-staging.fly.dev"
-                _ -> Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] || "sparkline.fly.dev"
+                "staging" ->
+                  "sparkline-staging.fly.dev"
+
+                _ ->
+                  Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] ||
+                    "sparkline.fly.dev"
               end
 
             confirmation_url = "https://#{base_url}/api/v1/auth/confirm?token=#{encoded_token}"
@@ -502,8 +506,10 @@ defmodule SparklineWeb.Api.V1.AuthController do
         System.get_env("MIX_ENV") == "staging" || System.get_env("ENVIRONMENT") == "staging" ->
           "sparkline-staging.fly.dev"
 
-        System.get_env("MIX_ENV") in ["prod", "production"] || System.get_env("ENVIRONMENT") == "production" ->
-          Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] || "sparkline.fly.dev"
+        System.get_env("MIX_ENV") in ["prod", "production"] ||
+            System.get_env("ENVIRONMENT") == "production" ->
+          Application.get_env(:sparkline, SparklineWeb.Endpoint)[:url][:host] ||
+            "sparkline.fly.dev"
 
         true ->
           "localhost:4002"
@@ -525,7 +531,8 @@ defmodule SparklineWeb.Api.V1.AuthController do
         {:error, error} ->
           require Logger
           Logger.error("Failed to generate confirmation token: #{inspect(error)}")
-          :ok  # Still return :ok to allow registration
+          # Still return :ok to allow registration
+          :ok
       end
     rescue
       error ->
@@ -552,11 +559,12 @@ defmodule SparklineWeb.Api.V1.AuthController do
     configured_url = Application.get_env(:sparkline, :frontend_url)
 
     # If config is nil or empty, check environment variable directly
-    url = if configured_url && configured_url != "" do
-      configured_url
-    else
-      System.get_env("FRONTEND_URL")
-    end
+    url =
+      if configured_url && configured_url != "" do
+        configured_url
+      else
+        System.get_env("FRONTEND_URL")
+      end
 
     # Final fallback if neither config nor env var is set
     if url && url != "" do

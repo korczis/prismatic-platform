@@ -57,8 +57,10 @@ defmodule Mix.Tasks.Billing.UpdateStagingPackages do
       provider,
       environment,
       "starter",
-      49,     # New credits
-      1900,   # New price ($19.00)
+      # New credits
+      49,
+      # New price ($19.00)
+      1900,
       dry_run
     )
 
@@ -67,8 +69,10 @@ defmodule Mix.Tasks.Billing.UpdateStagingPackages do
       provider,
       environment,
       "pro",
-      119,    # New credits
-      3900,   # New price ($39.00)
+      # New credits
+      119,
+      # New price ($39.00)
+      3900,
       dry_run
     )
 
@@ -84,11 +88,12 @@ defmodule Mix.Tasks.Billing.UpdateStagingPackages do
     Mix.shell().info("\n📦 Updating #{package_id} package...")
 
     # Find existing mappings
-    mappings = ProviderProductMapping.list_mappings(
-      provider,
-      environment,
-      package_id: package_id
-    )
+    mappings =
+      ProviderProductMapping.list_mappings(
+        provider,
+        environment,
+        package_id: package_id
+      )
 
     if Enum.empty?(mappings) do
       Mix.shell().warn("   ⚠️  No existing mapping found for #{package_id}")
@@ -105,11 +110,16 @@ defmodule Mix.Tasks.Billing.UpdateStagingPackages do
           attrs = %{
             credits: new_credits,
             price_cents: new_price_cents,
-            metadata: Map.merge(mapping.metadata || %{}, %{
-              "features" => ["#{new_credits} analysis credits", "Priority support", "Advanced API access"],
-              "updated_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
-              "updated_by" => "staging_package_update"
-            })
+            metadata:
+              Map.merge(mapping.metadata || %{}, %{
+                "features" => [
+                  "#{new_credits} analysis credits",
+                  "Priority support",
+                  "Advanced API access"
+                ],
+                "updated_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+                "updated_by" => "staging_package_update"
+              })
           }
 
           changeset = ProviderProductMapping.changeset(mapping, attrs)
@@ -152,6 +162,7 @@ defmodule Mix.Tasks.Billing.UpdateStagingPackages do
   end
 
   defp mask_database_url(nil), do: nil
+
   defp mask_database_url(url) do
     if String.contains?(url, "staging") do
       "***staging-db***"
@@ -170,9 +181,15 @@ defmodule Mix.Tasks.Billing.UpdateStagingPackages do
     config = Application.get_env(:sparkline, :dodo, [])
 
     case config[:environment] do
-      :production -> "production"
-      :sandbox -> "sandbox"
-      :test -> "test"
+      :production ->
+        "production"
+
+      :sandbox ->
+        "sandbox"
+
+      :test ->
+        "test"
+
       nil ->
         cond do
           System.get_env("FLY_APP_NAME") != nil -> "production"

@@ -241,9 +241,11 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     # Use different pricing for staging vs production
     {credits, price_cents} =
       if is_staging do
-        {49, 1900}  # Staging: $19 USD → 49 Credits
+        # Staging: $19 USD → 49 Credits
+        {49, 1900}
       else
-        {6, 1000}   # Production/Default: $10 USD → 6 Credits
+        # Production/Default: $10 USD → 6 Credits
+        {6, 1000}
       end
 
     %{
@@ -273,9 +275,11 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     # Use different pricing for staging vs production
     {credits, price_cents} =
       if is_staging do
-        {119, 3900}  # Staging: $39 USD → 119 Credits
+        # Staging: $39 USD → 119 Credits
+        {119, 3900}
       else
-        {25, 3000}   # Production/Default: $30 USD → 25 Credits
+        # Production/Default: $30 USD → 25 Credits
+        {25, 3000}
       end
 
     %{

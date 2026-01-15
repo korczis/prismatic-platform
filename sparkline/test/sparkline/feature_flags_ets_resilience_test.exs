@@ -21,11 +21,12 @@ defmodule Sparkline.FeatureFlagsETSResilienceTest do
       assert table_info[:protection] == :public
 
       # Create a different process and verify it can write to the table
-      task = Task.async(fn ->
-        # This should work because the table is public
-        :ets.insert(:feature_flags, {:test_flag_from_task, %{enabled: true}})
-        :ets.lookup(:feature_flags, :test_flag_from_task)
-      end)
+      task =
+        Task.async(fn ->
+          # This should work because the table is public
+          :ets.insert(:feature_flags, {:test_flag_from_task, %{enabled: true}})
+          :ets.lookup(:feature_flags, :test_flag_from_task)
+        end)
 
       assert [{:test_flag_from_task, %{enabled: true}}] = Task.await(task)
 
@@ -91,15 +92,16 @@ defmodule Sparkline.FeatureFlagsETSResilienceTest do
 
       # Second creation without our fix would raise ArgumentError
       # With our fix pattern, we check first
-      result = case :ets.whereis(table_name) do
-        :undefined ->
-          # Table doesn't exist, create it
-          :ets.new(table_name, [:set, :protected, :named_table])
+      result =
+        case :ets.whereis(table_name) do
+          :undefined ->
+            # Table doesn't exist, create it
+            :ets.new(table_name, [:set, :protected, :named_table])
 
-        _tid ->
-          # Table exists, reuse it
-          table_name
-      end
+          _tid ->
+            # Table exists, reuse it
+            table_name
+        end
 
       # Should return the table name, not crash
       assert result == table_name
