@@ -51,8 +51,8 @@ defmodule SparklineWeb.Integration.Api.V1.SparklineAnalyzeIntegrationTest do
       assert summary["platforms_analyzed"]
 
       # Verify epistemic analysis
-      assert result["epistemic_analysis"]
-      epistemic = result["epistemic_analysis"]
+      assert result["epistemic"]
+      epistemic = result["epistemic"]
       assert epistemic["confidence_reasoning"]
       assert epistemic["epistemic_status"]
 

@@ -14,7 +14,8 @@ defmodule Sparkline.Analysis.Analyzer do
     ClaudeIntegration,
     CoreContract,
     CoreEngine,
-    ContentModeClassifier
+    ContentModeClassifier,
+    ResponseFormatter
   }
 
   alias Sparkline.Vision
@@ -250,7 +251,26 @@ defmodule Sparkline.Analysis.Analyzer do
         try do
           # 8 second timeout for CORE mode
           result = Task.await(task, 8000)
-          {:ok, result}
+
+          # CRITICAL FIX: Use ResponseFormatter to generate canonical output
+          # This ensures async pipeline produces same structure as sync
+          input = %Sparkline.Analysis.Input{
+            content: analysis.input_content,
+            image_url: analysis.input_metadata["image_url"],
+            input_type: String.to_atom(analysis.input_type || "text"),
+            platform: analysis.input_metadata["platform"] || "x",
+            timing: analysis.input_metadata["timing"],
+            input_metadata: analysis.input_metadata,
+            has_image: analysis.input_type in ["image", "combined"],
+            request_id: analysis.id
+          }
+
+          # Format response with canonical structure (including explanations, debug_available, etc)
+          # Extract interpret flag from analysis metadata (for parity with sync endpoint)
+          interpret = Map.get(analysis.metadata, "interpret", false)
+          formatted_result = ResponseFormatter.format_response(result, input, interpret)
+
+          {:ok, formatted_result}
         catch
           :exit, {:timeout, _} ->
             {:error, "CORE analysis timeout (8s limit)"}
@@ -478,6 +498,7 @@ defmodule Sparkline.Analysis.Analyzer do
         _ ->
           []
       end
+
     existing_warnings = result[:epistemic_warnings] || []
 
     result

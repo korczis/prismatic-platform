@@ -85,8 +85,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       top_signals: render_top_signals(result),
       recommendations: result["recommendations"],
 
-      # Epistemic analysis
-      epistemic_analysis: render_epistemic(result["epistemic"]),
+      # Epistemic analysis - PRESERVE CANONICAL FIELD NAMES
+      epistemic: render_epistemic(result["epistemic"]),
       epistemic_split: render_epistemic_split(result["epistemic_split"]),
 
       # Platform optimization
@@ -345,18 +345,22 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     platform_intelligence = result["platform_intelligence"] || %{}
 
     # CANONICAL FIX: Check for both legacy and new decision gates fields
-    decision_gates = result["platform_decision_gates"] ||
-                    result["decision_gates"] ||
-                    platform_intelligence["decision_gates"] ||
-                    %{}
+    decision_gates =
+      result["platform_decision_gates"] ||
+        result["decision_gates"] ||
+        platform_intelligence["decision_gates"] ||
+        %{}
 
     platform_recommendations = result["platform_recommendations"] || %{}
 
-    # Check if we have decision gates data
-    has_decision_gates = map_size(decision_gates) > 0
-
-    # Extract platform scores if available
+    # Extract platform scores if available (this also filters out empty gates)
     platform_scores = extract_platform_scores(decision_gates, result)
+
+    # Normalized gates (filters out empty/placeholder gates)
+    normalized_gates = normalize_decision_gates(decision_gates)
+
+    # Check if we have MEANINGFUL decision gates data after filtering
+    has_decision_gates = map_size(normalized_gates) > 0
 
     # Build platform intelligence response (JSON-normalized)
     %{
@@ -370,10 +374,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       decision_gates_available: has_decision_gates,
       platform_gates_mode: if(has_decision_gates, do: "decision_gates", else: "legacy"),
       decision_gates_summary: build_decision_gates_summary(decision_gates, result),
-      decision_gates: normalize_decision_gates(decision_gates),
+      decision_gates: normalized_gates,
       platform_scores: platform_scores,
-      cross_posting_strategy: result["cross_posting_strategy"] ||
-                             extract_cross_posting_strategy(platform_scores)
+      cross_posting_strategy:
+        result["cross_posting_strategy"] ||
+          extract_cross_posting_strategy(platform_scores)
     }
   end
 
@@ -381,22 +386,56 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   # Extract best platform from decision gates
   defp extract_best_platform(decision_gates) when map_size(decision_gates) > 0 do
-    # Find platform with highest probability/score
-    decision_gates
-    |> Enum.max_by(
-      fn {_platform, gate_data} ->
-        cond do
-          is_map(gate_data) -> gate_data["probability"] || gate_data[:probability] || 0.0
-          is_number(gate_data) -> gate_data
-          true -> 0.0
+    # Extract platforms from nested structure if present
+    platforms_data = decision_gates["platforms"] || decision_gates
+
+    # Filter out gates with nil/empty data first
+    valid_gates =
+      platforms_data
+      |> Enum.filter(fn {_platform, gate_data} ->
+        case gate_data do
+          data when is_map(data) ->
+            # Gate must have meaningful data (gate_pass_probability or probability or score that's not nil/0)
+            gate_prob = data["gate_pass_probability"] || data[:gate_pass_probability]
+            prob = data["probability"] || data[:probability]
+            score = data["score"] || data[:score]
+
+            (is_number(gate_prob) && gate_prob > 0) ||
+              (is_number(prob) && prob > 0) ||
+              (is_number(score) && score > 0)
+
+          value when is_number(value) ->
+            value > 0
+
+          _ ->
+            false
         end
-      end,
-      fn -> nil end
-    )
-    |> case do
-      {platform, _} when is_binary(platform) -> platform
-      {platform, _} when is_atom(platform) -> Atom.to_string(platform)
-      _ -> nil
+      end)
+
+    # Only extract best if we have valid gates
+    if length(valid_gates) > 0 do
+      valid_gates
+      |> Enum.max_by(fn {_platform, gate_data} ->
+        cond do
+          is_map(gate_data) ->
+            gate_data["gate_pass_probability"] || gate_data[:gate_pass_probability] ||
+              gate_data["probability"] || gate_data[:probability] ||
+              gate_data["score"] || gate_data[:score] || 0.0
+
+          is_number(gate_data) ->
+            gate_data
+
+          true ->
+            0.0
+        end
+      end)
+      |> case do
+        {platform, _} when is_binary(platform) -> platform
+        {platform, _} when is_atom(platform) -> Atom.to_string(platform)
+        _ -> nil
+      end
+    else
+      nil
     end
   end
 
@@ -405,57 +444,123 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   # Build decision gates summary
   defp build_decision_gates_summary(decision_gates, result)
        when map_size(decision_gates) > 0 do
-    best_platform = extract_best_platform(decision_gates)
+    # Check if we have the new structure with summary
+    if Map.has_key?(decision_gates, "summary") do
+      # Use the pre-computed summary from PlatformGates module
+      summary = decision_gates["summary"]
 
-    best_platform_probability =
+      %{
+        best_platform:
+          normalize_platform_value(summary["best_platform"] || summary[:best_platform]),
+        best_platform_probability:
+          summary["best_platform_probability"] || summary[:best_platform_probability] || 0.0,
+        average_gate_probability:
+          summary["average_gate_probability"] || summary[:average_gate_probability],
+        viral_potential_detected:
+          summary["viral_potential_detected"] || summary[:viral_potential_detected] || false,
+        recommended_platforms:
+          normalize_platform_list(
+            summary["recommended_platforms"] || summary[:recommended_platforms] || []
+          )
+      }
+    else
+      # Legacy fallback - compute from gates
+      best_platform = extract_best_platform(decision_gates)
+
       if best_platform do
+        platforms_data = decision_gates["platforms"] || decision_gates
         # Try string key first, then existing atom to prevent atom table exhaustion
         gate_data =
-          decision_gates[best_platform] ||
+          platforms_data[best_platform] ||
             try do
-              decision_gates[String.to_existing_atom(best_platform)]
+              platforms_data[String.to_existing_atom(best_platform)]
             rescue
               ArgumentError -> nil
             end
 
-        cond do
-          is_map(gate_data) -> gate_data["probability"] || gate_data[:probability] || 0.0
-          is_number(gate_data) -> gate_data
-          true -> 0.0
-        end
+        best_platform_probability =
+          cond do
+            is_map(gate_data) ->
+              gate_data["gate_pass_probability"] || gate_data[:gate_pass_probability] ||
+                gate_data["probability"] || gate_data[:probability] || 0.0
+
+            is_number(gate_data) ->
+              gate_data
+
+            true ->
+              0.0
+          end
+
+        viral_potential_detected =
+          result["viral_potential"] != nil ||
+            (is_map(result["distribution_simulation"]) &&
+               (result["distribution_simulation"]["viral_probability"] ||
+                  result["distribution_simulation"][:viral_probability]) != nil)
+
+        %{
+          best_platform: best_platform,
+          best_platform_probability: best_platform_probability,
+          viral_potential_detected: viral_potential_detected
+        }
       else
-        0.0
+        # No valid gates, return minimal summary or nil
+        nil
       end
-
-    viral_potential_detected =
-      result["viral_potential"] != nil ||
-        (is_map(result["distribution_simulation"]) &&
-           (result["distribution_simulation"]["viral_probability"] ||
-              result["distribution_simulation"][:viral_probability]) != nil)
-
-    %{
-      best_platform: best_platform,
-      best_platform_probability: best_platform_probability,
-      viral_potential_detected: viral_potential_detected
-    }
+    end
   end
 
   defp build_decision_gates_summary(_, _), do: nil
 
+  # Helper to normalize platform list
+  defp normalize_platform_list(platforms) when is_list(platforms) do
+    Enum.map(platforms, &normalize_platform_value/1)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp normalize_platform_list(_), do: []
+
   # Normalize decision gates to JSON-safe format (string keys, no atoms)
   defp normalize_decision_gates(decision_gates) when is_map(decision_gates) do
-    decision_gates
+    # Extract platforms from nested structure (new format from PlatformGates module)
+    # Structure is: %{"platforms" => %{"x" => %{...}, "facebook" => %{...}}}
+    platforms_data = decision_gates["platforms"] || decision_gates
+
+    platforms_data
     |> Enum.map(fn {platform, gate_data} ->
       platform_key = if is_atom(platform), do: Atom.to_string(platform), else: platform
 
       gate_value =
         case gate_data do
           data when is_map(data) ->
+            # Extract CANONICAL gate fields from PlatformGates module
+            # Helper to get boolean value with proper fallback
+            get_bool = fn key1, key2 ->
+              case data[key1] do
+                nil -> data[key2]
+                val -> val
+              end
+            end
+
             %{
-              "probability" => data["probability"] || data[:probability],
-              "score" => data["score"] || data[:score],
+              "gate_pass_probability" =>
+                data["gate_pass_probability"] || data[:gate_pass_probability],
               "gate_type" => normalize_gate_type(data["gate_type"] || data[:gate_type]),
-              "passed" => data["passed"] || data[:passed],
+              "threshold" => data["threshold"] || data[:threshold],
+              "measured_value" => data["measured_value"] || data[:measured_value],
+              "passes_gate" => get_bool.("passes_gate", :passes_gate),
+              "expected_reach_multiplier" =>
+                data["expected_reach_multiplier"] || data[:expected_reach_multiplier],
+              "notes" => data["notes"] || data[:notes],
+              # Legacy field mapping for backward compatibility
+              "probability" =>
+                data["gate_pass_probability"] || data[:gate_pass_probability] ||
+                  data["probability"] || data[:probability],
+              "score" => data["score"] || data[:score],
+              "passed" =>
+                case get_bool.("passes_gate", :passes_gate) do
+                  nil -> get_bool.("passed", :passed)
+                  val -> val
+                end,
               "reasons" => data["reasons"] || data[:reasons] || []
             }
             |> Enum.reject(fn {_, v} -> is_nil(v) end)
@@ -470,17 +575,31 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
       {platform_key, gate_value}
     end)
+    # Filter out completely empty gates (placeholder contamination)
+    |> Enum.reject(fn {_, gate_value} ->
+      # Filter out gates with only empty reasons
+      # Filter out gates with zero scores and empty reasons
+      map_size(gate_value) == 0 ||
+        (map_size(gate_value) == 1 && Map.has_key?(gate_value, "reasons") &&
+           gate_value["reasons"] == []) ||
+        (Map.get(gate_value, "score") == 0 && Map.get(gate_value, "reasons", []) == [] &&
+           map_size(gate_value) <= 2)
+    end)
     |> Map.new()
   end
 
   defp normalize_decision_gates(_), do: %{}
 
   # Normalize gate_type (convert atom to string)
+  # Handle nil explicitly before atom conversion
+  defp normalize_gate_type(nil), do: nil
   defp normalize_gate_type(gate_type) when is_atom(gate_type), do: Atom.to_string(gate_type)
   defp normalize_gate_type(gate_type) when is_binary(gate_type), do: gate_type
   defp normalize_gate_type(_), do: nil
 
   # Normalize platform value (ensure string)
+  # Handle nil explicitly before atom conversion
+  defp normalize_platform_value(nil), do: nil
   defp normalize_platform_value(platform) when is_atom(platform), do: Atom.to_string(platform)
   defp normalize_platform_value(platform) when is_binary(platform), do: platform
   defp normalize_platform_value(_), do: nil
@@ -496,11 +615,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       virality_scores = trait_data["virality_scores"] || trait_data[:virality_scores] || %{}
 
       # Try to extract viral_potential from multiple possible locations
+      # First check virality_scores.viral_potential (the correct location)
+      # Fallback to legacy fields for backward compatibility
       virality_score =
-        # First check virality_scores.viral_potential (the correct location)
         virality_scores["viral_potential"] ||
           virality_scores[:viral_potential] ||
-          # Fallback to legacy fields for backward compatibility
           trait_data["virality_score"] ||
           trait_data[:virality_score] ||
           trait_data["viral_potential"] ||
@@ -647,28 +766,23 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp normalize_virality_scores(virality_scores) when is_map(virality_scores) do
     # Normalize the complete virality scores structure
     %{
-      viral_potential: normalize_trait_score(
-        virality_scores["viral_potential"] || virality_scores[:viral_potential]
-      ),
-      subscores: normalize_subscores(
-        virality_scores["subscores"] || virality_scores[:subscores]
-      ),
-      reach_score: normalize_trait_score(
-        virality_scores["reach_score"] || virality_scores[:reach_score]
-      ),
-      share_score: normalize_trait_score(
-        virality_scores["share_score"] || virality_scores[:share_score]
-      ),
-      comment_score: normalize_trait_score(
-        virality_scores["comment_score"] || virality_scores[:comment_score]
-      ),
-      risk_score: normalize_trait_score(
-        virality_scores["risk_score"] || virality_scores[:risk_score]
-      ),
-      confidence: normalize_trait_score(
-        virality_scores["confidence"] || virality_scores[:confidence]
-      ),
-      dominant_category: virality_scores["dominant_category"] || virality_scores[:dominant_category]
+      viral_potential:
+        normalize_trait_score(
+          virality_scores["viral_potential"] || virality_scores[:viral_potential]
+        ),
+      subscores: normalize_subscores(virality_scores["subscores"] || virality_scores[:subscores]),
+      reach_score:
+        normalize_trait_score(virality_scores["reach_score"] || virality_scores[:reach_score]),
+      share_score:
+        normalize_trait_score(virality_scores["share_score"] || virality_scores[:share_score]),
+      comment_score:
+        normalize_trait_score(virality_scores["comment_score"] || virality_scores[:comment_score]),
+      risk_score:
+        normalize_trait_score(virality_scores["risk_score"] || virality_scores[:risk_score]),
+      confidence:
+        normalize_trait_score(virality_scores["confidence"] || virality_scores[:confidence]),
+      dominant_category:
+        virality_scores["dominant_category"] || virality_scores[:dominant_category]
     }
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Map.new()
@@ -680,18 +794,18 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   defp normalize_subscores(subscores) when is_map(subscores) do
     %{
-      emotional_contagion: normalize_trait_score(
-        subscores["emotional_contagion"] || subscores[:emotional_contagion]
-      ),
-      social_amplification: normalize_trait_score(
-        subscores["social_amplification"] || subscores[:social_amplification]
-      ),
-      content_shareability: normalize_trait_score(
-        subscores["content_shareability"] || subscores[:content_shareability]
-      ),
-      engagement_triggers: normalize_trait_score(
-        subscores["engagement_triggers"] || subscores[:engagement_triggers]
-      )
+      emotional_contagion:
+        normalize_trait_score(subscores["emotional_contagion"] || subscores[:emotional_contagion]),
+      social_amplification:
+        normalize_trait_score(
+          subscores["social_amplification"] || subscores[:social_amplification]
+        ),
+      content_shareability:
+        normalize_trait_score(
+          subscores["content_shareability"] || subscores[:content_shareability]
+        ),
+      engagement_triggers:
+        normalize_trait_score(subscores["engagement_triggers"] || subscores[:engagement_triggers])
     }
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Map.new()
@@ -772,7 +886,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
     if length(signals) > 0 do
       "Analysis detected #{length(signals)} signals affecting content performance. " <>
-      "Epistemic confidence: #{epistemic["confidence"] || "unknown"}."
+        "Epistemic confidence: #{epistemic["confidence"] || "unknown"}."
     else
       "Standard content pattern detected with typical engagement characteristics."
     end
@@ -785,8 +899,9 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
     if length(scenarios) > 0 do
       top_scenario = List.first(scenarios) || %{}
+
       "Primary limitation: #{top_scenario["description"] || "suboptimal timing/format"}. " <>
-      "Potential improvement: #{format_percentage(top_scenario["predicted_improvement"])}."
+        "Potential improvement: #{format_percentage(top_scenario["predicted_improvement"])}."
     else
       "No significant limitations detected. Content is well-optimized for the platform."
     end
@@ -805,9 +920,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   end
 
   defp format_percentage(nil), do: "N/A"
+
   defp format_percentage(value) when is_number(value) do
     "#{Float.round(value * 100, 1)}%"
   end
+
   defp format_percentage(_), do: "N/A"
 
   # Extract platform scores from decision gates or result
@@ -815,36 +932,51 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # Try to extract from platforms sub-key (new format)
     platforms = decision_gates["platforms"] || %{}
 
-    if map_size(platforms) > 0 do
-      Enum.map(platforms, fn {platform, data} ->
-        score = data["gate_pass_probability"] || data["probability"] || data["score"] || 0.0
-        {normalize_platform_value(platform), score}
-      end)
-      |> Map.new()
-    else
-      # Fallback to legacy format
-      Enum.map(decision_gates, fn {platform, score} ->
-        value = case score do
-          s when is_number(s) -> s
-          s when is_map(s) -> s["probability"] || s["score"] || 0.0
-          _ -> 0.0
-        end
-        {normalize_platform_value(platform), value}
-      end)
-      |> Map.new()
-    end
+    scores =
+      if map_size(platforms) > 0 do
+        platforms
+        |> Enum.map(fn {platform, data} ->
+          score = data["gate_pass_probability"] || data["probability"] || data["score"] || 0.0
+          {normalize_platform_value(platform), score}
+        end)
+        # Filter out 0 scores
+        |> Enum.filter(fn {_platform, score} -> score > 0 end)
+        |> Map.new()
+      else
+        # Fallback to legacy format
+        decision_gates
+        |> Enum.map(fn {platform, gate_data} ->
+          value =
+            case gate_data do
+              s when is_number(s) -> s
+              s when is_map(s) -> s["probability"] || s["score"] || 0.0
+              _ -> 0.0
+            end
+
+          {normalize_platform_value(platform), value}
+        end)
+        # Filter out 0 scores
+        |> Enum.filter(fn {_platform, score} -> score > 0 end)
+        |> Map.new()
+      end
+
+    # Only return scores if we have valid data
+    if map_size(scores) > 0, do: scores, else: %{}
   end
 
   defp extract_platform_scores(_, result) do
-    # Fallback to platform_scores in result
-    result["platform_scores"] || %{}
+    # Fallback to platform_scores in result or platform_gates
+    result["platform_scores"] ||
+      get_in(result, ["platform_gates", "platform_scores"]) ||
+      %{}
   end
 
   # Generate cross-posting strategy from platform scores
   defp extract_cross_posting_strategy(platform_scores) when map_size(platform_scores) > 0 do
-    sorted_platforms = platform_scores
-                      |> Enum.sort_by(fn {_, score} -> score end, :desc)
-                      |> Enum.take(3)
+    sorted_platforms =
+      platform_scores
+      |> Enum.sort_by(fn {_, score} -> score end, :desc)
+      |> Enum.take(3)
 
     %{
       primary_platform: elem(List.first(sorted_platforms) || {"x", 0}, 0),

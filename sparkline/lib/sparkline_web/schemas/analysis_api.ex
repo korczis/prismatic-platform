@@ -46,7 +46,8 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
           type: :string,
           format: :uri,
           description: "URL of image to analyze (vision analysis)",
-          example: "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
+          example:
+            "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg"
         },
         platform: %Schema{
           type: :string,
@@ -86,7 +87,8 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
       },
       example: %{
         content: "🚀 Introducing our revolutionary AI-powered content optimization platform!",
-        image_url: "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
+        image_url:
+          "https://res.cloudinary.com/dmvyewcrq/image/upload/v1767549606/syuitdaj127fksy219hr.jpg",
         platform: "linkedin",
         title: "Product Launch Post Analysis",
         metadata: %{
@@ -621,7 +623,7 @@ defmodule SparklineWeb.Schemas.AnalysisApi do
             hashtags: ["#AI", "#Innovation", "#TechTrends"]
           }
         },
-        epistemic_analysis: %Schema{
+        epistemic: %Schema{
           anyOf: [
             SparklineWeb.Schemas.AnalysisApi.EpistemicAnalysis,
             %Schema{type: :null}

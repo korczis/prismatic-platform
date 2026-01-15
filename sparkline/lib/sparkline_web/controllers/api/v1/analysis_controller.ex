@@ -20,7 +20,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   operation(:create,
     summary: "Create content analysis",
-    description: "Analyze text, image, or combined content with AI-powered insights. Returns a minimal response with ID and permalink for async retrieval.",
+    description:
+      "Analyze text, image, or combined content with AI-powered insights. Returns a minimal response with ID and permalink for async retrieval.",
     request_body:
       {"Analysis request", "application/json",
        %OpenApiSpex.Reference{"$ref": "#/components/schemas/AnalysisCreateRequest"}},
@@ -54,6 +55,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   def create(conn, params) do
     workspace_id = conn.assigns.current_workspace_id
 
+    # Extract interpret flag (for parity with sync endpoint)
+    interpret = params["interpret"] == "true" || params["interpret"] == true
+
     analysis_params =
       params
       |> Map.take([
@@ -69,6 +73,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       |> normalize_params()
       |> Map.put("workspace_id", workspace_id)
       |> Map.put("api_key_id", conn.assigns.current_api_key.id)
+      |> store_interpret_flag(interpret)
 
     with {:ok, analysis} <- Analysis.create_analysis(analysis_params) do
       # Return minimal response with permalink
@@ -407,7 +412,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
 
   operation(:show_jwt,
     summary: "Get analysis result (JWT-based)",
-    description: "Retrieve a specific analysis by ID using JWT authentication. Frontend-friendly alternative that doesn't require API key handling.",
+    description:
+      "Retrieve a specific analysis by ID using JWT authentication. Frontend-friendly alternative that doesn't require API key handling.",
     parameters: [
       id: [
         in: :path,
@@ -498,7 +504,6 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         |> JsonUtils.safe_json(%{error: %{code: "internal_server_error", message: message}})
     end
   end
-
 
   # Private functions
 
@@ -611,7 +616,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     attrs = %{
       "name" => "JWT Auto-Provisioned",
       "description" => "Automatically provisioned API key for JWT analyze endpoint",
-      "created_by_id" => nil,  # System-created, no specific user
+      # System-created, no specific user
+      "created_by_id" => nil,
       "permissions" => ["sparkline.analyze"],
       "metadata" => %{
         "source" => "jwt_endpoint_self_healing",
@@ -627,6 +633,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           api_key_id: api_key.id,
           source: "jwt_endpoint_self_healing"
         )
+
         {:ok, api_key}
 
       {:error, %Ecto.Changeset{} = changeset} ->
@@ -643,6 +650,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           Logger.info("Race condition detected, fetching existing key",
             workspace_id: workspace_id
           )
+
           # Another process created the key, fetch it
           fetch_existing_auto_key(workspace_id)
         else
@@ -650,6 +658,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
             workspace_id: workspace_id,
             errors: changeset.errors
           )
+
           {:error, :internal_server_error, "Failed to provision API key"}
         end
 
@@ -658,6 +667,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           workspace_id: workspace_id,
           reason: inspect(reason)
         )
+
         {:error, :internal_server_error, "Failed to provision API key"}
     end
   end
@@ -683,6 +693,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           workspace_id: workspace_id,
           api_key_id: key.id
         )
+
         {:ok, key}
     end
   end
@@ -765,4 +776,10 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     end
   end
 
+  # Store interpret flag in metadata for async worker to use
+  defp store_interpret_flag(params, interpret) do
+    metadata = Map.get(params, "metadata", %{})
+    updated_metadata = Map.put(metadata, "interpret", interpret)
+    Map.put(params, "metadata", updated_metadata)
+  end
 end
