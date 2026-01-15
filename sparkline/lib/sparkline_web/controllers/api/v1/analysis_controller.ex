@@ -359,7 +359,13 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   POST /api/v1/analyze_jwt
   JWT-based analysis endpoint for frontend integration.
 
-  Returns 202 Accepted with ID and permalink for async retrieval.
+  Query Parameters:
+  - wait: true (default) | false - Block for completion or return async
+  - timeout_ms: milliseconds (default 5000, max 30000) - Max wait time
+
+  Returns:
+  - 200 OK with canonical JSON (wait=true and completes)
+  - 202 Accepted with wrapper (wait=false or timeout)
 
   Authentication: Authorization: Bearer <JWT>
   Required Header: X-Workspace-ID: <uuid>
@@ -369,24 +375,33 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   2. Resolve workspace using X-Workspace-ID header
   3. Enforce membership: user must be a member of the workspace
   4. Get or create workspace API key for tracking
-  5. Delegate to shared create logic for async permalink flow
-  6. Return minimal response with ID and permalink
+  5. If wait=true: Block for completion and return canonical JSON
+  6. If wait=false: Return minimal wrapper with ID and permalink
   """
   def create_jwt(conn, params) do
     user = Sparkline.Auth.Guardian.Plug.current_resource(conn)
 
+    # Extract wait and timeout parameters from query string
+    wait = get_wait_param(conn.params)
+    timeout_ms = get_timeout_param(conn.params)
+
     with {:ok, workspace_id} <- get_workspace_id_from_header(conn),
          {:ok, workspace} <- get_workspace_with_access(user, workspace_id),
          {:ok, api_key} <- get_or_create_workspace_api_key(workspace_id) do
-      # Normalize conn.assigns for shared create logic
+      # Normalize conn.assigns for shared logic
       conn =
         conn
         |> assign(:current_workspace_id, workspace_id)
         |> assign(:current_workspace, workspace)
         |> assign(:current_api_key, api_key)
 
-      # Delegate to shared create logic for async analysis
-      create(conn, params)
+      if wait do
+        # Synchronous mode - wait for completion and return canonical
+        create_and_wait(conn, params, timeout_ms)
+      else
+        # Async mode - return wrapper immediately
+        create(conn, params)
+      end
     else
       {:error, :bad_request, message} ->
         conn
@@ -454,6 +469,9 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   GET /api/v1/analyses/:id
   JWT-based polling endpoint for retrieving analysis results.
 
+  Query Parameters:
+  - format: "canonical" | "wrapper" (default) - Response format
+
   Authentication: Authorization: Bearer <JWT>
   Required Header: X-Workspace-ID: <uuid>
 
@@ -462,27 +480,37 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   2. Resolve workspace using X-Workspace-ID header
   3. Enforce membership: user must be a member of the workspace
   4. Get or create workspace API key (for consistency with create_jwt)
-  5. Delegate to shared show logic for analysis retrieval
-  6. Return same AnalysisResponse as API key endpoint
+  5. Return canonical JSON if format=canonical, else wrapper
+  6. Canonical format returns root-level structure without wrapper
 
   This endpoint mirrors create_jwt authentication exactly to ensure consistent behavior.
   """
   def show_jwt(conn, %{"id" => id}) do
     user = Sparkline.Auth.Guardian.Plug.current_resource(conn)
+    format = Map.get(conn.params, "format", "wrapper")
 
     with {:ok, workspace_id} <- get_workspace_id_from_header(conn),
          {:ok, workspace} <- get_workspace_with_access(user, workspace_id),
-         {:ok, api_key} <- get_or_create_workspace_api_key(workspace_id) do
-      # Normalize conn.assigns for shared show logic
+         {:ok, api_key} <- get_or_create_workspace_api_key(workspace_id),
+         {:ok, uuid} <- Ecto.UUID.cast(id),
+         analysis when not is_nil(analysis) <-
+           Analysis.get_analysis_for_workspace(uuid, workspace_id) do
+      # Normalize conn.assigns
       conn =
         conn
         |> assign(:current_workspace_id, workspace_id)
         |> assign(:current_workspace, workspace)
         |> assign(:current_api_key, api_key)
 
-      # Delegate to shared show logic for analysis retrieval
-      show(conn, %{"id" => id})
+      # Return canonical or wrapper based on format parameter
+      if format == "canonical" && analysis.status == "completed" do
+        render(conn, :canonical, analysis: analysis)
+      else
+        render(conn, :show, analysis: analysis)
+      end
     else
+      nil -> {:error, :not_found}
+      :error -> {:error, :bad_request, "Invalid analysis ID format"}
       {:error, :bad_request, message} ->
         conn
         |> put_status(:bad_request)
@@ -781,5 +809,95 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     metadata = Map.get(params, "metadata", %{})
     updated_metadata = Map.put(metadata, "interpret", interpret)
     Map.put(params, "metadata", updated_metadata)
+  end
+
+  # New helper functions for synchronous mode
+
+  defp get_wait_param(params) do
+    case Map.get(params, "wait") do
+      "false" -> false
+      "true" -> true
+      false -> false
+      nil -> true  # Default to wait=true for Lovable compatibility
+      _ -> true
+    end
+  end
+
+  defp get_timeout_param(params) do
+    case Map.get(params, "timeout_ms") do
+      nil -> 5000  # Default 5 seconds
+      value when is_binary(value) ->
+        String.to_integer(value) |> min(30000)  # Max 30 seconds
+      value when is_integer(value) ->
+        min(value, 30000)
+    end
+  end
+
+  # Synchronous analysis with wait
+  defp create_and_wait(conn, params, timeout_ms) do
+    workspace_id = conn.assigns.current_workspace_id
+
+    # Extract interpret flag
+    interpret = params["interpret"] == "true" || params["interpret"] == true
+
+    analysis_params =
+      params
+      |> Map.take([
+        "content",
+        "image_url",
+        "caption",
+        "platform",
+        "mode",
+        "metadata",
+        "external_id",
+        "title"
+      ])
+      |> normalize_params()
+      |> Map.put("workspace_id", workspace_id)
+      |> Map.put("api_key_id", conn.assigns.current_api_key.id)
+      |> store_interpret_flag(interpret)
+
+    with {:ok, analysis} <- Analysis.create_analysis(analysis_params),
+         {:ok, completed} <- wait_for_completion(analysis, timeout_ms) do
+
+      if completed.status == "completed" do
+        # Return canonical JSON at root
+        conn
+        |> put_status(:ok)
+        |> render(:canonical, analysis: completed)
+      else
+        # Timeout or failed - return wrapper
+        conn
+        |> put_status(:accepted)
+        |> render(:create, analysis: completed)
+      end
+    end
+  end
+
+  defp wait_for_completion(analysis, timeout_ms) do
+    deadline = System.monotonic_time(:millisecond) + timeout_ms
+    wait_loop(analysis.id, deadline)
+  end
+
+  defp wait_loop(analysis_id, deadline) do
+    now = System.monotonic_time(:millisecond)
+
+    if now >= deadline do
+      # Timeout - return current state
+      {:ok, Analysis.get_analysis(analysis_id)}
+    else
+      case Analysis.get_analysis(analysis_id) do
+        %{status: "completed"} = analysis ->
+          {:ok, analysis}
+
+        %{status: "failed"} = analysis ->
+          {:ok, analysis}
+
+        _analysis ->
+          # Still processing - wait a bit and retry
+          Process.sleep(100)
+          wait_loop(analysis_id, deadline)
+      end
+    end
   end
 end

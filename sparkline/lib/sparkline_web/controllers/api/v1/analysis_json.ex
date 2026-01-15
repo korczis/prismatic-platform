@@ -35,6 +35,24 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     }
   end
 
+  @doc """
+  Renders canonical response with root-level structure (no wrapper).
+  This is for Lovable integration - returns the exact canonical format.
+  """
+  def canonical(%{analysis: analysis}) do
+    # Direct passthrough of canonical structure from result_data
+    # This is the EXACT structure from ResponseFormatter
+    result = analysis.result_data || %{}
+
+    if is_canonical_response?(result) do
+      # Already formatted by ResponseFormatter - return AS-IS
+      result |> ensure_string_keys()
+    else
+      # Fallback for legacy data - reconstruct canonical
+      build_canonical_from_legacy(analysis, result)
+    end
+  end
+
   defp data(%Analysis{} = analysis) do
     %{
       id: analysis.id,
@@ -1018,6 +1036,136 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   end
 
   defp extract_cross_posting_strategy(_), do: nil
+
+  # Build canonical structure from legacy data
+  defp build_canonical_from_legacy(analysis, result) do
+    # Reconstruct the exact canonical structure
+    %{
+      "meta" => %{
+        "engine_version" => result["api_version"] || "1.0.0",
+        "request_id" => analysis.id,
+        "deterministic" => result["deterministic"] || false,
+        "timestamp" => analysis.inserted_at,
+        "processing_time_ms" => analysis.processing_time_ms,
+        "counterfactuals_total" => length(get_in(result, ["counterfactuals", "scenarios"]) || [])
+      },
+      "analysis" => %{
+        "score" => result["engagement_score"] || calculate_engagement_score(result),
+        "confidence" => result["confidence_score"] || extract_confidence(result),
+        "uncertainty" => result["uncertainty"] || 0.0,
+        "decision" => result["decision"] || "review",
+        "decision_label" => result["decision_label"] || "Review",
+        "epistemic_status" => get_in(result, ["epistemic_metadata", "epistemic_status"]) || "moderate_confidence"
+      },
+      "analysis_traits" => build_canonical_analysis_traits(analysis, result),
+      "platform_intelligence" => build_canonical_platform_intelligence(result),
+      "interpretation" => result["interpretation"] || %{},
+      "counterfactuals" => get_in(result, ["counterfactuals", "scenarios"]) || [],
+      "counterfactuals_all" => get_in(result, ["counterfactuals", "scenarios"]) || [],
+      "explanations" => result["explanations"] || %{
+        "why" => [],
+        "assumptions" => [],
+        "limits" => []
+      },
+      "debug_available" => true
+    }
+  end
+
+  defp build_canonical_analysis_traits(analysis, result) do
+    trait_data = result["trait_analysis"] || result["trait_profile"] || %{}
+    virality_scores = trait_data["virality_scores"] || %{}
+
+    %{
+      "status" => analysis.status,
+      "method" => "advanced_behavioral_ai",
+      "insights" => extract_insights(result),
+      "trait_profile" => trait_data,
+      "virality_scores" => %{
+        "viral_potential" => virality_scores["viral_potential"] || result["viral_potential"],
+        "subscores" => virality_scores["subscores"] || %{},
+        "reach_score" => virality_scores["reach_score"],
+        "share_score" => virality_scores["share_score"],
+        "comment_score" => virality_scores["comment_score"],
+        "risk_score" => virality_scores["risk_score"],
+        "confidence" => virality_scores["confidence"],
+        "dominant_category" => virality_scores["dominant_category"],
+        "modality_scores" => virality_scores["modality_scores"] || %{},
+        "active_modalities" => virality_scores["active_modalities"] || []
+      }
+    }
+  end
+
+  defp build_canonical_platform_intelligence(result) do
+    decision_gates = result["platform_decision_gates"] || result["decision_gates"] || %{}
+    platforms = decision_gates["platforms"] || %{}
+
+    # Extract best platform
+    best_platform = if map_size(platforms) > 0 do
+      {platform, _} = Enum.max_by(platforms, fn {_, data} ->
+        data["gate_pass_probability"] || 0
+      end)
+      platform
+    else
+      result["platform"] || "x"
+    end
+
+    %{
+      "platform" => result["platform"] || "x",
+      "optimal_platform" => best_platform,
+      "decision_gates_available" => map_size(decision_gates) > 0,
+      "decision_gates" => decision_gates,
+      "platform_scores" => extract_canonical_platform_scores(platforms),
+      "cross_posting_strategy" => result["cross_posting_strategy"] || %{}
+    }
+  end
+
+  defp extract_canonical_platform_scores(platforms) when map_size(platforms) > 0 do
+    platforms
+    |> Enum.map(fn {platform, data} ->
+      score = data["gate_pass_probability"] || data["probability"] || 0.0
+      {platform, score}
+    end)
+    |> Map.new()
+  end
+  defp extract_canonical_platform_scores(_), do: %{}
+
+  defp extract_insights(result) do
+    # Extract insights from various sources
+    insights = []
+
+    # From top_signals
+    signals = result["top_signals"] || result["weak_signals"] || []
+    signal_insights = Enum.map(signals, fn signal ->
+      %{
+        "type" => "signal",
+        "content" => signal["description"] || signal["reason"],
+        "confidence" => signal["confidence"]
+      }
+    end)
+
+    # From recommendations
+    recs = result["recommendations"] || []
+    rec_insights = Enum.map(Enum.take(recs, 3), fn rec ->
+      %{
+        "type" => "recommendation",
+        "content" => rec
+      }
+    end)
+
+    insights ++ signal_insights ++ rec_insights
+  end
+
+  defp calculate_engagement_score(result) do
+    viral_prob = get_in(result, ["distribution_simulation", "viral_probability"]) || 0.3
+    confidence = result["confidence_score"] || 0.5
+    Float.round(viral_prob * 0.6 + confidence * 0.4, 2)
+  end
+
+  defp extract_confidence(result) do
+    result["confidence_score"] ||
+    get_in(result, ["epistemic", "confidence"]) ||
+    0.0
+  end
 
   # These helper functions are no longer needed since ResponseFormatter
   # ensures the canonical structure is already persisted.
