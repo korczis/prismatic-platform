@@ -321,7 +321,130 @@ defmodule Sparkline.Analysis.ResponseFormatter do
   end
 
   defp extract_analysis_traits(result) do
-    Map.get(result, :trait_analysis)
+    case Map.get(result, :trait_analysis) do
+      nil ->
+        nil
+
+      trait_analysis ->
+        # Extract virality scores if available
+        virality_scores = Map.get(trait_analysis, :virality_scores)
+        trait_profile = Map.get(trait_analysis, :trait_profile, %{})
+
+        # Debug logging
+        if virality_scores do
+          Logger.debug("Found virality_scores: #{inspect(virality_scores, limit: :infinity)}")
+        else
+          Logger.debug("No virality_scores found in trait_analysis: #{inspect(Map.keys(trait_analysis))}")
+        end
+
+        # Build properly structured analysis traits
+        %{
+          # Include the complete virality_scores structure
+          virality_scores: virality_scores,
+          # Also include the main viral_potential as virality_score for backward compatibility
+          virality_score: get_in(virality_scores, [:viral_potential]),
+          # Extract trait categories from trait profile
+          personality_traits: extract_trait_category(trait_profile, [
+            :openness, :conscientiousness, :extraversion, :agreeableness, :neuroticism
+          ]),
+          communication_traits: extract_trait_category(trait_profile, [
+            :assertiveness, :enthusiasm, :warmth
+          ]),
+          cognitive_traits: extract_trait_category(trait_profile, [
+            :analytical_thinking, :creativity, :curiosity
+          ]),
+          social_traits: extract_trait_category(trait_profile, [
+            :social_confidence, :empathy, :leadership
+          ]),
+          dominant_traits: extract_dominant_traits(trait_profile),
+          trait_confidence: calculate_trait_confidence(trait_profile),
+          # Include debug information if available
+          debug: %{
+            status: Map.get(trait_analysis, :status),
+            method: Map.get(trait_analysis, :method),
+            modality_count: if(virality_scores, do: map_size(Map.get(virality_scores, :modality_scores, %{})), else: 0),
+            active_modalities: Map.get(virality_scores, :active_modalities, 0)
+          }
+        }
+        |> Enum.reject(fn {_k, v} -> is_nil(v) or v == %{} end)
+        |> Map.new()
+    end
+  end
+
+  defp extract_trait_category(trait_profile, trait_names) do
+    trait_names
+    |> Enum.reduce(%{}, fn trait_name, acc ->
+      value = Map.get(trait_profile, trait_name)
+      if value && is_number(value) do
+        Map.put(acc, trait_name, Float.round(value, 2))
+      else
+        acc
+      end
+    end)
+    |> case do
+      empty when map_size(empty) == 0 -> nil
+      traits -> traits
+    end
+  end
+
+  defp extract_dominant_traits(trait_profile) do
+    trait_profile
+    |> Enum.filter(fn {_k, v} -> is_number(v) end)
+    |> Enum.sort_by(fn {_k, v} -> v end, :desc)
+    |> Enum.take(3)
+    |> Enum.map(fn {k, v} ->
+      %{
+        trait: Atom.to_string(k),
+        score: Float.round(v, 2),
+        category: categorize_trait(k)
+      }
+    end)
+    |> case do
+      [] -> nil
+      traits -> traits
+    end
+  end
+
+  defp categorize_trait(trait) do
+    cond do
+      trait in [:openness, :conscientiousness, :extraversion, :agreeableness, :neuroticism] ->
+        "personality"
+      trait in [:assertiveness, :enthusiasm, :warmth] ->
+        "communication"
+      trait in [:analytical_thinking, :creativity, :curiosity] ->
+        "cognitive"
+      trait in [:social_confidence, :empathy, :leadership] ->
+        "social"
+      trait in [:achievement_orientation, :persistence, :risk_taking] ->
+        "task"
+      trait in [:storytelling, :humor, :metaphor_usage, :wisdom_expression] ->
+        "content_shareability"
+      trait in [:question_formulation, :alternative_consideration, :problem_reframing, :creative_risk_taking] ->
+        "engagement_triggers"
+      true ->
+        "other"
+    end
+  end
+
+  defp calculate_trait_confidence(trait_profile) do
+    numeric_values =
+      trait_profile
+      |> Map.values()
+      |> Enum.filter(&is_number/1)
+
+    if length(numeric_values) >= 3 do
+      mean = Enum.sum(numeric_values) / length(numeric_values)
+      variance =
+        Enum.reduce(numeric_values, 0, fn v, acc ->
+          acc + :math.pow(v - mean, 2)
+        end) / length(numeric_values)
+
+      # Lower variance = higher confidence
+      confidence = 1.0 - min(variance * 4, 1.0)
+      Float.round(confidence, 3)
+    else
+      nil
+    end
   end
 
   defp build_platform_intelligence(result, input) do

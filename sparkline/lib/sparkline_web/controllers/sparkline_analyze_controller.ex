@@ -2072,7 +2072,7 @@ defmodule SparklineWeb.SparklineAnalyzeController do
     interpretation_input = %{
       decision: decision_atom,
       confidence: confidence,
-      platform: input.platform,
+      platform: String.to_existing_atom(input.platform),
       # Empty for now - can be populated from weak_signals if needed
       failure_reasons: []
     }
@@ -2298,7 +2298,14 @@ defmodule SparklineWeb.SparklineAnalyzeController do
         result_data: %{
           "decision" => get_in(response, [:analysis, :decision]),
           "score" => get_in(response, [:analysis, :score]),
-          "epistemic_status" => get_in(response, [:analysis, :epistemic_status])
+          "epistemic_status" => get_in(response, [:analysis, :epistemic_status]),
+          # Include trait analysis data which contains virality scores
+          "trait_analysis" => extract_trait_analysis_for_persistence(response),
+          # Include platform intelligence for API completeness
+          "platform_intelligence" => Map.get(response, :platform_intelligence),
+          # Include other important fields for API response
+          "counterfactuals" => Map.get(response, :counterfactuals),
+          "explanations" => Map.get(response, :explanations)
         }
       }
 
@@ -2327,6 +2334,21 @@ defmodule SparklineWeb.SparklineAnalyzeController do
 
     parts = [decision, score_str, conf_str] |> Enum.reject(&is_nil/1)
     Enum.join(parts, ", ")
+  end
+
+  defp extract_trait_analysis_for_persistence(response) do
+    case Map.get(response, :analysis_traits) do
+      %{virality_scores: _virality_scores} = trait_analysis ->
+        # Ensure we capture the complete virality_scores structure
+        trait_analysis
+
+      trait_analysis when is_map(trait_analysis) ->
+        # Even if virality_scores is missing, still persist the trait data
+        trait_analysis
+
+      _ ->
+        nil
+    end
   end
 
   # New helper functions for credit fix

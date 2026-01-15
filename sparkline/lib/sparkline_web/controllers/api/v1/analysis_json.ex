@@ -71,27 +71,65 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp render_result(%{status: "completed"} = analysis) do
     result = analysis.result_data || %{}
 
+    # CANONICAL RESTORATION: Return FULL engine output with proper extraction
     base_result = %{
+      # Core identification
       summary: analysis.result_summary,
       confidence_score: analysis.confidence_score || result["confidence_score"],
+      mode: result["mode"] || result["analysis_mode"],
+
+      # Viral and engagement metrics
       viral_potential: result["viral_potential"],
-      mode: result["mode"],
+
+      # Signals and recommendations
       top_signals: render_top_signals(result),
       recommendations: result["recommendations"],
+
+      # Epistemic analysis
       epistemic_analysis: render_epistemic(result["epistemic"]),
       epistemic_split: render_epistemic_split(result["epistemic_split"]),
+
+      # Platform optimization
       platform_optimization: result["platform_recommendations"],
+
+      # Extracted metadata
       categories: analysis.result_categories,
       entities: analysis.result_entities,
       keywords: analysis.result_keywords,
       language: analysis.language,
-      # New fields for enhanced UX
+
+      # Enhanced UX fields
       emoji_signal: render_emoji_signal(result["emoji_signal"]),
       decision_brief: render_decision_brief(result["decision_brief"]),
-      # CRITICAL: Add platform_intelligence for API completeness
+
+      # Platform intelligence (decision gates)
       platform_intelligence: render_platform_intelligence(result),
-      # Add trait analysis for behavioral insights
-      analysis_traits: render_analysis_traits(result)
+
+      # Trait-based analysis
+      analysis_traits: render_analysis_traits(result),
+
+      # CANONICAL FIELDS RESTORATION - Direct from engine output
+      # These were missing causing the regression
+      counterfactuals: result["counterfactuals"],
+      counterfactuals_total: get_in(result, ["counterfactuals", "scenario_count"]),
+      counterfactuals_all: get_in(result, ["counterfactuals", "scenarios"]),
+      distribution_simulation: result["distribution_simulation"],
+      audience_resonance: result["audience_resonance"],
+
+      # Meta information
+      meta: extract_canonical_meta(result, analysis),
+
+      # Interpretation layer
+      interpretation: extract_canonical_interpretation(result, analysis),
+
+      # Final analysis summary
+      analysis: %{
+        decision: result["verdict"] || get_in(result, ["decision_brief", "verdict"]) || false,
+        score: analysis.confidence_score || result["confidence_score"],
+        confidence: result["confidence_metrics"] || %{},
+        epistemic_status: get_in(result, ["epistemic", "status"]),
+        decision_label: determine_decision_label(result)
+      }
     }
 
     # Add vision analysis if present
@@ -305,11 +343,20 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp render_platform_intelligence(result) when is_map(result) do
     # Extract platform intelligence from result_data
     platform_intelligence = result["platform_intelligence"] || %{}
-    decision_gates = result["decision_gates"] || platform_intelligence["decision_gates"] || %{}
+
+    # CANONICAL FIX: Check for both legacy and new decision gates fields
+    decision_gates = result["platform_decision_gates"] ||
+                    result["decision_gates"] ||
+                    platform_intelligence["decision_gates"] ||
+                    %{}
+
     platform_recommendations = result["platform_recommendations"] || %{}
 
     # Check if we have decision gates data
     has_decision_gates = map_size(decision_gates) > 0
+
+    # Extract platform scores if available
+    platform_scores = extract_platform_scores(decision_gates, result)
 
     # Build platform intelligence response (JSON-normalized)
     %{
@@ -323,7 +370,10 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       decision_gates_available: has_decision_gates,
       platform_gates_mode: if(has_decision_gates, do: "decision_gates", else: "legacy"),
       decision_gates_summary: build_decision_gates_summary(decision_gates, result),
-      decision_gates: normalize_decision_gates(decision_gates)
+      decision_gates: normalize_decision_gates(decision_gates),
+      platform_scores: platform_scores,
+      cross_posting_strategy: result["cross_posting_strategy"] ||
+                             extract_cross_posting_strategy(platform_scores)
     }
   end
 
@@ -442,14 +492,24 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     trait_data = result["trait_analysis"] || result["trait_profile"] || result[:trait_analysis]
 
     if trait_data && is_map(trait_data) do
+      # Extract virality scores properly from the virality_scores nested structure
+      virality_scores = trait_data["virality_scores"] || trait_data[:virality_scores] || %{}
+
+      # Try to extract viral_potential from multiple possible locations
       virality_score =
-        trait_data["virality_score"] ||
+        # First check virality_scores.viral_potential (the correct location)
+        virality_scores["viral_potential"] ||
+          virality_scores[:viral_potential] ||
+          # Fallback to legacy fields for backward compatibility
+          trait_data["virality_score"] ||
           trait_data[:virality_score] ||
           trait_data["viral_potential"] ||
           trait_data[:viral_potential] ||
           result["trait_virality_score"]
 
       %{
+        # Include the complete virality_scores structure for full data access
+        virality_scores: normalize_virality_scores(virality_scores),
         virality_score: normalize_trait_score(virality_score),
         personality_traits:
           extract_trait_category(trait_data, [
@@ -581,4 +641,217 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp normalize_trait_score(nil), do: nil
   defp normalize_trait_score(score) when is_number(score), do: Float.round(score, 2)
   defp normalize_trait_score(_), do: nil
+
+  defp normalize_virality_scores(nil), do: nil
+
+  defp normalize_virality_scores(virality_scores) when is_map(virality_scores) do
+    # Normalize the complete virality scores structure
+    %{
+      viral_potential: normalize_trait_score(
+        virality_scores["viral_potential"] || virality_scores[:viral_potential]
+      ),
+      subscores: normalize_subscores(
+        virality_scores["subscores"] || virality_scores[:subscores]
+      ),
+      reach_score: normalize_trait_score(
+        virality_scores["reach_score"] || virality_scores[:reach_score]
+      ),
+      share_score: normalize_trait_score(
+        virality_scores["share_score"] || virality_scores[:share_score]
+      ),
+      comment_score: normalize_trait_score(
+        virality_scores["comment_score"] || virality_scores[:comment_score]
+      ),
+      risk_score: normalize_trait_score(
+        virality_scores["risk_score"] || virality_scores[:risk_score]
+      ),
+      confidence: normalize_trait_score(
+        virality_scores["confidence"] || virality_scores[:confidence]
+      ),
+      dominant_category: virality_scores["dominant_category"] || virality_scores[:dominant_category]
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp normalize_virality_scores(_), do: nil
+
+  defp normalize_subscores(nil), do: nil
+
+  defp normalize_subscores(subscores) when is_map(subscores) do
+    %{
+      emotional_contagion: normalize_trait_score(
+        subscores["emotional_contagion"] || subscores[:emotional_contagion]
+      ),
+      social_amplification: normalize_trait_score(
+        subscores["social_amplification"] || subscores[:social_amplification]
+      ),
+      content_shareability: normalize_trait_score(
+        subscores["content_shareability"] || subscores[:content_shareability]
+      ),
+      engagement_triggers: normalize_trait_score(
+        subscores["engagement_triggers"] || subscores[:engagement_triggers]
+      )
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp normalize_subscores(_), do: nil
+
+  # Extract canonical meta information from engine output
+  defp extract_canonical_meta(result, analysis) do
+    %{
+      deterministic: result["deterministic_seed"] != nil,
+      timestamp: result["timestamp"] || analysis.inserted_at,
+      warnings: result["epistemic_warnings"] || [],
+      request_id: analysis.id,
+      processing_time_ms: analysis.processing_time_ms || result["processing_time_ms"],
+      engine_version: result["api_version"] || "1.0.0",
+      vision_info: extract_vision_meta(result)
+    }
+  end
+
+  defp extract_vision_meta(result) do
+    if result["has_vision"] || result["vision_analysis"] do
+      %{
+        has_vision: true,
+        vision_status: get_in(result, ["vision_analysis", "status"]) || "completed",
+        vision_confidence: get_in(result, ["vision_analysis", "confidence"])
+      }
+    else
+      nil
+    end
+  end
+
+  # Extract canonical interpretation layer from engine output
+  defp extract_canonical_interpretation(result, analysis) do
+    %{
+      summary: analysis.result_summary || generate_summary_from_result(result),
+      headline: get_in(result, ["decision_brief", "verdict"]) || generate_headline(result),
+      what_is_happening: extract_what_is_happening(result),
+      why_this_limits: extract_why_this_limits(result)
+    }
+  end
+
+  defp generate_summary_from_result(result) do
+    confidence = result["confidence_score"] || 0.5
+    viral_potential = result["viral_potential"] || 0.3
+
+    cond do
+      confidence >= 0.8 && viral_potential >= 0.7 ->
+        "High-confidence analysis indicates strong viral potential with excellent engagement indicators."
+
+      confidence >= 0.6 ->
+        "Moderate confidence analysis with identified optimization opportunities."
+
+      true ->
+        "Analysis complete with actionable insights for content improvement."
+    end
+  end
+
+  defp generate_headline(result) do
+    verdict = get_in(result, ["decision_brief", "verdict"])
+
+    cond do
+      verdict == true || verdict == "post" ->
+        "Ready to Post - Strong Engagement Expected"
+
+      verdict == "optimize" ->
+        "Optimize Before Posting - Clear Improvements Available"
+
+      true ->
+        "Content Analyzed - Review Recommendations"
+    end
+  end
+
+  defp extract_what_is_happening(result) do
+    # Extract key patterns and signals from the analysis
+    signals = result["weak_signals"] || []
+    epistemic = result["epistemic"] || %{}
+
+    if length(signals) > 0 do
+      "Analysis detected #{length(signals)} signals affecting content performance. " <>
+      "Epistemic confidence: #{epistemic["confidence"] || "unknown"}."
+    else
+      "Standard content pattern detected with typical engagement characteristics."
+    end
+  end
+
+  defp extract_why_this_limits(result) do
+    # Extract limiting factors from counterfactuals and recommendations
+    counterfactuals = result["counterfactuals"] || %{}
+    scenarios = counterfactuals["scenarios"] || []
+
+    if length(scenarios) > 0 do
+      top_scenario = List.first(scenarios) || %{}
+      "Primary limitation: #{top_scenario["description"] || "suboptimal timing/format"}. " <>
+      "Potential improvement: #{format_percentage(top_scenario["predicted_improvement"])}."
+    else
+      "No significant limitations detected. Content is well-optimized for the platform."
+    end
+  end
+
+  defp determine_decision_label(result) do
+    verdict = get_in(result, ["decision_brief", "verdict"])
+    confidence = result["confidence_score"] || 0.5
+
+    cond do
+      verdict == true || verdict == "post" -> "RECOMMENDED"
+      verdict == "optimize" -> "OPTIMIZE_FIRST"
+      confidence < 0.4 -> "NOT_RECOMMENDED"
+      true -> "REVIEW_NEEDED"
+    end
+  end
+
+  defp format_percentage(nil), do: "N/A"
+  defp format_percentage(value) when is_number(value) do
+    "#{Float.round(value * 100, 1)}%"
+  end
+  defp format_percentage(_), do: "N/A"
+
+  # Extract platform scores from decision gates or result
+  defp extract_platform_scores(decision_gates, _result) when map_size(decision_gates) > 0 do
+    # Try to extract from platforms sub-key (new format)
+    platforms = decision_gates["platforms"] || %{}
+
+    if map_size(platforms) > 0 do
+      Enum.map(platforms, fn {platform, data} ->
+        score = data["gate_pass_probability"] || data["probability"] || data["score"] || 0.0
+        {normalize_platform_value(platform), score}
+      end)
+      |> Map.new()
+    else
+      # Fallback to legacy format
+      Enum.map(decision_gates, fn {platform, score} ->
+        value = case score do
+          s when is_number(s) -> s
+          s when is_map(s) -> s["probability"] || s["score"] || 0.0
+          _ -> 0.0
+        end
+        {normalize_platform_value(platform), value}
+      end)
+      |> Map.new()
+    end
+  end
+
+  defp extract_platform_scores(_, result) do
+    # Fallback to platform_scores in result
+    result["platform_scores"] || %{}
+  end
+
+  # Generate cross-posting strategy from platform scores
+  defp extract_cross_posting_strategy(platform_scores) when map_size(platform_scores) > 0 do
+    sorted_platforms = platform_scores
+                      |> Enum.sort_by(fn {_, score} -> score end, :desc)
+                      |> Enum.take(3)
+
+    %{
+      primary_platform: elem(List.first(sorted_platforms) || {"x", 0}, 0),
+      secondary_platforms: sorted_platforms |> Enum.drop(1) |> Enum.map(&elem(&1, 0)),
+      recommended_order: sorted_platforms |> Enum.map(&elem(&1, 0))
+    }
+  end
+
+  defp extract_cross_posting_strategy(_), do: nil
 end
