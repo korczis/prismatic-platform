@@ -108,10 +108,11 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   # Check if the result has the canonical structure from ResponseFormatter
   defp is_canonical_response?(result) when is_map(result) do
     # A canonical response will have these top-level keys from ResponseFormatter
-    Map.has_key?(result, "meta") and
-    Map.has_key?(result, "analysis") and
-    Map.has_key?(result, "platform_intelligence") and
-    Map.has_key?(result, "interpretation")
+    # Check for both string and atom keys since JSONB might store as atoms
+    (Map.has_key?(result, "meta") or Map.has_key?(result, :meta)) and
+    (Map.has_key?(result, "analysis") or Map.has_key?(result, :analysis)) and
+    (Map.has_key?(result, "platform_intelligence") or Map.has_key?(result, :platform_intelligence)) and
+    (Map.has_key?(result, "interpretation") or Map.has_key?(result, :interpretation))
   end
   defp is_canonical_response?(_), do: false
 
