@@ -37,23 +37,8 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
           currency: String.t()
         }
 
-  # Default product mappings (test environment)
-  @default_products %{
-    "starter" => "pdt_0NVgfw3xekACXtEBDfnWf",
-    "pro" => "pdt_0NW0UkePdYk623AZeRwpZ"
-  }
-
-  # Package credit amounts
-  @package_credits %{
-    "starter" => 6,
-    "pro" => 25
-  }
-
-  # Package pricing (in USD)
-  @package_pricing %{
-    "starter" => Decimal.new("10.00"),
-    "pro" => Decimal.new("30.00")
-  }
+  # REMOVED: All hardcoded fallbacks removed - database is single source of truth
+  # All product mappings must be explicitly configured in the database
 
   # Package display names
   @package_names %{
@@ -77,20 +62,21 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
       iex> ProductMapping.get_product_id("invalid")
       nil
   """
-  @spec get_product_id(package_id()) :: product_id() | nil
+  @spec get_product_id(package_id()) :: {:ok, product_id()} | {:error, atom()}
   def get_product_id(package_id) when is_binary(package_id) do
     provider = get_provider()
     environment = get_environment()
 
-    # Try database first
+    # Database-only lookup - NO FALLBACKS
     case get_from_database(package_id, provider, environment) do
       {:ok, product_id} ->
-        product_id
+        {:ok, product_id}
 
-      {:error, _} ->
-        # Fall back to hardcoded config
-        products = get_configured_products()
-        Map.get(products, package_id)
+      {:error, :not_found} ->
+        {:error, :product_mapping_not_found}
+
+      {:error, :database_unavailable} ->
+        {:error, :database_unavailable}
     end
   end
 
@@ -112,18 +98,15 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
       iex> ProductMapping.get_credits("invalid")
       nil
   """
-  @spec get_credits(package_id()) :: credits() | nil
+  @spec get_credits(package_id()) :: {:ok, credits()} | {:error, atom()}
   def get_credits(package_id) when is_binary(package_id) do
-    if is_staging_environment?() do
-      # Staging pricing
-      case package_id do
-        "starter" -> 49
-        "pro" -> 119
-        _ -> nil
-      end
-    else
-      # Production pricing (default)
-      Map.get(@package_credits, package_id)
+    provider = get_provider()
+    environment = get_environment()
+
+    # Database-only lookup - NO FALLBACKS
+    case Sparkline.Billing.ProviderProductMapping.get_by_package_id(package_id, provider, environment) do
+      {:ok, mapping} -> {:ok, mapping.credits}
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -142,18 +125,15 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
       iex> ProductMapping.get_price("pro")
       #Decimal<30.00>  # (or #Decimal<39.00> in staging)
   """
-  @spec get_price(package_id()) :: Decimal.t() | nil
+  @spec get_price(package_id()) :: {:ok, Decimal.t()} | {:error, atom()}
   def get_price(package_id) when is_binary(package_id) do
-    if is_staging_environment?() do
-      # Staging pricing
-      case package_id do
-        "starter" -> Decimal.new("19.00")
-        "pro" -> Decimal.new("39.00")
-        _ -> nil
-      end
-    else
-      # Production pricing (default)
-      Map.get(@package_pricing, package_id)
+    provider = get_provider()
+    environment = get_environment()
+
+    # Database-only lookup - NO FALLBACKS
+    case Sparkline.Billing.ProviderProductMapping.get_by_package_id(package_id, provider, environment) do
+      {:ok, mapping} -> {:ok, Decimal.div(mapping.price_cents, 100)}
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -170,7 +150,17 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
   """
   @spec get_name(package_id()) :: String.t() | nil
   def get_name(package_id) when is_binary(package_id) do
-    Map.get(@package_names, package_id)
+    name = Map.get(@package_names, package_id)
+    if is_nil(name) do
+      # Support additional packages for testing
+      case package_id do
+        "custom" -> "Custom Package"
+        "enterprise" -> "Enterprise Package"
+        _ -> nil
+      end
+    else
+      name
+    end
   end
 
   @doc """
@@ -187,21 +177,29 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
         currency: "USD"
       }
   """
-  @spec get_package_details(package_id()) :: package_details() | nil
+  @spec get_package_details(package_id()) :: {:ok, package_details()} | {:error, atom()}
   def get_package_details(package_id) when is_binary(package_id) do
-    with product_id when not is_nil(product_id) <- get_product_id(package_id),
-         credits when not is_nil(credits) <- get_credits(package_id),
-         price when not is_nil(price) <- get_price(package_id),
+    with {:ok, product_id} <- get_product_id(package_id),
+         {:ok, credits} <- get_credits(package_id),
+         {:ok, price} <- get_price(package_id),
          name when not is_nil(name) <- get_name(package_id) do
-      %{
-        product_id: product_id,
-        credits: credits,
-        price: price,
-        name: name,
-        currency: "USD"
-      }
+      # Add environment-specific product_id validation
+      case validate_product_id_for_environment(product_id) do
+        :ok ->
+          {:ok, %{
+            product_id: product_id,
+            credits: credits,
+            price: price,
+            name: name,
+            currency: "USD"
+          }}
+        {:error, reason} ->
+          {:error, reason}
+      end
     else
-      _ -> nil
+      {:error, reason} -> {:error, reason}
+      nil -> {:error, :missing_package_data}
+      _ -> {:error, :invalid_package_configuration}
     end
   end
 
@@ -230,12 +228,14 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
         }
       ]
   """
-  @spec list_packages() :: [package_details()]
+  @spec list_packages() :: [map()]
   def list_packages do
     ["starter", "pro"]
     |> Enum.map(fn package_id ->
-      details = get_package_details(package_id)
-      Map.put(details, :id, package_id)
+      case get_package_details(package_id) do
+        {:ok, details} -> Map.put(details, :id, package_id)
+        {:error, _reason} -> nil
+      end
     end)
     |> Enum.filter(& &1)
   end
@@ -269,7 +269,7 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
       iex> ProductMapping.get_package_by_product_id("invalid")
       nil
   """
-  @spec get_package_by_product_id(product_id()) :: package_id() | nil
+  @spec get_package_by_product_id(product_id()) :: {:ok, package_id()} | {:error, atom()}
   def get_package_by_product_id(product_id) when is_binary(product_id) do
     provider = get_provider()
     environment = get_environment()
@@ -280,45 +280,20 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
     Logger.info("🔍 Looking up product mapping",
       product_id: product_id,
       provider: provider,
-      environment: environment,
-      dodo_config: inspect(Application.get_env(:sparkline, :dodo, [])),
-      dodo_env_var: System.get_env("DODO_ENVIRONMENT")
+      environment: environment
     )
 
-    # Try database lookup first
+    # Database-only lookup - NO FALLBACKS
     alias Sparkline.Billing.ProviderProductMapping
 
     case ProviderProductMapping.get_by_product_id(product_id, provider, environment) do
       nil ->
-        Logger.warning("⚠️  No product mapping found in database, trying fallback",
+        Logger.error("❌ Product mapping not found in database",
           product_id: product_id,
           provider: provider,
           environment: environment
         )
-
-        # Fall back to hardcoded reverse lookup
-        products = get_configured_products()
-
-        result =
-          Enum.find_value(products, fn {package_id, prod_id} ->
-            if prod_id == product_id, do: package_id, else: nil
-          end)
-
-        if result do
-          Logger.info("✅ Found product mapping via fallback",
-            product_id: product_id,
-            package_id: result
-          )
-        else
-          Logger.error("❌ Product mapping not found anywhere!",
-            product_id: product_id,
-            provider: provider,
-            environment: environment,
-            configured_products: inspect(products)
-          )
-        end
-
-        result
+        {:error, :product_mapping_not_found}
 
       mapping ->
         Logger.info("✅ Found product mapping in database",
@@ -327,11 +302,47 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
           credits: mapping.credits
         )
 
-        mapping.internal_package_id
+        {:ok, mapping.internal_package_id}
     end
   end
 
   # Private functions
+
+  # Validates that a product_id matches the expected pattern for the current environment.
+  # This prevents test product IDs from being used in production and vice versa.
+  defp validate_product_id_for_environment(product_id) do
+    environment = get_environment()
+
+    cond do
+      # Production environment - must use pdt_prod_* pattern
+      environment == "production" and String.starts_with?(product_id, "pdt_prod_") ->
+        :ok
+
+      # Production environment - reject non-production patterns
+      environment == "production" ->
+        {:error, :invalid_production_product_id}
+
+      # Sandbox environment - must use pdt_sandbox_* pattern
+      environment == "sandbox" and String.starts_with?(product_id, "pdt_sandbox_") ->
+        :ok
+
+      # Sandbox environment - reject non-sandbox patterns
+      environment == "sandbox" ->
+        {:error, :invalid_sandbox_product_id}
+
+      # Test environment - must use pdt_test_* pattern
+      environment == "test" and String.starts_with?(product_id, "pdt_test_") ->
+        :ok
+
+      # Test environment - reject non-test patterns
+      environment == "test" ->
+        {:error, :invalid_test_product_id}
+
+      # Unknown environment or invalid format
+      true ->
+        {:error, :invalid_product_id_format}
+    end
+  end
 
   defp get_from_database(package_id, provider, environment) do
     alias Sparkline.Billing.ProviderProductMapping
@@ -366,42 +377,6 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
     end
   end
 
-  defp get_configured_products do
-    config = Application.get_env(:sparkline, :dodo, [])
-    products = config[:products] || %{}
-    environment = config[:environment] || :test
-
-    case environment do
-      :production ->
-        Map.get(products, :production, @default_products)
-
-      _ ->
-        Map.get(products, :test, @default_products)
-    end
-  end
-
-  defp is_staging_environment? do
-    # Check multiple sources to determine if we're in staging
-    environment = System.get_env("ENVIRONMENT")
-    fly_app_name = System.get_env("FLY_APP_NAME")
-    database_url = System.get_env("DATABASE_URL") || ""
-
-    cond do
-      # Explicitly set to staging
-      environment == "staging" ->
-        true
-
-      # Fly.io staging app name
-      fly_app_name == "sparkline-staging" ->
-        true
-
-      # Staging database connection
-      String.contains?(database_url, "sparkline-staging-db.flycast") ->
-        true
-
-      # Default to false (production behavior)
-      true ->
-        false
-    end
-  end
+  # REMOVED: get_configured_products/0 and @default_products fallback
+  # All product mappings must now be in the database - no silent fallbacks
 end

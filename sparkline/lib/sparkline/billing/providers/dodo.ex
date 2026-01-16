@@ -518,10 +518,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
     Logger.info("Dodo.get_plan - Fetching package: #{package_id}")
 
     case ProductMapping.get_package_details(package_id) do
-      nil ->
-        {:error, :not_found}
-
-      package ->
+      {:ok, package} ->
         plan = %{
           id: package_id,
           name: package.name,
@@ -533,6 +530,9 @@ defmodule Sparkline.Billing.Providers.Dodo do
         }
 
         {:ok, plan}
+
+      {:error, _reason} ->
+        {:error, :not_found}
     end
   end
 
@@ -544,11 +544,7 @@ defmodule Sparkline.Billing.Providers.Dodo do
 
     # Get product mapping
     case ProductMapping.get_package_details(package_id) do
-      nil ->
-        Logger.error("Invalid package_id: #{package_id}")
-        {:error, :invalid_package}
-
-      package_details ->
+      {:ok, package_details} ->
         # Make REAL API call to Dodo using the new client
         alias Sparkline.Billing.Providers.DodoClient
 
@@ -582,6 +578,11 @@ defmodule Sparkline.Billing.Providers.Dodo do
             Logger.error("Failed to create Dodo checkout session: #{inspect(reason)}")
             {:error, reason}
         end
+
+      {:error, reason} ->
+        error_msg = "Failed to get package details for '#{package_id}': #{inspect(reason)}"
+        Logger.error(error_msg)
+        raise RuntimeError, error_msg
     end
   end
 
@@ -626,16 +627,12 @@ defmodule Sparkline.Billing.Providers.Dodo do
 
   defp get_plan_amount(package_id) do
     case ProductMapping.get_price(package_id) do
-      nil ->
-        # Fallback for backward compatibility
-        case package_id do
-          "basic" -> Decimal.new("10")
-          "standard" -> Decimal.new("30")
-          _ -> Decimal.new("10")
-        end
-
-      price ->
+      {:ok, price} ->
         price
+
+      {:error, reason} ->
+        # NO FALLBACK - fail explicitly
+        raise "Failed to get price for package #{package_id}: #{inspect(reason)}"
     end
   end
 
@@ -704,31 +701,39 @@ defmodule Sparkline.Billing.Providers.Dodo do
 
     if product_id do
       # Look up package details via product mapping
-      package_id = ProductMapping.get_package_by_product_id(product_id)
+      case ProductMapping.get_package_by_product_id(product_id) do
+        {:ok, package_id} ->
+          case ProductMapping.get_credits(package_id) do
+            {:ok, credits} ->
+              Logger.info("✅ Found package mapping for checkout",
+                product_id: product_id,
+                package_id: package_id,
+                credits: credits
+              )
 
-      if package_id do
-        credits = ProductMapping.get_credits(package_id)
+              # TODO: Grant credits to workspace using CreditLedger
+              {:ok,
+               %{
+                 processed: true,
+                 event_type: "checkout.session.completed",
+                 package_id: package_id,
+                 credits: credits
+               }}
 
-        Logger.info("✅ Found package mapping for checkout",
-          product_id: product_id,
-          package_id: package_id,
-          credits: credits
-        )
+            {:error, reason} ->
+              Logger.error("❌ Failed to get credits for package",
+                package_id: package_id,
+                reason: inspect(reason)
+              )
+              {:error, :credits_lookup_failed}
+          end
 
-        # TODO: Grant credits to workspace using CreditLedger
-        {:ok,
-         %{
-           processed: true,
-           event_type: "checkout.session.completed",
-           package_id: package_id,
-           credits: credits
-         }}
-      else
-        Logger.error("❌ No package mapping found for product_id in checkout",
-          product_id: product_id
-        )
-
-        {:error, :unknown_product_id}
+        {:error, reason} ->
+          Logger.error("❌ No package mapping found for product_id in checkout",
+            product_id: product_id,
+            reason: inspect(reason)
+          )
+          {:error, :unknown_product_id}
       end
     else
       Logger.error("❌ No product_id found in checkout webhook payload",
@@ -748,20 +753,28 @@ defmodule Sparkline.Billing.Providers.Dodo do
         get_in(payload, ["product_id"])
 
     if product_id do
-      package_id = ProductMapping.get_package_by_product_id(product_id)
+      case ProductMapping.get_package_by_product_id(product_id) do
+        {:ok, package_id} ->
+          Logger.info("Payment succeeded for package",
+            product_id: product_id,
+            package_id: package_id
+          )
 
-      Logger.info("Payment succeeded for package",
-        product_id: product_id,
-        package_id: package_id
-      )
+          {:ok,
+           %{
+             processed: true,
+             event_type: "payment.succeeded",
+             product_id: product_id,
+             package_id: package_id
+           }}
 
-      {:ok,
-       %{
-         processed: true,
-         event_type: "payment.succeeded",
-         product_id: product_id,
-         package_id: package_id
-       }}
+        {:error, reason} ->
+          Logger.error("Failed to find package for product_id",
+            product_id: product_id,
+            reason: inspect(reason)
+          )
+          {:error, :unknown_product_id}
+      end
     else
       {:ok, %{processed: true, event_type: "payment.succeeded"}}
     end

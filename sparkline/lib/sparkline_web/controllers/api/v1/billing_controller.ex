@@ -649,21 +649,40 @@ defmodule SparklineWeb.Api.V1.BillingController do
     alias Sparkline.Auth.Guardian
 
     case ProductMapping.get_package_details(package_id) do
-      nil ->
+      {:error, :product_mapping_not_found} ->
         conn
         |> put_status(:unprocessable_entity)
         |> JsonUtils.safe_json(%{
           error: %{
-            code: "invalid_package",
-            message: "Invalid package identifier",
-            details: %{
-              available_packages: ["starter", "pro"],
-              requested_package: package_id
-            }
+            code: "product_mapping_not_found",
+            message: "No product mapping found for package '#{package_id}' in current environment",
+            details: %{package_id: package_id}
           }
         })
 
-      package_details ->
+      {:error, :database_unavailable} ->
+        conn
+        |> put_status(:service_unavailable)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "database_unavailable",
+            message: "Product mapping database is not available",
+            details: %{package_id: package_id}
+          }
+        })
+
+      {:error, reason} ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> JsonUtils.safe_json(%{
+          error: %{
+            code: "invalid_product_configuration",
+            message: "Invalid product configuration: #{reason}",
+            details: %{package_id: package_id, reason: reason}
+          }
+        })
+
+      {:ok, package_details} ->
         provider =
           Application.get_env(:sparkline, :billing_provider, Sparkline.Billing.Providers.Dodo)
 
@@ -725,11 +744,8 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  # Handle old parameter name for backward compatibility
-  def create_checkout_session(conn, %{"plan_id" => plan_id} = params) do
-    # Forward to the new parameter name
-    create_checkout_session(conn, Map.put(params, "package_id", plan_id))
-  end
+  # REMOVED: No backward compatibility - use "package_id" only
+  # Old "plan_id" parameter is no longer supported
 
   operation(:create_portal_session,
     summary: "Create customer portal session",
@@ -1632,7 +1648,7 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  defp calculate_refund_credits(original_payment_id, refund_amount_cents) do
+  defp calculate_refund_credits(original_payment_id, _refund_amount_cents) do
     # Look up the original transaction to determine credit ratio
     import Ecto.Query
 
@@ -1644,14 +1660,9 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
     case Sparkline.Repo.one(query) do
       nil ->
-        # Can't find original payment, calculate based on standard rates
-        # Assuming $10 = 6 credits (starter), use that ratio as fallback
-        if refund_amount_cents do
-          # 1000 cents = 6 credits
-          div(refund_amount_cents * 6, 1000)
-        else
-          0
-        end
+        # FAIL FAST - Cannot calculate refund without original transaction
+        # No hardcoded credit ratios allowed
+        raise "Cannot calculate refund credits: original transaction not found for payment_id: #{original_payment_id}. Refund processing requires original transaction data."
 
       transaction ->
         # Found original transaction, use the same credit amount
@@ -1828,46 +1839,34 @@ defmodule SparklineWeb.Api.V1.BillingController do
 
   @doc false
   defp format_purchase_with_package_data(payment_intent) do
-    # Defensive check: Handle nil workspace_id without DB lookup
+    # FAIL FAST - All purchase data must be valid and complete
+    if is_nil(payment_intent.workspace_id) do
+      raise "Cannot format purchase data: workspace_id is nil for payment_intent: #{payment_intent.id}"
+    end
+
+    # Get package details from ProviderProductMapping - REQUIRED
+    package_details =
+      Sparkline.Billing.ProviderProductMapping.get_product_details(
+        payment_intent.product_id,
+        payment_intent.provider,
+        payment_intent.environment,
+        workspace_id: payment_intent.workspace_id
+      )
+
+    # FAIL FAST - No fallbacks for missing product mappings
     package =
-      if is_nil(payment_intent.workspace_id) do
-        # Skip ProviderProductMapping lookup entirely when workspace_id is nil
-        %{
-          name: format_fallback_package_name(payment_intent),
-          credits: payment_intent.credits,
-          price: nil,
-          currency: "USD"
-        }
-      else
-        # Get package details from ProviderProductMapping
-        package_details =
-          Sparkline.Billing.ProviderProductMapping.get_product_details(
-            payment_intent.product_id,
-            payment_intent.provider,
-            payment_intent.environment,
-            workspace_id: payment_intent.workspace_id
-          )
+      case package_details do
+        nil ->
+          raise "Product mapping not found for purchase formatting: product_id: #{payment_intent.product_id}, provider: #{payment_intent.provider}, environment: #{payment_intent.environment}, workspace_id: #{payment_intent.workspace_id}"
 
-        # Format package data with fallback
-        case package_details do
-          nil ->
-            # Fallback when mapping not found
-            %{
-              name: format_fallback_package_name(payment_intent),
-              credits: payment_intent.credits,
-              price: nil,
-              currency: "USD"
-            }
-
-          details ->
-            %{
-              name: details.name,
-              credits: details.credits,
-              # Convert Decimal to float for JSON serialization
-              price: if(details.price, do: Decimal.to_float(details.price), else: nil),
-              currency: details.currency
-            }
-        end
+        details ->
+          %{
+            name: details.name,
+            credits: details.credits,
+            # Convert Decimal to float for JSON serialization
+            price: if(details.price, do: Decimal.to_float(details.price), else: nil),
+            currency: details.currency
+          }
       end
 
     # Map payment status to API status - NEVER return "completed"
@@ -1922,13 +1921,4 @@ defmodule SparklineWeb.Api.V1.BillingController do
     end
   end
 
-  @doc false
-  defp format_fallback_package_name(payment_intent) do
-    # Generate meaningful name with credits when mapping is missing
-    if payment_intent.credits do
-      "Unknown package (#{payment_intent.credits} credits)"
-    else
-      "Unknown package"
-    end
-  end
 end
