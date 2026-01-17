@@ -506,12 +506,11 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         nil
 
       trait_analysis ->
-        # Extract virality scores if available
-        virality_scores = Map.get(trait_analysis, :virality_scores)
+        virality_scores = Map.get(trait_analysis, :virality_scores, %{})
         trait_profile = Map.get(trait_analysis, :trait_profile, %{})
 
         # Debug logging
-        if virality_scores do
+        if virality_scores != %{} do
           Logger.debug("Found virality_scores: #{inspect(virality_scores, limit: :infinity)}")
         else
           Logger.debug(
@@ -519,150 +518,47 @@ defmodule Sparkline.Analysis.ResponseFormatter do
           )
         end
 
-        # Build properly structured analysis traits with canonical contract
+        # GOLDEN STRUCTURE RESTORATION
         %{
-          content_type: determine_content_type(trait_analysis),
-          trait_detection_reliability: calculate_trait_confidence(trait_profile),
-          # CANONICAL: All virality data in nested structure
-          virality_scores: %{
-            viral_potential: get_in(virality_scores, [:viral_potential]) || 0.0,
-            engagement_prediction: get_in(virality_scores, [:engagement_prediction]) || 0.0,
-            shareability_index: get_in(virality_scores, [:shareability_index]) || 0.0
-          },
-          # CANONICAL: Content characteristics from trait analysis
-          content_characteristics: %{
-            authenticity: extract_trait_score(trait_profile, :authenticity),
-            clarity: extract_trait_score(trait_profile, :clarity),
-            relevance: extract_trait_score(trait_profile, :relevance)
-          },
-          # Extract trait categories from trait profile
-          personality_traits:
-            extract_trait_category(trait_profile, [
-              :openness,
-              :conscientiousness,
-              :extraversion,
-              :agreeableness,
-              :neuroticism
-            ]),
-          communication_traits:
-            extract_trait_category(trait_profile, [
-              :assertiveness,
-              :enthusiasm,
-              :warmth
-            ]),
-          cognitive_traits:
-            extract_trait_category(trait_profile, [
-              :analytical_thinking,
-              :creativity,
-              :curiosity
-            ]),
-          social_traits:
-            extract_trait_category(trait_profile, [
-              :social_confidence,
-              :empathy,
-              :leadership
-            ]),
-          dominant_traits: extract_dominant_traits(trait_profile)
+          status: Map.get(trait_analysis, :status, "complete"),
+          method: Map.get(trait_analysis, :method, "direct_trait_scoring"),
+          insights: extract_insights_from_analysis(trait_analysis, virality_scores),
+          trait_profile: trait_profile,  # Full trait profile as-is
+          virality_scores: virality_scores  # Full virality scores as-is
         }
-        |> Enum.reject(fn {_k, v} -> is_nil(v) or v == %{} end)
-        |> Map.new()
     end
   end
 
-  defp extract_trait_category(trait_profile, trait_names) do
-    trait_names
-    |> Enum.reduce(%{}, fn trait_name, acc ->
-      value = Map.get(trait_profile, trait_name)
+  defp extract_insights_from_analysis(trait_analysis, virality_scores) do
+    insights = Map.get(trait_analysis, :insights, [])
 
-      if value && is_number(value) do
-        Map.put(acc, trait_name, Float.round(value, 2))
+    # Generate insights if not provided
+    if Enum.empty?(insights) do
+      viral_potential = Map.get(virality_scores, :viral_potential, 0)
+      dominant_category = Map.get(virality_scores, :dominant_category)
+
+      base_insights = []
+
+      base_insights = if viral_potential > 0.7 do
+        ["HIGH viral potential - strong engagement indicators" | base_insights]
       else
-        acc
+        if viral_potential > 0.4 do
+          ["MODERATE viral potential - content has good shareability factors" | base_insights]
+        else
+          ["LOW viral potential - limited engagement indicators" | base_insights]
+        end
       end
-    end)
-    |> case do
-      empty when map_size(empty) == 0 -> nil
-      traits -> traits
-    end
-  end
 
-  defp extract_dominant_traits(trait_profile) do
-    trait_profile
-    |> Enum.filter(fn {_k, v} -> is_number(v) end)
-    |> Enum.sort_by(fn {_k, v} -> v end, :desc)
-    |> Enum.take(3)
-    |> Enum.map(fn {k, v} ->
-      %{
-        trait: Atom.to_string(k),
-        score: Float.round(v, 2),
-        category: categorize_trait(k)
-      }
-    end)
-    |> case do
-      [] -> nil
-      traits -> traits
-    end
-  end
-
-  defp categorize_trait(trait) do
-    cond do
-      trait in [:openness, :conscientiousness, :extraversion, :agreeableness, :neuroticism] ->
-        "personality"
-
-      trait in [:assertiveness, :enthusiasm, :warmth] ->
-        "communication"
-
-      trait in [:analytical_thinking, :creativity, :curiosity] ->
-        "cognitive"
-
-      trait in [:social_confidence, :empathy, :leadership] ->
-        "social"
-
-      trait in [:achievement_orientation, :persistence, :risk_taking] ->
-        "task"
-
-      trait in [:storytelling, :humor, :metaphor_usage, :wisdom_expression] ->
-        "content_shareability"
-
-      trait in [
-        :question_formulation,
-        :alternative_consideration,
-        :problem_reframing,
-        :creative_risk_taking
-      ] ->
-        "engagement_triggers"
-
-      true ->
-        "other"
-    end
-  end
-
-  # SEMANTIC CLARITY: This calculates TRAIT MEASUREMENT RELIABILITY
-  # - High value (0.981) means trait measurements are CONSISTENT/RELIABLE
-  # - NOT related to posting decision confidence (analysis.confidence)
-  # - Based on statistical variance: lower variance = higher reliability
-  defp calculate_trait_confidence(trait_profile) do
-    numeric_values =
-      trait_profile
-      |> Map.values()
-      |> Enum.filter(&is_number/1)
-
-    if length(numeric_values) >= 3 do
-      mean = Enum.sum(numeric_values) / length(numeric_values)
-
-      variance =
-        Enum.reduce(numeric_values, 0, fn v, acc ->
-          acc + :math.pow(v - mean, 2)
-        end) / length(numeric_values)
-
-      # Lower variance = higher confidence in trait detection reliability
-      # This measures consistency of trait scores, NOT decision confidence
-      confidence = 1.0 - min(variance * 4, 1.0)
-      Float.round(confidence, 3)
+      if dominant_category do
+        ["Top viral driver: #{dominant_category}" | base_insights]
+      else
+        base_insights
+      end
     else
-      nil
+      insights
     end
   end
+
 
   defp build_platform_intelligence(result, input) do
     params = %{
@@ -773,21 +669,4 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     end
   end
 
-  # CANONICAL CONTRACT HELPER FUNCTIONS
-
-  defp determine_content_type(trait_analysis) do
-    # Determine content type based on trait analysis
-    case Map.get(trait_analysis, :content_classification) do
-      nil -> "professional_update"  # Default canonical type
-      classification when is_binary(classification) -> classification
-      _ -> "professional_update"
-    end
-  end
-
-  defp extract_trait_score(trait_profile, trait_name) do
-    case Map.get(trait_profile, trait_name) do
-      score when is_number(score) -> Float.round(score, 2)
-      _ -> 0.5  # Default neutral score for missing traits
-    end
-  end
 end

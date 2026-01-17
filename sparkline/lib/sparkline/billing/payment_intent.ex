@@ -100,72 +100,80 @@ defmodule Sparkline.Billing.PaymentIntent do
   def find_intent(payment_id, checkout_session_id) do
     require Logger
 
-    # Use conditional logic instead of complex OR query to avoid PostgreSQL
-    # parameter type inference errors (ERROR 42P18)
-    case {payment_id, checkout_session_id} do
-      {pid, _} when is_binary(pid) and pid != "" ->
-        # Priority: Use payment_id if available
+    # ENHANCED: Try payment_id first, then fallback to checkout_session_id
+    # This handles webhooks that provide a new payment_id alongside the original session_id
+
+    # Step 1: Try payment_id first if available
+    result =
+      if is_binary(payment_id) and payment_id != "" do
         Logger.debug("🔍 PaymentIntent lookup by payment_id",
-          payment_id: pid,
+          payment_id: payment_id,
           lookup_method: "payment_id"
         )
 
-        result =
+        found =
           Repo.one(
             from i in PaymentIntent,
-              where: i.payment_id == ^pid
+              where: i.payment_id == ^payment_id
           )
 
-        if result do
-          Logger.debug("✅ PaymentIntent found",
-            intent_id: result.id,
-            status: result.status,
+        if found do
+          Logger.debug("✅ PaymentIntent found by payment_id",
+            intent_id: found.id,
+            status: found.status,
             lookup_method_used: "payment_id"
           )
         else
-          Logger.debug("❌ PaymentIntent not found by payment_id",
-            payment_id: pid
+          Logger.debug("⚠️ PaymentIntent not found by payment_id, will try checkout_session_id",
+            payment_id: payment_id
           )
         end
 
-        result
+        found
+      end
 
-      {_, sid} when is_binary(sid) and sid != "" ->
-        # Fallback: Use checkout_session_id if payment_id not available
-        Logger.debug("🔍 PaymentIntent lookup by checkout_session_id",
-          checkout_session_id: sid,
-          lookup_method: "checkout_session_id"
+    # Step 2: If not found by payment_id, try checkout_session_id
+    result =
+      if is_nil(result) and is_binary(checkout_session_id) and checkout_session_id != "" do
+        Logger.debug("🔍 PaymentIntent fallback lookup by checkout_session_id",
+          checkout_session_id: checkout_session_id,
+          lookup_method: "checkout_session_id_fallback"
         )
 
-        result =
+        found =
           Repo.one(
             from i in PaymentIntent,
-              where: i.checkout_session_id == ^sid
+              where: i.checkout_session_id == ^checkout_session_id
           )
 
-        if result do
-          Logger.debug("✅ PaymentIntent found",
-            intent_id: result.id,
-            status: result.status,
-            lookup_method_used: "checkout_session_id"
+        if found do
+          Logger.debug("✅ PaymentIntent found by checkout_session_id fallback",
+            intent_id: found.id,
+            status: found.status,
+            lookup_method_used: "checkout_session_id",
+            note: "Found via fallback after payment_id miss"
           )
         else
-          Logger.debug("❌ PaymentIntent not found by checkout_session_id",
-            checkout_session_id: sid
+          Logger.debug("❌ PaymentIntent not found by checkout_session_id either",
+            checkout_session_id: checkout_session_id
           )
         end
 
+        found
+      else
         result
+      end
 
-      _ ->
-        # Both are nil or empty strings
-        Logger.debug("PaymentIntent lookup failed - invalid parameters",
-          payment_id: payment_id,
-          checkout_session_id: checkout_session_id
-        )
-
-        nil
+    # Step 3: Final logging
+    if is_nil(result) do
+      Logger.debug("❌ PaymentIntent lookup exhausted all options",
+        payment_id: payment_id,
+        checkout_session_id: checkout_session_id,
+        result: "not_found"
+      )
     end
+
+    result
   end
 
   @doc """

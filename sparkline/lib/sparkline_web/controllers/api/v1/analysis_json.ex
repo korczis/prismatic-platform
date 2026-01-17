@@ -176,14 +176,18 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp enforce_golden_field_compliance(result) when is_map(result) do
     golden_keys = ["meta", "analysis", "analysis_traits", "platform_intelligence",
                    "interpretation", "counterfactuals", "counterfactuals_all",
-                   "explanations", "debug_available"]
+                   "explanations", "debug_available", "extensions"]  # ADD extensions to golden
 
-    # Separate Golden keys from excess fields
     golden_fields = Map.take(result, golden_keys)
-    excess_fields = Map.drop(result, golden_keys)
 
-    # Always add extensions key for deterministic contract (STEP 03D)
-    Map.put(golden_fields, "extensions", excess_fields)
+    # Ensure extensions exists and is properly structured
+    final_result = if Map.has_key?(golden_fields, "extensions") do
+      golden_fields
+    else
+      Map.put(golden_fields, "extensions", %{})
+    end
+
+    final_result
   end
 
   # CONTRACT ENFORCEMENT: Move processing_time_ms from top-level to meta
