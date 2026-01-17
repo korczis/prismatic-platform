@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("SOCIAL_SEARCHER_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
   Search social media posts.
   """
   @spec search(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.search(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.search(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.search(arg_3, arg_3, %{})
-    result
-  """
   def search(query, opts \\ [], state) do
     params =
       [
@@ -146,18 +110,6 @@ defmodule PrismaticOsintSources.Adapters.Global.SocialSearcher do
   Get user profile by platform and username.
   """
   @spec get_user(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets user given platform and given username and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.get_user(arg_1, "name_1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.get_user(arg_2, "name_2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.SocialSearcher.get_user(arg_3, "name_3", %{})
-    {:ok, result}
-  """
   def get_user(platform, username, state) do
     params = [
       {"key", state.api_key},

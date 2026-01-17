@@ -122,8 +122,8 @@ defmodule PrismaticTraits.Social.CharismaticCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_engagement = Map.get(state, :emotional_engagement, 0.8)
-    persuasive_ability = Map.get(state, :persuasive_ability, 0.85)
+    _emotional_engagement = Map.get(state, :emotional_engagement, 0.8)
+    _persuasive_ability = Map.get(state, :persuasive_ability, 0.85)
 
     """
     Express charismatic communication by focusing on building emotional connections and delivering compelling messages.

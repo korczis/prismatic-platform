@@ -60,18 +60,6 @@ defmodule Mix.Tasks.Darwin.Promote do
 
   @impl true
   @spec run(term()) :: term()
-  @doc """
-  Executes run.
-
-    iex> Mix.Tasks.Darwin.Promote.run(arg_1)
-    result
-
-    iex> Mix.Tasks.Darwin.Promote.run(arg_2)
-    result
-
-    iex> Mix.Tasks.Darwin.Promote.run(arg_3)
-    result
-  """
   def run(argv) do
     {opts, args, _invalid} = OptionParser.parse(argv,
       strict: [

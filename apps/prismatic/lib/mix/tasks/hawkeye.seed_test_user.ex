@@ -23,6 +23,9 @@ defmodule Mix.Tasks.Hawkeye.SeedTestUser do
 
   use Mix.Task
 
+  # Suppress undefined module warnings - these modules are in prismatic_web umbrella app
+  @compile {:no_warn_undefined, [PrismaticWeb.Accounts, PrismaticWeb.Accounts.User]}
+
   alias PrismaticWeb.Accounts
 
   @shortdoc "Creates or resets deterministic test user for HAWKEYE"

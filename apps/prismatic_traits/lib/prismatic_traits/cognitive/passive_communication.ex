@@ -106,20 +106,6 @@ defmodule PrismaticTraits.Cognitive.PassiveCommunication do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.PassiveCommunication{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.PassiveCommunication.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PassiveCommunication)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -137,7 +123,7 @@ defmodule PrismaticTraits.Cognitive.PassiveCommunication do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.7)
+    _active_listening = Map.get(state, :active_listening, 0.7)
     _non_verbal_interpretation = Map.get(state, :non_verbal_interpretation, 0.7)
 
     """

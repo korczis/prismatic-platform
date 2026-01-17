@@ -5,17 +5,7 @@ defmodule PrismaticTraits.Cognitive.EmotionalAwareness do
   This trait reflects a tendency toward high emotional intelligence and influences empathetic communication, conflict resolution, and stress management.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `emotional_perception` - Emotional perception (0.0 to 1.0)
-  - `empathetic_response` - Empathetic response (0.0 to 1.0)
-  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
-  - `stress_adaptability` - Stress adaptability (0.0 to 1.0)Emotional awareness represents the cognitive ability to perceive and interpret emotional signals in oneself and others. It influences behaviors like empathetic communication, effective conflict resolution, and adaptive stress management, often promoting harmonious interactions and emotional balance.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

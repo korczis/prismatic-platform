@@ -118,8 +118,8 @@ defmodule PrismaticTraits.Communicative.SupportiveListening do
 
   @impl true
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.8)
-    empathetic_response = Map.get(state, :empathetic_response, 0.7)
+    _active_listening = Map.get(state, :active_listening, 0.8)
+    _empathetic_response = Map.get(state, :empathetic_response, 0.7)
 
     """
     Express supportive listening by engaging deeply with emotional and contextual nuances.

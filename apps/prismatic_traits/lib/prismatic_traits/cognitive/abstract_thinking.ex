@@ -99,20 +99,6 @@ defmodule PrismaticTraits.Cognitive.AbstractThinking do
 
   @impl true
   @doc """
-  Handles the engage_in_creative_task event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AbstractThinking{}
-    iex> event = %{type: :engage_in_creative_task}
-    iex> updated_state = PrismaticTraits.Cognitive.AbstractThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AbstractThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -130,8 +116,8 @@ defmodule PrismaticTraits.Cognitive.AbstractThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    abstract_conceptualization = Map.get(state, :abstract_conceptualization, 0.8)
-    divergent_thinking = Map.get(state, :divergent_thinking, 0.75)
+    _abstract_conceptualization = Map.get(state, :abstract_conceptualization, 0.8)
+    _divergent_thinking = Map.get(state, :divergent_thinking, 0.75)
     _pattern_identification = Map.get(state, :pattern_identification, 0.85)
     _theoretical_exploration = Map.get(state, :theoretical_exploration, 0.7)
 

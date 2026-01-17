@@ -115,8 +115,8 @@ defmodule PrismaticTraits.Communicative.CollaborativeDialog do
 
   @impl true
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.8)
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.75)
+    _active_listening = Map.get(state, :active_listening, 0.8)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.75)
 
     """
     Encourage collaborative_dialog by emphasizing cooperative and constructive communication.

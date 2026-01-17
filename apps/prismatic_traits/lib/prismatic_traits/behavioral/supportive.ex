@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.Supportive do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.8)
-    empathic_listening = Map.get(state, :empathic_listening, 0.9)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.8)
+    _empathic_listening = Map.get(state, :empathic_listening, 0.9)
 
     """
     Express supportive qualities by integrating warmth and empathy into your interactions.

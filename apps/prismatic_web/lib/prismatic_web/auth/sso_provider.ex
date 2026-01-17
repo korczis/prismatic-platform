@@ -178,10 +178,11 @@ defmodule PrismaticWeb.Auth.SSOProvider do
     |> String.downcase()
   end
 
+  # NOTE: Accounts functions are stubs - get_user_by_email returns nil, register_user returns {:error, :not_implemented}
   defp provision_or_update_user(user_info, tenant) do
     case Accounts.get_user_by_email(user_info.email) do
       nil ->
-        # JIT provision new user
+        # JIT provision new user (stub always returns error)
         attrs = %{
           email: user_info.email,
           password: generate_random_password(),
@@ -190,18 +191,19 @@ defmodule PrismaticWeb.Auth.SSOProvider do
         }
 
         case Accounts.register_user(attrs) do
+          {:error, reason} ->
+            {:error, {:provision_failed, reason}}
+
           {:ok, user} ->
             Logger.info("[SSO] JIT provisioned user: #{user.email}")
             {:ok, user}
-
-          {:error, reason} ->
-            {:error, {:provision_failed, reason}}
         end
 
       user ->
         # Update existing user from SSO
+        confirmed_at = if is_map(user), do: Map.get(user, :confirmed_at), else: nil
         attrs = %{
-          confirmed_at: user.confirmed_at || DateTime.utc_now()
+          confirmed_at: confirmed_at || DateTime.utc_now()
         }
 
         case Accounts.update_user(user, attrs) do
@@ -213,7 +215,7 @@ defmodule PrismaticWeb.Auth.SSOProvider do
 
   defp sync_roles_from_sso(user, user_info, provider) do
     # Map SSO groups/roles to internal roles
-    sso_groups = user_info[:groups] || []
+    sso_groups = Map.get(user_info, :groups, [])
     internal_roles = map_sso_groups_to_roles(sso_groups, provider)
 
     # Sync roles (add missing, keep existing)

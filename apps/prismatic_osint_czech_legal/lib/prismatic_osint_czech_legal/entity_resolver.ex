@@ -11,18 +11,6 @@ defmodule PrismaticOsintCzechLegal.EntityResolver do
   Returns deduplicated list of person entities with merged data.
   """
   @spec resolve_person_entities(list()) :: term()
-  @doc """
-  Executes resolve person entities.
-
-    iex> PrismaticOsintCzechLegal.EntityResolver.resolve_person_entities(arg_1)
-    result
-
-    iex> PrismaticOsintCzechLegal.EntityResolver.resolve_person_entities(arg_2)
-    result
-
-    iex> PrismaticOsintCzechLegal.EntityResolver.resolve_person_entities(arg_3)
-    result
-  """
   def resolve_person_entities(results) when is_map(results) do
     # Group by normalized name
     resolved =

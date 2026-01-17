@@ -45,18 +45,6 @@ defmodule PVM.ExecutorPool do
   Starts the executor pool supervisor.
   """
   @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-    iex> State.start_link(arg_1)
-    result
-
-    iex> State.start_link(arg_2)
-    result
-
-    iex> State.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     Supervisor.start_link(__MODULE__, opts)
   end
@@ -65,18 +53,6 @@ defmodule PVM.ExecutorPool do
   Stops the executor pool.
   """
   @spec stop(pid()) :: :ok
-  @doc """
-  Executes stop.
-
-    iex> State.stop(arg_1)
-    result
-
-    iex> State.stop(arg_2)
-    result
-
-    iex> State.stop(arg_3)
-    result
-  """
   def stop(pool) do
     Supervisor.stop(pool)
   end
@@ -85,18 +61,6 @@ defmodule PVM.ExecutorPool do
   Gets pool statistics.
   """
   @spec stats(pid()) :: map()
-  @doc """
-  Executes stats.
-
-    iex> State.stats(arg_1)
-    result
-
-    iex> State.stats(arg_2)
-    result
-
-    iex> State.stats(arg_3)
-    result
-  """
   def stats(pool) do
     children = Supervisor.which_children(pool)
 
@@ -111,18 +75,6 @@ defmodule PVM.ExecutorPool do
 
   @impl Supervisor
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-  """
   def init(opts) do
     pool_size = Keyword.get(opts, :size, 4)
     max_overflow = Keyword.get(opts, :max_overflow, 8)
@@ -158,18 +110,6 @@ defmodule PVM.ExecutorPool do
   Connections are pooled and cached for reuse.
   """
   @spec get_connection(String.t(), keyword()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Gets connection given data source.
-
-    iex> State.get_connection(arg_1, arg_1)
-    {:ok, result}
-
-    iex> State.get_connection(arg_2, arg_2)
-    {:ok, result}
-
-    iex> State.get_connection(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_connection(data_source, opts \\ []) do
     cache_key = {:connection, data_source}
 
@@ -194,18 +134,6 @@ defmodule PVM.ExecutorPool do
   Returns a connection back to the pool for reuse.
   """
   @spec return_connection(String.t(), pid()) :: :ok
-  @doc """
-  Executes return connection.
-
-    iex> State.return_connection(arg_1, conn)
-    result
-
-    iex> State.return_connection(arg_2, conn)
-    result
-
-    iex> State.return_connection(arg_3, conn)
-    result
-  """
   def return_connection(data_source, conn) when is_pid(conn) do
     cache_key = {:connection, data_source}
 
@@ -221,18 +149,6 @@ defmodule PVM.ExecutorPool do
   Collects writes and flushes them periodically or when threshold is reached.
   """
   @spec batch_write(String.t(), term(), keyword()) :: :ok | {:error, term()}
-  @doc """
-  Executes batch write.
-
-    iex> State.batch_write(arg_1, arg_1, arg_1)
-    result
-
-    iex> State.batch_write(arg_2, arg_2, arg_2)
-    result
-
-    iex> State.batch_write(arg_3, arg_3, arg_3)
-    result
-  """
   def batch_write(data_source, data, opts \\ []) do
     batch_key = {:write_batch, data_source}
     batch_size = Keyword.get(opts, :batch_size, 100)
@@ -264,18 +180,6 @@ defmodule PVM.ExecutorPool do
   Performs asynchronous I/O operation with callback.
   """
   @spec async_io(atom(), term(), keyword()) :: {:ok, reference()} | {:error, term()}
-  @doc """
-  Executes async io.
-
-    iex> State.async_io(arg_1, arg_1, arg_1)
-    result
-
-    iex> State.async_io(arg_2, arg_2, arg_2)
-    result
-
-    iex> State.async_io(arg_3, arg_3, arg_3)
-    result
-  """
   def async_io(operation, data, opts \\ []) do
     callback = Keyword.get(opts, :callback)
     timeout = Keyword.get(opts, :timeout, 30_000)
@@ -476,18 +380,6 @@ defmodule PVM.ExecutorPool.Monitor do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-  """
   def handle_info(:health_check, state) do
     # Check pool health and adjust if needed
     current_load = get_current_load()
@@ -566,18 +458,6 @@ defmodule PVM.ExecutorPool.Worker do
   Executes an instruction in this worker.
   """
   @spec execute_instruction(pid(), any(), any()) :: {:ok, any()} | {:error, String.t()}
-  @doc """
-  Executes instruction given worker and given instruction and given runtime.
-
-    iex> State.execute_instruction(arg_1, arg_1, ~T[12:00:01])
-    result
-
-    iex> State.execute_instruction(arg_2, arg_2, ~T[12:00:02])
-    result
-
-    iex> State.execute_instruction(arg_3, arg_3, ~T[12:00:03])
-    result
-  """
   def execute_instruction(worker, instruction, runtime) do
     GenServer.call(worker, {:execute, instruction, runtime}, 30_000)
   end
@@ -646,18 +526,6 @@ defmodule PVM.ExecutorPool.Worker do
 
   @impl GenServer
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from.
-
-    iex> State.handle_call({:ok, 1, []}, arg_1, match_1)
-    result
-
-    iex> State.handle_call({:ok, 2, []}, arg_2, match_2)
-    result
-
-    iex> State.handle_call({:ok, 3, []}, arg_3, match_3)
-    result
-  """
   def handle_call(:stats, _from, state) do
     {:reply, state.stats, state}
   end

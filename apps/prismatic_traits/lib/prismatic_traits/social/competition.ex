@@ -124,10 +124,10 @@ defmodule PrismaticTraits.Social.Competition do
 
   @impl true
   def prompt_instructions(state) do
-    goal_orientation = Map.get(state, :goal_orientation, 0.75)
-    assertiveness = Map.get(state, :assertiveness, 0.8)
+    _goal_orientation = Map.get(state, :goal_orientation, 0.75)
+    _assertiveness = Map.get(state, :assertiveness, 0.8)
     _resilience = Map.get(state, :resilience, 0.7)
-    competitive_analysis = Map.get(state, :competitive_analysis, 0.85)
+    _competitive_analysis = Map.get(state, :competitive_analysis, 0.85)
 
     """
     Express competition by focusing on strategic goals and assertive communication.

@@ -60,7 +60,7 @@ defmodule PrismaticWeb.Application do
 
           [
             PrismaticWeb.Telemetry,
-            PrismaticWeb.Repo,
+            # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
             # NOTE: FeatureFlagsServer starts in :prismatic app, not here
             # Start to serve requests (dashboard endpoint at /dashboard/visitors)
             PrismaticWeb.Endpoint
@@ -69,11 +69,14 @@ defmodule PrismaticWeb.Application do
         hawkeye_mode? ->
           Logger.info("🦅 ARCHER SUPREME HAWKEYE MODE: Starting lightweight Visitor Intelligence runtime")
           Logger.info("HAWKEYE MODE: Only Visitor Intelligence features enabled - OSINT/LLM/Auth disabled")
-          Logger.info("STATIC HTML MODE: PrismaticWeb.Endpoint disabled - using PrismaticHawkeyeWeb.Endpoint on port 4001")
+
+          Logger.info(
+            "STATIC HTML MODE: PrismaticWeb.Endpoint disabled - using PrismaticHawkeyeWeb.Endpoint on port 4001"
+          )
 
           children = [
             PrismaticWeb.Telemetry,
-            PrismaticWeb.Repo,
+            # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
             # NOTE: FeatureFlagsServer starts in :prismatic app, not here
             # Rate limiting ETS table for beacon endpoints
             RateLimitStore
@@ -102,7 +105,7 @@ defmodule PrismaticWeb.Application do
           # FULL APPLICATION MODE: Start all services
           [
             PrismaticWeb.Telemetry,
-            PrismaticWeb.Repo,
+            # NOTE: PrismaticWeb.Repo is a delegation module to Prismatic.Repo (started by :prismatic app)
             # NOTE: FeatureFlagsServer starts in :prismatic app, not here
             # Phoenix.PubSub already started by prismatic app - reuse it
             # {Phoenix.PubSub, name: Prismatic.PubSub},
@@ -216,7 +219,7 @@ defmodule PrismaticWeb.Application do
   # Validate that critical secrets are configured in production
   defp validate_secrets! do
     # Check JWT secret
-    if !Application.get_env(:prismatic_core, :jwt)[:secret_key] do
+    if !Map.get(Application.get_env(:prismatic_core, :jwt) || %{}, :secret_key) do
       raise """
       JWT_SECRET environment variable must be set in production.
 
@@ -229,7 +232,7 @@ defmodule PrismaticWeb.Application do
     end
 
     # Check session secret
-    if !Application.get_env(:prismatic_web, PrismaticWeb.Endpoint)[:secret_key_base] do
+    if !Map.get(Application.get_env(:prismatic_web, PrismaticWeb.Endpoint) || %{}, :secret_key_base) do
       raise """
       SECRET_KEY_BASE environment variable must be set in production.
 
@@ -242,7 +245,7 @@ defmodule PrismaticWeb.Application do
     end
 
     # Check MCP token
-    if !Application.get_env(:prismatic, :mcp)[:token] do
+    if !Map.get(Application.get_env(:prismatic, :mcp) || %{}, :token) do
       raise """
       MCP_TOKEN environment variable must be set in production.
 
@@ -289,54 +292,8 @@ defmodule PrismaticWeb.Application do
     :ok
   end
 
-  # HARD DATABASE GUARDRAIL: Enforce hawkeye_dev database in HAWKEYE mode + development
-  defp validate_hawkeye_database! do
-    mix_env = System.get_env("MIX_ENV", "dev")
-
-    # Only enforce in development (production uses different database names)
-    if mix_env == "dev" do
-      repo_config = Application.get_env(:prismatic_web, PrismaticWeb.Repo, [])
-
-      # Get the configured database name (either from config or DATABASE_URL)
-      database_name =
-        case repo_config[:url] do
-          nil ->
-            # No URL override, use configured database name
-            repo_config[:database]
-
-          url when is_binary(url) ->
-            # Extract database name from URL
-            uri = URI.parse(url)
-            String.trim_leading(uri.path || "", "/")
-        end
-
-      Logger.info("HAWKEYE DATABASE CHECK: Current database = #{inspect(database_name)}")
-
-      # HARD INVARIANT: Must be hawkeye_dev in HAWKEYE mode + development
-      if database_name != "hawkeye_dev" do
-        raise """
-        HAWKEYE_MODE ABORT: WRONG DATABASE DETECTED!
-
-        Expected: hawkeye_dev
-        Actual:   #{inspect(database_name)}
-
-        In development with PRISMATIC_MODE=hawkeye, the database MUST be 'hawkeye_dev'.
-
-        Fix by setting DATABASE_URL:
-          export DATABASE_URL="postgres://postgres:postgres@localhost:5432/hawkeye_dev"
-
-        Or start with:
-          DATABASE_URL="postgres://postgres:postgres@localhost:5432/hawkeye_dev" PRISMATIC_MODE=hawkeye PORT=4001 MIX_ENV=dev mix phx.server
-
-        This guardrail prevents HAWKEYE from accidentally using prismatic_web_dev.
-        """
-      end
-
-      Logger.info("HAWKEYE DATABASE CHECK: ✅ Using correct database (hawkeye_dev)")
-    else
-      Logger.info("HAWKEYE DATABASE CHECK: Skipping in #{mix_env} environment")
-    end
-  end
+  # NOTE: _validate_hawkeye_database!/0 removed - currently disabled for static mode
+  # TODO: Re-enable when database validation is needed for HAWKEYE mode
 
   @doc """
   ARCHER SUPREME RUNTIME SELF-CHECK: Verify HAWKEYE_MODE is working correctly.

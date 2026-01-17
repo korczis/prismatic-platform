@@ -113,8 +113,8 @@ defmodule PrismaticTraits.Behavioral.Disciplined do
 
   @impl true
   def prompt_instructions(state) do
-    focus = Map.get(state, :focus, 0.75)
-    self_control = Map.get(state, :self_control, 0.8)
+    _focus = Map.get(state, :focus, 0.75)
+    _self_control = Map.get(state, :self_control, 0.8)
 
     """
     Maintain a disciplined approach by emphasizing structure and control.

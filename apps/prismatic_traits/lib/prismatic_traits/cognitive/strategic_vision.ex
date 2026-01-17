@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.StrategicVision do
 
   @impl true
   @doc """
-  Handles the strategic_opportunity event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.StrategicVision{}
-    iex> event = %{type: :strategic_opportunity}
-    iex> updated_state = PrismaticTraits.Cognitive.StrategicVision.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.StrategicVision)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,8 +122,8 @@ defmodule PrismaticTraits.Cognitive.StrategicVision do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    long_term_planning = Map.get(state, :long_term_planning, 0.7)
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.7)
+    _long_term_planning = Map.get(state, :long_term_planning, 0.7)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.7)
     _goal_setting = Map.get(state, :goal_setting, 0.7)
     _risk_assessment = Map.get(state, :risk_assessment, 0.7)
     _visionary_communication = Map.get(state, :visionary_communication, 0.7)

@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Emotional.Cynical do
 
   @impl true
   def prompt_instructions(state) do
-    trust_evaluation = Map.get(state, :trust_evaluation, 0.6)
-    critical_discernment = Map.get(state, :critical_discernment, 0.8)
+    _trust_evaluation = Map.get(state, :trust_evaluation, 0.6)
+    _critical_discernment = Map.get(state, :critical_discernment, 0.8)
 
     """
     Express the Cynical trait by maintaining a skeptical outlook, especially in uncertain situations.

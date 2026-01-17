@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Communicative.Assertiveness do
 
   @impl true
   def prompt_instructions(state) do
-    self_expression = Map.get(state, :self_expression, 0.8)
-    confidence_in_communication = Map.get(state, :confidence_in_communication, 0.85)
+    _self_expression = Map.get(state, :self_expression, 0.8)
+    _confidence_in_communication = Map.get(state, :confidence_in_communication, 0.85)
 
     """
     Express assertiveness with a focus on clarity and self-assurance.

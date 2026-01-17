@@ -718,12 +718,12 @@ defmodule Prismatic.AutoCrawler.ML.Coordinator do
   end
 
   @spec update_metrics(state(), atom(), non_neg_integer()) :: :ok
-  defp update_metrics(_state, _operation, _latency) do
+  defp update_metrics(_state, operation, latency) do
     # Emit telemetry event for monitoring
     :telemetry.execute(
       [:prismatic, :autocrawler, :ml, :operation],
-      %{latency: _latency},
-      %{operation: _operation}
+      %{latency: latency},
+      %{operation: operation}
     )
 
     :ok

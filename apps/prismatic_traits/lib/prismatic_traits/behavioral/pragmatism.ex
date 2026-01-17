@@ -112,11 +112,11 @@ defmodule PrismaticTraits.Behavioral.Pragmatism do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.75)
     _problem_solving = Map.get(state, :problem_solving, 0.8)
-    communication_style = Map.get(state, :communication_style, 0.7)
+    _communication_style = Map.get(state, :communication_style, 0.7)
     _adaptability = Map.get(state, :adaptability, 0.85)
-    goal_orientation = Map.get(state, :goal_orientation, 0.9)
+    _goal_orientation = Map.get(state, :goal_orientation, 0.9)
 
     """
     Express pragmatism by prioritizing concrete outcomes and efficient communication.

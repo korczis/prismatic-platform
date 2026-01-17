@@ -50,18 +50,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -72,18 +60,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -107,18 +83,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
   Search for an IoC by value.
   """
   @spec search(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search(arg_3, %{})
-    result
-  """
   def search(ioc, state) do
     search_ioc(ioc, state)
   end
@@ -127,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
   Get IoC details by ID.
   """
   @spec get_ioc(integer(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets ioc given ioc id and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_ioc("id_1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_ioc("id_2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_ioc("id_3", %{})
-    {:ok, result}
-  """
   def get_ioc(ioc_id, state) do
     post_query(state, %{query: "ioc", id: ioc_id})
   end
@@ -147,18 +99,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
   Search IoCs by malware family.
   """
   @spec search_malware(String.t(), state(), keyword()) :: {:ok, list()} | {:error, term()}
-  @doc """
-  Executes search malware.
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_malware(arg_1, %{}, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_malware(arg_2, %{}, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_malware(arg_3, %{}, arg_3)
-    result
-  """
   def search_malware(malware, state, opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
     post_query(state, %{query: "malwareinfo", malware: malware, limit: limit})
@@ -168,18 +108,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
   Search IoCs by tag.
   """
   @spec search_tag(String.t(), state(), keyword()) :: {:ok, list()} | {:error, term()}
-  @doc """
-  Executes search tag.
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_tag(arg_1, %{}, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_tag(arg_2, %{}, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.search_tag(arg_3, %{}, arg_3)
-    result
-  """
   def search_tag(tag, state, opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
     post_query(state, %{query: "taginfo", tag: tag, limit: limit})
@@ -189,18 +117,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
   Get recent IoCs.
   """
   @spec get_recent(state(), keyword()) :: {:ok, list()} | {:error, term()}
-  @doc """
-  Gets recent given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_recent(%{}, arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_recent(%{}, arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_recent(%{}, arg_3)
-    {:ok, result}
-  """
   def get_recent(state, opts \\ []) do
     days = Keyword.get(opts, :days, 3)
     post_query(state, %{query: "get_iocs", days: days})
@@ -210,18 +126,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ThreatFox do
   Get IoC types list.
   """
   @spec get_types(state()) :: {:ok, list()} | {:error, term()}
-  @doc """
-  Gets types given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_types(%{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_types(%{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.ThreatFox.get_types(%{})
-    {:ok, result}
-  """
   def get_types(state) do
     post_query(state, %{query: "types"})
   end

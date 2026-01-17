@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Emotional.CuriousExploration do
 
   @impl true
   def prompt_instructions(state) do
-    curiosity_level = Map.get(state, :curiosity_level, 0.7)
+    _curiosity_level = Map.get(state, :curiosity_level, 0.7)
 
     """
     Express Curious Exploration through your communication by focusing on the joy of learning and discovery.

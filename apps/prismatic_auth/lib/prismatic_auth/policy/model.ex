@@ -83,18 +83,6 @@ defmodule PrismaticAuth.Policy.Model do
   Parse a model configuration from a file.
   """
   @spec parse_file(Path.t()) :: {:ok, model()} | {:error, term()}
-  @doc """
-  Parses file given path.
-
-    iex> PrismaticAuth.Policy.Model.parse_file("/path/to/file_1")
-    {:ok, parsed}
-
-    iex> PrismaticAuth.Policy.Model.parse_file("/path/to/file_2")
-    {:ok, parsed}
-
-    iex> PrismaticAuth.Policy.Model.parse_file("/path/to/file_3")
-    {:ok, parsed}
-  """
   def parse_file(path) do
     case File.read(path) do
       {:ok, content} -> parse(content)

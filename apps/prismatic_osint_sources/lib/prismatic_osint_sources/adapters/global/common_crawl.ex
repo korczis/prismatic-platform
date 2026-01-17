@@ -50,18 +50,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -72,18 +60,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -108,18 +84,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
   Get the latest crawl index name.
   """
   @spec get_latest_index(state()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Gets latest index given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.get_latest_index(%{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.get_latest_index(%{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.get_latest_index(%{})
-    {:ok, result}
-  """
   def get_latest_index(state) do
     url = "#{state.index_url}/collinfo.json"
 
@@ -139,18 +103,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CommonCrawl do
   Search the crawl index for a URL.
   """
   @spec search_index(String.t(), String.t(), state()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Executes search index.
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.search_index("https://example.com/1", arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.search_index("https://example.com/2", arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CommonCrawl.search_index("https://example.com/3", arg_3, %{})
-    result
-  """
   def search_index(url, index, state) do
     api_url = "#{state.index_url}/#{index}-index?url=#{URI.encode(url)}&output=json&limit=100"
     get_jsonl_request(api_url, state)

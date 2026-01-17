@@ -119,18 +119,6 @@ defmodule PrismaticPerimeterCore.AuditTrail do
 
   """
   @spec log_workspace_creation(String.t(), map()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log workspace creation.
-
-    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_creation("id_1", %{})
-    result
-
-    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_creation("id_2", %{})
-    result
-
-    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_creation("id_3", %{})
-    result
-  """
   def log_workspace_creation(workspace_id, config) when is_binary(workspace_id) and is_map(config) do
     GenServer.call(@name, {:log_event, :workspace_creation, workspace_id, "workspace.create", %{
       workspace_id: workspace_id,
@@ -147,18 +135,6 @@ defmodule PrismaticPerimeterCore.AuditTrail do
 
   """
   @spec log_workspace_destruction(String.t()) :: {:ok, event_id()} | {:error, term()}
-  @doc """
-  Executes log workspace destruction.
-
-    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_destruction("id_1")
-    result
-
-    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_destruction("id_2")
-    result
-
-    iex> PrismaticPerimeterCore.AuditTrail.log_workspace_destruction("id_3")
-    result
-  """
   def log_workspace_destruction(workspace_id) when is_binary(workspace_id) do
     GenServer.call(@name, {:log_event, :workspace_destruction, workspace_id, "workspace.destroy", %{
       workspace_id: workspace_id
@@ -319,18 +295,6 @@ defmodule PrismaticPerimeterCore.AuditTrail do
 
   """
   @spec get_entry(event_id()) :: {:ok, audit_entry()} | {:error, :not_found}
-  @doc """
-  Gets entry given entry id.
-
-    iex> PrismaticPerimeterCore.AuditTrail.get_entry("id_1")
-    {:ok, result}
-
-    iex> PrismaticPerimeterCore.AuditTrail.get_entry("id_2")
-    {:ok, result}
-
-    iex> PrismaticPerimeterCore.AuditTrail.get_entry("id_3")
-    {:ok, result}
-  """
   def get_entry(entry_id) when is_binary(entry_id) do
     GenServer.call(@name, {:get_entry, entry_id})
   end
@@ -749,18 +713,6 @@ defmodule PrismaticPerimeterCore.AuditTrail do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticPerimeterCore.AuditTrail.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeterCore.AuditTrail.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeterCore.AuditTrail.handle_info(:value, %{})
-    result
-  """
   def handle_info(:integrity_check, state) do
     Logger.debug("[AuditTrail] Performing scheduled integrity check")
 

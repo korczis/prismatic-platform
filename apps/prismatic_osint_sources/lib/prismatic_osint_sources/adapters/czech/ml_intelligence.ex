@@ -120,18 +120,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
   Start the MLIntelligence GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.start_link(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.start_link(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -153,18 +141,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
       # => {:ok, [%{source: :czech_ares, confidence: 0.92, recommended: true}, ...]}
   """
   @spec route_query(String.t(), keyword()) :: {:ok, list(map())}
-  @doc """
-  Executes route query.
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.route_query(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.route_query(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.route_query(arg_3, arg_3)
-    result
-  """
   def route_query(query, opts \\ []) do
     GenServer.call(__MODULE__, {:route_query, query, opts})
   end
@@ -175,18 +151,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
   Returns a map of extracted features including query type, complexity, and patterns.
   """
   @spec extract_features(String.t()) :: {:ok, map()}
-  @doc """
-  Executes extract features.
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.extract_features(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.extract_features(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.extract_features(arg_3)
-    result
-  """
   def extract_features(query) do
     GenServer.call(__MODULE__, {:extract_features, query})
   end
@@ -195,18 +159,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
   Get confidence score for a specific source and query type.
   """
   @spec source_confidence(atom(), atom()) :: {:ok, float()}
-  @doc """
-  Executes source confidence.
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.source_confidence(arg_3, arg_3)
-    result
-  """
   def source_confidence(source, query_type) do
     GenServer.call(__MODULE__, {:source_confidence, source, query_type})
   end
@@ -217,18 +169,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
   This feedback is used to adjust source rankings over time.
   """
   @spec record_outcome(String.t(), atom(), map()) :: :ok
-  @doc """
-  Executes record outcome.
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.record_outcome(arg_3, arg_3, arg_3)
-    result
-  """
   def record_outcome(query, source, outcome) do
     GenServer.cast(__MODULE__, {:record_outcome, query, source, outcome})
   end
@@ -253,18 +193,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.MLIntelligence do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.MLIntelligence.init([])
-    result
-  """
   def init(_opts) do
     init_ets_tables()
     init_weights()

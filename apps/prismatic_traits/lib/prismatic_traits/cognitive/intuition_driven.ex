@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.IntuitionDriven do
   This trait reflects a tendency toward perceiving subtle patterns and influences decision-making, often leading to innovative and unconventional solutions.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
-  - `abstract_reasoning` - Abstract reasoning (0.0 to 1.0)
-  - `risk_taking` - Risk taking (0.0 to 1.0)
-  - `emotional_intelligence` - Emotional intelligence (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)The IntuitionDriven trait embodies a reliance on instinctual understanding and the ability to perceive patterns that are not immediately obvious. It influences behaviors such as innovative problem-solving and a preference for abstract thinking over concrete data. Communication styles might include metaphorical language and an emphasis on conceptual frameworks.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

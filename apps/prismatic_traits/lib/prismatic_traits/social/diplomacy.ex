@@ -39,8 +39,8 @@ defmodule PrismaticTraits.Social.Diplomacy do
 
   @impl true
   def prompt_instructions(state) do
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.85)
-    empathetic_communication = Map.get(state, :empathetic_communication, 0.9)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.85)
+    _empathetic_communication = Map.get(state, :empathetic_communication, 0.9)
 
     """
     Express diplomacy by focusing on maintaining harmony and understanding in all interactions.

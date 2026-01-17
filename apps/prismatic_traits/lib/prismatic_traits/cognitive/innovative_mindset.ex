@@ -5,17 +5,7 @@ defmodule PrismaticTraits.Cognitive.InnovativeMindset do
   This trait reflects a tendency toward abstract thinking, pattern recognition, and influences one's ability to ideate, adapt, and innovate in various scenarios.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `creative_ideation` - Creative ideation (0.0 to 1.0)
-  - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)
-  - `pattern_recognition` - Pattern recognition (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)The innovative_mindset trait embodies a rich capacity for creativity and original thinking. Individuals with this trait excel in identifying novel solutions and embracing change. They often challenge conventional methods and are driven by curiosity and the pursuit of new ideas.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -88,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.InnovativeMindset do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    creative_ideation = Map.get(state, :creative_ideation, 0.8)
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
+    _creative_ideation = Map.get(state, :creative_ideation, 0.8)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
 
     """
     Express innovative_mindset by focusing on abstract concepts and patterns.

@@ -125,9 +125,9 @@ defmodule PrismaticTraits.Behavioral.Resilient do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
-    adaptability = Map.get(state, :adaptability, 0.75)
-    perseverance = Map.get(state, :perseverance, 0.85)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
+    _adaptability = Map.get(state, :adaptability, 0.75)
+    _perseverance = Map.get(state, :perseverance, 0.85)
 
     """
     Demonstrate resilience by maintaining a calm and composed demeanor.

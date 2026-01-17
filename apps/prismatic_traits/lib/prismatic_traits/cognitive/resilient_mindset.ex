@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.ResilientMindset do
   This trait reflects a tendency toward perseverance, emotional stability, and adaptive thinking, influencing how individuals respond to challenges and setbacks with a positive outlook and problem-solving mindset.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `stress_management` - Stress management (0.0 to 1.0)
-  - `adaptability` - Adaptability (0.0 to 1.0)
-  - `goal_persistence` - Goal persistence (0.0 to 1.0)Resilient mindset embodies the ability to adapt to adversities, maintain a positive outlook, and effectively navigate challenges. It influences behaviors such as persistence in problem-solving, emotional regulation, and proactive coping strategies. Individuals with a resilient mindset tend to communicate with optimism and a solution-focused approach.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.ResilientMindset do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
-    problem_solving = Map.get(state, :problem_solving, 0.75)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.75)
     _stress_management = Map.get(state, :stress_management, 0.7)
     _adaptability = Map.get(state, :adaptability, 0.85)
     _goal_persistence = Map.get(state, :goal_persistence, 0.8)

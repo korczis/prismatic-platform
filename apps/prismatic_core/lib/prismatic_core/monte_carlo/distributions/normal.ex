@@ -76,18 +76,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
 
   @impl true
   @spec sample(t()) :: float()
-  @doc """
-  Executes sample.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.sample(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.sample(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.sample(%{})
-    result
-  """
   def sample(params) do
     mean = get_mean(params)
     std = get_std(params)
@@ -96,18 +84,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
 
   @impl true
   @spec sample_n(non_neg_integer(), t()) :: [float()]
-  @doc """
-  Executes sample n.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.sample_n(arg_1, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.sample_n(arg_2, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.sample_n(arg_3, %{})
-    result
-  """
   def sample_n(n, params) when is_integer(n) and n >= 0 do
     mean = get_mean(params)
     std = get_std(params)
@@ -127,18 +103,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
 
   @impl true
   @spec pdf(float(), t()) :: float()
-  @doc """
-  Executes pdf.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.pdf(arg_1, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.pdf(arg_2, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.pdf(arg_3, %{})
-    result
-  """
   def pdf(x, params) do
     mean = get_mean(params)
     std = get_std(params)
@@ -149,18 +113,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
 
   @impl true
   @spec log_pdf(float(), t()) :: float()
-  @doc """
-  Executes log pdf.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.log_pdf(arg_1, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.log_pdf(arg_2, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.log_pdf(arg_3, %{})
-    result
-  """
   def log_pdf(x, params) do
     mean = get_mean(params)
     std = get_std(params)
@@ -171,18 +123,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
 
   @impl true
   @spec cdf(float(), t()) :: float()
-  @doc """
-  Executes cdf.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.cdf(arg_1, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.cdf(arg_2, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.cdf(arg_3, %{})
-    result
-  """
   def cdf(x, params) do
     mean = get_mean(params)
     std = get_std(params)
@@ -193,18 +133,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
 
   @impl true
   @spec quantile(float(), t()) :: float()
-  @doc """
-  Executes quantile.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.quantile(arg_1, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.quantile(arg_2, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.quantile(arg_3, %{})
-    result
-  """
   def quantile(p, params) when p >= 0 and p <= 1 do
     mean = get_mean(params)
     std = get_std(params)
@@ -219,18 +147,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
 
   @impl true
   @spec variance(t()) :: float()
-  @doc """
-  Executes variance.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.variance(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.variance(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.variance(%{})
-    result
-  """
   def variance(params) do
     std = get_std(params)
     std * std
@@ -238,18 +154,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
 
   @impl true
   @spec validate(t()) :: :ok | {:error, String.t()}
-  @doc """
-  Executes validate.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.validate(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.validate(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.validate(%{})
-    result
-  """
   def validate(params) do
     std = get_std(params)
 
@@ -279,18 +183,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
   """
   @impl true
   @spec skewness(t()) :: float()
-  @doc """
-  Executes skewness.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.skewness(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.skewness(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.skewness(%{})
-    result
-  """
   def skewness(_params), do: 0.0
 
   @doc """
@@ -300,18 +192,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
   """
   @impl true
   @spec kurtosis(t()) :: float()
-  @doc """
-  Executes kurtosis.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.kurtosis(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.kurtosis(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.kurtosis(%{})
-    result
-  """
   def kurtosis(_params), do: 0.0
 
   @doc """
@@ -321,18 +201,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
   """
   @impl true
   @spec mode(t()) :: float()
-  @doc """
-  Executes mode.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.mode(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.mode(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.mode(%{})
-    result
-  """
   def mode(params), do: get_mean(params) * 1.0
 
   @doc """
@@ -342,18 +210,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
   """
   @impl true
   @spec entropy(t()) :: float()
-  @doc """
-  Executes entropy.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.entropy(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.entropy(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.entropy(%{})
-    result
-  """
   def entropy(params) do
     std = get_std(params)
     0.5 * :math.log(2 * :math.pi() * :math.exp(1) * std * std)
@@ -366,18 +222,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
   """
   @impl true
   @spec support(t()) :: {:neg_infinity, :infinity}
-  @doc """
-  Executes support.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.support(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.support(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.support(%{})
-    result
-  """
   def support(_params), do: {:neg_infinity, :infinity}
 
   # ===========================================================================
@@ -416,18 +260,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Normal do
   $$z = \\frac{x - \\mu}{\\sigma}$$
   """
   @spec z_score(float(), t()) :: float()
-  @doc """
-  Executes z score.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.z_score(arg_1, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.z_score(arg_2, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Normal.z_score(arg_3, %{})
-    result
-  """
   def z_score(x, params) do
     (x - get_mean(params)) / get_std(params)
   end

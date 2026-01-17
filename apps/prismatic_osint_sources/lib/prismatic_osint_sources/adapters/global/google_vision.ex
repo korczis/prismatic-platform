@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleVision do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleVision.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleVision.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleVision.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("GOOGLE_VISION_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleVision do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleVision.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleVision.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleVision.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleVision do
   Analyze image with multiple detection types.
   """
   @spec analyze_image(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes analyze image.
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleVision.analyze_image("https://example.com/1", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleVision.analyze_image("https://example.com/2", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleVision.analyze_image("https://example.com/3", %{})
-    result
-  """
   def analyze_image(image_url, state) do
     url = "#{state.base_url}/images:annotate?key=#{state.api_key}"
 

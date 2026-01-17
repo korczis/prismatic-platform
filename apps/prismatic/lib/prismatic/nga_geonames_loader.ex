@@ -578,7 +578,8 @@ defmodule Prismatic.NGAGeonamesLoader do
           end
         end)
       end,
-      timeout: :infinity
+      # Use bounded timeout (30 minutes) for large geonames data loads instead of :infinity
+      timeout: 1_800_000
     )
     |> case do
       {:ok, result} -> result

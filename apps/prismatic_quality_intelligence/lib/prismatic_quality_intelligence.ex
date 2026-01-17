@@ -159,18 +159,6 @@ defmodule PrismaticQualityIntelligence do
   - `:three_nl_config` - 3NL system configuration
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticQualityIntelligence.start_link(arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.start_link(arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -189,18 +177,6 @@ defmodule PrismaticQualityIntelligence do
   @analysis_timeout 30_000
 
   @spec analyze(map(), keyword()) :: {:ok, analysis_result()} | {:error, term()}
-  @doc """
-  Executes analyze.
-
-    iex> PrismaticQualityIntelligence.analyze(arg_1, arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.analyze(arg_2, arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.analyze(arg_3, arg_3)
-    result
-  """
   def analyze(context \\ %{}, opts \\ []) do
     GenServer.call(__MODULE__, {:analyze, context, opts}, @analysis_timeout)
   end
@@ -218,18 +194,6 @@ defmodule PrismaticQualityIntelligence do
   @evolution_timeout 60_000
 
   @spec evolve(keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes evolve.
-
-    iex> PrismaticQualityIntelligence.evolve(arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.evolve(arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.evolve(arg_3)
-    result
-  """
   def evolve(opts \\ []) do
     GenServer.call(__MODULE__, {:evolve, opts}, @evolution_timeout)
   end
@@ -247,18 +211,6 @@ defmodule PrismaticQualityIntelligence do
   @healing_timeout 30_000
 
   @spec heal(list(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes heal.
-
-    iex> PrismaticQualityIntelligence.heal(arg_1, arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.heal(arg_2, arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.heal(arg_3, arg_3)
-    result
-  """
   def heal(violations \\ [], opts \\ []) do
     GenServer.call(__MODULE__, {:heal, violations, opts}, @healing_timeout)
   end
@@ -276,18 +228,6 @@ defmodule PrismaticQualityIntelligence do
   @gitlab_sync_timeout 30_000
 
   @spec sync_gitlab(keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes sync gitlab.
-
-    iex> PrismaticQualityIntelligence.sync_gitlab(arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.sync_gitlab(arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.sync_gitlab(arg_3)
-    result
-  """
   def sync_gitlab(opts \\ []) do
     GenServer.call(__MODULE__, {:sync_gitlab, opts}, @gitlab_sync_timeout)
   end
@@ -304,18 +244,6 @@ defmodule PrismaticQualityIntelligence do
   Predicts quality degradation for the next N hours.
   """
   @spec predict_degradation(pos_integer()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Executes predict degradation.
-
-    iex> PrismaticQualityIntelligence.predict_degradation(arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.predict_degradation(arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.predict_degradation(arg_3)
-    result
-  """
   def predict_degradation(hours \\ 24) do
     GenServer.call(__MODULE__, {:predict, hours})
   end
@@ -324,18 +252,6 @@ defmodule PrismaticQualityIntelligence do
   Gets quality rule evolution history.
   """
   @spec get_evolution_history(keyword()) :: {:ok, [map()]}
-  @doc """
-  Gets evolution history.
-
-    iex> PrismaticQualityIntelligence.get_evolution_history(arg_1)
-    {:ok, result}
-
-    iex> PrismaticQualityIntelligence.get_evolution_history(arg_2)
-    {:ok, result}
-
-    iex> PrismaticQualityIntelligence.get_evolution_history(arg_3)
-    {:ok, result}
-  """
   def get_evolution_history(opts \\ []) do
     GenServer.call(__MODULE__, {:get_evolution_history, opts})
   end
@@ -346,18 +262,6 @@ defmodule PrismaticQualityIntelligence do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticQualityIntelligence.init([])
-    result
-
-    iex> PrismaticQualityIntelligence.init([])
-    result
-
-    iex> PrismaticQualityIntelligence.init([])
-    result
-  """
   def init(opts) do
     Logger.info("[QualityIntelligence] Initializing self-evolving quality system...")
 
@@ -393,18 +297,6 @@ defmodule PrismaticQualityIntelligence do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticQualityIntelligence.handle_info(:value, %{})
-    result
-
-    iex> PrismaticQualityIntelligence.handle_info(:value, %{})
-    result
-
-    iex> PrismaticQualityIntelligence.handle_info(:value, %{})
-    result
-  """
   def handle_info(:initialize_subsystems, state) do
     Logger.info("[QualityIntelligence] Initializing subsystems...")
 

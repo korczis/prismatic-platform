@@ -206,10 +206,10 @@ defmodule PrismaticTraits.Personality.Individualism do
 
   @impl true
   def prompt_instructions(state) do
-    self_expression = Map.get(state, :self_expression, 0.7)
+    _self_expression = Map.get(state, :self_expression, 0.7)
     # Note the underscore prefix
     _independence = Map.get(state, :independence, 0.6)
-    assertiveness = Map.get(state, :assertiveness, 0.6)
+    _assertiveness = Map.get(state, :assertiveness, 0.6)
     _creativity = Map.get(state, :creativity, 0.7)
     _adaptability = Map.get(state, :adaptability, 0.5)
 

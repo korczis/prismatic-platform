@@ -123,9 +123,9 @@ defmodule PrismaticTraits.Emotional.Indifference do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_expression = Map.get(state, :emotional_expression, 0.4)
+    _emotional_expression = Map.get(state, :emotional_expression, 0.4)
     _social_engagement = Map.get(state, :social_engagement, 0.5)
-    conflict_avoidance = Map.get(state, :conflict_avoidance, 0.7)
+    _conflict_avoidance = Map.get(state, :conflict_avoidance, 0.7)
 
     """
     Express indifference through a calm, neutral tone and minimal emotional language.

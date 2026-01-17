@@ -127,8 +127,8 @@ defmodule PrismaticTraits.Social.DominanceFocus do
 
   @impl true
   def prompt_instructions(state) do
-    assertiveness = Map.get(state, :assertiveness, 0.75)
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _assertiveness = Map.get(state, :assertiveness, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.8)
 
     """
     Express dominance_focus by demonstrating strong assertiveness and decisive decision-making.

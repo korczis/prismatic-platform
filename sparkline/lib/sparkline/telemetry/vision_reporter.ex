@@ -434,6 +434,7 @@ defmodule Sparkline.Telemetry.VisionReporter do
   end
 
   defp classify_error(:error, %{__struct__: module}) do
+    # Safe: finite controlled set - module names from exception structs are always pre-existing atoms
     module
     |> Module.split()
     |> List.last()

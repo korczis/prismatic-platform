@@ -196,8 +196,8 @@ defmodule PrismaticTraits.Interpersonal.Intolerance do
 
   @impl true
   def prompt_instructions(state) do
-    rigid_thinking = Map.get(state, :rigid_thinking, 0.8)
-    impatience_level = Map.get(state, :impatience_level, 0.7)
+    _rigid_thinking = Map.get(state, :rigid_thinking, 0.8)
+    _impatience_level = Map.get(state, :impatience_level, 0.7)
 
     """
     Express intolerance by maintaining a critical stance.

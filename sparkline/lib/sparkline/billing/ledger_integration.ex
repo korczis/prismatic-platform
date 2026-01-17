@@ -109,12 +109,22 @@ defmodule Sparkline.Billing.LedgerIntegration do
   analysis credits to the workspace account.
   """
   def credit_purchase!(workspace_id, plan_id, payment_id, opts \\ []) do
-    # Convert string plan_id to atom if needed
+    # Convert string plan_id to atom if needed - validate against known plans
     plan_id_atom =
       cond do
-        is_atom(plan_id) -> plan_id
-        is_binary(plan_id) -> String.to_atom(plan_id)
-        true -> raise ArgumentError, "Invalid plan_id type: #{inspect(plan_id)}"
+        is_atom(plan_id) ->
+          plan_id
+
+        is_binary(plan_id) ->
+          try do
+            String.to_existing_atom(plan_id)
+          rescue
+            ArgumentError ->
+              raise ArgumentError, "Unknown plan_id: #{inspect(plan_id)}"
+          end
+
+        true ->
+          raise ArgumentError, "Invalid plan_id type: #{inspect(plan_id)}"
       end
 
     plan = get_plan!(plan_id_atom)

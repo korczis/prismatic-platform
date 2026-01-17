@@ -206,10 +206,10 @@ defmodule PrismaticTraits.Personality.Determination do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.85)
+    _goal_setting = Map.get(state, :goal_setting, 0.85)
     _problem_solving = Map.get(state, :problem_solving, 0.8)
-    perseverance = Map.get(state, :perseverance, 0.9)
-    focus = Map.get(state, :focus, 0.75)
+    _perseverance = Map.get(state, :perseverance, 0.9)
+    _focus = Map.get(state, :focus, 0.75)
     _motivation = Map.get(state, :motivation, 0.88)
 
     """

@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Social.Individualistic do
 
   @impl true
   def prompt_instructions(state) do
-    self_expression = Map.get(state, :self_expression, 0.8)
-    autonomy = Map.get(state, :autonomy, 0.85)
+    _self_expression = Map.get(state, :self_expression, 0.8)
+    _autonomy = Map.get(state, :autonomy, 0.85)
     _goal_orientation = Map.get(state, :goal_orientation, 0.75)
     _decision_making = Map.get(state, :decision_making, 0.7)
 

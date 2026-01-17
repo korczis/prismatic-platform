@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.OpenCommunication do
   This trait reflects a tendency toward active listening, empathy, and clarity in conveying thoughts, influencing how individuals participate in dialogues and resolve misunderstandings.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `active_listening` - Active listening (0.0 to 1.0)
-  - `empathy` - Empathy (0.0 to 1.0)
-  - `clarity_in_expression` - Clarity in expression (0.0 to 1.0)
-  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
-  - `engagement_in_dialogue` - Engagement in dialogue (0.0 to 1.0)Open communication represents the capacity to express oneself clearly and effectively while remaining receptive to others' input. It promotes active engagement, reduces misunderstandings, and facilitates conflict resolution. This trait influences behaviors such as active listening, empathetic responses, and the ability to articulate thoughts concisely.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -80,9 +69,9 @@ defmodule PrismaticTraits.Cognitive.OpenCommunication do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.85)
-    empathy = Map.get(state, :empathy, 0.8)
-    clarity_in_expression = Map.get(state, :clarity_in_expression, 0.9)
+    _active_listening = Map.get(state, :active_listening, 0.85)
+    _empathy = Map.get(state, :empathy, 0.8)
+    _clarity_in_expression = Map.get(state, :clarity_in_expression, 0.9)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
     _engagement_in_dialogue = Map.get(state, :engagement_in_dialogue, 0.8)
 

@@ -49,18 +49,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Robtex do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -71,18 +59,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Robtex do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -106,18 +82,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Robtex do
   Get passive DNS data for an IP.
   """
   @spec ip_query(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes ip query.
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.ip_query(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.ip_query(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.ip_query(arg_3, %{})
-    result
-  """
   def ip_query(ip, state) do
     lookup(:ip, ip, state)
   end
@@ -126,18 +90,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Robtex do
   Get passive DNS data for a domain.
   """
   @spec pdns_forward(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes pdns forward.
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.pdns_forward(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.pdns_forward(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.pdns_forward(arg_3, %{})
-    result
-  """
   def pdns_forward(domain, state) do
     lookup(:domain, domain, state)
   end
@@ -146,18 +98,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Robtex do
   Get ASN information.
   """
   @spec asn_query(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes asn query.
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.asn_query(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.asn_query(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Robtex.asn_query(arg_3, %{})
-    result
-  """
   def asn_query(asn, state) do
     lookup(:asn, asn, state)
   end

@@ -126,8 +126,8 @@ defmodule PrismaticTraits.Behavioral.Driven do
 
   @impl true
   def prompt_instructions(state) do
-    goal_focused = Map.get(state, :goal_focused, 0.85)
-    motivation_level = Map.get(state, :motivation_level, 0.9)
+    _goal_focused = Map.get(state, :goal_focused, 0.85)
+    _motivation_level = Map.get(state, :motivation_level, 0.9)
 
     """
     Emphasize a driven approach with a focus on high ambition and goal achievement.

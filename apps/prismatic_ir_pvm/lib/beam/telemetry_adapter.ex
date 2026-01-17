@@ -82,18 +82,6 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
   Starts the telemetry adapter GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.start_link(arg_1)
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.start_link(arg_2)
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -118,18 +106,6 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
   Enables or disables the telemetry adapter.
   """
   @spec set_enabled(boolean()) :: :ok
-  @doc """
-  Sets enabled given enabled.
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.set_enabled(arg_1)
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.set_enabled(arg_2)
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.set_enabled(arg_3)
-    result
-  """
   def set_enabled(enabled) when is_boolean(enabled) do
     GenServer.call(__MODULE__, {:set_enabled, enabled})
   end
@@ -146,18 +122,6 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.init([])
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.init([])
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.init([])
-    result
-  """
   def init(opts) do
     update_interval_ms = Keyword.get(opts, :update_interval_ms, @default_update_interval_ms)
     enabled = Keyword.get(opts, :enabled, true)
@@ -192,18 +156,6 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
 
   @impl true
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from.
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_call(:value, arg_1, match_1)
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_call(:value, arg_2, match_2)
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_call(:value, arg_3, match_3)
-    result
-  """
   def handle_call(:get_metrics, _from, %{metrics_buffer: metrics} = state) do
     {:reply, metrics, state}
   end
@@ -263,18 +215,6 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info.
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_info(:value, match_1)
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_info(:value, match_2)
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_info(:value, match_3)
-    result
-  """
   def handle_info(:update_capabilities, %{enabled: false} = state) do
     # Skip update if disabled
     {:noreply, state}
@@ -288,18 +228,6 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
 
   @impl true
   @spec terminate(atom() | term(), map()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.terminate(arg_1, %{key: "value"})
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.terminate(arg_2, %{key: "value"})
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.terminate(arg_3, %{key: "value"})
-    result
-  """
   def terminate(_reason, %{telemetry_handlers: handlers}) do
     detach_telemetry_handlers(handlers)
     Logger.info("BEAM telemetry adapter terminated")
@@ -340,18 +268,6 @@ defmodule Prismatic.IR.BEAM.TelemetryAdapter do
 
   @doc false
   @spec handle_telemetry_event(String.t(), list(), list() | map(), map()) :: {:noreply, Phoenix.LiveView.Socket.t()}
-  @doc """
-  Handles telemetry event given event name and given measurements and given metadata and from the map.
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_telemetry_event("name_1", arg_1, arg_1, %{key: "value"})
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_telemetry_event("name_2", arg_2, arg_2, %{key: "value"})
-    result
-
-    iex> Prismatic.IR.BEAM.TelemetryAdapter.handle_telemetry_event("name_3", arg_3, arg_3, %{key: "value"})
-    result
-  """
   def handle_telemetry_event(event_name, measurements, metadata, %{adapter_pid: pid}) do
     send(pid, {:telemetry_event, event_name, measurements, metadata})
   end

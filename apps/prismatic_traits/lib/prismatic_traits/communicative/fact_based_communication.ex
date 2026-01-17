@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Communicative.FactBasedCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
-    clarity_in_communication = Map.get(state, :clarity_in_communication, 0.85)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
+    _clarity_in_communication = Map.get(state, :clarity_in_communication, 0.85)
 
     """
     Express fact-based communication with a strong foundation in logical reasoning and clarity.

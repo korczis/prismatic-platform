@@ -104,18 +104,6 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
 
   """
   @spec create(workspace_config()) :: {:ok, workspace_id()} | {:error, term()}
-  @doc """
-  Executes create.
-
-    iex> PrismaticPerimeterCore.WorkspaceManager.create(%{})
-    result
-
-    iex> PrismaticPerimeterCore.WorkspaceManager.create(%{})
-    result
-
-    iex> PrismaticPerimeterCore.WorkspaceManager.create(%{})
-    result
-  """
   def create(config) when is_map(config) do
     GenServer.call(@name, {:create_workspace, config})
   end
@@ -248,18 +236,6 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticPerimeterCore.WorkspaceManager.init([])
-    result
-
-    iex> PrismaticPerimeterCore.WorkspaceManager.init([])
-    result
-
-    iex> PrismaticPerimeterCore.WorkspaceManager.init([])
-    result
-  """
   def init(opts) do
     config = %{
       max_workspaces: Keyword.get(opts, :max_workspaces, @max_workspaces_default),
@@ -467,18 +443,6 @@ defmodule PrismaticPerimeterCore.WorkspaceManager do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticPerimeterCore.WorkspaceManager.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeterCore.WorkspaceManager.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeterCore.WorkspaceManager.handle_info(:value, %{})
-    result
-  """
   def handle_info(:cleanup_resources, state) do
     # Perform resource cleanup
     {cleaned_count, updated_workspaces} = cleanup_terminated_workspaces(state.workspaces)

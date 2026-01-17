@@ -99,20 +99,6 @@ defmodule PrismaticTraits.Cognitive.Stubbornness do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Stubbornness{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Stubbornness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Stubbornness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -130,8 +116,8 @@ defmodule PrismaticTraits.Cognitive.Stubbornness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    consistency = Map.get(state, :consistency, 0.8)
-    confidence_in_decisions = Map.get(state, :confidence_in_decisions, 0.9)
+    _consistency = Map.get(state, :consistency, 0.8)
+    _confidence_in_decisions = Map.get(state, :confidence_in_decisions, 0.9)
 
     """
     Express stubbornness by maintaining a firm stance on key issues and demonstrating an unwavering commitment to your viewpoints.

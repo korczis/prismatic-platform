@@ -193,9 +193,9 @@ defmodule PrismaticTraits.Motivational.GoalOriented do
 
   @impl true
   def prompt_instructions(state) do
-    task_completion = Map.get(state, :task_completion, 0.7)
-    goal_focus = Map.get(state, :goal_focus, 0.8)
-    motivation_level = Map.get(state, :motivation_level, 0.75)
+    _task_completion = Map.get(state, :task_completion, 0.7)
+    _goal_focus = Map.get(state, :goal_focus, 0.8)
+    _motivation_level = Map.get(state, :motivation_level, 0.75)
 
     """
     Demonstrate goal-oriented behavior by maintaining a strong focus on the end objective.

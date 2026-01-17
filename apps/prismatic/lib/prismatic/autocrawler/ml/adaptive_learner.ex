@@ -83,7 +83,8 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
 
   require Logger
 
-  alias Prismatic.AutoCrawler.ML.GeneticAlgorithm
+  # Reserved for future genetic algorithm integration
+  # alias Prismatic.AutoCrawler.ML.GeneticAlgorithm
 
   @typedoc "Experience record from crawl outcome"
   @type experience :: %{
@@ -877,7 +878,7 @@ defmodule Prismatic.AutoCrawler.ML.AdaptiveLearner do
     # Calculate final loss
     {_, predict_fn} = Axon.build(model, mode: :inference)
     predictions = predict_fn.(updated_params, %{"features" => features})
-    loss = Nx.mean(Nx.power(Nx.subtract(predictions, labels), 2)) |> Nx.to_number()
+    loss = Nx.mean(Nx.pow(Nx.subtract(predictions, labels), 2)) |> Nx.to_number()
 
     {updated_params, loss}
   end

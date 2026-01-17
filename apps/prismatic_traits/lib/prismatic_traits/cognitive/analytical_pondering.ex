@@ -101,20 +101,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalPondering do
 
   @impl true
   @doc """
-  Handles the intellectual_challenge event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnalyticalPondering{}
-    iex> event = %{type: :intellectual_challenge}
-    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalPondering.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalPondering)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -132,8 +118,8 @@ defmodule PrismaticTraits.Cognitive.AnalyticalPondering do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.85)
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.85)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
 
     """
     Express analytical pondering by focusing on abstract concepts and patterns.

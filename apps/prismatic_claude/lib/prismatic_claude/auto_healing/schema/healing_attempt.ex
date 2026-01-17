@@ -171,18 +171,6 @@ defmodule PrismaticClaude.AutoHealing.Schema.HealingAttempt do
   - Error message: max 10,000 chars
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.changeset(arg_3, %{})
-    result
-  """
   def changeset(healing_attempt, attrs) do
     healing_attempt
     |> cast(attrs, [
@@ -238,18 +226,6 @@ defmodule PrismaticClaude.AutoHealing.Schema.HealingAttempt do
       %HealingAttempt{} |> HealingAttempt.from_healing_engine(healing_attempt)
   """
   @spec from_healing_engine(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Creates from healing engine given healing attempt and given attrs.
-
-    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.from_healing_engine(arg_1, %{})
-    created_value
-
-    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.from_healing_engine(arg_2, %{})
-    created_value
-
-    iex> PrismaticClaude.AutoHealing.Schema.HealingAttempt.from_healing_engine(arg_3, %{})
-    created_value
-  """
   def from_healing_engine(healing_attempt, attrs) do
     # Convert atoms to strings
     normalized_attrs =

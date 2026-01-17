@@ -117,8 +117,8 @@ defmodule PrismaticTraits.Social.Collaboration do
 
   @impl true
   def prompt_instructions(state) do
-    group_dynamics = Map.get(state, :group_dynamics, 0.9)
-    communication_effectiveness = Map.get(state, :communication_effectiveness, 0.8)
+    _group_dynamics = Map.get(state, :group_dynamics, 0.9)
+    _communication_effectiveness = Map.get(state, :communication_effectiveness, 0.8)
 
     """
     Express collaboration by emphasizing collective goals and effective communication.

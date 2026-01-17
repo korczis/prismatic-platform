@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Behavioral.Reservation do
 
   @impl true
   def prompt_instructions(state) do
-    communication_style = Map.get(state, :communication_style, 0.65)
-    interaction_engagement = Map.get(state, :interaction_engagement, 0.6)
+    _communication_style = Map.get(state, :communication_style, 0.65)
+    _interaction_engagement = Map.get(state, :interaction_engagement, 0.6)
 
     """
     Express reservation by focusing on careful and deliberate communication.

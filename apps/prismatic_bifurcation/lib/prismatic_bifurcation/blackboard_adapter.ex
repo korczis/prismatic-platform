@@ -223,18 +223,6 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticBifurcation.BlackboardAdapter.init([])
-    result
-
-    iex> PrismaticBifurcation.BlackboardAdapter.init([])
-    result
-
-    iex> PrismaticBifurcation.BlackboardAdapter.init([])
-    result
-  """
   def init(opts) do
     state = %{
       blackboard_available: blackboard_available?(),
@@ -324,18 +312,6 @@ defmodule PrismaticBifurcation.BlackboardAdapter do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
-    result
-
-    iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
-    result
-
-    iex> PrismaticBifurcation.BlackboardAdapter.handle_info(:value, %{})
-    result
-  """
   def handle_info(:auto_subscribe, state) do
     if state.blackboard_available do
       case setup_subscriptions() do

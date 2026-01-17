@@ -108,8 +108,8 @@ defmodule PrismaticTraits.Emotional.Impulsiveness do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
-    emotional_expression = Map.get(state, :emotional_expression, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.75)
+    _emotional_expression = Map.get(state, :emotional_expression, 0.8)
     _risk_assessment = Map.get(state, :risk_assessment, 0.6)
 
     """

@@ -19,7 +19,9 @@ defmodule Hawkeye.Billing.EntitlementEnforcer do
   """
 
   require Logger
-  alias Hawkeye.Billing.{DodoClient, UsageTracker, Entitlements}
+  # alias Hawkeye.Billing.Entitlements  # Unused
+  # Reserved for future billing integration:
+  # alias Hawkeye.Billing.{DodoClient, UsageTracker}
 
   @type workspace_id :: String.t()
   @type enrichment_type :: :ip_info | :email | :domain | :social
@@ -150,7 +152,7 @@ defmodule Hawkeye.Billing.EntitlementEnforcer do
     # Check current usage against plan limits
     year_month = Hawkeye.Billing.MonthlyUniqueVisitor.current_year_month()
 
-    case Entitlements.entitlement_status(workspace_id, year_month) do
+    case Hawkeye.Billing.Entitlements.entitlement_status(workspace_id, year_month) do
       {:ok, :within_limit, _metadata} ->
         :ok
 

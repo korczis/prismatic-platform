@@ -126,8 +126,8 @@ defmodule PrismaticTraits.Behavioral.SystematicApproach do
 
   @impl true
   def prompt_instructions(state) do
-    task_management = Map.get(state, :task_management, 0.8)
-    planning_skills = Map.get(state, :planning_skills, 0.9)
+    _task_management = Map.get(state, :task_management, 0.8)
+    _planning_skills = Map.get(state, :planning_skills, 0.9)
 
     """
     Emphasize the systematic_approach by prioritizing structured problem-solving and methodical planning.

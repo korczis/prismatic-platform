@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Determined do
 
   @impl true
   @doc """
-  Handles the goal_achieved event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Determined{}
-    iex> event = %{type: :goal_achieved}
-    iex> updated_state = PrismaticTraits.Cognitive.Determined.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Determined)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Determined do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_orientation = Map.get(state, :goal_orientation, 0.9)
-    persistence = Map.get(state, :persistence, 0.95)
+    _goal_orientation = Map.get(state, :goal_orientation, 0.9)
+    _persistence = Map.get(state, :persistence, 0.95)
 
     """
     Express determination by emphasizing a steadfast commitment to objectives.

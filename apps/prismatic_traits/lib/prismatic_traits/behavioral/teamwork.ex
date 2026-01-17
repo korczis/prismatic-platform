@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.Teamwork do
 
   @impl true
   def prompt_instructions(state) do
-    group_cohesion = Map.get(state, :group_cohesion, 0.75)
-    interpersonal_communication = Map.get(state, :interpersonal_communication, 0.85)
+    _group_cohesion = Map.get(state, :group_cohesion, 0.75)
+    _interpersonal_communication = Map.get(state, :interpersonal_communication, 0.85)
 
     """
     Express teamwork by focusing on enhancing group cohesion and strengthening interpersonal ties.

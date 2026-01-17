@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.Doubt do
 
   @impl true
   def prompt_instructions(state) do
-    skepticism_level = Map.get(state, :skepticism_level, 0.75)
-    decision_hesitance = Map.get(state, :decision_hesitance, 0.8)
+    _skepticism_level = Map.get(state, :skepticism_level, 0.75)
+    _decision_hesitance = Map.get(state, :decision_hesitance, 0.8)
 
     """
     Express doubt through a reflective and open-ended dialogue.

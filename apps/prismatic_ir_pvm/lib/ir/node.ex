@@ -293,18 +293,6 @@ defmodule IR.Node do
   Creates a new IR Node with default values.
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> IR.Node.new(arg_1)
-    result
-
-    iex> IR.Node.new(arg_2)
-    result
-
-    iex> IR.Node.new(arg_3)
-    result
-  """
   def new(attrs \\ []) do
     defaults = [
       params: %{},
@@ -345,18 +333,6 @@ defmodule IR.Node do
   Returns list of artifacts produced by this node.
   """
   @spec artifacts(t()) :: [String.t()]
-  @doc """
-  Executes artifacts.
-
-    iex> IR.Node.artifacts(%nil{})
-    result
-
-    iex> IR.Node.artifacts(%nil{})
-    result
-
-    iex> IR.Node.artifacts(%nil{})
-    result
-  """
   def artifacts(%__MODULE__{outputs: outputs}) do
     Enum.map(outputs, & &1.artifact)
   end

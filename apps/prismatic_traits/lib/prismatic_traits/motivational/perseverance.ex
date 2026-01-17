@@ -207,8 +207,8 @@ defmodule PrismaticTraits.Motivational.Perseverance do
 
   @impl true
   def prompt_instructions(state) do
-    focus_under_pressure = Map.get(state, :focus_under_pressure, 0.7)
-    commitment_to_tasks = Map.get(state, :commitment_to_tasks, 0.8)
+    _focus_under_pressure = Map.get(state, :focus_under_pressure, 0.7)
+    _commitment_to_tasks = Map.get(state, :commitment_to_tasks, 0.8)
     _stress_management = Map.get(state, :stress_management, 0.6)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
 

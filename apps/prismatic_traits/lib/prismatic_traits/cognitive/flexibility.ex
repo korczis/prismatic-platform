@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Flexibility do
   This trait reflects a tendency toward openness to new ideas, adaptability, and a willingness to consider multiple perspectives. It influences how individuals approach problem-solving, manage uncertainty, and engage in creative thinking.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `creative_ideation` - Creative ideation (0.0 to 1.0)
-  - `perspective_taking` - Perspective taking (0.0 to 1.0)
-  - `information_integration` - Information integration (0.0 to 1.0)The Cognitive Flexibility trait represents the ability to shift perspectives, adapt to new situations, and integrate diverse information effectively. It influences problem-solving by encouraging openness to alternative solutions and enhances creativity through the exploration of new ideas. This trait also impacts communication styles, fostering a balanced and adaptable exchange of ideas.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Flexibility do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    adaptive_thinking = Map.get(state, :adaptive_thinking, 0.7)
-    perspective_taking = Map.get(state, :perspective_taking, 0.7)
+    _adaptive_thinking = Map.get(state, :adaptive_thinking, 0.7)
+    _perspective_taking = Map.get(state, :perspective_taking, 0.7)
     _creative_ideation = Map.get(state, :creative_ideation, 0.7)
 
     """

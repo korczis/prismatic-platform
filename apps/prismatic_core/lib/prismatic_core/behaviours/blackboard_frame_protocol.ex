@@ -478,18 +478,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocol do
   `:ok` or `{:error, errors}`.
   """
   @spec validate(frame()) :: validation_result()
-  @doc """
-  Executes validate.
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.validate(arg_1)
-    result
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.validate(arg_2)
-    result
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.validate(arg_3)
-    result
-  """
   def validate(frame) do
     errors =
       []
@@ -554,18 +542,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocol do
   Valid frame structure.
   """
   @spec build(domain(), frame_type(), keyword()) :: frame()
-  @doc """
-  Executes build.
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.build(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.build(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.build(arg_3, arg_3, arg_3)
-    result
-  """
   def build(domain, type, opts \\ []) do
     %{
       id: Keyword.get(opts, :id, generate_default_id()),
@@ -633,18 +609,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocol do
   List of frame IDs in the chain.
   """
   @spec correlation_chain(frame()) :: [frame_id()]
-  @doc """
-  Executes correlation chain.
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.correlation_chain(arg_1)
-    result
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.correlation_chain(arg_2)
-    result
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.correlation_chain(arg_3)
-    result
-  """
   def correlation_chain(frame) do
     provenance = get_in(frame, [:metadata, :provenance]) || %{}
 
@@ -701,18 +665,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocol do
   Function that routes frames to appropriate handlers.
   """
   @spec create_router(%{domain() => module()}) :: (frame() -> {:ok, term()} | {:error, term()})
-  @doc """
-  Creates router given handlers.
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.create_router(arg_1)
-    {:ok, struct}
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.create_router(arg_2)
-    {:ok, struct}
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.create_router(arg_3)
-    {:ok, struct}
-  """
   def create_router(handlers) when is_map(handlers) do
     fn frame ->
       case Map.get(handlers, frame.domain) do
@@ -743,18 +695,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocol do
   Filtered list of frames.
   """
   @spec filter([frame()], keyword()) :: [frame()]
-  @doc """
-  Executes filter.
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.filter(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.filter(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.filter(arg_3, arg_3)
-    result
-  """
   def filter(frames, criteria) do
     frames
     |> filter_by_domain(Keyword.get(criteria, :domain))
@@ -803,18 +743,6 @@ defmodule PrismaticCore.Behaviours.BlackboardFrameProtocol do
   Statistics map with counts, confidence metrics, and domain breakdown.
   """
   @spec aggregate_stats([frame()]) :: map()
-  @doc """
-  Executes aggregate stats.
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.aggregate_stats(arg_1)
-    result
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.aggregate_stats(arg_2)
-    result
-
-    iex> PrismaticCore.Behaviours.BlackboardFrameProtocol.aggregate_stats(arg_3)
-    result
-  """
   def aggregate_stats([]), do: %{count: 0, domains: %{}, types: %{}, levels: %{}, avg_confidence: 0.0}
 
   def aggregate_stats(frames) do

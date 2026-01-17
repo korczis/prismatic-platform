@@ -99,20 +99,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalMindset do
 
   @impl true
   @doc """
-  Handles the complex_problem event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnalyticalMindset{}
-    iex> event = %{type: :complex_problem}
-    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalMindset.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalMindset)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -130,8 +116,8 @@ defmodule PrismaticTraits.Cognitive.AnalyticalMindset do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.8)
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.8)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
 
     """
     Emphasize your analytical_mindset by focusing on logical reasoning and structured analysis.

@@ -8,7 +8,8 @@ defmodule PrismaticModalities.VerbalCommunication.VerbalFluency do
   Driving Traits: confidence, verbal_ability, preparation
   """
 
-  use PrismaticModalities.ModalityBehaviour
+  use PrismaticModalities.ModalityBehaviour,
+    category: :lib
 
   @impl true
   def name, do: "Verbal Fluency"
@@ -28,18 +29,6 @@ defmodule PrismaticModalities.VerbalCommunication.VerbalFluency do
 
   @impl true
   @spec translate_traits(term(), String.t()) :: term()
-  @doc """
-  Executes translate traits.
-
-    iex> PrismaticModalities.VerbalCommunication.VerbalFluency.translate_traits(arg_1, arg_1)
-    result
-
-    iex> PrismaticModalities.VerbalCommunication.VerbalFluency.translate_traits(arg_2, arg_2)
-    result
-
-    iex> PrismaticModalities.VerbalCommunication.VerbalFluency.translate_traits(arg_3, arg_3)
-    result
-  """
   def translate_traits(trait_profile, context) do
     base_level = calculate_weighted_traits(trait_profile)
     apply_context_modifier(base_level, context)

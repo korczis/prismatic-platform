@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NVD do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("NVD_API_KEY")
 
@@ -76,18 +64,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NVD do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -111,18 +87,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NVD do
   Get CVE by ID.
   """
   @spec get_cve(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets cve given cve id and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.get_cve("id_1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.get_cve("id_2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.get_cve("id_3", %{})
-    {:ok, result}
-  """
   def get_cve(cve_id, state) do
     params = URI.encode_query(%{"cveId" => cve_id})
     get_request("?#{params}", state)
@@ -132,18 +96,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NVD do
   Search CVEs by keyword.
   """
   @spec search_keyword(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search keyword.
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.search_keyword(arg_1, [], %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.search_keyword(arg_2, [], %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.search_keyword(arg_3, [], %{})
-    result
-  """
   def search_keyword(keyword, opts, state) do
     results_per_page = Keyword.get(opts, :results_per_page, 20)
     start_index = Keyword.get(opts, :start_index, 0)
@@ -162,18 +114,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NVD do
   Search CVEs by CPE name.
   """
   @spec search_cpe(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search cpe.
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.search_cpe("name_1", [], %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.search_cpe("name_2", [], %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.search_cpe("name_3", [], %{})
-    result
-  """
   def search_cpe(cpe_name, opts, state) do
     results_per_page = Keyword.get(opts, :results_per_page, 20)
 
@@ -190,18 +130,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NVD do
   Search CVEs by CVSS severity.
   """
   @spec search_severity(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search severity.
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.search_severity(arg_1, [], %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.search_severity(arg_2, [], %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NVD.search_severity(arg_3, [], %{})
-    result
-  """
   def search_severity(severity, opts, state) do
     results_per_page = Keyword.get(opts, :results_per_page, 20)
 

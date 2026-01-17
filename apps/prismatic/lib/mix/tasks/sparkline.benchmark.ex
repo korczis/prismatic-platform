@@ -155,7 +155,7 @@ defmodule Mix.Tasks.Sparkline.Benchmark do
     }
   end
 
-  defp display_results(mode, stats, iterations) do
+  defp display_results(mode, stats, _iterations) do
     IO.puts(
       "\n  " <>
         IO.ANSI.bright() <>

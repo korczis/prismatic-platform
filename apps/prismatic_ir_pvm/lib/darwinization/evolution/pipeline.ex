@@ -141,18 +141,6 @@ defmodule Darwinization.Evolution.Pipeline do
       {:ok, pid} = Pipeline.start_link(config: %Config{...})
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> Darwinization.Evolution.Pipeline.start_link(arg_1)
-    result
-
-    iex> Darwinization.Evolution.Pipeline.start_link(arg_2)
-    result
-
-    iex> Darwinization.Evolution.Pipeline.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -220,18 +208,6 @@ defmodule Darwinization.Evolution.Pipeline do
       history = Pipeline.history(limit: 5)
   """
   @spec history(keyword()) :: [generation_result()]
-  @doc """
-  Executes history.
-
-    iex> Darwinization.Evolution.Pipeline.history(arg_1)
-    result
-
-    iex> Darwinization.Evolution.Pipeline.history(arg_2)
-    result
-
-    iex> Darwinization.Evolution.Pipeline.history(arg_3)
-    result
-  """
   def history(opts \\ []) do
     GenServer.call(__MODULE__, {:history, opts})
   end
@@ -248,18 +224,6 @@ defmodule Darwinization.Evolution.Pipeline do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> Darwinization.Evolution.Pipeline.init([])
-    result
-
-    iex> Darwinization.Evolution.Pipeline.init([])
-    result
-
-    iex> Darwinization.Evolution.Pipeline.init([])
-    result
-  """
   def init(opts) do
     config = Keyword.get(opts, :config, Config.default())
     blackboard_key = "darwin_evolution_pipeline:#{System.system_time(:millisecond)}"
@@ -308,18 +272,6 @@ defmodule Darwinization.Evolution.Pipeline do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> Darwinization.Evolution.Pipeline.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> Darwinization.Evolution.Pipeline.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> Darwinization.Evolution.Pipeline.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:stats, _from, state) do
     stats = build_stats(state)
     {:reply, stats, state}

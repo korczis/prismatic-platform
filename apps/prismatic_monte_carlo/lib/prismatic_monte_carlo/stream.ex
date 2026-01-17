@@ -279,18 +279,6 @@ defmodule PrismaticMonteCarlo.Stream do
       100
   """
   @spec with_statistics(Enumerable.t()) :: Enumerable.t()
-  @doc """
-  Returns with statistics given stream.
-
-    iex> PrismaticMonteCarlo.Stream.with_statistics(arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.with_statistics(arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.with_statistics(arg_3)
-    result
-  """
   def with_statistics(stream) do
     stream
     |> Stream.transform(init_running_stats(), fn sample, stats ->
@@ -343,18 +331,6 @@ defmodule PrismaticMonteCarlo.Stream do
       100
   """
   @spec windowed(Enumerable.t(), pos_integer()) :: Enumerable.t()
-  @doc """
-  Executes windowed.
-
-    iex> PrismaticMonteCarlo.Stream.windowed(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.windowed(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.windowed(arg_3, arg_3)
-    result
-  """
   def windowed(stream, window_size \\ @default_window_size)
       when is_integer(window_size) and window_size > 0 do
     stream
@@ -401,18 +377,6 @@ defmodule PrismaticMonteCarlo.Stream do
       5000
   """
   @spec periodic_stats(Enumerable.t(), pos_integer()) :: Enumerable.t()
-  @doc """
-  Executes periodic stats.
-
-    iex> PrismaticMonteCarlo.Stream.periodic_stats(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.periodic_stats(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.periodic_stats(arg_3, arg_3)
-    result
-  """
   def periodic_stats(stream, interval) when is_integer(interval) and interval > 0 do
     stream
     |> Stream.chunk_every(interval)
@@ -468,18 +432,6 @@ defmodule PrismaticMonteCarlo.Stream do
       true
   """
   @spec until_converged(Enumerable.t(), convergence_opts()) :: [number()]
-  @doc """
-  Executes until converged.
-
-    iex> PrismaticMonteCarlo.Stream.until_converged(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.until_converged(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.until_converged(arg_3, arg_3)
-    result
-  """
   def until_converged(stream, opts \\ []) do
     threshold = Keyword.get(opts, :threshold, @default_convergence_threshold)
     min_samples = Keyword.get(opts, :min_samples, @default_min_samples)
@@ -534,18 +486,6 @@ defmodule PrismaticMonteCarlo.Stream do
       true
   """
   @spec convergence_monitor(Enumerable.t(), convergence_opts()) :: Enumerable.t()
-  @doc """
-  Executes convergence monitor.
-
-    iex> PrismaticMonteCarlo.Stream.convergence_monitor(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.convergence_monitor(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.convergence_monitor(arg_3, arg_3)
-    result
-  """
   def convergence_monitor(stream, opts \\ []) do
     threshold = Keyword.get(opts, :threshold, @default_convergence_threshold)
     check_interval = Keyword.get(opts, :check_interval, @default_check_interval)
@@ -630,18 +570,6 @@ defmodule PrismaticMonteCarlo.Stream do
       true
   """
   @spec chain_transforms(Enumerable.t(), [(number() -> number())]) :: Enumerable.t()
-  @doc """
-  Executes chain transforms.
-
-    iex> PrismaticMonteCarlo.Stream.chain_transforms(arg_1, fn x -> x end)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.chain_transforms(arg_2, fn x -> x end)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.chain_transforms(arg_3, fn x -> x end)
-    result
-  """
   def chain_transforms(stream, funs) when is_list(funs) do
     Enum.reduce(funs, stream, fn fun, acc_stream ->
       transform(acc_stream, fun)
@@ -661,18 +589,6 @@ defmodule PrismaticMonteCarlo.Stream do
       true
   """
   @spec filter(Enumerable.t(), (number() -> boolean())) :: Enumerable.t()
-  @doc """
-  Executes filter.
-
-    iex> PrismaticMonteCarlo.Stream.filter(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.filter(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.filter(arg_3, arg_3)
-    result
-  """
   def filter(stream, predicate) when is_function(predicate, 1) do
     Stream.filter(stream, predicate)
   end
@@ -689,18 +605,6 @@ defmodule PrismaticMonteCarlo.Stream do
       true
   """
   @spec map(Enumerable.t(), (number() -> term())) :: Enumerable.t()
-  @doc """
-  Executes map.
-
-    iex> PrismaticMonteCarlo.Stream.map(arg_1, %{})
-    result
-
-    iex> PrismaticMonteCarlo.Stream.map(arg_2, %{})
-    result
-
-    iex> PrismaticMonteCarlo.Stream.map(arg_3, %{})
-    result
-  """
   def map(stream, mapper) when is_function(mapper, 1) do
     Stream.map(stream, mapper)
   end
@@ -837,18 +741,6 @@ defmodule PrismaticMonteCarlo.Stream do
       true
   """
   @spec reduce_stats(Enumerable.t(), pos_integer()) :: running_stats()
-  @doc """
-  Reduces stats given stream and given limit.
-
-    iex> PrismaticMonteCarlo.Stream.reduce_stats(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.reduce_stats(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.reduce_stats(arg_3, arg_3)
-    result
-  """
   def reduce_stats(stream, limit) when is_integer(limit) and limit > 0 do
     stream
     |> Stream.take(limit)
@@ -868,18 +760,6 @@ defmodule PrismaticMonteCarlo.Stream do
       true
   """
   @spec batched(Enumerable.t(), pos_integer()) :: Enumerable.t()
-  @doc """
-  Executes batched.
-
-    iex> PrismaticMonteCarlo.Stream.batched(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.batched(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Stream.batched(arg_3, arg_3)
-    result
-  """
   def batched(stream, batch_size) when is_integer(batch_size) and batch_size > 0 do
     Stream.chunk_every(stream, batch_size)
   end

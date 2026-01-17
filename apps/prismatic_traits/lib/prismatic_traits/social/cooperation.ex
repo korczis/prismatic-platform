@@ -125,9 +125,9 @@ defmodule PrismaticTraits.Social.Cooperation do
 
   @impl true
   def prompt_instructions(state) do
-    teamwork_orientation = Map.get(state, :teamwork_orientation, 0.75)
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
-    collaborative_problem_solving = Map.get(state, :collaborative_problem_solving, 0.8)
+    _teamwork_orientation = Map.get(state, :teamwork_orientation, 0.75)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
+    _collaborative_problem_solving = Map.get(state, :collaborative_problem_solving, 0.8)
 
     """
     Foster a cooperative atmosphere by emphasizing shared goals and mutual respect.

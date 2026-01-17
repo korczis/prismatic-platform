@@ -374,7 +374,7 @@ config :prismatic, :retry_policies, %{
 
 # Configure Mix tasks and generators
 config :prismatic,
-  ecto_repos: [Prismatic.Repo, PrismaticWeb.Repo]
+  ecto_repos: [Prismatic.Repo]
 
 # Configure Prismatic Prompt Library
 config :prismatic,
@@ -665,11 +665,6 @@ config :prismatic_web, PrismaticWeb.Plugs.AuthRateLimiter,
   # Third+ lockout: 60 minutes (1 hour)
   lockout_durations: [5, 15, 60]
 
-config :prismatic_web, PrismaticWeb.Repo,
-  migration_primary_key: [name: :id, type: :binary_id],
-  migration_foreign_key: [column: :id, type: :binary_id],
-  migration_timestamps: [type: :utc_datetime_usec]
-
 # ============================================================================
 # CUSTOMER DISCOVERY CALENDAR INTEGRATION
 # ============================================================================
@@ -835,7 +830,7 @@ config :prismatic_web, :stripe,
   }
 
 config :prismatic_web,
-  ecto_repos: [Prismatic.Repo, PrismaticWeb.Repo],
+  ecto_repos: [Prismatic.Repo],
   generators: [context_app: :prismatic, binary_id: true, timestamp_type: :utc_datetime_usec]
 
 config :stripity_stripe,

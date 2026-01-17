@@ -52,18 +52,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ExifTool do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.ExifTool.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ExifTool.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ExifTool.init([])
-    result
-  """
   def init(opts) do
     exiftool_path = Keyword.get(opts, :exiftool_path) || find_exiftool()
 
@@ -81,18 +69,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ExifTool do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.ExifTool.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ExifTool.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ExifTool.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -117,18 +93,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ExifTool do
   Extract EXIF data from a file.
   """
   @spec extract_exif(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes extract exif.
-
-    iex> PrismaticOsintSources.Adapters.Global.ExifTool.extract_exif("/path/to/file_1", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ExifTool.extract_exif("/path/to/file_2", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ExifTool.extract_exif("/path/to/file_3", %{})
-    result
-  """
   def extract_exif(file_path, state) do
     args = ["-j", "-n", "-a", "-G", file_path]
 

@@ -151,18 +151,6 @@ defmodule PrismaticCompliance.Assessment do
 
   """
   @spec all_gaps(t()) :: [String.t()]
-  @doc """
-  Executes all gaps.
-
-    iex> PrismaticCompliance.Assessment.all_gaps(%nil{})
-    result
-
-    iex> PrismaticCompliance.Assessment.all_gaps(%nil{})
-    result
-
-    iex> PrismaticCompliance.Assessment.all_gaps(%nil{})
-    result
-  """
   def all_gaps(%__MODULE__{findings: findings}) do
     findings
     |> Enum.flat_map(& &1.gaps)
@@ -179,18 +167,6 @@ defmodule PrismaticCompliance.Assessment do
 
   """
   @spec all_recommendations(t()) :: [String.t()]
-  @doc """
-  Executes all recommendations.
-
-    iex> PrismaticCompliance.Assessment.all_recommendations(%nil{})
-    result
-
-    iex> PrismaticCompliance.Assessment.all_recommendations(%nil{})
-    result
-
-    iex> PrismaticCompliance.Assessment.all_recommendations(%nil{})
-    result
-  """
   def all_recommendations(%__MODULE__{findings: findings}) do
     findings
     |> Enum.flat_map(& &1.recommendations)

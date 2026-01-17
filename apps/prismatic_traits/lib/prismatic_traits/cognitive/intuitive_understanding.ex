@@ -90,20 +90,6 @@ defmodule PrismaticTraits.Cognitive.IntuitiveUnderstanding do
 
   @impl true
   @doc """
-  Handles the insightful_discussion event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.IntuitiveUnderstanding{}
-    iex> event = %{type: :insightful_discussion}
-    iex> updated_state = PrismaticTraits.Cognitive.IntuitiveUnderstanding.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntuitiveUnderstanding)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -121,8 +107,8 @@ defmodule PrismaticTraits.Cognitive.IntuitiveUnderstanding do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
-    abstract_reasoning = Map.get(state, :abstract_reasoning, 0.7)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
+    _abstract_reasoning = Map.get(state, :abstract_reasoning, 0.7)
 
     """
     Express intuitive understanding by delving into the nuances of abstract concepts and patterns.

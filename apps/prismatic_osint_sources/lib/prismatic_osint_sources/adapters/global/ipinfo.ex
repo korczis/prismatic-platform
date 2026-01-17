@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPinfo do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.init([])
-    result
-  """
   def init(opts) do
     token = Keyword.get(opts, :token) || System.get_env("IPINFO_TOKEN")
 
@@ -76,18 +64,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPinfo do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -111,18 +87,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPinfo do
   Look up IP address information.
   """
   @spec lookup_ip(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup ip.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_ip(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_ip(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_ip(arg_3, %{})
-    result
-  """
   def lookup_ip(ip, state) do
     lookup(:ip, ip, state)
   end
@@ -131,18 +95,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPinfo do
   Look up ASN information.
   """
   @spec lookup_asn(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup asn.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_asn(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_asn(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.lookup_asn(arg_3, %{})
-    result
-  """
   def lookup_asn(asn, state) do
     lookup(:asn, asn, state)
   end
@@ -151,18 +103,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPinfo do
   Get hosted domains for an IP.
   """
   @spec get_hosted_domains(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets hosted domains given ip and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.get_hosted_domains(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.get_hosted_domains(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.IPinfo.get_hosted_domains(arg_3, %{})
-    {:ok, result}
-  """
   def get_hosted_domains(ip, state) do
     get_request("#{state.base_url}/domains/#{ip}", state)
   end

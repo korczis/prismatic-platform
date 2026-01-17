@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.init([])
-    result
-  """
   def init(opts) do
     token = Keyword.get(opts, :token) || System.get_env("GITLAB_TOKEN")
 
@@ -76,18 +64,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -112,18 +88,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
   Scope can be: :projects, :issues, :merge_requests, :milestones, :snippet_titles, :users, :blobs
   """
   @spec search(String.t(), atom(), state()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search(arg_3, arg_3, %{})
-    result
-  """
   def search(query, scope, state) do
     params = URI.encode_query(%{"search" => query, "scope" => to_string(scope)})
     get_request("search?#{params}", state)
@@ -133,18 +97,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
   Search projects.
   """
   @spec search_projects(String.t(), state()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Executes search projects.
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_projects(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_projects(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_projects(arg_3, %{})
-    result
-  """
   def search_projects(query, state) do
     params = URI.encode_query(%{"search" => query})
     get_request("projects?#{params}", state)
@@ -154,18 +106,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
   Search users.
   """
   @spec search_users(String.t(), state()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Executes search users.
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_users(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_users(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.search_users(arg_3, %{})
-    result
-  """
   def search_users(query, state) do
     params = URI.encode_query(%{"search" => query})
     get_request("users?#{params}", state)
@@ -175,18 +115,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
   Get user by username.
   """
   @spec get_user(String.t(), state()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets user given username and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user("name_1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user("name_2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user("name_3", %{})
-    {:ok, result}
-  """
   def get_user(username, state) do
     params = URI.encode_query(%{"username" => username})
     get_request("users?#{params}", state)
@@ -196,18 +124,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
   Get user projects.
   """
   @spec get_user_projects(integer(), state()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets user projects given user id and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user_projects("id_1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user_projects("id_2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_user_projects("id_3", %{})
-    {:ok, result}
-  """
   def get_user_projects(user_id, state) do
     get_request("users/#{user_id}/projects", state)
   end
@@ -216,18 +132,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GitLabCode do
   Get project details.
   """
   @spec get_project(integer() | String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets project given project id and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_project("id_1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_project("id_2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.GitLabCode.get_project("id_3", %{})
-    {:ok, result}
-  """
   def get_project(project_id, state) do
     encoded_id =
       if is_binary(project_id),

@@ -423,13 +423,6 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
   end
 
   @impl GenServer
-  def handle_cast(:clear_cache, state) do
-    :ets.delete_all_objects(state.cache)
-    Logger.info("Classification cache cleared")
-    {:noreply, state}
-  end
-
-  @impl GenServer
   def handle_call({:train, dataset, opts}, _from, state) do
     Logger.info("Starting PageClassifier training with #{map_size(dataset)} samples")
 
@@ -646,6 +639,13 @@ defmodule Prismatic.AutoCrawler.ML.PageClassifier do
         Logger.error("Synthetic data generation failed: #{inspect(e)}")
         {:reply, {:error, :generation_failed}, state}
     end
+  end
+
+  @impl GenServer
+  def handle_cast(:clear_cache, state) do
+    :ets.delete_all_objects(state.cache)
+    Logger.info("Classification cache cleared")
+    {:noreply, state}
   end
 
   ## Private Functions

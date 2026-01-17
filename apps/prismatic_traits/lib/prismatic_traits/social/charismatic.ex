@@ -122,8 +122,8 @@ defmodule PrismaticTraits.Social.Charismatic do
 
   @impl true
   def prompt_instructions(state) do
-    communication_style = Map.get(state, :communication_style, 0.7)
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
+    _communication_style = Map.get(state, :communication_style, 0.7)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
 
     """
     Express charisma by focusing on dynamic communication and emotional connection.

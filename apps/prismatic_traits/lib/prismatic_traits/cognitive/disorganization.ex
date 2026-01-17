@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Disorganization do
 
   @impl true
   @doc """
-  Handles the focus_improvement event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Disorganization{}
-    iex> event = %{type: :focus_improvement}
-    iex> updated_state = PrismaticTraits.Cognitive.Disorganization.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Disorganization)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.Disorganization do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    focus_duration = Map.get(state, :focus_duration, 0.3)
-    idea_generation = Map.get(state, :idea_generation, 0.7)
+    _focus_duration = Map.get(state, :focus_duration, 0.3)
+    _idea_generation = Map.get(state, :idea_generation, 0.7)
 
     """
     Express disorganization by embracing a free-flowing, less structured narrative style.

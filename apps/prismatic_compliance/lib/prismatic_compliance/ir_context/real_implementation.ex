@@ -25,18 +25,6 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
 
   @impl true
   @spec get_investigation(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets investigation given investigation id.
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation("id_3")
-    {:ok, result}
-  """
   def get_investigation(investigation_id) do
     Logger.debug("IRContext.RealImplementation: Fetching investigation #{investigation_id}")
 
@@ -78,18 +66,6 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
 
   @impl true
   @spec get_investigation_artifacts(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets investigation artifacts given investigation id.
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_investigation_artifacts("id_3")
-    {:ok, result}
-  """
   def get_investigation_artifacts(investigation_id) do
     Logger.debug("IRContext.RealImplementation: Fetching artifacts for #{investigation_id}")
 
@@ -116,18 +92,6 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
 
   @impl true
   @spec get_pvm_execution_data(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets pvm execution data given investigation id.
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_pvm_execution_data("id_3")
-    {:ok, result}
-  """
   def get_pvm_execution_data(investigation_id) do
     Logger.debug("IRContext.RealImplementation: Fetching PVM data for #{investigation_id}")
 
@@ -154,18 +118,6 @@ defmodule PrismaticCompliance.IRContext.RealImplementation do
 
   @impl true
   @spec get_system_health() :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets system health.
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.RealImplementation.get_system_health()
-    {:ok, result}
-  """
   def get_system_health() do
     Logger.debug("IRContext.RealImplementation: Checking system health")
 

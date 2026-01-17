@@ -46,7 +46,8 @@ defmodule Prismatic.AutoCrawler.ML.Training do
 
   require Logger
 
-  alias Prismatic.AutoCrawler.ML.{PageClassifier, RelevanceScorer}
+  # Reserved for future ML integration
+  # alias Prismatic.AutoCrawler.ML.{PageClassifier, RelevanceScorer}
 
   @typedoc "Model identifier"
   @type model_id :: :page_classifier | :relevance_scorer | :evolution_engine
@@ -452,7 +453,7 @@ defmodule Prismatic.AutoCrawler.ML.Training do
 
   @spec samples_to_tensors([sample()], model_id()) :: {Nx.t(), Nx.t()}
   defp samples_to_tensors(samples, model_id) do
-    feature_dim = get_feature_dim(model_id)
+  _feature_dim = get_feature_dim(model_id)
 
     # Extract features
     features =
@@ -660,14 +661,14 @@ defmodule Prismatic.AutoCrawler.ML.Training do
   defp calculate_regression_metrics(predictions, labels) do
     # MSE loss
     diff = Nx.subtract(predictions, labels)
-    mse = diff |> Nx.power(2) |> Nx.mean() |> Nx.to_number()
+    mse = diff |> Nx.pow(2) |> Nx.mean() |> Nx.to_number()
 
     # MAE
     mae = diff |> Nx.abs() |> Nx.mean() |> Nx.to_number()
 
     # R-squared
-    ss_res = diff |> Nx.power(2) |> Nx.sum() |> Nx.to_number()
-    ss_tot = labels |> Nx.subtract(Nx.mean(labels)) |> Nx.power(2) |> Nx.sum() |> Nx.to_number()
+    ss_res = diff |> Nx.pow(2) |> Nx.sum() |> Nx.to_number()
+    ss_tot = labels |> Nx.subtract(Nx.mean(labels)) |> Nx.pow(2) |> Nx.sum() |> Nx.to_number()
     r_squared = if ss_tot > 0, do: 1.0 - ss_res / ss_tot, else: 0.0
 
     %{
@@ -804,7 +805,7 @@ defmodule Prismatic.AutoCrawler.ML.Training do
 
   @spec generate_relevance_scorer_data(non_neg_integer(), Nx.Random.key()) :: [sample()]
   defp generate_relevance_scorer_data(count, key) do
-    Enum.map(1..count, fn i ->
+    Enum.map(1..count, fn _i ->
       {base_features, new_key} = generate_features_for_page_type(:article, key)
 
       # Add query context features

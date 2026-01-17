@@ -113,9 +113,9 @@ defmodule PrismaticTraits.Emotional.Inflexibility do
 
   @impl true
   def prompt_instructions(state) do
-    consistency = Map.get(state, :consistency, 0.7)
+    _consistency = Map.get(state, :consistency, 0.7)
     _adaptability = Map.get(state, :adaptability, 0.5)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
     _change_acceptance = Map.get(state, :change_acceptance, 0.5)
 
     """

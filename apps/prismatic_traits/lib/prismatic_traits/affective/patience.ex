@@ -206,8 +206,8 @@ defmodule PrismaticTraits.Affective.Patience do
 
   @impl true
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.7)
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _stress_management = Map.get(state, :stress_management, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
 
     """
     Express patience by focusing on maintaining balance and understanding in all interactions.

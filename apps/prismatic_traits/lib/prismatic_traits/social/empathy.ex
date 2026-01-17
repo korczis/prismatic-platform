@@ -122,9 +122,9 @@ defmodule PrismaticTraits.Social.Empathy do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.8)
-    active_listening = Map.get(state, :active_listening, 0.9)
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.8)
+    _active_listening = Map.get(state, :active_listening, 0.9)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
 
     """
     Express empathy by connecting deeply with others' emotions.

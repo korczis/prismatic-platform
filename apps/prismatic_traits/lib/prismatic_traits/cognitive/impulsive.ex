@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Impulsive do
 
   @impl true
   @doc """
-  Handles the encouraging_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Impulsive{}
-    iex> event = %{type: :encouraging_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Impulsive.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Impulsive)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

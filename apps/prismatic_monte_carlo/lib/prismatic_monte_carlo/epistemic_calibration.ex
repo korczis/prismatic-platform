@@ -333,18 +333,6 @@ defmodule PrismaticMonteCarlo.EpistemicCalibration do
   Returns a stream ID that can be used to receive updates.
   """
   @spec start_confidence_stream(map()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Starts confidence stream given config.
-
-    iex> PrismaticMonteCarlo.EpistemicCalibration.start_confidence_stream(%{})
-    result
-
-    iex> PrismaticMonteCarlo.EpistemicCalibration.start_confidence_stream(%{})
-    result
-
-    iex> PrismaticMonteCarlo.EpistemicCalibration.start_confidence_stream(%{})
-    result
-  """
   def start_confidence_stream(config) do
     stream_id = "epistemic_stream_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
 

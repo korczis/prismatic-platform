@@ -454,9 +454,18 @@ defmodule Sparkline.Analysis.ContentValidator do
     # Priority order for failure reasons
     cond do
       not get_in(results, [:nonsense_check, :passed]) ->
-        # Convert string reason to atom if needed
+        # Convert string reason to atom if needed - use existing atom or fallback to :nonsense
         reason = get_in(results, [:nonsense_check, :reason])
-        if is_binary(reason), do: String.to_atom(reason), else: reason || :nonsense
+
+        if is_binary(reason) do
+          try do
+            String.to_existing_atom(reason)
+          rescue
+            ArgumentError -> :nonsense
+          end
+        else
+          reason || :nonsense
+        end
 
       not get_in(results, [:gibberish_check, :passed]) ->
         :gibberish

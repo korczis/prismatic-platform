@@ -76,18 +76,6 @@ defmodule MIR.Compiler do
   Returns `{:ok, lir_case}` or `{:error, reason}`.
   """
   @spec compile_to_lir(Plan.t()) :: {:ok, Case.t()} | {:error, String.t()}
-  @doc """
-  Executes compile to lir.
-
-    iex> MIR.Compiler.compile_to_lir(match_1)
-    result
-
-    iex> MIR.Compiler.compile_to_lir(match_2)
-    result
-
-    iex> MIR.Compiler.compile_to_lir(match_3)
-    result
-  """
   def compile_to_lir(%Plan{} = plan) do
     Logger.info("Compiling MIR to LIR: #{plan.id}")
 

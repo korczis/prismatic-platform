@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.SelfReliant do
 
   @impl true
   @doc """
-  Handles the receive_positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SelfReliant{}
-    iex> event = %{type: :receive_positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.SelfReliant.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfReliant)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

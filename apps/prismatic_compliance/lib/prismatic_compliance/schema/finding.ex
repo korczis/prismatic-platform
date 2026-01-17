@@ -83,18 +83,6 @@ defmodule PrismaticCompliance.Schema.Finding do
 
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> PrismaticCompliance.Schema.Finding.new(%{})
-    result
-
-    iex> PrismaticCompliance.Schema.Finding.new(%{})
-    result
-
-    iex> PrismaticCompliance.Schema.Finding.new(%{})
-    result
-  """
   def new(attrs) do
     attrs =
       attrs

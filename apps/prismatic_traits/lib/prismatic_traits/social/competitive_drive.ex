@@ -125,9 +125,9 @@ defmodule PrismaticTraits.Social.CompetitiveDrive do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.85)
-    risk_taking = Map.get(state, :risk_taking, 0.75)
-    persistence = Map.get(state, :persistence, 0.9)
+    _goal_setting = Map.get(state, :goal_setting, 0.85)
+    _risk_taking = Map.get(state, :risk_taking, 0.75)
+    _persistence = Map.get(state, :persistence, 0.9)
 
     """
     Express competitive_drive by channeling ambition into focused and strategic actions.

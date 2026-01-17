@@ -114,18 +114,6 @@ defmodule PrismaticCore.Auth.RateLimiter do
       {:ok, pid} = PrismaticCore.Auth.RateLimiter.start_link(name: :test_rate_limiter)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticCore.Auth.RateLimiter.start_link(arg_1)
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.start_link(arg_2)
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     config = Keyword.get(opts, :config, load_config())
@@ -167,18 +155,6 @@ defmodule PrismaticCore.Auth.RateLimiter do
   @spec check_rate_limit(String.t(), String.t(), keyword()) ::
     :ok | {:error, :rate_limited, non_neg_integer()} | {:error, :disabled}
   @spec check_rate_limit(term(), term(), term()) :: term()
-  @doc """
-  Checks rate limit given identifier and given category.
-
-    iex> PrismaticCore.Auth.RateLimiter.check_rate_limit("id_1", arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.check_rate_limit("id_2", arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.check_rate_limit("id_3", arg_3, arg_3)
-    result
-  """
   def check_rate_limit(identifier, category, opts \\ []) do
     # Check if rate limiting is enabled via feature flags
     unless FeatureFlags.enabled?(:rate_limiting) do
@@ -211,18 +187,6 @@ defmodule PrismaticCore.Auth.RateLimiter do
   @spec get_rate_limit_status(String.t(), String.t()) ::
     {:ok, map()} | {:error, :disabled}
   @spec get_rate_limit_status(term(), term(), term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets rate limit status given identifier and given category.
-
-    iex> PrismaticCore.Auth.RateLimiter.get_rate_limit_status("id_1", arg_1, arg_1)
-    {:ok, result}
-
-    iex> PrismaticCore.Auth.RateLimiter.get_rate_limit_status("id_2", arg_2, arg_2)
-    {:ok, result}
-
-    iex> PrismaticCore.Auth.RateLimiter.get_rate_limit_status("id_3", arg_3, arg_3)
-    {:ok, result}
-  """
   def get_rate_limit_status(identifier, category, opts \\ []) do
     unless FeatureFlags.enabled?(:rate_limiting) do
       {:error, :disabled}
@@ -252,18 +216,6 @@ defmodule PrismaticCore.Auth.RateLimiter do
       #=> :ok
   """
   @spec clear_rate_limit(String.t(), String.t() | nil) :: :ok
-  @doc """
-  Executes clear rate limit.
-
-    iex> PrismaticCore.Auth.RateLimiter.clear_rate_limit("id_1", arg_1)
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.clear_rate_limit("id_2", arg_2)
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.clear_rate_limit("id_3", arg_3)
-    result
-  """
   def clear_rate_limit(identifier, category \\ nil) do
     GenServer.call(__MODULE__, {:clear_rate_limit, identifier, category}, 30_000)
   end
@@ -304,18 +256,6 @@ defmodule PrismaticCore.Auth.RateLimiter do
 
   @impl true
   @spec init(keyword() | map()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given config.
-
-    iex> PrismaticCore.Auth.RateLimiter.init(%{})
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.init(%{})
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.init(%{})
-    result
-  """
   def init(config) when is_list(config) do
     # Convert keyword list to map
     config_map = Map.merge(@default_config, Enum.into(config, %{}))
@@ -435,18 +375,6 @@ defmodule PrismaticCore.Auth.RateLimiter do
 
   @impl true
   @spec handle_call(tuple(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 4-element tuple and given  from and given state.
-
-    iex> PrismaticCore.Auth.RateLimiter.handle_call({1, 1, 1, 1}, arg_1, %{})
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.handle_call({2, 2, 2, 2}, arg_2, %{})
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.handle_call({3, 3, 3, 3}, arg_3, %{})
-    result
-  """
   def handle_call(:get_stats, _from, state) do
     total_entries = :ets.info(state.rate_limit_table, :size)
 
@@ -479,18 +407,6 @@ defmodule PrismaticCore.Auth.RateLimiter do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticCore.Auth.RateLimiter.handle_info(:value, %{})
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.handle_info(:value, %{})
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.handle_info(:value, %{})
-    result
-  """
   def handle_info(:cleanup, state) do
     current_time = System.system_time(:millisecond)
 
@@ -523,18 +439,6 @@ defmodule PrismaticCore.Auth.RateLimiter do
 
   @impl true
   @spec terminate(term(), term()) :: term()
-  @doc """
-  Executes terminate.
-
-    iex> PrismaticCore.Auth.RateLimiter.terminate(arg_1, %{})
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.terminate(arg_2, %{})
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.terminate(arg_3, %{})
-    result
-  """
   def terminate(reason, state) do
     Logger.info("RateLimiter terminating: #{inspect(reason)}")
 
@@ -552,18 +456,6 @@ defmodule PrismaticCore.Auth.RateLimiter do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
-  @doc """
-  Executes code change.
-
-    iex> PrismaticCore.Auth.RateLimiter.code_change(arg_1, %{}, arg_1)
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.code_change(arg_2, %{}, arg_2)
-    result
-
-    iex> PrismaticCore.Auth.RateLimiter.code_change(arg_3, %{}, arg_3)
-    result
-  """
   def code_change(old_vsn, state, extra) do
     Logger.info("RateLimiter code change from #{old_vsn} to #{@vsn}, extra: #{inspect(extra)}")
 

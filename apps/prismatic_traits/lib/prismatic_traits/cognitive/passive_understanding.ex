@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.PassiveUnderstanding do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.PassiveUnderstanding{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.PassiveUnderstanding.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PassiveUnderstanding)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,9 +120,9 @@ defmodule PrismaticTraits.Cognitive.PassiveUnderstanding do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    reflective_thinking = Map.get(state, :reflective_thinking, 0.8)
-    active_listening = Map.get(state, :active_listening, 0.85)
-    information_absorption = Map.get(state, :information_absorption, 0.9)
+    _reflective_thinking = Map.get(state, :reflective_thinking, 0.8)
+    _active_listening = Map.get(state, :active_listening, 0.85)
+    _information_absorption = Map.get(state, :information_absorption, 0.9)
 
     """
     To express passive understanding, focus on creating a thoughtful and introspective dialogue.

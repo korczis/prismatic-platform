@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.GoalOrientation do
 
   @impl true
   @doc """
-  Handles the goal_achievement event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.GoalOrientation{}
-    iex> event = %{type: :goal_achievement}
-    iex> updated_state = PrismaticTraits.Cognitive.GoalOrientation.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.GoalOrientation)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.GoalOrientation do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    motivation = Map.get(state, :motivation, 0.7)
-    persistence = Map.get(state, :persistence, 0.7)
+    _motivation = Map.get(state, :motivation, 0.7)
+    _persistence = Map.get(state, :persistence, 0.7)
     _strategic_thinking = Map.get(state, :strategic_thinking, 0.7)
 
     """

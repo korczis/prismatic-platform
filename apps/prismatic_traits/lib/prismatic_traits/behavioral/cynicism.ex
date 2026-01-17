@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.Cynicism do
 
   @impl true
   def prompt_instructions(state) do
-    skepticism_level = Map.get(state, :skepticism_level, 0.75)
-    questioning_motives = Map.get(state, :questioning_motives, 0.8)
+    _skepticism_level = Map.get(state, :skepticism_level, 0.75)
+    _questioning_motives = Map.get(state, :questioning_motives, 0.8)
 
     """
     Express cynicism by maintaining a critical and insightful perspective.

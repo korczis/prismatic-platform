@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Indecision do
   This trait reflects a tendency toward prolonged decision-making processes and influences behaviors such as excessive caution, second-guessing, and difficulty in committing to choices.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `risk_assessment` - Risk assessment (0.0 to 1.0)
-  - `information_processing` - Information processing (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `strategic_planning` - Strategic planning (0.0 to 1.0)The indecision trait represents a cognitive pattern characterized by difficulty in making choices and a tendency to overanalyze options. Individuals exhibiting this trait may display behaviors such as cautious deliberation, second-guessing, and a preference for gathering excessive information before making decisions.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Indecision do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.6)
-    information_processing = Map.get(state, :information_processing, 0.65)
+    _decision_making = Map.get(state, :decision_making, 0.6)
+    _information_processing = Map.get(state, :information_processing, 0.65)
 
     """
     Express indecision by focusing on careful evaluation and contemplation.

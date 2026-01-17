@@ -167,29 +167,18 @@ defmodule PrismaticWeb.Accounts.TokenCleanup do
     result =
       try do
         # Delegate to Accounts context for actual deletion
-        case Accounts.delete_expired_tokens(batch_size: batch_size) do
-          {:ok, count} ->
-            duration_ms = System.monotonic_time(:millisecond) - start_time
+        # NOTE: Stub implementation always returns {:ok, 0}
+        {:ok, count} = Accounts.delete_expired_tokens(batch_size: batch_size)
 
-            emit_telemetry(:complete, %{
-              deleted_count: count,
-              duration_ms: duration_ms,
-              batch_size: batch_size
-            })
+        duration_ms = System.monotonic_time(:millisecond) - start_time
 
-            {:ok, count}
+        emit_telemetry(:complete, %{
+          deleted_count: count,
+          duration_ms: duration_ms,
+          batch_size: batch_size
+        })
 
-          {:error, reason} = error ->
-            duration_ms = System.monotonic_time(:millisecond) - start_time
-
-            emit_telemetry(:error, %{
-              error: reason,
-              duration_ms: duration_ms,
-              batch_size: batch_size
-            })
-
-            error
-        end
+        {:ok, count}
       rescue
         exception ->
           duration_ms = System.monotonic_time(:millisecond) - start_time

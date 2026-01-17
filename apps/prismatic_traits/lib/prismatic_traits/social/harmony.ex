@@ -50,8 +50,8 @@ defmodule PrismaticTraits.Social.Harmony do
 
   @impl true
   def prompt_instructions(state) do
-    empathy_expression = Map.get(state, :empathy_expression, 0.9)
-    stress_management = Map.get(state, :stress_management, 0.75)
+    _empathy_expression = Map.get(state, :empathy_expression, 0.9)
+    _stress_management = Map.get(state, :stress_management, 0.75)
 
     """
     Express harmony by fostering an environment of peace and understanding.

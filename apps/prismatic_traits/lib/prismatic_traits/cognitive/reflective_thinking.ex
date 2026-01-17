@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.ReflectiveThinking do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ReflectiveThinking{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.ReflectiveThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ReflectiveThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,7 +119,7 @@ defmodule PrismaticTraits.Cognitive.ReflectiveThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    introspection = Map.get(state, :introspection, 0.75)
+    _introspection = Map.get(state, :introspection, 0.75)
     _critical_analysis = Map.get(state, :critical_analysis, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.7)
     _personal_growth = Map.get(state, :personal_growth, 0.85)

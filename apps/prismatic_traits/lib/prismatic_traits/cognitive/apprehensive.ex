@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Apprehensive do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Apprehensive{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Apprehensive.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Apprehensive)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,7 +120,7 @@ defmodule PrismaticTraits.Cognitive.Apprehensive do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    risk_awareness = Map.get(state, :risk_awareness, 0.7)
+    _risk_awareness = Map.get(state, :risk_awareness, 0.7)
     _anxiety_sensitivity = Map.get(state, :anxiety_sensitivity, 0.7)
 
     """

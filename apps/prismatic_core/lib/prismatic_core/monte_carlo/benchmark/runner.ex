@@ -98,18 +98,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
   - `:baseline_path` - Path to baseline for regression detection
   """
   @spec run(run_opts()) :: {:ok, run_result()} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run(arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run(arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run(arg_3)
-    result
-  """
   def run(opts \\ []) do
     Logger.info("[Benchmark.Runner] Starting benchmark run")
 
@@ -167,18 +155,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
   Discovers all available benchmarks based on options.
   """
   @spec discover_benchmarks(run_opts()) :: [map()]
-  @doc """
-  Executes discover benchmarks.
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.discover_benchmarks([])
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.discover_benchmarks([])
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.discover_benchmarks([])
-    result
-  """
   def discover_benchmarks(opts) do
     filter = Keyword.get(opts, :filter)
     categories = Keyword.get(opts, :categories, :all)
@@ -224,18 +200,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
   Generates optimization recommendations based on benchmark results.
   """
   @spec generate_recommendations(run_result()) :: {:ok, [String.t()]}
-  @doc """
-  Executes generate recommendations.
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.generate_recommendations(arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.generate_recommendations(arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.generate_recommendations(arg_3)
-    result
-  """
   def generate_recommendations(results) do
     recommendations = generate_recommendations_internal(results.benchmarks, results.memory_analysis)
     {:ok, recommendations}
@@ -245,18 +209,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
   Detects memory leaks by analyzing memory patterns during execution.
   """
   @spec detect_memory_leaks((() -> term()), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes detect memory leaks.
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.detect_memory_leaks(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.detect_memory_leaks(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.detect_memory_leaks(arg_3, arg_3)
-    result
-  """
   def detect_memory_leaks(benchmark_fn, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, 100)
     sample_interval = Keyword.get(opts, :sample_interval, @memory_sample_interval)
@@ -296,18 +248,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Runner do
   Runs a single benchmark with isolation and monitoring.
   """
   @spec run_isolated(map(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Runs isolated given benchmark.
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run_isolated(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run_isolated(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Runner.run_isolated(arg_3, arg_3)
-    result
-  """
   def run_isolated(benchmark, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, @default_timeout)
 

@@ -97,20 +97,6 @@ defmodule PrismaticTraits.Cognitive.Reflection do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Reflection{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Reflection.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Reflection)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

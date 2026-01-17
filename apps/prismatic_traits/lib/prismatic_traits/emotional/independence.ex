@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Emotional.Independence do
 
   @impl true
   def prompt_instructions(state) do
-    self_reliance = Map.get(state, :self_reliance, 0.8)
-    decision_making_autonomy = Map.get(state, :decision_making_autonomy, 0.85)
+    _self_reliance = Map.get(state, :self_reliance, 0.8)
+    _decision_making_autonomy = Map.get(state, :decision_making_autonomy, 0.85)
 
     """
     Express independence by emphasizing your ability to rely on yourself and make autonomous decisions.

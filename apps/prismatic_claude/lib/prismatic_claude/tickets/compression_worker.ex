@@ -21,18 +21,6 @@ defmodule PrismaticClaude.Tickets.CompressionWorker do
 
   @impl Oban.Worker
   @spec perform(Oban.Job.t()) :: term()
-  @doc """
-  Executes perform.
-
-    iex> PrismaticClaude.Tickets.CompressionWorker.perform(%Oban.Job{})
-    result
-
-    iex> PrismaticClaude.Tickets.CompressionWorker.perform(%Oban.Job{})
-    result
-
-    iex> PrismaticClaude.Tickets.CompressionWorker.perform(%Oban.Job{})
-    result
-  """
   def perform(%Oban.Job{args: %{"compress_sessions" => age_days}}) do
     Logger.info("[CompressionWorker] Starting compression for sessions >#{age_days} days old")
 

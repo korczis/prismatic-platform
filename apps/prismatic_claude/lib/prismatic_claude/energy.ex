@@ -121,18 +121,6 @@ defmodule PrismaticClaude.Energy do
       Energy.allocate(:mendel, 50.0)
   """
   @spec allocate(component(), energy_amount()) :: :ok | {:error, term()}
-  @doc """
-  Executes allocate.
-
-    iex> PrismaticClaude.Energy.allocate(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Energy.allocate(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Energy.allocate(arg_3, arg_3)
-    result
-  """
   def allocate(component, amount) do
     GenServer.call(__MODULE__, {:allocate, component, amount}, 5_000)
   end
@@ -152,18 +140,6 @@ defmodule PrismaticClaude.Energy do
       )
   """
   @spec consume(component(), energy_amount(), keyword()) :: :ok | {:error, term()}
-  @doc """
-  Executes consume.
-
-    iex> PrismaticClaude.Energy.consume(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Energy.consume(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Energy.consume(arg_3, arg_3, arg_3)
-    result
-  """
   def consume(component, amount, opts \\ []) do
     GenServer.call(__MODULE__, {:consume, component, amount, opts}, 5_000)
   end
@@ -176,18 +152,6 @@ defmodule PrismaticClaude.Energy do
       Energy.produce(15.0, source: :task_completion)
   """
   @spec produce(energy_amount(), keyword()) :: :ok
-  @doc """
-  Executes produce.
-
-    iex> PrismaticClaude.Energy.produce(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Energy.produce(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Energy.produce(arg_3, arg_3)
-    result
-  """
   def produce(amount, opts \\ []) do
     GenServer.call(__MODULE__, {:produce, amount, opts}, 5_000)
   end
@@ -201,18 +165,6 @@ defmodule PrismaticClaude.Energy do
       # => {:ok, 87.5}
   """
   @spec available(component()) :: {:ok, energy_amount()} | {:error, :not_allocated}
-  @doc """
-  Executes available.
-
-    iex> PrismaticClaude.Energy.available(arg_1)
-    result
-
-    iex> PrismaticClaude.Energy.available(arg_2)
-    result
-
-    iex> PrismaticClaude.Energy.available(arg_3)
-    result
-  """
   def available(component) do
     GenServer.call(__MODULE__, {:available, component}, 1_000)
   end
@@ -294,18 +246,6 @@ defmodule PrismaticClaude.Energy do
   Returns detailed budget for a component.
   """
   @spec get_component_budget(component()) :: {:ok, energy_budget()} | {:error, :not_allocated}
-  @doc """
-  Gets component budget given component.
-
-    iex> PrismaticClaude.Energy.get_component_budget(arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.Energy.get_component_budget(arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.Energy.get_component_budget(arg_3)
-    {:ok, result}
-  """
   def get_component_budget(component) do
     GenServer.call(__MODULE__, {:get_component_budget, component}, 1_000)
   end
@@ -323,36 +263,12 @@ defmodule PrismaticClaude.Energy do
   # ===== GenServer Callbacks =====
 
   @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.Energy.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.Energy.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.Energy.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticClaude.Energy.init([])
-    result
-
-    iex> PrismaticClaude.Energy.init([])
-    result
-
-    iex> PrismaticClaude.Energy.init([])
-    result
-  """
   def init(opts) do
     total_energy = Keyword.get(opts, :total_energy, @default_total_energy)
     reserve_amount = total_energy * @default_reserve_percentage
@@ -485,18 +401,6 @@ defmodule PrismaticClaude.Energy do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> PrismaticClaude.Energy.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.Energy.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.Energy.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:measure_efficiency, _from, state) do
     metrics = calculate_efficiency_metrics(state)
     {:reply, metrics, state}
@@ -599,18 +503,6 @@ defmodule PrismaticClaude.Energy do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.Energy.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.Energy.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.Energy.handle_info(:value, %{})
-    result
-  """
   def handle_info(:produce_energy, state) do
     # Automatic energy production
     new_reserves = state.storage_reserves + state.production_rate

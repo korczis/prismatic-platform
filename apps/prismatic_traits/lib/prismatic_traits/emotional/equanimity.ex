@@ -113,8 +113,8 @@ defmodule PrismaticTraits.Emotional.Equanimity do
 
   @impl true
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.7)
-    decision_making = Map.get(state, :decision_making, 0.65)
+    _stress_management = Map.get(state, :stress_management, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.65)
     _emotional_regulation = Map.get(state, :emotional_regulation, 0.75)
 
     """

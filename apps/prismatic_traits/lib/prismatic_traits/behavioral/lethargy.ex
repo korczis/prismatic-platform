@@ -121,9 +121,9 @@ defmodule PrismaticTraits.Behavioral.Lethargy do
 
   @impl true
   def prompt_instructions(state) do
-    motivation_levels = Map.get(state, :motivation_levels, 0.5)
-    task_engagement = Map.get(state, :task_engagement, 0.4)
-    energy_conservation = Map.get(state, :energy_conservation, 0.8)
+    _motivation_levels = Map.get(state, :motivation_levels, 0.5)
+    _task_engagement = Map.get(state, :task_engagement, 0.4)
+    _energy_conservation = Map.get(state, :energy_conservation, 0.8)
 
     """
     Express lethargy with a focus on energy conservation and minimal engagement.

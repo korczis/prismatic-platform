@@ -55,36 +55,12 @@ defmodule PVM.RuntimeRegistry do
   Initializes the underlying Registry and optional ETS table for metadata storage.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PVM.RuntimeRegistry.start_link(arg_1)
-    result
-
-    iex> PVM.RuntimeRegistry.start_link(arg_2)
-    result
-
-    iex> PVM.RuntimeRegistry.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: @name)
   end
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PVM.RuntimeRegistry.init([])
-    result
-
-    iex> PVM.RuntimeRegistry.init([])
-    result
-
-    iex> PVM.RuntimeRegistry.init([])
-    result
-  """
   def init(opts) do
     Logger.info("Starting PVM runtime registry")
 
@@ -167,18 +143,6 @@ defmodule PVM.RuntimeRegistry do
 
   """
   @spec register(String.t(), map()) :: :ok | {:error, term()}
-  @doc """
-  Executes register.
-
-    iex> PVM.RuntimeRegistry.register("id_1", arg_1)
-    result
-
-    iex> PVM.RuntimeRegistry.register("id_2", arg_2)
-    result
-
-    iex> PVM.RuntimeRegistry.register("id_3", arg_3)
-    result
-  """
   def register(execution_id, metadata \\ %{}) do
     GenServer.call(@name, {:register, execution_id, metadata})
   end
@@ -192,18 +156,6 @@ defmodule PVM.RuntimeRegistry do
 
   """
   @spec unregister(String.t()) :: :ok
-  @doc """
-  Executes unregister.
-
-    iex> PVM.RuntimeRegistry.unregister("id_1")
-    result
-
-    iex> PVM.RuntimeRegistry.unregister("id_2")
-    result
-
-    iex> PVM.RuntimeRegistry.unregister("id_3")
-    result
-  """
   def unregister(execution_id) do
     GenServer.call(@name, {:unregister, execution_id})
   end
@@ -220,18 +172,6 @@ defmodule PVM.RuntimeRegistry do
 
   """
   @spec lookup(String.t()) :: {:ok, pid()} | {:error, :not_found}
-  @doc """
-  Executes lookup.
-
-    iex> PVM.RuntimeRegistry.lookup("id_1")
-    result
-
-    iex> PVM.RuntimeRegistry.lookup("id_2")
-    result
-
-    iex> PVM.RuntimeRegistry.lookup("id_3")
-    result
-  """
   def lookup(execution_id) do
     GenServer.call(@name, {:lookup, execution_id})
   end
@@ -248,18 +188,6 @@ defmodule PVM.RuntimeRegistry do
 
   """
   @spec get_metadata(String.t()) :: {:ok, map()} | {:error, :not_found}
-  @doc """
-  Gets metadata given execution id.
-
-    iex> PVM.RuntimeRegistry.get_metadata("id_1")
-    {:ok, result}
-
-    iex> PVM.RuntimeRegistry.get_metadata("id_2")
-    {:ok, result}
-
-    iex> PVM.RuntimeRegistry.get_metadata("id_3")
-    {:ok, result}
-  """
   def get_metadata(execution_id) do
     GenServer.call(@name, {:get_metadata, execution_id})
   end
@@ -410,18 +338,6 @@ defmodule PVM.RuntimeRegistry do
 
   @impl GenServer
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given state.
-
-    iex> PVM.RuntimeRegistry.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> PVM.RuntimeRegistry.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> PVM.RuntimeRegistry.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:list_executions, _from, state) do
     %{registry_name: registry_name, ets_table: ets_table} = state
 

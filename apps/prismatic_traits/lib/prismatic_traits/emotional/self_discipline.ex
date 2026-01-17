@@ -127,8 +127,8 @@ defmodule PrismaticTraits.Emotional.SelfDiscipline do
 
   @impl true
   def prompt_instructions(state) do
-    impulse_control = Map.get(state, :impulse_control, 0.75)
-    focus_maintenance = Map.get(state, :focus_maintenance, 0.7)
+    _impulse_control = Map.get(state, :impulse_control, 0.75)
+    _focus_maintenance = Map.get(state, :focus_maintenance, 0.7)
 
     """
     Express self-discipline by maintaining composure and clarity in communication.

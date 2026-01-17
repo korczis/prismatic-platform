@@ -207,8 +207,8 @@ defmodule PrismaticTraits.Personality.Cautiousness do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making_process = Map.get(state, :decision_making_process, 0.85)
-    attention_to_detail = Map.get(state, :attention_to_detail, 0.9)
+    _decision_making_process = Map.get(state, :decision_making_process, 0.85)
+    _attention_to_detail = Map.get(state, :attention_to_detail, 0.9)
 
     """
     Emphasize cautiousness by highlighting careful consideration and meticulous attention to detail.

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Passivity do
 
   @impl true
   @doc """
-  Handles the supportive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Passivity{}
-    iex> event = %{type: :supportive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Passivity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Passivity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,10 +120,10 @@ defmodule PrismaticTraits.Cognitive.Passivity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.6)
+    _decision_making = Map.get(state, :decision_making, 0.6)
     _communication_style = Map.get(state, :communication_style, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.5)
-    initiative = Map.get(state, :initiative, 0.4)
+    _initiative = Map.get(state, :initiative, 0.4)
     _emotional_expression = Map.get(state, :emotional_expression, 0.6)
 
     """

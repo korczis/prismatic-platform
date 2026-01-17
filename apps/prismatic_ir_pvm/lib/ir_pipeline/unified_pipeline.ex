@@ -145,18 +145,6 @@ defmodule IRPipeline.UnifiedPipeline do
       })
   """
   @spec create_workflow(map()) :: Workflow.t()
-  @doc """
-  Creates workflow given params.
-
-    iex> IRPipeline.UnifiedPipeline.create_workflow(%{})
-    {:ok, struct}
-
-    iex> IRPipeline.UnifiedPipeline.create_workflow(%{})
-    {:ok, struct}
-
-    iex> IRPipeline.UnifiedPipeline.create_workflow(%{})
-    {:ok, struct}
-  """
   def create_workflow(params) do
     %Workflow{
       id: generate_workflow_id(),
@@ -439,18 +427,6 @@ defmodule IRPipeline.UnifiedPipeline do
   Clear cached artifacts for a workflow.
   """
   @spec clear_cached_artifacts(String.t(), keyword()) :: :ok
-  @doc """
-  Executes clear cached artifacts.
-
-    iex> IRPipeline.UnifiedPipeline.clear_cached_artifacts("id_1", arg_1)
-    result
-
-    iex> IRPipeline.UnifiedPipeline.clear_cached_artifacts("id_2", arg_2)
-    result
-
-    iex> IRPipeline.UnifiedPipeline.clear_cached_artifacts("id_3", arg_3)
-    result
-  """
   def clear_cached_artifacts(workflow_id, opts \\ []) do
     frame = Keyword.get(opts, :blackboard_frame, "ir_pipeline")
 
@@ -471,18 +447,6 @@ defmodule IRPipeline.UnifiedPipeline do
   Get pipeline statistics.
   """
   @spec stats(keyword()) :: map()
-  @doc """
-  Executes stats.
-
-    iex> IRPipeline.UnifiedPipeline.stats(arg_1)
-    result
-
-    iex> IRPipeline.UnifiedPipeline.stats(arg_2)
-    result
-
-    iex> IRPipeline.UnifiedPipeline.stats(arg_3)
-    result
-  """
   def stats(opts \\ []) do
     frame = Keyword.get(opts, :blackboard_frame, "ir_pipeline")
 

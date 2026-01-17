@@ -126,10 +126,10 @@ defmodule PrismaticTraits.Social.Charisma do
 
   @impl true
   def prompt_instructions(state) do
-    persuasive_communication = Map.get(state, :persuasive_communication, 0.8)
+    _persuasive_communication = Map.get(state, :persuasive_communication, 0.8)
     _leadership_ability = Map.get(state, :leadership_ability, 0.75)
     _social_influence = Map.get(state, :social_influence, 0.85)
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.9)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.9)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
 
     """

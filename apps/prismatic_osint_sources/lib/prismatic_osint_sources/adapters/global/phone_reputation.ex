@@ -54,18 +54,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PhoneReputation do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -75,18 +63,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PhoneReputation do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -110,18 +86,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PhoneReputation do
   Analyze phone number for reputation signals.
   """
   @spec analyze_phone(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes analyze phone.
-
-    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PhoneReputation.analyze_phone(arg_3, %{})
-    result
-  """
   def analyze_phone(phone, _state) do
     # Parse phone number components
     parsed = parse_phone_number(phone)

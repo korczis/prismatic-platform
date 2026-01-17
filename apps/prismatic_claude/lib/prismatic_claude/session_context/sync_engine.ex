@@ -156,18 +156,6 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   - `{:error, reason}` - Resolution failed
   """
   @spec resolve_conflicts(String.t(), keyword()) :: {:ok, map()} | {:error, atom()}
-  @doc """
-  Executes resolve conflicts.
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.resolve_conflicts("id_1", [])
-    result
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.resolve_conflicts("id_2", [])
-    result
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.resolve_conflicts("id_3", [])
-    result
-  """
   def resolve_conflicts(session_id, opts) do
     conflict_data = Keyword.fetch!(opts, :conflict_data)
     strategy = Keyword.get(opts, :strategy, :auto)
@@ -346,18 +334,6 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   - `{:error, reason}` - Diff generation failed
   """
   @spec generate_diff(String.t(), integer(), integer()) :: {:ok, map()} | {:error, atom()}
-  @doc """
-  Executes generate diff.
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.generate_diff("id_1", arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.generate_diff("id_2", arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.generate_diff("id_3", arg_3, arg_3)
-    result
-  """
   def generate_diff(session_id, version_1, version_2) do
     case SessionCollaboration.get_by_session_id(session_id) do
       nil ->
@@ -776,18 +752,6 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   - `{:error, reason}` - Release failed
   """
   @spec release_lock(String.t(), String.t(), String.t()) :: {:ok, map()} | {:error, atom()}
-  @doc """
-  Executes release lock.
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.release_lock("id_1", arg_1, "id_1")
-    result
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.release_lock("id_2", arg_2, "id_2")
-    result
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.release_lock("id_3", arg_3, "id_3")
-    result
-  """
   def release_lock(session_id, section, user_id) do
     Logger.info("Releasing lock for session #{session_id}, section #{section}, user #{user_id}")
 
@@ -820,18 +784,6 @@ defmodule PrismaticClaude.SessionContext.SyncEngine do
   - `{:error, reason}` - Release failed
   """
   @spec release_user_locks(String.t(), String.t()) :: {:ok, non_neg_integer()} | {:error, atom()}
-  @doc """
-  Executes release user locks.
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.release_user_locks("id_1", "id_1")
-    result
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.release_user_locks("id_2", "id_2")
-    result
-
-    iex> PrismaticClaude.SessionContext.SyncEngine.release_user_locks("id_3", "id_3")
-    result
-  """
   def release_user_locks(session_id, user_id) do
     Logger.info("Releasing all locks for session #{session_id}, user #{user_id}")
 

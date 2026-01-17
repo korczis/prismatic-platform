@@ -26,18 +26,6 @@ defmodule IR.Validator do
   Returns `:ok` if valid, or `{:error, [error_messages]}` if invalid.
   """
   @spec validate(Case.t()) :: :ok | {:error, [String.t()]}
-  @doc """
-  Executes validate.
-
-    iex> IR.Validator.validate(match_1)
-    result
-
-    iex> IR.Validator.validate(match_2)
-    result
-
-    iex> IR.Validator.validate(match_3)
-    result
-  """
   def validate(%Case{} = ir_case) do
     errors =
       []
@@ -249,18 +237,6 @@ defmodule IR.Validator do
   Returns source nodes (no dependencies).
   """
   @spec source_nodes(Case.t()) :: [Node.t()]
-  @doc """
-  Executes source nodes.
-
-    iex> IR.Validator.source_nodes(%Case{})
-    result
-
-    iex> IR.Validator.source_nodes(%Case{})
-    result
-
-    iex> IR.Validator.source_nodes(%Case{})
-    result
-  """
   def source_nodes(%Case{nodes: nodes}) do
     Enum.filter(nodes, &Node.source_node?/1)
   end
@@ -283,18 +259,6 @@ defmodule IR.Validator do
   - Unreachable outputs (outputs that depend on unreachable nodes)
   """
   @spec validate_reachability(Case.t()) :: :ok | {:error, [String.t()]}
-  @doc """
-  Validates reachability.
-
-    iex> IR.Validator.validate_reachability(match_1)
-    {:ok, validated}
-
-    iex> IR.Validator.validate_reachability(match_2)
-    {:ok, validated}
-
-    iex> IR.Validator.validate_reachability(match_3)
-    {:ok, validated}
-  """
   def validate_reachability(%Case{} = ir_case) do
     errors = []
     |> validate_dead_nodes(ir_case)
@@ -475,18 +439,6 @@ defmodule IR.Validator do
   Returns `:ok` if all guards are valid, or `{:error, [errors]}` if invalid guards found.
   """
   @spec validate_guards(Case.t()) :: :ok | {:error, [String.t()]}
-  @doc """
-  Validates guards from Case struct.
-
-    iex> IR.Validator.validate_guards(%Case{})
-    {:ok, validated}
-
-    iex> IR.Validator.validate_guards(%Case{})
-    {:ok, validated}
-
-    iex> IR.Validator.validate_guards(%Case{})
-    {:ok, validated}
-  """
   def validate_guards(%Case{nodes: nodes}) do
     errors =
       Enum.reduce(nodes, [], fn node, acc ->
@@ -560,18 +512,6 @@ defmodule IR.Validator do
   Returns `:ok` if all checks pass, or `{:error, all_errors}` with combined errors.
   """
   @spec validate_comprehensive(Case.t()) :: :ok | {:error, [String.t()]}
-  @doc """
-  Validates comprehensive.
-
-    iex> IR.Validator.validate_comprehensive(match_1)
-    {:ok, validated}
-
-    iex> IR.Validator.validate_comprehensive(match_2)
-    {:ok, validated}
-
-    iex> IR.Validator.validate_comprehensive(match_3)
-    {:ok, validated}
-  """
   def validate_comprehensive(%Case{} = ir_case) do
     results = [
       validate(ir_case),

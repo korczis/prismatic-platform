@@ -194,8 +194,8 @@ defmodule PrismaticTraits.Personality.SelfConfidence do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
-    assertive_communication = Map.get(state, :assertive_communication, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.75)
+    _assertive_communication = Map.get(state, :assertive_communication, 0.8)
 
     """
     Express self-confidence by highlighting your strengths and past achievements.

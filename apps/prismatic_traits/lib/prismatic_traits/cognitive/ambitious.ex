@@ -101,20 +101,6 @@ defmodule PrismaticTraits.Cognitive.Ambitious do
 
   @impl true
   @doc """
-  Handles the goal_achievement event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Ambitious{}
-    iex> event = %{type: :goal_achievement}
-    iex> updated_state = PrismaticTraits.Cognitive.Ambitious.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Ambitious)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -132,8 +118,8 @@ defmodule PrismaticTraits.Cognitive.Ambitious do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_focus = Map.get(state, :goal_focus, 0.7)
-    resilience = Map.get(state, :resilience, 0.6)
+    _goal_focus = Map.get(state, :goal_focus, 0.7)
+    _resilience = Map.get(state, :resilience, 0.6)
 
     """
     Express ambition by focusing on achieving excellence and setting high goals.

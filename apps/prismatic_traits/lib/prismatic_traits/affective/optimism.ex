@@ -208,10 +208,10 @@ defmodule PrismaticTraits.Affective.Optimism do
 
   @impl true
   def prompt_instructions(state) do
-    positive_outlook = Map.get(state, :positive_outlook, 0.85)
-    resilience = Map.get(state, :resilience, 0.8)
+    _positive_outlook = Map.get(state, :positive_outlook, 0.85)
+    _resilience = Map.get(state, :resilience, 0.8)
     _adaptability = Map.get(state, :adaptability, 0.75)
-    proactive_engagement = Map.get(state, :proactive_engagement, 0.9)
+    _proactive_engagement = Map.get(state, :proactive_engagement, 0.9)
     _stress_management = Map.get(state, :stress_management, 0.7)
 
     """

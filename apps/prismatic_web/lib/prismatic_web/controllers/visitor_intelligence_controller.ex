@@ -132,9 +132,9 @@ defmodule PrismaticWeb.VisitorIntelligenceController do
       response_data =
         if is_map(event_result) do
           response_data
-          |> Map.put(:session_id, event_result[:session_id] || session_id)
-          |> Map.put(:event_id, event_result[:event_id])
-          |> Map.put(:workspace_id, event_result[:workspace_id] || "default")
+          |> Map.put(:session_id, Map.get(event_result, :session_id, session_id))
+          |> Map.put(:event_id, Map.get(event_result, :event_id))
+          |> Map.put(:workspace_id, Map.get(event_result, :workspace_id, "default"))
         else
           response_data
         end

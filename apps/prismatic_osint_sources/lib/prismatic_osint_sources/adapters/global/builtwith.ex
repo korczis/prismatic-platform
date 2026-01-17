@@ -67,18 +67,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("BUILTWITH_API_KEY")
 
@@ -96,18 +84,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -131,18 +107,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
   Look up domain technology profile.
   """
   @spec lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup.
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.lookup(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.lookup(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.lookup(arg_3, %{})
-    result
-  """
   def lookup(domain, state) do
     lookup_domain(domain, state)
   end
@@ -151,18 +115,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
   Get free technology lookup (limited data).
   """
   @spec free_lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes free lookup.
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.free_lookup(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.free_lookup(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.free_lookup(arg_3, %{})
-    result
-  """
   def free_lookup(domain, state) do
     url = "#{state.base_url}/free1/api.json?KEY=#{state.api_key}&LOOKUP=#{URI.encode(domain)}"
 
@@ -173,18 +125,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
   Get technology trends for a domain.
   """
   @spec get_trends(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets trends given domain and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_trends(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_trends(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_trends(arg_3, %{})
-    {:ok, result}
-  """
   def get_trends(domain, state) do
     url = "#{state.base_url}/trends1/api.json?KEY=#{state.api_key}&LOOKUP=#{URI.encode(domain)}"
 
@@ -195,18 +135,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BuiltWith do
   Get related sites using the same technologies.
   """
   @spec get_relationships(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets relationships given domain and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_relationships(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_relationships(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BuiltWith.get_relationships(arg_3, %{})
-    {:ok, result}
-  """
   def get_relationships(domain, state) do
     url = "#{state.base_url}/rels1/api.json?KEY=#{state.api_key}&LOOKUP=#{URI.encode(domain)}"
 

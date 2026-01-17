@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Social.Collaborativeness do
 
   @impl true
   def prompt_instructions(state) do
-    team_cohesion = Map.get(state, :team_cohesion, 0.75)
-    shared_goal_orientation = Map.get(state, :shared_goal_orientation, 0.85)
+    _team_cohesion = Map.get(state, :team_cohesion, 0.75)
+    _shared_goal_orientation = Map.get(state, :shared_goal_orientation, 0.85)
 
     """
     Emphasize collaborativeness by highlighting the importance of team cohesion and shared goals.

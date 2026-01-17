@@ -126,9 +126,9 @@ defmodule PrismaticTraits.Behavioral.Creativity do
 
   @impl true
   def prompt_instructions(state) do
-    innovative_idea_generation = Map.get(state, :innovative_idea_generation, 0.7)
-    artistic_expression = Map.get(state, :artistic_expression, 0.6)
-    adaptive_thinking = Map.get(state, :adaptive_thinking, 0.7)
+    _innovative_idea_generation = Map.get(state, :innovative_idea_generation, 0.7)
+    _artistic_expression = Map.get(state, :artistic_expression, 0.6)
+    _adaptive_thinking = Map.get(state, :adaptive_thinking, 0.7)
 
     """
     Express creativity by focusing on imaginative and innovative outputs.

@@ -121,8 +121,8 @@ defmodule PrismaticTraits.Behavioral.Unpredictability do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.65)
-    emotional_expression = Map.get(state, :emotional_expression, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.65)
+    _emotional_expression = Map.get(state, :emotional_expression, 0.7)
 
     """
     Unleash the full potential of unpredictability by embracing fluid and dynamic interactions.

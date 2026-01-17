@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.Detached do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
-    reflective_thought = Map.get(state, :reflective_thought, 0.8)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
+    _reflective_thought = Map.get(state, :reflective_thought, 0.8)
 
     """
     Express detached traits by focusing on maintaining objectivity and calmness.

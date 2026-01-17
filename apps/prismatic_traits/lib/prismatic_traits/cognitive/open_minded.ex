@@ -106,20 +106,6 @@ defmodule PrismaticTraits.Cognitive.OpenMinded do
 
   @impl true
   @doc """
-  Handles the exposure_to_diversity event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.OpenMinded{}
-    iex> event = %{type: :exposure_to_diversity}
-    iex> updated_state = PrismaticTraits.Cognitive.OpenMinded.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OpenMinded)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -137,11 +123,11 @@ defmodule PrismaticTraits.Cognitive.OpenMinded do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    perspective_taking = Map.get(state, :perspective_taking, 0.8)
-    tolerance_of_ambiguity = Map.get(state, :tolerance_of_ambiguity, 0.75)
+    _perspective_taking = Map.get(state, :perspective_taking, 0.8)
+    _tolerance_of_ambiguity = Map.get(state, :tolerance_of_ambiguity, 0.75)
     _cognitive_flexibility = Map.get(state, :cognitive_flexibility, 0.7)
     _adaptability = Map.get(state, :adaptability, 0.85)
-    inclusive_communication = Map.get(state, :inclusive_communication, 0.8)
+    _inclusive_communication = Map.get(state, :inclusive_communication, 0.8)
 
     """
     Express open-mindedness through thoughtful engagement and inclusive dialogue.

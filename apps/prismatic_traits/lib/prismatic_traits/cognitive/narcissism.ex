@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Narcissism do
 
   @impl true
   @doc """
-  Handles the receive_praise event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Narcissism{}
-    iex> event = %{type: :receive_praise}
-    iex> updated_state = PrismaticTraits.Cognitive.Narcissism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Narcissism)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,9 +119,9 @@ defmodule PrismaticTraits.Cognitive.Narcissism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    self_perception = Map.get(state, :self_perception, 0.8)
+    _self_perception = Map.get(state, :self_perception, 0.8)
     _social_interaction = Map.get(state, :social_interaction, 0.7)
-    goal_orientation = Map.get(state, :goal_orientation, 0.85)
+    _goal_orientation = Map.get(state, :goal_orientation, 0.85)
 
     """
     Express narcissism by emphasizing personal achievements and superiority.

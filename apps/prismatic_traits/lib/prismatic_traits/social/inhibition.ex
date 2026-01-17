@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Social.Inhibition do
 
   @impl true
   def prompt_instructions(state) do
-    social_interaction = Map.get(state, :social_interaction, 0.6)
-    communication_style = Map.get(state, :communication_style, 0.7)
+    _social_interaction = Map.get(state, :social_interaction, 0.6)
+    _communication_style = Map.get(state, :communication_style, 0.7)
 
     """
     Express inhibition by focusing on thoughtful and measured social engagement.

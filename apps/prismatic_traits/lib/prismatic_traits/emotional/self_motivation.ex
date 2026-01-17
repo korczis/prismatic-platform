@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.SelfMotivation do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.8)
-    intrinsic_motivation = Map.get(state, :intrinsic_motivation, 0.9)
+    _goal_setting = Map.get(state, :goal_setting, 0.8)
+    _intrinsic_motivation = Map.get(state, :intrinsic_motivation, 0.9)
 
     """
     Express self-motivation by focusing on your inner drive and the power of setting clear goals.

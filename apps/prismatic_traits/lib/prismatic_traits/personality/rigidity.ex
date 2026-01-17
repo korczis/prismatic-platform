@@ -198,10 +198,10 @@ defmodule PrismaticTraits.Personality.Rigidity do
 
   @impl true
   def prompt_instructions(state) do
-    decision_consistency = Map.get(state, :decision_consistency, 0.8)
+    _decision_consistency = Map.get(state, :decision_consistency, 0.8)
     _change_resistance = Map.get(state, :change_resistance, 0.85)
     _routine_adherence = Map.get(state, :routine_adherence, 0.9)
-    conflict_response = Map.get(state, :conflict_response, 0.75)
+    _conflict_response = Map.get(state, :conflict_response, 0.75)
     _innovation_aversion = Map.get(state, :innovation_aversion, 0.7)
 
     """

@@ -114,10 +114,10 @@ defmodule PrismaticTraits.Communicative.Aggressiveness do
 
   @impl true
   def prompt_instructions(state) do
-    assertive_communication = Map.get(state, :assertive_communication, 0.75)
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _assertive_communication = Map.get(state, :assertive_communication, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.8)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
-    persuasive_tactics = Map.get(state, :persuasive_tactics, 0.85)
+    _persuasive_tactics = Map.get(state, :persuasive_tactics, 0.85)
     _leadership_dynamics = Map.get(state, :leadership_dynamics, 0.9)
 
     """

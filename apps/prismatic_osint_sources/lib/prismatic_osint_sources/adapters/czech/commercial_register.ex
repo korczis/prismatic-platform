@@ -66,18 +66,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
 
   @impl true
   @spec search(Ecto.Query.t(), list()) :: term()
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search(arg_3, arg_3)
-    result
-  """
   def search(query, opts \\ []) do
     case String.trim(query) do
       "" ->
@@ -113,18 +101,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
 
   @impl true
   @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets details given source id.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_details("id_1", arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_details("id_2", arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_details("id_3", arg_3)
-    {:ok, result}
-  """
   def get_details(source_id, _opts \\ []) do
     case String.trim(source_id) do
       "" ->
@@ -232,54 +208,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   Search for companies by name.
   """
   @spec search_by_name(String.t()) :: term()
-  @doc """
-  Executes search by name.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_name("name_1")
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_name("name_2")
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_name("name_3")
-    result
-  """
   def search_by_name(company_name), do: search(company_name, search_type: :name)
 
   @doc """
   Search for company by IČO (Czech company ID).
   """
   @spec search_by_ico(term()) :: term()
-  @doc """
-  Executes search by ico.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_ico(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_ico(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.search_by_ico(arg_3)
-    result
-  """
   def search_by_ico(ico), do: search(ico, search_type: :ico)
 
   @doc """
   Get detailed company information.
   """
   @spec get_company_details(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets company details given company id.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_company_details("id_1")
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_company_details("id_2")
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.get_company_details("id_3")
-    {:ok, result}
-  """
   def get_company_details(company_id), do: get_details(company_id)
 
   @doc """
@@ -354,18 +294,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec determine_search_type(Ecto.Query.t(), atom()) :: term()
-  @doc """
-  Executes determine search type.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_search_type(arg_1, :value)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_search_type(arg_2, :value)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_search_type(arg_3, :value)
-    result
-  """
   def determine_search_type(query, :auto_detect) do
     # IČO is 8 digits, possibly with spaces
     if String.replace(query, ~r/\s/, "") |> String.match?(~r/^\d{8}$/) do
@@ -427,18 +355,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec sanitize_query(Ecto.Query.t()) :: term()
-  @doc """
-  Executes sanitize query.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.sanitize_query(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.sanitize_query(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.sanitize_query(arg_3)
-    result
-  """
   def sanitize_query(query) do
     query
     |> String.trim()
@@ -496,18 +412,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec format_search_result(term()) :: term()
-  @doc """
-  Executes format search result.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.format_search_result(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.format_search_result(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.format_search_result(arg_3)
-    result
-  """
   def format_search_result(company) do
     %{
       source: :czech_or,
@@ -535,18 +439,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec calculate_confidence(term()) :: number()
-  @doc """
-  Calculates confidence given company.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_confidence(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_confidence(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_confidence(arg_3)
-    result
-  """
   def calculate_confidence(company) do
     base_confidence = 0.8
 
@@ -657,18 +549,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec log_drift_fingerprint(term(), term(), term()) :: term()
-  @doc """
-  Executes log drift fingerprint.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.log_drift_fingerprint(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.log_drift_fingerprint(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.log_drift_fingerprint(arg_3, arg_3, arg_3)
-    result
-  """
   def log_drift_fingerprint(html, document, search_term) do
     title =
       if document do
@@ -800,18 +680,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec extract_company_id(term()) :: term()
-  @doc """
-  Executes extract company id.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_company_id(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_company_id(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_company_id(arg_3)
-    result
-  """
   def extract_company_id(row) do
     # Primary: Look for links with subjektId query parameter
     case Floki.find(row, "a[href*='subjektId=']") do
@@ -870,18 +738,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec extract_id_from_url(String.t()) :: term()
-  @doc """
-  Executes extract id from url.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_id_from_url("https://example.com/1")
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_id_from_url("https://example.com/2")
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_id_from_url("https://example.com/3")
-    result
-  """
   def extract_id_from_url(url) do
     # Try to extract subjektId from query parameter (primary format)
     case Regex.run(~r/subjektId=(\d+)/, url) do
@@ -951,18 +807,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec extract_text_from_element(atom()) :: term()
-  @doc """
-  Executes extract text from element.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_text_from_element(:value)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_text_from_element(:value)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_text_from_element(:value)
-    result
-  """
   def extract_text_from_element(nil), do: nil
 
   def extract_text_from_element(element) do
@@ -978,18 +822,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec parse_date(atom()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Parses date.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_date(:value)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_date(:value)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_date(:value)
-    {:ok, parsed}
-  """
   def parse_date(nil), do: nil
   def parse_date(""), do: nil
 
@@ -1035,18 +867,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec try_parse_date_parts(term(), term(), term(), term()) :: term()
-  @doc """
-  Executes try parse date parts.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.try_parse_date_parts(arg_1, arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.try_parse_date_parts(arg_2, arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.try_parse_date_parts(arg_3, arg_3, arg_3, arg_3)
-    result
-  """
   def try_parse_date_parts(regex, part1, part2, part3) do
     # Check if it's ISO format by looking at the regex source
     regex_source = Regex.source(regex)
@@ -1080,18 +900,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec parse_share_capital(term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Parses share capital given document.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_capital(arg_1)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_capital(arg_2)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_capital(arg_3)
-    {:ok, parsed}
-  """
   def parse_share_capital(document) do
     capital_text =
       extract_text(document, ".share-capital, .capital, td.capital, .zakladni-kapital")
@@ -1220,18 +1028,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec extract_structured_shareholder(term()) :: term()
-  @doc """
-  Executes extract structured shareholder.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_structured_shareholder(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_structured_shareholder(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.extract_structured_shareholder(arg_3)
-    result
-  """
   def extract_structured_shareholder(element) do
     # Extract name
     name = extract_text(element, ".shareholder-name, .owner-name, .jmeno, td:first-child")
@@ -1324,18 +1120,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec parse_owner_text(String.t()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Parses owner text given text.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_owner_text(arg_1)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_owner_text(arg_2)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_owner_text(arg_3)
-    {:ok, parsed}
-  """
   def parse_owner_text(text) do
     # Common patterns in Czech register:
     # "Jméno Příjmení - 5 kusů akcií"
@@ -1361,18 +1145,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec parse_share_count(atom()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Parses share count.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_count(:value)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_count(:value)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_share_count(:value)
-    {:ok, parsed}
-  """
   def parse_share_count(nil), do: nil
 
   def parse_share_count(text) do
@@ -1385,18 +1157,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec parse_monetary_value(atom()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Parses monetary value.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_monetary_value(:value)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_monetary_value(:value)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_monetary_value(:value)
-    {:ok, parsed}
-  """
   def parse_monetary_value(nil), do: nil
 
   def parse_monetary_value(text) do
@@ -1414,18 +1174,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec parse_percentage(atom()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Parses percentage.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_percentage(:value)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_percentage(:value)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.parse_percentage(:value)
-    {:ok, parsed}
-  """
   def parse_percentage(nil), do: nil
 
   def parse_percentage(text) do
@@ -1447,18 +1195,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec clean_name(String.t()) :: term()
-  @doc """
-  Executes clean name.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.clean_name("name_1")
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.clean_name("name_2")
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.clean_name("name_3")
-    result
-  """
   def clean_name(name) do
     name
     |> String.trim()
@@ -1481,18 +1217,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec enhance_owner_data(term(), term()) :: term()
-  @doc """
-  Executes enhance owner data.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.enhance_owner_data(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.enhance_owner_data(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.enhance_owner_data(arg_3, arg_3)
-    result
-  """
   def enhance_owner_data(owner, share_capital) do
     Map.merge(owner, %{
       verified: true,
@@ -1505,18 +1229,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec determine_confidence(term()) :: term()
-  @doc """
-  Executes determine confidence.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_confidence(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_confidence(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.determine_confidence(arg_3)
-    result
-  """
   def determine_confidence(owner) do
     cond do
       Map.get(owner, :ownership_pct) && Map.get(owner, :shares) && Map.get(owner, :share_value) ->
@@ -1533,18 +1245,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec identify_executive_owners(list(), list()) :: term()
-  @doc """
-  Executes identify executive owners.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.identify_executive_owners(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.identify_executive_owners(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.identify_executive_owners(arg_3, arg_3)
-    result
-  """
   def identify_executive_owners(executives, owners) do
     owner_names = Enum.map(owners, &Map.get(&1, :name))
 
@@ -1568,18 +1268,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
   # Made public for testing
   @doc false
   @spec calculate_final_ownership_percentages(list(), term()) :: number()
-  @doc """
-  Calculates final ownership percentages given owners and given share capital.
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_final_ownership_percentages(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_final_ownership_percentages(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.CommercialRegister.calculate_final_ownership_percentages(arg_3, arg_3)
-    result
-  """
   def calculate_final_ownership_percentages(owners, share_capital) do
     # ARCHER SUPREME v3.0: Always aggregate shares by owner name (fix for HOPAX nil share_capital issue)
     # When same person owns multiple basic shares, we need to sum them up

@@ -137,18 +137,6 @@ defmodule PrismaticMonteCarlo.NablaIntegration do
       })
   """
   @spec quantify_uncertainty(epistemic_state(), keyword()) :: {:ok, nabla_result()}
-  @doc """
-  Executes quantify uncertainty.
-
-    iex> PrismaticMonteCarlo.NablaIntegration.quantify_uncertainty(%{}, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.NablaIntegration.quantify_uncertainty(%{}, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.NablaIntegration.quantify_uncertainty(%{}, arg_3)
-    result
-  """
   def quantify_uncertainty(epistemic_state, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, @default_iterations)
 
@@ -237,18 +225,6 @@ defmodule PrismaticMonteCarlo.NablaIntegration do
       )
   """
   @spec counterfactual_analysis(belief(), map(), keyword()) :: {:ok, nabla_result()}
-  @doc """
-  Executes counterfactual analysis.
-
-    iex> PrismaticMonteCarlo.NablaIntegration.counterfactual_analysis(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.NablaIntegration.counterfactual_analysis(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.NablaIntegration.counterfactual_analysis(arg_3, arg_3, arg_3)
-    result
-  """
   def counterfactual_analysis(belief, alternative_scenarios, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, @default_iterations)
 
@@ -336,18 +312,6 @@ defmodule PrismaticMonteCarlo.NablaIntegration do
       )
   """
   @spec belief_revision_convergence(map(), [map()], keyword()) :: {:ok, nabla_result()}
-  @doc """
-  Executes belief revision convergence.
-
-    iex> PrismaticMonteCarlo.NablaIntegration.belief_revision_convergence(arg_1, "id_1", arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.NablaIntegration.belief_revision_convergence(arg_2, "id_2", arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.NablaIntegration.belief_revision_convergence(arg_3, "id_3", arg_3)
-    result
-  """
   def belief_revision_convergence(prior, evidence_stream, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, @default_iterations)
     threshold = Keyword.get(opts, :threshold, @convergence_threshold)
@@ -444,18 +408,6 @@ defmodule PrismaticMonteCarlo.NablaIntegration do
       )
   """
   @spec paradox_probability([map()], [map()], keyword()) :: {:ok, nabla_result()}
-  @doc """
-  Executes paradox probability.
-
-    iex> PrismaticMonteCarlo.NablaIntegration.paradox_probability(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.NablaIntegration.paradox_probability(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.NablaIntegration.paradox_probability(arg_3, arg_3, arg_3)
-    result
-  """
   def paradox_probability(beliefs, constraints, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, @default_iterations)
 
@@ -600,18 +552,6 @@ defmodule PrismaticMonteCarlo.NablaIntegration do
   Complete verification report with per-level results and aggregate assessment.
   """
   @spec full_nabla_verification(epistemic_state(), keyword()) :: {:ok, map()}
-  @doc """
-  Executes full nabla verification.
-
-    iex> PrismaticMonteCarlo.NablaIntegration.full_nabla_verification(%{}, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.NablaIntegration.full_nabla_verification(%{}, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.NablaIntegration.full_nabla_verification(%{}, arg_3)
-    result
-  """
   def full_nabla_verification(epistemic_state, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, div(@default_iterations, 4))
 

@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.MethodicalApproach do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.MethodicalApproach{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.MethodicalApproach.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.MethodicalApproach)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,9 +119,9 @@ defmodule PrismaticTraits.Cognitive.MethodicalApproach do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    problem_solving = Map.get(state, :problem_solving, 0.8)
-    planning = Map.get(state, :planning, 0.85)
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.8)
+    _planning = Map.get(state, :planning, 0.85)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
 
     """
     Express methodical_approach by focusing on structured analysis and logical progression.

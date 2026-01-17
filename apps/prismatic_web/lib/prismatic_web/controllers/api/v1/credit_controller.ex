@@ -1,4 +1,6 @@
 defmodule PrismaticWeb.Api.V1.CreditController do
+  @compile {:no_warn_undefined, [Prismatic.LedgerIntegration]}
+
   @moduledoc """
   API controller for credit management operations.
 
@@ -16,7 +18,7 @@ defmodule PrismaticWeb.Api.V1.CreditController do
 
   action_fallback PrismaticWeb.FallbackController
 
-  tags ["Credits"]
+  tags(["Credits"])
 
   defmodule PackageResponse do
     @moduledoc false
@@ -70,7 +72,8 @@ defmodule PrismaticWeb.Api.V1.CreditController do
 
     OpenApiSpex.schema(%{
       title: "PurchaseRequest",
-      description: "Request to purchase credits. Supports both 'package_id' (canonical) and 'package' (legacy) field names.",
+      description:
+        "Request to purchase credits. Supports both 'package_id' (canonical) and 'package' (legacy) field names.",
       type: :object,
       properties: %{
         package_id: %Schema{
@@ -163,12 +166,13 @@ defmodule PrismaticWeb.Api.V1.CreditController do
     })
   end
 
-  operation :packages,
+  operation(:packages,
     summary: "Get available credit packages",
     description: "Retrieves the list of available credit packages for purchase",
     responses: %{
       200 => {"Credit packages retrieved successfully", "application/json", PackageResponse}
     }
+  )
 
   @doc """
   Retrieves available credit packages.
@@ -184,42 +188,49 @@ defmodule PrismaticWeb.Api.V1.CreditController do
     plans = LedgerIntegration.get_plans()
 
     # Map internal names to user-facing names and format as array
-    packages = [
-      # Map "basic" to "starter"
-      if plans[:basic] do
-        %{
-          id: "starter",
-          name: "Starter Package",
-          credits: plans.basic.credits,
-          # Convert price to cents if it's in dollars
-          price_cents: trunc((plans.basic.price || 10.0) * 100),
-          description: Map.get(plans.basic, :description, "Perfect for getting started with website analysis")
-        }
-      end,
-      # Map "standard" to "pro"
-      if plans[:standard] do
-        %{
-          id: "pro",
-          name: "Pro Package",
-          credits: plans.standard.credits,
-          # Convert price to cents if it's in dollars
-          price_cents: trunc((plans.standard.price || 30.0) * 100),
-          description: Map.get(plans.standard, :description, "Best value for regular users")
-        }
-      end
-    ]
-    |> Enum.filter(& &1)  # Remove nil entries
+    packages =
+      Enum.filter(
+        [
+          if Map.get(plans, :basic) do
+            %{
+              id: "starter",
+              name: "Starter Package",
+              credits: plans.basic.credits,
+              price_cents: trunc((plans.basic.price || 10.0) * 100),
+              description: Map.get(plans.basic, :description, "Perfect for getting started with website analysis")
+            }
+          end,
+          if Map.get(plans, :standard) do
+            %{
+              id: "pro",
+              name: "Pro Package",
+              credits: plans.standard.credits,
+              price_cents: trunc((plans.standard.price || 30.0) * 100),
+              description: Map.get(plans.standard, :description, "Best value for regular users")
+            }
+          end
+        ],
+        & &1
+      )
+
+    # Map "basic" to "starter"
+    # Convert price to cents if it's in dollars
+    # Map "standard" to "pro"
+    # Convert price to cents if it's in dollars
+
+    # Remove nil entries
 
     json(conn, %{packages: packages})
   end
 
-  operation :purchase,
+  operation(:purchase,
     summary: "Purchase credits",
     description: "Purchase a credit package (placeholder for Dodo integration)",
     request_body: {"Purchase request", "application/json", PurchaseRequest, required: true},
     responses: %{
       200 => {"Purchase initiated", "application/json", PurchaseResponse}
     }
+  )
 
   @doc """
   Placeholder for credit purchase.
@@ -231,7 +242,14 @@ defmodule PrismaticWeb.Api.V1.CreditController do
     # Support both 'package_id' (canonical) and 'package' (legacy) field names
     package_id = params["package_id"] || params["package"]
 
-    unless package_id do
+    if package_id do
+      # TODO: Implement actual purchase with Dodo
+      # For now, return a placeholder response
+      json(conn, %{
+        status: "pending",
+        message: "Purchase of #{package_id} package is pending. TODO: Integrate with Dodo for actual processing."
+      })
+    else
       conn
       |> put_status(:bad_request)
       |> json(%{
@@ -240,17 +258,10 @@ defmodule PrismaticWeb.Api.V1.CreditController do
           message: "Package identifier is required. Use 'package_id' (preferred) or 'package' field."
         }
       })
-    else
-      # TODO: Implement actual purchase with Dodo
-      # For now, return a placeholder response
-      json(conn, %{
-        status: "pending",
-        message: "Purchase of #{package_id} package is pending. TODO: Integrate with Dodo for actual processing."
-      })
     end
   end
 
-  operation :balance,
+  operation(:balance,
     summary: "Get credit balance",
     description: "Retrieves the current credit balance and usage summary for the workspace",
     parameters: [
@@ -265,6 +276,7 @@ defmodule PrismaticWeb.Api.V1.CreditController do
     responses: %{
       200 => {"Balance retrieved successfully", "application/json", BalanceResponse}
     }
+  )
 
   @doc """
   Retrieves credit balance and usage summary for the workspace.

@@ -132,8 +132,8 @@ defmodule PrismaticTraits.Emotional.SelfConfidence do
 
   @impl true
   def prompt_instructions(state) do
-    self_belief = Map.get(state, :self_belief, 0.7)
-    assertiveness = Map.get(state, :assertiveness, 0.7)
+    _self_belief = Map.get(state, :self_belief, 0.7)
+    _assertiveness = Map.get(state, :assertiveness, 0.7)
 
     """
     Express self-confidence by maintaining clarity and assurance in your communication.

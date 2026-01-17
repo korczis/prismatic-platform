@@ -49,7 +49,7 @@ defmodule PrismaticTraits.Social.Conformist do
   @impl true
   def prompt_instructions(state) do
     group_cohesion = Map.get(state, :group_cohesion, 0.8)
-    communication_style = Map.get(state, :communication_style, 0.9)
+    _communication_style = Map.get(state, :communication_style, 0.9)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
     decision_making = Map.get(state, :decision_making, 0.6)
     _social_perception = Map.get(state, :social_perception, 0.75)

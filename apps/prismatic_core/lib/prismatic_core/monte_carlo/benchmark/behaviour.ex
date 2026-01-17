@@ -156,18 +156,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Behaviour do
   Discovers benchmarks by category.
   """
   @spec discover(atom()) :: [module()]
-  @doc """
-  Executes discover.
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.discover(arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.discover(arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.discover(arg_3)
-    result
-  """
   def discover(category) do
     discover()
     |> Enum.filter(fn mod -> mod.benchmark_category() == category end)
@@ -180,18 +168,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Behaviour do
   memory, and performance budget validation.
   """
   @spec run_benchmark(module(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Runs benchmark given benchmark module.
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_benchmark(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_benchmark(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_benchmark(arg_3, arg_3)
-    result
-  """
   def run_benchmark(benchmark_module, opts \\ []) do
     name = benchmark_module.benchmark_name()
     category = benchmark_module.benchmark_category()
@@ -219,18 +195,6 @@ defmodule PrismaticCore.MonteCarlo.Benchmark.Behaviour do
   Runs all discovered benchmarks.
   """
   @spec run_all(keyword()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Runs all.
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_all(arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_all(arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Benchmark.Behaviour.run_all(arg_3)
-    result
-  """
   def run_all(opts \\ []) do
     benchmarks = discover()
 

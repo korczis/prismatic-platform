@@ -138,18 +138,6 @@ defmodule PVM.Optimizer.EarlyTerminator do
   - `:name` - GenServer name (default: __MODULE__)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PVM.Optimizer.EarlyTerminator.start_link(arg_1)
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.start_link(arg_2)
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -164,18 +152,6 @@ defmodule PVM.Optimizer.EarlyTerminator do
   - `{:checkpoint_and_continue, checkpoint_id}` - Create checkpoint but continue
   """
   @spec check_continuation(GenServer.server(), execution_context()) :: termination_result()
-  @doc """
-  Checks continuation given server and given context.
-
-    iex> PVM.Optimizer.EarlyTerminator.check_continuation(arg_1, arg_1)
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.check_continuation(arg_2, arg_2)
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.check_continuation(arg_3, arg_3)
-    result
-  """
   def check_continuation(server, context) do
     GenServer.call(server, {:check_continuation, context}, 30_000)
   end
@@ -184,18 +160,6 @@ defmodule PVM.Optimizer.EarlyTerminator do
   Requests explicit termination of an execution path.
   """
   @spec request_termination(GenServer.server(), String.t(), termination_reason()) :: :ok
-  @doc """
-  Executes request termination.
-
-    iex> PVM.Optimizer.EarlyTerminator.request_termination(arg_1, "id_1", arg_1)
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.request_termination(arg_2, "id_2", arg_2)
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.request_termination(arg_3, "id_3", arg_3)
-    result
-  """
   def request_termination(server, session_id, reason \\ :explicit_request) do
     GenServer.cast(server, {:request_termination, session_id, reason})
   end
@@ -204,18 +168,6 @@ defmodule PVM.Optimizer.EarlyTerminator do
   Reports that a termination decision was validated (for adaptive learning).
   """
   @spec report_outcome(GenServer.server(), String.t(), :correct | :incorrect) :: :ok
-  @doc """
-  Executes report outcome.
-
-    iex> PVM.Optimizer.EarlyTerminator.report_outcome(arg_1, "id_1", arg_1)
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.report_outcome(arg_2, "id_2", arg_2)
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.report_outcome(arg_3, "id_3", arg_3)
-    result
-  """
   def report_outcome(server, session_id, outcome) do
     GenServer.cast(server, {:report_outcome, session_id, outcome})
   end
@@ -224,18 +176,6 @@ defmodule PVM.Optimizer.EarlyTerminator do
   Cancels a pending termination request.
   """
   @spec cancel_termination(GenServer.server(), String.t()) :: :ok | {:error, :not_found}
-  @doc """
-  Executes cancel termination.
-
-    iex> PVM.Optimizer.EarlyTerminator.cancel_termination(arg_1, "id_1")
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.cancel_termination(arg_2, "id_2")
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.cancel_termination(arg_3, "id_3")
-    result
-  """
   def cancel_termination(server, session_id) do
     GenServer.call(server, {:cancel_termination, session_id}, 30_000)
   end
@@ -244,18 +184,6 @@ defmodule PVM.Optimizer.EarlyTerminator do
   Gets termination statistics.
   """
   @spec get_stats(GenServer.server()) :: map()
-  @doc """
-  Gets stats given server.
-
-    iex> PVM.Optimizer.EarlyTerminator.get_stats(arg_1)
-    {:ok, result}
-
-    iex> PVM.Optimizer.EarlyTerminator.get_stats(arg_2)
-    {:ok, result}
-
-    iex> PVM.Optimizer.EarlyTerminator.get_stats(arg_3)
-    {:ok, result}
-  """
   def get_stats(server) do
     GenServer.call(server, :get_stats, 30_000)
   end
@@ -264,18 +192,6 @@ defmodule PVM.Optimizer.EarlyTerminator do
   Updates threshold configuration.
   """
   @spec update_thresholds(GenServer.server(), map()) :: :ok
-  @doc """
-  Updates thresholds given server and given thresholds.
-
-    iex> PVM.Optimizer.EarlyTerminator.update_thresholds(arg_1, arg_1)
-    {:ok, updated}
-
-    iex> PVM.Optimizer.EarlyTerminator.update_thresholds(arg_2, arg_2)
-    {:ok, updated}
-
-    iex> PVM.Optimizer.EarlyTerminator.update_thresholds(arg_3, arg_3)
-    {:ok, updated}
-  """
   def update_thresholds(server, thresholds) do
     GenServer.call(server, {:update_thresholds, thresholds}, 30_000)
   end
@@ -284,18 +200,6 @@ defmodule PVM.Optimizer.EarlyTerminator do
   Gets current threshold configuration.
   """
   @spec get_thresholds(GenServer.server()) :: threshold_config()
-  @doc """
-  Gets thresholds given server.
-
-    iex> PVM.Optimizer.EarlyTerminator.get_thresholds(arg_1)
-    {:ok, result}
-
-    iex> PVM.Optimizer.EarlyTerminator.get_thresholds(arg_2)
-    {:ok, result}
-
-    iex> PVM.Optimizer.EarlyTerminator.get_thresholds(arg_3)
-    {:ok, result}
-  """
   def get_thresholds(server) do
     GenServer.call(server, :get_thresholds, 30_000)
   end
@@ -304,18 +208,6 @@ defmodule PVM.Optimizer.EarlyTerminator do
   Resets all statistics and pending terminations.
   """
   @spec reset(GenServer.server()) :: :ok
-  @doc """
-  Executes reset.
-
-    iex> PVM.Optimizer.EarlyTerminator.reset(arg_1)
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.reset(arg_2)
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.reset(arg_3)
-    result
-  """
   def reset(server) do
     GenServer.call(server, :reset, 30_000)
   end
@@ -326,18 +218,6 @@ defmodule PVM.Optimizer.EarlyTerminator do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PVM.Optimizer.EarlyTerminator.init([])
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.init([])
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.init([])
-    result
-  """
   def init(opts) do
     config = build_config(opts)
 
@@ -402,18 +282,6 @@ defmodule PVM.Optimizer.EarlyTerminator do
 
   @impl GenServer
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PVM.Optimizer.EarlyTerminator.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> PVM.Optimizer.EarlyTerminator.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:get_stats, _from, state) do
     stats =
       Map.merge(state.termination_stats, %{

@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.LongTermFocus do
   This trait reflects a tendency toward persistent attention and influences behaviors such as goal-setting, strategic planning, and the ability to maintain motivation despite distractions or setbacks.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `sustained_attention` - Sustained attention (0.0 to 1.0)
-  - `goal_commitment` - Goal commitment (0.0 to 1.0)
-  - `distraction_resistance` - Distraction resistance (0.0 to 1.0)
-  - `strategic_planning` - Strategic planning (0.0 to 1.0)
-  - `motivation_level` - Motivation level (0.0 to 1.0)The Long Term Focus trait encapsulates the ability to maintain attention and effort towards long-range objectives, even in the face of obstacles. Individuals with this trait excel in strategic planning and demonstrate resilience when pursuing complex goals. They tend to remain motivated and diligent, often influencing their work ethic and decision-making processes.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -88,8 +77,8 @@ defmodule PrismaticTraits.Cognitive.LongTermFocus do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_commitment = Map.get(state, :goal_commitment, 0.85)
-    motivation_level = Map.get(state, :motivation_level, 0.9)
+    _goal_commitment = Map.get(state, :goal_commitment, 0.85)
+    _motivation_level = Map.get(state, :motivation_level, 0.9)
 
     """
     Express long_term_focus by maintaining a composed and goal-oriented approach.

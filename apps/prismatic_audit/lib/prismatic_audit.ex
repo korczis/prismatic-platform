@@ -233,18 +233,6 @@ defmodule PrismaticAudit do
 
   """
   @spec diff(version(), version()) :: map()
-  @doc """
-  Executes diff.
-
-    iex> PrismaticAudit.diff(match_1, match_1)
-    result
-
-    iex> PrismaticAudit.diff(match_2, match_2)
-    result
-
-    iex> PrismaticAudit.diff(match_3, match_3)
-    result
-  """
   def diff(%Version{} = v1, %Version{} = v2) do
     Version.diff(v1, v2)
   end

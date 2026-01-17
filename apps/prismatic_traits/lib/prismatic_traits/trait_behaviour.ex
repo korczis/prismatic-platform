@@ -189,6 +189,7 @@ defmodule PrismaticTraits.TraitBehaviour do
       {derived_trait_type, derived_category} =
         case Module.split(__MODULE__) do
           ["PrismaticTraits", type_str, category_str | _] ->
+            # Safe: finite controlled set - trait types and categories are internal module naming conventions
             type_atom = type_str |> Macro.underscore() |> String.to_atom()
             category_atom = category_str |> Macro.underscore() |> String.to_atom()
             {type_atom, category_atom}

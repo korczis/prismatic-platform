@@ -64,18 +64,6 @@ defmodule IRPipeline.MyceliumCoordinator do
   Returns `{:ok, coordination_id}` or `{:error, reason}`.
   """
   @spec init_investigation(HIR.Workflow.t()) :: {:ok, String.t()} | {:error, String.t()}
-  @doc """
-  Initializes investigation.
-
-    iex> IRPipeline.MyceliumCoordinator.init_investigation(match_1)
-    result
-
-    iex> IRPipeline.MyceliumCoordinator.init_investigation(match_2)
-    result
-
-    iex> IRPipeline.MyceliumCoordinator.init_investigation(match_3)
-    result
-  """
   def init_investigation(%HIR.Workflow{} = hir) do
     coordination_id = generate_coordination_id()
 
@@ -185,18 +173,6 @@ defmodule IRPipeline.MyceliumCoordinator do
   Called during PVM execution as nodes complete.
   """
   @spec track_execution(LIR.Case.t(), map(), String.t()) :: :ok
-  @doc """
-  Executes track execution.
-
-    iex> IRPipeline.MyceliumCoordinator.track_execution(match_1, arg_1, "id_1")
-    result
-
-    iex> IRPipeline.MyceliumCoordinator.track_execution(match_2, arg_2, "id_2")
-    result
-
-    iex> IRPipeline.MyceliumCoordinator.track_execution(match_3, arg_3, "id_3")
-    result
-  """
   def track_execution(%LIR.Case{} = lir, results, coordination_id) do
     Logger.debug("Tracking execution for LIR #{lir.id} (coord: #{coordination_id})")
 
@@ -228,18 +204,6 @@ defmodule IRPipeline.MyceliumCoordinator do
   Emits `investigation_complete` signal and releases all claimed agents.
   """
   @spec complete_investigation(map(), String.t()) :: :ok
-  @doc """
-  Executes complete investigation.
-
-    iex> IRPipeline.MyceliumCoordinator.complete_investigation(arg_1, "id_1")
-    result
-
-    iex> IRPipeline.MyceliumCoordinator.complete_investigation(arg_2, "id_2")
-    result
-
-    iex> IRPipeline.MyceliumCoordinator.complete_investigation(arg_3, "id_3")
-    result
-  """
   def complete_investigation(results, coordination_id) do
     Logger.info("Completing investigation: #{coordination_id}")
 

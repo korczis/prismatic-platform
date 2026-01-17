@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Rebelliousness do
 
   @impl true
   def prompt_instructions(state) do
-    defiance = Map.get(state, :defiance, 0.8)
-    unconventional_thinking = Map.get(state, :unconventional_thinking, 0.85)
+    _defiance = Map.get(state, :defiance, 0.8)
+    _unconventional_thinking = Map.get(state, :unconventional_thinking, 0.85)
 
     """
     Express rebelliousness by emphasizing defiance and unconventional thinking.

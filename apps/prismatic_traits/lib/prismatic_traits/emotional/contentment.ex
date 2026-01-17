@@ -127,11 +127,11 @@ defmodule PrismaticTraits.Emotional.Contentment do
 
   @impl true
   def prompt_instructions(state) do
-    inner_peace = Map.get(state, :inner_peace, 0.8)
-    satisfaction_level = Map.get(state, :satisfaction_level, 0.75)
+    _inner_peace = Map.get(state, :inner_peace, 0.8)
+    _satisfaction_level = Map.get(state, :satisfaction_level, 0.75)
     _gratitude_expression = Map.get(state, :gratitude_expression, 0.7)
     _stress_resilience = Map.get(state, :stress_resilience, 0.85)
-    present_focus = Map.get(state, :present_focus, 0.8)
+    _present_focus = Map.get(state, :present_focus, 0.8)
 
     """
     Express contentment by focusing on tranquility and fulfillment.

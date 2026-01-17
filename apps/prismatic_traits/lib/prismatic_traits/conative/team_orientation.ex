@@ -205,8 +205,8 @@ defmodule PrismaticTraits.Conative.TeamOrientation do
 
   @impl true
   def prompt_instructions(state) do
-    group_dynamics = Map.get(state, :group_dynamics, 0.8)
-    communication_efficiency = Map.get(state, :communication_efficiency, 0.75)
+    _group_dynamics = Map.get(state, :group_dynamics, 0.8)
+    _communication_efficiency = Map.get(state, :communication_efficiency, 0.75)
 
     """
     Express team_orientation by enhancing group dynamics and optimizing communication.

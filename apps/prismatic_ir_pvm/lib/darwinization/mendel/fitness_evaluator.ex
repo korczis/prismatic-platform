@@ -231,18 +231,6 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
       # => %{total_fitness: 0.82, components: %{...}, ...}
   """
   @spec evaluate(IRCase.t(), atom(), keyword()) :: {:ok, fitness_result()} | {:error, any()}
-  @doc """
-  Executes evaluate.
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate(match_1, arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate(match_2, arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate(match_3, arg_3, arg_3)
-    result
-  """
   def evaluate(%IRCase{} = ir_case, task_type, opts \\ []) do
     emit_telemetry(:start, %{task_type: task_type, case_id: ir_case.case_id})
 
@@ -324,18 +312,6 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   - `{:error, reason}` - Evaluation failed
   """
   @spec evaluate_objectives(IRCase.t(), atom()) :: {:ok, objective_vector()} | {:error, any()}
-  @doc """
-  Executes evaluate objectives.
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_objectives(match_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_objectives(match_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_objectives(match_3, arg_3)
-    result
-  """
   def evaluate_objectives(%IRCase{} = ir_case, task_type) do
     try do
       objectives = %{
@@ -368,18 +344,6 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   - `{:ok, ranked_population}` - Population with Pareto ranks assigned
   """
   @spec pareto_rank([{IRCase.t(), map()}], keyword()) :: {:ok, [{IRCase.t(), map()}]}
-  @doc """
-  Executes pareto rank.
-
-    iex> Darwinization.Mendel.FitnessEvaluator.pareto_rank(arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.pareto_rank(arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.pareto_rank(arg_3, arg_3)
-    result
-  """
   def pareto_rank(population, opts \\ []) when is_list(population) do
     objectives = Keyword.get(opts, :objectives, [:execution_time, :quality_score, :cost_efficiency])
 
@@ -414,18 +378,6 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   - `{:ok, fitness_result()}` - Fitness with historical context
   """
   @spec evaluate_with_history(IRCase.t(), [map()]) :: {:ok, fitness_result()} | {:error, any()}
-  @doc """
-  Executes evaluate with history.
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_with_history(match_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_with_history(match_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_with_history(match_3, arg_3)
-    result
-  """
   def evaluate_with_history(%IRCase{} = ir_case, execution_history) when is_list(execution_history) do
     # Build FitnessStats from history
     stats = build_fitness_stats(execution_history)
@@ -472,18 +424,6 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   - `fitness_weights()` - Adapted weight distribution
   """
   @spec adapt_weights(map(), non_neg_integer()) :: fitness_weights()
-  @doc """
-  Executes adapt weights.
-
-    iex> Darwinization.Mendel.FitnessEvaluator.adapt_weights(arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.adapt_weights(arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.adapt_weights(arg_3, arg_3)
-    result
-  """
   def adapt_weights(population_stats, _generation) do
     base_weights = @default_weights
 
@@ -523,18 +463,6 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   - Function `(IR.Case.t() -> float())`
   """
   @spec get_fitness_function(atom()) :: (IRCase.t() -> float())
-  @doc """
-  Gets fitness function given task type.
-
-    iex> Darwinization.Mendel.FitnessEvaluator.get_fitness_function(arg_1)
-    {:ok, result}
-
-    iex> Darwinization.Mendel.FitnessEvaluator.get_fitness_function(arg_2)
-    {:ok, result}
-
-    iex> Darwinization.Mendel.FitnessEvaluator.get_fitness_function(arg_3)
-    {:ok, result}
-  """
   def get_fitness_function(task_type) do
     fn ir_case ->
       case evaluate(ir_case, task_type) do
@@ -558,18 +486,6 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   - `{:first, fitness1}` or `{:second, fitness2}`
   """
   @spec compare(IRCase.t(), IRCase.t(), atom()) :: {:first | :second, float()}
-  @doc """
-  Executes compare.
-
-    iex> Darwinization.Mendel.FitnessEvaluator.compare(match_1, match_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.compare(match_2, match_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.compare(match_3, match_3, arg_3)
-    result
-  """
   def compare(%IRCase{} = case1, %IRCase{} = case2, task_type) do
     {:ok, result1} = evaluate(case1, task_type)
     {:ok, result2} = evaluate(case2, task_type)
@@ -589,18 +505,6 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   Evaluates IR structure fitness.
   """
   @spec evaluate_structure(IRCase.t(), atom()) :: fitness_score()
-  @doc """
-  Executes evaluate structure.
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_structure(match_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_structure(match_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_structure(match_3, arg_3)
-    result
-  """
   def evaluate_structure(%IRCase{} = ir_case, task_type) do
     params = @default_structure_params
     optimal_nodes = Map.get(params.optimal_node_count, task_type, 6)
@@ -636,18 +540,6 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   Evaluates execution performance fitness.
   """
   @spec evaluate_performance(IRCase.t(), [map()]) :: fitness_score()
-  @doc """
-  Executes evaluate performance.
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_performance(match_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_performance(match_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_performance(match_3, arg_3)
-    result
-  """
   def evaluate_performance(%IRCase{} = ir_case, history) when is_list(history) do
     params = @default_performance_params
 
@@ -681,18 +573,6 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   Evaluates quality metrics fitness.
   """
   @spec evaluate_quality(IRCase.t()) :: fitness_score()
-  @doc """
-  Executes evaluate quality.
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_quality(match_1)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_quality(match_2)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_quality(match_3)
-    result
-  """
   def evaluate_quality(%IRCase{} = ir_case) do
     params = @default_quality_params
 
@@ -726,18 +606,6 @@ defmodule Darwinization.Mendel.FitnessEvaluator do
   Evaluates cost efficiency fitness.
   """
   @spec evaluate_cost(IRCase.t(), [map()]) :: fitness_score()
-  @doc """
-  Executes evaluate cost.
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_cost(match_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_cost(match_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.FitnessEvaluator.evaluate_cost(match_3, arg_3)
-    result
-  """
   def evaluate_cost(%IRCase{} = ir_case, history) when is_list(history) do
     params = @default_cost_params
 

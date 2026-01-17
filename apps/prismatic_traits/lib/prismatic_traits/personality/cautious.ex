@@ -95,11 +95,11 @@ defmodule PrismaticTraits.Personality.Cautious do
 
   @impl true
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.8)
-    decision_strategy = Map.get(state, :decision_strategy, 0.75)
-    communication_tone = Map.get(state, :communication_tone, 0.7)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.8)
+    _decision_strategy = Map.get(state, :decision_strategy, 0.75)
+    _communication_tone = Map.get(state, :communication_tone, 0.7)
     _emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
-    problem_solving_approach = Map.get(state, :problem_solving_approach, 0.8)
+    _problem_solving_approach = Map.get(state, :problem_solving_approach, 0.8)
 
     """
     Express the cautious trait by emphasizing careful planning and risk management.

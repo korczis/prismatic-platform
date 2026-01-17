@@ -69,18 +69,6 @@ defmodule PrismaticBlackboard.Query.Executor do
         }
 
   @spec plan(map()) :: {:ok, map()}
-  @doc """
-  Executes plan.
-
-    iex> PrismaticBlackboard.Query.Executor.plan(arg_1)
-    result
-
-    iex> PrismaticBlackboard.Query.Executor.plan(arg_2)
-    result
-
-    iex> PrismaticBlackboard.Query.Executor.plan(arg_3)
-    result
-  """
   def plan(query) when is_map(query) do
     plan = %{
       memory_tiers: Map.get(query, :memory_tiers) || [:hot, :warm, :cold],
@@ -101,18 +89,6 @@ defmodule PrismaticBlackboard.Query.Executor do
   end
 
   @spec execute(pid(), term(), list()) :: term()
-  @doc """
-  Executes execute.
-
-    iex> PrismaticBlackboard.Query.Executor.execute("id_1", arg_1, arg_1)
-    result
-
-    iex> PrismaticBlackboard.Query.Executor.execute("id_2", arg_2, arg_2)
-    result
-
-    iex> PrismaticBlackboard.Query.Executor.execute("id_3", arg_3, arg_3)
-    result
-  """
   def execute(blackboard_pid, execution_plan, opts \\ []) do
     execution_start = System.monotonic_time(:nanosecond)
 
@@ -253,14 +229,13 @@ defmodule PrismaticBlackboard.Query.Executor do
 
   # Memory Tier Scanning
 
-  defp scan_memory_tier(_blackboard_pid, tier) do
-    # In real implementation, would call into Memory module
-    # For now, simulate ETS scan
+  defp scan_memory_tier(blackboard_pid, tier) do
+    # Get actual ETS table names from Memory instance
     try do
-      table_name = tier_to_table_name(tier)
+      tables = PrismaticBlackboard.Memory.get_tables(blackboard_pid)
+      table_name = Map.get(tables, tier)
 
-      # Check if table exists
-      if :ets.whereis(table_name) != :undefined do
+      if table_name && :ets.whereis(table_name) != :undefined do
         # Scan entire table (in real implementation, would use indexes)
         :ets.tab2list(table_name)
         |> Enum.map(fn {_key, frame} -> frame end)
@@ -268,22 +243,12 @@ defmodule PrismaticBlackboard.Query.Executor do
         []
       end
     rescue
-      ArgumentError ->
-        Logger.debug("Memory tier table not found", tier: tier)
+      error ->
+        Logger.debug("Memory tier table scan failed", tier: tier, error: inspect(error))
         []
     end
   end
 
-  defp tier_to_table_name(tier) do
-    case tier do
-      :hot -> :blackboard_hot
-      :warm -> :blackboard_warm
-      :cold -> :blackboard_cold
-      :pattern -> :blackboard_pattern
-      :stats -> :blackboard_stats
-      _ -> :blackboard_hot
-    end
-  end
 
   # Condition Filtering
 

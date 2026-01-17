@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Authoritative do
   This trait reflects a tendency toward assertiveness, confidence, and influence, and it influences decision-making, communication styles, and interpersonal dynamics.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `interpersonal_influence` - Interpersonal influence (0.0 to 1.0)
-  - `communication_style` - Communication style (0.0 to 1.0)
-  - `leadership_ability` - Leadership ability (0.0 to 1.0)
-  - `self_assurance` - Self assurance (0.0 to 1.0)The Authoritative trait embodies leadership, decisiveness, and a commanding presence. Individuals with this trait are often seen as natural leaders who can inspire and direct others toward a common goal. They are confident in their actions and decisions, often influencing those around them through assertive communication and a strong sense of purpose.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -88,8 +77,8 @@ defmodule PrismaticTraits.Cognitive.Authoritative do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
-    self_assurance = Map.get(state, :self_assurance, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
+    _self_assurance = Map.get(state, :self_assurance, 0.7)
     _interpersonal_influence = Map.get(state, :interpersonal_influence, 0.7)
 
     """

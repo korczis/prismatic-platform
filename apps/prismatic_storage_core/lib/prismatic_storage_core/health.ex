@@ -215,7 +215,8 @@ defmodule PrismaticStorageCore.Health do
              error: error
            }}
         end,
-        timeout: :infinity,
+        # Use bounded timeout (2 minutes per health check) instead of :infinity
+        timeout: 120_000,
         max_concurrency: System.schedulers_online()
       )
       |> Enum.reduce(%{}, fn

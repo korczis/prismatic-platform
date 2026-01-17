@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.CriticalAnalysis do
 
   @impl true
   @doc """
-  Handles the information_exposure event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CriticalAnalysis{}
-    iex> event = %{type: :information_exposure}
-    iex> updated_state = PrismaticTraits.Cognitive.CriticalAnalysis.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalAnalysis)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.CriticalAnalysis do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    evidence_evaluation = Map.get(state, :evidence_evaluation, 0.8)
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
+    _evidence_evaluation = Map.get(state, :evidence_evaluation, 0.8)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
 
     """
     Express critical_analysis by focusing on depth and detail in your evaluations.

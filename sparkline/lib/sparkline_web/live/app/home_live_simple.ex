@@ -134,8 +134,11 @@ defmodule SparklineWeb.App.HomeLiveSimple do
     # Simulate analysis with mock data
     # In production, this would call the actual Analyzer
 
-    # Simulate processing time
-    Process.sleep(500)
+    # Simulate processing time with non-blocking delay
+    receive do
+    after
+      500 -> :ok
+    end
 
     # Generate mock results based on content length
     content_length = String.length(socket.assigns.content_text)

@@ -113,10 +113,10 @@ defmodule PrismaticTraits.Behavioral.Ambition do
 
   @impl true
   def prompt_instructions(state) do
-    goal_orientation = Map.get(state, :goal_orientation, 0.8)
-    persistence = Map.get(state, :persistence, 0.9)
+    _goal_orientation = Map.get(state, :goal_orientation, 0.8)
+    _persistence = Map.get(state, :persistence, 0.9)
     _risk_taking = Map.get(state, :risk_taking, 0.7)
-    focus_intensity = Map.get(state, :focus_intensity, 0.85)
+    _focus_intensity = Map.get(state, :focus_intensity, 0.85)
 
     """
     Express ambition by demonstrating a clear vision and unyielding perseverance.

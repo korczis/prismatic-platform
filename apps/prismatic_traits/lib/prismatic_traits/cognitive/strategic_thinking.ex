@@ -98,20 +98,6 @@ defmodule PrismaticTraits.Cognitive.StrategicThinking do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.StrategicThinking{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.StrategicThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.StrategicThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -129,8 +115,8 @@ defmodule PrismaticTraits.Cognitive.StrategicThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    long_term_planning = Map.get(state, :long_term_planning, 0.8)
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.85)
+    _long_term_planning = Map.get(state, :long_term_planning, 0.8)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.85)
 
     """
     Emphasize strategic thinking by focusing on overarching plans and innovative solutions.

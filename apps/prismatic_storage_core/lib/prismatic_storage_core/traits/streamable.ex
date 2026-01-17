@@ -116,18 +116,6 @@ defmodule PrismaticStorageCore.Traits.Streamable do
   @optional_callbacks stream_into: 3
 
   @spec associated_types(module()) :: map()
-  @doc """
-  Executes associated types.
-
-    iex> PrismaticStorageCore.Traits.Streamable.associated_types(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Traits.Streamable.associated_types(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Traits.Streamable.associated_types(arg_3)
-    result
-  """
   def associated_types(_adapter_module) do
     %{
       stream_item: :term,
@@ -136,18 +124,6 @@ defmodule PrismaticStorageCore.Traits.Streamable do
   end
 
   @spec associated_constants(module()) :: map()
-  @doc """
-  Executes associated constants.
-
-    iex> PrismaticStorageCore.Traits.Streamable.associated_constants(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Traits.Streamable.associated_constants(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Traits.Streamable.associated_constants(arg_3)
-    result
-  """
   def associated_constants(_adapter_module) do
     %{
       default_batch_size: 1000,

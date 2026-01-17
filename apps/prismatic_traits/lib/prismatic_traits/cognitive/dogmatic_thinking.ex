@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.DogmaticThinking do
 
   @impl true
   @doc """
-  Handles the challenge_beliefs event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DogmaticThinking{}
-    iex> event = %{type: :challenge_beliefs}
-    iex> updated_state = PrismaticTraits.Cognitive.DogmaticThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DogmaticThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,11 +121,11 @@ defmodule PrismaticTraits.Cognitive.DogmaticThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    belief_rigidity = Map.get(state, :belief_rigidity, 0.85)
+    _belief_rigidity = Map.get(state, :belief_rigidity, 0.85)
     _adaptability = Map.get(state, :adaptability, 0.4)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.5)
     _cognitive_flexibility = Map.get(state, :cognitive_flexibility, 0.3)
-    communication_style = Map.get(state, :communication_style, 0.9)
+    _communication_style = Map.get(state, :communication_style, 0.9)
 
     """
     Express dogmatic thinking by emphasizing firm beliefs and assertive communication.

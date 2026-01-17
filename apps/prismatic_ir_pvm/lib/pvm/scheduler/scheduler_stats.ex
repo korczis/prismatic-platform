@@ -70,18 +70,6 @@ defmodule PVM.Scheduler.SchedulerStats do
   Records a schedule operation.
   """
   @spec record_schedule(t(), non_neg_integer()) :: t()
-  @doc """
-  Executes record schedule.
-
-    iex> PVM.Scheduler.SchedulerStats.record_schedule(arg_1, arg_1)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.record_schedule(arg_2, arg_2)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.record_schedule(arg_3, arg_3)
-    result
-  """
   def record_schedule(stats, duration_us) do
     new_count = stats.schedule_count + 1
     new_total_time = stats.total_schedule_time_us + duration_us
@@ -99,18 +87,6 @@ defmodule PVM.Scheduler.SchedulerStats do
   Records a batch schedule operation.
   """
   @spec record_batch_schedule(t(), non_neg_integer(), non_neg_integer()) :: t()
-  @doc """
-  Executes record batch schedule.
-
-    iex> PVM.Scheduler.SchedulerStats.record_batch_schedule(arg_1, arg_1, arg_1)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.record_batch_schedule(arg_2, arg_2, arg_2)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.record_batch_schedule(arg_3, arg_3, arg_3)
-    result
-  """
   def record_batch_schedule(stats, batch_size, duration_us) do
     %{stats |
       batch_schedule_count: stats.batch_schedule_count + 1,
@@ -123,18 +99,6 @@ defmodule PVM.Scheduler.SchedulerStats do
   Records a dequeue operation.
   """
   @spec record_dequeue(t(), non_neg_integer()) :: t()
-  @doc """
-  Executes record dequeue.
-
-    iex> PVM.Scheduler.SchedulerStats.record_dequeue(arg_1, arg_1)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.record_dequeue(arg_2, arg_2)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.record_dequeue(arg_3, arg_3)
-    result
-  """
   def record_dequeue(stats, duration_us) do
     new_count = stats.dequeue_count + 1
     new_total_time = stats.total_dequeue_time_us + duration_us
@@ -152,18 +116,6 @@ defmodule PVM.Scheduler.SchedulerStats do
   Records a task completion.
   """
   @spec record_completion(t(), PVM.Instruction.t()) :: t()
-  @doc """
-  Executes record completion.
-
-    iex> PVM.Scheduler.SchedulerStats.record_completion(arg_1, arg_1)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.record_completion(arg_2, arg_2)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.record_completion(arg_3, arg_3)
-    result
-  """
   def record_completion(stats, _instruction) do
     %{stats | completion_count: stats.completion_count + 1}
   end
@@ -172,18 +124,6 @@ defmodule PVM.Scheduler.SchedulerStats do
   Records a work-stealing attempt.
   """
   @spec record_work_steal(t(), boolean()) :: t()
-  @doc """
-  Executes record work steal.
-
-    iex> PVM.Scheduler.SchedulerStats.record_work_steal(arg_1, arg_1)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.record_work_steal(arg_2, arg_2)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.record_work_steal(arg_3, arg_3)
-    result
-  """
   def record_work_steal(stats, success) do
     new_attempts = stats.work_steal_attempts + 1
     new_successes = if success, do: stats.work_steal_successes + 1, else: stats.work_steal_successes
@@ -198,18 +138,6 @@ defmodule PVM.Scheduler.SchedulerStats do
   Gets current statistics.
   """
   @spec get_current(t()) :: map()
-  @doc """
-  Gets current given stats.
-
-    iex> PVM.Scheduler.SchedulerStats.get_current(arg_1)
-    {:ok, result}
-
-    iex> PVM.Scheduler.SchedulerStats.get_current(arg_2)
-    {:ok, result}
-
-    iex> PVM.Scheduler.SchedulerStats.get_current(arg_3)
-    {:ok, result}
-  """
   def get_current(stats) do
     uptime_seconds = DateTime.diff(DateTime.utc_now() |> DateTime.truncate(:second), stats.started_at)
 
@@ -248,18 +176,6 @@ defmodule PVM.Scheduler.SchedulerStats do
   Collects periodic statistics.
   """
   @spec collect_periodic_stats(t()) :: t()
-  @doc """
-  Executes collect periodic stats.
-
-    iex> PVM.Scheduler.SchedulerStats.collect_periodic_stats(arg_1)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.collect_periodic_stats(arg_2)
-    result
-
-    iex> PVM.Scheduler.SchedulerStats.collect_periodic_stats(arg_3)
-    result
-  """
   def collect_periodic_stats(stats) do
     # For now, just return unchanged
     # In real implementation, would aggregate and store periodic snapshots

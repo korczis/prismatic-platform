@@ -137,10 +137,14 @@ defmodule PrismaticWeb.Billing.Notifier do
   # Private Functions
 
   # Get tenant through user association
+  # NOTE: PrismaticWeb.Accounts.get_user! is a stub that returns nil
   defp get_tenant_for_subscription(%Subscription{user_id: user_id}) do
     user = PrismaticWeb.Accounts.get_user!(user_id)
 
     case user do
+      nil ->
+        {:error, :user_not_found}
+
       %{tenant_id: tenant_id} when not is_nil(tenant_id) ->
         case Tenants.get_tenant(tenant_id) do
           %Tenant{} = tenant -> {:ok, tenant}

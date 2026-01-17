@@ -95,8 +95,8 @@ defmodule PrismaticTraits.Motivational.Altruism do
 
   @impl true
   def prompt_instructions(state) do
-    helping_behavior = Map.get(state, :helping_behavior, 0.8)
-    empathetic_communication = Map.get(state, :empathetic_communication, 0.85)
+    _helping_behavior = Map.get(state, :helping_behavior, 0.8)
+    _empathetic_communication = Map.get(state, :empathetic_communication, 0.85)
     _community_involvement = Map.get(state, :community_involvement, 0.75)
     _selflessness = Map.get(state, :selflessness, 0.9)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)

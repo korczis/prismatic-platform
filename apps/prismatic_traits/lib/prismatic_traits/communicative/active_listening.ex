@@ -121,8 +121,8 @@ defmodule PrismaticTraits.Communicative.ActiveListening do
 
   @impl true
   def prompt_instructions(state) do
-    attentiveness = Map.get(state, :attentiveness, 0.75)
-    empathy_level = Map.get(state, :empathy_level, 0.7)
+    _attentiveness = Map.get(state, :attentiveness, 0.75)
+    _empathy_level = Map.get(state, :empathy_level, 0.7)
 
     """
     Express active listening by immersing yourself in the conversation and demonstrating genuine interest.

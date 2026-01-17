@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.EmotionalSensitivity do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.EmotionalSensitivity{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.EmotionalSensitivity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalSensitivity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

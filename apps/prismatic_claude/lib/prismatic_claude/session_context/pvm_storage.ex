@@ -573,18 +573,6 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   Returns :ok but does nothing as this module uses file-based storage.
   """
   @spec put(String.t() | integer(), term()) :: term()
-  @doc """
-  Executes put.
-
-    iex> PrismaticClaude.SessionContext.PVMStorage.put("id_1", arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.PVMStorage.put("id_2", arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.PVMStorage.put("id_3", arg_3)
-    result
-  """
   def put(_session_id, _program) do
     :ok
   end
@@ -594,18 +582,6 @@ defmodule PrismaticClaude.SessionContext.PVMStorage do
   Returns :ok but does nothing as this module uses file-based storage.
   """
   @spec store(String.t() | integer(), list() | map()) :: term()
-  @doc """
-  Executes store.
-
-    iex> PrismaticClaude.SessionContext.PVMStorage.store("id_1", arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.PVMStorage.store("id_2", arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.PVMStorage.store("id_3", arg_3)
-    result
-  """
   def store(_session_id, _data) do
     {:ok, :stored}
   end

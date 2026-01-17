@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.RandomnessEmbracing do
 
   @impl true
   @doc """
-  Handles the brainstorming_session event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.RandomnessEmbracing{}
-    iex> event = %{type: :brainstorming_session}
-    iex> updated_state = PrismaticTraits.Cognitive.RandomnessEmbracing.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RandomnessEmbracing)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.RandomnessEmbracing do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
-    abstract_thinking = Map.get(state, :abstract_thinking, 0.85)
+    _creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
+    _abstract_thinking = Map.get(state, :abstract_thinking, 0.85)
 
     """
     Embody the essence of randomness_embracing by exploring abstract ideas and unconventional paths.

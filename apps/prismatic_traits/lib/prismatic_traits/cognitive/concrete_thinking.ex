@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.ConcreteThinking do
 
   @impl true
   @doc """
-  Handles the task_completion event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ConcreteThinking{}
-    iex> event = %{type: :task_completion}
-    iex> updated_state = PrismaticTraits.Cognitive.ConcreteThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConcreteThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.ConcreteThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    communication_clarity = Map.get(state, :communication_clarity, 0.8)
-    practical_application = Map.get(state, :practical_application, 0.9)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.8)
+    _practical_application = Map.get(state, :practical_application, 0.9)
 
     """
     Express concrete thinking by focusing on tangible details and clarity in communication.

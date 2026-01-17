@@ -153,8 +153,6 @@ if is_prod do
     secret_key_base:
       System.get_env("SECRET_KEY_BASE") || "staging-secret-key-base-change-in-production-must-be-64-chars-min"
 
-  config :prismatic_web, PrismaticWeb.Repo, db_config
-
   # ============================================================================
   # LLM PROVIDER CONFIGURATION
   # ============================================================================

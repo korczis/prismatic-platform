@@ -106,20 +106,6 @@ defmodule PrismaticTraits.Cognitive.ResilientAdaptation do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ResilientAdaptation{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.ResilientAdaptation.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ResilientAdaptation)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -137,9 +123,9 @@ defmodule PrismaticTraits.Cognitive.ResilientAdaptation do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    problem_solving = Map.get(state, :problem_solving, 0.75)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
-    learning_agility = Map.get(state, :learning_agility, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.75)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
+    _learning_agility = Map.get(state, :learning_agility, 0.8)
 
     """
     Express resilient_adaptation by focusing on adaptive strategies and emotional balance.

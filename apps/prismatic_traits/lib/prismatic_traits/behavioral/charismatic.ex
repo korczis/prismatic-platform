@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Charismatic do
 
   @impl true
   def prompt_instructions(state) do
-    social_influence = Map.get(state, :social_influence, 0.85)
-    persuasive_communication = Map.get(state, :persuasive_communication, 0.9)
+    _social_influence = Map.get(state, :social_influence, 0.85)
+    _persuasive_communication = Map.get(state, :persuasive_communication, 0.9)
     _leadership_initiative = Map.get(state, :leadership_initiative, 0.8)
     _emotional_expression = Map.get(state, :emotional_expression, 0.95)
     _relationship_building = Map.get(state, :relationship_building, 0.9)

@@ -328,18 +328,6 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   end
 
   @spec analyze(t()) :: {:ok, t()} | {:error, String.t()}
-  @doc """
-  Executes analyze.
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.analyze(match_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.analyze(match_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.analyze(match_3)
-    result
-  """
   def analyze(%__MODULE__{} = profile) do
     with {:ok, dns_results} <- perform_dns_analysis(profile.domain_name),
          {:ok, ssl_results} <- perform_ssl_analysis(profile.domain_name),
@@ -367,18 +355,6 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   end
 
   @spec calculate_risk_score(t()) :: float()
-  @doc """
-  Calculates risk score.
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.calculate_risk_score(match_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.calculate_risk_score(match_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.calculate_risk_score(match_3)
-    result
-  """
   def calculate_risk_score(%__MODULE__{} = profile) do
     security_risk = 1.0 - profile.security_score
     reputation_risk = 1.0 - profile.reputation_score
@@ -390,18 +366,6 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   end
 
   @spec extract_subdomains(t()) :: [String.t()]
-  @doc """
-  Executes extract subdomains.
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_subdomains(match_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_subdomains(match_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_subdomains(match_3)
-    result
-  """
   def extract_subdomains(%__MODULE__{} = profile) do
     [
       extract_dns_subdomains(profile.dns_analysis),
@@ -414,18 +378,6 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   end
 
   @spec extract_searchable_content(t()) :: String.t()
-  @doc """
-  Executes extract searchable content.
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_searchable_content(match_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_searchable_content(match_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.DomainIntelligence.extract_searchable_content(match_3)
-    result
-  """
   def extract_searchable_content(%__MODULE__{} = profile) do
     [
       profile.domain_name,

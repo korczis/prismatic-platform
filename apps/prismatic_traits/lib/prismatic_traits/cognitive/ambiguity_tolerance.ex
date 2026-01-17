@@ -5,17 +5,7 @@ defmodule PrismaticTraits.Cognitive.AmbiguityTolerance do
   This trait reflects a tendency toward openness to new ideas and flexibility in thought processes and influences decision-making, creative problem solving, and adaptive behavior in unfamiliar scenarios.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `openness_to_experience` - Openness to experience (0.0 to 1.0)
-  - `adaptability` - Adaptability (0.0 to 1.0)
-  - `stress_resilience` - Stress resilience (0.0 to 1.0)
-  - `innovative_thinking` - Innovative thinking (0.0 to 1.0)Ambiguity tolerance represents the ability to remain open and non-anxious in the face of uncertainty. Individuals with high ambiguity tolerance are often more flexible, adaptable, and willing to consider multiple perspectives. They thrive in environments that require creative problem-solving and the integration of diverse ideas.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -87,8 +77,8 @@ defmodule PrismaticTraits.Cognitive.AmbiguityTolerance do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    openness_to_experience = Map.get(state, :openness_to_experience, 0.8)
-    adaptability = Map.get(state, :adaptability, 0.7)
+    _openness_to_experience = Map.get(state, :openness_to_experience, 0.8)
+    _adaptability = Map.get(state, :adaptability, 0.7)
     _stress_resilience = Map.get(state, :stress_resilience, 0.75)
     _innovative_thinking = Map.get(state, :innovative_thinking, 0.85)
 

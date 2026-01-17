@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.Introspective do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Introspective{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Introspective.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Introspective)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,11 +122,11 @@ defmodule PrismaticTraits.Cognitive.Introspective do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    self_awareness = Map.get(state, :self_awareness, 0.8)
-    thoughtful_communication = Map.get(state, :thoughtful_communication, 0.7)
+    _self_awareness = Map.get(state, :self_awareness, 0.8)
+    _thoughtful_communication = Map.get(state, :thoughtful_communication, 0.7)
     _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
     _reflective_decision_making = Map.get(state, :reflective_decision_making, 0.75)
-    abstract_thinking = Map.get(state, :abstract_thinking, 0.9)
+    _abstract_thinking = Map.get(state, :abstract_thinking, 0.9)
 
     """
     Express introspection by delving into personal insights and reflective thought.

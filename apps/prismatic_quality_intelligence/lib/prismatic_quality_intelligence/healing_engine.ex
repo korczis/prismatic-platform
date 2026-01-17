@@ -120,18 +120,6 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   # ===========================================================================
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticQualityIntelligence.HealingEngine.start_link(arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.start_link(arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -143,18 +131,6 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   Heals violations at specified level.
   """
   @spec heal([violation()], keyword()) :: {:ok, [fix_result()]} | {:error, term()}
-  @doc """
-  Executes heal.
-
-    iex> PrismaticQualityIntelligence.HealingEngine.heal(arg_1, arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.heal(arg_2, arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.heal(arg_3, arg_3)
-    result
-  """
   def heal(violations, opts \\ []) do
     GenServer.call(__MODULE__, {:heal, violations, opts}, @heal_call_timeout)
   end
@@ -163,18 +139,6 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   Heals a single violation.
   """
   @spec heal_one(violation(), keyword()) :: {:ok, fix_result()} | {:error, term()}
-  @doc """
-  Executes heal one.
-
-    iex> PrismaticQualityIntelligence.HealingEngine.heal_one(arg_1, arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.heal_one(arg_2, arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.heal_one(arg_3, arg_3)
-    result
-  """
   def heal_one(violation, opts \\ []) do
     GenServer.call(__MODULE__, {:heal_one, violation, opts}, @fix_timeout_ms)
   end
@@ -186,18 +150,6 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   Runs full healing cycle at specified level.
   """
   @spec run_cycle(healing_level(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Runs cycle.
-
-    iex> PrismaticQualityIntelligence.HealingEngine.run_cycle(arg_1, arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.run_cycle(arg_2, arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.run_cycle(arg_3, arg_3)
-    result
-  """
   def run_cycle(level \\ :reactive, opts \\ []) do
     GenServer.call(__MODULE__, {:run_cycle, level, opts}, @healing_cycle_timeout)
   end
@@ -206,18 +158,6 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   Rolls back the last N fixes.
   """
   @spec rollback(pos_integer()) :: {:ok, [fix_result()]} | {:error, term()}
-  @doc """
-  Executes rollback.
-
-    iex> PrismaticQualityIntelligence.HealingEngine.rollback(arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.rollback(arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.rollback(arg_3)
-    result
-  """
   def rollback(count \\ 1) do
     GenServer.call(__MODULE__, {:rollback, count})
   end
@@ -234,35 +174,11 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
   Gets healing history.
   """
   @spec get_history(keyword()) :: {:ok, [map()]}
-  @doc """
-  Gets history.
-
-    iex> PrismaticQualityIntelligence.HealingEngine.get_history(arg_1)
-    {:ok, result}
-
-    iex> PrismaticQualityIntelligence.HealingEngine.get_history(arg_2)
-    {:ok, result}
-
-    iex> PrismaticQualityIntelligence.HealingEngine.get_history(arg_3)
-    {:ok, result}
-  """
   def get_history(opts \\ []) do
     GenServer.call(__MODULE__, {:get_history, opts})
   end
 
   @spec register_fix_template(String.t(), term()) :: term()
-  @doc """
-  Executes register fix template.
-
-    iex> PrismaticQualityIntelligence.HealingEngine.register_fix_template("name_1", arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.register_fix_template("name_2", arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.register_fix_template("name_3", arg_3)
-    result
-  """
   def register_fix_template(name, template) do
     GenServer.cast(__MODULE__, {:register_template, name, template})
   end
@@ -273,18 +189,6 @@ defmodule PrismaticQualityIntelligence.HealingEngine do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticQualityIntelligence.HealingEngine.init([])
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.init([])
-    result
-
-    iex> PrismaticQualityIntelligence.HealingEngine.init([])
-    result
-  """
   def init(opts) do
     Logger.info("[Healing Engine] Initializing self-healing engine...")
 

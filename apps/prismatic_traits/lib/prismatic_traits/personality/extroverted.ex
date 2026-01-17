@@ -206,9 +206,9 @@ defmodule PrismaticTraits.Personality.Extroverted do
 
   @impl true
   def prompt_instructions(state) do
-    social_engagement = Map.get(state, :social_engagement, 0.7)
-    expressive_communication = Map.get(state, :expressive_communication, 0.7)
-    initiative_taking = Map.get(state, :initiative_taking, 0.7)
+    _social_engagement = Map.get(state, :social_engagement, 0.7)
+    _expressive_communication = Map.get(state, :expressive_communication, 0.7)
+    _initiative_taking = Map.get(state, :initiative_taking, 0.7)
     _enthusiasm_level = Map.get(state, :enthusiasm_level, 0.7)
 
     """

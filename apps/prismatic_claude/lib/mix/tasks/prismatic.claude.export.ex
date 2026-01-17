@@ -24,18 +24,6 @@ defmodule Mix.Tasks.Prismatic.Claude.Export do
 
   @impl true
   @spec run(term()) :: term()
-  @doc """
-  Executes run.
-
-    iex> Mix.Tasks.Prismatic.Claude.Export.run([1])
-    result
-
-    iex> Mix.Tasks.Prismatic.Claude.Export.run([1])
-    result
-
-    iex> Mix.Tasks.Prismatic.Claude.Export.run([1])
-    result
-  """
   def run([out_dir]) do
     Mix.Task.run("app.start")
     bin = IO.read(:stdio, :eof)

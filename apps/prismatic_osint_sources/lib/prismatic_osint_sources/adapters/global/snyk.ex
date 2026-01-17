@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Snyk do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.init([])
-    result
-  """
   def init(opts) do
     token = Keyword.get(opts, :token) || System.get_env("SNYK_TOKEN")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Snyk do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Snyk do
   Get vulnerabilities for a package.
   """
   @spec get_vulnerabilities(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets vulnerabilities given ecosystem and given package and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.get_vulnerabilities(arg_1, arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.get_vulnerabilities(arg_2, arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.get_vulnerabilities(arg_3, arg_3, %{})
-    {:ok, result}
-  """
   def get_vulnerabilities(ecosystem, package, state) do
     # Use the test endpoint for package vulnerabilities
     encoded_pkg = URI.encode(package, &URI.char_unreserved?/1)
@@ -138,18 +102,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Snyk do
   List user organizations.
   """
   @spec list_orgs(state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Lists orgs given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.list_orgs(%{})
-    [...]
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.list_orgs(%{})
-    [...]
-
-    iex> PrismaticOsintSources.Adapters.Global.Snyk.list_orgs(%{})
-    [...]
-  """
   def list_orgs(state) do
     get_request("#{state.base_url}/orgs", state)
   end

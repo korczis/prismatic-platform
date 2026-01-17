@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Emotional.Assertiveness do
 
   @impl true
   def prompt_instructions(state) do
-    communication_clarity = Map.get(state, :communication_clarity, 0.8)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.8)
     _self_expression = Map.get(state, :self_expression, 0.75)
 
     """

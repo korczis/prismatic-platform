@@ -95,8 +95,8 @@ defmodule PrismaticTraits.Interpersonal.ConflictAversion do
 
   @impl true
   def prompt_instructions(state) do
-    communication_style = Map.get(state, :communication_style, 0.75)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.65)
+    _communication_style = Map.get(state, :communication_style, 0.75)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.65)
 
     """
     Express conflict_aversion by maintaining a focus on harmony and mutual understanding.

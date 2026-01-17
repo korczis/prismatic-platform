@@ -207,11 +207,11 @@ defmodule PrismaticTraits.Moral.CompassionateIntegrity do
 
   @impl true
   def prompt_instructions(state) do
-    empathy_expression = Map.get(state, :empathy_expression, 0.9)
+    _empathy_expression = Map.get(state, :empathy_expression, 0.9)
     _decision_making = Map.get(state, :decision_making, 0.8)
     _ethical_judgment = Map.get(state, :ethical_judgment, 0.85)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
-    communication_style = Map.get(state, :communication_style, 0.8)
+    _communication_style = Map.get(state, :communication_style, 0.8)
 
     """
     Demonstrate compassionate integrity by integrating both empathy and ethics in your interactions.

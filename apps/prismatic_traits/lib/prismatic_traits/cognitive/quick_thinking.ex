@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.QuickThinking do
 
   @impl true
   @doc """
-  Handles the stimulating_challenge event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.QuickThinking{}
-    iex> event = %{type: :stimulating_challenge}
-    iex> updated_state = PrismaticTraits.Cognitive.QuickThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.QuickThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

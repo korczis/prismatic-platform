@@ -124,9 +124,9 @@ defmodule PrismaticTraits.Behavioral.Decisive do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making_speed = Map.get(state, :decision_making_speed, 0.7)
+    _decision_making_speed = Map.get(state, :decision_making_speed, 0.7)
     _assertiveness = Map.get(state, :assertiveness, 0.7)
-    confidence_in_resolution = Map.get(state, :confidence_in_resolution, 0.8)
+    _confidence_in_resolution = Map.get(state, :confidence_in_resolution, 0.8)
 
     """
     Express decisiveness with a focus on confident and direct communication.

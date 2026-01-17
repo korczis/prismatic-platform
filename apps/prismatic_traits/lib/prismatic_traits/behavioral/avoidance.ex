@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Behavioral.Avoidance do
 
   @impl true
   def prompt_instructions(state) do
-    risk_aversion = Map.get(state, :risk_aversion, 0.85)
+    _risk_aversion = Map.get(state, :risk_aversion, 0.85)
     _decision_making = Map.get(state, :decision_making, 0.65)
     _emotional_regulation = Map.get(state, :emotional_regulation, 0.75)
     _conflict_avoidance = Map.get(state, :conflict_avoidance, 0.8)

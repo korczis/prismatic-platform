@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.ActiveListening do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ActiveListening{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.ActiveListening.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ActiveListening)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,8 +119,8 @@ defmodule PrismaticTraits.Cognitive.ActiveListening do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    engagement_level = Map.get(state, :engagement_level, 0.8)
-    focus_intensity = Map.get(state, :focus_intensity, 0.75)
+    _engagement_level = Map.get(state, :engagement_level, 0.8)
+    _focus_intensity = Map.get(state, :focus_intensity, 0.75)
 
     """
     Express active listening by demonstrating high levels of engagement and focus.

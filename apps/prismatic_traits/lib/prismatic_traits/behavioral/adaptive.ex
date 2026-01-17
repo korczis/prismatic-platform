@@ -115,8 +115,8 @@ defmodule PrismaticTraits.Behavioral.Adaptive do
 
   @impl true
   def prompt_instructions(state) do
-    problem_solving = Map.get(state, :problem_solving, 0.75)
-    communication_style = Map.get(state, :communication_style, 0.7)
+    _problem_solving = Map.get(state, :problem_solving, 0.75)
+    _communication_style = Map.get(state, :communication_style, 0.7)
     _emotional_resilience = Map.get(state, :emotional_resilience, 0.9)
 
     """

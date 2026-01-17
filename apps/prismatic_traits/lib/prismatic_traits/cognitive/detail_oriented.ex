@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.DetailOriented do
 
   @impl true
   @doc """
-  Handles the task_completion event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DetailOriented{}
-    iex> event = %{type: :task_completion}
-    iex> updated_state = PrismaticTraits.Cognitive.DetailOriented.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetailOriented)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

@@ -101,20 +101,6 @@ defmodule PrismaticTraits.Cognitive.BroadThinking do
 
   @impl true
   @doc """
-  Handles the complex_problem event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.BroadThinking{}
-    iex> event = %{type: :complex_problem}
-    iex> updated_state = PrismaticTraits.Cognitive.BroadThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.BroadThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.CommunalThinking do
   This trait reflects a tendency toward collaboration, empathy, and shared decision-making, and influences behaviors such as active listening, conflict resolution, and inclusive communication.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `active_listening` - Active listening (0.0 to 1.0)
-  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
-  - `inclusive_communication` - Inclusive communication (0.0 to 1.0)
-  - `team_cohesion` - Team cohesion (0.0 to 1.0)
-  - `shared_decision_making` - Shared decision making (0.0 to 1.0)The communal_thinking trait emphasizes the importance of group cohesion and collective intelligence. Individuals with this trait are naturally attuned to fostering inclusive environments and enhancing team dynamics. They favor collaborative approaches, value diverse perspectives, and strive for consensus in decision-making processes.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -87,9 +76,9 @@ defmodule PrismaticTraits.Cognitive.CommunalThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.8)
-    inclusive_communication = Map.get(state, :inclusive_communication, 0.85)
-    team_cohesion = Map.get(state, :team_cohesion, 0.75)
+    _active_listening = Map.get(state, :active_listening, 0.8)
+    _inclusive_communication = Map.get(state, :inclusive_communication, 0.85)
+    _team_cohesion = Map.get(state, :team_cohesion, 0.75)
 
     """
     Express communal_thinking by nurturing an environment of mutual respect and understanding.

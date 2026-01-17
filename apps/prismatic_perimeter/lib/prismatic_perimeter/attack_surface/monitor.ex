@@ -87,18 +87,6 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
   Starts a new monitor for a domain.
   """
   @spec start(String.t(), keyword()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Executes start.
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.start(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.start(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.start(arg_3, arg_3)
-    result
-  """
   def start(domain, opts \\ []) do
     id = generate_monitor_id(domain)
 
@@ -121,18 +109,6 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
   Starts the monitor GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link given opts.
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.start_link([])
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.start_link([])
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.start_link([])
-    result
-  """
   def start_link(opts) do
     domain = Keyword.fetch!(opts, :domain)
     name = via_tuple(domain)
@@ -143,18 +119,6 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
   Stops monitoring for a domain.
   """
   @spec stop(String.t()) :: :ok | {:error, term()}
-  @doc """
-  Executes stop.
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.stop("id_1")
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.stop("id_2")
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.stop("id_3")
-    result
-  """
   def stop(monitor_id) do
     case find_monitor(monitor_id) do
       {:ok, pid} -> GenServer.stop(pid, :normal)
@@ -166,18 +130,6 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
   Gets monitoring status.
   """
   @spec status(String.t()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes status.
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.status("id_1")
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.status("id_2")
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.status("id_3")
-    result
-  """
   def status(monitor_id) do
     case find_monitor(monitor_id) do
       {:ok, pid} -> GenServer.call(pid, :status)
@@ -189,18 +141,6 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
   Discovers attack surface for a domain (one-time discovery).
   """
   @spec discover(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes discover.
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.discover(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.discover(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.discover(arg_3, arg_3)
-    result
-  """
   def discover(domain, opts \\ []) do
     case Process.whereis(via_tuple(domain)) do
       nil ->
@@ -216,18 +156,6 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
   Gets current attack surface for a monitored domain.
   """
   @spec get_current(String.t()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets current given domain.
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.get_current(arg_1)
-    {:ok, result}
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.get_current(arg_2)
-    {:ok, result}
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.get_current(arg_3)
-    {:ok, result}
-  """
   def get_current(domain) do
     case Process.whereis(via_tuple(domain)) do
       nil -> {:error, :not_monitored}
@@ -241,18 +169,6 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.init([])
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.init([])
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.init([])
-    result
-  """
   def init(opts) do
     domain = Keyword.fetch!(opts, :domain)
     id = Keyword.get(opts, :id, generate_monitor_id(domain))
@@ -280,18 +196,6 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
 
   @impl true
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.handle_call(:value, arg_1, %{})
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.handle_call(:value, arg_2, %{})
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:status, _from, state) do
     status = %{
       id: state.id,
@@ -344,18 +248,6 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.handle_info(:value, %{})
-    result
-  """
   def handle_info(:initial_discovery, state) do
     handle_info(:scheduled_check, state)
   end
@@ -388,18 +280,6 @@ defmodule PrismaticPerimeter.AttackSurface.Monitor do
 
   @impl true
   @spec terminate(atom() | term(), map() | term()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.terminate(arg_1, %{})
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.terminate(arg_2, %{})
-    result
-
-    iex> PrismaticPerimeter.AttackSurface.Monitor.terminate(arg_3, %{})
-    result
-  """
   def terminate(reason, state) do
     Logger.info("[Monitor] Stopping for #{state.domain}: #{inspect(reason)}")
     :ok

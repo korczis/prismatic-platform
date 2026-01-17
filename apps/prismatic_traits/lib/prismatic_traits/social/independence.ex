@@ -49,8 +49,8 @@ defmodule PrismaticTraits.Social.Independence do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making_autonomy = Map.get(state, :decision_making_autonomy, 0.7)
-    self_expression_clarity = Map.get(state, :self_expression_clarity, 0.7)
+    _decision_making_autonomy = Map.get(state, :decision_making_autonomy, 0.7)
+    _self_expression_clarity = Map.get(state, :self_expression_clarity, 0.7)
 
     """
     Express independence by highlighting personal agency and self-direction.

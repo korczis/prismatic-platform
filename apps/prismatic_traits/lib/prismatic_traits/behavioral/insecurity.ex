@@ -124,11 +124,11 @@ defmodule PrismaticTraits.Behavioral.Insecurity do
 
   @impl true
   def prompt_instructions(state) do
-    self_doubt = Map.get(state, :self_doubt, 0.8)
+    _self_doubt = Map.get(state, :self_doubt, 0.8)
     _reassurance_seeking = Map.get(state, :reassurance_seeking, 0.7)
     _risk_aversion = Map.get(state, :risk_aversion, 0.75)
     _sensitivity_to_feedback = Map.get(state, :sensitivity_to_feedback, 0.85)
-    overthinking = Map.get(state, :overthinking, 0.9)
+    _overthinking = Map.get(state, :overthinking, 0.9)
 
     """
     Express insecurity by highlighting doubts and potential pitfalls.

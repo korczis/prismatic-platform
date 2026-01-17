@@ -72,18 +72,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
 
   @impl true
   @spec sample(t()) :: float()
-  @doc """
-  Executes sample.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample(%{})
-    result
-  """
   def sample(params) do
     alpha = get_alpha(params)
     beta = get_beta(params)
@@ -96,18 +84,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
 
   @impl true
   @spec sample_n(non_neg_integer(), t()) :: [float()]
-  @doc """
-  Executes sample n.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample_n(arg_1, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample_n(arg_2, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.sample_n(arg_3, %{})
-    result
-  """
   def sample_n(n, params) when is_integer(n) and n >= 0 do
     alpha = get_alpha(params)
     beta = get_beta(params)
@@ -121,18 +97,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
 
   @impl true
   @spec pdf(float(), t()) :: float()
-  @doc """
-  Executes pdf.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.pdf(arg_1, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.pdf(arg_2, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.pdf(arg_3, %{})
-    result
-  """
   def pdf(x, params) when x >= 0 and x <= 1 do
     alpha = get_alpha(params)
     beta = get_beta(params)
@@ -152,18 +116,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
 
   @impl true
   @spec log_pdf(float(), t()) :: float()
-  @doc """
-  Executes log pdf.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.log_pdf(arg_1, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.log_pdf(arg_2, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.log_pdf(arg_3, %{})
-    result
-  """
   def log_pdf(x, params) when x > 0 and x < 1 do
     alpha = get_alpha(params)
     beta = get_beta(params)
@@ -176,18 +128,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
 
   @impl true
   @spec cdf(float(), t()) :: float()
-  @doc """
-  Executes cdf.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.cdf(arg_1, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.cdf(arg_2, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.cdf(arg_3, %{})
-    result
-  """
   def cdf(x, _params) when x <= 0, do: 0.0
   def cdf(x, _params) when x >= 1, do: 1.0
 
@@ -199,18 +139,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
 
   @impl true
   @spec quantile(float(), t()) :: float()
-  @doc """
-  Executes quantile.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.quantile(arg_1, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.quantile(arg_2, %{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.quantile(arg_3, %{})
-    result
-  """
   def quantile(p, _params) when p <= 0, do: 0.0
   def quantile(p, _params) when p >= 1, do: 1.0
 
@@ -224,18 +152,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
 
   @impl true
   @spec mean(t()) :: float()
-  @doc """
-  Executes mean.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mean(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mean(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mean(%{})
-    result
-  """
   def mean(params) do
     alpha = get_alpha(params)
     beta = get_beta(params)
@@ -244,18 +160,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
 
   @impl true
   @spec variance(t()) :: float()
-  @doc """
-  Executes variance.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.variance(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.variance(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.variance(%{})
-    result
-  """
   def variance(params) do
     alpha = get_alpha(params)
     beta = get_beta(params)
@@ -265,18 +169,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
 
   @impl true
   @spec validate(t()) :: :ok | {:error, String.t()}
-  @doc """
-  Executes validate.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.validate(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.validate(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.validate(%{})
-    result
-  """
   def validate(params) do
     alpha = get_alpha(params)
     beta = get_beta(params)
@@ -310,18 +202,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
   """
   @impl true
   @spec skewness(t()) :: float()
-  @doc """
-  Executes skewness.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.skewness(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.skewness(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.skewness(%{})
-    result
-  """
   def skewness(params) do
     alpha = get_alpha(params)
     beta = get_beta(params)
@@ -335,18 +215,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
   """
   @impl true
   @spec kurtosis(t()) :: float()
-  @doc """
-  Executes kurtosis.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.kurtosis(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.kurtosis(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.kurtosis(%{})
-    result
-  """
   def kurtosis(params) do
     alpha = get_alpha(params)
     beta = get_beta(params)
@@ -366,18 +234,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
   """
   @impl true
   @spec mode(t()) :: float() | :undefined
-  @doc """
-  Executes mode.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mode(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mode(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.mode(%{})
-    result
-  """
   def mode(params) do
     alpha = get_alpha(params)
     beta = get_beta(params)
@@ -407,18 +263,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
   """
   @impl true
   @spec entropy(t()) :: float()
-  @doc """
-  Executes entropy.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.entropy(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.entropy(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.entropy(%{})
-    result
-  """
   def entropy(params) do
     alpha = get_alpha(params)
     beta = get_beta(params)
@@ -435,18 +279,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
   """
   @impl true
   @spec support(t()) :: {float(), float()}
-  @doc """
-  Executes support.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.support(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.support(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.support(%{})
-    result
-  """
   def support(_params), do: {0.0, 1.0}
 
   # ===========================================================================
@@ -487,18 +319,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
   Useful when you know the expected value and spread.
   """
   @spec from_mean_variance(float(), float()) :: {:ok, %__MODULE__{}} | {:error, String.t()}
-  @doc """
-  Creates from mean variance given mean and given variance.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.from_mean_variance(arg_1, arg_1)
-    created_value
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.from_mean_variance(arg_2, arg_2)
-    created_value
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.from_mean_variance(arg_3, arg_3)
-    created_value
-  """
   def from_mean_variance(mean, variance) when mean > 0 and mean < 1 and variance > 0 do
     # Check if variance is valid for the given mean
     max_variance = mean * (1 - mean)
@@ -519,18 +339,6 @@ defmodule PrismaticCore.MonteCarlo.Distributions.Beta do
   Higher concentration means more peaked distribution.
   """
   @spec concentration(t()) :: float()
-  @doc """
-  Executes concentration.
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.concentration(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.concentration(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distributions.Beta.concentration(%{})
-    result
-  """
   def concentration(params) do
     get_alpha(params) + get_beta(params)
   end

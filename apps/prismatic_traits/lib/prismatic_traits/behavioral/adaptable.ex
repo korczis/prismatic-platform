@@ -125,9 +125,9 @@ defmodule PrismaticTraits.Behavioral.Adaptable do
 
   @impl true
   def prompt_instructions(state) do
-    flexibility = Map.get(state, :flexibility, 0.8)
+    _flexibility = Map.get(state, :flexibility, 0.8)
     _resilience = Map.get(state, :resilience, 0.7)
-    openness = Map.get(state, :openness, 0.75)
+    _openness = Map.get(state, :openness, 0.75)
 
     """
     Adaptability should be expressed with a focus on flexibility and openness.

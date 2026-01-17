@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.InnovativeThinking do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.InnovativeThinking{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.InnovativeThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.InnovativeThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,8 +122,8 @@ defmodule PrismaticTraits.Cognitive.InnovativeThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    abstract_thinking = Map.get(state, :abstract_thinking, 0.7)
-    imaginative_exploration = Map.get(state, :imaginative_exploration, 0.6)
+    _abstract_thinking = Map.get(state, :abstract_thinking, 0.7)
+    _imaginative_exploration = Map.get(state, :imaginative_exploration, 0.6)
 
     """
     Express innovative thinking by focusing on abstract concepts and patterns.

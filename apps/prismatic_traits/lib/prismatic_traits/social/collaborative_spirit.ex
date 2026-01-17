@@ -120,8 +120,8 @@ defmodule PrismaticTraits.Social.CollaborativeSpirit do
 
   @impl true
   def prompt_instructions(state) do
-    teamwork_efficiency = Map.get(state, :teamwork_efficiency, 0.7)
-    communication_clarity = Map.get(state, :communication_clarity, 0.8)
+    _teamwork_efficiency = Map.get(state, :teamwork_efficiency, 0.7)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.8)
 
     """
     Express collaborative spirit by fostering a sense of unity and cooperation. 

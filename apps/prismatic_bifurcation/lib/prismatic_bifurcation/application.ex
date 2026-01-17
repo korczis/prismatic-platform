@@ -41,18 +41,6 @@ defmodule PrismaticBifurcation.Application do
 
   @impl true
   @spec stop(map() | term()) :: term()
-  @doc """
-  Executes stop.
-
-    iex> PrismaticBifurcation.Application.stop(%{})
-    result
-
-    iex> PrismaticBifurcation.Application.stop(%{})
-    result
-
-    iex> PrismaticBifurcation.Application.stop(%{})
-    result
-  """
   def stop(_state) do
     # Cleanup any persistent state
     cleanup_persistent_state()

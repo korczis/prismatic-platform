@@ -99,20 +99,6 @@ defmodule PrismaticTraits.Cognitive.RigidMindset do
 
   @impl true
   @doc """
-  Handles the routine_disruption event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.RigidMindset{}
-    iex> event = %{type: :routine_disruption}
-    iex> updated_state = PrismaticTraits.Cognitive.RigidMindset.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RigidMindset)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -130,8 +116,8 @@ defmodule PrismaticTraits.Cognitive.RigidMindset do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
-    adaptability = Map.get(state, :adaptability, 0.4)
+    _decision_making = Map.get(state, :decision_making, 0.8)
+    _adaptability = Map.get(state, :adaptability, 0.4)
 
     """
     Express the Rigid Mindset trait by maintaining a focus on stability and routine.

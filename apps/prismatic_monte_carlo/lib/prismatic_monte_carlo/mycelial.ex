@@ -525,18 +525,6 @@ defmodule PrismaticMonteCarlo.Mycelial do
   - `{:error, reason}` - Storage failed
   """
   @spec make_dormant(spore()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Executes make dormant.
-
-    iex> PrismaticMonteCarlo.Mycelial.make_dormant(match_1)
-    result
-
-    iex> PrismaticMonteCarlo.Mycelial.make_dormant(match_2)
-    result
-
-    iex> PrismaticMonteCarlo.Mycelial.make_dormant(match_3)
-    result
-  """
   def make_dormant(%{id: id} = spore) do
     ensure_spore_storage()
 
@@ -562,18 +550,6 @@ defmodule PrismaticMonteCarlo.Mycelial do
   - `{:error, :not_found}` - Spore not found
   """
   @spec awaken(String.t()) :: {:ok, spore()} | {:error, term()}
-  @doc """
-  Executes awaken.
-
-    iex> PrismaticMonteCarlo.Mycelial.awaken("id_1")
-    result
-
-    iex> PrismaticMonteCarlo.Mycelial.awaken("id_2")
-    result
-
-    iex> PrismaticMonteCarlo.Mycelial.awaken("id_3")
-    result
-  """
   def awaken(spore_id) do
     ensure_spore_storage()
 
@@ -597,18 +573,6 @@ defmodule PrismaticMonteCarlo.Mycelial do
   Searches both active and dormant spore registries.
   """
   @spec get_spore(String.t()) :: {:ok, spore()} | {:error, :not_found}
-  @doc """
-  Gets spore given spore id.
-
-    iex> PrismaticMonteCarlo.Mycelial.get_spore("id_1")
-    {:ok, result}
-
-    iex> PrismaticMonteCarlo.Mycelial.get_spore("id_2")
-    {:ok, result}
-
-    iex> PrismaticMonteCarlo.Mycelial.get_spore("id_3")
-    {:ok, result}
-  """
   def get_spore(spore_id) do
     ensure_spore_storage()
 
@@ -635,18 +599,6 @@ defmodule PrismaticMonteCarlo.Mycelial do
   - `:limit` - Maximum number of results
   """
   @spec list_spores(keyword()) :: [spore()]
-  @doc """
-  Lists spores.
-
-    iex> PrismaticMonteCarlo.Mycelial.list_spores(arg_1)
-    [...]
-
-    iex> PrismaticMonteCarlo.Mycelial.list_spores(arg_2)
-    [...]
-
-    iex> PrismaticMonteCarlo.Mycelial.list_spores(arg_3)
-    [...]
-  """
   def list_spores(opts \\ []) do
     ensure_spore_storage()
 
@@ -789,18 +741,6 @@ defmodule PrismaticMonteCarlo.Mycelial do
   Unsubscribe from Monte Carlo patterns.
   """
   @spec unsubscribe(pattern_type() | :all) :: :ok
-  @doc """
-  Executes unsubscribe.
-
-    iex> PrismaticMonteCarlo.Mycelial.unsubscribe(arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Mycelial.unsubscribe(arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Mycelial.unsubscribe(arg_3)
-    result
-  """
   def unsubscribe(pattern_type) do
     topic = subscription_topic(pattern_type)
 
@@ -1037,18 +977,6 @@ defmodule PrismaticMonteCarlo.Mycelial do
   - `false` - Pattern does not match
   """
   @spec verify_pattern(pattern(), String.t()) :: boolean()
-  @doc """
-  Verifies pattern given pattern and given expected checksum.
-
-    iex> PrismaticMonteCarlo.Mycelial.verify_pattern(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Mycelial.verify_pattern(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Mycelial.verify_pattern(arg_3, arg_3)
-    result
-  """
   def verify_pattern(pattern, expected_checksum) do
     compute_pattern_checksum(pattern) == expected_checksum
   end
@@ -1192,18 +1120,6 @@ defmodule PrismaticMonteCarlo.Mycelial do
 
   @doc false
   @spec compute_local_metric(list(), term(), term(), list()) :: term()
-  @doc """
-  Computes local metric given samples and given metric and given confidence and given  opts.
-
-    iex> PrismaticMonteCarlo.Mycelial.compute_local_metric(arg_1, arg_1, "id_1", [])
-    result
-
-    iex> PrismaticMonteCarlo.Mycelial.compute_local_metric(arg_2, arg_2, "id_2", [])
-    result
-
-    iex> PrismaticMonteCarlo.Mycelial.compute_local_metric(arg_3, arg_3, "id_3", [])
-    result
-  """
   def compute_local_metric(samples, metric, confidence, _opts) do
     case metric do
       :var -> MonteCarlo.value_at_risk(samples, confidence)

@@ -206,8 +206,8 @@ defmodule PrismaticTraits.Affective.Detachment do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.8)
 
     """
     Express detachment by maintaining objectivity and focusing on logic.

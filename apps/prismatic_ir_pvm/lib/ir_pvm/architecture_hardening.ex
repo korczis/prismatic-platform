@@ -116,36 +116,12 @@ defmodule IRPVM.ArchitectureHardening do
   Starts the Architecture Hardening GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> IRPVM.ArchitectureHardening.start_link(arg_1)
-    result
-
-    iex> IRPVM.ArchitectureHardening.start_link(arg_2)
-    result
-
-    iex> IRPVM.ArchitectureHardening.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> IRPVM.ArchitectureHardening.init([])
-    result
-
-    iex> IRPVM.ArchitectureHardening.init([])
-    result
-
-    iex> IRPVM.ArchitectureHardening.init([])
-    result
-  """
   def init(_opts) do
     # Initialize ETS tables
     init_ets_tables()
@@ -193,18 +169,6 @@ defmodule IRPVM.ArchitectureHardening do
       ts.nonce      # "abc123..."
   """
   @spec inject_timestamp(atom(), map()) :: {:ok, timestamp_with_provenance()}
-  @doc """
-  Executes inject timestamp.
-
-    iex> IRPVM.ArchitectureHardening.inject_timestamp(arg_1, arg_1)
-    result
-
-    iex> IRPVM.ArchitectureHardening.inject_timestamp(arg_2, arg_2)
-    result
-
-    iex> IRPVM.ArchitectureHardening.inject_timestamp(arg_3, arg_3)
-    result
-  """
   def inject_timestamp(source, context \\ %{}) when is_atom(source) do
     ensure_initialized()
     now = DateTime.utc_now() |> DateTime.truncate(:second)
@@ -283,18 +247,6 @@ defmodule IRPVM.ArchitectureHardening do
       )
   """
   @spec enrich_metadata(map(), map(), String.t()) :: {:ok, enriched_metadata()}
-  @doc """
-  Executes enrich metadata.
-
-    iex> IRPVM.ArchitectureHardening.enrich_metadata(arg_1, arg_1, arg_1)
-    result
-
-    iex> IRPVM.ArchitectureHardening.enrich_metadata(arg_2, arg_2, arg_2)
-    result
-
-    iex> IRPVM.ArchitectureHardening.enrich_metadata(arg_3, arg_3, arg_3)
-    result
-  """
   def enrich_metadata(original_metadata, enrichment, enrichment_source)
       when is_map(original_metadata) and is_map(enrichment) and is_binary(enrichment_source) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
@@ -336,18 +288,6 @@ defmodule IRPVM.ArchitectureHardening do
   Gets the current state of enriched metadata (with all enrichments applied).
   """
   @spec get_current_metadata(enriched_metadata() | map()) :: map()
-  @doc """
-  Gets current metadata from the map.
-
-    iex> IRPVM.ArchitectureHardening.get_current_metadata(%{key: "value"})
-    {:ok, result}
-
-    iex> IRPVM.ArchitectureHardening.get_current_metadata(%{key: "value"})
-    {:ok, result}
-
-    iex> IRPVM.ArchitectureHardening.get_current_metadata(%{key: "value"})
-    {:ok, result}
-  """
   def get_current_metadata(%{current: current}), do: current
   def get_current_metadata(%{original: orig}), do: orig
   def get_current_metadata(metadata) when is_map(metadata), do: metadata
@@ -421,18 +361,6 @@ defmodule IRPVM.ArchitectureHardening do
   Retrieves session context with integrity verification.
   """
   @spec get_session_context(String.t()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets session context given session id.
-
-    iex> IRPVM.ArchitectureHardening.get_session_context("id_1")
-    {:ok, result}
-
-    iex> IRPVM.ArchitectureHardening.get_session_context("id_2")
-    {:ok, result}
-
-    iex> IRPVM.ArchitectureHardening.get_session_context("id_3")
-    {:ok, result}
-  """
   def get_session_context(session_id) when is_binary(session_id) do
     ensure_initialized()
     case :ets.lookup(@session_storage_table, session_id) do
@@ -460,18 +388,6 @@ defmodule IRPVM.ArchitectureHardening do
   Updates session context with version tracking.
   """
   @spec update_session_context(String.t(), map()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Updates session context given session id and given updates.
-
-    iex> IRPVM.ArchitectureHardening.update_session_context("id_1", ~D[2024-01-01])
-    {:ok, updated}
-
-    iex> IRPVM.ArchitectureHardening.update_session_context("id_2", ~D[2024-01-02])
-    {:ok, updated}
-
-    iex> IRPVM.ArchitectureHardening.update_session_context("id_3", ~D[2024-01-03])
-    {:ok, updated}
-  """
   def update_session_context(session_id, updates) when is_binary(session_id) and is_map(updates) do
     ensure_initialized()
     case :ets.lookup(@session_storage_table, session_id) do
@@ -579,18 +495,6 @@ defmodule IRPVM.ArchitectureHardening do
   Parses a blackboard key back into its components.
   """
   @spec parse_blackboard_key(String.t()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Parses blackboard key given key.
-
-    iex> IRPVM.ArchitectureHardening.parse_blackboard_key(arg_1)
-    {:ok, parsed}
-
-    iex> IRPVM.ArchitectureHardening.parse_blackboard_key(arg_2)
-    {:ok, parsed}
-
-    iex> IRPVM.ArchitectureHardening.parse_blackboard_key(arg_3)
-    {:ok, parsed}
-  """
   def parse_blackboard_key(key) when is_binary(key) do
     parts = String.split(key, ":")
 
@@ -653,18 +557,6 @@ defmodule IRPVM.ArchitectureHardening do
   - `{:ok, call_id}` - Success with call ID for tracking
   """
   @spec track_mcp_call(String.t(), String.t(), map(), keyword()) :: {:ok, String.t()}
-  @doc """
-  Executes track mcp call.
-
-    iex> IRPVM.ArchitectureHardening.track_mcp_call("id_1", arg_1, arg_1, arg_1)
-    result
-
-    iex> IRPVM.ArchitectureHardening.track_mcp_call("id_2", arg_2, arg_2, arg_2)
-    result
-
-    iex> IRPVM.ArchitectureHardening.track_mcp_call("id_3", arg_3, arg_3, arg_3)
-    result
-  """
   def track_mcp_call(execution_id, tool, args, opts \\ [])
       when is_binary(execution_id) and is_binary(tool) and is_map(args) do
     ensure_initialized()
@@ -696,18 +588,6 @@ defmodule IRPVM.ArchitectureHardening do
   Records the result of an MCP call.
   """
   @spec record_mcp_result(String.t(), String.t(), term(), atom()) :: :ok | {:error, term()}
-  @doc """
-  Executes record mcp result.
-
-    iex> IRPVM.ArchitectureHardening.record_mcp_result("id_1", "id_1", arg_1, arg_1)
-    result
-
-    iex> IRPVM.ArchitectureHardening.record_mcp_result("id_2", "id_2", arg_2, arg_2)
-    result
-
-    iex> IRPVM.ArchitectureHardening.record_mcp_result("id_3", "id_3", arg_3, arg_3)
-    result
-  """
   def record_mcp_result(execution_id, call_id, result, status \\ :completed)
       when is_binary(execution_id) and is_binary(call_id) do
     ensure_initialized()
@@ -737,18 +617,6 @@ defmodule IRPVM.ArchitectureHardening do
   Gets the provenance chain for an MCP call.
   """
   @spec get_provenance_chain(String.t(), String.t()) :: {:ok, [provenance_record()]} | {:error, term()}
-  @doc """
-  Gets provenance chain given execution id and given call id.
-
-    iex> IRPVM.ArchitectureHardening.get_provenance_chain("id_1", "id_1")
-    {:ok, result}
-
-    iex> IRPVM.ArchitectureHardening.get_provenance_chain("id_2", "id_2")
-    {:ok, result}
-
-    iex> IRPVM.ArchitectureHardening.get_provenance_chain("id_3", "id_3")
-    {:ok, result}
-  """
   def get_provenance_chain(execution_id, call_id) when is_binary(execution_id) and is_binary(call_id) do
     ensure_initialized()
     chain = build_provenance_chain(execution_id, call_id, [])
@@ -777,18 +645,6 @@ defmodule IRPVM.ArchitectureHardening do
   - `{:ok, checksum_record}` - Checksum record with verification data
   """
   @spec create_replay_checksum(String.t(), map(), keyword()) :: {:ok, map()}
-  @doc """
-  Creates replay checksum given execution id and given state.
-
-    iex> IRPVM.ArchitectureHardening.create_replay_checksum("id_1", %{}, arg_1)
-    {:ok, struct}
-
-    iex> IRPVM.ArchitectureHardening.create_replay_checksum("id_2", %{}, arg_2)
-    {:ok, struct}
-
-    iex> IRPVM.ArchitectureHardening.create_replay_checksum("id_3", %{}, arg_3)
-    {:ok, struct}
-  """
   def create_replay_checksum(execution_id, state, opts \\ [])
       when is_binary(execution_id) and is_map(state) do
     ensure_initialized()
@@ -827,18 +683,6 @@ defmodule IRPVM.ArchitectureHardening do
   Verifies a replay checksum against current state.
   """
   @spec verify_replay_checksum(String.t(), String.t(), map()) :: :ok | {:error, term()}
-  @doc """
-  Verifies replay checksum given execution id and given expected checksum and given current state.
-
-    iex> IRPVM.ArchitectureHardening.verify_replay_checksum("id_1", arg_1, %{})
-    result
-
-    iex> IRPVM.ArchitectureHardening.verify_replay_checksum("id_2", arg_2, %{})
-    result
-
-    iex> IRPVM.ArchitectureHardening.verify_replay_checksum("id_3", arg_3, %{})
-    result
-  """
   def verify_replay_checksum(execution_id, expected_checksum, current_state)
       when is_binary(execution_id) and is_binary(expected_checksum) and is_map(current_state) do
     ensure_initialized()
@@ -863,18 +707,6 @@ defmodule IRPVM.ArchitectureHardening do
   Gets all checksums for an execution (for replay verification).
   """
   @spec get_execution_checksums(String.t()) :: {:ok, [map()]}
-  @doc """
-  Gets execution checksums given execution id.
-
-    iex> IRPVM.ArchitectureHardening.get_execution_checksums("id_1")
-    {:ok, result}
-
-    iex> IRPVM.ArchitectureHardening.get_execution_checksums("id_2")
-    {:ok, result}
-
-    iex> IRPVM.ArchitectureHardening.get_execution_checksums("id_3")
-    {:ok, result}
-  """
   def get_execution_checksums(execution_id) when is_binary(execution_id) do
     ensure_initialized()
     checksums =
@@ -909,18 +741,6 @@ defmodule IRPVM.ArchitectureHardening do
   - `{:ok, manifest}` - Created manifest
   """
   @spec create_context_manifest(String.t(), map(), keyword()) :: {:ok, context_manifest()}
-  @doc """
-  Creates context manifest given execution id and given components.
-
-    iex> IRPVM.ArchitectureHardening.create_context_manifest("id_1", arg_1, arg_1)
-    {:ok, struct}
-
-    iex> IRPVM.ArchitectureHardening.create_context_manifest("id_2", arg_2, arg_2)
-    {:ok, struct}
-
-    iex> IRPVM.ArchitectureHardening.create_context_manifest("id_3", arg_3, arg_3)
-    {:ok, struct}
-  """
   def create_context_manifest(execution_id, components, opts \\ [])
       when is_binary(execution_id) and is_map(components) do
     ensure_initialized()
@@ -975,18 +795,6 @@ defmodule IRPVM.ArchitectureHardening do
   Retrieves a context manifest by ID.
   """
   @spec get_context_manifest(String.t()) :: {:ok, context_manifest()} | {:error, :not_found}
-  @doc """
-  Gets context manifest given manifest id.
-
-    iex> IRPVM.ArchitectureHardening.get_context_manifest("id_1")
-    {:ok, result}
-
-    iex> IRPVM.ArchitectureHardening.get_context_manifest("id_2")
-    {:ok, result}
-
-    iex> IRPVM.ArchitectureHardening.get_context_manifest("id_3")
-    {:ok, result}
-  """
   def get_context_manifest(manifest_id) when is_binary(manifest_id) do
     ensure_initialized()
     case :ets.lookup(@manifest_table, manifest_id) do
@@ -999,18 +807,6 @@ defmodule IRPVM.ArchitectureHardening do
   Validates manifest integrity.
   """
   @spec validate_manifest_integrity(context_manifest()) :: :ok | {:error, term()}
-  @doc """
-  Validates manifest integrity.
-
-    iex> IRPVM.ArchitectureHardening.validate_manifest_integrity(match_1)
-    {:ok, validated}
-
-    iex> IRPVM.ArchitectureHardening.validate_manifest_integrity(match_2)
-    {:ok, validated}
-
-    iex> IRPVM.ArchitectureHardening.validate_manifest_integrity(match_3)
-    {:ok, validated}
-  """
   def validate_manifest_integrity(%{checksums: checksums} = _manifest) do
     # Recompute manifest checksum
     computed = hash_map(Map.delete(checksums, :manifest))
@@ -1026,18 +822,6 @@ defmodule IRPVM.ArchitectureHardening do
   Lists all manifests for an execution.
   """
   @spec list_execution_manifests(String.t()) :: {:ok, [context_manifest()]}
-  @doc """
-  Lists execution manifests given execution id.
-
-    iex> IRPVM.ArchitectureHardening.list_execution_manifests("id_1")
-    [...]
-
-    iex> IRPVM.ArchitectureHardening.list_execution_manifests("id_2")
-    [...]
-
-    iex> IRPVM.ArchitectureHardening.list_execution_manifests("id_3")
-    [...]
-  """
   def list_execution_manifests(execution_id) when is_binary(execution_id) do
     ensure_initialized()
     manifests =
@@ -1076,18 +860,6 @@ defmodule IRPVM.ArchitectureHardening do
   - `{:ok, hardened_context}` - Fully initialized hardened context
   """
   @spec create_hardened_context(keyword()) :: {:ok, map()}
-  @doc """
-  Creates hardened context.
-
-    iex> IRPVM.ArchitectureHardening.create_hardened_context(arg_1)
-    {:ok, struct}
-
-    iex> IRPVM.ArchitectureHardening.create_hardened_context(arg_2)
-    {:ok, struct}
-
-    iex> IRPVM.ArchitectureHardening.create_hardened_context(arg_3)
-    {:ok, struct}
-  """
   def create_hardened_context(opts \\ []) do
     execution_id = Keyword.get(opts, :execution_id, generate_execution_id())
     session_id = Keyword.get(opts, :session_id, generate_session_id())

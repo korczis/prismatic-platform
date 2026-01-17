@@ -62,18 +62,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("GOOGLE_SAFEBROWSING_API_KEY")
 
@@ -91,18 +79,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -126,18 +102,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing do
   Look up a single URL.
   """
   @spec lookup_url(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup url.
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_url("https://example.com/1", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_url("https://example.com/2", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_url("https://example.com/3", %{})
-    result
-  """
   def lookup_url(url, state) do
     lookup_urls([url], state)
   end
@@ -146,18 +110,6 @@ defmodule PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing do
   Look up multiple URLs.
   """
   @spec lookup_urls([String.t()], state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup urls.
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_urls("https://example.com/1", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_urls("https://example.com/2", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.GoogleSafeBrowsing.lookup_urls("https://example.com/3", %{})
-    result
-  """
   def lookup_urls(urls, state) do
     api_url = "#{state.base_url}/threatMatches:find?key=#{state.api_key}"
 

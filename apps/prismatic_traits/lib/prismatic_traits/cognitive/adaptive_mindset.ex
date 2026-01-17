@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.AdaptiveMindset do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AdaptiveMindset{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.AdaptiveMindset.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AdaptiveMindset)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,8 +122,8 @@ defmodule PrismaticTraits.Cognitive.AdaptiveMindset do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    problem_solving = Map.get(state, :problem_solving, 0.75)
-    learning_agility = Map.get(state, :learning_agility, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.75)
+    _learning_agility = Map.get(state, :learning_agility, 0.8)
     _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
     _innovative_thinking = Map.get(state, :innovative_thinking, 0.85)
     _cultural_adaptability = Map.get(state, :cultural_adaptability, 0.65)

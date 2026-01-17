@@ -259,18 +259,6 @@ defmodule Darwinization.Config do
       Darwinization.Config.put([:safety, :max_selection_time_ms], 3_000)
   """
   @spec put(atom() | [atom()], term()) :: :ok
-  @doc """
-  Executes put.
-
-    iex> Darwinization.Config.put(arg_1, arg_1)
-    result
-
-    iex> Darwinization.Config.put(arg_2, arg_2)
-    result
-
-    iex> Darwinization.Config.put(arg_3, arg_3)
-    result
-  """
   def put(key, value) when is_atom(key) do
     current = get()
     updated = Map.put(current, key, value)
@@ -311,18 +299,6 @@ defmodule Darwinization.Config do
         })
   """
   @spec validate_config(map()) :: {:ok, map()} | {:error, [String.t()]}
-  @doc """
-  Validates config given config.
-
-    iex> Darwinization.Config.validate_config(%{})
-    {:ok, validated}
-
-    iex> Darwinization.Config.validate_config(%{})
-    {:ok, validated}
-
-    iex> Darwinization.Config.validate_config(%{})
-    {:ok, validated}
-  """
   def validate_config(config) do
     errors = []
 

@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Conscientiousness do
 
   @impl true
   @doc """
-  Handles the goal_achievement event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Conscientiousness{}
-    iex> event = %{type: :goal_achievement}
-    iex> updated_state = PrismaticTraits.Cognitive.Conscientiousness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Conscientiousness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

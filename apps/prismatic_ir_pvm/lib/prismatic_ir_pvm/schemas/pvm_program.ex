@@ -46,18 +46,6 @@ defmodule PrismaticIrPvm.Schemas.PVMProgram do
   Creates a changeset for creating or updating a PVM program.
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticIrPvm.Schemas.PVMProgram.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.PVMProgram.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.PVMProgram.changeset(arg_3, %{})
-    result
-  """
   def changeset(program, attrs) do
     program
     |> cast(attrs, [

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.CautiousDeliberation do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CautiousDeliberation{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.CautiousDeliberation.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CautiousDeliberation)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.CautiousDeliberation do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.7)
-    information_gathering = Map.get(state, :information_gathering, 0.8)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.7)
+    _information_gathering = Map.get(state, :information_gathering, 0.8)
 
     """
     Emphasize cautious deliberation by focusing on comprehensive analysis and detailed planning.

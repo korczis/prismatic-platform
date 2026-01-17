@@ -124,10 +124,10 @@ defmodule PrismaticTraits.Emotional.Exuberance do
 
   @impl true
   def prompt_instructions(state) do
-    social_interaction = Map.get(state, :social_interaction, 0.85)
-    emotional_expression = Map.get(state, :emotional_expression, 0.9)
+    _social_interaction = Map.get(state, :social_interaction, 0.85)
+    _emotional_expression = Map.get(state, :emotional_expression, 0.9)
     _enthusiastic_engagement = Map.get(state, :enthusiastic_engagement, 0.8)
-    optimistic_outlook = Map.get(state, :optimistic_outlook, 0.87)
+    _optimistic_outlook = Map.get(state, :optimistic_outlook, 0.87)
     _proactive_behavior = Map.get(state, :proactive_behavior, 0.82)
 
     """

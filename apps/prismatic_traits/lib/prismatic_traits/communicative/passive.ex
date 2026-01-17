@@ -114,11 +114,11 @@ defmodule PrismaticTraits.Communicative.Passive do
 
   @impl true
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.85)
-    reflective_thinking = Map.get(state, :reflective_thinking, 0.9)
+    _active_listening = Map.get(state, :active_listening, 0.85)
+    _reflective_thinking = Map.get(state, :reflective_thinking, 0.9)
     _conflict_avoidance = Map.get(state, :conflict_avoidance, 0.8)
     _harmonious_interaction = Map.get(state, :harmonious_interaction, 0.75)
-    careful_word_choice = Map.get(state, :careful_word_choice, 0.7)
+    _careful_word_choice = Map.get(state, :careful_word_choice, 0.7)
 
     """
     Communicate passively by emphasizing listening and thoughtful reflection.

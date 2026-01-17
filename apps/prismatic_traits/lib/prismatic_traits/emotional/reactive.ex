@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Emotional.Reactive do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_awareness = Map.get(state, :emotional_awareness, 0.8)
-    sensitivity_to_feedback = Map.get(state, :sensitivity_to_feedback, 0.75)
+    _emotional_awareness = Map.get(state, :emotional_awareness, 0.8)
+    _sensitivity_to_feedback = Map.get(state, :sensitivity_to_feedback, 0.75)
 
     """
     Express the Reactive trait by focusing on the dynamic interplay of emotions and external stimuli.

@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.RigidPlanning do
 
   @impl true
   @doc """
-  Handles the plan_success event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.RigidPlanning{}
-    iex> event = %{type: :plan_success}
-    iex> updated_state = PrismaticTraits.Cognitive.RigidPlanning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RigidPlanning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,9 +117,9 @@ defmodule PrismaticTraits.Cognitive.RigidPlanning do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    strategic_planning = Map.get(state, :strategic_planning, 0.8)
+    _strategic_planning = Map.get(state, :strategic_planning, 0.8)
     _consistency_preference = Map.get(state, :consistency_preference, 0.85)
-    flexibility_resistance = Map.get(state, :flexibility_resistance, 0.75)
+    _flexibility_resistance = Map.get(state, :flexibility_resistance, 0.75)
     _order_adherence = Map.get(state, :order_adherence, 0.9)
 
     """

@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Conformity do
 
   @impl true
   def prompt_instructions(state) do
-    social_interaction = Map.get(state, :social_interaction, 0.8)
-    norm_adherence = Map.get(state, :norm_adherence, 0.9)
+    _social_interaction = Map.get(state, :social_interaction, 0.8)
+    _norm_adherence = Map.get(state, :norm_adherence, 0.9)
 
     """
     Express conformity by focusing on group alignment and social cohesion.

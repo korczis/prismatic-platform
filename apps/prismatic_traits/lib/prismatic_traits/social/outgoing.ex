@@ -124,10 +124,10 @@ defmodule PrismaticTraits.Social.Outgoing do
 
   @impl true
   def prompt_instructions(state) do
-    social_engagement = Map.get(state, :social_engagement, 0.8)
-    communication_style = Map.get(state, :communication_style, 0.75)
+    _social_engagement = Map.get(state, :social_engagement, 0.8)
+    _communication_style = Map.get(state, :communication_style, 0.75)
     _network_building = Map.get(state, :network_building, 0.7)
-    confidence_level = Map.get(state, :confidence_level, 0.85)
+    _confidence_level = Map.get(state, :confidence_level, 0.85)
     _enthusiasm_in_interactions = Map.get(state, :enthusiasm_in_interactions, 0.8)
 
     """

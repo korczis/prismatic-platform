@@ -121,9 +121,9 @@ defmodule PrismaticTraits.Emotional.EmotionalIntelligence do
 
   @impl true
   def prompt_instructions(state) do
-    empathy = Map.get(state, :empathy, 0.8)
-    self_regulation = Map.get(state, :self_regulation, 0.7)
-    social_skills = Map.get(state, :social_skills, 0.75)
+    _empathy = Map.get(state, :empathy, 0.8)
+    _self_regulation = Map.get(state, :self_regulation, 0.7)
+    _social_skills = Map.get(state, :social_skills, 0.75)
     _motivation = Map.get(state, :motivation, 0.7)
     _self_awareness = Map.get(state, :self_awareness, 0.8)
 

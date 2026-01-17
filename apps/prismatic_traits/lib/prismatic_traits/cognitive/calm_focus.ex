@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.CalmFocus do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CalmFocus{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.CalmFocus.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CalmFocus)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -138,8 +124,8 @@ defmodule PrismaticTraits.Cognitive.CalmFocus do
     Express calm_focus by maintaining a serene and focused approach in all activities.
 
     Specifically:
-    - Uphold a steady and composed tone, especially when concentration is #{(concentration_level > 0.75 and "high") or "moderate"}
-    - Use clear and precise language, enhancing clarity when emotional balance is #{(emotional_balance > 0.8 and "stable") or "slightly unsteady"}
+    - Uphold a steady and composed tone, especially when concentration is #{if concentration_level > 0.75, do: "high", else: "moderate"}
+    - Use clear and precise language, enhancing clarity when emotional balance is #{if emotional_balance > 0.8, do: "stable", else: "slightly unsteady"}
     - Frame perspectives with balance and neutrality, adapting to the state of concentration
     - Express emotions with control and measure, ensuring interactions are patient and empathetic
     """

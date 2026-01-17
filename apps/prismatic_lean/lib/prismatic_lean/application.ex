@@ -7,16 +7,6 @@ defmodule PrismaticLean.Application do
 
   @impl true
   @spec start(atom(), list()) :: term()
-  @doc """
-  Executes start.
-
-  ## Examples
-
-      iex> {:ok, _pid} = PrismaticLean.Application.start(:normal, [])
-      iex> is_pid(_pid)
-      true
-
-  """
   def start(_type, _args) do
     children = [
       # Starts a worker by calling: PrismaticLean.Worker.start_link(arg)

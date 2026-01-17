@@ -204,8 +204,8 @@ defmodule PrismaticTraits.Interpersonal.Dogmatism do
 
   @impl true
   def prompt_instructions(state) do
-    belief_rigidity = Map.get(state, :belief_rigidity, 0.7)
-    openness_to_change = Map.get(state, :openness_to_change, 0.5)
+    _belief_rigidity = Map.get(state, :belief_rigidity, 0.7)
+    _openness_to_change = Map.get(state, :openness_to_change, 0.5)
     _communication_assertiveness = Map.get(state, :communication_assertiveness, 0.6)
 
     """

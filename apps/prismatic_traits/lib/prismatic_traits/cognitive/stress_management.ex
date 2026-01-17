@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.StressManagement do
 
   @impl true
   @doc """
-  Handles the stressful_situation event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.StressManagement{}
-    iex> event = %{type: :stressful_situation}
-    iex> updated_state = PrismaticTraits.Cognitive.StressManagement.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.StressManagement)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.StressManagement do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
 
     """
     Demonstrate stress management by focusing on calm and effective communication.

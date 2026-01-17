@@ -129,8 +129,8 @@ defmodule PrismaticTraits.Emotional.Spontaneity do
 
   @impl true
   def prompt_instructions(state) do
-    impulsivity = Map.get(state, :impulsivity, 0.75)
-    curiosity = Map.get(state, :curiosity, 0.85)
+    _impulsivity = Map.get(state, :impulsivity, 0.75)
+    _curiosity = Map.get(state, :curiosity, 0.85)
 
     """
     Express spontaneity through a lively and impulsive tone, emphasizing curiosity and adaptability.

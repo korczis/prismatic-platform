@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Apathy do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Apathy{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Apathy.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Apathy)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,8 +119,8 @@ defmodule PrismaticTraits.Cognitive.Apathy do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_response = Map.get(state, :emotional_response, 0.5)
-    social_engagement = Map.get(state, :social_engagement, 0.4)
+    _emotional_response = Map.get(state, :emotional_response, 0.5)
+    _social_engagement = Map.get(state, :social_engagement, 0.4)
     _task_motivation = Map.get(state, :task_motivation, 0.6)
 
     """

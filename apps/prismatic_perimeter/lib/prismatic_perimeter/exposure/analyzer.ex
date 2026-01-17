@@ -73,87 +73,27 @@ defmodule PrismaticPerimeter.Exposure.Analyzer do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.start_link(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.start_link(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
   end
 
   @spec analyze(domain(), analysis_opts()) :: {:ok, exposure_result()} | {:error, term()}
-  @doc """
-  Executes analyze.
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze(arg_3, arg_3)
-    result
-  """
   def analyze(domain, opts \\ []) do
     GenServer.call(__MODULE__, {:analyze, domain, opts}, :timer.minutes(5))
   end
 
   @spec analyze_ssl(domain()) :: {:ok, ssl_analysis()} | {:error, term()}
-  @doc """
-  Executes analyze ssl.
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_ssl(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_ssl(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_ssl(arg_3)
-    result
-  """
   def analyze_ssl(domain) do
     GenServer.call(__MODULE__, {:analyze_ssl, domain}, :timer.seconds(30))
   end
 
   @spec analyze_headers(domain()) :: {:ok, header_analysis()} | {:error, term()}
-  @doc """
-  Executes analyze headers.
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_headers(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_headers(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_headers(arg_3)
-    result
-  """
   def analyze_headers(domain) do
     GenServer.call(__MODULE__, {:analyze_headers, domain}, :timer.seconds(30))
   end
 
   @spec analyze_dns_email(domain()) :: {:ok, dns_email_analysis()} | {:error, term()}
-  @doc """
-  Executes analyze dns email.
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_dns_email(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_dns_email(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.analyze_dns_email(arg_3)
-    result
-  """
   def analyze_dns_email(domain) do
     GenServer.call(__MODULE__, {:analyze_dns_email, domain}, :timer.seconds(30))
   end
@@ -167,18 +107,6 @@ defmodule PrismaticPerimeter.Exposure.Analyzer do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.init([])
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.init([])
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.init([])
-    result
-  """
   def init(opts) do
     state = %__MODULE__{
       workspace_id: Keyword.get(opts, :workspace_id),
@@ -215,18 +143,6 @@ defmodule PrismaticPerimeter.Exposure.Analyzer do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> PrismaticPerimeter.Exposure.Analyzer.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:status, _from, state) do
     status = %{
       workspace_id: state.workspace_id,

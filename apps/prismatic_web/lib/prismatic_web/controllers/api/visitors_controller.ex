@@ -204,7 +204,7 @@ defmodule PrismaticWeb.API.VisitorsController do
     # For backward compatibility, also check customer_id
     cond do
       Map.has_key?(conn.assigns, :current_user) ->
-        conn.assigns.current_user[:workspace_id] || "default"
+        Map.get(conn.assigns.current_user, :workspace_id, "default")
 
       Map.has_key?(conn.assigns, :customer_id) ->
         conn.assigns.customer_id
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.API.VisitorsController do
       total_duration_seconds: div(session.total_duration_ms || 0, 1000),
       avg_time_per_page_seconds: calculate_avg_time_per_page(session),
       bounce: session.page_views == 1,
-      return_visitor: session.metadata["return_visitor"] || false
+      return_visitor: Map.get(session.metadata || %{}, "return_visitor", false)
     }
     |> Enum.reject(fn {_, v} -> is_nil(v) end)
     |> Map.new()

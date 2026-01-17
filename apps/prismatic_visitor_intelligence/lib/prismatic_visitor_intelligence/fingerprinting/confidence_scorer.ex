@@ -258,7 +258,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.ConfidenceScorer do
 
         {:ok, decision, score}
 
-      {:error, reason} = error ->
+      {:error, _reason} = error ->
         error
     end
   end
@@ -285,7 +285,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.ConfidenceScorer do
         bounds = calculate_uncertainty_bounds(evidence_scores, score)
         {:ok, bounds}
 
-      {:error, reason} = error ->
+      {:error, _reason} = error ->
         error
     end
   end
@@ -463,7 +463,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.ConfidenceScorer do
     end
   end
 
-  defp score_behavioral_consistency(company_data) do
+  defp score_behavioral_consistency(_company_data) do
     # Score based on consistency with behavioral patterns
     # Placeholder - would implement behavioral pattern matching in production
     0.7
@@ -486,7 +486,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.ConfidenceScorer do
     end
   end
 
-  defp apply_normalization(weighted_score, company_data) do
+  defp apply_normalization(weighted_score, _company_data) do
     # Apply any final normalization or adjustment
     # For now, just clamp to [0.0, 1.0] range
     normalized_score = max(0.0, min(1.0, weighted_score))

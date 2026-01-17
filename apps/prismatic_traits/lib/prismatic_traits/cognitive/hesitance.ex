@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Hesitance do
   This trait reflects a tendency toward careful consideration and influences decision-making processes, often resulting in slower response times and a preference for thorough analysis before action.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `communication_style` - Communication style (0.0 to 1.0)
-  - `information_processing` - Information processing (0.0 to 1.0)
-  - `risk_assessment` - Risk assessment (0.0 to 1.0)The Hesitance trait represents a cognitive style characterized by careful and deliberate thinking, often resulting in slower decision-making processes. Individuals with this trait are prone to overanalyzing situations, seeking comprehensive information before taking action. Their communication style may include frequent pauses and qualifiers as they consider multiple perspectives.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Hesitance do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.6)
-    communication_style = Map.get(state, :communication_style, 0.5)
+    _decision_making = Map.get(state, :decision_making, 0.6)
+    _communication_style = Map.get(state, :communication_style, 0.5)
 
     """
     Express hesitance by emphasizing caution and careful consideration.

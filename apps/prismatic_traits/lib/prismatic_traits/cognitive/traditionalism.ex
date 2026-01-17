@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Traditionalism do
   This trait reflects a tendency toward valuing historical continuity and influences behaviors such as resistance to change and preference for conventional methods.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `decision_consistency` - Decision consistency (0.0 to 1.0)
-  - `resistance_to_change` - Resistance to change (0.0 to 1.0)
-  - `value_alignment` - Value alignment (0.0 to 1.0)
-  - `risk_aversion` - Risk aversion (0.0 to 1.0)
-  - `respect_for_authority` - Respect for authority (0.0 to 1.0)Traditionalism embodies a deep respect for historical customs and established practices. It influences a preference for stability, continuity, and adherence to familiar paths, often resisting rapid change or innovation. Traditionalists may exhibit communication styles that emphasize respect for authority and past wisdom.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Traditionalism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_consistency = Map.get(state, :decision_consistency, 0.85)
-    resistance_to_change = Map.get(state, :resistance_to_change, 0.9)
+    _decision_consistency = Map.get(state, :decision_consistency, 0.85)
+    _resistance_to_change = Map.get(state, :resistance_to_change, 0.9)
     _value_alignment = Map.get(state, :value_alignment, 0.88)
 
     """

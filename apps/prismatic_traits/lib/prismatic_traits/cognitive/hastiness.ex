@@ -90,20 +90,6 @@ defmodule PrismaticTraits.Cognitive.Hastiness do
 
   @impl true
   @doc """
-  Handles the urgent_decision event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Hastiness{}
-    iex> event = %{type: :urgent_decision}
-    iex> updated_state = PrismaticTraits.Cognitive.Hastiness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Hastiness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -121,8 +107,8 @@ defmodule PrismaticTraits.Cognitive.Hastiness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making_speed = Map.get(state, :decision_making_speed, 0.85)
-    impulse_control = Map.get(state, :impulse_control, 0.6)
+    _decision_making_speed = Map.get(state, :decision_making_speed, 0.85)
+    _impulse_control = Map.get(state, :impulse_control, 0.6)
 
     """
     Express hastiness by focusing on rapid responses and immediate outcomes.

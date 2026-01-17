@@ -135,18 +135,6 @@ defmodule PrismaticCompliance.Mapping.ControlMatcher do
 
   """
   @spec match_details(Requirement.t(), [Evidence.t()]) :: map()
-  @doc """
-  Executes match details.
-
-    iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_1, "id_1")
-    result
-
-    iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_2, "id_2")
-    result
-
-    iex> PrismaticCompliance.Mapping.ControlMatcher.match_details(match_3, "id_3")
-    result
-  """
   def match_details(%Requirement{} = requirement, evidence) do
     control_details =
       requirement.controls

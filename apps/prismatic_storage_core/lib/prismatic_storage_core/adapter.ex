@@ -149,18 +149,6 @@ defmodule PrismaticStorageCore.Adapter do
   end
 
   @spec verify_implementation(Macro.Env.t(), binary()) :: :ok
-  @doc """
-  Verifies implementation given env and given  bytecode.
-
-    iex> PrismaticStorageCore.Adapter.verify_implementation(arg_1, arg_1)
-    result
-
-    iex> PrismaticStorageCore.Adapter.verify_implementation(arg_2, arg_2)
-    result
-
-    iex> PrismaticStorageCore.Adapter.verify_implementation(arg_3, arg_3)
-    result
-  """
   def verify_implementation(env, _bytecode) do
     module = env.module
     traits = apply(module, :__adapter_traits__, [])

@@ -55,18 +55,6 @@ defmodule PrismaticClaude.MCP do
   Returns processed response or error.
   """
   @spec route_energy(term()) :: term()
-  @doc """
-  Executes route energy.
-
-    iex> PrismaticClaude.MCP.route_energy(match_1)
-    result
-
-    iex> PrismaticClaude.MCP.route_energy(match_2)
-    result
-
-    iex> PrismaticClaude.MCP.route_energy(match_3)
-    result
-  """
   def route_energy(%TaskContext{} = task_context) do
     :telemetry.execute([:mcp, :routing, :start], %{}, %{
       uuid: task_context.uuid,
@@ -113,18 +101,6 @@ defmodule PrismaticClaude.MCP do
   This is where the organism's intelligence manifests - deciding how to process nutrition.
   """
   @spec analyze_and_plan(term()) :: term()
-  @doc """
-  Executes analyze and plan.
-
-    iex> PrismaticClaude.MCP.analyze_and_plan(match_1)
-    result
-
-    iex> PrismaticClaude.MCP.analyze_and_plan(match_2)
-    result
-
-    iex> PrismaticClaude.MCP.analyze_and_plan(match_3)
-    result
-  """
   def analyze_and_plan(%TaskContext{} = context) do
     entropy = TaskContext.entropy(context)
     suggested_agents = TaskContext.suggest_agents(context)
@@ -306,18 +282,6 @@ defmodule PrismaticClaude.MCP do
   Executes the routing plan - sends TaskContext to selected agents.
   """
   @spec execute_routing_plan(term(), term()) :: term()
-  @doc """
-  Executes routing plan given routing plan.
-
-    iex> PrismaticClaude.MCP.execute_routing_plan(match_1, arg_1)
-    result
-
-    iex> PrismaticClaude.MCP.execute_routing_plan(match_2, arg_2)
-    result
-
-    iex> PrismaticClaude.MCP.execute_routing_plan(match_3, arg_3)
-    result
-  """
   def execute_routing_plan(%TaskContext{} = context, routing_plan) do
     context = TaskContext.add_trace(context, :mcp_routing, "mcp_router", routing_plan)
 
@@ -438,18 +402,6 @@ defmodule PrismaticClaude.MCP do
 
   """
   @spec execute_agent(term(), term()) :: term()
-  @doc """
-  Executes agent given agent spec and given context.
-
-    iex> PrismaticClaude.MCP.execute_agent(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.MCP.execute_agent(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.MCP.execute_agent(arg_3, arg_3)
-    result
-  """
   def execute_agent(agent_spec, context) when is_map(agent_spec) and is_map(context) do
     # Extract agent metadata from spec
     agent_metadata = Map.get(agent_spec, :spec, agent_spec)
@@ -572,18 +524,6 @@ defmodule PrismaticClaude.MCP do
   Event-driven with PubSub coordination and blackboard pattern integration.
   """
   @spec route_to_agent(term(), term()) :: term()
-  @doc """
-  Executes route to agent.
-
-    iex> PrismaticClaude.MCP.route_to_agent(match_1, "id_1")
-    result
-
-    iex> PrismaticClaude.MCP.route_to_agent(match_2, "id_2")
-    result
-
-    iex> PrismaticClaude.MCP.route_to_agent(match_3, "id_3")
-    result
-  """
   def route_to_agent(%TaskContext{} = context, agent_id) do
     :telemetry.execute([:mcp, :agent, :route], %{}, %{
       agent: agent_id,
@@ -1055,18 +995,6 @@ defmodule PrismaticClaude.MCP do
   Called when context entropy exceeds configured threshold.
   """
   @spec maybe_switch_model(term(), term()) :: term()
-  @doc """
-  Executes maybe switch model.
-
-    iex> PrismaticClaude.MCP.maybe_switch_model(match_1, arg_1)
-    result
-
-    iex> PrismaticClaude.MCP.maybe_switch_model(match_2, arg_2)
-    result
-
-    iex> PrismaticClaude.MCP.maybe_switch_model(match_3, arg_3)
-    result
-  """
   def maybe_switch_model(%TaskContext{} = context, current_model) do
     entropy = TaskContext.entropy(context)
 

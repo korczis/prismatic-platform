@@ -52,18 +52,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.init([])
-    result
-  """
   def init(opts) do
     username = Keyword.get(opts, :username) || System.get_env("PASSIVETOTAL_USERNAME")
     api_key = Keyword.get(opts, :api_key) || System.get_env("PASSIVETOTAL_API_KEY")
@@ -88,18 +76,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -123,18 +99,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
   Get passive DNS records.
   """
   @spec get_passive_dns(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets passive dns given query and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_passive_dns(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_passive_dns(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_passive_dns(arg_3, %{})
-    {:ok, result}
-  """
   def get_passive_dns(query, state) do
     url = "#{state.base_url}/dns/passive"
     post_request(url, %{"query" => query}, state)
@@ -144,18 +108,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
   Get unique passive DNS resolutions.
   """
   @spec get_unique_resolutions(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets unique resolutions given query and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_unique_resolutions(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_unique_resolutions(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_unique_resolutions(arg_3, %{})
-    {:ok, result}
-  """
   def get_unique_resolutions(query, state) do
     url = "#{state.base_url}/dns/passive/unique"
     post_request(url, %{"query" => query}, state)
@@ -165,18 +117,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
   Get WHOIS data.
   """
   @spec get_whois(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets whois given query and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_whois(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_whois(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_whois(arg_3, %{})
-    {:ok, result}
-  """
   def get_whois(query, state) do
     url = "#{state.base_url}/whois"
     post_request(url, %{"query" => query}, state)
@@ -186,18 +126,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PassiveTotal do
   Get subdomains.
   """
   @spec get_subdomains(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets subdomains given query and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_subdomains(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_subdomains(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PassiveTotal.get_subdomains(arg_3, %{})
-    {:ok, result}
-  """
   def get_subdomains(query, state) do
     url = "#{state.base_url}/enrichment/subdomains"
     get_request(url <> "?query=#{URI.encode(query)}", state)

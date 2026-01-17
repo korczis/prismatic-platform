@@ -207,10 +207,10 @@ defmodule PrismaticTraits.Affective.Resilience do
 
   @impl true
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.7)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
+    _stress_management = Map.get(state, :stress_management, 0.7)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
-    confidence_boosting = Map.get(state, :confidence_boosting, 0.7)
+    _confidence_boosting = Map.get(state, :confidence_boosting, 0.7)
     _adaptability = Map.get(state, :adaptability, 0.7)
 
     """

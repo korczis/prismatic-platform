@@ -115,8 +115,8 @@ defmodule PrismaticTraits.Behavioral.Competitiveness do
 
   @impl true
   def prompt_instructions(state) do
-    goal_orientation = Map.get(state, :goal_orientation, 0.85)
-    assertive_communication = Map.get(state, :assertive_communication, 0.8)
+    _goal_orientation = Map.get(state, :goal_orientation, 0.85)
+    _assertive_communication = Map.get(state, :assertive_communication, 0.8)
 
     """
     Express competitiveness with a focus on achieving personal goals and maintaining assertive communication.

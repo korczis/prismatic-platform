@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.AttentionToDetail do
 
   @impl true
   @doc """
-  Handles the task_completion event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AttentionToDetail{}
-    iex> event = %{type: :task_completion}
-    iex> updated_state = PrismaticTraits.Cognitive.AttentionToDetail.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AttentionToDetail)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,9 +120,9 @@ defmodule PrismaticTraits.Cognitive.AttentionToDetail do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    error_detection = Map.get(state, :error_detection, 0.8)
-    precision_in_execution = Map.get(state, :precision_in_execution, 0.75)
-    thorough_analysis = Map.get(state, :thorough_analysis, 0.7)
+    _error_detection = Map.get(state, :error_detection, 0.8)
+    _precision_in_execution = Map.get(state, :precision_in_execution, 0.75)
+    _thorough_analysis = Map.get(state, :thorough_analysis, 0.7)
     _quality_control = Map.get(state, :quality_control, 0.85)
     _methodical_planning = Map.get(state, :methodical_planning, 0.78)
 

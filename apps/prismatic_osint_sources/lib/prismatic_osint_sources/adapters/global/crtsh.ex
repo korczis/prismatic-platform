@@ -50,18 +50,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -72,18 +60,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -107,18 +83,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
   Search for certificates by domain.
   """
   @spec search(String.t(), state(), keyword()) :: {:ok, list()} | {:error, term()}
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.search(arg_1, %{}, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.search(arg_2, %{}, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.search(arg_3, %{}, arg_3)
-    result
-  """
   def search(domain, state, opts \\ []) do
     include_expired = Keyword.get(opts, :include_expired, true)
     search_certificates(domain, state, include_expired: include_expired)
@@ -128,18 +92,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CrtSh do
   Get certificate details by ID.
   """
   @spec get_certificate(integer(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets certificate given cert id and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.get_certificate("id_1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.get_certificate("id_2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CrtSh.get_certificate("id_3", %{})
-    {:ok, result}
-  """
   def get_certificate(cert_id, state) do
     url = "#{state.base_url}/?d=#{cert_id}&output=json"
 

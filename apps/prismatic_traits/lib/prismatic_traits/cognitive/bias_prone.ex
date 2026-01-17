@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.BiasProne do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.BiasProne{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.BiasProne.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.BiasProne)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.BiasProne do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    heuristic_reliance = Map.get(state, :heuristic_reliance, 0.8)
-    confirmation_bias = Map.get(state, :confirmation_bias, 0.7)
+    _heuristic_reliance = Map.get(state, :heuristic_reliance, 0.8)
+    _confirmation_bias = Map.get(state, :confirmation_bias, 0.7)
 
     """
     Express bias_prone by emphasizing reliance on cognitive shortcuts and subjective judgments.

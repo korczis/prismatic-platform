@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Adventurous do
 
   @impl true
   @doc """
-  Handles the encounter_novel_situation event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Adventurous{}
-    iex> event = %{type: :encounter_novel_situation}
-    iex> updated_state = PrismaticTraits.Cognitive.Adventurous.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Adventurous)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

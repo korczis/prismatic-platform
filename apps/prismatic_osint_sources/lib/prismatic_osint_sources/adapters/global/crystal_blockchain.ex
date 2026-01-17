@@ -70,18 +70,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CrystalBlockchain do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("CRYSTAL_API_KEY")
 
@@ -99,18 +87,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CrystalBlockchain do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -134,18 +110,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CrystalBlockchain do
   Analyze a cryptocurrency address for risk.
   """
   @spec analyze_address(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes analyze address.
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.analyze_address(arg_3, arg_3, %{})
-    result
-  """
   def analyze_address(asset, address, state) do
     url = "#{state.base_url}/addresses/#{String.downcase(asset)}/#{address}/risk-assessment"
 
@@ -160,18 +124,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CrystalBlockchain do
   Get address entity information.
   """
   @spec get_entity(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets entity given asset and given address and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.get_entity(arg_1, arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.get_entity(arg_2, arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CrystalBlockchain.get_entity(arg_3, arg_3, %{})
-    {:ok, result}
-  """
   def get_entity(asset, address, state) do
     url = "#{state.base_url}/addresses/#{String.downcase(asset)}/#{address}/entity"
     get_request(url, state)

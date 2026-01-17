@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.DecisiveThinking do
 
   @impl true
   @doc """
-  Handles the urgent_decision_needed event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DecisiveThinking{}
-    iex> event = %{type: :urgent_decision_needed}
-    iex> updated_state = PrismaticTraits.Cognitive.DecisiveThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DecisiveThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,10 +120,10 @@ defmodule PrismaticTraits.Cognitive.DecisiveThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.8)
     _problem_solving = Map.get(state, :problem_solving, 0.75)
-    leadership_style = Map.get(state, :leadership_style, 0.7)
-    strategic_thinking = Map.get(state, :strategic_thinking, 0.85)
+    _leadership_style = Map.get(state, :leadership_style, 0.7)
+    _strategic_thinking = Map.get(state, :strategic_thinking, 0.85)
     _risk_management = Map.get(state, :risk_management, 0.65)
 
     """

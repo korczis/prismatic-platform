@@ -121,8 +121,8 @@ defmodule PrismaticTraits.Social.Dominance do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
-    assertive_communication = Map.get(state, :assertive_communication, 0.6)
+    _decision_making = Map.get(state, :decision_making, 0.7)
+    _assertive_communication = Map.get(state, :assertive_communication, 0.6)
 
     """
     Express dominance by demonstrating leadership and decisiveness in your actions.

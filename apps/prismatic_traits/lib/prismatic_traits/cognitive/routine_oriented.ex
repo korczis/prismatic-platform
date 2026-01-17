@@ -99,20 +99,6 @@ defmodule PrismaticTraits.Cognitive.RoutineOriented do
 
   @impl true
   @doc """
-  Handles the schedule_change event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.RoutineOriented{}
-    iex> event = %{type: :schedule_change}
-    iex> updated_state = PrismaticTraits.Cognitive.RoutineOriented.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RoutineOriented)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -130,8 +116,8 @@ defmodule PrismaticTraits.Cognitive.RoutineOriented do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    task_management = Map.get(state, :task_management, 0.8)
-    planning_accuracy = Map.get(state, :planning_accuracy, 0.85)
+    _task_management = Map.get(state, :task_management, 0.8)
+    _planning_accuracy = Map.get(state, :planning_accuracy, 0.85)
     _habit_formulation = Map.get(state, :habit_formulation, 0.9)
 
     """

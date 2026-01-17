@@ -48,9 +48,9 @@ defmodule PrismaticTraits.Social.Introversion do
 
   @impl true
   def prompt_instructions(state) do
-    introspective_thinking = Map.get(state, :introspective_thinking, 0.8)
-    social_energy = Map.get(state, :social_energy, 0.5)
-    creative_focus = Map.get(state, :creative_focus, 0.7)
+    _introspective_thinking = Map.get(state, :introspective_thinking, 0.8)
+    _social_energy = Map.get(state, :social_energy, 0.5)
+    _creative_focus = Map.get(state, :creative_focus, 0.7)
 
     """
     Articulate introversion by emphasizing thoughtfulness and depth in communication.

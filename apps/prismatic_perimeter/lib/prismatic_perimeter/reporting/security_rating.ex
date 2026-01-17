@@ -98,18 +98,6 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
       {:ok, rating} = SecurityRating.calculate("example.com", industry: :financial)
   """
   @spec calculate(String.t(), keyword()) :: {:ok, t()} | {:error, term()}
-  @doc """
-  Executes calculate.
-
-    iex> PrismaticPerimeter.Reporting.SecurityRating.calculate(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.Reporting.SecurityRating.calculate(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.Reporting.SecurityRating.calculate(arg_3, arg_3)
-    result
-  """
   def calculate(domain, opts \\ []) do
     include_comparison = Keyword.get(opts, :include_industry_comparison, true)
     industry = Keyword.get(opts, :industry, :technology)
@@ -149,18 +137,6 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
   Compares ratings for multiple domains.
   """
   @spec compare([String.t()], keyword()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Executes compare.
-
-    iex> PrismaticPerimeter.Reporting.SecurityRating.compare(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.Reporting.SecurityRating.compare(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.Reporting.SecurityRating.compare(arg_3, arg_3)
-    result
-  """
   def compare(domains, opts \\ []) do
     results =
       domains
@@ -179,18 +155,6 @@ defmodule PrismaticPerimeter.Reporting.SecurityRating do
   Returns industry benchmark data.
   """
   @spec industry_benchmarks(atom()) :: map()
-  @doc """
-  Executes industry benchmarks.
-
-    iex> PrismaticPerimeter.Reporting.SecurityRating.industry_benchmarks(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Reporting.SecurityRating.industry_benchmarks(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Reporting.SecurityRating.industry_benchmarks(arg_3)
-    result
-  """
   def industry_benchmarks(industry) do
     # Industry-specific benchmarks
     benchmarks = %{

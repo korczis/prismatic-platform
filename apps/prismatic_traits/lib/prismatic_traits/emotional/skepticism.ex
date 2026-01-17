@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.Skepticism do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.6)
-    trust_evaluation = Map.get(state, :trust_evaluation, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.6)
+    _trust_evaluation = Map.get(state, :trust_evaluation, 0.7)
     _information_processing = Map.get(state, :information_processing, 0.65)
     _relationship_management = Map.get(state, :relationship_management, 0.6)
     _risk_assessment = Map.get(state, :risk_assessment, 0.75)

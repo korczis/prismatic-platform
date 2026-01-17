@@ -62,12 +62,12 @@ defmodule Mix.Tasks.Hawkeye.Verify do
   @shortdoc "Verify HAWKEYE pipeline health and performance"
 
   # Test configurations
-  # Known good IPs
-  @test_ips ["8.8.8.8", "1.1.1.1", "208.67.222.222"]
-  # Known good domains
-  @test_domains ["stripe.com", "github.com", "salesforce.com"]
-  @performance_event_count 1000
-  @timeout 30_000
+  # Known good IPs - reserved for future testing
+  # @test_ips ["8.8.8.8", "1.1.1.1", "208.67.222.222"]
+  # Known good domains - reserved for future testing
+  # @test_domains ["stripe.com", "github.com", "salesforce.com"]
+  # @performance_event_count 1000
+  # @timeout 30_000
 
   @impl Mix.Task
   def run(args) do

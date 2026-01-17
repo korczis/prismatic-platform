@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Pragmatism do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Pragmatism{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Pragmatism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Pragmatism)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Pragmatism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
-    problem_solving = Map.get(state, :problem_solving, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.75)
 
     """
     Express pragmatism by focusing on clear and achievable outcomes.

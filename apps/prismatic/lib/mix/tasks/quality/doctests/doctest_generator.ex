@@ -335,7 +335,7 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
 
   defp generate_arg_from_pattern({:map, _}, _variant), do: "%{key: \"value\"}"
   defp generate_arg_from_pattern({:struct, mod}, _variant), do: "%#{inspect(mod)}{}"
-  defp generate_arg_from_pattern({:list, n}, variant), do: inspect(Enum.to_list(1..n))
+  defp generate_arg_from_pattern({:list, n}, _variant), do: inspect(Enum.to_list(1..n))
   defp generate_arg_from_pattern({:tuple, 2}, variant), do: "{:ok, #{variant}}"
   defp generate_arg_from_pattern({:tuple, 3}, variant), do: "{:ok, #{variant}, []}"
 
@@ -356,7 +356,7 @@ defmodule Mix.Tasks.Quality.Doctests.DoctestGenerator do
           {{:list, _}, :empty} -> "[]"
           {{:map, _}, :empty} -> "%{}"
           {{:var, name}, :empty} when name in [:list, :items, :elements] -> "[]"
-          {{:var, name}, nil} -> "nil"
+          {{:var, _name}, nil} -> "nil"
           {{:var, name}, :zero} when name in [:count, :number, :n, :size] -> "0"
           {{:var, name}, :negative} when name in [:count, :number, :n] -> "-1"
           {{:var, name}, :large} when name in [:count, :number, :n] -> "1_000_000"

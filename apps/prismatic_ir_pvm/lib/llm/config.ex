@@ -45,18 +45,6 @@ defmodule LLM.Config do
   Returns keyword list with client-specific configuration.
   """
   @spec get(client_type()) :: config()
-  @doc """
-  Executes get.
-
-    iex> LLM.Config.get(:value)
-    result
-
-    iex> LLM.Config.get(:value)
-    result
-
-    iex> LLM.Config.get(:value)
-    result
-  """
   def get(:claude) do
     [
       api_key: get_api_key(:anthropic),
@@ -100,18 +88,6 @@ defmodule LLM.Config do
   3. nil (if not configured)
   """
   @spec get_api_key(:anthropic | :openai) :: String.t() | nil
-  @doc """
-  Gets api key.
-
-    iex> LLM.Config.get_api_key(:value)
-    {:ok, result}
-
-    iex> LLM.Config.get_api_key(:value)
-    {:ok, result}
-
-    iex> LLM.Config.get_api_key(:value)
-    {:ok, result}
-  """
   def get_api_key(:anthropic) do
     System.get_env("ANTHROPIC_API_KEY") ||
       Application.get_env(:prismatic_ir_pvm, :llm, [])[:anthropic_api_key]
@@ -136,18 +112,6 @@ defmodule LLM.Config do
   Returns :ok if key exists, {:error, reason} otherwise.
   """
   @spec validate_api_key(client_type()) :: :ok | {:error, String.t()}
-  @doc """
-  Validates api key.
-
-    iex> LLM.Config.validate_api_key(:value)
-    {:ok, validated}
-
-    iex> LLM.Config.validate_api_key(:value)
-    {:ok, validated}
-
-    iex> LLM.Config.validate_api_key(:value)
-    {:ok, validated}
-  """
   def validate_api_key(:mock), do: :ok
 
   def validate_api_key(:claude) do

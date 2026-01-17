@@ -338,18 +338,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   end
 
   @spec update(t(), map()) :: {:ok, t()} | {:error, String.t()}
-  @doc """
-  Executes update.
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.update(match_1, ~D[2024-01-01])
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.update(match_2, ~D[2024-01-02])
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.update(match_3, ~D[2024-01-03])
-    result
-  """
   def update(%__MODULE__{} = profile, updates) do
     with {:ok, normalized_updates} <- normalize_enterprise_data(updates) do
       merge_intelligence_data(profile, normalized_updates)
@@ -357,18 +345,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   end
 
   @spec integrate_czech_government_data(t(), map()) :: {:ok, t()} | {:error, String.t()}
-  @doc """
-  Executes integrate czech government data.
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.integrate_czech_government_data(match_1, arg_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.integrate_czech_government_data(match_2, arg_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.integrate_czech_government_data(match_3, arg_3)
-    result
-  """
   def integrate_czech_government_data(%__MODULE__{} = profile, government_data) do
     updated_government_data =
       merge_government_data(profile.czech_government_data, government_data)
@@ -387,18 +363,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   end
 
   @spec consolidate_financial_intelligence(t(), map()) :: {:ok, t()} | {:error, String.t()}
-  @doc """
-  Executes consolidate financial intelligence.
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.consolidate_financial_intelligence(match_1, arg_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.consolidate_financial_intelligence(match_2, arg_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.consolidate_financial_intelligence(match_3, arg_3)
-    result
-  """
   def consolidate_financial_intelligence(%__MODULE__{} = profile, financial_data) do
     updated_financial = merge_financial_data(profile.financial_intelligence, financial_data)
 
@@ -415,18 +379,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   end
 
   @spec map_business_dependencies(t(), map()) :: {:ok, t()} | {:error, String.t()}
-  @doc """
-  Maps business dependencies given dependency data.
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.map_business_dependencies(match_1, arg_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.map_business_dependencies(match_2, arg_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.map_business_dependencies(match_3, arg_3)
-    result
-  """
   def map_business_dependencies(%__MODULE__{} = profile, dependency_data) do
     updated_dependencies = merge_dependency_data(profile.dependency_mapping, dependency_data)
 
@@ -443,18 +395,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   end
 
   @spec calculate_consolidation_score(t()) :: float()
-  @doc """
-  Calculates consolidation score.
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.calculate_consolidation_score(match_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.calculate_consolidation_score(match_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.calculate_consolidation_score(match_3)
-    result
-  """
   def calculate_consolidation_score(%__MODULE__{} = profile) do
     data_completeness = calculate_data_completeness(profile)
     integration_quality = calculate_integration_quality(profile)
@@ -470,18 +410,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   end
 
   @spec generate_intelligence_report(t()) :: map()
-  @doc """
-  Executes generate intelligence report.
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.generate_intelligence_report(match_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.generate_intelligence_report(match_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.generate_intelligence_report(match_3)
-    result
-  """
   def generate_intelligence_report(%__MODULE__{} = profile) do
     %{
       executive_summary: generate_executive_summary(profile),
@@ -499,18 +427,6 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   end
 
   @spec setup_automated_monitoring(t(), map()) :: {:ok, t()} | {:error, String.t()}
-  @doc """
-  Executes setup automated monitoring.
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.setup_automated_monitoring(match_1, %{})
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.setup_automated_monitoring(match_2, %{})
-    result
-
-    iex> PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence.setup_automated_monitoring(match_3, %{})
-    result
-  """
   def setup_automated_monitoring(%__MODULE__{} = profile, monitoring_config) do
     monitoring_status = %{
       active_alerts: [],

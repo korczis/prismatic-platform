@@ -110,18 +110,6 @@ defmodule Darwinization.Schemas.LineageSchema do
   - Status must be one of: active, experimental, deprecated
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> Darwinization.Schemas.LineageSchema.changeset(arg_1, %{})
-    result
-
-    iex> Darwinization.Schemas.LineageSchema.changeset(arg_2, %{})
-    result
-
-    iex> Darwinization.Schemas.LineageSchema.changeset(arg_3, %{})
-    result
-  """
   def changeset(lineage, attrs) do
     lineage
     |> cast(attrs, [
@@ -153,18 +141,6 @@ defmodule Darwinization.Schemas.LineageSchema do
       # => %Darwinization.Lineage{...}
   """
   @spec to_domain(t()) :: Lineage.t()
-  @doc """
-  Converts to domain.
-
-    iex> Darwinization.Schemas.LineageSchema.to_domain(match_1)
-    converted_value
-
-    iex> Darwinization.Schemas.LineageSchema.to_domain(match_2)
-    converted_value
-
-    iex> Darwinization.Schemas.LineageSchema.to_domain(match_3)
-    converted_value
-  """
   def to_domain(%__MODULE__{} = record) do
     %Lineage{
       id: record.lineage_id,
@@ -190,18 +166,6 @@ defmodule Darwinization.Schemas.LineageSchema do
       changeset = LineageSchema.changeset(%LineageSchema{}, attrs)
   """
   @spec from_domain(Lineage.t()) :: map()
-  @doc """
-  Creates from domain.
-
-    iex> Darwinization.Schemas.LineageSchema.from_domain(match_1)
-    created_value
-
-    iex> Darwinization.Schemas.LineageSchema.from_domain(match_2)
-    created_value
-
-    iex> Darwinization.Schemas.LineageSchema.from_domain(match_3)
-    created_value
-  """
   def from_domain(%Lineage{} = lineage) do
     %{
       lineage_id: lineage.id,

@@ -201,11 +201,11 @@ defmodule PrismaticTraits.Personality.Dominant do
 
   @impl true
   def prompt_instructions(state) do
-    leadership_presence = Map.get(state, :leadership_presence, 0.8)
-    decision_making_strength = Map.get(state, :decision_making_strength, 0.7)
+    _leadership_presence = Map.get(state, :leadership_presence, 0.8)
+    _decision_making_strength = Map.get(state, :decision_making_strength, 0.7)
     _assertiveness_level = Map.get(state, :assertiveness_level, 0.75)
     _conflict_handling = Map.get(state, :conflict_handling, 0.65)
-    goal_driven_focus = Map.get(state, :goal_driven_focus, 0.85)
+    _goal_driven_focus = Map.get(state, :goal_driven_focus, 0.85)
 
     """
     Exhibit dominance by emphasizing leadership and strategic decision-making.

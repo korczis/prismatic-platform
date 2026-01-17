@@ -72,18 +72,6 @@ defmodule PrismaticLean4.TheoremLoader do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticLean4.TheoremLoader.init([])
-    result
-
-    iex> PrismaticLean4.TheoremLoader.init([])
-    result
-
-    iex> PrismaticLean4.TheoremLoader.init([])
-    result
-  """
   def init(_opts) do
     Logger.info("[TheoremLoader] Initializing theorem loader...")
 
@@ -131,18 +119,6 @@ defmodule PrismaticLean4.TheoremLoader do
 
   @impl true
   @spec handle_cast(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles cast given state.
-
-    iex> PrismaticLean4.TheoremLoader.handle_cast(:value, %{})
-    result
-
-    iex> PrismaticLean4.TheoremLoader.handle_cast(:value, %{})
-    result
-
-    iex> PrismaticLean4.TheoremLoader.handle_cast(:value, %{})
-    result
-  """
   def handle_cast(:reload, state) do
     Logger.info("[TheoremLoader] Reloading theorems...")
     send(self(), :load_initial_theorems)
@@ -151,18 +127,6 @@ defmodule PrismaticLean4.TheoremLoader do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticLean4.TheoremLoader.handle_info(:value, %{})
-    result
-
-    iex> PrismaticLean4.TheoremLoader.handle_info(:value, %{})
-    result
-
-    iex> PrismaticLean4.TheoremLoader.handle_info(:value, %{})
-    result
-  """
   def handle_info(:load_initial_theorems, state) do
     case load_all_theorems() do
       {:ok, theorems, file_paths} ->

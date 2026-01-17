@@ -126,9 +126,9 @@ defmodule PrismaticTraits.Emotional.Confidence do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
-    risk_taking = Map.get(state, :risk_taking, 0.8)
-    social_interaction = Map.get(state, :social_interaction, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.75)
+    _risk_taking = Map.get(state, :risk_taking, 0.8)
+    _social_interaction = Map.get(state, :social_interaction, 0.7)
 
     """
     Express confidence by emphasizing assertiveness and clarity in your actions.

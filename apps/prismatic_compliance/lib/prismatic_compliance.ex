@@ -409,18 +409,6 @@ defmodule PrismaticCompliance do
 
   """
   @spec load_framework(framework_id()) :: {:ok, Framework.t()} | {:error, :not_found}
-  @doc """
-  Loads framework given framework id.
-
-    iex> PrismaticCompliance.load_framework("id_1")
-    result
-
-    iex> PrismaticCompliance.load_framework("id_2")
-    result
-
-    iex> PrismaticCompliance.load_framework("id_3")
-    result
-  """
   def load_framework(framework_id) do
     Framework.load(framework_id)
   end

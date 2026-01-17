@@ -121,8 +121,8 @@ defmodule PrismaticTraits.Emotional.Fearfulness do
 
   @impl true
   def prompt_instructions(state) do
-    vigilance_level = Map.get(state, :vigilance_level, 0.8)
-    anxiety_index = Map.get(state, :anxiety_index, 0.7)
+    _vigilance_level = Map.get(state, :vigilance_level, 0.8)
+    _anxiety_index = Map.get(state, :anxiety_index, 0.7)
     _threat_perception = Map.get(state, :threat_perception, 0.75)
     _risk_aversion = Map.get(state, :risk_aversion, 0.85)
 

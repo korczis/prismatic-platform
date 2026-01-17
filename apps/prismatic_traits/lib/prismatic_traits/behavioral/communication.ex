@@ -122,10 +122,10 @@ defmodule PrismaticTraits.Behavioral.Communication do
 
   @impl true
   def prompt_instructions(state) do
-    verbal_expression = Map.get(state, :verbal_expression, 0.8)
-    active_listening = Map.get(state, :active_listening, 0.85)
+    _verbal_expression = Map.get(state, :verbal_expression, 0.8)
+    _active_listening = Map.get(state, :active_listening, 0.85)
     _nonverbal_cues = Map.get(state, :nonverbal_cues, 0.75)
-    emotional_intelligence = Map.get(state, :emotional_intelligence, 0.9)
+    _emotional_intelligence = Map.get(state, :emotional_intelligence, 0.9)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
 
     """

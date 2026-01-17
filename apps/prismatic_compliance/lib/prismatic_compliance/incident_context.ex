@@ -38,36 +38,12 @@ defmodule PrismaticCompliance.IncidentContext do
 
   @doc "Retrieves an incident by ID."
   @spec get_incident(server, incident_id) :: {:ok, Incident.t()} | {:error, :not_found}
-  @doc """
-  Gets incident given server and given incident id.
-
-    iex> PrismaticCompliance.IncidentContext.get_incident(arg_1, "id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IncidentContext.get_incident(arg_2, "id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IncidentContext.get_incident(arg_3, "id_3")
-    {:ok, result}
-  """
   def get_incident(server, incident_id) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:get_incident, incident_id}, 5_000)
   end
 
   @doc "Updates an incident's state and adds an action to the timeline."
   @spec update_incident(server, incident_id, IncidentState.t(), map()) :: {:ok, Incident.t()} | {:error, term()}
-  @doc """
-  Updates incident given server and given incident id and given new state and given action attrs.
-
-    iex> PrismaticCompliance.IncidentContext.update_incident(arg_1, "id_1", %{}, %{})
-    {:ok, updated}
-
-    iex> PrismaticCompliance.IncidentContext.update_incident(arg_2, "id_2", %{}, %{})
-    {:ok, updated}
-
-    iex> PrismaticCompliance.IncidentContext.update_incident(arg_3, "id_3", %{}, %{})
-    {:ok, updated}
-  """
   def update_incident(server, incident_id, new_state, action_attrs) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:update_incident, incident_id, new_state, action_attrs}, 10_000)
   end
@@ -100,18 +76,6 @@ defmodule PrismaticCompliance.IncidentContext do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticCompliance.IncidentContext.init([])
-    result
-
-    iex> PrismaticCompliance.IncidentContext.init([])
-    result
-
-    iex> PrismaticCompliance.IncidentContext.init([])
-    result
-  """
   def init(opts) do
     state = %{
       incidents: %{},
@@ -336,18 +300,6 @@ defmodule PrismaticCompliance.IncidentContext do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
-    result
-
-    iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
-    result
-
-    iex> PrismaticCompliance.IncidentContext.handle_info(:value, %{})
-    result
-  """
   def handle_info(:periodic_cleanup, state) do
     # Perform cleanup without blocking caller
     caller_pid = self()

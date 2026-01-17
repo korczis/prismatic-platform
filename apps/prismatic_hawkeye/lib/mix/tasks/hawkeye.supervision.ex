@@ -32,18 +32,6 @@ defmodule Mix.Tasks.Hawkeye.Supervision do
 
   @impl Mix.Task
   @spec run(list()) :: term()
-  @doc """
-  Executes run.
-
-    iex> Mix.Tasks.Hawkeye.Supervision.run(arg_1)
-    result
-
-    iex> Mix.Tasks.Hawkeye.Supervision.run(arg_2)
-    result
-
-    iex> Mix.Tasks.Hawkeye.Supervision.run(arg_3)
-    result
-  """
   def run(args) do
     {opts, _} = OptionParser.parse!(args, switches: @switches)
 
@@ -128,9 +116,12 @@ defmodule Mix.Tasks.Hawkeye.Supervision do
         # Kill the process
         Process.exit(original_pid, :kill)
 
-        # Wait for restart
+        # Wait for restart with non-blocking delay
         IO.puts("Waiting for restart...")
-        Process.sleep(500)
+        receive do
+        after
+          500 -> :ok
+        end
 
         # Check new PID
         case Registry.lookup(PrismaticHawkeye.Registry, :ipinfo_server) do
@@ -164,9 +155,11 @@ defmodule Mix.Tasks.Hawkeye.Supervision do
 
     Monitor.monitor(interval: 2000)
 
-    # Keep the task running - intentional blocking for CLI monitoring
-    # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
-    Process.sleep(:infinity)
+    # Keep the task running with non-blocking receive for CLI monitoring
+    receive do
+    after
+      :infinity -> :ok
+    end
   end
 
   defp check_registry do

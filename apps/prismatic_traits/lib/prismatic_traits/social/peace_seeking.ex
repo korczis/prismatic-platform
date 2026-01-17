@@ -126,8 +126,8 @@ defmodule PrismaticTraits.Social.PeaceSeeking do
 
   @impl true
   def prompt_instructions(state) do
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.85)
-    active_listening = Map.get(state, :active_listening, 0.9)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.85)
+    _active_listening = Map.get(state, :active_listening, 0.9)
 
     """
     Express peace-seeking by fostering a calm and understanding atmosphere.

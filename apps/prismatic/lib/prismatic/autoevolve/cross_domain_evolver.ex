@@ -550,7 +550,7 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
     {:ok, results}
   end
 
-  defp do_propagate_pattern(pattern, source_domain, opts, state) do
+  defp do_propagate_pattern(pattern, source_domain, opts, _state) do
     Logger.info("[CrossDomainEvolver] Propagating pattern #{pattern} from #{source_domain}")
 
     target_domains =
@@ -682,7 +682,7 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
   # CASCADE EVOLUTION
   # ============================================================================
 
-  defp trigger_cascade(source_domain, patterns, _state) do
+  defp trigger_cascade(source_domain, _patterns, _state) do
     # Find dependent domains
     dependent_domains =
       @domain_dependencies
@@ -916,7 +916,8 @@ defmodule Prismatic.Autoevolve.CrossDomainEvolver do
     %{state | evolution_history: new_entries ++ state.evolution_history}
   end
 
-  defp record_evolutions(state, {:error, _}), do: state
+  # NOTE: Error clause removed - record_evolutions caller always returns {:ok, ...}
+  # defp record_evolutions(state, {:error, _}), do: state
 
   defp filter_by_domain(history, nil), do: history
 

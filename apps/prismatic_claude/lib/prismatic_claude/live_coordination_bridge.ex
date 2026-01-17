@@ -37,18 +37,6 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   Starts the live coordination bridge
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.LiveCoordinationBridge.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -263,18 +251,6 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   Send a message to Claude Code
   """
   @spec send_to_claude(term()) :: term()
-  @doc """
-  Sends to claude given message.
-
-    iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_1)
-    result
-
-    iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_2)
-    result
-
-    iex> PrismaticClaude.LiveCoordinationBridge.send_to_claude(arg_3)
-    result
-  """
   def send_to_claude(message) do
     GenServer.call(__MODULE__, {:send_to_claude, message}, 30_000)
   end
@@ -283,18 +259,6 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
   Query Prismatic platform state
   """
   @spec query_prismatic(term()) :: term()
-  @doc """
-  Executes query prismatic.
-
-    iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_1)
-    result
-
-    iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_2)
-    result
-
-    iex> PrismaticClaude.LiveCoordinationBridge.query_prismatic(arg_3)
-    result
-  """
   def query_prismatic(query) do
     GenServer.call(__MODULE__, {:query_prismatic, query}, 30_000)
   end

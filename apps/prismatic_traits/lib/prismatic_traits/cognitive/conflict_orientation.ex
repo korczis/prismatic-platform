@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.ConflictOrientation do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ConflictOrientation{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.ConflictOrientation.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConflictOrientation)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,10 +122,10 @@ defmodule PrismaticTraits.Cognitive.ConflictOrientation do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    strategic_planning = Map.get(state, :strategic_planning, 0.75)
-    problem_solving = Map.get(state, :problem_solving, 0.8)
+    _strategic_planning = Map.get(state, :strategic_planning, 0.75)
+    _problem_solving = Map.get(state, :problem_solving, 0.8)
     _negotiation_tactics = Map.get(state, :negotiation_tactics, 0.7)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.65)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.65)
     _decision_making = Map.get(state, :decision_making, 0.7)
 
     """

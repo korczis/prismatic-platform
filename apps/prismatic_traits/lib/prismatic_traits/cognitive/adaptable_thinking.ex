@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.AdaptableThinking do
   This trait reflects a tendency toward cognitive flexibility and creative problem solving, influencing behaviors such as open-mindedness, innovation in approach, and resilience in dynamic situations.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `flexible_problem_solving` - Flexible problem solving (0.0 to 1.0)
-  - `creative_idea_generation` - Creative idea generation (0.0 to 1.0)
-  - `resilience_to_change` - Resilience to change (0.0 to 1.0)
-  - `open_minded_communication` - Open minded communication (0.0 to 1.0)
-  - `dynamic_adaptability` - Dynamic adaptability (0.0 to 1.0)Adaptable thinking represents a cognitive style characterized by flexibility, open-mindedness, and creative problem solving. It influences an individual's ability to adjust to new information, handle change, and approach problems with innovative solutions. This trait often manifests in dynamic communication styles that reflect a willingness to explore and integrate diverse perspectives.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,9 +78,9 @@ defmodule PrismaticTraits.Cognitive.AdaptableThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    flexible_problem_solving = Map.get(state, :flexible_problem_solving, 0.7)
-    creative_idea_generation = Map.get(state, :creative_idea_generation, 0.7)
-    open_minded_communication = Map.get(state, :open_minded_communication, 0.7)
+    _flexible_problem_solving = Map.get(state, :flexible_problem_solving, 0.7)
+    _creative_idea_generation = Map.get(state, :creative_idea_generation, 0.7)
+    _open_minded_communication = Map.get(state, :open_minded_communication, 0.7)
 
     """
     Express adaptable thinking by focusing on abstract concepts and patterns.

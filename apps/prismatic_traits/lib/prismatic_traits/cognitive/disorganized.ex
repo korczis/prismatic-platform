@@ -91,20 +91,6 @@ defmodule PrismaticTraits.Cognitive.Disorganized do
 
   @impl true
   @doc """
-  Handles the intense_focus_needed event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Disorganized{}
-    iex> event = %{type: :intense_focus_needed}
-    iex> updated_state = PrismaticTraits.Cognitive.Disorganized.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Disorganized)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -122,8 +108,8 @@ defmodule PrismaticTraits.Cognitive.Disorganized do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    attention_span = Map.get(state, :attention_span, 0.6)
-    decision_making = Map.get(state, :decision_making, 0.5)
+    _attention_span = Map.get(state, :attention_span, 0.6)
+    _decision_making = Map.get(state, :decision_making, 0.5)
 
     """
     Embrace the disorganized trait by allowing thoughts to be fluid and non-linear.

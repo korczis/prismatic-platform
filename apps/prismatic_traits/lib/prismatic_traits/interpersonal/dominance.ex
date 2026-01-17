@@ -193,7 +193,7 @@ defmodule PrismaticTraits.Interpersonal.Dominance do
 
   @impl true
   def prompt_instructions(state) do
-    assertive_communication = Map.get(state, :assertive_communication, 0.8)
+    _assertive_communication = Map.get(state, :assertive_communication, 0.8)
     _leadership_ability = Map.get(state, :leadership_ability, 0.7)
     _decision_making_speed = Map.get(state, :decision_making_speed, 0.7)
 

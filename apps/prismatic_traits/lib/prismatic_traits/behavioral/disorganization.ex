@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Behavioral.Disorganization do
 
   @impl true
   def prompt_instructions(state) do
-    planning_ability = Map.get(state, :planning_ability, 0.4)
-    impulse_control = Map.get(state, :impulse_control, 0.3)
+    _planning_ability = Map.get(state, :planning_ability, 0.4)
+    _impulse_control = Map.get(state, :impulse_control, 0.3)
 
     """
     Convey disorganization through an emphasis on spontaneity and fluidity.

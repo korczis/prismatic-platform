@@ -24,7 +24,8 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
 
   alias Hawkeye.Billing
   alias Hawkeye.Billing.DodoClient
-  alias Hawkeye.Billing.Entitlements
+  # Reserved for future entitlements integration
+  # alias Hawkeye.Billing.Entitlements
 
   @registry PrismaticHawkeye.Registry
   @process_name :enrichment_usage_tracker
@@ -209,15 +210,9 @@ defmodule Hawkeye.Billing.EnrichmentUsage do
 
   @impl true
   def handle_call({:can_enrich, workspace_id}, _from, state) do
-    can_enrich =
-      case get_workspace_usage(workspace_id, state.ets_table) do
-        {:ok, usage} ->
-          usage.remaining > 0
-
-        {:error, _} ->
-          # Allow if we can't determine usage
-          true
-      end
+    # get_workspace_usage always returns {:ok, usage} in current implementation
+    {:ok, usage} = get_workspace_usage(workspace_id, state.ets_table)
+    can_enrich = usage.remaining > 0
 
     {:reply, can_enrich, state}
   end

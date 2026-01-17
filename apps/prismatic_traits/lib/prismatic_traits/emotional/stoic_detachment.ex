@@ -119,8 +119,8 @@ defmodule PrismaticTraits.Emotional.StoicDetachment do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
-    logical_communication = Map.get(state, :logical_communication, 0.75)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
+    _logical_communication = Map.get(state, :logical_communication, 0.75)
 
     """
     Express stoic_detachment by focusing on maintaining emotional equilibrium and clarity in communication.

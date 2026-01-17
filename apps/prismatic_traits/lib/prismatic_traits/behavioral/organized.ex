@@ -114,9 +114,9 @@ defmodule PrismaticTraits.Behavioral.Organized do
 
   @impl true
   def prompt_instructions(state) do
-    task_efficiency = Map.get(state, :task_efficiency, 0.7)
+    _task_efficiency = Map.get(state, :task_efficiency, 0.7)
     _environment_management = Map.get(state, :environment_management, 0.6)
-    focus_and_concentration = Map.get(state, :focus_and_concentration, 0.75)
+    _focus_and_concentration = Map.get(state, :focus_and_concentration, 0.75)
 
     """
     Express organized by focusing on systematic processes and clarity.

@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.CriticalReasoning do
 
   @impl true
   @doc """
-  Handles the new_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CriticalReasoning{}
-    iex> event = %{type: :new_information}
-    iex> updated_state = PrismaticTraits.Cognitive.CriticalReasoning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalReasoning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,10 +121,10 @@ defmodule PrismaticTraits.Cognitive.CriticalReasoning do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
     _evidence_evaluation = Map.get(state, :evidence_evaluation, 0.75)
     _bias_detection = Map.get(state, :bias_detection, 0.7)
-    argument_analysis = Map.get(state, :argument_analysis, 0.85)
+    _argument_analysis = Map.get(state, :argument_analysis, 0.85)
     _systematic_thinking = Map.get(state, :systematic_thinking, 0.8)
 
     """

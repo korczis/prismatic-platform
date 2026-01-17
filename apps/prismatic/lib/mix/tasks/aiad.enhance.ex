@@ -198,7 +198,8 @@ defmodule Mix.Tasks.Aiad.Enhance do
           })
         end,
         max_concurrency: parallel_workers,
-        timeout: :infinity
+        # Use bounded timeout (5 minutes per agent file) instead of :infinity
+        timeout: 300_000
       )
       |> Enum.map(fn {:ok, result} -> result end)
 

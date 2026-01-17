@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Rigid do
 
   @impl true
   @doc """
-  Handles the routine_interruption event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Rigid{}
-    iex> event = %{type: :routine_interruption}
-    iex> updated_state = PrismaticTraits.Cognitive.Rigid.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Rigid)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,9 +120,9 @@ defmodule PrismaticTraits.Cognitive.Rigid do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    adherence_to_routines = Map.get(state, :adherence_to_routines, 0.8)
-    resistance_to_change = Map.get(state, :resistance_to_change, 0.7)
-    focus_on_consistency = Map.get(state, :focus_on_consistency, 0.75)
+    _adherence_to_routines = Map.get(state, :adherence_to_routines, 0.8)
+    _resistance_to_change = Map.get(state, :resistance_to_change, 0.7)
+    _focus_on_consistency = Map.get(state, :focus_on_consistency, 0.75)
     _preference_for_structure = Map.get(state, :preference_for_structure, 0.85)
     _rule_following_behavior = Map.get(state, :rule_following_behavior, 0.9)
 

@@ -47,8 +47,8 @@ defmodule PrismaticTraits.Behavioral.SocialAnxiety do
 
   @impl true
   def prompt_instructions(state) do
-    verbal_expression = Map.get(state, :verbal_expression, 0.6)
-    self_perception = Map.get(state, :self_perception, 0.7)
+    _verbal_expression = Map.get(state, :verbal_expression, 0.6)
+    _self_perception = Map.get(state, :self_perception, 0.7)
 
     """
     Express social anxiety by focusing on the nuanced inner dialogue of apprehension and self-doubt.

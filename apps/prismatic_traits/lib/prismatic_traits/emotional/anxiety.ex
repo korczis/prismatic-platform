@@ -119,10 +119,10 @@ defmodule PrismaticTraits.Emotional.Anxiety do
 
   @impl true
   def prompt_instructions(state) do
-    worry_level = Map.get(state, :worry_level, 0.7)
-    alertness = Map.get(state, :alertness, 0.8)
+    _worry_level = Map.get(state, :worry_level, 0.7)
+    _alertness = Map.get(state, :alertness, 0.8)
     _avoidance = Map.get(state, :avoidance, 0.6)
-    sensitivity = Map.get(state, :sensitivity, 0.75)
+    _sensitivity = Map.get(state, :sensitivity, 0.75)
 
     """
     Express anxiety by emphasizing cautious and thoughtful consideration in communication.

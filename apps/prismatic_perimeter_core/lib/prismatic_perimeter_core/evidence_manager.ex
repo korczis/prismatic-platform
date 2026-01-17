@@ -429,18 +429,6 @@ defmodule PrismaticPerimeterCore.EvidenceManager do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticPerimeterCore.EvidenceManager.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeterCore.EvidenceManager.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeterCore.EvidenceManager.handle_info(:value, %{})
-    result
-  """
   def handle_info(:cleanup_expired_chains, state) do
     # Clean up expired evidence chains based on retention policy
     retention_cutoff = DateTime.add(DateTime.utc_now(), -state.config.chain_retention_days, :day)

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Attentiveness do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Attentiveness{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Attentiveness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Attentiveness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,9 +120,9 @@ defmodule PrismaticTraits.Cognitive.Attentiveness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    focus_sustainability = Map.get(state, :focus_sustainability, 0.75)
-    detail_recognition = Map.get(state, :detail_recognition, 0.8)
-    task_completion_efficiency = Map.get(state, :task_completion_efficiency, 0.7)
+    _focus_sustainability = Map.get(state, :focus_sustainability, 0.75)
+    _detail_recognition = Map.get(state, :detail_recognition, 0.8)
+    _task_completion_efficiency = Map.get(state, :task_completion_efficiency, 0.7)
 
     """
     Express attentiveness by focusing on precise details and maintaining a structured thought process.

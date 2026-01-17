@@ -124,11 +124,11 @@ defmodule PrismaticTraits.Emotional.Expressive do
 
   @impl true
   def prompt_instructions(state) do
-    verbal_communication = Map.get(state, :verbal_communication, 0.85)
+    _verbal_communication = Map.get(state, :verbal_communication, 0.85)
     _non_verbal_cues = Map.get(state, :non_verbal_cues, 0.8)
-    emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.9)
+    _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.9)
     _social_engagement = Map.get(state, :social_engagement, 0.75)
-    creative_expression = Map.get(state, :creative_expression, 0.8)
+    _creative_expression = Map.get(state, :creative_expression, 0.8)
 
     """
     Embrace the expressive trait by vividly articulating thoughts and emotions.

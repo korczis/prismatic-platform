@@ -209,7 +209,7 @@ defmodule PrismaticTraits.Personal.Altruism do
 
   @impl true
   def prompt_instructions(state) do
-    helping_behavior = Map.get(state, :helping_behavior, 0.7)
+    _helping_behavior = Map.get(state, :helping_behavior, 0.7)
     _empathetic_communication = Map.get(state, :empathetic_communication, 0.8)
 
     """

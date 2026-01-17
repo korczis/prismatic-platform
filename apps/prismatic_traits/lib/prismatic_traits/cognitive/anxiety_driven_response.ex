@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.AnxietyDrivenResponse do
   This trait reflects a tendency toward heightened sensitivity to perceived threats and influences the likelihood of stress responses, hyper-vigilance, and avoidance behaviors.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `stress_response` - Stress response (0.0 to 1.0)
-  - `vigilance` - Vigilance (0.0 to 1.0)
-  - `avoidance` - Avoidance (0.0 to 1.0)
-  - `emotional_sensitivity` - Emotional sensitivity (0.0 to 1.0)
-  - `decision_caution` - Decision caution (0.0 to 1.0)This trait is characterized by a pronounced sensitivity to stressors and a tendency to react defensively under pressure. It influences behaviors such as avoidance, hyper-vigilance, and cautious decision-making. Individuals with this trait may exhibit heightened worry and a proclivity for anticipating worst-case scenarios.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.AnxietyDrivenResponse do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    stress_response = Map.get(state, :stress_response, 0.8)
-    decision_caution = Map.get(state, :decision_caution, 0.9)
+    _stress_response = Map.get(state, :stress_response, 0.8)
+    _decision_caution = Map.get(state, :decision_caution, 0.9)
 
     """
     Express anxiety_driven_response by focusing on emotional sensitivity and cautiousness in decision-making.

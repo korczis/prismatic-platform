@@ -48,10 +48,10 @@ defmodule PrismaticTraits.Behavioral.Passivity do
 
   @impl true
   def prompt_instructions(state) do
-    interpersonal_communication = Map.get(state, :interpersonal_communication, 0.8)
-    conflict_avoidance = Map.get(state, :conflict_avoidance, 0.9)
+    _interpersonal_communication = Map.get(state, :interpersonal_communication, 0.8)
+    _conflict_avoidance = Map.get(state, :conflict_avoidance, 0.9)
     _decision_making = Map.get(state, :decision_making, 0.6)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
     _stress_management = Map.get(state, :stress_management, 0.75)
 
     """

@@ -94,20 +94,6 @@ defmodule PrismaticTraits.Cognitive.Manipulativeness do
 
   @impl true
   @doc """
-  Handles the gain_advantage event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Manipulativeness{}
-    iex> event = %{type: :gain_advantage}
-    iex> updated_state = PrismaticTraits.Cognitive.Manipulativeness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Manipulativeness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -125,8 +111,8 @@ defmodule PrismaticTraits.Cognitive.Manipulativeness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    strategic_planning = Map.get(state, :strategic_planning, 0.75)
-    persuasive_communication = Map.get(state, :persuasive_communication, 0.8)
+    _strategic_planning = Map.get(state, :strategic_planning, 0.75)
+    _persuasive_communication = Map.get(state, :persuasive_communication, 0.8)
     _emotional_influence = Map.get(state, :emotional_influence, 0.7)
 
     """

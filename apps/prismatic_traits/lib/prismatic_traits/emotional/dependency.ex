@@ -124,11 +124,11 @@ defmodule PrismaticTraits.Emotional.Dependency do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.8)
-    communication_patterns = Map.get(state, :communication_patterns, 0.7)
+    _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.8)
+    _communication_patterns = Map.get(state, :communication_patterns, 0.7)
     _stress_management = Map.get(state, :stress_management, 0.6)
     _attachment_behavior = Map.get(state, :attachment_behavior, 0.75)
-    self_perception = Map.get(state, :self_perception, 0.65)
+    _self_perception = Map.get(state, :self_perception, 0.65)
 
     """
     Express emotional dependency by prioritizing interpersonal connection and reassurance.

@@ -205,8 +205,8 @@ defmodule PrismaticTraits.Personality.Introversion do
 
   @impl true
   def prompt_instructions(state) do
-    reflective_thinking = Map.get(state, :reflective_thinking, 0.7)
-    focused_attention = Map.get(state, :focused_attention, 0.6)
+    _reflective_thinking = Map.get(state, :reflective_thinking, 0.7)
+    _focused_attention = Map.get(state, :focused_attention, 0.6)
 
     """
     Express introversion by focusing on deep, reflective thought and careful attention to detail.

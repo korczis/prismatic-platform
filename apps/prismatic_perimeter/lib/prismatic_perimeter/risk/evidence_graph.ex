@@ -96,18 +96,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   Starts the EvidenceGraph GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.start_link(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.start_link(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -120,18 +108,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   into a directed graph structure.
   """
   @spec build(String.t(), [map()]) :: {:ok, graph()} | {:error, term()}
-  @doc """
-  Executes build.
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.build(arg_1, "id_1")
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.build(arg_2, "id_2")
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.build(arg_3, "id_3")
-    result
-  """
   def build(domain, evidence_list) do
     GenServer.call(__MODULE__, {:build, domain, evidence_list})
   end
@@ -143,18 +119,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   from the root to the target.
   """
   @spec risk_paths(graph(), node_id()) :: {:ok, [path()]} | {:error, term()}
-  @doc """
-  Executes risk paths.
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.risk_paths(arg_1, "id_1")
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.risk_paths(arg_2, "id_2")
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.risk_paths(arg_3, "id_3")
-    result
-  """
   def risk_paths(graph, finding_id) do
     GenServer.call(__MODULE__, {:risk_paths, graph, finding_id})
   end
@@ -166,18 +130,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   with relationship types between each step.
   """
   @spec explain_finding(graph(), node_id()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Executes explain finding.
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.explain_finding(arg_1, "id_1")
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.explain_finding(arg_2, "id_2")
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.explain_finding(arg_3, "id_3")
-    result
-  """
   def explain_finding(graph, finding_id) do
     GenServer.call(__MODULE__, {:explain_finding, graph, finding_id})
   end
@@ -189,18 +141,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   using Dempster-Shafer theory for evidence fusion.
   """
   @spec aggregate_confidence(graph(), node_id()) :: {:ok, float()} | {:error, term()}
-  @doc """
-  Executes aggregate confidence.
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.aggregate_confidence(arg_1, "id_1")
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.aggregate_confidence(arg_2, "id_2")
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.aggregate_confidence(arg_3, "id_3")
-    result
-  """
   def aggregate_confidence(graph, finding_id) do
     GenServer.call(__MODULE__, {:aggregate_confidence, graph, finding_id})
   end
@@ -212,18 +152,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   their relationship types.
   """
   @spec connected_nodes(graph(), node_id()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes connected nodes.
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.connected_nodes(arg_1, "id_1")
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.connected_nodes(arg_2, "id_2")
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.connected_nodes(arg_3, "id_3")
-    result
-  """
   def connected_nodes(graph, node_id) do
     GenServer.call(__MODULE__, {:connected_nodes, graph, node_id})
   end
@@ -235,18 +163,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   its connectivity and corroboration.
   """
   @spec graph_risk_score(graph()) :: {:ok, float()} | {:error, term()}
-  @doc """
-  Executes graph risk score.
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.graph_risk_score(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.graph_risk_score(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.graph_risk_score(arg_3)
-    result
-  """
   def graph_risk_score(graph) do
     GenServer.call(__MODULE__, {:graph_risk_score, graph})
   end
@@ -255,18 +171,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
   Exports the graph to a visualization-friendly format.
   """
   @spec to_visualization(graph()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Converts to visualization given graph.
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.to_visualization(arg_1)
-    converted_value
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.to_visualization(arg_2)
-    converted_value
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.to_visualization(arg_3)
-    converted_value
-  """
   def to_visualization(graph) do
     GenServer.call(__MODULE__, {:to_visualization, graph})
   end
@@ -277,18 +181,6 @@ defmodule PrismaticPerimeter.Risk.EvidenceGraph do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.init([])
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.init([])
-    result
-
-    iex> PrismaticPerimeter.Risk.EvidenceGraph.init([])
-    result
-  """
   def init(_opts) do
     Logger.info("[EvidenceGraph] Initialized")
     {:ok, %{graphs: %{}}}

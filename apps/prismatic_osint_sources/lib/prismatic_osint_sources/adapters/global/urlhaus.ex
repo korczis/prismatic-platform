@@ -49,18 +49,6 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -71,18 +59,6 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -106,18 +82,6 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
   Look up a URL in URLhaus.
   """
   @spec lookup_url(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup url.
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_url("https://example.com/1", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_url("https://example.com/2", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_url("https://example.com/3", %{})
-    result
-  """
   def lookup_url(url, state) do
     lookup(:url, url, state)
   end
@@ -126,18 +90,6 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
   Look up a host in URLhaus.
   """
   @spec lookup_host(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup host.
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_host(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_host(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_host(arg_3, %{})
-    result
-  """
   def lookup_host(host, state) do
     lookup(:host, host, state)
   end
@@ -146,18 +98,6 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
   Look up a payload by hash.
   """
   @spec lookup_payload(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup payload.
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_payload(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_payload(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.lookup_payload(arg_3, %{})
-    result
-  """
   def lookup_payload(hash, state) do
     hash_type = detect_hash_type(hash)
     lookup(:payload, %{hash_type => hash}, state)
@@ -167,18 +107,6 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
   Search by tag.
   """
   @spec search_tag(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search tag.
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_tag(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_tag(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_tag(arg_3, %{})
-    result
-  """
   def search_tag(tag, state) do
     lookup(:tag, tag, state)
   end
@@ -187,18 +115,6 @@ defmodule PrismaticOsintSources.Adapters.Global.URLhaus do
   Search by signature (malware family).
   """
   @spec search_signature(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search signature.
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_signature(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_signature(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.URLhaus.search_signature(arg_3, %{})
-    result
-  """
   def search_signature(signature, state) do
     lookup(:signature, signature, state)
   end

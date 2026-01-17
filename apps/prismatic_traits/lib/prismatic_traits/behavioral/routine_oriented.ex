@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Behavioral.RoutineOriented do
 
   @impl true
   def prompt_instructions(state) do
-    task_management = Map.get(state, :task_management, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.75)
+    _task_management = Map.get(state, :task_management, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.75)
 
     """
     Demonstrate the Routine Oriented trait by focusing on structured approaches and consistency.

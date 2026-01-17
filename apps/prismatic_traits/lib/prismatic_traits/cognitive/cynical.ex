@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Cynical do
 
   @impl true
   @doc """
-  Handles the exposure_to_unreliable_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Cynical{}
-    iex> event = %{type: :exposure_to_unreliable_information}
-    iex> updated_state = PrismaticTraits.Cognitive.Cynical.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Cynical)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,7 +121,7 @@ defmodule PrismaticTraits.Cognitive.Cynical do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_analysis = Map.get(state, :critical_analysis, 0.8)
+    _critical_analysis = Map.get(state, :critical_analysis, 0.8)
     # Note the underscore prefix
     _ironic_communication = Map.get(state, :ironic_communication, 0.7)
 

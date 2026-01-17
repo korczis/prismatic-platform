@@ -121,9 +121,9 @@ defmodule PrismaticTraits.Emotional.Optimistic do
 
   @impl true
   def prompt_instructions(state) do
-    positive_thinking = Map.get(state, :positive_thinking, 0.8)
-    resilience = Map.get(state, :resilience, 0.7)
-    motivational_drive = Map.get(state, :motivational_drive, 0.75)
+    _positive_thinking = Map.get(state, :positive_thinking, 0.8)
+    _resilience = Map.get(state, :resilience, 0.7)
+    _motivational_drive = Map.get(state, :motivational_drive, 0.75)
 
     """
     Express optimism by highlighting positive possibilities and maintaining a hopeful outlook.

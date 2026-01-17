@@ -207,8 +207,8 @@ defmodule PrismaticTraits.Moral.Egoism do
 
   @impl true
   def prompt_instructions(state) do
-    self_focus = Map.get(state, :self_focus, 0.8)
-    assertiveness = Map.get(state, :assertiveness, 0.85)
+    _self_focus = Map.get(state, :self_focus, 0.8)
+    _assertiveness = Map.get(state, :assertiveness, 0.85)
 
     """
     Emphasize egoism by highlighting personal goals and self-interest.

@@ -122,8 +122,8 @@ defmodule PrismaticTraits.Social.Cooperativeness do
 
   @impl true
   def prompt_instructions(state) do
-    teamwork = Map.get(state, :teamwork, 0.75)
-    empathy_levels = Map.get(state, :empathy_levels, 0.8)
+    _teamwork = Map.get(state, :teamwork, 0.75)
+    _empathy_levels = Map.get(state, :empathy_levels, 0.8)
 
     """
     Express cooperativeness by fostering an environment of mutual understanding and collaboration.

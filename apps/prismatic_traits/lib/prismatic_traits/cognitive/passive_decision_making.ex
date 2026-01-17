@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.PassiveDecisionMaking do
 
   @impl true
   @doc """
-  Handles the supportive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.PassiveDecisionMaking{}
-    iex> event = %{type: :supportive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.PassiveDecisionMaking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PassiveDecisionMaking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

@@ -226,18 +226,6 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
   # Default implementations for common functionality
 
   @spec default_optimize_cache(term(), String.t() | integer()) :: term()
-  @doc """
-  Executes default optimize cache.
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(arg_1, "id_1")
-    result
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(arg_2, "id_2")
-    result
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_optimize_cache(arg_3, "id_3")
-    result
-  """
   def default_optimize_cache(adapter, canonical_id) do
     with {:ok, entity} <- adapter.get_canonical(adapter, canonical_id, []) do
       update_cache_hints(adapter, entity)
@@ -245,18 +233,6 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
   end
 
   @spec default_refresh_semantics(term(), String.t() | integer()) :: term()
-  @doc """
-  Executes default refresh semantics.
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(arg_1, "id_1")
-    result
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(arg_2, "id_2")
-    result
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_refresh_semantics(arg_3, "id_3")
-    result
-  """
   def default_refresh_semantics(adapter, canonical_id) do
     with {:ok, entity} <- adapter.get_canonical(adapter, canonical_id, []),
          {:ok, updated_entity} <- refresh_entity_semantics(entity),
@@ -266,18 +242,6 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
   end
 
   @spec default_validate_integrity(term(), term()) :: term()
-  @doc """
-  Executes default validate integrity.
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(arg_1, arg_1)
-    result
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(arg_2, arg_2)
-    result
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.default_validate_integrity(arg_3, arg_3)
-    result
-  """
   def default_validate_integrity(adapter, target) do
     case target do
       :all -> validate_all_entities(adapter)
@@ -310,18 +274,6 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
   end
 
   @spec build_semantic_query(String.t(), [String.t()], keyword()) :: semantic_query()
-  @doc """
-  Builds semantic query given text.
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(arg_1, arg_1, arg_1)
-    %{...}
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(arg_2, arg_2, arg_2)
-    %{...}
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_semantic_query(arg_3, arg_3, arg_3)
-    %{...}
-  """
   def build_semantic_query(text, categories \\ [], opts \\ []) do
     %{
       text: text,
@@ -342,18 +294,6 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
   end
 
   @spec build_relationship_query(String.t(), keyword()) :: relationship_query()
-  @doc """
-  Builds relationship query given source id.
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_relationship_query("id_1", arg_1)
-    %{...}
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_relationship_query("id_2", arg_2)
-    %{...}
-
-    iex> PrismaticStorageCore.Traits.CanonicalStorable.build_relationship_query("id_3", arg_3)
-    %{...}
-  """
   def build_relationship_query(source_id, opts \\ []) do
     %{
       source_id: source_id,

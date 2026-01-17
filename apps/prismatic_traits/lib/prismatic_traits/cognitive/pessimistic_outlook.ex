@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.PessimisticOutlook do
 
   @impl true
   @doc """
-  Handles the negative_feedback_received event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.PessimisticOutlook{}
-    iex> event = %{type: :negative_feedback_received}
-    iex> updated_state = PrismaticTraits.Cognitive.PessimisticOutlook.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PessimisticOutlook)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

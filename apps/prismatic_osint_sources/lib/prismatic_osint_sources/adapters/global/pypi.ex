@@ -52,18 +52,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PyPI do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -75,18 +63,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PyPI do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -110,18 +86,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PyPI do
   Get package metadata.
   """
   @spec get_package(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets package given name and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_package("name_1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_package("name_2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_package("name_3", %{})
-    {:ok, result}
-  """
   def get_package(name, state) do
     url = "#{state.base_url}/#{name}/json"
     get_request(url, state)
@@ -131,18 +95,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PyPI do
   Get specific version.
   """
   @spec get_version(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets version given name and given version and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_version("name_1", arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_version("name_2", arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_version("name_3", arg_3, %{})
-    {:ok, result}
-  """
   def get_version(name, version, state) do
     url = "#{state.base_url}/#{name}/#{version}/json"
     get_request(url, state)
@@ -152,18 +104,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PyPI do
   Get download stats.
   """
   @spec get_downloads(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets downloads given name and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_downloads("name_1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_downloads("name_2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.PyPI.get_downloads("name_3", %{})
-    {:ok, result}
-  """
   def get_downloads(name, state) do
     url = "#{state.stats_url}/packages/#{name}/recent"
     get_request(url, state)

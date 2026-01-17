@@ -72,18 +72,6 @@ defmodule PrismaticCompliance.Schema.Framework do
 
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> PrismaticCompliance.Schema.Framework.new(%{})
-    result
-
-    iex> PrismaticCompliance.Schema.Framework.new(%{})
-    result
-
-    iex> PrismaticCompliance.Schema.Framework.new(%{})
-    result
-  """
   def new(attrs) do
     struct!(__MODULE__, attrs)
   end
@@ -115,18 +103,6 @@ defmodule PrismaticCompliance.Schema.Framework do
 
   """
   @spec load(atom()) :: {:ok, t()} | {:error, :not_found}
-  @doc """
-  Executes load.
-
-    iex> PrismaticCompliance.Schema.Framework.load("id_1")
-    result
-
-    iex> PrismaticCompliance.Schema.Framework.load("id_2")
-    result
-
-    iex> PrismaticCompliance.Schema.Framework.load("id_3")
-    result
-  """
   def load(framework_id) when is_atom(framework_id) do
     case lookup_cached(framework_id) do
       {:ok, framework} ->
@@ -154,18 +130,6 @@ defmodule PrismaticCompliance.Schema.Framework do
 
   """
   @spec requirement_count(t()) :: non_neg_integer()
-  @doc """
-  Executes requirement count.
-
-    iex> PrismaticCompliance.Schema.Framework.requirement_count(%nil{})
-    result
-
-    iex> PrismaticCompliance.Schema.Framework.requirement_count(%nil{})
-    result
-
-    iex> PrismaticCompliance.Schema.Framework.requirement_count(%nil{})
-    result
-  """
   def requirement_count(%__MODULE__{requirements: requirements}) do
     length(requirements)
   end
@@ -180,18 +144,6 @@ defmodule PrismaticCompliance.Schema.Framework do
 
   """
   @spec find_requirement(t(), String.t()) :: {:ok, Requirement.t()} | {:error, :not_found}
-  @doc """
-  Finds requirement from nil struct and given requirement id.
-
-    iex> PrismaticCompliance.Schema.Framework.find_requirement(%nil{}, "id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Schema.Framework.find_requirement(%nil{}, "id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Schema.Framework.find_requirement(%nil{}, "id_3")
-    {:ok, result}
-  """
   def find_requirement(%__MODULE__{requirements: requirements}, requirement_id) do
     case Enum.find(requirements, &(&1.id == requirement_id)) do
       nil -> {:error, :not_found}
@@ -212,18 +164,6 @@ defmodule PrismaticCompliance.Schema.Framework do
 
   """
   @spec group_by_category(t()) :: %{String.t() => [Requirement.t()]}
-  @doc """
-  Executes group by category.
-
-    iex> PrismaticCompliance.Schema.Framework.group_by_category(%nil{})
-    result
-
-    iex> PrismaticCompliance.Schema.Framework.group_by_category(%nil{})
-    result
-
-    iex> PrismaticCompliance.Schema.Framework.group_by_category(%nil{})
-    result
-  """
   def group_by_category(%__MODULE__{requirements: requirements}) do
     Enum.group_by(requirements, & &1.category)
   end

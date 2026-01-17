@@ -44,9 +44,11 @@ defmodule PrismaticWeb.Auth.User do
   def get_by_username(email) when is_binary(email) do
     Logger.debug("Auth.User.get_by_username/1 called", email: email)
 
+    # NOTE: Accounts.get_user_by_email is a stub that always returns nil
+    # Once real implementation is added, revert to proper pattern matching
     case Accounts.get_user_by_email(email) do
       nil -> {:error, :not_found}
-      %AccountsUser{} = user -> {:ok, user}
+      user -> {:ok, user}
     end
   end
 

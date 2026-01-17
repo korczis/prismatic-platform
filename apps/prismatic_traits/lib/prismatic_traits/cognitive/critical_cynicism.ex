@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.CriticalCynicism do
   This trait reflects a tendency toward skepticism, scrutiny, and doubt, and influences decision-making, problem-solving, and interpersonal interactions by prompting individuals to question the motives and validity behind information and behaviors.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `skeptical_analysis` - Skeptical analysis (0.0 to 1.0)
-  - `motivation_doubt` - Motivation doubt (0.0 to 1.0)
-  - `assumption_challenging` - Assumption challenging (0.0 to 1.0)
-  - `questioning_attitude` - Questioning attitude (0.0 to 1.0)
-  - `probing_communication` - Probing communication (0.0 to 1.0)Critical cynicism encompasses a mindset that is perpetually questioning and skeptical, often doubting the motives behind information and actions. It influences decision-making by encouraging individuals to scrutinize details and challenge assumptions, and affects communication by fostering a probing and often confrontational style.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,11 +78,11 @@ defmodule PrismaticTraits.Cognitive.CriticalCynicism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    skeptical_analysis = Map.get(state, :skeptical_analysis, 0.75)
-    motivation_doubt = Map.get(state, :motivation_doubt, 0.8)
+    _skeptical_analysis = Map.get(state, :skeptical_analysis, 0.75)
+    _motivation_doubt = Map.get(state, :motivation_doubt, 0.8)
     _assumption_challenging = Map.get(state, :assumption_challenging, 0.85)
     _questioning_attitude = Map.get(state, :questioning_attitude, 0.7)
-    probing_communication = Map.get(state, :probing_communication, 0.6)
+    _probing_communication = Map.get(state, :probing_communication, 0.6)
 
     """
     Express critical cynicism by emphasizing a deep analysis and questioning approach.

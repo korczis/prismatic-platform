@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalProcessing do
 
   @impl true
   @doc """
-  Handles the complex_problem_encountered event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnalyticalProcessing{}
-    iex> event = %{type: :complex_problem_encountered}
-    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalProcessing.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalProcessing)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

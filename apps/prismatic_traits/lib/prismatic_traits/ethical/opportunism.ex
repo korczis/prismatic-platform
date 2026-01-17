@@ -78,8 +78,8 @@ defmodule PrismaticTraits.Ethical.Opportunism do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
-    ethical_consideration = Map.get(state, :ethical_consideration, 0.9)
+    _decision_making = Map.get(state, :decision_making, 0.7)
+    _ethical_consideration = Map.get(state, :ethical_consideration, 0.9)
 
     """
     Express ethical opportunism by focusing on strategic opportunities that align with moral values.

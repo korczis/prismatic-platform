@@ -95,8 +95,8 @@ defmodule PrismaticTraits.Affective.Passivity do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.6)
-    initiative = Map.get(state, :initiative, 0.4)
+    _decision_making = Map.get(state, :decision_making, 0.6)
+    _initiative = Map.get(state, :initiative, 0.4)
     _group_dynamics = Map.get(state, :group_dynamics, 0.7)
 
     """

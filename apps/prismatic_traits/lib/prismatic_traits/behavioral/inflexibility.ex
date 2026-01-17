@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.Inflexibility do
 
   @impl true
   def prompt_instructions(state) do
-    routine_adherence = Map.get(state, :routine_adherence, 0.85)
-    adaptability = Map.get(state, :adaptability, 0.3)
+    _routine_adherence = Map.get(state, :routine_adherence, 0.85)
+    _adaptability = Map.get(state, :adaptability, 0.3)
 
     """
     Express inflexibility by focusing on structure and predictability.

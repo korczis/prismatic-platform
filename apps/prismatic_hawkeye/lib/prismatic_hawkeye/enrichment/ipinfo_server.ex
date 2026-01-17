@@ -41,18 +41,6 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
   Starts the IPInfo server and links it to the current process.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.start_link(arg_1)
-    result
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.start_link(arg_2)
-    result
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = opts[:name] || via_tuple()
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -73,18 +61,6 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
       {:ok, company} = IPInfoServer.get_company("example.com")
   """
   @spec get_company(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets company given domain.
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_company(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_company(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_company(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_company(domain, opts \\ []) do
     workspace_id = Keyword.get(opts, :workspace_id, "system")
     GenServer.call(via_tuple(), {:get_company, domain, workspace_id})
@@ -108,18 +84,6 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
       {:ok, ip_data} = IPInfoServer.get_ip_info("1.2.3.4")
   """
   @spec get_ip_info(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets ip info given ip address.
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_ip_info(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_ip_info(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.get_ip_info(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_ip_info(ip_address, opts \\ []) do
     workspace_id = Keyword.get(opts, :workspace_id, "system")
     GenServer.call(via_tuple(), {:get_ip_info, ip_address, workspace_id})
@@ -156,18 +120,6 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.init([])
-    result
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.init([])
-    result
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.init([])
-    result
-  """
   def init(opts) do
     Logger.info("[IPInfoServer] Starting IPInfo enrichment server", opts: opts)
 
@@ -315,18 +267,6 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:health_check, _from, state) do
     Logger.debug("[IPInfoServer] Health check requested")
 
@@ -367,18 +307,6 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
 
   @impl true
   @spec handle_info({atom(), term(), term()}, map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info from 3-element tuple and given state.
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_info({:ok, 1, []}, %{})
-    result
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_info({:ok, 2, []}, %{})
-    result
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.handle_info({:ok, 3, []}, %{})
-    result
-  """
   def handle_info(msg, state) do
     Logger.debug("[IPInfoServer] Received unexpected message", message: msg)
     {:noreply, state}
@@ -386,18 +314,6 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoServer do
 
   @impl true
   @spec terminate(atom() | term(), map() | term()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.terminate(arg_1, %{})
-    result
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.terminate(arg_2, %{})
-    result
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoServer.terminate(arg_3, %{})
-    result
-  """
   def terminate(reason, state) do
     Logger.info("[IPInfoServer] Terminating IPInfo server",
       reason: reason,

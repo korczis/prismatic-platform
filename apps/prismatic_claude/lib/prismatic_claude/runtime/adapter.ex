@@ -37,18 +37,6 @@ defmodule PrismaticClaude.Runtime.Adapter do
 
   # ========== v1 unchanged ==========
   @spec plan(term(), term()) :: term()
-  @doc """
-  Executes plan.
-
-    iex> Anthropic.plan(match_1, [])
-    result
-
-    iex> Anthropic.plan(match_2, [])
-    result
-
-    iex> Anthropic.plan(match_3, [])
-    result
-  """
   def plan(%AgentSpec{} = a, opts) do
     vars = Map.new(Map.get(opts, :vars, %{}))
     run_id = "run_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
@@ -68,36 +56,12 @@ defmodule PrismaticClaude.Runtime.Adapter do
   end
 
   @spec build_request(term()) :: map() | struct()
-  @doc """
-  Builds request.
-
-    iex> Anthropic.build_request(match_1)
-    %{...}
-
-    iex> Anthropic.build_request(match_2)
-    %{...}
-
-    iex> Anthropic.build_request(match_3)
-    %{...}
-  """
   def build_request(%{provider: "ollama"} = p), do: __MODULE__.Ollama.build(p)
   def build_request(%{provider: "lmstudio"} = p), do: __MODULE__.LMStudio.build(p)
   def build_request(%{provider: "anthropic"} = p), do: __MODULE__.Anthropic.build(p)
   def build_request(p), do: __MODULE__.Local.build(p)
 
   @spec dry_run(term(), term()) :: term()
-  @doc """
-  Executes dry run.
-
-    iex> Anthropic.dry_run(arg_1, arg_1)
-    result
-
-    iex> Anthropic.dry_run(arg_2, arg_2)
-    result
-
-    iex> Anthropic.dry_run(arg_3, arg_3)
-    result
-  """
   def dry_run(agent, opts \\ %{}) do
     p = plan(agent, opts)
     :telemetry.execute([:prismatic_claude, :run, :start], %{at: System.monotonic_time()}, p)
@@ -172,52 +136,16 @@ defmodule PrismaticClaude.Runtime.Adapter do
     end
 
     @spec base_payload(term()) :: term()
-    @doc """
-    Executes base payload.
-
-    iex> Anthropic.base_payload(arg_1)
-    result
-
-    iex> Anthropic.base_payload(arg_2)
-    result
-
-    iex> Anthropic.base_payload(arg_3)
-    result
-    """
     def base_payload(p) do
       %{"prompt" => prompt(p), "options" => p.policy}
     end
 
     @spec prompt(term()) :: term()
-    @doc """
-    Executes prompt.
-
-    iex> Anthropic.prompt(arg_1)
-    result
-
-    iex> Anthropic.prompt(arg_2)
-    result
-
-    iex> Anthropic.prompt(arg_3)
-    result
-    """
     def prompt(p) do
       p.input.system <> "\n\n" <> render_user(p.input.user, p.input.vars)
     end
 
     @spec render_user(term(), term()) :: term()
-    @doc """
-    Executes render user.
-
-    iex> Anthropic.render_user(arg_1, arg_1)
-    result
-
-    iex> Anthropic.render_user(arg_2, arg_2)
-    result
-
-    iex> Anthropic.render_user(arg_3, arg_3)
-    result
-    """
     def render_user(tpl, vars) do
       Enum.reduce(vars, tpl, fn {k, v}, acc ->
         String.replace(acc, "<#{k}>", to_string(v))
@@ -225,18 +153,6 @@ defmodule PrismaticClaude.Runtime.Adapter do
     end
 
     @spec call(term()) :: term()
-    @doc """
-    Executes call.
-
-    iex> Anthropic.call(arg_1)
-    result
-
-    iex> Anthropic.call(arg_2)
-    result
-
-    iex> Anthropic.call(arg_3)
-    result
-    """
     def call(req) do
       %{"output" => "[LOCAL] " <> String.slice(req.payload["prompt"], 0, 80)}
     end
@@ -346,18 +262,6 @@ defmodule PrismaticClaude.Runtime.Adapter do
 
   # ========== HTTP helper (Finch) ==========
   @spec http_post_json(term(), term(), term()) :: term()
-  @doc """
-  Executes http post json.
-
-    iex> Anthropic.http_post_json("https://example.com/1", arg_1, arg_1)
-    result
-
-    iex> Anthropic.http_post_json("https://example.com/2", arg_2, arg_2)
-    result
-
-    iex> Anthropic.http_post_json("https://example.com/3", arg_3, arg_3)
-    result
-  """
   def http_post_json(url, payload, extra_headers \\ []) do
     body = Jason.encode!(payload)
     headers = [{"content-type", "application/json"} | extra_headers]

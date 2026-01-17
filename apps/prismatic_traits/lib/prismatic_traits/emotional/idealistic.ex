@@ -126,9 +126,9 @@ defmodule PrismaticTraits.Emotional.Idealistic do
 
   @impl true
   def prompt_instructions(state) do
-    optimism = Map.get(state, :optimism, 0.9)
+    _optimism = Map.get(state, :optimism, 0.9)
     _visionary_thinking = Map.get(state, :visionary_thinking, 0.85)
-    resilience = Map.get(state, :resilience, 0.7)
+    _resilience = Map.get(state, :resilience, 0.7)
 
     """
     Express idealism by embracing future possibilities and maintaining a positive outlook.

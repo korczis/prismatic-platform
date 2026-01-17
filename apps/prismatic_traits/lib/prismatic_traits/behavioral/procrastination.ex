@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.Procrastination do
 
   @impl true
   def prompt_instructions(state) do
-    task_aversion = Map.get(state, :task_aversion, 0.6)
-    urgency_response = Map.get(state, :urgency_response, 0.7)
+    _task_aversion = Map.get(state, :task_aversion, 0.6)
+    _urgency_response = Map.get(state, :urgency_response, 0.7)
 
     """
     Reflect on procrastination tendencies by focusing on the challenges of motivation and decision-making.

@@ -158,18 +158,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
 
   @impl Source
   @spec search(Ecto.Query.t(), list()) :: term()
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search(arg_3, arg_3)
-    result
-  """
   def search(query, opts \\ []) do
     jurisdiction = Keyword.get(opts, :jurisdiction, "cz")
     case_type = Keyword.get(opts, :case_type)
@@ -199,18 +187,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
 
   @impl Source
   @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets details given source id.
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_details("id_1", arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_details("id_2", arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_details("id_3", arg_3)
-    {:ok, result}
-  """
   def get_details(source_id, _opts \\ []) do
     case String.split(source_id, "/", parts: 2) do
       [jurisdiction, case_number] ->
@@ -284,18 +260,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
   - `{:error, reason}` - Error details
   """
   @spec search_by_party(String.t(), keyword()) :: {:ok, [court_case()]} | {:error, term()}
-  @doc """
-  Executes search by party.
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_party("name_1", arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_party("name_2", arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_party("name_3", arg_3)
-    result
-  """
   def search_by_party(party_name, opts \\ []) do
     jurisdiction = Keyword.get(opts, :jurisdiction, "cz")
     case_type = Keyword.get(opts, :case_type)
@@ -322,18 +286,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
   - `{:error, reason}` - Error details
   """
   @spec get_case(String.t(), String.t()) :: {:ok, court_case()} | {:error, term()}
-  @doc """
-  Gets case given jurisdiction and given case number.
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case(arg_1, 10)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case(arg_2, 20)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case(arg_3, 30)
-    {:ok, result}
-  """
   def get_case(jurisdiction, case_number) do
     case jurisdiction do
       "cz" -> get_czech_case(case_number)
@@ -357,18 +309,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
   - `{:error, reason}` - Error details
   """
   @spec search_by_case_number(String.t(), keyword()) :: {:ok, court_case()} | {:error, term()}
-  @doc """
-  Executes search by case number.
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_case_number(10, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_case_number(20, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.search_by_case_number(30, arg_3)
-    result
-  """
   def search_by_case_number(case_number, opts \\ []) do
     jurisdiction = Keyword.get(opts, :jurisdiction, "cz")
     get_case(jurisdiction, case_number)
@@ -388,18 +328,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
   - `{:error, reason}` - Error details
   """
   @spec get_case_timeline(String.t(), String.t()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets case timeline given jurisdiction and given case number.
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case_timeline(arg_1, 10)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case_timeline(arg_2, 20)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_case_timeline(arg_3, 30)
-    {:ok, result}
-  """
   def get_case_timeline(jurisdiction, case_number) do
     with {:ok, court_case} <- get_case(jurisdiction, case_number) do
       # Build timeline from case data
@@ -431,18 +359,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CourtRecords do
   - `{:error, reason}` - Error details
   """
   @spec get_legal_history(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets legal history given entity identifier.
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_legal_history("id_1", arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_legal_history("id_2", arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CourtRecords.get_legal_history("id_3", arg_3)
-    {:ok, result}
-  """
   def get_legal_history(entity_identifier, opts \\ []) do
     jurisdiction = Keyword.get(opts, :jurisdiction, "cz")
 

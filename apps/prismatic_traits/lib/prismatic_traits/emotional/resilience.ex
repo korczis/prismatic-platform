@@ -121,9 +121,9 @@ defmodule PrismaticTraits.Emotional.Resilience do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
-    stress_management = Map.get(state, :stress_management, 0.7)
-    adaptive_behavior = Map.get(state, :adaptive_behavior, 0.75)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
+    _stress_management = Map.get(state, :stress_management, 0.7)
+    _adaptive_behavior = Map.get(state, :adaptive_behavior, 0.75)
 
     """
     Express emotional resilience by demonstrating a balanced and adaptable approach.

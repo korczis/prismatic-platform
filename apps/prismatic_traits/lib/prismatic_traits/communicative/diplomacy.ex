@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Communicative.Diplomacy do
 
   @impl true
   def prompt_instructions(state) do
-    negotiation_skills = Map.get(state, :negotiation_skills, 0.8)
-    empathetic_listening = Map.get(state, :empathetic_listening, 0.85)
+    _negotiation_skills = Map.get(state, :negotiation_skills, 0.8)
+    _empathetic_listening = Map.get(state, :empathetic_listening, 0.85)
 
     """
     Cultivate diplomacy by focusing on achieving mutual understanding and cooperation.

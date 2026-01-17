@@ -125,10 +125,10 @@ defmodule PrismaticTraits.Communicative.Assertive do
 
   @impl true
   def prompt_instructions(state) do
-    confidence_level = Map.get(state, :confidence_level, 0.8)
+    _confidence_level = Map.get(state, :confidence_level, 0.8)
     _clarity_in_speech = Map.get(state, :clarity_in_speech, 0.75)
-    emotional_control = Map.get(state, :emotional_control, 0.7)
-    initiative_in_discussion = Map.get(state, :initiative_in_discussion, 0.85)
+    _emotional_control = Map.get(state, :emotional_control, 0.7)
+    _initiative_in_discussion = Map.get(state, :initiative_in_discussion, 0.85)
 
     """
     Express assertiveness by focusing on direct and confident communication.

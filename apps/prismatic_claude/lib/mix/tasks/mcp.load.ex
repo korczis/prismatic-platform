@@ -27,18 +27,6 @@ defmodule Mix.Tasks.Mcp.Load do
 
   @impl Mix.Task
   @spec run(term()) :: term()
-  @doc """
-  Executes run.
-
-    iex> Mix.Tasks.Mcp.Load.run(arg_1)
-    result
-
-    iex> Mix.Tasks.Mcp.Load.run(arg_2)
-    result
-
-    iex> Mix.Tasks.Mcp.Load.run(arg_3)
-    result
-  """
   def run(args) do
     Mix.Task.run("app.start")
 

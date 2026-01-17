@@ -160,18 +160,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Creates a changeset for a session collaboration.
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.changeset(arg_3, %{})
-    result
-  """
   def changeset(session_collaboration, attrs) do
     session_collaboration
     |> cast(attrs, [
@@ -377,18 +365,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Creates a new session collaboration.
   """
   @spec create(map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Executes create.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.create(arg_1)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.create(arg_2)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.create(arg_3)
-    result
-  """
   def create(attrs \\ %{}) do
     attrs = Map.put_new(attrs, :started_at, DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second))
 
@@ -401,18 +377,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Updates an existing session collaboration.
   """
   @spec update(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Executes update.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.update(match_1, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.update(match_2, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.update(match_3, %{})
-    result
-  """
   def update(%__MODULE__{} = collaboration, attrs) do
     collaboration
     |> changeset(attrs)
@@ -423,18 +387,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Deletes a session collaboration.
   """
   @spec delete(t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Executes delete.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.delete(match_1)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.delete(match_2)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.delete(match_3)
-    result
-  """
   def delete(%__MODULE__{} = collaboration) do
     Repo.delete(collaboration)
   end
@@ -451,18 +403,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Gets a session collaboration by session ID.
   """
   @spec get_by_session_id(String.t()) :: t() | nil
-  @doc """
-  Gets by session id given session id.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.get_by_session_id("id_1")
-    {:ok, result}
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.get_by_session_id("id_2")
-    {:ok, result}
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.get_by_session_id("id_3")
-    {:ok, result}
-  """
   def get_by_session_id(session_id) do
     Repo.get_by(__MODULE__, session_id: session_id)
   end
@@ -481,18 +421,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Lists collaborations involving a specific user.
   """
   @spec list_by_participant(String.t()) :: [t()]
-  @doc """
-  Lists by participant given user id.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.list_by_participant("id_1")
-    [...]
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.list_by_participant("id_2")
-    [...]
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.list_by_participant("id_3")
-    [...]
-  """
   def list_by_participant(user_id) do
     from(c in __MODULE__, where: ^user_id in c.participants)
     |> order_by([c], desc: c.started_at)
@@ -503,18 +431,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Adds an edit event to the collaboration.
   """
   @spec add_edit(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Adds edit given edit event.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.add_edit(match_1, arg_1)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.add_edit(match_2, arg_2)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.add_edit(match_3, arg_3)
-    result
-  """
   def add_edit(%__MODULE__{} = collaboration, edit_event) do
     now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
@@ -539,18 +455,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Updates cursor position for a user.
   """
   @spec update_cursor(t(), String.t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Updates cursor given user id and given cursor data.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.update_cursor(match_1, "id_1", arg_1)
-    {:ok, updated}
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.update_cursor(match_2, "id_2", arg_2)
-    {:ok, updated}
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.update_cursor(match_3, "id_3", arg_3)
-    {:ok, updated}
-  """
   def update_cursor(%__MODULE__{} = collaboration, user_id, cursor_data) do
     now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
@@ -577,18 +481,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Adds a collaborative decision proposal.
   """
   @spec propose_decision(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Executes propose decision.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.propose_decision(match_1, arg_1)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.propose_decision(match_2, arg_2)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.propose_decision(match_3, arg_3)
-    result
-  """
   def propose_decision(%__MODULE__{} = collaboration, decision_data) do
     now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
@@ -640,18 +532,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Finalizes a decision based on votes.
   """
   @spec finalize_decision(t(), String.t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Executes finalize decision.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.finalize_decision(match_1, "id_1")
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.finalize_decision(match_2, "id_2")
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.finalize_decision(match_3, "id_3")
-    result
-  """
   def finalize_decision(%__MODULE__{} = collaboration, decision_id) do
     now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
@@ -687,18 +567,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Adds an annotation/comment to a section.
   """
   @spec add_annotation(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Adds annotation given annotation data.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.add_annotation(match_1, arg_1)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.add_annotation(match_2, arg_2)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.add_annotation(match_3, arg_3)
-    result
-  """
   def add_annotation(%__MODULE__{} = collaboration, annotation_data) do
     now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
@@ -772,18 +640,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Unlocks a session section.
   """
   @spec unlock_section(t(), String.t(), String.t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Executes unlock section.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.unlock_section(match_1, arg_1, "id_1")
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.unlock_section(match_2, arg_2, "id_2")
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.unlock_section(match_3, arg_3, "id_3")
-    result
-  """
   def unlock_section(%__MODULE__{} = collaboration, section, user_id) do
     updated_locks =
       Enum.reject(collaboration.section_locks, fn lock ->
@@ -802,18 +658,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Records a conflict detected during synchronization.
   """
   @spec add_conflict(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Adds conflict given conflict data.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.add_conflict(match_1, arg_1)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.add_conflict(match_2, arg_2)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.add_conflict(match_3, arg_3)
-    result
-  """
   def add_conflict(%__MODULE__{} = collaboration, conflict_data) do
     now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
@@ -839,18 +683,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Resolves a conflict with merge strategy.
   """
   @spec resolve_conflict(t(), String.t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Executes resolve conflict.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.resolve_conflict(match_1, "id_1", arg_1)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.resolve_conflict(match_2, "id_2", arg_2)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.resolve_conflict(match_3, "id_3", arg_3)
-    result
-  """
   def resolve_conflict(%__MODULE__{} = collaboration, conflict_id, resolution_data) do
     now = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
 
@@ -883,18 +715,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Updates merged session content.
   """
   @spec update_merged_content(t(), map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Updates merged content given content updates.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.update_merged_content(match_1, ~D[2024-01-01])
-    {:ok, updated}
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.update_merged_content(match_2, ~D[2024-01-02])
-    {:ok, updated}
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.update_merged_content(match_3, ~D[2024-01-03])
-    {:ok, updated}
-  """
   def update_merged_content(%__MODULE__{} = collaboration, content_updates) do
     updated_content = Map.merge(collaboration.merged_content, content_updates)
 
@@ -911,18 +731,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Ends a collaboration session.
   """
   @spec end_collaboration(t(), String.t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Executes end collaboration.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.end_collaboration(match_1, arg_1)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.end_collaboration(match_2, arg_2)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.end_collaboration(match_3, arg_3)
-    result
-  """
   def end_collaboration(%__MODULE__{} = collaboration, final_status \\ "completed") do
     collaboration
     |> changeset(%{
@@ -936,18 +744,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Calculates and updates consensus score based on decisions.
   """
   @spec calculate_consensus_score(t()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
-  @doc """
-  Calculates consensus score.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.calculate_consensus_score(match_1)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.calculate_consensus_score(match_2)
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.calculate_consensus_score(match_3)
-    result
-  """
   def calculate_consensus_score(%__MODULE__{} = collaboration) do
     score =
       if collaboration.decision_count > 0 do
@@ -978,18 +774,6 @@ defmodule PrismaticIrPvm.Schemas.SessionCollaboration do
   Gets collaboration statistics.
   """
   @spec get_stats(t()) :: map()
-  @doc """
-  Gets stats.
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.get_stats(match_1)
-    {:ok, result}
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.get_stats(match_2)
-    {:ok, result}
-
-    iex> PrismaticIrPvm.Schemas.SessionCollaboration.get_stats(match_3)
-    {:ok, result}
-  """
   def get_stats(%__MODULE__{} = collaboration) do
     duration =
       if collaboration.started_at and collaboration.ended_at do

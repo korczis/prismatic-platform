@@ -59,18 +59,6 @@ defmodule PrismaticIrPvm.Schemas.IRCase do
   Creates a changeset for creating or updating an IR case.
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticIrPvm.Schemas.IRCase.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.IRCase.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.IRCase.changeset(arg_3, %{})
-    result
-  """
   def changeset(ir_case, attrs) do
     ir_case
     |> cast(attrs, [

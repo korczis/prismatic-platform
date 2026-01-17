@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.AdaptiveResilience do
   This trait reflects a tendency toward flexibility, resourcefulness, and influences how individuals navigate stress, overcome setbacks, and embrace change.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `stress_management` - Stress management (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
-  - `adaptability` - Adaptability (0.0 to 1.0)
-  - `innovation_initiatives` - Innovation initiatives (0.0 to 1.0)Adaptive resilience represents the cognitive capacity to recover from setbacks and adapt to new situations. Individuals with this trait demonstrate flexibility in thinking, resourcefulness in problem-solving, and an ability to maintain composure under stress. It influences behaviors such as seeking innovative solutions, embracing change, and maintaining optimism in challenging scenarios.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.AdaptiveResilience do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.7)
-    adaptability = Map.get(state, :adaptability, 0.8)
+    _stress_management = Map.get(state, :stress_management, 0.7)
+    _adaptability = Map.get(state, :adaptability, 0.8)
     # Not directly used in the prompt
     _problem_solving = Map.get(state, :problem_solving, 0.7)
 

@@ -171,8 +171,14 @@ defmodule Mix.Tasks.Quantum.Optimize do
 
     # Analyze application start time
     {start_time_us, _} = :timer.tc(fn ->
-      # Simulate application startup analysis
-      task = Task.async(fn -> Process.sleep(100) end)  # Async simulation
+      # Simulate application startup analysis with non-blocking delay
+      task = Task.async(fn ->
+        receive do
+        after
+          100 -> :ok
+        end
+      end)
+
       Task.await(task, 200)
     end)
 

@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.Adaptive do
 
   @impl true
   @doc """
-  Handles the learn_new_info event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Adaptive{}
-    iex> event = %{type: :learn_new_info}
-    iex> updated_state = PrismaticTraits.Cognitive.Adaptive.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Adaptive)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.Adaptive do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    flexibility = Map.get(state, :flexibility, 0.8)
-    open_mindedness = Map.get(state, :open_mindedness, 0.75)
+    _flexibility = Map.get(state, :flexibility, 0.8)
+    _open_mindedness = Map.get(state, :open_mindedness, 0.75)
 
     """
     Express adaptability by focusing on flexible and open-minded perspectives.

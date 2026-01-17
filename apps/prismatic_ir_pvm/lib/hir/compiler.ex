@@ -79,18 +79,6 @@ defmodule HIR.Compiler do
   Returns `{:ok, mir_plan}` or `{:error, reason}`.
   """
   @spec compile_to_mir(Workflow.t()) :: {:ok, Plan.t()} | {:error, String.t()}
-  @doc """
-  Executes compile to mir.
-
-    iex> HIR.Compiler.compile_to_mir(match_1)
-    result
-
-    iex> HIR.Compiler.compile_to_mir(match_2)
-    result
-
-    iex> HIR.Compiler.compile_to_mir(match_3)
-    result
-  """
   def compile_to_mir(%Workflow{} = workflow) do
     Logger.info("Compiling HIR to MIR: #{workflow.id} (strategy: #{workflow.strategy})")
 

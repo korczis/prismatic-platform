@@ -120,8 +120,8 @@ defmodule PrismaticTraits.Social.Spontaneity do
 
   @impl true
   def prompt_instructions(state) do
-    improvisational_skills = Map.get(state, :improvisational_skills, 0.8)
-    social_engagement = Map.get(state, :social_engagement, 0.75)
+    _improvisational_skills = Map.get(state, :improvisational_skills, 0.8)
+    _social_engagement = Map.get(state, :social_engagement, 0.75)
 
     """
     Embody spontaneity by embracing the unexpected and reacting with flair.

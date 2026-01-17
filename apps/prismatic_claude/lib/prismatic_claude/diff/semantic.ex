@@ -32,18 +32,6 @@ defmodule PrismaticClaude.Diff.Semantic do
   - `{:error, reason}` - invalid input
   """
   @spec merge(base :: map(), current :: map(), patch :: map()) :: diff_result()
-  @doc """
-  Executes merge.
-
-    iex> PrismaticClaude.Diff.Semantic.merge(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Diff.Semantic.merge(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Diff.Semantic.merge(arg_3, arg_3, arg_3)
-    result
-  """
   def merge(base, current, patch) when is_map(base) and is_map(current) and is_map(patch) do
     base_to_current = diff(base, current)
     base_to_patch = diff(base, patch)
@@ -71,18 +59,6 @@ defmodule PrismaticClaude.Diff.Semantic do
   Returns list of operations: `[{:add | :remove | :replace, path, value}]`
   """
   @spec diff(old :: map(), new :: map()) :: list({atom(), String.t(), term()})
-  @doc """
-  Executes diff.
-
-    iex> PrismaticClaude.Diff.Semantic.diff(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Diff.Semantic.diff(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Diff.Semantic.diff(arg_3, arg_3)
-    result
-  """
   def diff(old, new) when is_map(old) and is_map(new) do
     all_keys = MapSet.union(MapSet.new(Map.keys(old)), MapSet.new(Map.keys(new)))
 
@@ -114,18 +90,6 @@ defmodule PrismaticClaude.Diff.Semantic do
   Applies list of patch operations to base map.
   """
   @spec apply_patches(base :: map(), patches :: list({atom(), String.t(), term()})) :: map()
-  @doc """
-  Executes apply patches.
-
-    iex> PrismaticClaude.Diff.Semantic.apply_patches(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Diff.Semantic.apply_patches(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Diff.Semantic.apply_patches(arg_3, arg_3)
-    result
-  """
   def apply_patches(base, patches) when is_map(base) and is_list(patches) do
     Enum.reduce(patches, base, fn {op, path, val}, acc ->
       apply_single_patch(acc, op, path, val)
@@ -138,18 +102,6 @@ defmodule PrismaticClaude.Diff.Semantic do
   Returns human-readable representation of changes.
   """
   @spec preview(base :: map(), patches :: list({atom(), String.t(), term()})) :: String.t()
-  @doc """
-  Executes preview.
-
-    iex> PrismaticClaude.Diff.Semantic.preview(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Diff.Semantic.preview(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Diff.Semantic.preview(arg_3, arg_3)
-    result
-  """
   def preview(base, patches) when is_map(base) and is_list(patches) do
     patches
     |> Enum.map(fn {op, path, val} ->

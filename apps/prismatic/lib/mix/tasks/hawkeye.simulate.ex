@@ -10,6 +10,8 @@
 #   mix hawkeye.simulate --stop          # Stop simulation
 
 defmodule Mix.Tasks.Hawkeye.Simulate do
+  @compile {:no_warn_undefined, [Prismatic.VisitorIntelligence.Broadway.Pipeline]}
+
   @moduledoc """
   HAWKEYE Visitor Tracking Simulation
 

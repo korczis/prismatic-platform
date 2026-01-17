@@ -119,10 +119,10 @@ defmodule PrismaticTraits.Emotional.Dependability do
 
   @impl true
   def prompt_instructions(state) do
-    commitment_to_responsibilities = Map.get(state, :commitment_to_responsibilities, 0.85)
+    _commitment_to_responsibilities = Map.get(state, :commitment_to_responsibilities, 0.85)
     _emotional_stability = Map.get(state, :emotional_stability, 0.9)
-    communication_clarity = Map.get(state, :communication_clarity, 0.8)
-    trust_building = Map.get(state, :trust_building, 0.88)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.8)
+    _trust_building = Map.get(state, :trust_building, 0.88)
     _consistency_in_actions = Map.get(state, :consistency_in_actions, 0.87)
 
     """

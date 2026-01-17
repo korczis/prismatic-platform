@@ -126,9 +126,9 @@ defmodule PrismaticTraits.Social.Traditionalism do
 
   @impl true
   def prompt_instructions(state) do
-    cultural_adherence = Map.get(state, :cultural_adherence, 0.8)
-    change_resistance = Map.get(state, :change_resistance, 0.85)
-    authority_respect = Map.get(state, :authority_respect, 0.9)
+    _cultural_adherence = Map.get(state, :cultural_adherence, 0.8)
+    _change_resistance = Map.get(state, :change_resistance, 0.85)
+    _authority_respect = Map.get(state, :authority_respect, 0.9)
 
     """
     Express traditionalism by reinforcing cultural values and continuity.

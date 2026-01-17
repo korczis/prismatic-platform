@@ -98,20 +98,6 @@ defmodule PrismaticTraits.Cognitive.Curiosity do
 
   @impl true
   @doc """
-  Handles the new_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Curiosity{}
-    iex> event = %{type: :new_information}
-    iex> updated_state = PrismaticTraits.Cognitive.Curiosity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Curiosity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -129,8 +115,8 @@ defmodule PrismaticTraits.Cognitive.Curiosity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    inquiry_drive = Map.get(state, :inquiry_drive, 0.85)
-    openness_to_experience = Map.get(state, :openness_to_experience, 0.9)
+    _inquiry_drive = Map.get(state, :inquiry_drive, 0.85)
+    _openness_to_experience = Map.get(state, :openness_to_experience, 0.9)
 
     """
     Demonstrate a high level of curiosity by actively seeking out new knowledge and ideas.

@@ -55,18 +55,6 @@ defmodule PrismaticCore.Agent.Metadata do
   Puts metadata for a given agent id.
   """
   @spec put(term(), term()) :: term()
-  @doc """
-  Executes put.
-
-    iex> PrismaticCore.Agent.Metadata.put("id_1", arg_1)
-    result
-
-    iex> PrismaticCore.Agent.Metadata.put("id_2", arg_2)
-    result
-
-    iex> PrismaticCore.Agent.Metadata.put("id_3", arg_3)
-    result
-  """
   def put(agent_id, metadata) do
     ensure_table!()
     :ets.insert(@table, {agent_id, metadata})
@@ -78,18 +66,6 @@ defmodule PrismaticCore.Agent.Metadata do
   Returns {:ok, metadata} if found, :error if not found.
   """
   @spec get(term()) :: {:ok, term()} | :error
-  @doc """
-  Executes get.
-
-    iex> PrismaticCore.Agent.Metadata.get("id_1")
-    result
-
-    iex> PrismaticCore.Agent.Metadata.get("id_2")
-    result
-
-    iex> PrismaticCore.Agent.Metadata.get("id_3")
-    result
-  """
   def get(agent_id) do
     ensure_table!()
     case :ets.lookup(@table, agent_id) do
@@ -102,18 +78,6 @@ defmodule PrismaticCore.Agent.Metadata do
   Deletes metadata for a given agent id.
   """
   @spec delete(term()) :: term()
-  @doc """
-  Executes delete.
-
-    iex> PrismaticCore.Agent.Metadata.delete("id_1")
-    result
-
-    iex> PrismaticCore.Agent.Metadata.delete("id_2")
-    result
-
-    iex> PrismaticCore.Agent.Metadata.delete("id_3")
-    result
-  """
   def delete(agent_id) do
     ensure_table!()
     :ets.delete(@table, agent_id)

@@ -125,10 +125,10 @@ defmodule PrismaticTraits.Behavioral.Sociable do
 
   @impl true
   def prompt_instructions(state) do
-    communication_effectiveness = Map.get(state, :communication_effectiveness, 0.75)
-    relationship_building = Map.get(state, :relationship_building, 0.8)
-    empathy_expression = Map.get(state, :empathy_expression, 0.7)
-    collaborative_work = Map.get(state, :collaborative_work, 0.85)
+    _communication_effectiveness = Map.get(state, :communication_effectiveness, 0.75)
+    _relationship_building = Map.get(state, :relationship_building, 0.8)
+    _empathy_expression = Map.get(state, :empathy_expression, 0.7)
+    _collaborative_work = Map.get(state, :collaborative_work, 0.85)
 
     """
     To express sociability, aim to maximize engagement and connection in your interactions.

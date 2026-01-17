@@ -97,18 +97,6 @@ defmodule PVM.Scheduler.CostBudget do
 
   """
   @spec new(budget_config()) :: {:ok, t()} | {:error, term()}
-  @doc """
-  Executes new.
-
-    iex> PVM.Scheduler.CostBudget.new(arg_1)
-    result
-
-    iex> PVM.Scheduler.CostBudget.new(arg_2)
-    result
-
-    iex> PVM.Scheduler.CostBudget.new(arg_3)
-    result
-  """
   def new(config \\ %{}) do
     with :ok <- validate_config(config) do
       now = DateTime.utc_now() |> DateTime.truncate(:second)
@@ -192,18 +180,6 @@ defmodule PVM.Scheduler.CostBudget do
   Updates the budget with the actual costs incurred.
   """
   @spec record_cost(t(), map()) :: {:ok, t()}
-  @doc """
-  Executes record cost.
-
-    iex> PVM.Scheduler.CostBudget.record_cost(match_1, arg_1)
-    result
-
-    iex> PVM.Scheduler.CostBudget.record_cost(match_2, arg_2)
-    result
-
-    iex> PVM.Scheduler.CostBudget.record_cost(match_3, arg_3)
-    result
-  """
   def record_cost(%__MODULE__{} = budget, actual_cost) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -222,18 +198,6 @@ defmodule PVM.Scheduler.CostBudget do
   Calculates the remaining budget as a percentage (0.0 - 1.0).
   """
   @spec remaining_percentage(t()) :: %{financial: float(), compute: float(), time: float()}
-  @doc """
-  Executes remaining percentage.
-
-    iex> PVM.Scheduler.CostBudget.remaining_percentage(match_1)
-    result
-
-    iex> PVM.Scheduler.CostBudget.remaining_percentage(match_2)
-    result
-
-    iex> PVM.Scheduler.CostBudget.remaining_percentage(match_3)
-    result
-  """
   def remaining_percentage(%__MODULE__{} = budget) do
     %{
       financial: calculate_remaining(budget.financial_limit, budget.financial_spent),
@@ -250,18 +214,6 @@ defmodule PVM.Scheduler.CostBudget do
   - High cost relative to remaining budget: Lower priority (down to 0.5x)
   """
   @spec calculate_priority_modifier(t(), Estimate.t()) :: float()
-  @doc """
-  Calculates priority modifier.
-
-    iex> PVM.Scheduler.CostBudget.calculate_priority_modifier(match_1, match_1)
-    result
-
-    iex> PVM.Scheduler.CostBudget.calculate_priority_modifier(match_2, match_2)
-    result
-
-    iex> PVM.Scheduler.CostBudget.calculate_priority_modifier(match_3, match_3)
-    result
-  """
   def calculate_priority_modifier(%__MODULE__{} = budget, %Estimate{} = estimate) do
     _remaining = remaining_percentage(budget)
 
@@ -302,18 +254,6 @@ defmodule PVM.Scheduler.CostBudget do
   by cost-efficiency (lowest cost-to-value ratio first).
   """
   @spec reorder_by_cost_efficiency(t(), [{term(), Estimate.t()}]) :: [{term(), Estimate.t()}]
-  @doc """
-  Executes reorder by cost efficiency.
-
-    iex> PVM.Scheduler.CostBudget.reorder_by_cost_efficiency(match_1, arg_1)
-    result
-
-    iex> PVM.Scheduler.CostBudget.reorder_by_cost_efficiency(match_2, arg_2)
-    result
-
-    iex> PVM.Scheduler.CostBudget.reorder_by_cost_efficiency(match_3, arg_3)
-    result
-  """
   def reorder_by_cost_efficiency(%__MODULE__{} = budget, instruction_estimates) do
     instruction_estimates
     |> Enum.map(fn {instruction, estimate} ->
@@ -329,18 +269,6 @@ defmodule PVM.Scheduler.CostBudget do
   Gets a summary of the current budget status.
   """
   @spec status(t()) :: map()
-  @doc """
-  Executes status.
-
-    iex> PVM.Scheduler.CostBudget.status(match_1)
-    result
-
-    iex> PVM.Scheduler.CostBudget.status(match_2)
-    result
-
-    iex> PVM.Scheduler.CostBudget.status(match_3)
-    result
-  """
   def status(%__MODULE__{} = budget) do
     remaining = remaining_percentage(budget)
     elapsed_ms = DateTime.diff(DateTime.utc_now(), budget.created_at, :millisecond)

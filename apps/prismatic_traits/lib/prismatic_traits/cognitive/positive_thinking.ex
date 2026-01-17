@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.PositiveThinking do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.PositiveThinking{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.PositiveThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PositiveThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.PositiveThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    resilience_under_pressure = Map.get(state, :resilience_under_pressure, 0.7)
-    motivation_maintenance = Map.get(state, :motivation_maintenance, 0.7)
+    _resilience_under_pressure = Map.get(state, :resilience_under_pressure, 0.7)
+    _motivation_maintenance = Map.get(state, :motivation_maintenance, 0.7)
 
     """
     Express positive_thinking by focusing on constructive outcomes and maintaining a hopeful perspective.

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.DecisionMaking do
 
   @impl true
   @doc """
-  Handles the new_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DecisionMaking{}
-    iex> event = %{type: :new_information}
-    iex> updated_state = PrismaticTraits.Cognitive.DecisionMaking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DecisionMaking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,9 +120,9 @@ defmodule PrismaticTraits.Cognitive.DecisionMaking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.75)
-    strategic_planning = Map.get(state, :strategic_planning, 0.7)
-    adaptability = Map.get(state, :adaptability, 0.65)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.75)
+    _strategic_planning = Map.get(state, :strategic_planning, 0.7)
+    _adaptability = Map.get(state, :adaptability, 0.65)
 
     """
     Express decision-making by focusing on strategic foresight and adaptability.

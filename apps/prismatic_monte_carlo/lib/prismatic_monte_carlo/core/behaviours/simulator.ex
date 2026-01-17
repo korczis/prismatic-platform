@@ -423,18 +423,6 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
   Map with statistics.
   """
   @spec default_summarize([number()]) :: map()
-  @doc """
-  Executes default summarize.
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Simulator.default_summarize(arg_3)
-    result
-  """
   def default_summarize([]), do: %{count: 0, mean: nil, std_dev: nil}
 
   def default_summarize(results) do
@@ -720,9 +708,11 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Simulator do
             end)
           end
 
+        # Use bounded timeout (10 minutes) for parallel simulations instead of :infinity
+        # This prevents indefinite hangs while allowing for long-running simulations
         results =
           tasks
-          |> Task.await_many(:infinity)
+          |> Task.await_many(600_000)
           |> List.flatten()
 
         summary =

@@ -248,18 +248,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.Ares do
   Get VAT information by DIČ (tax identification number).
   """
   @spec get_vat_info(String.t()) :: {:ok, map()} | {:error, Source.error_reason()}
-  @doc """
-  Gets vat info given dic.
-
-    iex> PrismaticOsintSources.Adapters.Czech.Ares.get_vat_info(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.Ares.get_vat_info(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.Ares.get_vat_info(arg_3)
-    {:ok, result}
-  """
   def get_vat_info(dic) when is_binary(dic) do
     Logger.info("Fetching VAT info for DIČ: #{dic}")
 

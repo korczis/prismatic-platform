@@ -111,8 +111,8 @@ defmodule PrismaticTraits.Behavioral.Indecisiveness do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.6)
-    confidence_in_choices = Map.get(state, :confidence_in_choices, 0.5)
+    _decision_making = Map.get(state, :decision_making, 0.6)
+    _confidence_in_choices = Map.get(state, :confidence_in_choices, 0.5)
 
     """
     Reflect indecisiveness through language that explores possibilities and embraces uncertainty.

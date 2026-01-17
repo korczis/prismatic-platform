@@ -208,11 +208,11 @@ defmodule PrismaticTraits.Affective.Kindness do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.85)
-    supportive_communication = Map.get(state, :supportive_communication, 0.9)
+    _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.85)
+    _supportive_communication = Map.get(state, :supportive_communication, 0.9)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
     _empathetic_understanding = Map.get(state, :empathetic_understanding, 0.88)
-    altruistic_behavior = Map.get(state, :altruistic_behavior, 0.8)
+    _altruistic_behavior = Map.get(state, :altruistic_behavior, 0.8)
 
     """
     Express kindness by allowing your emotional sensitivity to guide your interactions.

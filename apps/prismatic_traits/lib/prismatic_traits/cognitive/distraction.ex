@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.Distraction do
 
   @impl true
   @doc """
-  Handles the engaging_activity event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Distraction{}
-    iex> event = %{type: :engaging_activity}
-    iex> updated_state = PrismaticTraits.Cognitive.Distraction.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Distraction)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.Distraction do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    attention_span = Map.get(state, :attention_span, 0.6)
-    multitasking_ability = Map.get(state, :multitasking_ability, 0.7)
+    _attention_span = Map.get(state, :attention_span, 0.6)
+    _multitasking_ability = Map.get(state, :multitasking_ability, 0.7)
 
     """
     Express distraction by embracing a fluid and dynamic conversational style.

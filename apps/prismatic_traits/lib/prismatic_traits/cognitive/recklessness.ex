@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Recklessness do
 
   @impl true
   @doc """
-  Handles the high_risk_scenario event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Recklessness{}
-    iex> event = %{type: :high_risk_scenario}
-    iex> updated_state = PrismaticTraits.Cognitive.Recklessness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Recklessness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,9 +120,9 @@ defmodule PrismaticTraits.Cognitive.Recklessness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    impulsivity = Map.get(state, :impulsivity, 0.75)
-    risk_appetite = Map.get(state, :risk_appetite, 0.8)
-    foresight = Map.get(state, :foresight, 0.5)
+    _impulsivity = Map.get(state, :impulsivity, 0.75)
+    _risk_appetite = Map.get(state, :risk_appetite, 0.8)
+    _foresight = Map.get(state, :foresight, 0.5)
     _adaptability = Map.get(state, :adaptability, 0.7)
     _decision_speed = Map.get(state, :decision_speed, 0.85)
 

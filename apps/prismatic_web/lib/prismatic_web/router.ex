@@ -1,6 +1,7 @@
 defmodule PrismaticWeb.Router do
   use PrismaticWeb, :router
 
+  alias Api.V1.CreditWebhookController
   alias OpenApiSpex.Plug.PutApiSpec
   alias OpenApiSpex.Plug.RenderSpec
   alias PrismaticWeb.Plugs.APIAuth
@@ -14,6 +15,26 @@ defmodule PrismaticWeb.Router do
   alias PrismaticWeb.Plugs.RequireAuthenticatedUser
   alias PrismaticWeb.Plugs.TrackingKeyAuth
   alias PrismaticWeb.Plugs.VisitorIntelligenceRateLimit
+
+  # Pipeline for Trait Modality Browser
+  pipeline :trait_modality_browser do
+    plug :accepts, ["json"]
+    plug OpenApiSpex.Plug.PutApiSpec, module: PrismaticWeb.ApiSpecs.TraitModalityBrowserSpec
+  end
+
+  scope "/api/browser/traits-modalities", PrismaticWeb do
+    pipe_through :trait_modality_browser
+
+    get "/traits", TraitModalityBrowserController, :index_traits
+    get "/modalities", TraitModalityBrowserController, :index_modalities
+    get "/categories", TraitModalityBrowserController, :index_categories
+  end
+
+  scope "/browser/traits-modalities" do
+    pipe_through :trait_modality_browser
+    get "/", OpenApiSpex.Plug.SwaggerUI, path: "/api/browser/traits-modalities/openapi"
+    get "/openapi", OpenApiSpex.Plug.RenderSpec, []
+  end
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -312,9 +333,8 @@ defmodule PrismaticWeb.Router do
     # HAWKEYE HEADLESS MODE - All UI routes removed per HEADLESS_ARCHITECTURE.md
     # API-only backend service - no UI components
     # See /api/v1/visitor-intelligence/* for API endpoints
+    # NOTE: Root "/" route handled by LandingController above (UI_PREVIEW mode)
 
-    # Root route - redirect to API documentation
-    get "/", PageController, :index
     get "/visitors", PageController, :visitors_redirect
 
     # Health check endpoint for deployment monitoring (less strict rate limiting)
@@ -1392,8 +1412,8 @@ defmodule PrismaticWeb.Router do
 
     # Billing Webhooks v1 - Payment provider webhooks (no auth, signature verified)
     scope "/v1/billing/webhooks" do
-      post "/credits", Api.V1.CreditWebhookController, :credits
-      post "/simplified", Api.V1.CreditWebhookController, :simplified
+      post "/credits", CreditWebhookController, :credits
+      post "/simplified", CreditWebhookController, :simplified
     end
   end
 

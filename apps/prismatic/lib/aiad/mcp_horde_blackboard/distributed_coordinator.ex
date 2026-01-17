@@ -592,17 +592,16 @@ defmodule AIAD.MCPHordeBlackboard.DistributedCoordinator do
     end
   end
 
-  defp collect_prepare_votes(proposal, pre_prepare_results, state) do
+  defp collect_prepare_votes(proposal, pre_prepare_results, _state) do
     successful_servers =
       pre_prepare_results
       |> Enum.filter(fn {_server, status, _} -> status == :ok end)
       |> Enum.map(fn {server, _, _} -> server end)
 
     Enum.map(successful_servers, fn server ->
-      case request_prepare_vote(server, proposal) do
-        {:ok, vote} -> {server, :vote, vote}
-        {:error, _reason} -> {server, :abstain, nil}
-      end
+      # request_prepare_vote always returns {:ok, vote} in current implementation
+      {:ok, vote} = request_prepare_vote(server, proposal)
+      {server, :vote, vote}
     end)
   end
 

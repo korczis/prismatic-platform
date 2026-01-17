@@ -114,8 +114,8 @@ defmodule PrismaticTraits.Emotional.Compassion do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_support = Map.get(state, :emotional_support, 0.8)
-    empathetic_understanding = Map.get(state, :empathetic_understanding, 0.9)
+    _emotional_support = Map.get(state, :emotional_support, 0.8)
+    _empathetic_understanding = Map.get(state, :empathetic_understanding, 0.9)
 
     """
     Express compassion by focusing on creating a supportive and understanding environment.

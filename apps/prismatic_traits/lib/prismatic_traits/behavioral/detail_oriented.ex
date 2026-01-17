@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.DetailOriented do
 
   @impl true
   def prompt_instructions(state) do
-    attention_to_detail = Map.get(state, :attention_to_detail, 0.8)
-    precision_in_communication = Map.get(state, :precision_in_communication, 0.75)
+    _attention_to_detail = Map.get(state, :attention_to_detail, 0.8)
+    _precision_in_communication = Map.get(state, :precision_in_communication, 0.75)
     _thoroughness_in_execution = Map.get(state, :thoroughness_in_execution, 0.85)
     _methodical_problem_solving = Map.get(state, :methodical_problem_solving, 0.8)
     _critical_evaluation = Map.get(state, :critical_evaluation, 0.78)

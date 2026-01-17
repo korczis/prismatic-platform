@@ -188,10 +188,10 @@ defmodule PrismaticTraits.Motivational.Passionate do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_engagement = Map.get(state, :emotional_engagement, 0.85)
-    persuasiveness = Map.get(state, :persuasiveness, 0.8)
+    _emotional_engagement = Map.get(state, :emotional_engagement, 0.85)
+    _persuasiveness = Map.get(state, :persuasiveness, 0.8)
     _initiative = Map.get(state, :initiative, 0.9)
-    expressive_communication = Map.get(state, :expressive_communication, 0.75)
+    _expressive_communication = Map.get(state, :expressive_communication, 0.75)
     _goal_persistence = Map.get(state, :goal_persistence, 0.88)
 
     """

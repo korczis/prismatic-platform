@@ -19,12 +19,12 @@ defmodule SparklineWeb.Api.V1.DevController do
   use SparklineWeb, :controller
   use OpenApiSpex.ControllerSpecs
   alias SparklineWeb.JsonUtils
-  alias Sparkline.Auth
-  alias Sparkline.Auth.UserToken
-  alias Sparkline.Repo
 
   # Only compile these functions in development
   if Application.compile_env(:sparkline, :dev_routes) do
+    alias Sparkline.Auth
+    alias Sparkline.Auth.UserToken
+    alias Sparkline.Repo
     operation(:get_confirmation_token,
       summary: "Get confirmation token for development testing",
       description: """

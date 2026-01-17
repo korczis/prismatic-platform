@@ -120,18 +120,6 @@ defmodule IR.Edge do
   Creates a new IR Edge with default values.
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> IR.Edge.new(arg_1)
-    result
-
-    iex> IR.Edge.new(arg_2)
-    result
-
-    iex> IR.Edge.new(arg_3)
-    result
-  """
   def new(attrs \\ []) do
     defaults = [conditions: nil]
     struct!(__MODULE__, defaults ++ attrs)

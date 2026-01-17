@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.AdventurousThinking do
   This trait reflects a tendency toward creativity, risk-taking, and curiosity, and influences behaviors such as seeking innovative solutions, adapting to change, and thriving in dynamic environments.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `creativity` - Creativity (0.0 to 1.0)
-  - `risk_taking` - Risk taking (0.0 to 1.0)
-  - `curiosity` - Curiosity (0.0 to 1.0)
-  - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)
-  - `innovative_problem_solving` - Innovative problem solving (0.0 to 1.0)Adventurous Thinking is characterized by a strong desire to explore novel ideas and take intellectual risks. Individuals with this trait often challenge conventional wisdom, seek out new experiences, and are open to change and innovation. This trait influences creative problem-solving, adaptive thinking, and a proactive approach to learning.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

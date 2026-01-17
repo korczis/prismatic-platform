@@ -760,7 +760,7 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
   defp similar_pattern?(pattern1, pattern2) do
     # Simple similarity check based on shared selectors
     selectors1 = MapSet.new(pattern1.selectors || [])
-    selectors2 = MapSet.new(pattern2[:selectors] || [])
+    selectors2 = MapSet.new(Map.get(pattern2, :selectors, []))
 
     intersection = MapSet.intersection(selectors1, selectors2)
     union = MapSet.union(selectors1, selectors2)
@@ -973,22 +973,8 @@ defmodule Prismatic.ML.CzechEvolutionEngine do
     Enum.take_random(selectors, :rand.uniform(3))
   end
 
-  defp combine_patterns(pattern1, pattern2) do
-    # Combine two patterns through genetic crossover
-    %{
-      regex: if(:rand.uniform() > 0.5, do: pattern1.regex, else: pattern2.regex),
-      selectors: Enum.shuffle(pattern1.selectors ++ pattern2.selectors) |> Enum.take(3),
-      confidence: (pattern1.confidence + pattern2.confidence) / 2
-    }
-  end
-
-  defp mutate_pattern(pattern) do
-    # Mutate pattern with small random changes
-    %{
-      pattern
-      | confidence: Kernel.max(0.0, Kernel.min(1.0, pattern.confidence + :rand.normal() * 0.1))
-    }
-  end
+  # NOTE: _combine_patterns/2 and _mutate_pattern/1 removed - not currently used
+  # TODO: Implement genetic crossover and mutation when pattern evolution is enabled
 
   defp get_default_patterns(_registry, _pattern_type) do
     # Default fallback patterns

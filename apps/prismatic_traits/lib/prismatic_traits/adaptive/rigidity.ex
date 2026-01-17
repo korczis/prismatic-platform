@@ -73,9 +73,9 @@ defmodule PrismaticTraits.Adaptive.Rigidity do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.8)
     _adaptability = Map.get(state, :adaptability, 0.6)
-    communication_style = Map.get(state, :communication_style, 0.7)
+    _communication_style = Map.get(state, :communication_style, 0.7)
 
     """
     Express rigidity by emphasizing structure and consistency in interactions.

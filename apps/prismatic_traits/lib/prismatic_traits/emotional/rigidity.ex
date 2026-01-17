@@ -121,8 +121,8 @@ defmodule PrismaticTraits.Emotional.Rigidity do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
-    relationship_management = Map.get(state, :relationship_management, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.8)
+    _relationship_management = Map.get(state, :relationship_management, 0.7)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
 
     """

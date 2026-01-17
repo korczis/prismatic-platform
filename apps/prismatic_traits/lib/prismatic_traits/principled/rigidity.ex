@@ -205,7 +205,7 @@ defmodule PrismaticTraits.Principled.Rigidity do
 
   @impl true
   def prompt_instructions(state) do
-    decision_consistency = Map.get(state, :decision_consistency, 0.8)
+    _decision_consistency = Map.get(state, :decision_consistency, 0.8)
     # Note the underscore prefix
     _rule_adherence = Map.get(state, :rule_adherence, 0.9)
 

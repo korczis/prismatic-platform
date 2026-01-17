@@ -8,7 +8,8 @@ defmodule PrismaticModalities.VerbalCommunication.SentenceStructure do
   Driving Traits: systematic_thinking, verbal_fluency, attention_to_detail
   """
 
-  use PrismaticModalities.ModalityBehaviour
+  use PrismaticModalities.ModalityBehaviour,
+    category: :lib
 
   @impl true
   def name, do: "Sentence Structure"
@@ -28,18 +29,6 @@ defmodule PrismaticModalities.VerbalCommunication.SentenceStructure do
 
   @impl true
   @spec translate_traits(term(), String.t()) :: term()
-  @doc """
-  Executes translate traits.
-
-    iex> PrismaticModalities.VerbalCommunication.SentenceStructure.translate_traits(arg_1, arg_1)
-    result
-
-    iex> PrismaticModalities.VerbalCommunication.SentenceStructure.translate_traits(arg_2, arg_2)
-    result
-
-    iex> PrismaticModalities.VerbalCommunication.SentenceStructure.translate_traits(arg_3, arg_3)
-    result
-  """
   def translate_traits(trait_profile, context) do
     base_level = calculate_weighted_traits(trait_profile)
     apply_context_modifier(base_level, context)

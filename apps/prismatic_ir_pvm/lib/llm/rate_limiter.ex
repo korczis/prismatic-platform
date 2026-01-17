@@ -39,18 +39,6 @@ defmodule LLM.RateLimiter do
   Starts the rate limiter GenServer.
   """
   @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-    iex> LLM.RateLimiter.start_link(arg_1)
-    result
-
-    iex> LLM.RateLimiter.start_link(arg_2)
-    result
-
-    iex> LLM.RateLimiter.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -61,18 +49,6 @@ defmodule LLM.RateLimiter do
   Returns :ok if request is allowed, {:error, :rate_limited} otherwise.
   """
   @spec check_rate(atom()) :: :ok | {:error, :rate_limited}
-  @doc """
-  Checks rate given client type.
-
-    iex> LLM.RateLimiter.check_rate(arg_1)
-    result
-
-    iex> LLM.RateLimiter.check_rate(arg_2)
-    result
-
-    iex> LLM.RateLimiter.check_rate(arg_3)
-    result
-  """
   def check_rate(client_type) do
     GenServer.call(__MODULE__, {:check_rate, client_type}, 30_000)
   end
@@ -83,18 +59,6 @@ defmodule LLM.RateLimiter do
   Should be called after successful API call.
   """
   @spec record_request(atom()) :: :ok
-  @doc """
-  Executes record request.
-
-    iex> LLM.RateLimiter.record_request(arg_1)
-    result
-
-    iex> LLM.RateLimiter.record_request(arg_2)
-    result
-
-    iex> LLM.RateLimiter.record_request(arg_3)
-    result
-  """
   def record_request(client_type) do
     GenServer.cast(__MODULE__, {:record_request, client_type})
   end
@@ -105,18 +69,6 @@ defmodule LLM.RateLimiter do
   Returns map with requests_made, requests_remaining, window_reset_at.
   """
   @spec stats(atom()) :: map()
-  @doc """
-  Executes stats.
-
-    iex> LLM.RateLimiter.stats(arg_1)
-    result
-
-    iex> LLM.RateLimiter.stats(arg_2)
-    result
-
-    iex> LLM.RateLimiter.stats(arg_3)
-    result
-  """
   def stats(client_type) do
     GenServer.call(__MODULE__, {:stats, client_type}, 30_000)
   end
@@ -125,18 +77,6 @@ defmodule LLM.RateLimiter do
   Resets rate limit for client (for testing).
   """
   @spec reset(atom()) :: :ok
-  @doc """
-  Executes reset.
-
-    iex> LLM.RateLimiter.reset(arg_1)
-    result
-
-    iex> LLM.RateLimiter.reset(arg_2)
-    result
-
-    iex> LLM.RateLimiter.reset(arg_3)
-    result
-  """
   def reset(client_type) do
     GenServer.call(__MODULE__, {:reset, client_type}, 30_000)
   end
@@ -145,18 +85,6 @@ defmodule LLM.RateLimiter do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> LLM.RateLimiter.init([])
-    result
-
-    iex> LLM.RateLimiter.init([])
-    result
-
-    iex> LLM.RateLimiter.init([])
-    result
-  """
   def init(_opts) do
     # Create ETS table for storing request timestamps
     :ets.new(@table_name, [:named_table, :public, :set])
@@ -242,18 +170,6 @@ defmodule LLM.RateLimiter do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> LLM.RateLimiter.handle_info(:value, %{})
-    result
-
-    iex> LLM.RateLimiter.handle_info(:value, %{})
-    result
-
-    iex> LLM.RateLimiter.handle_info(:value, %{})
-    result
-  """
   def handle_info(:cleanup, state) do
     # Clean up old entries from all clients
     now = System.monotonic_time(:millisecond)

@@ -124,9 +124,9 @@ defmodule PrismaticTraits.Emotional.Insecurity do
 
   @impl true
   def prompt_instructions(state) do
-    self_doubt = Map.get(state, :self_doubt, 0.8)
-    sensitivity_to_criticism = Map.get(state, :sensitivity_to_criticism, 0.75)
-    need_for_reassurance = Map.get(state, :need_for_reassurance, 0.85)
+    _self_doubt = Map.get(state, :self_doubt, 0.8)
+    _sensitivity_to_criticism = Map.get(state, :sensitivity_to_criticism, 0.75)
+    _need_for_reassurance = Map.get(state, :need_for_reassurance, 0.85)
     _social_withdrawal = Map.get(state, :social_withdrawal, 0.7)
 
     """

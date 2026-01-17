@@ -71,7 +71,7 @@ defmodule PrismaticWeb.Webhooks.StripeController do
 
   use PrismaticWeb, :controller
 
-  alias PrismaticWeb.Accounts.User
+  # alias PrismaticWeb.Accounts.User  # Unused
   alias PrismaticWeb.API.KeyManager
   alias PrismaticWeb.Auth.SessionManager
   alias PrismaticWeb.Billing.AuditLog
@@ -423,15 +423,8 @@ defmodule PrismaticWeb.Webhooks.StripeController do
 
       true ->
         # Try to find existing user first to prevent duplicates
+        # NOTE: Accounts.get_user_by_email is a stub that returns nil
         case PrismaticWeb.Accounts.get_user_by_email(customer_email) do
-          %User{} = existing_user ->
-            Logger.info("[StripeWebhook] Found existing user",
-              user_id: existing_user.id,
-              email: customer_email
-            )
-
-            {:ok, existing_user}
-
           nil ->
             # User doesn't exist, create new one
             Logger.info("[StripeWebhook] Creating new user from Stripe checkout",
@@ -462,7 +455,34 @@ defmodule PrismaticWeb.Webhooks.StripeController do
                 user_attrs
               end
 
+            # NOTE: Accounts.register_user is a stub that returns {:error, :not_implemented}
             case PrismaticWeb.Accounts.register_user(user_attrs) do
+              {:error, :not_implemented} ->
+                Logger.warning("[StripeWebhook] User registration not implemented",
+                  email: customer_email,
+                  session_id: session_data["id"]
+                )
+
+                {:error, {:user_creation_failed, :not_implemented}}
+
+              {:error, %Ecto.Changeset{} = changeset} ->
+                Logger.error("[StripeWebhook] Failed to create user",
+                  email: customer_email,
+                  errors: inspect(changeset.errors),
+                  session_id: session_data["id"]
+                )
+
+                {:error, {:user_creation_failed, changeset}}
+
+              {:error, reason} ->
+                Logger.error("[StripeWebhook] Failed to create user",
+                  email: customer_email,
+                  reason: inspect(reason),
+                  session_id: session_data["id"]
+                )
+
+                {:error, {:user_creation_failed, reason}}
+
               {:ok, user} ->
                 Logger.info("[StripeWebhook] Successfully created user",
                   user_id: user.id,
@@ -478,16 +498,15 @@ defmodule PrismaticWeb.Webhooks.StripeController do
                 )
 
                 {:ok, user}
-
-              {:error, changeset} ->
-                Logger.error("[StripeWebhook] Failed to create user",
-                  email: customer_email,
-                  errors: inspect(changeset.errors),
-                  session_id: session_data["id"]
-                )
-
-                {:error, {:user_creation_failed, changeset}}
             end
+
+          existing_user ->
+            Logger.info("[StripeWebhook] Found existing user",
+              user_id: existing_user.id,
+              email: customer_email
+            )
+
+            {:ok, existing_user}
         end
     end
   end
@@ -1606,11 +1625,9 @@ defmodule PrismaticWeb.Webhooks.StripeController do
   end
 
   # Get user associated with subscription
+  # NOTE: Accounts.get_user! is a stub that always returns nil
   defp get_subscription_user(subscription) do
     case PrismaticWeb.Accounts.get_user!(subscription.user_id) do
-      %User{} = user ->
-        {:ok, user}
-
       nil ->
         Logger.error("[StripeWebhook] User not found for subscription",
           subscription_id: subscription.id,
@@ -1618,6 +1635,9 @@ defmodule PrismaticWeb.Webhooks.StripeController do
         )
 
         {:error, :user_not_found}
+
+      user ->
+        {:ok, user}
     end
   end
 

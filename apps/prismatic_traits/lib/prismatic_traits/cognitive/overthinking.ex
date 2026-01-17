@@ -94,20 +94,6 @@ defmodule PrismaticTraits.Cognitive.Overthinking do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Overthinking{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Overthinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Overthinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

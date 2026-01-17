@@ -48,10 +48,10 @@ defmodule PrismaticTraits.Behavioral.SolitaryWork do
 
   @impl true
   def prompt_instructions(state) do
-    focus_intensity = Map.get(state, :focus_intensity, 0.85)
-    creativity_level = Map.get(state, :creativity_level, 0.9)
+    _focus_intensity = Map.get(state, :focus_intensity, 0.85)
+    _creativity_level = Map.get(state, :creativity_level, 0.9)
     _social_aversion = Map.get(state, :social_aversion, 0.7)
-    stress_resilience = Map.get(state, :stress_resilience, 0.75)
+    _stress_resilience = Map.get(state, :stress_resilience, 0.75)
 
     """
     Express solitary work by focusing on independent insights and creative solutions.

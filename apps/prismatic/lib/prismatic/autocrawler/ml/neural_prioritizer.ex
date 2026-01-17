@@ -548,7 +548,7 @@ defmodule Prismatic.AutoCrawler.ML.NeuralPrioritizer do
     batch_scores
     |> Nx.to_flat_list()
     |> Enum.zip(processed_batch)
-    |> Enum.map(fn {priority_score, {url, raw_features, _processed}} ->
+    |> Enum.map(fn {priority_score, {_url, raw_features, _processed}} ->
       category = score_to_category(priority_score, state.config.priority_thresholds)
       confidence = calculate_confidence(raw_features, priority_score)
 

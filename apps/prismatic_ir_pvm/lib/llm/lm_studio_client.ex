@@ -133,18 +133,6 @@ defmodule LLM.LMStudioClient do
 
   @impl true
   @spec generate(String.t(), keyword()) :: generation_result()
-  @doc """
-  Executes generate.
-
-    iex> LLM.LMStudioClient.generate(arg_1, arg_1)
-    result
-
-    iex> LLM.LMStudioClient.generate(arg_2, arg_2)
-    result
-
-    iex> LLM.LMStudioClient.generate(arg_3, arg_3)
-    result
-  """
   def generate(prompt, opts \\ []) do
     # Merge LM Studio-specific defaults with provided options
     lm_studio_opts =
@@ -167,18 +155,6 @@ defmodule LLM.LMStudioClient do
   or {:error, reason} otherwise.
   """
   @spec test_connection(keyword()) :: :ok | {:error, String.t()}
-  @doc """
-  Executes test connection.
-
-    iex> LLM.LMStudioClient.test_connection(arg_1)
-    result
-
-    iex> LLM.LMStudioClient.test_connection(arg_2)
-    result
-
-    iex> LLM.LMStudioClient.test_connection(arg_3)
-    result
-  """
   def test_connection(opts \\ []) do
     lm_studio_opts =
       [
@@ -219,18 +195,6 @@ defmodule LLM.LMStudioClient do
   Returns {:ok, models} or {:error, reason}.
   """
   @spec list_models(keyword()) :: {:ok, list(map())} | {:error, String.t()}
-  @doc """
-  Lists models.
-
-    iex> LLM.LMStudioClient.list_models(arg_1)
-    [...]
-
-    iex> LLM.LMStudioClient.list_models(arg_2)
-    [...]
-
-    iex> LLM.LMStudioClient.list_models(arg_3)
-    [...]
-  """
   def list_models(opts \\ []) do
     endpoint = get_base_endpoint(opts)
     models_endpoint = "#{endpoint}/v1/models"
@@ -262,18 +226,6 @@ defmodule LLM.LMStudioClient do
   Returns {:ok, model_name} or {:error, reason}.
   """
   @spec current_model(keyword()) :: {:ok, String.t()} | {:error, String.t()}
-  @doc """
-  Executes current model.
-
-    iex> LLM.LMStudioClient.current_model(arg_1)
-    result
-
-    iex> LLM.LMStudioClient.current_model(arg_2)
-    result
-
-    iex> LLM.LMStudioClient.current_model(arg_3)
-    result
-  """
   def current_model(opts \\ []) do
     case list_models(opts) do
       {:ok, []} ->

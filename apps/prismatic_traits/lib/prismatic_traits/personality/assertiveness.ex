@@ -205,8 +205,8 @@ defmodule PrismaticTraits.Personality.Assertiveness do
 
   @impl true
   def prompt_instructions(state) do
-    clarity_of_expression = Map.get(state, :clarity_of_expression, 0.8)
-    confidence_in_interactions = Map.get(state, :confidence_in_interactions, 0.7)
+    _clarity_of_expression = Map.get(state, :clarity_of_expression, 0.8)
+    _confidence_in_interactions = Map.get(state, :confidence_in_interactions, 0.7)
 
     """
     Express assertiveness in your interactions, ensuring clarity and confidence.

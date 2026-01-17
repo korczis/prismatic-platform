@@ -184,18 +184,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   Start the failure detector.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -204,18 +192,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   Check health of specific component.
   """
   @spec check_component(component()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Checks component given component.
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.check_component(arg_1)
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.check_component(arg_2)
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.check_component(arg_3)
-    result
-  """
   def check_component(component) do
     GenServer.call(__MODULE__, {:check_component, component}, 30_000)
   end
@@ -224,18 +200,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   Report a failure for a component.
   """
   @spec report_failure(component(), String.t(), keyword()) :: :ok
-  @doc """
-  Executes report failure.
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.report_failure(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.report_failure(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.report_failure(arg_3, arg_3, arg_3)
-    result
-  """
   def report_failure(component, message, opts \\ []) do
     GenServer.cast(__MODULE__, {:report_failure, component, message, opts})
   end
@@ -244,18 +208,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   Get failure history with optional filters.
   """
   @spec get_failure_history(keyword()) :: {:ok, list(failure())} | {:error, term()}
-  @doc """
-  Gets failure history.
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.get_failure_history(arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.get_failure_history(arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.get_failure_history(arg_3)
-    {:ok, result}
-  """
   def get_failure_history(opts \\ []) do
     GenServer.call(__MODULE__, {:get_failure_history, opts}, 30_000)
   end
@@ -288,18 +240,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
   Get component baseline metrics.
   """
   @spec get_component_baseline(component()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets component baseline given component.
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.get_component_baseline(arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.get_component_baseline(arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.get_component_baseline(arg_3)
-    {:ok, result}
-  """
   def get_component_baseline(component) do
     GenServer.call(__MODULE__, {:get_component_baseline, component}, 30_000)
   end
@@ -308,18 +248,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.init([])
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.init([])
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.init([])
-    result
-  """
   def init(opts) do
     config = Application.get_env(:prismatic_claude, __MODULE__, [])
 
@@ -369,18 +297,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
 
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:detect_anomalies, _from, state) do
     case perform_anomaly_detection(state) do
       {:ok, anomalies} ->
@@ -446,18 +362,6 @@ defmodule PrismaticClaude.AutoHealing.FailureDetector do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.FailureDetector.handle_info(:value, %{})
-    result
-  """
   def handle_info(:perform_detection, state) do
     # Perform failure detection
     perform_detection_cycle(state)

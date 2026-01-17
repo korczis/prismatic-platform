@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Communicative.Passivity do
 
   @impl true
   def prompt_instructions(state) do
-    conflict_avoidance = Map.get(state, :conflict_avoidance, 0.85)
-    indirect_communication = Map.get(state, :indirect_communication, 0.9)
+    _conflict_avoidance = Map.get(state, :conflict_avoidance, 0.85)
+    _indirect_communication = Map.get(state, :indirect_communication, 0.9)
     _deference = Map.get(state, :deference, 0.8)
     _harmony_preference = Map.get(state, :harmony_preference, 0.88)
 

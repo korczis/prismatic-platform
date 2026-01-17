@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Behavioral.TeamCollaboration do
 
   @impl true
   def prompt_instructions(state) do
-    group_cohesion = Map.get(state, :group_cohesion, 0.7)
+    _group_cohesion = Map.get(state, :group_cohesion, 0.7)
 
     """
     Foster a collaborative environment by emphasizing unity and shared objectives.

@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Emotional.Cautiousness do
 
   @impl true
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.8)
-    communication_style = Map.get(state, :communication_style, 0.75)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.8)
+    _communication_style = Map.get(state, :communication_style, 0.75)
 
     """
     Express cautiousness with a focus on careful evaluation and balanced communication.

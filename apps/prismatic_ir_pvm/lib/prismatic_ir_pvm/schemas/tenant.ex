@@ -38,18 +38,6 @@ defmodule PrismaticIrPvm.Schemas.Tenant do
   Creates a changeset for creating or updating a tenant.
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticIrPvm.Schemas.Tenant.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.Tenant.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.Tenant.changeset(arg_3, %{})
-    result
-  """
   def changeset(tenant, attrs) do
     tenant
     |> cast(attrs, [:name, :settings])

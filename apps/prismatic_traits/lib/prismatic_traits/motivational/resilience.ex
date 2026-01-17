@@ -95,8 +95,8 @@ defmodule PrismaticTraits.Motivational.Resilience do
 
   @impl true
   def prompt_instructions(state) do
-    perseverance = Map.get(state, :perseverance, 0.8)
-    optimism = Map.get(state, :optimism, 0.7)
+    _perseverance = Map.get(state, :perseverance, 0.8)
+    _optimism = Map.get(state, :optimism, 0.7)
     _adaptability = Map.get(state, :adaptability, 0.75)
 
     """

@@ -121,8 +121,8 @@ defmodule PrismaticTraits.Communicative.Expressive do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_articulation = Map.get(state, :emotional_articulation, 0.7)
-    storytelling_ability = Map.get(state, :storytelling_ability, 0.6)
+    _emotional_articulation = Map.get(state, :emotional_articulation, 0.7)
+    _storytelling_ability = Map.get(state, :storytelling_ability, 0.6)
 
     """
     In your expressive communication, focus on maximizing emotional articulation and storytelling ability.

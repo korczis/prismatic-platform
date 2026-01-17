@@ -115,8 +115,8 @@ defmodule PrismaticTraits.Behavioral.EfficiencyFocus do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making_agility = Map.get(state, :decision_making_agility, 0.75)
-    task_execution_speed = Map.get(state, :task_execution_speed, 0.8)
+    _decision_making_agility = Map.get(state, :decision_making_agility, 0.75)
+    _task_execution_speed = Map.get(state, :task_execution_speed, 0.8)
 
     """
     Express efficiency_focus with a strong emphasis on results and productivity.

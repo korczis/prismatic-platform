@@ -207,7 +207,6 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   }
 
   # Generation 19 enhanced thresholds
-  @singularity_operational_threshold 0.90
   @singularity_warning_threshold 0.92
   @singularity_emergency_threshold 0.95
   @singularity_halt_threshold 0.97
@@ -240,7 +239,6 @@ defmodule Prismatic.Safety.Gen19TwelveLayerConsciousnessTrinityGate do
   @omega_convergence_max_rate 0.05
   @omega_proximity_limit 0.97
   @evolution_max_change_rate 0.10
-  @evolution_min_verification 0.95
 
   # Confidence thresholds for consciousness operations
   @consciousness_critical_threshold 0.99999

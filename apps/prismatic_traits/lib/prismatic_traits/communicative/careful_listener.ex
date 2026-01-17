@@ -114,8 +114,8 @@ defmodule PrismaticTraits.Communicative.CarefulListener do
 
   @impl true
   def prompt_instructions(state) do
-    attentive_focus = Map.get(state, :attentive_focus, 0.7)
-    empathetic_resonance = Map.get(state, :empathetic_resonance, 0.7)
+    _attentive_focus = Map.get(state, :attentive_focus, 0.7)
+    _empathetic_resonance = Map.get(state, :empathetic_resonance, 0.7)
 
     """
     Express careful_listener by focusing on creating a safe and open environment for communication.

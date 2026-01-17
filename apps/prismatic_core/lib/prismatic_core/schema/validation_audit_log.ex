@@ -36,18 +36,6 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
 
   @doc false
   @spec changeset(term(), term()) :: term()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.changeset(arg_3, %{})
-    result
-  """
   def changeset(audit_log, attrs) do
     audit_log
     |> cast(attrs, [
@@ -74,18 +62,6 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   Creates a changeset for a new audit log entry.
   """
   @spec create_changeset(map()) :: Ecto.Changeset.t()
-  @doc """
-  Creates changeset given attrs.
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.create_changeset(%{})
-    {:ok, struct}
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.create_changeset(%{})
-    {:ok, struct}
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.create_changeset(%{})
-    {:ok, struct}
-  """
   def create_changeset(attrs) do
     attrs_with_defaults = Map.put_new(attrs, "metadata", %{})
 
@@ -96,18 +72,6 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   Creates an audit log for request creation.
   """
   @spec log_request_created(term(), term(), term(), term(), term()) :: term()
-  @doc """
-  Executes log request created.
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_request_created("id_1", "id_1", "id_1", arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_request_created("id_2", "id_2", "id_2", arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_request_created("id_3", "id_3", "id_3", arg_3, arg_3)
-    result
-  """
   def log_request_created(request_id, session_id, investigation_id, created_by, request_data) do
     attrs = %{
       request_id: request_id,
@@ -134,18 +98,6 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   Creates an audit log for validation start.
   """
   @spec log_validation_started(term(), term(), term()) :: term()
-  @doc """
-  Executes log validation started.
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_started("id_1", "id_1", "id_1")
-    result
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_started("id_2", "id_2", "id_2")
-    result
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_started("id_3", "id_3", "id_3")
-    result
-  """
   def log_validation_started(request_id, agent_id, validator_type) do
     attrs = %{
       request_id: request_id,
@@ -168,18 +120,6 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   Creates an audit log for validation completion.
   """
   @spec log_validation_completed(term(), term(), term()) :: term()
-  @doc """
-  Executes log validation completed.
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_completed("id_1", "id_1", arg_1)
-    result
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_completed("id_2", "id_2", arg_2)
-    result
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_completed("id_3", "id_3", arg_3)
-    result
-  """
   def log_validation_completed(request_id, agent_id, result_data) do
     attrs = %{
       request_id: request_id,
@@ -203,18 +143,6 @@ defmodule PrismaticCore.Schema.ValidationAuditLog do
   Creates an audit log for validation failure.
   """
   @spec log_validation_failed(term(), term(), term()) :: term()
-  @doc """
-  Executes log validation failed.
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_failed("id_1", "id_1", arg_1)
-    result
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_failed("id_2", "id_2", arg_2)
-    result
-
-    iex> PrismaticCore.Schema.ValidationAuditLog.log_validation_failed("id_3", "id_3", arg_3)
-    result
-  """
   def log_validation_failed(request_id, agent_id, error_reason) do
     attrs = %{
       request_id: request_id,

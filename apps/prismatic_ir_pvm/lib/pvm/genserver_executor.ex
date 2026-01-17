@@ -79,18 +79,6 @@ defmodule PVM.GenServerExecutor do
   Starts the GenServer-based executor.
   """
   @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-    iex> State.start_link(arg_1)
-    result
-
-    iex> State.start_link(arg_2)
-    result
-
-    iex> State.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts)
   end
@@ -109,18 +97,6 @@ defmodule PVM.GenServerExecutor do
   - `:instruction_timeout` - Per-instruction timeout (default: 30_000ms)
   """
   @spec execute(pid(), Program.t(), keyword()) :: {:ok, Runtime.t()} | {:error, String.t()}
-  @doc """
-  Executes execute.
-
-    iex> State.execute(arg_1, match_1, arg_1)
-    result
-
-    iex> State.execute(arg_2, match_2, arg_2)
-    result
-
-    iex> State.execute(arg_3, match_3, arg_3)
-    result
-  """
   def execute(executor, %Program{} = program, opts \\ []) do
     timeout = Keyword.get(opts, :execution_timeout, 300_000)
 
@@ -131,18 +107,6 @@ defmodule PVM.GenServerExecutor do
   Gets current execution statistics.
   """
   @spec stats(pid()) :: map()
-  @doc """
-  Executes stats.
-
-    iex> State.stats(arg_1)
-    result
-
-    iex> State.stats(arg_2)
-    result
-
-    iex> State.stats(arg_3)
-    result
-  """
   def stats(executor) do
     GenServer.call(executor, :stats)
   end
@@ -151,18 +115,6 @@ defmodule PVM.GenServerExecutor do
   Stops the executor gracefully.
   """
   @spec stop(pid()) :: :ok
-  @doc """
-  Executes stop.
-
-    iex> State.stop(arg_1)
-    result
-
-    iex> State.stop(arg_2)
-    result
-
-    iex> State.stop(arg_3)
-    result
-  """
   def stop(executor) do
     GenServer.stop(executor)
   end
@@ -199,18 +151,6 @@ defmodule PVM.GenServerExecutor do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-  """
   def init(opts) do
     config = %{
       max_parallel_instructions: Keyword.get(opts, :max_parallel_instructions, 8),
@@ -294,18 +234,6 @@ defmodule PVM.GenServerExecutor do
 
   @impl GenServer
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> State.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> State.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> State.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:stats, _from, state) do
     {:reply, state.stats, state}
   end
@@ -319,18 +247,6 @@ defmodule PVM.GenServerExecutor do
 
   @impl GenServer
   @spec terminate(atom() | term(), map() | term()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> State.terminate(arg_1, %{})
-    result
-
-    iex> State.terminate(arg_2, %{})
-    result
-
-    iex> State.terminate(arg_3, %{})
-    result
-  """
   def terminate(_reason, state) do
     # Cleanup ETS table and execution pool
     if state.register_cache do

@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Efficiency do
 
   @impl true
   @doc """
-  Handles the increase_focus event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Efficiency{}
-    iex> event = %{type: :increase_focus}
-    iex> updated_state = PrismaticTraits.Cognitive.Efficiency.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Efficiency)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,8 +119,8 @@ defmodule PrismaticTraits.Cognitive.Efficiency do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
-    time_management = Map.get(state, :time_management, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.8)
+    _time_management = Map.get(state, :time_management, 0.85)
 
     """
     Express efficiency by emphasizing strategic decision-making and effective time management.

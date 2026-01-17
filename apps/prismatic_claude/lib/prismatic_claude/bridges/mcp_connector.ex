@@ -47,18 +47,6 @@ defmodule PrismaticClaude.Bridges.McpConnector do
 
   @doc "Start the MCP Connector GenServer"
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.Bridges.McpConnector.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -71,18 +59,6 @@ defmodule PrismaticClaude.Bridges.McpConnector do
 
   @doc "Get current MCP server state"
   @spec state(term()) :: term()
-  @doc """
-  Executes state.
-
-    iex> PrismaticClaude.Bridges.McpConnector.state(arg_1)
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.state(arg_2)
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.state(arg_3)
-    result
-  """
   def state(scope \\ :all) do
     GenServer.call(__MODULE__, {:state, scope}, 30_000)
   end
@@ -95,18 +71,6 @@ defmodule PrismaticClaude.Bridges.McpConnector do
 
   @doc "Execute an MCP tool"
   @spec exec_tool(term(), term(), term()) :: term()
-  @doc """
-  Executes exec tool.
-
-    iex> PrismaticClaude.Bridges.McpConnector.exec_tool("name_1", arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.exec_tool("name_2", arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.exec_tool("name_3", arg_3, arg_3)
-    result
-  """
   def exec_tool(tool_name, args, opts \\ []) do
     dry_run = Keyword.get(opts, :dry_run, false)
     timeout = Keyword.get(opts, :timeout, @request_timeout)
@@ -116,18 +80,6 @@ defmodule PrismaticClaude.Bridges.McpConnector do
 
   @doc "Subscribe to MCP event streams"
   @spec subscribe_events(term()) :: term()
-  @doc """
-  Subscribes events.
-
-    iex> PrismaticClaude.Bridges.McpConnector.subscribe_events(arg_1)
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.subscribe_events(arg_2)
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.subscribe_events(arg_3)
-    result
-  """
   def subscribe_events(filters \\ ["all"]) do
     GenServer.call(__MODULE__, {:subscribe_events, filters}, 30_000)
   end
@@ -148,18 +100,6 @@ defmodule PrismaticClaude.Bridges.McpConnector do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticClaude.Bridges.McpConnector.init([])
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.init([])
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.init([])
-    result
-  """
   def init(_opts) do
     Logger.info("[McpConnector] Initializing MCP bridge to Prismatic server...")
 
@@ -184,18 +124,6 @@ defmodule PrismaticClaude.Bridges.McpConnector do
 
   @impl true
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from.
-
-    iex> PrismaticClaude.Bridges.McpConnector.handle_call(:value, arg_1, match_1)
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.handle_call(:value, arg_2, match_2)
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.handle_call(:value, arg_3, match_3)
-    result
-  """
   def handle_call(:describe, _from, %{connected: false} = state) do
     {:reply, {:error, :not_connected}, state}
   end
@@ -303,18 +231,6 @@ defmodule PrismaticClaude.Bridges.McpConnector do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.Bridges.McpConnector.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.Bridges.McpConnector.handle_info(:value, %{})
-    result
-  """
   def handle_info(:connect, state) do
     case attempt_connection() do
       :ok ->

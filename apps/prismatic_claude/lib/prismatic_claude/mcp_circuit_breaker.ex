@@ -33,36 +33,12 @@ defmodule PrismaticClaude.McpCircuitBreaker do
 
   @doc "Start the Circuit Breaker for MCP coordination"
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.McpCircuitBreaker.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @doc "Execute MCP request with circuit breaker protection"
   @spec execute_with_protection(String.t(), map()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Executes with protection given server name and given request.
-
-    iex> PrismaticClaude.McpCircuitBreaker.execute_with_protection("name_1", arg_1)
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.execute_with_protection("name_2", arg_2)
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.execute_with_protection("name_3", arg_3)
-    result
-  """
   def execute_with_protection(server_name, request) do
     GenServer.call(__MODULE__, {:execute, server_name, request})
   end
@@ -75,18 +51,6 @@ defmodule PrismaticClaude.McpCircuitBreaker do
 
   @doc "Force circuit recovery for a server"
   @spec force_recovery(String.t()) :: :ok
-  @doc """
-  Executes force recovery.
-
-    iex> PrismaticClaude.McpCircuitBreaker.force_recovery("name_1")
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.force_recovery("name_2")
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.force_recovery("name_3")
-    result
-  """
   def force_recovery(server_name) do
     GenServer.cast(__MODULE__, {:force_recovery, server_name})
   end
@@ -101,18 +65,6 @@ defmodule PrismaticClaude.McpCircuitBreaker do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticClaude.McpCircuitBreaker.init([])
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.init([])
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.init([])
-    result
-  """
   def init(_opts) do
     Logger.info("[CircuitBreaker] 🏆 ARCHER SUPREME MCP Circuit Breaker starting...")
 
@@ -212,18 +164,6 @@ defmodule PrismaticClaude.McpCircuitBreaker do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> PrismaticClaude.McpCircuitBreaker.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:get_status, _from, state) do
     status = %{
       circuits: state.circuits,
@@ -267,18 +207,6 @@ defmodule PrismaticClaude.McpCircuitBreaker do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.McpCircuitBreaker.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.McpCircuitBreaker.handle_info(:value, %{})
-    result
-  """
   def handle_info(:health_check, state) do
     # Perform health checks on all circuits
     Logger.debug("[CircuitBreaker] 🔍 Performing health checks...")

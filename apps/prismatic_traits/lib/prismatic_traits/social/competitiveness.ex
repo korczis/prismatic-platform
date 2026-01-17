@@ -39,9 +39,9 @@ defmodule PrismaticTraits.Social.Competitiveness do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.8)
-    risk_taking = Map.get(state, :risk_taking, 0.7)
-    assertive_communication = Map.get(state, :assertive_communication, 0.75)
+    _goal_setting = Map.get(state, :goal_setting, 0.8)
+    _risk_taking = Map.get(state, :risk_taking, 0.7)
+    _assertive_communication = Map.get(state, :assertive_communication, 0.75)
 
     """
     Express competitiveness by focusing on achieving excellence and taking initiative.

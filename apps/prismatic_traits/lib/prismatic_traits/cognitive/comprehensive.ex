@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Comprehensive do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Comprehensive{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Comprehensive.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Comprehensive)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,11 +119,11 @@ defmodule PrismaticTraits.Cognitive.Comprehensive do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    pattern_identification = Map.get(state, :pattern_identification, 0.85)
-    systemic_analysis = Map.get(state, :systemic_analysis, 0.8)
+    _pattern_identification = Map.get(state, :pattern_identification, 0.85)
+    _systemic_analysis = Map.get(state, :systemic_analysis, 0.8)
     _theoretical_exploration = Map.get(state, :theoretical_exploration, 0.9)
     _interdisciplinary_connection = Map.get(state, :interdisciplinary_connection, 0.75)
-    conceptual_clarity = Map.get(state, :conceptual_clarity, 0.8)
+    _conceptual_clarity = Map.get(state, :conceptual_clarity, 0.8)
 
     """
     To express the comprehensive trait effectively:

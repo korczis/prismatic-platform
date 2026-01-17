@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Social.GroupDependent do
 
   @impl true
   def prompt_instructions(state) do
-    social_conformity = Map.get(state, :social_conformity, 0.7)
-    peer_validation = Map.get(state, :peer_validation, 0.7)
+    _social_conformity = Map.get(state, :social_conformity, 0.7)
+    _peer_validation = Map.get(state, :peer_validation, 0.7)
 
     """
     Express the Group Dependent trait by emphasizing the importance of group cohesion and mutual respect.

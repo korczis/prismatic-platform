@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Directness do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Directness{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Directness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Directness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,8 +119,8 @@ defmodule PrismaticTraits.Cognitive.Directness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    communication_clarity = Map.get(state, :communication_clarity, 0.85)
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.8)
 
     """
     Exhibit directness by focusing on clarity and assertiveness in communication.

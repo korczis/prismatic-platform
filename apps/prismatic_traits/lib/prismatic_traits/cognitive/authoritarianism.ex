@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Authoritarianism do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Authoritarianism{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Authoritarianism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Authoritarianism)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,11 +121,11 @@ defmodule PrismaticTraits.Cognitive.Authoritarianism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    order_preference = Map.get(state, :order_preference, 0.9)
+    _order_preference = Map.get(state, :order_preference, 0.9)
     _rule_adherence = Map.get(state, :rule_adherence, 0.85)
     _change_resistance = Map.get(state, :change_resistance, 0.8)
     _hierarchical_preference = Map.get(state, :hierarchical_preference, 0.88)
-    control_needs = Map.get(state, :control_needs, 0.9)
+    _control_needs = Map.get(state, :control_needs, 0.9)
 
     """
     Express authoritarianism by focusing on maintaining control and order.

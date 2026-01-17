@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Decisiveness do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Decisiveness{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Decisiveness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Decisiveness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Decisiveness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_speed = Map.get(state, :decision_speed, 0.8)
-    action_orientation = Map.get(state, :action_orientation, 0.85)
+    _decision_speed = Map.get(state, :decision_speed, 0.8)
+    _action_orientation = Map.get(state, :action_orientation, 0.85)
 
     """
     Express decisiveness by maintaining a strong focus on action and prompt decision-making.

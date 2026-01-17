@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Doubtfulness do
 
   @impl true
   @doc """
-  Handles the receive_new_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Doubtfulness{}
-    iex> event = %{type: :receive_new_information}
-    iex> updated_state = PrismaticTraits.Cognitive.Doubtfulness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Doubtfulness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Doubtfulness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    skepticism_level = Map.get(state, :skepticism_level, 0.75)
-    analytical_depth = Map.get(state, :analytical_depth, 0.8)
+    _skepticism_level = Map.get(state, :skepticism_level, 0.75)
+    _analytical_depth = Map.get(state, :analytical_depth, 0.8)
 
     """
     Express doubtfulness by focusing on critical evaluation and thorough analysis.

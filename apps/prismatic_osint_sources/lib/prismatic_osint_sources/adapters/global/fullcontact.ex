@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.FullContact do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("FULLCONTACT_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.FullContact do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.FullContact do
   Enrich person data.
   """
   @spec enrich_person(map(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes enrich person.
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_person("id_1", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_person("id_2", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_person("id_3", %{})
-    result
-  """
   def enrich_person(identifiers, state) do
     url = "#{state.base_url}/person.enrich"
     post_request(url, identifiers, state)
@@ -136,18 +100,6 @@ defmodule PrismaticOsintSources.Adapters.Global.FullContact do
   Enrich company data.
   """
   @spec enrich_company(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes enrich company.
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_company(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_company(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.FullContact.enrich_company(arg_3, %{})
-    result
-  """
   def enrich_company(domain, state) do
     url = "#{state.base_url}/company.enrich"
     post_request(url, %{"domain" => domain}, state)

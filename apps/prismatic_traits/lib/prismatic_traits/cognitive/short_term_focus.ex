@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.ShortTermFocus do
 
   @impl true
   @doc """
-  Handles the distraction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ShortTermFocus{}
-    iex> event = %{type: :distraction}
-    iex> updated_state = PrismaticTraits.Cognitive.ShortTermFocus.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ShortTermFocus)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,9 +121,9 @@ defmodule PrismaticTraits.Cognitive.ShortTermFocus do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    attention_span = Map.get(state, :attention_span, 0.75)
-    task_completion = Map.get(state, :task_completion, 0.8)
-    decision_speed = Map.get(state, :decision_speed, 0.7)
+    _attention_span = Map.get(state, :attention_span, 0.75)
+    _task_completion = Map.get(state, :task_completion, 0.8)
+    _decision_speed = Map.get(state, :decision_speed, 0.7)
 
     """
     Cultivate short_term_focus by maintaining attention on immediate tasks and decisions.

@@ -110,18 +110,6 @@ defmodule PVM.ParallelExecutor do
       ])
   """
   @spec start_link(execution_id(), keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link given execution id.
-
-    iex> PVM.ParallelExecutor.start_link("id_1", arg_1)
-    result
-
-    iex> PVM.ParallelExecutor.start_link("id_2", arg_2)
-    result
-
-    iex> PVM.ParallelExecutor.start_link("id_3", arg_3)
-    result
-  """
   def start_link(execution_id, opts \\ []) do
     GenServer.start_link(__MODULE__, {execution_id, opts})
   end
@@ -158,18 +146,6 @@ defmodule PVM.ParallelExecutor do
 
   """
   @spec execute(GenServer.server(), PVM.Program.t(), keyword()) :: {:ok, execution_result()} | {:error, term()}
-  @doc """
-  Executes execute.
-
-    iex> PVM.ParallelExecutor.execute(arg_1, arg_1, arg_1)
-    result
-
-    iex> PVM.ParallelExecutor.execute(arg_2, arg_2, arg_2)
-    result
-
-    iex> PVM.ParallelExecutor.execute(arg_3, arg_3, arg_3)
-    result
-  """
   def execute(executor, program, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 120_000)
     GenServer.call(executor, {:execute, program, opts}, timeout)
@@ -191,18 +167,6 @@ defmodule PVM.ParallelExecutor do
 
   """
   @spec get_status(GenServer.server()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets status given executor.
-
-    iex> PVM.ParallelExecutor.get_status(arg_1)
-    {:ok, result}
-
-    iex> PVM.ParallelExecutor.get_status(arg_2)
-    {:ok, result}
-
-    iex> PVM.ParallelExecutor.get_status(arg_3)
-    {:ok, result}
-  """
   def get_status(executor) do
     GenServer.call(executor, :get_status)
   end
@@ -211,18 +175,6 @@ defmodule PVM.ParallelExecutor do
   Stops the parallel executor and cleans up resources.
   """
   @spec stop(GenServer.server()) :: :ok
-  @doc """
-  Executes stop.
-
-    iex> PVM.ParallelExecutor.stop(arg_1)
-    result
-
-    iex> PVM.ParallelExecutor.stop(arg_2)
-    result
-
-    iex> PVM.ParallelExecutor.stop(arg_3)
-    result
-  """
   def stop(executor) do
     GenServer.stop(executor)
   end
@@ -357,18 +309,6 @@ defmodule PVM.ParallelExecutor do
 
   @impl GenServer
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> PVM.ParallelExecutor.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> PVM.ParallelExecutor.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> PVM.ParallelExecutor.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:get_status, _from, state) do
     total_groups = length(state.parallel_groups)
     progress = if total_groups > 0 do
@@ -401,18 +341,6 @@ defmodule PVM.ParallelExecutor do
 
   @impl GenServer
   @spec handle_info(tuple(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info from 5-element tuple and given state.
-
-    iex> PVM.ParallelExecutor.handle_info({1, 1, 1, 1, 1}, %{})
-    result
-
-    iex> PVM.ParallelExecutor.handle_info({2, 2, 2, 2, 2}, %{})
-    result
-
-    iex> PVM.ParallelExecutor.handle_info({3, 3, 3, 3, 3}, %{})
-    result
-  """
   def handle_info(msg, state) do
     Logger.debug("Unexpected message",
       execution_id: state.execution_id,
@@ -423,18 +351,6 @@ defmodule PVM.ParallelExecutor do
 
   @impl GenServer
   @spec terminate(atom() | term(), map() | term()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> PVM.ParallelExecutor.terminate(arg_1, %{})
-    result
-
-    iex> PVM.ParallelExecutor.terminate(arg_2, %{})
-    result
-
-    iex> PVM.ParallelExecutor.terminate(arg_3, %{})
-    result
-  """
   def terminate(reason, state) do
     Logger.info("Parallel executor terminating",
       execution_id: state.execution_id,

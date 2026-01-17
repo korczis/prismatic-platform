@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.SelfConfidence do
 
   @impl true
   @doc """
-  Handles the receive_positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SelfConfidence{}
-    iex> event = %{type: :receive_positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.SelfConfidence.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfConfidence)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,11 +121,11 @@ defmodule PrismaticTraits.Cognitive.SelfConfidence do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
-    assertive_communication = Map.get(state, :assertive_communication, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.7)
+    _assertive_communication = Map.get(state, :assertive_communication, 0.8)
     _risk_taking = Map.get(state, :risk_taking, 0.6)
     _goal_setting = Map.get(state, :goal_setting, 0.7)
-    resilience = Map.get(state, :resilience, 0.7)
+    _resilience = Map.get(state, :resilience, 0.7)
 
     """
     Express self-confidence by showcasing decisiveness and articulate communication.

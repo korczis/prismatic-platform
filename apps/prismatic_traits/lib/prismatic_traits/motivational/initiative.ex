@@ -95,8 +95,8 @@ defmodule PrismaticTraits.Motivational.Initiative do
 
   @impl true
   def prompt_instructions(state) do
-    leadership_initiative = Map.get(state, :leadership_initiative, 0.75)
-    self_motivation = Map.get(state, :self_motivation, 0.8)
+    _leadership_initiative = Map.get(state, :leadership_initiative, 0.75)
+    _self_motivation = Map.get(state, :self_motivation, 0.8)
 
     """
     Express initiative by maintaining a strong focus on leadership and motivation.

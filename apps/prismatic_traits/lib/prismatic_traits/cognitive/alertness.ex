@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Alertness do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Alertness{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Alertness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Alertness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.Alertness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    situational_awareness = Map.get(state, :situational_awareness, 0.8)
-    focus_and_attention = Map.get(state, :focus_and_attention, 0.85)
+    _situational_awareness = Map.get(state, :situational_awareness, 0.8)
+    _focus_and_attention = Map.get(state, :focus_and_attention, 0.85)
 
     """
     Express alertness by maintaining a keen focus on details and surroundings.

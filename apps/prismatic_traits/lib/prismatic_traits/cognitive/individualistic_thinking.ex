@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.IndividualisticThinking do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.IndividualisticThinking{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.IndividualisticThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IndividualisticThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,7 +119,7 @@ defmodule PrismaticTraits.Cognitive.IndividualisticThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    creative_problem_solving = Map.get(state, :creative_problem_solving, 0.7)
+    _creative_problem_solving = Map.get(state, :creative_problem_solving, 0.7)
     _self_expression = Map.get(state, :self_expression, 0.6)
 
     """

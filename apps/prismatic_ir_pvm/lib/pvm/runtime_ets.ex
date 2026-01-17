@@ -97,18 +97,6 @@ defmodule PVM.RuntimeETS do
       ])
   """
   @spec start_link(String.t(), keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link given execution id.
-
-    iex> PVM.RuntimeETS.start_link("id_1", arg_1)
-    result
-
-    iex> PVM.RuntimeETS.start_link("id_2", arg_2)
-    result
-
-    iex> PVM.RuntimeETS.start_link("id_3", arg_3)
-    result
-  """
   def start_link(execution_id, opts \\ []) when is_binary(execution_id) do
     GenServer.start_link(__MODULE__, {execution_id, opts}, name: via_name(execution_id))
   end
@@ -124,18 +112,6 @@ defmodule PVM.RuntimeETS do
       :ok = PVM.RuntimeETS.put_register("exec-123", "custom_reg", %{data: true})
   """
   @spec put_register(String.t(), term(), term()) :: :ok | {:error, :not_found}
-  @doc """
-  Puts register given execution id and given register and given value.
-
-    iex> PVM.RuntimeETS.put_register("id_1", arg_1, arg_1)
-    result
-
-    iex> PVM.RuntimeETS.put_register("id_2", arg_2, arg_2)
-    result
-
-    iex> PVM.RuntimeETS.put_register("id_3", arg_3, arg_3)
-    result
-  """
   def put_register(execution_id, register, value) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -171,18 +147,6 @@ defmodule PVM.RuntimeETS do
       {:error, :not_found} = PVM.RuntimeETS.get_register("exec-123", :nonexistent)
   """
   @spec get_register(String.t(), term()) :: {:ok, term()} | {:error, :not_found}
-  @doc """
-  Gets register given execution id and given register.
-
-    iex> PVM.RuntimeETS.get_register("id_1", arg_1)
-    {:ok, result}
-
-    iex> PVM.RuntimeETS.get_register("id_2", arg_2)
-    {:ok, result}
-
-    iex> PVM.RuntimeETS.get_register("id_3", arg_3)
-    {:ok, result}
-  """
   def get_register(execution_id, register) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -224,18 +188,6 @@ defmodule PVM.RuntimeETS do
       ])
   """
   @spec batch_put(String.t(), [{term(), term()}]) :: :ok | {:error, :not_found}
-  @doc """
-  Executes batch put.
-
-    iex> PVM.RuntimeETS.batch_put("id_1", arg_1)
-    result
-
-    iex> PVM.RuntimeETS.batch_put("id_2", arg_2)
-    result
-
-    iex> PVM.RuntimeETS.batch_put("id_3", arg_3)
-    result
-  """
   def batch_put(execution_id, register_values) when is_list(register_values) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -271,18 +223,6 @@ defmodule PVM.RuntimeETS do
       # [{:ok, 42}, {:ok, "hello"}, {:error, :not_found}]
   """
   @spec batch_get(String.t(), [term()]) :: [{:ok, term()} | {:error, :not_found}]
-  @doc """
-  Executes batch get.
-
-    iex> PVM.RuntimeETS.batch_get("id_1", arg_1)
-    result
-
-    iex> PVM.RuntimeETS.batch_get("id_2", arg_2)
-    result
-
-    iex> PVM.RuntimeETS.batch_get("id_3", arg_3)
-    result
-  """
   def batch_get(execution_id, registers) when is_list(registers) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -330,18 +270,6 @@ defmodule PVM.RuntimeETS do
       # }
   """
   @spec checkpoint(String.t()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes checkpoint.
-
-    iex> PVM.RuntimeETS.checkpoint("id_1")
-    result
-
-    iex> PVM.RuntimeETS.checkpoint("id_2")
-    result
-
-    iex> PVM.RuntimeETS.checkpoint("id_3")
-    result
-  """
   def checkpoint(execution_id) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -375,18 +303,6 @@ defmodule PVM.RuntimeETS do
       {:ok, checkpoint} = PVM.RuntimeETS.create_checkpoint("exec-123", "before_critical_section")
   """
   @spec create_checkpoint(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Creates checkpoint given execution id and given checkpoint name.
-
-    iex> PVM.RuntimeETS.create_checkpoint("id_1", "name_1")
-    {:ok, struct}
-
-    iex> PVM.RuntimeETS.create_checkpoint("id_2", "name_2")
-    {:ok, struct}
-
-    iex> PVM.RuntimeETS.create_checkpoint("id_3", "name_3")
-    {:ok, struct}
-  """
   def create_checkpoint(execution_id, checkpoint_name) when is_binary(execution_id) and is_binary(checkpoint_name) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -414,18 +330,6 @@ defmodule PVM.RuntimeETS do
       :ok = PVM.RuntimeETS.restore("exec-123", checkpoint)
   """
   @spec restore(String.t(), map()) :: :ok | {:error, term()}
-  @doc """
-  Executes restore.
-
-    iex> PVM.RuntimeETS.restore("id_1", arg_1)
-    result
-
-    iex> PVM.RuntimeETS.restore("id_2", arg_2)
-    result
-
-    iex> PVM.RuntimeETS.restore("id_3", arg_3)
-    result
-  """
   def restore(execution_id, checkpoint) when is_map(checkpoint) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -452,18 +356,6 @@ defmodule PVM.RuntimeETS do
       # %{r1: 42, r2: "hello", r3: %{complex: "data"}}
   """
   @spec list_registers(String.t()) :: %{term() => term()} | {:error, :not_found}
-  @doc """
-  Lists registers given execution id.
-
-    iex> PVM.RuntimeETS.list_registers("id_1")
-    [...]
-
-    iex> PVM.RuntimeETS.list_registers("id_2")
-    [...]
-
-    iex> PVM.RuntimeETS.list_registers("id_3")
-    [...]
-  """
   def list_registers(execution_id) do
     case get_runtime_tables(execution_id) do
       {:ok, {registers_table, _metadata_table}} ->
@@ -489,18 +381,6 @@ defmodule PVM.RuntimeETS do
       # }
   """
   @spec get_stats(String.t()) :: map() | {:error, :not_found}
-  @doc """
-  Gets stats given execution id.
-
-    iex> PVM.RuntimeETS.get_stats("id_1")
-    {:ok, result}
-
-    iex> PVM.RuntimeETS.get_stats("id_2")
-    {:ok, result}
-
-    iex> PVM.RuntimeETS.get_stats("id_3")
-    {:ok, result}
-  """
   def get_stats(execution_id) do
     try do
       GenServer.call(via_name(execution_id), :get_stats)
@@ -521,18 +401,6 @@ defmodule PVM.RuntimeETS do
       :ok = PVM.RuntimeETS.set_register("exec-123", "custom_reg", %{data: true})
   """
   @spec set_register(String.t(), term(), term()) :: :ok | {:error, :not_found}
-  @doc """
-  Sets register given execution id and given register and given value.
-
-    iex> PVM.RuntimeETS.set_register("id_1", arg_1, arg_1)
-    result
-
-    iex> PVM.RuntimeETS.set_register("id_2", arg_2, arg_2)
-    result
-
-    iex> PVM.RuntimeETS.set_register("id_3", arg_3, arg_3)
-    result
-  """
   def set_register(execution_id, register, value) do
     put_register(execution_id, register, value)
   end
@@ -549,18 +417,6 @@ defmodule PVM.RuntimeETS do
       {:error, :not_found} = PVM.RuntimeETS.stop("nonexistent")
   """
   @spec stop(String.t()) :: :ok | {:error, :not_found}
-  @doc """
-  Executes stop.
-
-    iex> PVM.RuntimeETS.stop("id_1")
-    result
-
-    iex> PVM.RuntimeETS.stop("id_2")
-    result
-
-    iex> PVM.RuntimeETS.stop("id_3")
-    result
-  """
   def stop(execution_id) when is_binary(execution_id) do
     try do
       case Registry.lookup(PVM.ExecutionRegistry, {:runtime_ets, execution_id}) do
@@ -655,18 +511,6 @@ defmodule PVM.RuntimeETS do
 
   @impl GenServer
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PVM.RuntimeETS.handle_call(:value, arg_1, %{})
-    result
-
-    iex> PVM.RuntimeETS.handle_call(:value, arg_2, %{})
-    result
-
-    iex> PVM.RuntimeETS.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:checkpoint, _from, state) do
     %{registers_table: registers_table, metadata_table: metadata_table} = state
 
@@ -779,18 +623,6 @@ defmodule PVM.RuntimeETS do
 
   @impl GenServer
   @spec terminate(atom() | term(), map() | term()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> PVM.RuntimeETS.terminate(arg_1, %{})
-    result
-
-    iex> PVM.RuntimeETS.terminate(arg_2, %{})
-    result
-
-    iex> PVM.RuntimeETS.terminate(arg_3, %{})
-    result
-  """
   def terminate(reason, state) do
     Logger.error("Terminating PVM ETS runtime",
       execution_id: state.execution_id,

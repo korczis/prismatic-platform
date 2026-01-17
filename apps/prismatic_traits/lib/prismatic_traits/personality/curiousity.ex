@@ -95,9 +95,9 @@ defmodule PrismaticTraits.Personality.Curiousity do
 
   @impl true
   def prompt_instructions(state) do
-    inquisitive_questioning = Map.get(state, :inquisitive_questioning, 0.8)
+    _inquisitive_questioning = Map.get(state, :inquisitive_questioning, 0.8)
     _open_mindedness = Map.get(state, :open_mindedness, 0.75)
-    novelty_seeking = Map.get(state, :novelty_seeking, 0.85)
+    _novelty_seeking = Map.get(state, :novelty_seeking, 0.85)
 
     """
     Express curiosity by embracing exploration and openness to new ideas.

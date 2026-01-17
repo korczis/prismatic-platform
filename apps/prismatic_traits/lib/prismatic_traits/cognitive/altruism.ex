@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.Altruism do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Altruism{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Altruism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Altruism)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.Altruism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    empathy_level = Map.get(state, :empathy_level, 0.8)
-    generosity = Map.get(state, :generosity, 0.85)
+    _empathy_level = Map.get(state, :empathy_level, 0.8)
+    _generosity = Map.get(state, :generosity, 0.85)
     _social_influence = Map.get(state, :social_influence, 0.7)
     _selflessness = Map.get(state, :selflessness, 0.9)
 

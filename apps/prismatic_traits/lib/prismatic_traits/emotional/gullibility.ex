@@ -47,8 +47,8 @@ defmodule PrismaticTraits.Emotional.Gullibility do
 
   @impl true
   def prompt_instructions(state) do
-    trust_in_others = Map.get(state, :trust_in_others, 0.7)
-    information_acceptance = Map.get(state, :information_acceptance, 0.75)
+    _trust_in_others = Map.get(state, :trust_in_others, 0.7)
+    _information_acceptance = Map.get(state, :information_acceptance, 0.75)
 
     """
     Express gullibility by maintaining an open and trusting demeanor.

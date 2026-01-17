@@ -82,36 +82,12 @@ defmodule PrismaticClaude.Mendel do
   # ===== GenServer Lifecycle =====
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.Mendel.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.Mendel.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.Mendel.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticClaude.Mendel.init([])
-    result
-
-    iex> PrismaticClaude.Mendel.init([])
-    result
-
-    iex> PrismaticClaude.Mendel.init([])
-    result
-  """
   def init(_opts) do
     # Initialize genetic storage
     gene_pool = :ets.new(@gene_pool, [:set, :public, :named_table, {:read_concurrency, true}])
@@ -142,18 +118,6 @@ defmodule PrismaticClaude.Mendel do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.Mendel.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.Mendel.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.Mendel.handle_info(:value, %{})
-    result
-  """
   def handle_info(:evolution_cycle, state) do
     # Main evolution cycle - the organism's genetic heartbeat
     new_generation = state.current_generation + 1
@@ -212,18 +176,6 @@ defmodule PrismaticClaude.Mendel do
 
   @impl true
   @spec handle_call(tuple(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 1-element tuple and given  from and given state.
-
-    iex> PrismaticClaude.Mendel.handle_call({1}, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.Mendel.handle_call({2}, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.Mendel.handle_call({3}, arg_3, %{})
-    result
-  """
   def handle_call({:get_genetic_status}, _from, state) do
     status = get_genetic_status(state)
     {:reply, status, state}
@@ -261,18 +213,6 @@ defmodule PrismaticClaude.Mendel do
   Called by other parts of the organism when they observe results.
   """
   @spec record_fitness(term(), term(), term()) :: term()
-  @doc """
-  Executes record fitness.
-
-    iex> PrismaticClaude.Mendel.record_fitness("id_1", arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Mendel.record_fitness("id_2", arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Mendel.record_fitness("id_3", arg_3, arg_3)
-    result
-  """
   def record_fitness(gene_id, fitness_score, metadata \\ %{}) do
     GenServer.cast(__MODULE__, {:record_fitness, gene_id, fitness_score, metadata})
   end
@@ -289,18 +229,6 @@ defmodule PrismaticClaude.Mendel do
   Gets fitness data for a specific gene.
   """
   @spec get_fitness_data(term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets fitness data given gene id.
-
-    iex> PrismaticClaude.Mendel.get_fitness_data("id_1")
-    {:ok, result}
-
-    iex> PrismaticClaude.Mendel.get_fitness_data("id_2")
-    {:ok, result}
-
-    iex> PrismaticClaude.Mendel.get_fitness_data("id_3")
-    {:ok, result}
-  """
   def get_fitness_data(gene_id) do
     GenServer.call(__MODULE__, {:get_fitness_data, gene_id}, 30_000)
   end
@@ -309,18 +237,6 @@ defmodule PrismaticClaude.Mendel do
   Adds an experimental gene for testing.
   """
   @spec add_experimental_gene(term(), term()) :: term()
-  @doc """
-  Adds experimental gene given gene type and given gene data.
-
-    iex> PrismaticClaude.Mendel.add_experimental_gene(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Mendel.add_experimental_gene(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Mendel.add_experimental_gene(arg_3, arg_3)
-    result
-  """
   def add_experimental_gene(gene_type, gene_data) do
     GenServer.cast(__MODULE__, {:add_experimental_gene, gene_type, gene_data})
   end
@@ -338,18 +254,6 @@ defmodule PrismaticClaude.Mendel do
   Used by other parts of the organism to get evolved behaviors.
   """
   @spec get_best_gene(term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets best gene given gene type.
-
-    iex> PrismaticClaude.Mendel.get_best_gene(arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.Mendel.get_best_gene(arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.Mendel.get_best_gene(arg_3)
-    {:ok, result}
-  """
   def get_best_gene(gene_type) do
     case :ets.lookup(@gene_pool, gene_type) do
       [{^gene_type, genes}] ->
@@ -366,18 +270,6 @@ defmodule PrismaticClaude.Mendel do
   Gets all genes of a specific type, sorted by fitness.
   """
   @spec get_genes_by_type(term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets genes by type given gene type.
-
-    iex> PrismaticClaude.Mendel.get_genes_by_type(arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.Mendel.get_genes_by_type(arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.Mendel.get_genes_by_type(arg_3)
-    {:ok, result}
-  """
   def get_genes_by_type(gene_type) do
     case :ets.lookup(@gene_pool, gene_type) do
       [{^gene_type, genes}] ->
@@ -395,18 +287,6 @@ defmodule PrismaticClaude.Mendel do
   Returns a potentially mutated version.
   """
   @spec evolve_prompt(term(), term()) :: term()
-  @doc """
-  Executes evolve prompt.
-
-    iex> PrismaticClaude.Mendel.evolve_prompt(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Mendel.evolve_prompt(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Mendel.evolve_prompt(arg_3, arg_3)
-    result
-  """
   def evolve_prompt(original_prompt, feedback_score) do
     # Record fitness for this prompt
     prompt_hash = hash_content(original_prompt)
@@ -424,18 +304,6 @@ defmodule PrismaticClaude.Mendel do
   Suggests routing strategy based on evolved preferences.
   """
   @spec suggest_routing_strategy(term()) :: term()
-  @doc """
-  Executes suggest routing strategy.
-
-    iex> PrismaticClaude.Mendel.suggest_routing_strategy(arg_1)
-    result
-
-    iex> PrismaticClaude.Mendel.suggest_routing_strategy(arg_2)
-    result
-
-    iex> PrismaticClaude.Mendel.suggest_routing_strategy(arg_3)
-    result
-  """
   def suggest_routing_strategy(task_context) do
     entropy = PrismaticClaude.TaskContext.entropy(task_context)
 
@@ -456,18 +324,6 @@ defmodule PrismaticClaude.Mendel do
   Gets evolved parameters for a specific context.
   """
   @spec get_evolved_parameters(term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets evolved parameters given context type.
-
-    iex> PrismaticClaude.Mendel.get_evolved_parameters(arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.Mendel.get_evolved_parameters(arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.Mendel.get_evolved_parameters(arg_3)
-    {:ok, result}
-  """
   def get_evolved_parameters(context_type) do
     parameter_genes = get_genes_by_type(:parameter_genes)
 

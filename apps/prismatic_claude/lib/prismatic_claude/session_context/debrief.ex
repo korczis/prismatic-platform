@@ -73,18 +73,6 @@ defmodule PrismaticClaude.SessionContext.Debrief do
 
   """
   @spec generate(keyword()) :: {:ok, debrief()} | {:error, term()}
-  @doc """
-  Executes generate.
-
-    iex> PrismaticClaude.SessionContext.Debrief.generate(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.Debrief.generate(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.Debrief.generate(arg_3)
-    result
-  """
   def generate(opts \\ []) do
     session_id = Keyword.get(opts, :session_id, nil)
     include_platform_state = Keyword.get(opts, :include_platform_state, true)
@@ -122,18 +110,6 @@ defmodule PrismaticClaude.SessionContext.Debrief do
 
   """
   @spec generate_markdown(keyword()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Executes generate markdown.
-
-    iex> PrismaticClaude.SessionContext.Debrief.generate_markdown(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.Debrief.generate_markdown(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.Debrief.generate_markdown(arg_3)
-    result
-  """
   def generate_markdown(opts \\ []) do
     case generate(opts) do
       {:ok, debrief} ->
@@ -180,18 +156,6 @@ defmodule PrismaticClaude.SessionContext.Debrief do
 
   """
   @spec startup_message(keyword()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Executes startup message.
-
-    iex> PrismaticClaude.SessionContext.Debrief.startup_message(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.Debrief.startup_message(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.Debrief.startup_message(arg_3)
-    result
-  """
   def startup_message(opts \\ []) do
     case generate(opts) do
       {:ok, debrief} ->

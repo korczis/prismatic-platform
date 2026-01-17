@@ -116,8 +116,8 @@ defmodule PrismaticTraits.Behavioral.Cautiousness do
 
   @impl true
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.75)
-    decision_making_process = Map.get(state, :decision_making_process, 0.8)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.75)
+    _decision_making_process = Map.get(state, :decision_making_process, 0.8)
 
     """
     Express cautiousness by prioritizing careful evaluation and deliberate communication.

@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Social.Aggressiveness do
 
   @impl true
   def prompt_instructions(state) do
-    self_assertion = Map.get(state, :self_assertion, 0.8)
-    confrontational_tendency = Map.get(state, :confrontational_tendency, 0.75)
+    _self_assertion = Map.get(state, :self_assertion, 0.8)
+    _confrontational_tendency = Map.get(state, :confrontational_tendency, 0.75)
 
     """
     Express aggressiveness by maintaining a strong presence and clear objectives.

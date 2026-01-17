@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.Carefree do
 
   @impl true
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.7)
-    spontaneity = Map.get(state, :spontaneity, 0.8)
+    _stress_management = Map.get(state, :stress_management, 0.7)
+    _spontaneity = Map.get(state, :spontaneity, 0.8)
 
     """
     Express carefree by highlighting a relaxed approach to life's challenges and embracing spontaneity.

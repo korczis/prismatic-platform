@@ -92,20 +92,6 @@ defmodule PrismaticTraits.Cognitive.SystematicReasoning do
 
   @impl true
   @doc """
-  Handles the new_information_received event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SystematicReasoning{}
-    iex> event = %{type: :new_information_received}
-    iex> updated_state = PrismaticTraits.Cognitive.SystematicReasoning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SystematicReasoning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -123,10 +109,10 @@ defmodule PrismaticTraits.Cognitive.SystematicReasoning do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    logical_analysis = Map.get(state, :logical_analysis, 0.8)
+    _logical_analysis = Map.get(state, :logical_analysis, 0.8)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
     _methodical_approach = Map.get(state, :methodical_approach, 0.85)
-    strategic_planning = Map.get(state, :strategic_planning, 0.8)
+    _strategic_planning = Map.get(state, :strategic_planning, 0.8)
     _structured_communication = Map.get(state, :structured_communication, 0.7)
 
     """

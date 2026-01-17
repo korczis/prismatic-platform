@@ -125,10 +125,10 @@ defmodule PrismaticTraits.Behavioral.RiskAversion do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.8)
     _stress_management = Map.get(state, :stress_management, 0.75)
     _threat_assessment = Map.get(state, :threat_assessment, 0.85)
-    cautious_communication = Map.get(state, :cautious_communication, 0.8)
+    _cautious_communication = Map.get(state, :cautious_communication, 0.8)
     _risk_perception = Map.get(state, :risk_perception, 0.9)
 
     """

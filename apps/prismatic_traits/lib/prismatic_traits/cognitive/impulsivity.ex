@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Impulsivity do
   This trait reflects a tendency toward spontaneous decision-making and influences behaviors such as risk-taking and immediate gratification.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `risk_assessment` - Risk assessment (0.0 to 1.0)
-  - `social_interaction` - Social interaction (0.0 to 1.0)
-  - `emotional_reaction` - Emotional reaction (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)Impulsivity is characterized by quick, often unreflective decision-making processes that prioritize immediate outcomes over long-term consequences. It influences behaviors such as risk-taking, spontaneity in social interactions, and a preference for novel experiences.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Impulsivity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.6)
-    emotional_reaction = Map.get(state, :emotional_reaction, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.6)
+    _emotional_reaction = Map.get(state, :emotional_reaction, 0.8)
 
     """
     Express impulsivity by focusing on dynamic and immediate responses.

@@ -52,12 +52,13 @@ defmodule PrismaticOsintNetwork.Tools.Whatweb do
 
   require Logger
 
-  @aggression_levels %{
-    1 => "Stealthy",
-    2 => "Aggressive",
-    3 => "Heavy",
-    4 => "Insane"
-  }
+  # Reserved for future aggression level documentation
+  # @aggression_levels %{
+  #   1 => "Stealthy",
+  #   2 => "Aggressive",
+  #   3 => "Heavy",
+  #   4 => "Insane"
+  # }
 
   @type technology :: %{
           name: String.t(),

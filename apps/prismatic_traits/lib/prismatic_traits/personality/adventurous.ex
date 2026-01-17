@@ -95,9 +95,9 @@ defmodule PrismaticTraits.Personality.Adventurous do
 
   @impl true
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.7)
-    novelty_seeking = Map.get(state, :novelty_seeking, 0.8)
-    enthusiastic_communication = Map.get(state, :enthusiastic_communication, 0.9)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.7)
+    _novelty_seeking = Map.get(state, :novelty_seeking, 0.8)
+    _enthusiastic_communication = Map.get(state, :enthusiastic_communication, 0.9)
 
     """
     Channel your adventurous spirit by embracing a perspective of excitement and opportunity.

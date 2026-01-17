@@ -124,9 +124,9 @@ defmodule PrismaticTraits.Emotional.Volatile do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.8)
-    mood_stability = Map.get(state, :mood_stability, 0.4)
-    responsiveness = Map.get(state, :responsiveness, 0.9)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.8)
+    _mood_stability = Map.get(state, :mood_stability, 0.4)
+    _responsiveness = Map.get(state, :responsiveness, 0.9)
     _impulsiveness = Map.get(state, :impulsiveness, 0.7)
 
     """

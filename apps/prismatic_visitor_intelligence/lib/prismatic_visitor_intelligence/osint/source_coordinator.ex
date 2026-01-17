@@ -75,9 +75,9 @@ defmodule PrismaticVisitorIntelligence.Osint.SourceCoordinator do
     OpenCorporates, BeneficialOwnershipRegistry
   }
 
-  # Circuit breaker configuration
-  @circuit_breaker_failure_threshold 5
-  @circuit_breaker_recovery_time 60_000 # 1 minute
+  # Circuit breaker configuration - reserved for future implementation
+  # @circuit_breaker_failure_threshold 5
+  # @circuit_breaker_recovery_time 60_000 # 1 minute
 
   # Parallel execution configuration
   @max_concurrent_sources 10
@@ -450,7 +450,7 @@ defmodule PrismaticVisitorIntelligence.Osint.SourceCoordinator do
   end
 
   defp plan_domain_queries(domain_fingerprints) do
-    Enum.flat_map(domain_fingerprints, fn domain ->
+    Enum.flat_map(domain_fingerprints, fn _domain ->
       [
         # WHOIS lookup would go here
         # DNS lookup would go here
@@ -490,7 +490,7 @@ defmodule PrismaticVisitorIntelligence.Osint.SourceCoordinator do
     end)
   end
 
-  defp plan_behavioral_queries(behavioral_data) do
+  defp plan_behavioral_queries(_behavioral_data) do
     # Plan queries based on behavioral patterns
     # For now, return empty list - would implement pattern-based queries
     []
@@ -656,7 +656,7 @@ defmodule PrismaticVisitorIntelligence.Osint.SourceCoordinator do
     end
   end
 
-  defp extract_behavioral_intelligence(results) do
+  defp extract_behavioral_intelligence(_results) do
     # Placeholder for behavioral intelligence extraction
     %{
       entity_correlations: [],

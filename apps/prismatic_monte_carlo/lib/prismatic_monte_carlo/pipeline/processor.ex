@@ -154,18 +154,6 @@ defmodule PrismaticMonteCarlo.Pipeline.Processor do
   Gets the current processor statistics.
   """
   @spec get_stats(GenServer.server()) :: processor_stats()
-  @doc """
-  Gets stats given processor.
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.get_stats(arg_1)
-    {:ok, result}
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.get_stats(arg_2)
-    {:ok, result}
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.get_stats(arg_3)
-    {:ok, result}
-  """
   def get_stats(processor) do
     GenStage.call(processor, :get_stats)
   end
@@ -174,18 +162,6 @@ defmodule PrismaticMonteCarlo.Pipeline.Processor do
   Gets the current transform state (for stateful processors).
   """
   @spec get_state(GenServer.server()) :: term()
-  @doc """
-  Gets state given processor.
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.get_state(arg_1)
-    {:ok, result}
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.get_state(arg_2)
-    {:ok, result}
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.get_state(arg_3)
-    {:ok, result}
-  """
   def get_state(processor) do
     GenStage.call(processor, :get_state)
   end
@@ -194,18 +170,6 @@ defmodule PrismaticMonteCarlo.Pipeline.Processor do
   Resets the processor state and statistics.
   """
   @spec reset(GenServer.server(), keyword()) :: :ok
-  @doc """
-  Executes reset.
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.reset(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.reset(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.reset(arg_3, arg_3)
-    result
-  """
   def reset(processor, opts \\ []) do
     GenStage.call(processor, {:reset, opts})
   end
@@ -214,18 +178,6 @@ defmodule PrismaticMonteCarlo.Pipeline.Processor do
   Updates the transform function at runtime.
   """
   @spec update_transform(GenServer.server(), transform_fn()) :: :ok
-  @doc """
-  Updates transform given processor and given transform.
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.update_transform(arg_1, arg_1)
-    {:ok, updated}
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.update_transform(arg_2, arg_2)
-    {:ok, updated}
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.update_transform(arg_3, arg_3)
-    {:ok, updated}
-  """
   def update_transform(processor, transform) do
     GenStage.call(processor, {:update_transform, transform})
   end
@@ -234,18 +186,6 @@ defmodule PrismaticMonteCarlo.Pipeline.Processor do
   Updates the filter function at runtime.
   """
   @spec update_filter(GenServer.server(), filter_fn() | nil) :: :ok
-  @doc """
-  Updates filter given processor and given filter.
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.update_filter(arg_1, arg_1)
-    {:ok, updated}
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.update_filter(arg_2, arg_2)
-    {:ok, updated}
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.update_filter(arg_3, arg_3)
-    {:ok, updated}
-  """
   def update_filter(processor, filter) do
     GenStage.call(processor, {:update_filter, filter})
   end
@@ -256,18 +196,6 @@ defmodule PrismaticMonteCarlo.Pipeline.Processor do
 
   @impl true
   @spec init(start_opts()) :: {:producer_consumer, t(), [subscribe_to: list()]}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.init([])
-    result
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.init([])
-    result
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.init([])
-    result
-  """
   def init(opts) do
     transform = build_transform(opts)
     filter = Keyword.get(opts, :filter)
@@ -295,18 +223,6 @@ defmodule PrismaticMonteCarlo.Pipeline.Processor do
 
   @impl true
   @spec handle_events(list(), term(), map() | term()) :: {:noreply, Phoenix.LiveView.Socket.t()}
-  @doc """
-  Handles events given events and given  from and given state.
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.handle_events(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.handle_events(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticMonteCarlo.Pipeline.Processor.handle_events(arg_3, arg_3, %{})
-    result
-  """
   def handle_events(events, _from, state) do
     {processed, new_state} = process_events(events, state)
     {:noreply, processed, new_state}

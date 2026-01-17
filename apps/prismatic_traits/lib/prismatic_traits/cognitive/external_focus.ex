@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.ExternalFocus do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ExternalFocus{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.ExternalFocus.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ExternalFocus)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.ExternalFocus do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    situational_awareness = Map.get(state, :situational_awareness, 0.8)
-    environmental_engagement = Map.get(state, :environmental_engagement, 0.85)
+    _situational_awareness = Map.get(state, :situational_awareness, 0.8)
+    _environmental_engagement = Map.get(state, :environmental_engagement, 0.85)
 
     """
     Express external_focus by maintaining a keen awareness of your environment and engaging actively with external stimuli.

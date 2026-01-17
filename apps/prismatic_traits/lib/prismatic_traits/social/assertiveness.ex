@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Social.Assertiveness do
 
   @impl true
   def prompt_instructions(state) do
-    boundary_setting = Map.get(state, :boundary_setting, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _boundary_setting = Map.get(state, :boundary_setting, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.8)
     _self_expression = Map.get(state, :self_expression, 0.75)
 
     """

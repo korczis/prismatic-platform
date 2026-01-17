@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.NarrowFocus do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.NarrowFocus{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.NarrowFocus.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.NarrowFocus)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

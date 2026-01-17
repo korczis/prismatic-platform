@@ -122,9 +122,9 @@ defmodule PrismaticTraits.Behavioral.Flexibility do
 
   @impl true
   def prompt_instructions(state) do
-    adaptability = Map.get(state, :adaptability, 0.75)
+    _adaptability = Map.get(state, :adaptability, 0.75)
     _open_mindedness = Map.get(state, :open_mindedness, 0.8)
-    stress_resilience = Map.get(state, :stress_resilience, 0.7)
+    _stress_resilience = Map.get(state, :stress_resilience, 0.7)
     _social_adaptability = Map.get(state, :social_adaptability, 0.85)
     _innovative_thinking = Map.get(state, :innovative_thinking, 0.9)
 

@@ -120,8 +120,8 @@ defmodule PrismaticTraits.Emotional.Adaptability do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
-    empathetic_responsiveness = Map.get(state, :empathetic_responsiveness, 0.7)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
+    _empathetic_responsiveness = Map.get(state, :empathetic_responsiveness, 0.7)
 
     """
     Express adaptability by demonstrating emotional balance and empathy.

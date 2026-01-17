@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.Fearless do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
-    social_dominance = Map.get(state, :social_dominance, 0.9)
+    _decision_making = Map.get(state, :decision_making, 0.8)
+    _social_dominance = Map.get(state, :social_dominance, 0.9)
     _risk_management = Map.get(state, :risk_management, 0.8)
     _stress_tolerance = Map.get(state, :stress_tolerance, 0.75)
     _initiative = Map.get(state, :initiative, 0.8)

@@ -120,8 +120,8 @@ defmodule PrismaticTraits.Behavioral.Dominant do
 
   @impl true
   def prompt_instructions(state) do
-    assertiveness = Map.get(state, :assertiveness, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.75)
+    _assertiveness = Map.get(state, :assertiveness, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.75)
     _leadership_influence = Map.get(state, :leadership_influence, 0.85)
     _communication_clarity = Map.get(state, :communication_clarity, 0.8)
     _conflict_handling = Map.get(state, :conflict_handling, 0.7)

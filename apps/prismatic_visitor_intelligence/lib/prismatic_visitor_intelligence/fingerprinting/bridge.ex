@@ -45,7 +45,8 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
 
   require Logger
 
-  alias PrismaticVisitorIntelligence.Context
+  # Alias reserved for future Context integration
+  # alias PrismaticVisitorIntelligence.Context
   alias PrismaticVisitorIntelligence.Fingerprinting.{
     EmailExtractor,
     CompanyResolver,
@@ -59,8 +60,9 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
 
   # Bridge Configuration
   @default_timeout 30_000
-  @max_concurrent_sources 5
-  @cache_ttl 3600 # 1 hour
+  # Reserved for future parallel execution
+  # @max_concurrent_sources 5
+  # @cache_ttl 3600 # 1 hour
 
   @doc """
   Main entry point for visitor context enrichment through OSINT sources.
@@ -113,7 +115,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
 
     confidence_threshold = Keyword.get(opts, :confidence_threshold, @confidence_threshold_standard)
     enrich_depth = Keyword.get(opts, :enrich_depth, :standard)
-    timeout = Keyword.get(opts, :timeout, @default_timeout)
+    _timeout = Keyword.get(opts, :timeout, @default_timeout)
 
     with {:ok, fingerprints} <- extract_fingerprints(session_data),
          {:ok, osint_data} <- gather_osint_intelligence(fingerprints, opts),
@@ -166,7 +168,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
       {:ok, result}
     else
       {:error, reason} = error ->
-        Logger.warn("Email fingerprinting failed", %{email: mask_email(email), reason: reason})
+        Logger.warning("Email fingerprinting failed", %{email: mask_email(email), reason: reason})
         error
     end
   end
@@ -187,7 +189,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
   """
   @spec resolve_entity_from_behavior(map(), keyword()) ::
           {:ok, map()} | {:error, term()}
-  def resolve_entity_from_behavior(behavioral_data, opts \\ []) do
+  def resolve_entity_from_behavior(_behavioral_data, _opts \\ []) do
     Logger.info("Resolving entity from behavioral patterns")
 
     # Implementation will be added in Phase 2
@@ -377,19 +379,21 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
     # Look for company size indicators in behavior
     pages = extract_pages_visited(session_data)
 
-    size_indicators = []
-
-    # Check for enterprise-focused pages
-    if Enum.any?(pages, &String.contains?(&1, "enterprise")) do
-      size_indicators = ["enterprise" | size_indicators]
-    end
-
-    # Check for pricing tier indicators
-    if Enum.any?(pages, &String.contains?(&1, "pricing")) do
-      size_indicators = ["pricing_conscious" | size_indicators]
-    end
-
-    size_indicators
+    []
+    |> then(fn indicators ->
+      if Enum.any?(pages, &String.contains?(&1, "enterprise")) do
+        ["enterprise" | indicators]
+      else
+        indicators
+      end
+    end)
+    |> then(fn indicators ->
+      if Enum.any?(pages, &String.contains?(&1, "pricing")) do
+        ["pricing_conscious" | indicators]
+      else
+        indicators
+      end
+    end)
   end
 
   defp extract_intent_signals(session_data) do
@@ -433,42 +437,37 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
     osint_data = %{}
 
     # Process email fingerprints
+    # Process email fingerprints (stub always returns {:ok, _})
     osint_data =
       case Map.get(fingerprint_groups, :email, []) do
         [] -> osint_data
         email_fps ->
-          case process_email_fingerprints(email_fps, opts) do
-            {:ok, email_data} -> Map.put(osint_data, :email_intelligence, email_data)
-            {:error, _} -> osint_data
-          end
+          {:ok, email_data} = process_email_fingerprints(email_fps, opts)
+          Map.put(osint_data, :email_intelligence, email_data)
       end
 
-    # Process domain fingerprints
+    # Process domain fingerprints (stub always returns {:ok, _})
     osint_data =
       case Map.get(fingerprint_groups, :domain, []) do
         [] -> osint_data
         domain_fps ->
-          case process_domain_fingerprints(domain_fps, opts) do
-            {:ok, domain_data} -> Map.put(osint_data, :domain_intelligence, domain_data)
-            {:error, _} -> osint_data
-          end
+          {:ok, domain_data} = process_domain_fingerprints(domain_fps, opts)
+          Map.put(osint_data, :domain_intelligence, domain_data)
       end
 
-    # Process behavioral fingerprints
+    # Process behavioral fingerprints (stub always returns {:ok, _})
     osint_data =
       case Map.get(fingerprint_groups, :behavioral, []) do
         [] -> osint_data
         behavior_fps ->
-          case process_behavioral_fingerprints(behavior_fps, opts) do
-            {:ok, behavior_data} -> Map.put(osint_data, :behavioral_intelligence, behavior_data)
-            {:error, _} -> osint_data
-          end
+          {:ok, behavior_data} = process_behavioral_fingerprints(behavior_fps, opts)
+          Map.put(osint_data, :behavioral_intelligence, behavior_data)
       end
 
     {:ok, osint_data}
   end
 
-  defp process_email_fingerprints(email_fingerprints, opts) do
+  defp process_email_fingerprints(_email_fingerprints, _opts) do
     # Process email fingerprints using email intelligence sources
     results = []
 
@@ -476,7 +475,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
     {:ok, results}
   end
 
-  defp process_domain_fingerprints(domain_fingerprints, opts) do
+  defp process_domain_fingerprints(_domain_fingerprints, _opts) do
     # Process domain fingerprints using WHOIS, DNS, company registries
     results = []
 
@@ -484,7 +483,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
     {:ok, results}
   end
 
-  defp process_behavioral_fingerprints(behavioral_fingerprints, opts) do
+  defp process_behavioral_fingerprints(_behavioral_fingerprints, _opts) do
     # Process behavioral patterns for entity resolution
     results = []
 
@@ -524,7 +523,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
       |> Enum.filter(&(&1.confidence >= confidence_threshold))
 
     if Enum.empty?(high_confidence_entities) do
-      Logger.warn("No high-confidence entities resolved", %{
+      Logger.warning("No high-confidence entities resolved", %{
         total_entities: length(entities),
         confidence_threshold: confidence_threshold
       })
@@ -540,12 +539,12 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.Bridge do
     end
   end
 
-  defp resolve_entities_from_email_data(email_data, confidence_threshold) do
+  defp resolve_entities_from_email_data(_email_data, _confidence_threshold) do
     # Placeholder for email-based entity resolution
     []
   end
 
-  defp resolve_entities_from_domain_data(domain_data, confidence_threshold) do
+  defp resolve_entities_from_domain_data(_domain_data, _confidence_threshold) do
     # Placeholder for domain-based entity resolution
     []
   end

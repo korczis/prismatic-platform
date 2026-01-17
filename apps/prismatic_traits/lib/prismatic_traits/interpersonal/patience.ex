@@ -208,8 +208,8 @@ defmodule PrismaticTraits.Interpersonal.Patience do
 
   @impl true
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.7)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
+    _stress_management = Map.get(state, :stress_management, 0.7)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
     _communication_style = Map.get(state, :communication_style, 0.7)
 
     """

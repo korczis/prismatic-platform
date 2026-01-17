@@ -529,9 +529,7 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
           {:error, reason} ->
             {:error, {:update_failed, reason}}
         end
-
-      {:error, reason} ->
-        {:error, {:validation_failed, reason}}
+      # NOTE: validate_config_updates always returns :ok, so error case removed
     end
   end
 
@@ -711,7 +709,7 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
     end
   end
 
-  defp create_rollback_steps(module) do
+  defp create_rollback_steps(_module) do
     [
       %{step: :stop_processes, description: "Stop affected processes"},
       %{step: :restore_beam, description: "Restore original beam file"},
@@ -931,7 +929,7 @@ defmodule Prismatic.Autoevolve.RealtimeAdapter do
     end
   end
 
-  defp create_rollback_point(state, rollback_data) do
+  defp create_rollback_point(_state, _rollback_data) do
     rollback_id = generate_adaptation_id()
 
     # Store rollback point (would update state in production)

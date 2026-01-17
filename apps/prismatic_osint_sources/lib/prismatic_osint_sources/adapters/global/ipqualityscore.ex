@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPQualityScore do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("IPQUALITYSCORE_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPQualityScore do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPQualityScore do
   Check IP reputation and fraud score.
   """
   @spec check_ip(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Checks ip given ip and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_ip(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_ip(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_ip(arg_3, arg_3, %{})
-    result
-  """
   def check_ip(ip, opts \\ [], state) do
     strictness = Keyword.get(opts, :strictness, 0)
     user_agent = Keyword.get(opts, :user_agent, "")
@@ -147,18 +111,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPQualityScore do
   Validate email address.
   """
   @spec check_email(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Checks email given email and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email("user1@example.com", arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email("user2@example.com", arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_email("user3@example.com", arg_3, %{})
-    result
-  """
   def check_email(email, opts \\ [], state) do
     fast = Keyword.get(opts, :fast, false)
     timeout_seconds = Keyword.get(opts, :timeout_seconds, 7)
@@ -174,18 +126,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPQualityScore do
   Validate phone number.
   """
   @spec check_phone(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Checks phone given phone and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_phone(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_phone(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPQualityScore.check_phone(arg_3, arg_3, %{})
-    result
-  """
   def check_phone(phone, opts \\ [], state) do
     country = Keyword.get(opts, :country, [])
 

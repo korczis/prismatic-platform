@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Pessimism do
 
   @impl true
   @doc """
-  Handles the negative_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Pessimism{}
-    iex> event = %{type: :negative_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Pessimism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Pessimism)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,10 +121,10 @@ defmodule PrismaticTraits.Cognitive.Pessimism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.75)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
     _communication_style = Map.get(state, :communication_style, 0.7)
 
     """

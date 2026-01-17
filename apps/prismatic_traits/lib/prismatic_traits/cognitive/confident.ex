@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Confident do
   This trait reflects a tendency toward assertiveness, decisiveness, and self-assurance, influencing proactive decision-making and a positive response to challenges.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `assertiveness` - Assertiveness (0.0 to 1.0)
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `risk_tolerance` - Risk tolerance (0.0 to 1.0)
-  - `leadership_approach` - Leadership approach (0.0 to 1.0)
-  - `self_presentation` - Self presentation (0.0 to 1.0)This trait embodies a robust belief in one's capabilities and judgments. Individuals with high confidence are often proactive, assertive, and decisive. They tend to approach challenges with optimism and are more likely to inspire trust and motivation in others.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,11 +78,11 @@ defmodule PrismaticTraits.Cognitive.Confident do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    assertiveness = Map.get(state, :assertiveness, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.85)
+    _assertiveness = Map.get(state, :assertiveness, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.85)
     _risk_tolerance = Map.get(state, :risk_tolerance, 0.75)
-    leadership_approach = Map.get(state, :leadership_approach, 0.9)
-    self_presentation = Map.get(state, :self_presentation, 0.8)
+    _leadership_approach = Map.get(state, :leadership_approach, 0.9)
+    _self_presentation = Map.get(state, :self_presentation, 0.8)
 
     """
     Express confidence by focusing on positive outcomes and assertive communication.

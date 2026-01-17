@@ -45,18 +45,6 @@ defmodule PrismaticBlackboard.HealthCheck do
   }
 
   @spec comprehensive_health_check(pid() | atom()) :: health_result()
-  @doc """
-  Executes comprehensive health check.
-
-    iex> PrismaticBlackboard.HealthCheck.comprehensive_health_check("id_1")
-    result
-
-    iex> PrismaticBlackboard.HealthCheck.comprehensive_health_check("id_2")
-    result
-
-    iex> PrismaticBlackboard.HealthCheck.comprehensive_health_check("id_3")
-    result
-  """
   def comprehensive_health_check(pid) do
     checks = [
       check_process_alive(pid),
@@ -127,18 +115,6 @@ defmodule PrismaticBlackboard.HealthCheck do
   end
 
   @spec quick_check(pid() | atom()) :: health_status()
-  @doc """
-  Executes quick check.
-
-    iex> PrismaticBlackboard.HealthCheck.quick_check("id_1")
-    result
-
-    iex> PrismaticBlackboard.HealthCheck.quick_check("id_2")
-    result
-
-    iex> PrismaticBlackboard.HealthCheck.quick_check("id_3")
-    result
-  """
   def quick_check(pid) do
     comprehensive_health_check(pid).status
   end

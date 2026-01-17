@@ -125,11 +125,11 @@ defmodule PrismaticTraits.Emotional.Boldness do
 
   @impl true
   def prompt_instructions(state) do
-    risk_taking = Map.get(state, :risk_taking, 0.85)
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _risk_taking = Map.get(state, :risk_taking, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.8)
     _social_leadership = Map.get(state, :social_leadership, 0.75)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.65)
-    initiative = Map.get(state, :initiative, 0.9)
+    _initiative = Map.get(state, :initiative, 0.9)
 
     """
     Express boldness with unwavering confidence and assertiveness.

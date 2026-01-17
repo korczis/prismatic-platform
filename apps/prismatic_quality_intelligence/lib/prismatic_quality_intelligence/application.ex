@@ -25,18 +25,6 @@ defmodule PrismaticQualityIntelligence.Application do
 
   @impl true
   @spec start(atom(), list()) :: term()
-  @doc """
-  Executes start.
-
-    iex> PrismaticQualityIntelligence.Application.start(arg_1, arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.Application.start(arg_2, arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.Application.start(arg_3, arg_3)
-    result
-  """
   def start(_type, _args) do
     Logger.info("[QualityIntelligence] Starting Quality Intelligence Application...")
 
@@ -66,18 +54,6 @@ defmodule PrismaticQualityIntelligence.Application do
 
   @impl true
   @spec stop(map() | term()) :: term()
-  @doc """
-  Executes stop.
-
-    iex> PrismaticQualityIntelligence.Application.stop(%{})
-    result
-
-    iex> PrismaticQualityIntelligence.Application.stop(%{})
-    result
-
-    iex> PrismaticQualityIntelligence.Application.stop(%{})
-    result
-  """
   def stop(_state) do
     Logger.info("[QualityIntelligence] Stopping Quality Intelligence Application...")
     emit_telemetry(:stopped, %{})

@@ -197,8 +197,8 @@ defmodule PrismaticTraits.Motivational.Determination do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.7)
-    resilience_in_adversity = Map.get(state, :resilience_in_adversity, 0.8)
+    _goal_setting = Map.get(state, :goal_setting, 0.7)
+    _resilience_in_adversity = Map.get(state, :resilience_in_adversity, 0.8)
 
     """
     Express determination by maintaining a strong focus on goals and adapting to challenges.

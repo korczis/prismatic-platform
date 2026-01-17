@@ -145,10 +145,10 @@ defmodule Mix.Tasks.Hawkeye.Smoke do
 
       # Get the configured database name (either from config or DATABASE_URL)
       database_name =
-        case repo_config[:url] do
+        case Map.get(repo_config, :url) do
           nil ->
             # No URL override, use configured database name
-            repo_config[:database]
+            Map.get(repo_config, :database)
 
           url when is_binary(url) ->
             # Extract database name from URL

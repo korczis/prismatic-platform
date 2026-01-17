@@ -131,18 +131,6 @@ defmodule Darwinization.Mendel.Island.Evolution do
   - `:topology` - Migration topology (:ring, :star, :random, :fully_connected)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> Darwinization.Mendel.Island.Evolution.start_link(arg_1)
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.start_link(arg_2)
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -160,18 +148,6 @@ defmodule Darwinization.Mendel.Island.Evolution do
   - `{:ok, evolution_result}` - Evolution completed
   """
   @spec evolve_all(String.t(), map()) :: {:ok, evolution_result()} | {:error, term()}
-  @doc """
-  Executes evolve all.
-
-    iex> Darwinization.Mendel.Island.Evolution.evolve_all(arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.evolve_all(arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.evolve_all(arg_3, arg_3)
-    result
-  """
   def evolve_all(task_type, config \\ %{}) do
     GenServer.call(__MODULE__, {:evolve_all, task_type, config}, 600_000)
   end
@@ -207,18 +183,6 @@ defmodule Darwinization.Mendel.Island.Evolution do
   - `{:ok, migration_stats}` - Migration completed
   """
   @spec trigger_migration(keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes trigger migration.
-
-    iex> Darwinization.Mendel.Island.Evolution.trigger_migration(arg_1)
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.trigger_migration(arg_2)
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.trigger_migration(arg_3)
-    result
-  """
   def trigger_migration(opts \\ []) do
     GenServer.call(__MODULE__, {:trigger_migration, opts}, 30_000)
   end
@@ -256,18 +220,6 @@ defmodule Darwinization.Mendel.Island.Evolution do
   - `specialization` - Specialization type (:latency, :quality, :cost, :throughput)
   """
   @spec set_specialization(non_neg_integer(), atom()) :: :ok | {:error, term()}
-  @doc """
-  Sets specialization given island id and given specialization.
-
-    iex> Darwinization.Mendel.Island.Evolution.set_specialization("id_1", arg_1)
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.set_specialization("id_2", arg_2)
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.set_specialization("id_3", arg_3)
-    result
-  """
   def set_specialization(island_id, specialization) do
     GenServer.call(__MODULE__, {:set_specialization, island_id, specialization})
   end
@@ -278,18 +230,6 @@ defmodule Darwinization.Mendel.Island.Evolution do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> Darwinization.Mendel.Island.Evolution.init([])
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.init([])
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.init([])
-    result
-  """
   def init(opts) do
     engine_id = "island-evolution-#{:rand.uniform(100_000)}"
 
@@ -365,18 +305,6 @@ defmodule Darwinization.Mendel.Island.Evolution do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> Darwinization.Mendel.Island.Evolution.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> Darwinization.Mendel.Island.Evolution.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:get_global_best, _from, state) do
     {:reply, {:ok, state.global_best}, state}
   end

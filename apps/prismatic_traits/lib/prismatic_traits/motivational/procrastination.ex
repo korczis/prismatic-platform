@@ -207,7 +207,7 @@ defmodule PrismaticTraits.Motivational.Procrastination do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.6)
+    _decision_making = Map.get(state, :decision_making, 0.6)
     _task_prioritization = Map.get(state, :task_prioritization, 0.5)
     _stress_management = Map.get(state, :stress_management, 0.4)
     _goal_setting = Map.get(state, :goal_setting, 0.5)

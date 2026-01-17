@@ -52,18 +52,6 @@ defmodule PrismaticOsintSources.Adapters.Global.MaxMind do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.init([])
-    result
-  """
   def init(opts) do
     account_id = Keyword.get(opts, :account_id) || System.get_env("MAXMIND_ACCOUNT_ID")
     license_key = Keyword.get(opts, :license_key) || System.get_env("MAXMIND_LICENSE_KEY")
@@ -88,18 +76,6 @@ defmodule PrismaticOsintSources.Adapters.Global.MaxMind do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -123,18 +99,6 @@ defmodule PrismaticOsintSources.Adapters.Global.MaxMind do
   Get full insights for an IP.
   """
   @spec insights(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes insights.
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.insights(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.insights(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.insights(arg_3, %{})
-    result
-  """
   def insights(ip, state) do
     url = "#{state.base_url}/insights/#{ip}"
     get_request(url, state)
@@ -144,18 +108,6 @@ defmodule PrismaticOsintSources.Adapters.Global.MaxMind do
   Get city data for an IP.
   """
   @spec city(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes city.
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.city(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.city(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.city(arg_3, %{})
-    result
-  """
   def city(ip, state) do
     url = "#{state.base_url}/city/#{ip}"
     get_request(url, state)
@@ -165,18 +117,6 @@ defmodule PrismaticOsintSources.Adapters.Global.MaxMind do
   Get country data for an IP.
   """
   @spec country(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes country.
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.country(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.country(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.MaxMind.country(arg_3, %{})
-    result
-  """
   def country(ip, state) do
     url = "#{state.base_url}/country/#{ip}"
     get_request(url, state)

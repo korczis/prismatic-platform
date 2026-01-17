@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Cynicism do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Cynicism{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Cynicism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Cynicism)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,8 +119,8 @@ defmodule PrismaticTraits.Cognitive.Cynicism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    skepticism_level = Map.get(state, :skepticism_level, 0.8)
-    trust_baseline = Map.get(state, :trust_baseline, 0.4)
+    _skepticism_level = Map.get(state, :skepticism_level, 0.8)
+    _trust_baseline = Map.get(state, :trust_baseline, 0.4)
     _critical_inquiry = Map.get(state, :critical_inquiry, 0.7)
     _motive_analysis = Map.get(state, :motive_analysis, 0.75)
     _authority_questioning = Map.get(state, :authority_questioning, 0.7)

@@ -124,7 +124,7 @@ defmodule PrismaticTraits.Behavioral.Avoidant do
 
   @impl true
   def prompt_instructions(state) do
-    conflict_avoidance = Map.get(state, :conflict_avoidance, 0.9)
+    _conflict_avoidance = Map.get(state, :conflict_avoidance, 0.9)
     _indirect_communication = Map.get(state, :indirect_communication, 0.8)
     _self_reflection = Map.get(state, :self_reflection, 0.7)
     _emotional_resilience = Map.get(state, :emotional_resilience, 0.6)

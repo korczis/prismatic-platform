@@ -91,70 +91,22 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticPerimeter.Remediation.Recommender.start_link(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Remediation.Recommender.start_link(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Remediation.Recommender.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
   end
 
   @spec recommend(domain(), recommendation_opts()) :: {:ok, remediation_result()} | {:error, term()}
-  @doc """
-  Executes recommend.
-
-    iex> PrismaticPerimeter.Remediation.Recommender.recommend(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.Remediation.Recommender.recommend(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.Remediation.Recommender.recommend(arg_3, arg_3)
-    result
-  """
   def recommend(domain, opts \\ []) do
     GenServer.call(__MODULE__, {:recommend, domain, opts}, :timer.minutes(2))
   end
 
   @spec get_recommendations(domain()) :: {:ok, [recommendation()]} | {:error, term()}
-  @doc """
-  Gets recommendations given domain.
-
-    iex> PrismaticPerimeter.Remediation.Recommender.get_recommendations(arg_1)
-    {:ok, result}
-
-    iex> PrismaticPerimeter.Remediation.Recommender.get_recommendations(arg_2)
-    {:ok, result}
-
-    iex> PrismaticPerimeter.Remediation.Recommender.get_recommendations(arg_3)
-    {:ok, result}
-  """
   def get_recommendations(domain) do
     GenServer.call(__MODULE__, {:get_recommendations, domain}, :timer.seconds(30))
   end
 
   @spec prioritize(domain()) :: {:ok, [recommendation()]} | {:error, term()}
-  @doc """
-  Executes prioritize.
-
-    iex> PrismaticPerimeter.Remediation.Recommender.prioritize(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Remediation.Recommender.prioritize(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Remediation.Recommender.prioritize(arg_3)
-    result
-  """
   def prioritize(domain) do
     GenServer.call(__MODULE__, {:prioritize, domain}, :timer.seconds(30))
   end
@@ -173,18 +125,6 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
   end
 
   @spec get_rule(atom()) :: {:ok, map()} | {:error, :not_found}
-  @doc """
-  Gets rule given rule id.
-
-    iex> PrismaticPerimeter.Remediation.Recommender.get_rule("id_1")
-    {:ok, result}
-
-    iex> PrismaticPerimeter.Remediation.Recommender.get_rule("id_2")
-    {:ok, result}
-
-    iex> PrismaticPerimeter.Remediation.Recommender.get_rule("id_3")
-    {:ok, result}
-  """
   def get_rule(rule_id) do
     case Map.get(@recommendation_templates, rule_id) do
       nil -> {:error, :not_found}
@@ -196,18 +136,6 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticPerimeter.Remediation.Recommender.init([])
-    result
-
-    iex> PrismaticPerimeter.Remediation.Recommender.init([])
-    result
-
-    iex> PrismaticPerimeter.Remediation.Recommender.init([])
-    result
-  """
   def init(opts) do
     state = %__MODULE__{
       workspace_id: Keyword.get(opts, :workspace_id),
@@ -239,18 +167,6 @@ defmodule PrismaticPerimeter.Remediation.Recommender do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> PrismaticPerimeter.Remediation.Recommender.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> PrismaticPerimeter.Remediation.Recommender.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> PrismaticPerimeter.Remediation.Recommender.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:status, _from, state) do
     status = %{
       workspace_id: state.workspace_id,

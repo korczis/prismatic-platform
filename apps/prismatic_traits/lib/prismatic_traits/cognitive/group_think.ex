@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.GroupThink do
 
   @impl true
   @doc """
-  Handles the group_formation event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.GroupThink{}
-    iex> event = %{type: :group_formation}
-    iex> updated_state = PrismaticTraits.Cognitive.GroupThink.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.GroupThink)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.GroupThink do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    consensus_drive = Map.get(state, :consensus_drive, 0.8)
-    dissent_aversion = Map.get(state, :dissent_aversion, 0.7)
+    _consensus_drive = Map.get(state, :consensus_drive, 0.8)
+    _dissent_aversion = Map.get(state, :dissent_aversion, 0.7)
 
     """
     Express group_think by emphasizing the group's cohesion and shared goals.

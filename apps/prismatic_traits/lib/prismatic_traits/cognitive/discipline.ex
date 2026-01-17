@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.Discipline do
 
   @impl true
   @doc """
-  Handles the successful_task_completion event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Discipline{}
-    iex> event = %{type: :successful_task_completion}
-    iex> updated_state = PrismaticTraits.Cognitive.Discipline.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Discipline)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -139,7 +125,7 @@ defmodule PrismaticTraits.Cognitive.Discipline do
     goal_setting = Map.get(state, :goal_setting, 0.7)
     _task_completion = Map.get(state, :task_completion, 0.7)
     attention_to_detail = Map.get(state, :attention_to_detail, 0.7)
-    time_management = Map.get(state, :time_management, 0.7)
+    _time_management = Map.get(state, :time_management, 0.7)
     _resilience_to_distraction = Map.get(state, :resilience_to_distraction, 0.6)
 
     """

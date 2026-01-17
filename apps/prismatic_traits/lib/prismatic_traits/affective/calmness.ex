@@ -206,8 +206,8 @@ defmodule PrismaticTraits.Affective.Calmness do
 
   @impl true
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.75)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
+    _stress_management = Map.get(state, :stress_management, 0.75)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.7)
     _communication_style = Map.get(state, :communication_style, 0.85)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.65)

@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.SustainedFocus do
   This trait reflects a tendency toward deep concentration, persistent attention, and influences goal-oriented behaviors and resistance to distraction.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `concentration_level` - Concentration level (0.0 to 1.0)
-  - `distraction_resistance` - Distraction resistance (0.0 to 1.0)
-  - `task_engagement` - Task engagement (0.0 to 1.0)
-  - `detail_orientation` - Detail orientation (0.0 to 1.0)
-  - `mental_endurance` - Mental endurance (0.0 to 1.0)The Sustained Focus trait represents an individual's capacity to concentrate on tasks for prolonged periods without succumbing to distractions. It influences behaviors such as meticulous attention to detail, persistent effort towards goals, and the ability to work efficiently in quiet or routine settings.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,11 +78,11 @@ defmodule PrismaticTraits.Cognitive.SustainedFocus do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    concentration_level = Map.get(state, :concentration_level, 0.7)
+    _concentration_level = Map.get(state, :concentration_level, 0.7)
     _distraction_resistance = Map.get(state, :distraction_resistance, 0.7)
-    task_engagement = Map.get(state, :task_engagement, 0.7)
+    _task_engagement = Map.get(state, :task_engagement, 0.7)
     _detail_orientation = Map.get(state, :detail_orientation, 0.7)
-    mental_endurance = Map.get(state, :mental_endurance, 0.7)
+    _mental_endurance = Map.get(state, :mental_endurance, 0.7)
 
     """
     Express sustained focus by emphasizing a commitment to long-term goals and precise thinking.

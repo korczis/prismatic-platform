@@ -22,121 +22,37 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link given opts.
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.start_link([])
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.start_link([])
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.start_link([])
-    result
-  """
   def start_link(opts) do
     pool_name = Keyword.fetch!(opts, :name)
     GenServer.start_link(__MODULE__, opts, name: pool_name)
   end
 
   @spec checkout(pid() | atom()) :: {:ok, connection()} | {:error, term()}
-  @doc """
-  Executes checkout.
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkout(arg_1)
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkout(arg_2)
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkout(arg_3)
-    result
-  """
   def checkout(pool) do
     GenServer.call(pool, :checkout, 10_000)
   end
 
   @spec checkin(pid() | atom(), connection()) :: :ok
-  @doc """
-  Executes checkin.
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkin(arg_1, conn)
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkin(arg_2, conn)
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.checkin(arg_3, conn)
-    result
-  """
   def checkin(pool, connection) do
     GenServer.cast(pool, {:checkin, connection})
   end
 
   @spec get_stats(pid() | atom()) :: pool_stats()
-  @doc """
-  Gets stats given pool.
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_stats(arg_1)
-    {:ok, result}
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_stats(arg_2)
-    {:ok, result}
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_stats(arg_3)
-    {:ok, result}
-  """
   def get_stats(pool) do
     GenServer.call(pool, :get_stats)
   end
 
   @spec get_utilization(pid() | atom()) :: float()
-  @doc """
-  Gets utilization given pool.
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_utilization(arg_1)
-    {:ok, result}
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_utilization(arg_2)
-    {:ok, result}
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.get_utilization(arg_3)
-    {:ok, result}
-  """
   def get_utilization(pool) do
     GenServer.call(pool, :get_utilization)
   end
 
   @spec health_check(pid() | atom()) :: :healthy | :degraded | :unhealthy
-  @doc """
-  Executes health check.
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.health_check(arg_1)
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.health_check(arg_2)
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.health_check(arg_3)
-    result
-  """
   def health_check(pool) do
     GenServer.call(pool, :health_check)
   end
 
   @spec stop(pid() | atom()) :: :ok
-  @doc """
-  Executes stop.
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.stop(arg_1)
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.stop(arg_2)
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.stop(arg_3)
-    result
-  """
   def stop(pool) do
     GenServer.stop(pool)
   end
@@ -145,18 +61,6 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.init([])
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.init([])
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.init([])
-    result
-  """
   def init(opts) do
     resource_type = Keyword.fetch!(opts, :resource_type)
     pool_size = Keyword.get(opts, :pool_size, 5)
@@ -182,18 +86,6 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
 
   @impl GenServer
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.handle_call(:value, arg_1, %{})
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.handle_call(:value, arg_2, %{})
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:checkout, _from, state) do
     case :queue.out(state.connections) do
       {{:value, connection}, new_queue} ->
@@ -329,18 +221,6 @@ defmodule PVM.ProcessPool.ResourceManager.ConnectionPool do
 
   @impl GenServer
   @spec terminate(atom() | term(), map() | term()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.terminate(arg_1, %{})
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.terminate(arg_2, %{})
-    result
-
-    iex> PVM.ProcessPool.ResourceManager.ConnectionPool.terminate(arg_3, %{})
-    result
-  """
   def terminate(_reason, state) do
     # Clean up all connections
     :queue.to_list(state.connections)

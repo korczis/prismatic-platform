@@ -39,8 +39,8 @@ defmodule PrismaticTraits.Behavioral.Proactivity do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.7)
-    initiative = Map.get(state, :initiative, 0.7)
+    _goal_setting = Map.get(state, :goal_setting, 0.7)
+    _initiative = Map.get(state, :initiative, 0.7)
     _strategic_planning = Map.get(state, :strategic_planning, 0.7)
     _time_management = Map.get(state, :time_management, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.7)

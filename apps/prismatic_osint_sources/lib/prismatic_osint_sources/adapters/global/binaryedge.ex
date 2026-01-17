@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("BINARYEDGE_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
   Get host data for an IP.
   """
   @spec query_host(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes query host.
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host(arg_3, %{})
-    result
-  """
   def query_host(ip, state) do
     get_request("query/ip/#{ip}", state)
   end
@@ -135,18 +99,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
   Get historical host data.
   """
   @spec query_host_historical(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes query host historical.
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host_historical(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host_historical(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.query_host_historical(arg_3, %{})
-    result
-  """
   def query_host_historical(ip, state) do
     get_request("query/ip/historical/#{ip}", state)
   end
@@ -155,18 +107,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
   Search BinaryEdge data.
   """
   @spec search(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.search(arg_1, [], %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.search(arg_2, [], %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.search(arg_3, [], %{})
-    result
-  """
   def search(query, opts, state) do
     page = Keyword.get(opts, :page, 1)
     encoded = URI.encode(query)
@@ -177,18 +117,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
   Get domain subdomains.
   """
   @spec subdomains(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes subdomains.
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.subdomains(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.subdomains(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.subdomains(arg_3, %{})
-    result
-  """
   def subdomains(domain, state) do
     get_request("query/domains/subdomain/#{domain}", state)
   end
@@ -197,18 +125,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
   Get domain DNS records.
   """
   @spec domain_dns(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes domain dns.
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.domain_dns(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.domain_dns(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.domain_dns(arg_3, %{})
-    result
-  """
   def domain_dns(domain, state) do
     get_request("query/domains/dns/#{domain}", state)
   end
@@ -217,18 +133,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
   Check for data leaks.
   """
   @spec dataleaks_email(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes dataleaks email.
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.dataleaks_email("user1@example.com", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.dataleaks_email("user2@example.com", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.dataleaks_email("user3@example.com", %{})
-    result
-  """
   def dataleaks_email(email, state) do
     get_request("query/dataleaks/email/#{URI.encode(email)}", state)
   end
@@ -237,18 +141,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BinaryEdge do
   Get torrent peers for an IP.
   """
   @spec torrents_ip(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes torrents ip.
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.torrents_ip(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.torrents_ip(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BinaryEdge.torrents_ip(arg_3, %{})
-    result
-  """
   def torrents_ip(ip, state) do
     get_request("query/torrent/ip/#{ip}", state)
   end

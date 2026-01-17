@@ -206,8 +206,8 @@ defmodule PrismaticTraits.Affective.Anger do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_arousal = Map.get(state, :emotional_arousal, 0.75)
-    impulse_control = Map.get(state, :impulse_control, 0.6)
+    _emotional_arousal = Map.get(state, :emotional_arousal, 0.75)
+    _impulse_control = Map.get(state, :impulse_control, 0.6)
     _assertiveness = Map.get(state, :assertiveness, 0.8)
 
     """

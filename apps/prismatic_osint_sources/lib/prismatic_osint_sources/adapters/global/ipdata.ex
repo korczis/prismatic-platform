@@ -52,18 +52,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPData do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("IPDATA_API_KEY")
 
@@ -81,18 +69,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPData do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -116,18 +92,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPData do
   Look up a single IP address.
   """
   @spec lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.lookup(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.lookup(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.lookup(arg_3, %{})
-    result
-  """
   def lookup(ip, state) do
     lookup_ip(ip, state)
   end
@@ -136,18 +100,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPData do
   Look up multiple IPs in bulk.
   """
   @spec bulk_lookup([String.t()], state()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Executes bulk lookup.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.bulk_lookup(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.bulk_lookup(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.bulk_lookup(arg_3, %{})
-    result
-  """
   def bulk_lookup(ips, state) when is_list(ips) do
     url = "#{state.base_url}/bulk?api-key=#{state.api_key}"
 
@@ -181,18 +133,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPData do
   Check if an IP is a known threat.
   """
   @spec check_threat(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Checks threat given ip and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.check_threat(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.check_threat(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPData.check_threat(arg_3, %{})
-    result
-  """
   def check_threat(ip, state) do
     case lookup_ip(ip, state) do
       {:ok, data} ->

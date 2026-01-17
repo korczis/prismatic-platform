@@ -195,11 +195,11 @@ defmodule PrismaticTraits.Personality.Stubbornness do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making_strength = Map.get(state, :decision_making_strength, 0.7)
+    _decision_making_strength = Map.get(state, :decision_making_strength, 0.7)
     _problem_solving_rigidity = Map.get(state, :problem_solving_rigidity, 0.75)
-    communication_style_assertiveness = Map.get(state, :communication_style_assertiveness, 0.85)
+    _communication_style_assertiveness = Map.get(state, :communication_style_assertiveness, 0.85)
     _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
-    conflict_resolution_tenacity = Map.get(state, :conflict_resolution_tenacity, 0.9)
+    _conflict_resolution_tenacity = Map.get(state, :conflict_resolution_tenacity, 0.9)
 
     """
     Express stubbornness by focusing on personal conviction and resilience.

@@ -9,18 +9,6 @@ defmodule PrismaticCore.Bifurcation.Stability do
   @type eigenvalue :: float() | {float(), float()}
 
   @spec classify(list(list(float()))) :: {stability_type(), map()}
-  @doc """
-  Executes classify.
-
-    iex> PrismaticCore.Bifurcation.Stability.classify(arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.classify(arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.classify(arg_3)
-    result
-  """
   def classify(jacobian) when is_list(jacobian) do
     eigenvalues = compute_eigenvalues(jacobian)
     {stable, unstable, center, center_freq} = classify_eigenvalues(eigenvalues)
@@ -31,18 +19,6 @@ defmodule PrismaticCore.Bifurcation.Stability do
   end
 
   @spec compute_eigenvalues(list(list(float()))) :: list(eigenvalue())
-  @doc """
-  Computes eigenvalues from the list.
-
-    iex> PrismaticCore.Bifurcation.Stability.compute_eigenvalues([1])
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.compute_eigenvalues([1])
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.compute_eigenvalues([1])
-    result
-  """
   def compute_eigenvalues([[a]]) when is_number(a), do: [a * 1.0]
   def compute_eigenvalues([[a, b], [c, d]]) when is_number(a) and is_number(b) and is_number(c) and is_number(d) do
     trace = a + d
@@ -59,18 +35,6 @@ defmodule PrismaticCore.Bifurcation.Stability do
   def compute_eigenvalues(matrix) when is_list(matrix), do: List.duplicate(0.0, length(matrix))
 
   @spec margin(list(list(float()))) :: {:ok, float()} | {:error, term()}
-  @doc """
-  Executes margin.
-
-    iex> PrismaticCore.Bifurcation.Stability.margin(arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.margin(arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.margin(arg_3)
-    result
-  """
   def margin(jacobian) do
     try do
       eigenvalues = compute_eigenvalues(jacobian)
@@ -85,18 +49,6 @@ defmodule PrismaticCore.Bifurcation.Stability do
   end
 
   @spec detect_bifurcation(list(eigenvalue()), float()) :: {:ok, :none | :static | :hopf, map()}
-  @doc """
-  Executes detect bifurcation.
-
-    iex> PrismaticCore.Bifurcation.Stability.detect_bifurcation(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.detect_bifurcation(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.detect_bifurcation(arg_3, arg_3)
-    result
-  """
   def detect_bifurcation(eigenvalues, tolerance \\ 1.0e-10) do
     on_axis = Enum.filter(eigenvalues, fn
       {re, _im} -> abs(re) < tolerance
@@ -129,36 +81,12 @@ defmodule PrismaticCore.Bifurcation.Stability do
   end
 
   @spec spectral_abscissa(list(list(float()))) :: float()
-  @doc """
-  Executes spectral abscissa.
-
-    iex> PrismaticCore.Bifurcation.Stability.spectral_abscissa(arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.spectral_abscissa(arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.spectral_abscissa(arg_3)
-    result
-  """
   def spectral_abscissa(jacobian) do
     eigenvalues = compute_eigenvalues(jacobian)
     eigenvalues |> Enum.map(fn {re, _im} -> re; re -> re end) |> Enum.max()
   end
 
   @spec spectral_radius(list(list(float()))) :: float()
-  @doc """
-  Executes spectral radius.
-
-    iex> PrismaticCore.Bifurcation.Stability.spectral_radius(arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.spectral_radius(arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.Stability.spectral_radius(arg_3)
-    result
-  """
   def spectral_radius(jacobian) do
     eigenvalues = compute_eigenvalues(jacobian)
     eigenvalues |> Enum.map(fn {re, im} -> :math.sqrt(re * re + im * im); re -> abs(re) end) |> Enum.max()

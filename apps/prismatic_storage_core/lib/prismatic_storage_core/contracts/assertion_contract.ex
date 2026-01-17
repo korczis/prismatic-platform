@@ -188,18 +188,6 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
   def validate(_), do: {:error, [{:invalid_input, "assertion must be a map"}]}
 
   @spec validate_and_normalize(map()) :: {:ok, assertion()} | {:error, [validation_error()]}
-  @doc """
-  Validates and normalize given assertion.
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.validate_and_normalize(arg_1)
-    {:ok, validated}
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.validate_and_normalize(arg_2)
-    {:ok, validated}
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.validate_and_normalize(arg_3)
-    {:ok, validated}
-  """
   def validate_and_normalize(assertion) when is_map(assertion) do
     case validate(assertion) do
       :ok ->
@@ -239,18 +227,6 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
   def conflicts?(_, _), do: false
 
   @spec detect_conflicts([assertion()]) :: [{assertion(), assertion(), :conflict}]
-  @doc """
-  Executes detect conflicts.
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.detect_conflicts(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.detect_conflicts(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.detect_conflicts(arg_3)
-    result
-  """
   def detect_conflicts(assertions) when is_list(assertions) do
     assertions
     |> Enum.with_index()
@@ -279,52 +255,16 @@ defmodule PrismaticStorageCore.Contracts.AssertionContract do
   def authoritative?(_), do: false
 
   @spec group_by_claim([assertion()]) :: %{claim_type() => [assertion()]}
-  @doc """
-  Executes group by claim.
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_claim(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_claim(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_claim(arg_3)
-    result
-  """
   def group_by_claim(assertions) when is_list(assertions) do
     Enum.group_by(assertions, & &1.claim)
   end
 
   @spec group_by_subject([assertion()]) :: %{map() => [assertion()]}
-  @doc """
-  Executes group by subject.
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_subject(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_subject(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.group_by_subject(arg_3)
-    result
-  """
   def group_by_subject(assertions) when is_list(assertions) do
     Enum.group_by(assertions, & &1.subject)
   end
 
   @spec combined_confidence([assertion()]) :: float()
-  @doc """
-  Executes combined confidence.
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.combined_confidence(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.combined_confidence(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Contracts.AssertionContract.combined_confidence(arg_3)
-    result
-  """
   def combined_confidence([]), do: 0.0
 
   def combined_confidence([single]), do: single.confidence

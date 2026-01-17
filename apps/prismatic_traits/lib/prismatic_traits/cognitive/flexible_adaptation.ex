@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.FlexibleAdaptation do
 
   @impl true
   @doc """
-  Handles the novel_experience event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.FlexibleAdaptation{}
-    iex> event = %{type: :novel_experience}
-    iex> updated_state = PrismaticTraits.Cognitive.FlexibleAdaptation.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.FlexibleAdaptation)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

@@ -59,18 +59,6 @@ defmodule PrismaticClaude.Telemetry.Metrics do
   Start the metrics aggregator GenServer.
   """
   @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.Telemetry.Metrics.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -100,18 +88,6 @@ defmodule PrismaticClaude.Telemetry.Metrics do
     - latency_ms: Operation latency in milliseconds
   """
   @spec record_storage_op(atom(), String.t(), float()) :: :ok
-  @doc """
-  Executes record storage op.
-
-    iex> PrismaticClaude.Telemetry.Metrics.record_storage_op(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.record_storage_op(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.record_storage_op(arg_3, arg_3, arg_3)
-    result
-  """
   def record_storage_op(operation, scope, latency_ms)
       when is_atom(operation) and is_binary(scope) and is_number(latency_ms) do
     GenServer.cast(__MODULE__, {:storage_op, operation, scope, latency_ms, DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)})
@@ -127,18 +103,6 @@ defmodule PrismaticClaude.Telemetry.Metrics do
     - metadata: Additional test metadata
   """
   @spec record_ab_result(String.t(), String.t(), float(), map()) :: :ok
-  @doc """
-  Executes record ab result.
-
-    iex> PrismaticClaude.Telemetry.Metrics.record_ab_result("id_1", arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.record_ab_result("id_2", arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.record_ab_result("id_3", arg_3, arg_3, arg_3)
-    result
-  """
   def record_ab_result(run_id, cohort, primary_metric, metadata \\ %{})
       when is_binary(run_id) and is_binary(cohort) and is_number(primary_metric) do
     GenServer.cast(
@@ -219,18 +183,6 @@ defmodule PrismaticClaude.Telemetry.Metrics do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticClaude.Telemetry.Metrics.init([])
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.init([])
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.init([])
-    result
-  """
   def init(_opts) do
     state = %{
       violations: [],
@@ -306,18 +258,6 @@ defmodule PrismaticClaude.Telemetry.Metrics do
 
   @impl true
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PrismaticClaude.Telemetry.Metrics.handle_call(:value, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.handle_call(:value, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:get_violation_summary, _from, state) do
     summary = %{
       total: length(state.violations),
@@ -611,18 +551,6 @@ defmodule PrismaticClaude.Telemetry.Metrics do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.Telemetry.Metrics.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.Telemetry.Metrics.handle_info(:value, %{})
-    result
-  """
   def handle_info(:cleanup_stale_metrics, state) do
     cutoff = DateTime.add(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), -@window_size_seconds * 60, :second)
 

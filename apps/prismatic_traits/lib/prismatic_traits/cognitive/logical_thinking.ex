@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.LogicalThinking do
 
   @impl true
   @doc """
-  Handles the new_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.LogicalThinking{}
-    iex> event = %{type: :new_information}
-    iex> updated_state = PrismaticTraits.Cognitive.LogicalThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.LogicalThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,11 +121,11 @@ defmodule PrismaticTraits.Cognitive.LogicalThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.7)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.7)
-    strategic_planning = Map.get(state, :strategic_planning, 0.7)
+    _strategic_planning = Map.get(state, :strategic_planning, 0.7)
 
     """
     Express logical thinking by focusing on structured analysis and evidence-based conclusions.

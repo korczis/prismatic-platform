@@ -94,20 +94,6 @@ defmodule PrismaticTraits.Cognitive.StrategicPlanning do
 
   @impl true
   @doc """
-  Handles the goal_achievement event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.StrategicPlanning{}
-    iex> event = %{type: :goal_achievement}
-    iex> updated_state = PrismaticTraits.Cognitive.StrategicPlanning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.StrategicPlanning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

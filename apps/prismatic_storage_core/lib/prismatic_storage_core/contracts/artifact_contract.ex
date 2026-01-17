@@ -146,18 +146,6 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContract do
   def validate(_), do: {:error, [{:invalid_input, "artifact must be a map"}]}
 
   @spec validate_and_normalize(map()) :: {:ok, artifact()} | {:error, [validation_error()]}
-  @doc """
-  Validates and normalize given artifact.
-
-    iex> PrismaticStorageCore.Contracts.ArtifactContract.validate_and_normalize(arg_1)
-    {:ok, validated}
-
-    iex> PrismaticStorageCore.Contracts.ArtifactContract.validate_and_normalize(arg_2)
-    {:ok, validated}
-
-    iex> PrismaticStorageCore.Contracts.ArtifactContract.validate_and_normalize(arg_3)
-    {:ok, validated}
-  """
   def validate_and_normalize(artifact) when is_map(artifact) do
     case validate(artifact) do
       :ok ->
@@ -195,35 +183,11 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContract do
   def verify_integrity(_), do: false
 
   @spec compute_hash(binary()) :: String.t()
-  @doc """
-  Computes hash given data.
-
-    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_hash(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_hash(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_hash(arg_3)
-    result
-  """
   def compute_hash(data) when is_binary(data) do
     :crypto.hash(:sha256, data) |> Base.encode16(case: :lower)
   end
 
   @spec compute_request_fingerprint(atom(), map(), keyword()) :: String.t()
-  @doc """
-  Computes request fingerprint given source id and given entity ref.
-
-    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_request_fingerprint("id_1", make_ref(), arg_1)
-    result
-
-    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_request_fingerprint("id_2", make_ref(), arg_2)
-    result
-
-    iex> PrismaticStorageCore.Contracts.ArtifactContract.compute_request_fingerprint("id_3", make_ref(), arg_3)
-    result
-  """
   def compute_request_fingerprint(source_id, entity_ref, opts \\ []) do
     data =
       %{

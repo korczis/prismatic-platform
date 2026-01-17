@@ -111,18 +111,6 @@ defmodule PrismaticIrPvm.Schemas.PredictionResult do
   - `metadata`
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticIrPvm.Schemas.PredictionResult.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.PredictionResult.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.PredictionResult.changeset(arg_3, %{})
-    result
-  """
   def changeset(result, attrs) do
     result
     |> cast(attrs, [
@@ -160,18 +148,6 @@ defmodule PrismaticIrPvm.Schemas.PredictionResult do
   Creates a changeset for recording actual outcome and verifying prediction.
   """
   @spec verification_changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes verification changeset.
-
-    iex> PrismaticIrPvm.Schemas.PredictionResult.verification_changeset(arg_1, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.PredictionResult.verification_changeset(arg_2, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.PredictionResult.verification_changeset(arg_3, %{})
-    result
-  """
   def verification_changeset(result, attrs) do
     result
     |> cast(attrs, [:actual_outcome, :was_accurate, :accuracy_score, :verified_at, :feedback])

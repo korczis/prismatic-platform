@@ -209,8 +209,8 @@ defmodule PrismaticTraits.Motivational.SelfReliance do
 
   @impl true
   def prompt_instructions(state) do
-    independent_decision_making = Map.get(state, :independent_decision_making, 0.75)
-    proactive_goal_setting = Map.get(state, :proactive_goal_setting, 0.8)
+    _independent_decision_making = Map.get(state, :independent_decision_making, 0.75)
+    _proactive_goal_setting = Map.get(state, :proactive_goal_setting, 0.8)
 
     """
     Express self-reliance by emphasizing personal competence and autonomy.

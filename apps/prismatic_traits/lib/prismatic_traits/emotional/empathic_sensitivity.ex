@@ -124,9 +124,9 @@ defmodule PrismaticTraits.Emotional.EmpathicSensitivity do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_awareness = Map.get(state, :emotional_awareness, 0.7)
-    active_listening = Map.get(state, :active_listening, 0.7)
-    supportive_communication = Map.get(state, :supportive_communication, 0.7)
+    _emotional_awareness = Map.get(state, :emotional_awareness, 0.7)
+    _active_listening = Map.get(state, :active_listening, 0.7)
+    _supportive_communication = Map.get(state, :supportive_communication, 0.7)
 
     """
     To express empathic sensitivity, focus on creating emotional connections and understanding.

@@ -27,18 +27,6 @@ defmodule PrismaticCore.Application do
 
   @impl true
   @spec start(term(), term()) :: term()
-  @doc """
-  Executes start.
-
-    iex> PrismaticCore.Application.start(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Application.start(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Application.start(arg_3, arg_3)
-    result
-  """
   def start(_type, _args) do
     Logger.info("Starting PrismaticCore Application")
 
@@ -73,18 +61,6 @@ defmodule PrismaticCore.Application do
 
   @impl true
   @spec stop(term()) :: term()
-  @doc """
-  Executes stop.
-
-    iex> PrismaticCore.Application.stop(%{})
-    result
-
-    iex> PrismaticCore.Application.stop(%{})
-    result
-
-    iex> PrismaticCore.Application.stop(%{})
-    result
-  """
   def stop(_state) do
     Logger.info("Stopping PrismaticCore Application")
     :ok

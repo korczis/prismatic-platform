@@ -123,10 +123,10 @@ defmodule PrismaticTraits.Social.Aloofness do
 
   @impl true
   def prompt_instructions(state) do
-    interpersonal_engagement = Map.get(state, :interpersonal_engagement, 0.4)
-    emotional_expression = Map.get(state, :emotional_expression, 0.3)
+    _interpersonal_engagement = Map.get(state, :interpersonal_engagement, 0.4)
+    _emotional_expression = Map.get(state, :emotional_expression, 0.3)
     _social_perception = Map.get(state, :social_perception, 0.5)
-    communication_style = Map.get(state, :communication_style, 0.4)
+    _communication_style = Map.get(state, :communication_style, 0.4)
     _relationship_building = Map.get(state, :relationship_building, 0.3)
 
     """

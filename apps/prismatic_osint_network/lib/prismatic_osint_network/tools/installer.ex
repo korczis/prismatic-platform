@@ -469,14 +469,8 @@ defmodule PrismaticOsintNetwork.Tools.Installer do
     end
   end
 
-  defp detect_platform do
-    case :os.type() do
-      {:unix, :darwin} -> :macos
-      {:unix, _} -> :linux
-      {:win32, _} -> :windows
-      _ -> :unknown
-    end
-  end
+  # NOTE: __detect_platform/0 removed - not currently used
+  # TODO: Implement platform detection when needed
 
   defp extract_tool_name(cmd) do
     cmd

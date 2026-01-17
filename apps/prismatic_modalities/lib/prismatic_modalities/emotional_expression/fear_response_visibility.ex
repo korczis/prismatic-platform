@@ -8,7 +8,8 @@ defmodule PrismaticModalities.EmotionalExpression.FearResponseVisibility do
   Driving Traits: anxiety, emotional_regulation, self_awareness
   """
 
-  use PrismaticModalities.ModalityBehaviour
+  use PrismaticModalities.ModalityBehaviour,
+    category: :lib
 
   @impl true
   def name, do: "Fear Response Visibility"
@@ -28,18 +29,6 @@ defmodule PrismaticModalities.EmotionalExpression.FearResponseVisibility do
 
   @impl true
   @spec translate_traits(term(), String.t()) :: term()
-  @doc """
-  Executes translate traits.
-
-    iex> PrismaticModalities.EmotionalExpression.FearResponseVisibility.translate_traits(arg_1, arg_1)
-    result
-
-    iex> PrismaticModalities.EmotionalExpression.FearResponseVisibility.translate_traits(arg_2, arg_2)
-    result
-
-    iex> PrismaticModalities.EmotionalExpression.FearResponseVisibility.translate_traits(arg_3, arg_3)
-    result
-  """
   def translate_traits(trait_profile, context) do
     base_level = calculate_weighted_traits(trait_profile)
     apply_context_modifier(base_level, context)

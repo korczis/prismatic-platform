@@ -98,20 +98,6 @@ defmodule PrismaticTraits.Cognitive.AnxiousThinking do
 
   @impl true
   @doc """
-  Handles the encounter_positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnxiousThinking{}
-    iex> event = %{type: :encounter_positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.AnxiousThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxiousThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -129,10 +115,10 @@ defmodule PrismaticTraits.Cognitive.AnxiousThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    worry_intensity = Map.get(state, :worry_intensity, 0.8)
+    _worry_intensity = Map.get(state, :worry_intensity, 0.8)
     _risk_aversion = Map.get(state, :risk_aversion, 0.75)
     _stress_level = Map.get(state, :stress_level, 0.85)
-    need_for_reassurance = Map.get(state, :need_for_reassurance, 0.7)
+    _need_for_reassurance = Map.get(state, :need_for_reassurance, 0.7)
 
     """
     Express anxious thinking by focusing on potential challenges and contingencies.

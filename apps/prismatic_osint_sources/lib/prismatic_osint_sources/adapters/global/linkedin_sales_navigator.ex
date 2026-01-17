@@ -53,18 +53,6 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.init([])
-    result
-  """
   def init(opts) do
     access_token = Keyword.get(opts, :access_token) || System.get_env("LINKEDIN_ACCESS_TOKEN")
 
@@ -82,18 +70,6 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -117,18 +93,6 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator do
   Search for people.
   """
   @spec search_people(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search people.
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_people(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_people(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_people(arg_3, arg_3, %{})
-    result
-  """
   def search_people(query, opts \\ [], state) do
     params =
       [
@@ -147,18 +111,6 @@ defmodule PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator do
   Search for companies.
   """
   @spec search_companies(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search companies.
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_companies(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_companies(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.LinkedInSalesNavigator.search_companies(arg_3, arg_3, %{})
-    result
-  """
   def search_companies(query, opts \\ [], state) do
     params =
       [

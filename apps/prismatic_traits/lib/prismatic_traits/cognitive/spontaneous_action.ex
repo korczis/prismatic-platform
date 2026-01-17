@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.SpontaneousAction do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SpontaneousAction{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.SpontaneousAction.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SpontaneousAction)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,11 +121,11 @@ defmodule PrismaticTraits.Cognitive.SpontaneousAction do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    impulsivity = Map.get(state, :impulsivity, 0.85)
-    creativity_boost = Map.get(state, :creativity_boost, 0.9)
+    _impulsivity = Map.get(state, :impulsivity, 0.85)
+    _creativity_boost = Map.get(state, :creativity_boost, 0.9)
     _adaptability = Map.get(state, :adaptability, 0.8)
     _emotional_resilience = Map.get(state, :emotional_resilience, 0.75)
-    quick_decision_making = Map.get(state, :quick_decision_making, 0.88)
+    _quick_decision_making = Map.get(state, :quick_decision_making, 0.88)
 
     """
     Express the spontaneous_action trait by focusing on quick, innovative responses and creative exploration.

@@ -442,7 +442,7 @@ defmodule PrismaticVisitorIntelligence.CandidateScorer do
         changeset = CandidateScore.changeset(%CandidateScore{}, score_attrs)
 
         case Repo.insert(changeset, on_conflict: :replace_all, conflict_target: [:session_id, :candidate_id]) do
-          {:ok, stored_score} ->
+          {:ok, _stored_score} ->
             Logger.debug("[CandidateScorer] Score persisted for candidate #{score_attrs.candidate_id}")
 
           {:error, changeset_error} ->

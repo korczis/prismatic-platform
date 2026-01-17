@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Social.Disengagement do
 
   @impl true
   def prompt_instructions(state) do
-    social_interaction = Map.get(state, :social_interaction, 0.5)
-    communication_style = Map.get(state, :communication_style, 0.7)
+    _social_interaction = Map.get(state, :social_interaction, 0.5)
+    _communication_style = Map.get(state, :communication_style, 0.7)
 
     """
     Express disengagement by maintaining a detached and factual narrative.

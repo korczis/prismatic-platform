@@ -100,18 +100,6 @@ defmodule PrismaticCore.Schema.Agent.Registry do
 
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticCore.Schema.Agent.Registry.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.changeset(arg_3, %{})
-    result
-  """
   def changeset(agent, attrs) do
     agent
     |> cast(attrs, [
@@ -149,18 +137,6 @@ defmodule PrismaticCore.Schema.Agent.Registry do
 
   """
   @spec status_changeset(t(), agent_status(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
-  @doc """
-  Executes status changeset.
-
-    iex> PrismaticCore.Schema.Agent.Registry.status_changeset(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.status_changeset(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.status_changeset(arg_3, arg_3, arg_3)
-    result
-  """
   def status_changeset(agent, status, heartbeat \\ nil) do
     heartbeat = heartbeat || DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -183,18 +159,6 @@ defmodule PrismaticCore.Schema.Agent.Registry do
 
   """
   @spec heartbeat_changeset(t(), NaiveDateTime.t() | nil) :: Ecto.Changeset.t()
-  @doc """
-  Executes heartbeat changeset.
-
-    iex> PrismaticCore.Schema.Agent.Registry.heartbeat_changeset(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.heartbeat_changeset(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.heartbeat_changeset(arg_3, arg_3)
-    result
-  """
   def heartbeat_changeset(agent, timestamp \\ nil) do
     timestamp = timestamp || DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -219,18 +183,6 @@ defmodule PrismaticCore.Schema.Agent.Registry do
 
   """
   @spec register(String.t(), String.t(), pid(), keyword()) :: Ecto.Changeset.t()
-  @doc """
-  Executes register.
-
-    iex> PrismaticCore.Schema.Agent.Registry.register("name_1", arg_1, "id_1", arg_1)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.register("name_2", arg_2, "id_2", arg_2)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.register("name_3", arg_3, "id_3", arg_3)
-    result
-  """
   def register(name, type, pid, opts \\ []) when is_pid(pid) do
     attrs = %{
       name: name,
@@ -260,18 +212,6 @@ defmodule PrismaticCore.Schema.Agent.Registry do
 
   """
   @spec deterministic_id(String.t(), String.t()) :: String.t()
-  @doc """
-  Executes deterministic id.
-
-    iex> PrismaticCore.Schema.Agent.Registry.deterministic_id("name_1", arg_1)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.deterministic_id("name_2", arg_2)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.deterministic_id("name_3", arg_3)
-    result
-  """
   def deterministic_id(name, node) do
     PrismaticCore.Utils.UUID.from_agent(name, node)
   end
@@ -326,18 +266,6 @@ defmodule PrismaticCore.Schema.Agent.Registry do
 
   """
   @spec with_capability([t()], capability()) :: [t()]
-  @doc """
-  Returns with capability given agents and given capability.
-
-    iex> PrismaticCore.Schema.Agent.Registry.with_capability(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.with_capability(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.with_capability(arg_3, arg_3)
-    result
-  """
   def with_capability(agents, capability) when is_list(agents) and is_binary(capability) do
     Enum.filter(agents, fn agent ->
       capability in agent.capabilities
@@ -358,18 +286,6 @@ defmodule PrismaticCore.Schema.Agent.Registry do
 
   """
   @spec with_status([t()], agent_status()) :: [t()]
-  @doc """
-  Returns with status given agents and given status.
-
-    iex> PrismaticCore.Schema.Agent.Registry.with_status(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.with_status(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.with_status(arg_3, arg_3)
-    result
-  """
   def with_status(agents, status) when is_list(agents) do
     Enum.filter(agents, fn agent ->
       agent.status == status
@@ -390,18 +306,6 @@ defmodule PrismaticCore.Schema.Agent.Registry do
 
   """
   @spec with_type([t()], String.t()) :: [t()]
-  @doc """
-  Returns with type given agents and given type.
-
-    iex> PrismaticCore.Schema.Agent.Registry.with_type(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.with_type(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Schema.Agent.Registry.with_type(arg_3, arg_3)
-    result
-  """
   def with_type(agents, type) when is_list(agents) and is_binary(type) do
     Enum.filter(agents, fn agent ->
       agent.type == type
@@ -421,18 +325,6 @@ defmodule PrismaticCore.Schema.Agent.Registry do
 
   """
   @spec count_by_status([t()]) :: %{agent_status() => integer()}
-  @doc """
-  Counts by status given agents.
-
-    iex> PrismaticCore.Schema.Agent.Registry.count_by_status(arg_1)
-    1
-
-    iex> PrismaticCore.Schema.Agent.Registry.count_by_status(arg_2)
-    2
-
-    iex> PrismaticCore.Schema.Agent.Registry.count_by_status(arg_3)
-    3
-  """
   def count_by_status(agents) when is_list(agents) do
     agents
     |> Enum.group_by(& &1.status)

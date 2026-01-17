@@ -172,18 +172,6 @@ defmodule PrismaticOsintSources.Adapters.US.SecEdgar do
   Returns list of SEC filings (10-K, 10-Q, 8-K, etc.)
   """
   @spec get_filings(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets filings given cik.
-
-    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_filings(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_filings(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_filings(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_filings(cik, opts \\ []) do
     normalized_cik = normalize_cik(cik)
     limit = Keyword.get(opts, :limit, 20)
@@ -209,18 +197,6 @@ defmodule PrismaticOsintSources.Adapters.US.SecEdgar do
   Get company facts (XBRL financial data).
   """
   @spec get_company_facts(String.t()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets company facts given cik.
-
-    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_company_facts(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_company_facts(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.US.SecEdgar.get_company_facts(arg_3)
-    {:ok, result}
-  """
   def get_company_facts(cik) do
     normalized_cik = normalize_cik(cik)
 

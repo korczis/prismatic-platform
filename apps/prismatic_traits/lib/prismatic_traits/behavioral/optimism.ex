@@ -108,8 +108,8 @@ defmodule PrismaticTraits.Behavioral.Optimism do
 
   @impl true
   def prompt_instructions(state) do
-    hopefulness = Map.get(state, :hopefulness, 0.8)
-    positivity = Map.get(state, :positivity, 0.75)
+    _hopefulness = Map.get(state, :hopefulness, 0.8)
+    _positivity = Map.get(state, :positivity, 0.75)
 
     """
     Express optimism by focusing on positive potential and encouraging outcomes.

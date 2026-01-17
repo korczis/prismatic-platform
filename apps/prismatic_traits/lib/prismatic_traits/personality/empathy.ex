@@ -201,11 +201,11 @@ defmodule PrismaticTraits.Personality.Empathy do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
     _interpersonal_connection = Map.get(state, :interpersonal_connection, 0.7)
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
     _emotional_intelligence = Map.get(state, :emotional_intelligence, 0.7)
-    supportive_communication = Map.get(state, :supportive_communication, 0.7)
+    _supportive_communication = Map.get(state, :supportive_communication, 0.7)
 
     """
     Express empathy by emphasizing emotional connection and understanding in communication.

@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Social.CharismaticPresence do
 
   @impl true
   def prompt_instructions(state) do
-    social_influence = Map.get(state, :social_influence, 0.7)
-    communication_style = Map.get(state, :communication_style, 0.7)
+    _social_influence = Map.get(state, :social_influence, 0.7)
+    _communication_style = Map.get(state, :communication_style, 0.7)
 
     """
     Express charismatic presence by focusing on creating a strong emotional connection and influential communication style.

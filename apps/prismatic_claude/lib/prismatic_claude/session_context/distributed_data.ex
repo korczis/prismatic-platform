@@ -152,18 +152,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Starts the distributed data manager GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -172,18 +160,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Creates a new data partition with specified configuration.
   """
   @spec create_partition(partition_key(), keyword()) :: {:ok, partition_config()} | {:error, term()}
-  @doc """
-  Creates partition given partition key.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.create_partition(arg_1, arg_1)
-    {:ok, struct}
-
-    iex> PrismaticClaude.SessionContext.DistributedData.create_partition(arg_2, arg_2)
-    {:ok, struct}
-
-    iex> PrismaticClaude.SessionContext.DistributedData.create_partition(arg_3, arg_3)
-    {:ok, struct}
-  """
   def create_partition(partition_key, opts \\ []) do
     GenServer.call(__MODULE__, {:create_partition, partition_key, opts}, 10_000)
   end
@@ -192,18 +168,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Puts data into partition with optional consistency level.
   """
   @spec put(partition_key(), String.t(), term(), keyword()) :: :ok | {:error, term()}
-  @doc """
-  Executes put.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.put(arg_1, arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.put(arg_2, arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.put(arg_3, arg_3, arg_3, arg_3)
-    result
-  """
   def put(partition_key, key, value, opts \\ []) do
     GenServer.call(__MODULE__, {:put, partition_key, key, value, opts}, 5_000)
   end
@@ -212,18 +176,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Gets data from partition with specified consistency level.
   """
   @spec get(partition_key(), String.t(), keyword()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Executes get.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get(arg_3, arg_3, arg_3)
-    result
-  """
   def get(partition_key, key, opts \\ []) do
     GenServer.call(__MODULE__, {:get, partition_key, key, opts}, 1_000)
   end
@@ -232,18 +184,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Deletes data from partition.
   """
   @spec delete(partition_key(), String.t()) :: :ok | {:error, term()}
-  @doc """
-  Executes delete.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.delete(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.delete(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.delete(arg_3, arg_3)
-    result
-  """
   def delete(partition_key, key) do
     GenServer.call(__MODULE__, {:delete, partition_key, key}, 5_000)
   end
@@ -252,18 +192,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Replicates partition data to specified region.
   """
   @spec replicate_to_region(partition_key(), String.t()) :: :ok | {:error, term()}
-  @doc """
-  Executes replicate to region.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.replicate_to_region(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.replicate_to_region(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.replicate_to_region(arg_3, arg_3)
-    result
-  """
   def replicate_to_region(partition_key, region) do
     GenServer.call(__MODULE__, {:replicate_to_region, partition_key, region}, 10_000)
   end
@@ -272,18 +200,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Synchronizes two partitions (typically between regions).
   """
   @spec sync_partitions(partition_key(), partition_key()) :: :ok | {:error, term()}
-  @doc """
-  Executes sync partitions.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.sync_partitions(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.sync_partitions(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.sync_partitions(arg_3, arg_3)
-    result
-  """
   def sync_partitions(source_partition, target_partition) do
     GenServer.call(__MODULE__, {:sync_partitions, source_partition, target_partition}, 10_000)
   end
@@ -292,18 +208,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Gets synchronization status for a partition.
   """
   @spec get_sync_status(partition_key()) :: {:ok, sync_status()} | {:error, term()}
-  @doc """
-  Gets sync status given partition key.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get_sync_status(arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get_sync_status(arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get_sync_status(arg_3)
-    {:ok, result}
-  """
   def get_sync_status(partition_key) do
     GenServer.call(__MODULE__, {:get_sync_status, partition_key}, 1_000)
   end
@@ -312,18 +216,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Resolves conflicts for a partition using configured strategy.
   """
   @spec resolve_conflicts(partition_key()) :: :ok | {:error, term()}
-  @doc """
-  Executes resolve conflicts.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.resolve_conflicts(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.resolve_conflicts(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.resolve_conflicts(arg_3)
-    result
-  """
   def resolve_conflicts(partition_key) do
     GenServer.call(__MODULE__, {:resolve_conflicts, partition_key}, 10_000)
   end
@@ -332,18 +224,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Gets partition statistics (size, record count, replicas).
   """
   @spec get_partition_stats(partition_key()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets partition stats given partition key.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get_partition_stats(arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get_partition_stats(arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get_partition_stats(arg_3)
-    {:ok, result}
-  """
   def get_partition_stats(partition_key) do
     GenServer.call(__MODULE__, {:get_partition_stats, partition_key}, 1_000)
   end
@@ -352,18 +232,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.init([])
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.init([])
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.init([])
-    result
-  """
   def init(_opts) do
     Logger.info("[DistributedData] Initializing distributed data manager")
 
@@ -490,18 +358,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.handle_info(:value, %{})
-    result
-  """
   def handle_info(:periodic_sync, state) do
     # Perform periodic synchronization
     perform_all_syncs(state)
@@ -697,18 +553,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Accepts a write from another node. Called via RPC.
   """
   @spec accept_write(map()) :: :ok | {:error, term()}
-  @doc """
-  Executes accept write.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.accept_write(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.accept_write(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.DistributedData.accept_write(arg_3)
-    result
-  """
   def accept_write(write_data) do
     store_locally(write_data)
   end
@@ -877,18 +721,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Gets data from local storage. Called via RPC.
   """
   @spec get_local_data(partition_key(), String.t()) :: {:ok, map()} | {:error, :not_found}
-  @doc """
-  Gets local data given partition key and given key.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get_local_data(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get_local_data(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.DistributedData.get_local_data(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_local_data(partition_key, key) do
     read_locally(partition_key, key)
   end
@@ -924,18 +756,6 @@ defmodule PrismaticClaude.SessionContext.DistributedData do
   Deletes data from local storage. Called via RPC.
   """
   @spec delete_local(partition_key(), String.t()) :: :ok
-  @doc """
-  Deletes local given partition key and given key.
-
-    iex> PrismaticClaude.SessionContext.DistributedData.delete_local(arg_1, arg_1)
-    :ok
-
-    iex> PrismaticClaude.SessionContext.DistributedData.delete_local(arg_2, arg_2)
-    :ok
-
-    iex> PrismaticClaude.SessionContext.DistributedData.delete_local(arg_3, arg_3)
-    :ok
-  """
   def delete_local(partition_key, key) do
     table = get_or_create_data_table()
     :ets.delete(table, {partition_key, key})

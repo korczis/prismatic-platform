@@ -45,18 +45,6 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoClient do
       {:error, :not_found} = IPInfoClient.get_company("unknown.local")
   """
   @spec get_company(String.t() | nil) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets company.
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_company(:value)
-    {:ok, result}
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_company(:value)
-    {:ok, result}
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_company(:value)
-    {:ok, result}
-  """
   def get_company(nil), do: {:error, :no_domain}
   def get_company(""), do: {:error, :no_domain}
 
@@ -85,18 +73,6 @@ defmodule PrismaticHawkeye.Enrichment.IPInfoClient do
   Returns geolocation and network information for an IP address.
   """
   @spec get_ip_info(String.t()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets ip info given ip address.
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_ip_info(arg_1)
-    {:ok, result}
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_ip_info(arg_2)
-    {:ok, result}
-
-    iex> PrismaticHawkeye.Enrichment.IPInfoClient.get_ip_info(arg_3)
-    {:ok, result}
-  """
   def get_ip_info(ip_address) when is_binary(ip_address) do
     cache_key = {:ip, ip_address}
 

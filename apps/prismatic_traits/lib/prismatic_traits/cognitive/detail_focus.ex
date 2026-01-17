@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.DetailFocus do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DetailFocus{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.DetailFocus.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetailFocus)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,9 +121,9 @@ defmodule PrismaticTraits.Cognitive.DetailFocus do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    attention_to_detail = Map.get(state, :attention_to_detail, 0.8)
+    _attention_to_detail = Map.get(state, :attention_to_detail, 0.8)
     _precision_in_communication = Map.get(state, :precision_in_communication, 0.75)
-    thoroughness_in_analysis = Map.get(state, :thoroughness_in_analysis, 0.85)
+    _thoroughness_in_analysis = Map.get(state, :thoroughness_in_analysis, 0.85)
     _meticulous_planning = Map.get(state, :meticulous_planning, 0.7)
     _fine_grained_observation = Map.get(state, :fine_grained_observation, 0.9)
 

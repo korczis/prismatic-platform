@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Critical do
   This trait reflects a tendency toward deep analysis and skepticism and influences decision-making, problem-solving, and communication styles.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `critical_thinking` - Critical thinking (0.0 to 1.0)
-  - `evidence_analysis` - Evidence analysis (0.0 to 1.0)
-  - `logical_communication` - Logical communication (0.0 to 1.0)
-  - `decision_evaluation` - Decision evaluation (0.0 to 1.0)
-  - `problem_structuring` - Problem structuring (0.0 to 1.0)The Critical trait embodies a rigorous analytical approach, prioritizing thorough evaluation and evidence-based conclusions. It influences behaviors such as meticulous problem-solving, detailed-oriented communication, and a preference for structured, logical arguments.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,7 +78,7 @@ defmodule PrismaticTraits.Cognitive.Critical do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.85)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.85)
     _evidence_analysis = Map.get(state, :evidence_analysis, 0.8)
     _logical_communication = Map.get(state, :logical_communication, 0.75)
     _decision_evaluation = Map.get(state, :decision_evaluation, 0.7)

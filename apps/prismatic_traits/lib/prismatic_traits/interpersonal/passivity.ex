@@ -205,8 +205,8 @@ defmodule PrismaticTraits.Interpersonal.Passivity do
 
   @impl true
   def prompt_instructions(state) do
-    communication_style = Map.get(state, :communication_style, 0.6)
-    decision_making = Map.get(state, :decision_making, 0.4)
+    _communication_style = Map.get(state, :communication_style, 0.6)
+    _decision_making = Map.get(state, :decision_making, 0.4)
 
     """
     Express passivity by focusing on maintaining harmony and avoiding direct confrontation.

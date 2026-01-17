@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.BigPictureThinking do
 
   @impl true
   @doc """
-  Handles the strategic_opportunity event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.BigPictureThinking{}
-    iex> event = %{type: :strategic_opportunity}
-    iex> updated_state = PrismaticTraits.Cognitive.BigPictureThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.BigPictureThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,7 +119,7 @@ defmodule PrismaticTraits.Cognitive.BigPictureThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    strategic_vision = Map.get(state, :strategic_vision, 0.85)
+    _strategic_vision = Map.get(state, :strategic_vision, 0.85)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
 
     """

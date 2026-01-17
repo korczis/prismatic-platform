@@ -449,7 +449,8 @@ defmodule Prismatic.WebCrawl.MicroCrawler do
       |> Task.async_stream(
         fn url -> crawl(url, options) end,
         max_concurrency: max_concurrent,
-        timeout: :infinity
+        # Use bounded timeout (5 minutes per URL) instead of :infinity
+        timeout: 300_000
       )
       |> Enum.map(fn
         {:ok, result} -> result

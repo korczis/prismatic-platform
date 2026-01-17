@@ -82,18 +82,6 @@ defmodule PVM.StateManager do
   Starts the state manager for a specific execution.
   """
   @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link given opts.
-
-    iex> State.start_link([])
-    result
-
-    iex> State.start_link([])
-    result
-
-    iex> State.start_link([])
-    result
-  """
   def start_link(opts) do
     execution_id = Keyword.fetch!(opts, :execution_id)
     GenServer.start_link(__MODULE__, opts, name: via_tuple(execution_id))
@@ -104,18 +92,6 @@ defmodule PVM.StateManager do
   Bypasses GenServer for maximum performance.
   """
   @spec get_register(pid() | String.t(), atom()) :: {:ok, term()} | {:error, :not_found}
-  @doc """
-  Gets register given manager or id and given register.
-
-    iex> State.get_register("id_1", arg_1)
-    {:ok, result}
-
-    iex> State.get_register("id_2", arg_2)
-    {:ok, result}
-
-    iex> State.get_register("id_3", arg_3)
-    {:ok, result}
-  """
   def get_register(manager_or_id, register) when is_binary(manager_or_id) do
     # Direct ETS access for maximum performance
     table_name = registers_table_name(manager_or_id)
@@ -155,18 +131,6 @@ defmodule PVM.StateManager do
   Sets a register value with write coordination.
   """
   @spec put_register(pid() | String.t(), atom(), term()) :: :ok | {:error, term()}
-  @doc """
-  Puts register given manager or id and given register and given value.
-
-    iex> State.put_register("id_1", arg_1, arg_1)
-    result
-
-    iex> State.put_register("id_2", arg_2, arg_2)
-    result
-
-    iex> State.put_register("id_3", arg_3, arg_3)
-    result
-  """
   def put_register(manager_or_id, register, value) when is_binary(manager_or_id) do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
@@ -185,18 +149,6 @@ defmodule PVM.StateManager do
   Performs multiple operations in a single batch for optimal performance.
   """
   @spec batch_update(pid() | String.t(), list()) :: :ok | {:error, term()}
-  @doc """
-  Executes batch update.
-
-    iex> State.batch_update("id_1", arg_1)
-    result
-
-    iex> State.batch_update("id_2", arg_2)
-    result
-
-    iex> State.batch_update("id_3", arg_3)
-    result
-  """
   def batch_update(manager_or_id, operations) when is_binary(manager_or_id) do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
@@ -215,18 +167,6 @@ defmodule PVM.StateManager do
   Creates a consistent snapshot of the current state.
   """
   @spec create_snapshot(pid() | String.t()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Creates snapshot given manager or id.
-
-    iex> State.create_snapshot("id_1")
-    {:ok, struct}
-
-    iex> State.create_snapshot("id_2")
-    {:ok, struct}
-
-    iex> State.create_snapshot("id_3")
-    {:ok, struct}
-  """
   def create_snapshot(manager_or_id) when is_binary(manager_or_id) do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
@@ -245,18 +185,6 @@ defmodule PVM.StateManager do
   Restores state from a snapshot.
   """
   @spec restore_snapshot(pid() | String.t(), map()) :: :ok | {:error, term()}
-  @doc """
-  Executes restore snapshot.
-
-    iex> State.restore_snapshot("id_1", arg_1)
-    result
-
-    iex> State.restore_snapshot("id_2", arg_2)
-    result
-
-    iex> State.restore_snapshot("id_3", arg_3)
-    result
-  """
   def restore_snapshot(manager_or_id, snapshot) when is_binary(manager_or_id) do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
@@ -275,18 +203,6 @@ defmodule PVM.StateManager do
   Gets performance metrics for this state manager.
   """
   @spec get_metrics(pid() | String.t()) :: map()
-  @doc """
-  Gets metrics given manager or id.
-
-    iex> State.get_metrics("id_1")
-    {:ok, result}
-
-    iex> State.get_metrics("id_2")
-    {:ok, result}
-
-    iex> State.get_metrics("id_3")
-    {:ok, result}
-  """
   def get_metrics(manager_or_id) when is_binary(manager_or_id) do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
@@ -305,18 +221,6 @@ defmodule PVM.StateManager do
   Stops the state manager and cleans up resources.
   """
   @spec stop(pid() | String.t()) :: :ok
-  @doc """
-  Executes stop.
-
-    iex> State.stop("id_1")
-    result
-
-    iex> State.stop("id_2")
-    result
-
-    iex> State.stop("id_3")
-    result
-  """
   def stop(manager_or_id) when is_binary(manager_or_id) do
     manager_pid = GenServer.whereis(via_tuple(manager_or_id))
 
@@ -359,18 +263,6 @@ defmodule PVM.StateManager do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-  """
   def init(opts) do
     execution_id = Keyword.fetch!(opts, :execution_id)
 
@@ -503,18 +395,6 @@ defmodule PVM.StateManager do
 
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> State.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> State.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> State.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:create_snapshot, _from, state) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -589,18 +469,6 @@ defmodule PVM.StateManager do
 
   @impl GenServer
   @spec terminate(atom() | term(), map() | term()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> State.terminate(arg_1, %{})
-    result
-
-    iex> State.terminate(arg_2, %{})
-    result
-
-    iex> State.terminate(arg_3, %{})
-    result
-  """
   def terminate(_reason, state) do
     # Clean up ETS tables
     safe_delete_table(state.registers_table)

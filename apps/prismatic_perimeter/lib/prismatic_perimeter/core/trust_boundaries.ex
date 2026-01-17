@@ -94,18 +94,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   Starts the TrustBoundaries GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.start_link(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.start_link(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -142,18 +130,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   no tampering has occurred.
   """
   @spec verify_evidence(evidence()) :: {:ok, :verified} | {:error, :tampered}
-  @doc """
-  Verifies evidence given evidence.
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.verify_evidence("id_1")
-    result
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.verify_evidence("id_2")
-    result
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.verify_evidence("id_3")
-    result
-  """
   def verify_evidence(evidence) do
     GenServer.call(__MODULE__, {:verify_evidence, evidence})
   end
@@ -177,18 +153,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   `{:error, :divergent}` if results differ.
   """
   @spec replay_snapshot(replay_snapshot()) :: {:ok, :verified} | {:error, :divergent, map()}
-  @doc """
-  Executes replay snapshot.
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.replay_snapshot(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.replay_snapshot(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.replay_snapshot(arg_3)
-    result
-  """
   def replay_snapshot(snapshot) do
     GenServer.call(__MODULE__, {:replay_snapshot, snapshot})
   end
@@ -197,18 +161,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   Gets all trust violations for a tenant within a time range.
   """
   @spec get_violations(tenant_id(), keyword()) :: {:ok, [trust_violation()]}
-  @doc """
-  Gets violations given tenant id.
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.get_violations("id_1", arg_1)
-    {:ok, result}
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.get_violations("id_2", arg_2)
-    {:ok, result}
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.get_violations("id_3", arg_3)
-    {:ok, result}
-  """
   def get_violations(tenant_id, opts \\ []) do
     GenServer.call(__MODULE__, {:get_violations, tenant_id, opts})
   end
@@ -219,18 +171,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   Used to establish the tenant-resource mapping for access control.
   """
   @spec register_resource(tenant_id(), resource_id(), map()) :: :ok
-  @doc """
-  Executes register resource.
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.register_resource("id_1", "id_1", arg_1)
-    result
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.register_resource("id_2", "id_2", arg_2)
-    result
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.register_resource("id_3", "id_3", arg_3)
-    result
-  """
   def register_resource(tenant_id, resource_id, metadata \\ %{}) do
     GenServer.call(__MODULE__, {:register_resource, tenant_id, resource_id, metadata})
   end
@@ -239,18 +179,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
   Gets the last evidence hash for a tenant's evidence chain.
   """
   @spec get_last_evidence_hash(tenant_id()) :: {:ok, evidence_hash() | nil}
-  @doc """
-  Gets last evidence hash given tenant id.
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.get_last_evidence_hash("id_1")
-    {:ok, result}
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.get_last_evidence_hash("id_2")
-    {:ok, result}
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.get_last_evidence_hash("id_3")
-    {:ok, result}
-  """
   def get_last_evidence_hash(tenant_id) do
     GenServer.call(__MODULE__, {:get_last_evidence_hash, tenant_id})
   end
@@ -261,18 +189,6 @@ defmodule PrismaticPerimeter.Core.TrustBoundaries do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.init([])
-    result
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.init([])
-    result
-
-    iex> PrismaticPerimeter.Core.TrustBoundaries.init([])
-    result
-  """
   def init(_opts) do
     state = %{
       tenant_resources: %{},

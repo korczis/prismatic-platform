@@ -101,20 +101,6 @@ defmodule PrismaticTraits.Cognitive.Avoidance do
 
   @impl true
   @doc """
-  Handles the challenge_encountered event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Avoidance{}
-    iex> event = %{type: :challenge_encountered}
-    iex> updated_state = PrismaticTraits.Cognitive.Avoidance.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Avoidance)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -132,8 +118,8 @@ defmodule PrismaticTraits.Cognitive.Avoidance do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    avoidance_level = Map.get(state, :avoidance_level, 0.7)
-    decision_hesitance = Map.get(state, :decision_hesitance, 0.8)
+    _avoidance_level = Map.get(state, :avoidance_level, 0.7)
+    _decision_hesitance = Map.get(state, :decision_hesitance, 0.8)
 
     """
     Express cognitive avoidance by emphasizing strategic slowness and risk mitigation.

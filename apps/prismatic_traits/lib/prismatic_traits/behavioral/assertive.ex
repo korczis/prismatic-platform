@@ -118,7 +118,7 @@ defmodule PrismaticTraits.Behavioral.Assertive do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.6)
 
     """

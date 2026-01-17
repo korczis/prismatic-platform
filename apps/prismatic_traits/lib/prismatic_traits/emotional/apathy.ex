@@ -114,8 +114,8 @@ defmodule PrismaticTraits.Emotional.Apathy do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_engagement = Map.get(state, :emotional_engagement, 0.3)
-    empathy_expression = Map.get(state, :empathy_expression, 0.2)
+    _emotional_engagement = Map.get(state, :emotional_engagement, 0.3)
+    _empathy_expression = Map.get(state, :empathy_expression, 0.2)
 
     """
     Express apathy by maintaining a low level of emotional engagement and limited empathy.

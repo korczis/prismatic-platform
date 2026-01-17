@@ -229,18 +229,6 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   end
 
   @spec enrich(t(), map()) :: {:ok, t()} | {:error, String.t()}
-  @doc """
-  Executes enrich.
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.enrich(match_1, arg_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.enrich(match_2, arg_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.enrich(match_3, arg_3)
-    result
-  """
   def enrich(%__MODULE__{} = profile, enrichment_data) do
     with {:ok, updated_profile} <- merge_enrichment_data(profile, enrichment_data) do
       recalculate_scores(updated_profile)
@@ -248,18 +236,6 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   end
 
   @spec validate_email(String.t()) :: {:ok, validation_info()} | {:error, String.t()}
-  @doc """
-  Validates email given email address.
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.validate_email("user1@example.com")
-    {:ok, validated}
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.validate_email("user2@example.com")
-    {:ok, validated}
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.validate_email("user3@example.com")
-    {:ok, validated}
-  """
   def validate_email(email_address) do
     with {:ok, normalized} <- normalize_email(email_address),
          {:ok, basic_validation} <- perform_basic_validation(normalized),
@@ -282,18 +258,6 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   end
 
   @spec calculate_risk_score(t()) :: float()
-  @doc """
-  Calculates risk score.
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.calculate_risk_score(match_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.calculate_risk_score(match_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.calculate_risk_score(match_3)
-    result
-  """
   def calculate_risk_score(%__MODULE__{} = profile) do
     breach_risk = calculate_breach_risk(profile.breach_associations)
     provider_risk = calculate_provider_risk(profile.provider_analysis)
@@ -305,18 +269,6 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   end
 
   @spec extract_searchable_content(t()) :: String.t()
-  @doc """
-  Executes extract searchable content.
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.extract_searchable_content(match_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.extract_searchable_content(match_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.EmailIntelligence.extract_searchable_content(match_3)
-    result
-  """
   def extract_searchable_content(%__MODULE__{} = profile) do
     [
       profile.email_address,

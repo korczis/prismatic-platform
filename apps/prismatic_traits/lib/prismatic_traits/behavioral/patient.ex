@@ -116,8 +116,8 @@ defmodule PrismaticTraits.Behavioral.Patient do
 
   @impl true
   def prompt_instructions(state) do
-    stress_tolerance = Map.get(state, :stress_tolerance, 0.8)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
+    _stress_tolerance = Map.get(state, :stress_tolerance, 0.8)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
     _active_listening = Map.get(state, :active_listening, 0.8)
     _thoughtful_response = Map.get(state, :thoughtful_response, 0.75)

@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.Rebelliousness do
 
   @impl true
   @doc """
-  Handles the encounter_new_idea event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Rebelliousness{}
-    iex> event = %{type: :encounter_new_idea}
-    iex> updated_state = PrismaticTraits.Cognitive.Rebelliousness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Rebelliousness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

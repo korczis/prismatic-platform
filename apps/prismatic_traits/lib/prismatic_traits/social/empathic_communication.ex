@@ -185,8 +185,8 @@ defmodule PrismaticTraits.Social.EmpathicCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.7)
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
+    _active_listening = Map.get(state, :active_listening, 0.7)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
 
     """
     Express empathic communication by deeply engaging with the emotional aspects of interactions.

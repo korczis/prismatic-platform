@@ -14,18 +14,6 @@ defmodule PVM.StateManager.Metrics do
   Initializes metrics for an execution.
   """
   @spec init(String.t()) :: map()
-  @doc """
-  Initializes  given execution id.
-
-    iex> PVM.StateManager.Metrics.init("id_1")
-    result
-
-    iex> PVM.StateManager.Metrics.init("id_2")
-    result
-
-    iex> PVM.StateManager.Metrics.init("id_3")
-    result
-  """
   def init(execution_id) do
     ensure_metrics_table()
 
@@ -55,18 +43,6 @@ defmodule PVM.StateManager.Metrics do
   Records an operation metric.
   """
   @spec record_operation(String.t(), atom(), integer()) :: :ok
-  @doc """
-  Executes record operation.
-
-    iex> PVM.StateManager.Metrics.record_operation("id_1", arg_1, arg_1)
-    result
-
-    iex> PVM.StateManager.Metrics.record_operation("id_2", arg_2, arg_2)
-    result
-
-    iex> PVM.StateManager.Metrics.record_operation("id_3", arg_3, arg_3)
-    result
-  """
   def record_operation(execution_id, operation, duration_us) do
     ensure_metrics_table()
 
@@ -89,18 +65,6 @@ defmodule PVM.StateManager.Metrics do
   Records cache metrics.
   """
   @spec record_cache(String.t(), atom()) :: :ok
-  @doc """
-  Executes record cache.
-
-    iex> PVM.StateManager.Metrics.record_cache("id_1", arg_1)
-    result
-
-    iex> PVM.StateManager.Metrics.record_cache("id_2", arg_2)
-    result
-
-    iex> PVM.StateManager.Metrics.record_cache("id_3", arg_3)
-    result
-  """
   def record_cache(execution_id, hit_or_miss) do
     ensure_metrics_table()
 
@@ -123,18 +87,6 @@ defmodule PVM.StateManager.Metrics do
   Gets current metrics for an execution.
   """
   @spec get_current(String.t()) :: map()
-  @doc """
-  Gets current given execution id.
-
-    iex> PVM.StateManager.Metrics.get_current("id_1")
-    {:ok, result}
-
-    iex> PVM.StateManager.Metrics.get_current("id_2")
-    {:ok, result}
-
-    iex> PVM.StateManager.Metrics.get_current("id_3")
-    {:ok, result}
-  """
   def get_current(execution_id) do
     ensure_metrics_table()
 
@@ -163,18 +115,6 @@ defmodule PVM.StateManager.Metrics do
   Cleans up metrics for an execution.
   """
   @spec cleanup(String.t()) :: :ok
-  @doc """
-  Executes cleanup.
-
-    iex> PVM.StateManager.Metrics.cleanup("id_1")
-    result
-
-    iex> PVM.StateManager.Metrics.cleanup("id_2")
-    result
-
-    iex> PVM.StateManager.Metrics.cleanup("id_3")
-    result
-  """
   def cleanup(execution_id) do
     if :ets.info(@metrics_table) != :undefined do
       :ets.delete(@metrics_table, execution_id)

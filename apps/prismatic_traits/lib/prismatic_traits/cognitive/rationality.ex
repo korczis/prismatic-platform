@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.Rationality do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Rationality{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Rationality.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Rationality)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,8 +122,8 @@ defmodule PrismaticTraits.Cognitive.Rationality do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.7)
-    evidence_evaluation = Map.get(state, :evidence_evaluation, 0.7)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.7)
+    _evidence_evaluation = Map.get(state, :evidence_evaluation, 0.7)
 
     """
     Express rationality by focusing on logical structure and evidence-based arguments.

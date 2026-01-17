@@ -124,9 +124,9 @@ defmodule PrismaticTraits.Communication.PersuasiveCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    negotiation_skills = Map.get(state, :negotiation_skills, 0.8)
-    empathy_expression = Map.get(state, :empathy_expression, 0.85)
-    strategic_messaging = Map.get(state, :strategic_messaging, 0.9)
+    _negotiation_skills = Map.get(state, :negotiation_skills, 0.8)
+    _empathy_expression = Map.get(state, :empathy_expression, 0.85)
+    _strategic_messaging = Map.get(state, :strategic_messaging, 0.9)
 
     """
     Demonstrate persuasive communication by emphasizing strategic messaging and empathy.

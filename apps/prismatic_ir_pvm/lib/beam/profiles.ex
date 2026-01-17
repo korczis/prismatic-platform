@@ -97,18 +97,6 @@ defmodule Prismatic.IR.BEAM.IOProfile do
   Creates a new I/O profile with defaults.
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> Prismatic.IR.BEAM.Constraints.new(arg_1)
-    result
-
-    iex> Prismatic.IR.BEAM.Constraints.new(arg_2)
-    result
-
-    iex> Prismatic.IR.BEAM.Constraints.new(arg_3)
-    result
-  """
   def new(opts \\ []) do
     %__MODULE__{
       input_types: Keyword.get(opts, :input_types, []),
@@ -229,18 +217,6 @@ defmodule Prismatic.IR.BEAM.CostProfile do
   Updates performance metrics from telemetry data.
   """
   @spec update_metrics(t(), keyword()) :: t()
-  @doc """
-  Updates metrics given metrics.
-
-    iex> Prismatic.IR.BEAM.Constraints.update_metrics(match_1, arg_1)
-    {:ok, updated}
-
-    iex> Prismatic.IR.BEAM.Constraints.update_metrics(match_2, arg_2)
-    {:ok, updated}
-
-    iex> Prismatic.IR.BEAM.Constraints.update_metrics(match_3, arg_3)
-    {:ok, updated}
-  """
   def update_metrics(%__MODULE__{} = profile, metrics) do
     %{profile |
       avg_execution_time_ms: Keyword.get(metrics, :avg_execution_time_ms, profile.avg_execution_time_ms),

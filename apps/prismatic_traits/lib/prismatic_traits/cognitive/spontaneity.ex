@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Spontaneity do
 
   @impl true
   @doc """
-  Handles the creative_challenge event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Spontaneity{}
-    iex> event = %{type: :creative_challenge}
-    iex> updated_state = PrismaticTraits.Cognitive.Spontaneity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Spontaneity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Spontaneity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making_speed = Map.get(state, :decision_making_speed, 0.7)
-    creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
+    _decision_making_speed = Map.get(state, :decision_making_speed, 0.7)
+    _creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
     _adaptive_behavior = Map.get(state, :adaptive_behavior, 0.6)
     _risk_taking = Map.get(state, :risk_taking, 0.5)
     _social_interaction_style = Map.get(state, :social_interaction_style, 0.9)

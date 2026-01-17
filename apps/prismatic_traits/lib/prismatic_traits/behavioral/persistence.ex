@@ -123,10 +123,10 @@ defmodule PrismaticTraits.Behavioral.Persistence do
 
   @impl true
   def prompt_instructions(state) do
-    goal_orientation = Map.get(state, :goal_orientation, 0.85)
+    _goal_orientation = Map.get(state, :goal_orientation, 0.85)
     _stress_management = Map.get(state, :stress_management, 0.75)
-    focus_maintenance = Map.get(state, :focus_maintenance, 0.9)
-    motivation_sustainability = Map.get(state, :motivation_sustainability, 0.88)
+    _focus_maintenance = Map.get(state, :focus_maintenance, 0.9)
+    _motivation_sustainability = Map.get(state, :motivation_sustainability, 0.88)
 
     """
     Express persistence through consistent dedication and resilience.

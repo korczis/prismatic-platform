@@ -114,10 +114,10 @@ defmodule PrismaticTraits.Emotional.AnxiousAvoidance do
 
   @impl true
   def prompt_instructions(state) do
-    anxiety_level = Map.get(state, :anxiety_level, 0.8)
-    avoidance_tendency = Map.get(state, :avoidance_tendency, 0.85)
-    social_engagement = Map.get(state, :social_engagement, 0.5)
-    stress_response = Map.get(state, :stress_response, 0.75)
+    _anxiety_level = Map.get(state, :anxiety_level, 0.8)
+    _avoidance_tendency = Map.get(state, :avoidance_tendency, 0.85)
+    _social_engagement = Map.get(state, :social_engagement, 0.5)
+    _stress_response = Map.get(state, :stress_response, 0.75)
 
     """
     Express anxious_avoidance by prioritizing safety and familiar patterns.

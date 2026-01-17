@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.StructuredThinking do
 
   @impl true
   @doc """
-  Handles the complex_problem event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.StructuredThinking{}
-    iex> event = %{type: :complex_problem}
-    iex> updated_state = PrismaticTraits.Cognitive.StructuredThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.StructuredThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.StructuredThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.8)
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.8)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
 
     """
     Express structured_thinking by focusing on logical sequences and pattern recognition.

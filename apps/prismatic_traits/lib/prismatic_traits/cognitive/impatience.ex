@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Impatience do
   This trait reflects a tendency toward quick decision-making, a focus on immediate results, and influences behaviors such as interrupting others, rushing through tasks, or becoming easily frustrated when faced with delays or inefficiencies.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `decision_making_speed` - Decision making speed (0.0 to 1.0)
-  - `frustration_tolerance` - Frustration tolerance (0.0 to 1.0)
-  - `task_completion_rate` - Task completion rate (0.0 to 1.0)
-  - `communication_directness` - Communication directness (0.0 to 1.0)
-  - `attention_span` - Attention span (0.0 to 1.0)Impatience is characterized by a desire for immediate results and a low tolerance for delays. It manifests in behaviors such as interrupting conversations, rushing through activities, and showing frustration when faced with slow processes. The trait often drives individuals to seek quick solutions and can influence their communication style to be more direct and assertive.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

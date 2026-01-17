@@ -142,18 +142,6 @@ defmodule PrismaticLogicProlog.KnowledgeBase do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticLogicProlog.KnowledgeBase.init([])
-    result
-
-    iex> PrismaticLogicProlog.KnowledgeBase.init([])
-    result
-
-    iex> PrismaticLogicProlog.KnowledgeBase.init([])
-    result
-  """
   def init(_opts) do
     # Create ETS table for clause storage
     table = :ets.new(:prolog_kb, [:bag, :private])

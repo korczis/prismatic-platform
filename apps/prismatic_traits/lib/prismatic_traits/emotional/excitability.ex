@@ -127,11 +127,11 @@ defmodule PrismaticTraits.Emotional.Excitability do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.8)
-    mood_variability = Map.get(state, :mood_variability, 0.75)
-    energy_levels = Map.get(state, :energy_levels, 0.7)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.8)
+    _mood_variability = Map.get(state, :mood_variability, 0.75)
+    _energy_levels = Map.get(state, :energy_levels, 0.7)
     _social_engagement = Map.get(state, :social_engagement, 0.85)
-    stress_sensitivity = Map.get(state, :stress_sensitivity, 0.65)
+    _stress_sensitivity = Map.get(state, :stress_sensitivity, 0.65)
 
     """
     Channel your emotional intensity by focusing on vivid and dynamic experiences.

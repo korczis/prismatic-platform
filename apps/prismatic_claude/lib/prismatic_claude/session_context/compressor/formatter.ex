@@ -46,18 +46,6 @@ defmodule PrismaticClaude.SessionContext.Compressor.Formatter do
   - `{:error, reason}` - Formatting failure
   """
   @spec format(map(), map(), keyword()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Executes format.
-
-    iex> PrismaticClaude.SessionContext.Compressor.Formatter.format(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.Compressor.Formatter.format(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.Compressor.Formatter.format(arg_3, arg_3, arg_3)
-    result
-  """
   def format(critical, summarized, opts \\ []) do
     try do
       include_metadata = Keyword.get(opts, :include_metadata, true)

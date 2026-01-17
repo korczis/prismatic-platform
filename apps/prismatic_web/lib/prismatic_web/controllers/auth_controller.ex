@@ -43,7 +43,23 @@ defmodule PrismaticWeb.AuthController do
   """
   @spec register_user(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def register_user(conn, %{"user" => user_params}) do
+    # NOTE: Accounts.register_user is a stub that returns {:error, :not_implemented}
     case Accounts.register_user(user_params) do
+      {:error, :not_implemented} ->
+        conn
+        |> put_flash(:error, "User registration is not yet implemented.")
+        |> redirect(to: ~p"/")
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        conn
+        |> put_flash(:error, "Please fix the errors below.")
+        |> render("register.html", changeset: changeset)
+
+      {:error, _reason} ->
+        conn
+        |> put_flash(:error, "Registration failed.")
+        |> redirect(to: ~p"/")
+
       {:ok, user} ->
         {:ok, _} =
           Accounts.deliver_user_confirmation_instructions(
@@ -57,11 +73,6 @@ defmodule PrismaticWeb.AuthController do
           "User created successfully. Please check your email to confirm your account."
         )
         |> redirect(to: ~p"/users/log_in")
-
-      {:error, %Ecto.Changeset{} = changeset} ->
-        conn
-        |> put_flash(:error, "Please fix the errors below.")
-        |> render("register.html", changeset: changeset)
     end
   end
 
@@ -71,7 +82,13 @@ defmodule PrismaticWeb.AuthController do
   """
   @spec confirm_user(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def confirm_user(conn, %{"token" => token}) do
+    # NOTE: Accounts.confirm_user is a stub that always returns :error
     case Accounts.confirm_user(token) do
+      :error ->
+        conn
+        |> put_flash(:error, "User confirmation is not yet implemented.")
+        |> redirect(to: ~p"/")
+
       {:ok, _user} ->
         conn
         |> put_flash(:success, "User confirmed successfully. You can now log in.")
@@ -195,19 +212,13 @@ defmodule PrismaticWeb.AuthController do
   end
 
   # Private helper for actual login logic
+  # NOTE: Accounts.authenticate_user is a stub that returns {:error, :not_implemented}
   defp do_login(conn, email, password) do
     case Accounts.authenticate_user(email, password) do
-      {:ok, user} ->
-        # Generate session token and complete login
-        token = Accounts.generate_user_session_token(user)
-
+      {:error, :not_implemented} ->
         conn
-        |> put_session(:user_token, token)
-        |> put_session(:user_id, user.id)
-        |> put_session(:user_email, user.email)
-        |> configure_session(renew: true)
-        |> put_flash(:info, "Successfully logged in!")
-        |> redirect(to: ~p"/dashboard")
+        |> put_flash(:error, "Login is not yet implemented.")
+        |> redirect(to: ~p"/")
 
       {:error, :invalid_credentials} ->
         conn
@@ -221,6 +232,23 @@ defmodule PrismaticWeb.AuthController do
           "Your account has been locked due to too many failed login attempts. Please try again later."
         )
         |> redirect(to: ~p"/users/log_in")
+
+      {:error, _reason} ->
+        conn
+        |> put_flash(:error, "Login failed.")
+        |> redirect(to: ~p"/users/log_in")
+
+      {:ok, user} ->
+        # Generate session token and complete login
+        token = Accounts.generate_user_session_token(user)
+
+        conn
+        |> put_session(:user_token, token)
+        |> put_session(:user_id, user.id)
+        |> put_session(:user_email, user.email)
+        |> configure_session(renew: true)
+        |> put_flash(:info, "Successfully logged in!")
+        |> redirect(to: ~p"/dashboard")
     end
   end
 

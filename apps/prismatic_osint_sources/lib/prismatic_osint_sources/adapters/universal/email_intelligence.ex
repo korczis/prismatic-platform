@@ -192,18 +192,6 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
   - Meilisearch (full-text search index)
   """
   @spec persist_intelligence(String.t(), map(), keyword()) :: :ok | {:error, term()}
-  @doc """
-  Executes persist intelligence.
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.persist_intelligence("user1@example.com", arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.persist_intelligence("user2@example.com", arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.persist_intelligence("user3@example.com", arg_3, arg_3)
-    result
-  """
   def persist_intelligence(email, intelligence, opts \\ []) do
     with {:ok, normalized} <- normalize_email(email) do
       persist_to_storage_layers(normalized, intelligence, opts)
@@ -214,18 +202,6 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
   Search indexed email intelligence using Meilisearch.
   """
   @spec search_indexed(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Executes search indexed.
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.search_indexed(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.search_indexed(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.search_indexed(arg_3, arg_3)
-    result
-  """
   def search_indexed(query, opts \\ []) do
     limit = Keyword.get(opts, :limit, 20)
     filters = Keyword.get(opts, :filters, [])
@@ -245,18 +221,6 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
   Get relationship graph for an email address from KuzuDB.
   """
   @spec get_relationship_graph(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets relationship graph given email.
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.get_relationship_graph("user1@example.com", arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.get_relationship_graph("user2@example.com", arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.get_relationship_graph("user3@example.com", arg_3)
-    {:ok, result}
-  """
   def get_relationship_graph(email, opts \\ []) do
     depth = Keyword.get(opts, :depth, 2)
 
@@ -338,18 +302,6 @@ defmodule PrismaticOsintSources.Adapters.Universal.EmailIntelligence do
   Validate email address with real DNS MX record lookup.
   """
   @spec validate_email_comprehensive(String.t(), keyword()) :: map()
-  @doc """
-  Validates email comprehensive given email.
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.validate_email_comprehensive("user1@example.com", arg_1)
-    {:ok, validated}
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.validate_email_comprehensive("user2@example.com", arg_2)
-    {:ok, validated}
-
-    iex> PrismaticOsintSources.Adapters.Universal.EmailIntelligence.validate_email_comprehensive("user3@example.com", arg_3)
-    {:ok, validated}
-  """
   def validate_email_comprehensive(email, opts \\ []) do
     validation_level = Keyword.get(opts, :validation_level, :standard)
 

@@ -123,9 +123,9 @@ defmodule PrismaticTraits.Behavioral.Pessimism do
 
   @impl true
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.7)
-    communication_style = Map.get(state, :communication_style, 0.7)
-    decision_making_process = Map.get(state, :decision_making_process, 0.7)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.7)
+    _communication_style = Map.get(state, :communication_style, 0.7)
+    _decision_making_process = Map.get(state, :decision_making_process, 0.7)
 
     """
     Convey a sense of caution and thorough analysis in communication.

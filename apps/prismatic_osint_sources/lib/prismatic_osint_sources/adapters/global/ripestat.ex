@@ -50,18 +50,6 @@ defmodule PrismaticOsintSources.Adapters.Global.RIPEStat do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -72,18 +60,6 @@ defmodule PrismaticOsintSources.Adapters.Global.RIPEStat do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -107,18 +83,6 @@ defmodule PrismaticOsintSources.Adapters.Global.RIPEStat do
   Get geolocation for an IP.
   """
   @spec geolocation(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes geolocation.
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.geolocation(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.geolocation(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.geolocation(arg_3, %{})
-    result
-  """
   def geolocation(ip, state) do
     get_data("maxmind-geo-lite", %{resource: ip}, state)
   end
@@ -127,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.RIPEStat do
   Get prefix overview for an IP or prefix.
   """
   @spec prefix_overview(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes prefix overview.
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.prefix_overview(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.prefix_overview(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.prefix_overview(arg_3, %{})
-    result
-  """
   def prefix_overview(resource, state) do
     get_data("prefix-overview", %{resource: resource}, state)
   end
@@ -147,18 +99,6 @@ defmodule PrismaticOsintSources.Adapters.Global.RIPEStat do
   Get ASN neighbours.
   """
   @spec asn_neighbours(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes asn neighbours.
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.asn_neighbours(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.asn_neighbours(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.asn_neighbours(arg_3, %{})
-    result
-  """
   def asn_neighbours(asn, state) do
     get_data("asn-neighbours", %{resource: asn}, state)
   end
@@ -167,18 +107,6 @@ defmodule PrismaticOsintSources.Adapters.Global.RIPEStat do
   Get abuse contact information.
   """
   @spec abuse_contact(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes abuse contact.
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.abuse_contact(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.abuse_contact(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.abuse_contact(arg_3, %{})
-    result
-  """
   def abuse_contact(resource, state) do
     get_data("abuse-contact-finder", %{resource: resource}, state)
   end
@@ -187,18 +115,6 @@ defmodule PrismaticOsintSources.Adapters.Global.RIPEStat do
   Get network info for an IP.
   """
   @spec network_info(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes network info.
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.network_info(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.network_info(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.network_info(arg_3, %{})
-    result
-  """
   def network_info(ip, state) do
     get_data("network-info", %{resource: ip}, state)
   end
@@ -207,18 +123,6 @@ defmodule PrismaticOsintSources.Adapters.Global.RIPEStat do
   Get routing status for a prefix.
   """
   @spec routing_status(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes routing status.
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.routing_status(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.routing_status(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.RIPEStat.routing_status(arg_3, %{})
-    result
-  """
   def routing_status(resource, state) do
     get_data("routing-status", %{resource: resource}, state)
   end

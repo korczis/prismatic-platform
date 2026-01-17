@@ -41,18 +41,6 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
 
   @impl true
   @spec get_investigation(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets investigation given investigation id.
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation("id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation("id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation("id_3")
-    {:ok, result}
-  """
   def get_investigation(investigation_id) do
     get_investigation(__MODULE__, investigation_id)
   end
@@ -73,18 +61,6 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
 
   @impl true
   @spec get_investigation_artifacts(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets investigation artifacts given investigation id.
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation_artifacts("id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation_artifacts("id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_investigation_artifacts("id_3")
-    {:ok, result}
-  """
   def get_investigation_artifacts(investigation_id) do
     get_investigation_artifacts(__MODULE__, investigation_id)
   end
@@ -95,18 +71,6 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
 
   @impl true
   @spec get_pvm_execution_data(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets pvm execution data given investigation id.
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_pvm_execution_data("id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_pvm_execution_data("id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_pvm_execution_data("id_3")
-    {:ok, result}
-  """
   def get_pvm_execution_data(investigation_id) do
     get_pvm_execution_data(__MODULE__, investigation_id)
   end
@@ -117,18 +81,6 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
 
   @impl true
   @spec get_system_health() :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets system health.
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
-    {:ok, result}
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.get_system_health()
-    {:ok, result}
-  """
   def get_system_health() do
     get_system_health(__MODULE__)
   end
@@ -161,18 +113,6 @@ defmodule PrismaticCompliance.IRContext.InMemoryImplementation do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.init([])
-    result
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.init([])
-    result
-
-    iex> PrismaticCompliance.IRContext.InMemoryImplementation.init([])
-    result
-  """
   def init(_opts) do
     # Use unique table names to avoid conflicts in concurrent tests
     unique_id = :erlang.unique_integer([:positive])

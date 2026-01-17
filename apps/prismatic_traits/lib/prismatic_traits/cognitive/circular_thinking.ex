@@ -101,20 +101,6 @@ defmodule PrismaticTraits.Cognitive.CircularThinking do
 
   @impl true
   @doc """
-  Handles the deep_discussion event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CircularThinking{}
-    iex> event = %{type: :deep_discussion}
-    iex> updated_state = PrismaticTraits.Cognitive.CircularThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CircularThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -132,10 +118,10 @@ defmodule PrismaticTraits.Cognitive.CircularThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    recursion_tendency = Map.get(state, :recursion_tendency, 0.75)
-    decision_hesitancy = Map.get(state, :decision_hesitancy, 0.85)
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.70)
-    introspective_depth = Map.get(state, :introspective_depth, 0.80)
+    _recursion_tendency = Map.get(state, :recursion_tendency, 0.75)
+    _decision_hesitancy = Map.get(state, :decision_hesitancy, 0.85)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.70)
+    _introspective_depth = Map.get(state, :introspective_depth, 0.80)
 
     """
     Embrace circular thinking by delving into the cyclical nature of ideas and interconnections.

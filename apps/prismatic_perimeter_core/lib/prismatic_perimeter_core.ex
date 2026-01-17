@@ -100,18 +100,6 @@ defmodule PrismaticPerimeterCore do
 
   """
   @spec create_workspace(workspace_config()) :: {:ok, workspace_id()} | {:error, term()}
-  @doc """
-  Creates workspace given config.
-
-    iex> PrismaticPerimeterCore.create_workspace(%{})
-    {:ok, struct}
-
-    iex> PrismaticPerimeterCore.create_workspace(%{})
-    {:ok, struct}
-
-    iex> PrismaticPerimeterCore.create_workspace(%{})
-    {:ok, struct}
-  """
   def create_workspace(config) when is_map(config) do
     Logger.info("[PrismaticPerimeterCore] Creating workspace with config: #{inspect(config)}")
 

@@ -133,18 +133,6 @@ defmodule Darwinization.FitnessStats do
       {:ok, updated} = FitnessStats.update_with_sample(stats, sample)
   """
   @spec update_with_sample(t(), Darwinization.FitnessSample.t()) :: {:ok, t()} | {:error, term()}
-  @doc """
-  Updates with sample.
-
-    iex> Darwinization.FitnessStats.update_with_sample(match_1, match_1)
-    {:ok, updated}
-
-    iex> Darwinization.FitnessStats.update_with_sample(match_2, match_2)
-    {:ok, updated}
-
-    iex> Darwinization.FitnessStats.update_with_sample(match_3, match_3)
-    {:ok, updated}
-  """
   def update_with_sample(%__MODULE__{} = stats, %Darwinization.FitnessSample{} = sample) do
     updated_stats = stats
     |> update_success_failure_counts(sample)
@@ -173,18 +161,6 @@ defmodule Darwinization.FitnessStats do
       # => 0.87
   """
   @spec compute_fitness_score(t()) :: float()
-  @doc """
-  Computes fitness score.
-
-    iex> Darwinization.FitnessStats.compute_fitness_score(match_1)
-    result
-
-    iex> Darwinization.FitnessStats.compute_fitness_score(match_2)
-    result
-
-    iex> Darwinization.FitnessStats.compute_fitness_score(match_3)
-    result
-  """
   def compute_fitness_score(%__MODULE__{} = stats) do
     if stats.sample_count == 0 do
       0.0
@@ -211,18 +187,6 @@ defmodule Darwinization.FitnessStats do
       # => 0.95
   """
   @spec success_rate(t()) :: float()
-  @doc """
-  Executes success rate.
-
-    iex> Darwinization.FitnessStats.success_rate(match_1)
-    result
-
-    iex> Darwinization.FitnessStats.success_rate(match_2)
-    result
-
-    iex> Darwinization.FitnessStats.success_rate(match_3)
-    result
-  """
   def success_rate(%__MODULE__{} = stats) do
     total = stats.success_count + stats.failure_count
     if total > 0 do
@@ -241,18 +205,6 @@ defmodule Darwinization.FitnessStats do
       # => 0.05
   """
   @spec failure_rate(t()) :: float()
-  @doc """
-  Executes failure rate.
-
-    iex> Darwinization.FitnessStats.failure_rate(match_1)
-    result
-
-    iex> Darwinization.FitnessStats.failure_rate(match_2)
-    result
-
-    iex> Darwinization.FitnessStats.failure_rate(match_3)
-    result
-  """
   def failure_rate(%__MODULE__{} = stats) do
     1.0 - success_rate(stats)
   end

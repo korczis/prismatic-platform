@@ -5,17 +5,7 @@ defmodule PrismaticTraits.Cognitive.FixedMindset do
   This trait reflects a tendency toward avoiding challenges, giving up easily, and feeling threatened by others' success, influencing passive behaviors and a resistance to feedback.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `challenge_response` - Challenge response (0.0 to 1.0)
-  - `feedback_reaction` - Feedback reaction (0.0 to 1.0)
-  - `adaptability` - Adaptability (0.0 to 1.0)
-  - `effort_investment` - Effort investment (0.0 to 1.0)The fixed mindset represents a belief in static intelligence and abilities. Individuals with this trait tend to avoid challenges, view effort as fruitless, and feel threatened by the success of others. This mindset influences behaviors such as avoidance of difficult tasks, reluctance to ask for help, and a preference for familiar routines.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -79,8 +69,8 @@ defmodule PrismaticTraits.Cognitive.FixedMindset do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    challenge_response = Map.get(state, :challenge_response, 0.5)
-    feedback_reaction = Map.get(state, :feedback_reaction, 0.4)
+    _challenge_response = Map.get(state, :challenge_response, 0.5)
+    _feedback_reaction = Map.get(state, :feedback_reaction, 0.4)
 
     """
     Emphasize the fixed mindset by focusing on stability and certainty.

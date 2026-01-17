@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.SolutionOriented do
 
   @impl true
   @doc """
-  Handles the successful_outcome event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SolutionOriented{}
-    iex> event = %{type: :successful_outcome}
-    iex> updated_state = PrismaticTraits.Cognitive.SolutionOriented.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SolutionOriented)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,10 +122,10 @@ defmodule PrismaticTraits.Cognitive.SolutionOriented do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    problem_solving = Map.get(state, :problem_solving, 0.8)
-    creativity = Map.get(state, :creativity, 0.75)
+    _problem_solving = Map.get(state, :problem_solving, 0.8)
+    _creativity = Map.get(state, :creativity, 0.75)
     _adaptability = Map.get(state, :adaptability, 0.7)
-    collaboration = Map.get(state, :collaboration, 0.85)
+    _collaboration = Map.get(state, :collaboration, 0.85)
     _persistence = Map.get(state, :persistence, 0.9)
 
     """

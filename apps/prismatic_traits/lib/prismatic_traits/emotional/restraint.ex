@@ -121,9 +121,9 @@ defmodule PrismaticTraits.Emotional.Restraint do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_control = Map.get(state, :emotional_control, 0.7)
-    impulse_regulation = Map.get(state, :impulse_regulation, 0.75)
-    patience_level = Map.get(state, :patience_level, 0.8)
+    _emotional_control = Map.get(state, :emotional_control, 0.7)
+    _impulse_regulation = Map.get(state, :impulse_regulation, 0.75)
+    _patience_level = Map.get(state, :patience_level, 0.8)
 
     """
     Demonstrate emotional restraint by emphasizing composure and measured responses.

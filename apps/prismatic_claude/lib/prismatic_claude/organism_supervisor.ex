@@ -34,36 +34,12 @@ defmodule PrismaticClaude.OrganismSupervisor do
   require Logger
 
   @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link given init arg.
-
-    iex> PrismaticClaude.OrganismSupervisor.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.OrganismSupervisor.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.OrganismSupervisor.start_link(arg_3)
-    result
-  """
   def start_link(init_arg) do
     Supervisor.start_link(__MODULE__, init_arg, name: __MODULE__)
   end
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  init arg.
-
-    iex> PrismaticClaude.OrganismSupervisor.init(arg_1)
-    result
-
-    iex> PrismaticClaude.OrganismSupervisor.init(arg_2)
-    result
-
-    iex> PrismaticClaude.OrganismSupervisor.init(arg_3)
-    result
-  """
   def init(_init_arg) do
     Logger.info("🧬 Prismatic Organism awakening...")
 
@@ -142,18 +118,6 @@ defmodule PrismaticClaude.OrganismSupervisor do
   Performs emergency restart of a specific component.
   """
   @spec emergency_restart(term()) :: term()
-  @doc """
-  Executes emergency restart.
-
-    iex> PrismaticClaude.OrganismSupervisor.emergency_restart(arg_1)
-    result
-
-    iex> PrismaticClaude.OrganismSupervisor.emergency_restart(arg_2)
-    result
-
-    iex> PrismaticClaude.OrganismSupervisor.emergency_restart(arg_3)
-    result
-  """
   def emergency_restart(component) do
     case Supervisor.terminate_child(__MODULE__, component) do
       :ok ->

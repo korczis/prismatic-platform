@@ -135,10 +135,10 @@ defmodule PrismaticTraits.Social.Connectedness do
 
   @impl true
   def prompt_instructions(state) do
-    empathy_expression = Map.get(state, :empathy_expression, 0.85)
+    _empathy_expression = Map.get(state, :empathy_expression, 0.85)
     _relationship_building = Map.get(state, :relationship_building, 0.75)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
-    collaborative_communication = Map.get(state, :collaborative_communication, 0.8)
+    _collaborative_communication = Map.get(state, :collaborative_communication, 0.8)
     _active_listening = Map.get(state, :active_listening, 0.9)
 
     """

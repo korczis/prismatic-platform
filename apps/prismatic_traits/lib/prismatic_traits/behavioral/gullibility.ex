@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.Gullibility do
 
   @impl true
   def prompt_instructions(state) do
-    trust_in_others = Map.get(state, :trust_in_others, 0.8)
-    openness_to_new_ideas = Map.get(state, :openness_to_new_ideas, 0.9)
+    _trust_in_others = Map.get(state, :trust_in_others, 0.8)
+    _openness_to_new_ideas = Map.get(state, :openness_to_new_ideas, 0.9)
     _susceptibility_to_persuasion = Map.get(state, :susceptibility_to_persuasion, 0.7)
     _risk_awareness = Map.get(state, :risk_awareness, 0.4)
     _emotional_vulnerability = Map.get(state, :emotional_vulnerability, 0.75)

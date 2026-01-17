@@ -155,18 +155,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   Starts the performance optimizer GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -187,18 +175,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   - `:resources` - Resource changes (for vertical scaling)
   """
   @spec scale_cluster(scaling_action(), keyword()) :: :ok | {:error, term()}
-  @doc """
-  Executes scale cluster.
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.scale_cluster(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.scale_cluster(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.scale_cluster(arg_3, arg_3)
-    result
-  """
   def scale_cluster(action, opts \\ []) do
     GenServer.call(__MODULE__, {:scale_cluster, action, opts}, 30_000)
   end
@@ -215,18 +191,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   Enables or disables predictive scaling.
   """
   @spec set_predictive_scaling(boolean()) :: :ok
-  @doc """
-  Sets predictive scaling given enabled.
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.set_predictive_scaling(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.set_predictive_scaling(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.set_predictive_scaling(arg_3)
-    result
-  """
   def set_predictive_scaling(enabled) do
     GenServer.cast(__MODULE__, {:set_predictive_scaling, enabled})
   end
@@ -235,18 +199,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   Gets historical performance metrics for analysis.
   """
   @spec get_historical_metrics(DateTime.t(), DateTime.t()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets historical metrics given start time and given end time.
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.get_historical_metrics(~T[12:00:01], ~T[12:00:01])
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.get_historical_metrics(~T[12:00:02], ~T[12:00:02])
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.get_historical_metrics(~T[12:00:03], ~T[12:00:03])
-    {:ok, result}
-  """
   def get_historical_metrics(start_time, end_time) do
     GenServer.call(__MODULE__, {:get_historical_metrics, start_time, end_time}, 30_000)
   end
@@ -263,18 +215,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.init([])
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.init([])
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.init([])
-    result
-  """
   def init(_opts) do
     Logger.info("[PerformanceOptimizer] Initializing performance optimizer")
 
@@ -350,18 +290,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @impl GenServer
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_call(:value, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_call(:value, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:get_metrics, _from, state) do
     current_metrics = collect_current_metrics()
     {:reply, {:ok, current_metrics}, state}
@@ -409,18 +337,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.handle_info(:value, %{})
-    result
-  """
   def handle_info(:collect_metrics, state) do
     # Collect current metrics
     current_metrics = collect_current_metrics()
@@ -605,18 +521,6 @@ defmodule PrismaticClaude.SessionContext.PerformanceOptimizer do
   Records a request latency measurement. Call this from request handlers.
   """
   @spec record_latency(non_neg_integer()) :: :ok
-  @doc """
-  Executes record latency.
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.record_latency(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.record_latency(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.PerformanceOptimizer.record_latency(arg_3)
-    result
-  """
   def record_latency(latency_ms) when is_integer(latency_ms) and latency_ms >= 0 do
     case :ets.whereis(@metrics_ets_table) do
       :undefined -> :ok

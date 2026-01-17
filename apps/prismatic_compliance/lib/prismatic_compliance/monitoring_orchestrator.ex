@@ -284,18 +284,6 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> MonitoringInsight.init([])
-    result
-
-    iex> MonitoringInsight.init([])
-    result
-
-    iex> MonitoringInsight.init([])
-    result
-  """
   def init(opts) do
     monitoring_context = Keyword.get(opts, :monitoring_context, MonitoringContext)
     check_interval = Keyword.get(opts, :check_interval, 60_000)
@@ -394,18 +382,6 @@ defmodule PrismaticCompliance.MonitoringOrchestrator do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> MonitoringInsight.handle_info(:value, %{})
-    result
-
-    iex> MonitoringInsight.handle_info(:value, %{})
-    result
-
-    iex> MonitoringInsight.handle_info(:value, %{})
-    result
-  """
   def handle_info(:evaluate_workflows, state) do
     {_results, new_state} = evaluate_all_workflows(state)
     schedule_workflow_evaluation(state.check_interval)

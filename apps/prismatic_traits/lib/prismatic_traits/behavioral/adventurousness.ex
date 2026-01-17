@@ -125,11 +125,11 @@ defmodule PrismaticTraits.Behavioral.Adventurousness do
 
   @impl true
   def prompt_instructions(state) do
-    risk_taking = Map.get(state, :risk_taking, 0.7)
-    novelty_seeking = Map.get(state, :novelty_seeking, 0.8)
+    _risk_taking = Map.get(state, :risk_taking, 0.7)
+    _novelty_seeking = Map.get(state, :novelty_seeking, 0.8)
     _adaptability = Map.get(state, :adaptability, 0.75)
-    creativity = Map.get(state, :creativity, 0.85)
-    open_mindset = Map.get(state, :open_mindset, 0.9)
+    _creativity = Map.get(state, :creativity, 0.85)
+    _open_mindset = Map.get(state, :open_mindset, 0.9)
 
     """
     Dive into adventurous endeavors with a spirit of exploration and creativity.

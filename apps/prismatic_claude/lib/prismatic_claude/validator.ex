@@ -12,18 +12,6 @@ defmodule PrismaticClaude.Validator do
   }
 
   @spec validate_all(term()) :: :ok | {:error, term()}
-  @doc """
-  Validates all given items.
-
-    iex> PrismaticClaude.Validator.validate_all(arg_1)
-    {:ok, validated}
-
-    iex> PrismaticClaude.Validator.validate_all(arg_2)
-    {:ok, validated}
-
-    iex> PrismaticClaude.Validator.validate_all(arg_3)
-    {:ok, validated}
-  """
   def validate_all(items) do
     errors =
       items

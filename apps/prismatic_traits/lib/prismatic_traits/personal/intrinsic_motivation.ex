@@ -205,8 +205,8 @@ defmodule PrismaticTraits.Personal.IntrinsicMotivation do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.7)
-    curiosity = Map.get(state, :curiosity, 0.7)
+    _goal_setting = Map.get(state, :goal_setting, 0.7)
+    _curiosity = Map.get(state, :curiosity, 0.7)
 
     """
     Demonstrate intrinsic motivation by focusing on achieving personal goals and exploring new ideas.

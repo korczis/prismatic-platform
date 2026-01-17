@@ -111,9 +111,9 @@ defmodule PrismaticTraits.Emotional.Passivity do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
-    social_engagement = Map.get(state, :social_engagement, 0.5)
-    decision_making = Map.get(state, :decision_making, 0.4)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
+    _social_engagement = Map.get(state, :social_engagement, 0.5)
+    _decision_making = Map.get(state, :decision_making, 0.4)
     _conflict_management = Map.get(state, :conflict_management, 0.3)
     _interpersonal_communication = Map.get(state, :interpersonal_communication, 0.5)
 

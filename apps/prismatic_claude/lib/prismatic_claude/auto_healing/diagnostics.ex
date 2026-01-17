@@ -194,18 +194,6 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   Run diagnostics for specific category.
   """
   @spec run_checks(check_category()) :: {:ok, diagnostics_report()} | {:error, term()}
-  @doc """
-  Runs checks given category.
-
-    iex> PrismaticClaude.AutoHealing.Diagnostics.run_checks(arg_1)
-    result
-
-    iex> PrismaticClaude.AutoHealing.Diagnostics.run_checks(arg_2)
-    result
-
-    iex> PrismaticClaude.AutoHealing.Diagnostics.run_checks(arg_3)
-    result
-  """
   def run_checks(category) do
     started_at = System.monotonic_time(:millisecond)
 
@@ -247,18 +235,6 @@ defmodule PrismaticClaude.AutoHealing.Diagnostics do
   Profile system performance.
   """
   @spec profile_performance(keyword()) :: {:ok, performance_profile()} | {:error, term()}
-  @doc """
-  Executes profile performance.
-
-    iex> PrismaticClaude.AutoHealing.Diagnostics.profile_performance(arg_1)
-    result
-
-    iex> PrismaticClaude.AutoHealing.Diagnostics.profile_performance(arg_2)
-    result
-
-    iex> PrismaticClaude.AutoHealing.Diagnostics.profile_performance(arg_3)
-    result
-  """
   def profile_performance(opts \\ []) do
     duration_seconds = Keyword.get(opts, :duration_seconds, 30)
 

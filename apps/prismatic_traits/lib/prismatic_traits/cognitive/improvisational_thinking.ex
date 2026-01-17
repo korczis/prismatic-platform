@@ -98,20 +98,6 @@ defmodule PrismaticTraits.Cognitive.ImprovisationalThinking do
 
   @impl true
   @doc """
-  Handles the creative_challenge event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ImprovisationalThinking{}
-    iex> event = %{type: :creative_challenge}
-    iex> updated_state = PrismaticTraits.Cognitive.ImprovisationalThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImprovisationalThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -129,8 +115,8 @@ defmodule PrismaticTraits.Cognitive.ImprovisationalThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    dynamic_problem_solving = Map.get(state, :dynamic_problem_solving, 0.75)
-    creative_solution_generation = Map.get(state, :creative_solution_generation, 0.8)
+    _dynamic_problem_solving = Map.get(state, :dynamic_problem_solving, 0.75)
+    _creative_solution_generation = Map.get(state, :creative_solution_generation, 0.8)
 
     """
     Embrace the energy of improvisational thinking by exploring possibilities and responding creatively.

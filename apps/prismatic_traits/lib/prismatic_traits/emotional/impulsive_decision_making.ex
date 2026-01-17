@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Emotional.ImpulsiveDecisionMaking do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.8)
-    decision_speed = Map.get(state, :decision_speed, 0.75)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.8)
+    _decision_speed = Map.get(state, :decision_speed, 0.75)
 
     """
     Express impulsive decision-making by embracing the flow of emotions and rapid decision-making processes.

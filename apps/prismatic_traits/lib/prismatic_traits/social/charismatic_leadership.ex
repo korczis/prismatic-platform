@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Social.CharismaticLeadership do
 
   @impl true
   def prompt_instructions(state) do
-    group_cohesion = Map.get(state, :group_cohesion, 0.7)
-    vision_communication = Map.get(state, :vision_communication, 0.8)
+    _group_cohesion = Map.get(state, :group_cohesion, 0.7)
+    _vision_communication = Map.get(state, :vision_communication, 0.8)
 
     """
     Express charismatic leadership by focusing on uniting and inspiring your audience.

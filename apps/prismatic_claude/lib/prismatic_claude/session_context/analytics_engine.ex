@@ -231,18 +231,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   Start the analytics engine.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -267,18 +255,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   Analyze session completion patterns and metrics.
   """
   @spec analyze_sessions(keyword()) :: {:ok, session_analytics()} | {:error, term()}
-  @doc """
-  Executes analyze sessions.
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.analyze_sessions(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.analyze_sessions(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.analyze_sessions(arg_3)
-    result
-  """
   def analyze_sessions(opts \\ []) do
     GenServer.call(__MODULE__, {:analyze_sessions, opts}, 30_000)
   end
@@ -295,18 +271,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   Forecast future metrics using ML models.
   """
   @spec forecast_metrics(keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes forecast metrics.
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.forecast_metrics(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.forecast_metrics(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.forecast_metrics(arg_3)
-    result
-  """
   def forecast_metrics(opts \\ []) do
     GenServer.call(__MODULE__, {:forecast_metrics, opts}, 30_000)
   end
@@ -315,18 +279,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   Detect anomalies in platform metrics.
   """
   @spec detect_anomalies(keyword()) :: {:ok, list(anomaly())} | {:error, term()}
-  @doc """
-  Executes detect anomalies.
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.detect_anomalies(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.detect_anomalies(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.detect_anomalies(arg_3)
-    result
-  """
   def detect_anomalies(opts \\ []) do
     GenServer.call(__MODULE__, {:detect_anomalies, opts}, 30_000)
   end
@@ -335,18 +287,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   Generate comprehensive intelligence report.
   """
   @spec generate_intelligence_report(keyword()) :: {:ok, intelligence_report()} | {:error, term()}
-  @doc """
-  Executes generate intelligence report.
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.generate_intelligence_report(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.generate_intelligence_report(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.generate_intelligence_report(arg_3)
-    result
-  """
   def generate_intelligence_report(opts \\ []) do
     GenServer.call(__MODULE__, {:generate_intelligence_report, opts}, 30_000)
   end
@@ -355,18 +295,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   Get cached analytics (fast path).
   """
   @spec get_cached_analytics(atom()) :: {:ok, term()} | {:error, :not_found}
-  @doc """
-  Gets cached analytics given key.
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.get_cached_analytics(arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.get_cached_analytics(arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.get_cached_analytics(arg_3)
-    {:ok, result}
-  """
   def get_cached_analytics(key) do
     GenServer.call(__MODULE__, {:get_cached, key}, 30_000)
   end
@@ -375,18 +303,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
   Invalidate cache for specific key.
   """
   @spec invalidate_cache(atom()) :: :ok
-  @doc """
-  Executes invalidate cache.
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.invalidate_cache(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.invalidate_cache(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.invalidate_cache(arg_3)
-    result
-  """
   def invalidate_cache(key) do
     GenServer.cast(__MODULE__, {:invalidate_cache, key})
   end
@@ -395,18 +311,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.init([])
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.init([])
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.init([])
-    result
-  """
   def init(opts) do
     config = Application.get_env(:prismatic_claude, __MODULE__, [])
 
@@ -465,18 +369,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
   @impl true
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_call(:value, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_call(:value, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:get_platform_health, _from, state) do
     case get_or_compute_cached(state.cache_table, :platform_health, fn ->
            compute_platform_health(state)
@@ -625,18 +517,6 @@ defmodule PrismaticClaude.SessionContext.AnalyticsEngine do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.AnalyticsEngine.handle_info(:value, %{})
-    result
-  """
   def handle_info(:collect_analytics, state) do
     new_metrics =
       try do

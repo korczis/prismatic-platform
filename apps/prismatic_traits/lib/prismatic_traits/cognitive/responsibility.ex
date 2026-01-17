@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Responsibility do
 
   @impl true
   @doc """
-  Handles the completed_task event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Responsibility{}
-    iex> event = %{type: :completed_task}
-    iex> updated_state = PrismaticTraits.Cognitive.Responsibility.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Responsibility)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,10 +121,10 @@ defmodule PrismaticTraits.Cognitive.Responsibility do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    task_management = Map.get(state, :task_management, 0.8)
-    deadline_adherence = Map.get(state, :deadline_adherence, 0.85)
+    _task_management = Map.get(state, :task_management, 0.8)
+    _deadline_adherence = Map.get(state, :deadline_adherence, 0.85)
     _decision_making = Map.get(state, :decision_making, 0.75)
-    reliability = Map.get(state, :reliability, 0.9)
+    _reliability = Map.get(state, :reliability, 0.9)
     _accountability = Map.get(state, :accountability, 0.95)
 
     """

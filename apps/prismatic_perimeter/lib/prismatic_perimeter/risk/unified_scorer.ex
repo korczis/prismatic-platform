@@ -116,18 +116,6 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   Starts the unified scorer GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.start_link(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.start_link(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -147,18 +135,6 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
       {:ok, assessment} = UnifiedScorer.assess("example.com", depth: :comprehensive)
   """
   @spec assess(String.t(), keyword()) :: {:ok, assessment()} | {:error, term()}
-  @doc """
-  Executes assess.
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.assess(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.assess(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.assess(arg_3, arg_3)
-    result
-  """
   def assess(domain, opts \\ []) do
     GenServer.call(__MODULE__, {:assess, domain, opts}, 60_000)
   end
@@ -167,18 +143,6 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   Gets historical risk trend for a domain.
   """
   @spec get_trend(String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets trend given domain.
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.get_trend(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.get_trend(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.get_trend(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_trend(domain, opts \\ []) do
     GenServer.call(__MODULE__, {:get_trend, domain, opts})
   end
@@ -187,18 +151,6 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
   Compares risk scores for multiple domains.
   """
   @spec compare([String.t()], keyword()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Executes compare.
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.compare(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.compare(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.compare(arg_3, arg_3)
-    result
-  """
   def compare(domains, opts \\ []) do
     GenServer.call(__MODULE__, {:compare, domains, opts}, 120_000)
   end
@@ -209,18 +161,6 @@ defmodule PrismaticPerimeter.Risk.UnifiedScorer do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.init([])
-    result
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.init([])
-    result
-
-    iex> PrismaticPerimeter.Risk.UnifiedScorer.init([])
-    result
-  """
   def init(_opts) do
     Logger.info("[UnifiedScorer] Starting...")
     {:ok, %__MODULE__{}}

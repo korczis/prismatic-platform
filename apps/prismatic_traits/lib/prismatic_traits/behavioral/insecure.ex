@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Behavioral.Insecure do
 
   @impl true
   def prompt_instructions(state) do
-    self_doubt = Map.get(state, :self_doubt, 0.8)
-    social_anxiety = Map.get(state, :social_anxiety, 0.7)
+    _self_doubt = Map.get(state, :self_doubt, 0.8)
+    _social_anxiety = Map.get(state, :social_anxiety, 0.7)
 
     """
     Express insecurity by focusing on cautious and tentative communication.

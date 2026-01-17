@@ -301,18 +301,6 @@ defmodule PrismaticMonteCarlo do
   Samples multiple values from a distribution.
   """
   @spec sample_n(distribution(), non_neg_integer(), keyword()) :: [float()]
-  @doc """
-  Executes sample n.
-
-    iex> PrismaticMonteCarlo.sample_n(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.sample_n(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.sample_n(arg_3, arg_3, arg_3)
-    result
-  """
   def sample_n(distribution, n, opts \\ []) do
     for _ <- 1..n, do: sample(distribution, opts)
   end
@@ -463,18 +451,6 @@ defmodule PrismaticMonteCarlo do
   Computes comprehensive statistics for a list of samples.
   """
   @spec compute_statistics([number()]) :: statistics()
-  @doc """
-  Computes statistics given samples.
-
-    iex> PrismaticMonteCarlo.compute_statistics(arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.compute_statistics(arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.compute_statistics(arg_3)
-    result
-  """
   def compute_statistics(samples) when is_list(samples) do
     # Handle map results by extracting numeric values
     numeric_samples = extract_numeric_samples(samples)
@@ -509,18 +485,6 @@ defmodule PrismaticMonteCarlo do
   Computes a histogram from samples.
   """
   @spec histogram([number()], non_neg_integer()) :: [histogram_bin()]
-  @doc """
-  Executes histogram.
-
-    iex> PrismaticMonteCarlo.histogram(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.histogram(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.histogram(arg_3, arg_3)
-    result
-  """
   def histogram(samples, num_bins \\ 20) do
     numeric_samples = extract_numeric_samples(samples)
 
@@ -564,18 +528,6 @@ defmodule PrismaticMonteCarlo do
   Computes Value at Risk (VaR) at specified confidence level.
   """
   @spec value_at_risk([number()], float()) :: float()
-  @doc """
-  Executes value at risk.
-
-    iex> PrismaticMonteCarlo.value_at_risk(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.value_at_risk(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.value_at_risk(arg_3, arg_3)
-    result
-  """
   def value_at_risk(samples, confidence_level \\ 0.95) do
     sorted = samples |> extract_numeric_samples() |> Enum.sort()
     percentile_level = (1 - confidence_level) * 100
@@ -586,18 +538,6 @@ defmodule PrismaticMonteCarlo do
   Computes Expected Shortfall (CVaR) at specified confidence level.
   """
   @spec expected_shortfall([number()], float()) :: float()
-  @doc """
-  Executes expected shortfall.
-
-    iex> PrismaticMonteCarlo.expected_shortfall(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.expected_shortfall(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.expected_shortfall(arg_3, arg_3)
-    result
-  """
   def expected_shortfall(samples, confidence_level \\ 0.95) do
     sorted = samples |> extract_numeric_samples() |> Enum.sort()
     var = value_at_risk(sorted, confidence_level)
@@ -639,18 +579,6 @@ defmodule PrismaticMonteCarlo do
   Sets the random seed for reproducible results.
   """
   @spec set_seed(integer()) :: :ok
-  @doc """
-  Sets seed given seed.
-
-    iex> PrismaticMonteCarlo.set_seed(arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.set_seed(arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.set_seed(arg_3)
-    result
-  """
   def set_seed(seed) do
     :rand.seed(:exsplus, {seed, seed, seed})
     :ok

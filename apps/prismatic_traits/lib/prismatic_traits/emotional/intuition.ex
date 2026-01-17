@@ -126,8 +126,8 @@ defmodule PrismaticTraits.Emotional.Intuition do
 
   @impl true
   def prompt_instructions(state) do
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
-    emotional_insight = Map.get(state, :emotional_insight, 0.75)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
+    _emotional_insight = Map.get(state, :emotional_insight, 0.75)
 
     """
     Harness the power of intuition by drawing on deep pattern recognition and emotional insights.

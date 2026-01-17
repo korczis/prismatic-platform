@@ -95,8 +95,8 @@ defmodule PrismaticTraits.Motivational.Ambition do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.85)
-    resilience_under_pressure = Map.get(state, :resilience_under_pressure, 0.8)
+    _goal_setting = Map.get(state, :goal_setting, 0.85)
+    _resilience_under_pressure = Map.get(state, :resilience_under_pressure, 0.8)
     # Note the underscore prefix
     _strategic_planning = Map.get(state, :strategic_planning, 0.75)
 

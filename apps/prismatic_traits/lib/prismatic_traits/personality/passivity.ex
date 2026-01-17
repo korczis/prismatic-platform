@@ -202,8 +202,8 @@ defmodule PrismaticTraits.Personality.Passivity do
 
   @impl true
   def prompt_instructions(state) do
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.6)
-    decision_making = Map.get(state, :decision_making, 0.5)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.6)
+    _decision_making = Map.get(state, :decision_making, 0.5)
 
     """
     Express passivity through a focus on maintaining peace and seeking consensus.

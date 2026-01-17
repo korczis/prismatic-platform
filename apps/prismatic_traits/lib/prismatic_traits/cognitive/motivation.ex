@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Motivation do
   This trait reflects a tendency toward goal-oriented behavior and influences persistence, initiative, and resilience in the face of challenges.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `goal_setting` - Goal setting (0.0 to 1.0)
-  - `task_completion` - Task completion (0.0 to 1.0)
-  - `resilience` - Resilience (0.0 to 1.0)
-  - `initiative` - Initiative (0.0 to 1.0)
-  - `energy_levels` - Energy levels (0.0 to 1.0)Motivation represents the internal drive that propels individuals to pursue and achieve their goals. It influences how persistently and enthusiastically one approaches tasks, and it affects resilience in overcoming obstacles. Individuals with high motivation tend to initiate actions, sustain effort, and demonstrate perseverance.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -90,8 +79,8 @@ defmodule PrismaticTraits.Cognitive.Motivation do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.85)
-    energy_levels = Map.get(state, :energy_levels, 0.8)
+    _goal_setting = Map.get(state, :goal_setting, 0.85)
+    _energy_levels = Map.get(state, :energy_levels, 0.8)
 
     """
     Demonstrate motivation through a focus on achieving goals and maintaining high energy levels.

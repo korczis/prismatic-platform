@@ -91,20 +91,6 @@ defmodule PrismaticTraits.Cognitive.PatternRecognition do
 
   @impl true
   @doc """
-  Handles the data_influx event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.PatternRecognition{}
-    iex> event = %{type: :data_influx}
-    iex> updated_state = PrismaticTraits.Cognitive.PatternRecognition.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PatternRecognition)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

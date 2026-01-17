@@ -41,6 +41,9 @@ defmodule Mix.Tasks.Hawkeye.Demo do
 
   use Mix.Task
 
+  # Suppress undefined module warnings - these modules are in prismatic_web umbrella app
+  @compile {:no_warn_undefined, [PrismaticWeb.Accounts, PrismaticWeb.Accounts.User, PrismaticWeb.Repo]}
+
   alias PrismaticWeb.Accounts
   alias PrismaticWeb.Repo
 
@@ -185,7 +188,7 @@ defmodule Mix.Tasks.Hawkeye.Demo do
             {:error, changeset}
         end
 
-      existing_user ->
+      _existing_user ->
         {:error, :exists}
     end
   end

@@ -101,20 +101,6 @@ defmodule PrismaticTraits.Cognitive.Unyielding do
 
   @impl true
   @doc """
-  Handles the affirmation_received event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Unyielding{}
-    iex> event = %{type: :affirmation_received}
-    iex> updated_state = PrismaticTraits.Cognitive.Unyielding.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Unyielding)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -132,10 +118,10 @@ defmodule PrismaticTraits.Cognitive.Unyielding do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making_strength = Map.get(state, :decision_making_strength, 0.7)
+    _decision_making_strength = Map.get(state, :decision_making_strength, 0.7)
     _conflict_resolution_skill = Map.get(state, :conflict_resolution_skill, 0.6)
-    goal_orientation_focus = Map.get(state, :goal_orientation_focus, 0.8)
-    principle_adherence_level = Map.get(state, :principle_adherence_level, 0.8)
+    _goal_orientation_focus = Map.get(state, :goal_orientation_focus, 0.8)
+    _principle_adherence_level = Map.get(state, :principle_adherence_level, 0.8)
     _perspective_resilience = Map.get(state, :perspective_resilience, 0.7)
 
     """

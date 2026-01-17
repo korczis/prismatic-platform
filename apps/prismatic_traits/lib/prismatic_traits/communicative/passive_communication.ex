@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Communicative.PassiveCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    reflective_listening = Map.get(state, :reflective_listening, 0.7)
-    subtle_language = Map.get(state, :subtle_language, 0.7)
+    _reflective_listening = Map.get(state, :reflective_listening, 0.7)
+    _subtle_language = Map.get(state, :subtle_language, 0.7)
 
     """
     Embrace passive communication by prioritizing reflective and nuanced interactions.

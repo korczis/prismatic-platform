@@ -108,9 +108,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache.L4Persistence do
   """
   @spec store(binary(), term(), atom()) :: :ok
   def store(cache_key, value, request_type) do
-    if not @enabled do
-      :ok
-    else
+    # @enabled defaults to true at compile time
+    if @enabled do
       try do
         serialized = :erlang.term_to_binary(value)
 
@@ -145,6 +144,8 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache.L4Persistence do
           Logger.debug("[TrinityCache.L4] Store exception: #{inspect(error)}")
           :ok
       end
+    else
+      :ok
     end
   end
 

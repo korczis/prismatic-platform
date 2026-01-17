@@ -1,40 +1,53 @@
 defmodule PrismaticWeb.Repo do
-  use Ecto.Repo,
-    otp_app: :prismatic_web,
-    adapter: Ecto.Adapters.Postgres
-
-  import Ecto.Query
-
-  @doc """
-  Paginates a query.
-
-  ## Options
-
-  - `:page` - Page number (default: 1)
-  - `:page_size` - Items per page (default: 20)
-
-  ## Examples
-
-      iex> Repo.paginate(MyQuery, page: 2, page_size: 10)
-      [%MySchema{}, ...]
-
+  @moduledoc """
+  Stub Ecto repository for PrismaticWeb.
+  Redirects to the main Prismatic.Repo.
   """
-  @spec paginate(term(), term()) :: term()
-  def paginate(query, opts \\ []) do
-    page = Keyword.get(opts, :page, 1)
-    page_size = Keyword.get(opts, :page_size, 20)
 
-    offset = (page - 1) * page_size
+  # Basic CRUD operations
+  defdelegate get(queryable, id, opts \\ []), to: Prismatic.Repo
+  defdelegate get!(queryable, id, opts \\ []), to: Prismatic.Repo
+  defdelegate get_by(queryable, clauses, opts \\ []), to: Prismatic.Repo
+  defdelegate get_by!(queryable, clauses, opts \\ []), to: Prismatic.Repo
+  defdelegate insert(struct_or_changeset, opts \\ []), to: Prismatic.Repo
+  defdelegate insert!(struct_or_changeset, opts \\ []), to: Prismatic.Repo
+  defdelegate update(changeset, opts \\ []), to: Prismatic.Repo
+  defdelegate update!(changeset, opts \\ []), to: Prismatic.Repo
+  defdelegate delete(struct_or_changeset, opts \\ []), to: Prismatic.Repo
+  defdelegate delete!(struct_or_changeset, opts \\ []), to: Prismatic.Repo
 
-    query
-    |> limit(^page_size)
-    |> offset(^offset)
-    |> all()
-  end
+  # Query operations
+  defdelegate all(queryable, opts \\ []), to: Prismatic.Repo
+  defdelegate one(queryable, opts \\ []), to: Prismatic.Repo
+  defdelegate one!(queryable, opts \\ []), to: Prismatic.Repo
+  defdelegate exists?(queryable, opts \\ []), to: Prismatic.Repo
 
-  # Configuration initialization for Fly.io deployment
-  @impl true
-  def init(_type, config) do
-    {:ok, config}
-  end
+  # Aggregate functions
+  defdelegate aggregate(queryable, aggregate), to: Prismatic.Repo
+  defdelegate aggregate(queryable, aggregate, field), to: Prismatic.Repo
+  defdelegate aggregate(queryable, aggregate, field, opts), to: Prismatic.Repo
+
+  # Preload
+  defdelegate preload(struct_or_structs_or_nil, preloads, opts \\ []), to: Prismatic.Repo
+
+  # Bulk operations
+  defdelegate delete_all(queryable, opts \\ []), to: Prismatic.Repo
+  defdelegate update_all(queryable, updates, opts \\ []), to: Prismatic.Repo
+  defdelegate insert_all(schema_or_source, entries, opts \\ []), to: Prismatic.Repo
+
+  # Transaction support
+  defdelegate transaction(fun_or_multi, opts \\ []), to: Prismatic.Repo
+  defdelegate rollback(value), to: Prismatic.Repo
+  defdelegate in_transaction?(), to: Prismatic.Repo
+
+  # Stream operations
+  defdelegate stream(queryable, opts \\ []), to: Prismatic.Repo
+
+  # Insert or update
+  defdelegate insert_or_update(changeset, opts \\ []), to: Prismatic.Repo
+  defdelegate insert_or_update!(changeset, opts \\ []), to: Prismatic.Repo
+
+  # Raw SQL query operations
+  defdelegate query(sql, params \\ [], opts \\ []), to: Prismatic.Repo
+  defdelegate query!(sql, params \\ [], opts \\ []), to: Prismatic.Repo
 end

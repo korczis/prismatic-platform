@@ -198,18 +198,6 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Benchmark do
   Run a sample benchmark using a module that implements Sampler behavior.
   """
   @spec run_sample_benchmark(module(), distribution(), iterations()) :: benchmark_result()
-  @doc """
-  Runs sample benchmark given module and given distribution and given iterations.
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.run_sample_benchmark(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.run_sample_benchmark(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.run_sample_benchmark(arg_3, arg_3, arg_3)
-    result
-  """
   def run_sample_benchmark(module, distribution, iterations) do
     # Warm-up
     for _ <- 1..min(1000, iterations), do: module.sample(distribution)
@@ -282,18 +270,6 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Benchmark do
   Default memory profiling.
   """
   @spec default_memory_profile(module(), distribution()) :: memory_profile()
-  @doc """
-  Executes default memory profile.
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.default_memory_profile(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.default_memory_profile(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.default_memory_profile(arg_3, arg_3)
-    result
-  """
   def default_memory_profile(module, distribution) do
     # Measure struct size
     struct_size = :erts_debug.size(distribution) * :erlang.system_info(:wordsize)
@@ -369,18 +345,6 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Benchmark do
   Generate a benchmark report.
   """
   @spec format_report(benchmark_result()) :: String.t()
-  @doc """
-  Executes format report.
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.format_report(arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.format_report(arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Benchmark.format_report(arg_3)
-    result
-  """
   def format_report(result) do
     """
     Benchmark Report: #{result.operation}

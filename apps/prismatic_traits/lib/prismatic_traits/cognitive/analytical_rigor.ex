@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigor do
 
   @impl true
   @doc """
-  Handles the complex_problem event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnalyticalRigor{}
-    iex> event = %{type: :complex_problem}
-    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalRigor.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalRigor)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.AnalyticalRigor do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.7)
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.7)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
 
     """
     Express analytical rigor by focusing on logical reasoning and structured analysis.

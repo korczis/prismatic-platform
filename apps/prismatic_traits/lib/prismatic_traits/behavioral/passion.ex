@@ -122,11 +122,11 @@ defmodule PrismaticTraits.Behavioral.Passion do
 
   @impl true
   def prompt_instructions(state) do
-    motivational_drive = Map.get(state, :motivational_drive, 0.8)
-    emotional_expression = Map.get(state, :emotional_expression, 0.75)
+    _motivational_drive = Map.get(state, :motivational_drive, 0.8)
+    _emotional_expression = Map.get(state, :emotional_expression, 0.75)
     _goal_persistence = Map.get(state, :goal_persistence, 0.85)
     _creative_engagement = Map.get(state, :creative_engagement, 0.7)
-    enthusiastic_communication = Map.get(state, :enthusiastic_communication, 0.9)
+    _enthusiastic_communication = Map.get(state, :enthusiastic_communication, 0.9)
 
     """
     Express passion by emphasizing motivational drive and emotional authenticity.

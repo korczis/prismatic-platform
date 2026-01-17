@@ -68,6 +68,16 @@ config :prismatic, Prismatic.Repo,
   # Disable prepared statements for better connection sharing
   prepare: :unnamed
 
+# Sparkline.Repo configuration for umbrella test environment
+# (Sparkline is a path dependency at root level, not in apps/)
+config :sparkline, Sparkline.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: System.get_env("POSTGRES_HOST") || "localhost",
+  database: "sparkline_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer()
+
 config :prismatic, :chaos,
   # Enabled for automated testing
   enabled?: true,
@@ -258,19 +268,6 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   secret_key_base: "***REMOVED***",
   # Disable server by default, enable only for E2E tests with server: true tag
   server: false
-
-# Database configuration for PrismaticWeb app (LLM Hub) - Test (Parallel Optimized)
-config :prismatic_web, PrismaticWeb.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: System.get_env("POSTGRES_HOST") || "localhost",
-  database: "prismatic_web_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Sandbox,
-  pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer(),
-  ownership_timeout: "OWNERSHIP_TIMEOUT" |> System.get_env("60000") |> String.to_integer(),
-  queue_target: 5000,
-  queue_interval: 1000,
-  prepare: :unnamed
 
 # Configure test mocks for dependency injection
 config :prismatic_web, :agent_registry, PrismaticWeb.Test.AgentRegistryMock

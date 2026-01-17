@@ -27,18 +27,6 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   Tries Blackboard first, falls back to JSON file storage.
   """
   @spec put(term(), term(), term(), term()) :: term()
-  @doc """
-  Executes put.
-
-    iex> PrismaticClaude.API.BlackboardAdapter.put(arg_1, arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.API.BlackboardAdapter.put(arg_2, arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.API.BlackboardAdapter.put(arg_3, arg_3, arg_3, arg_3)
-    result
-  """
   def put(scope, key, value, opts \\ []) do
     cond do
       # Try organism's living memory first
@@ -67,18 +55,6 @@ defmodule PrismaticClaude.API.BlackboardAdapter do
   Retrieves data from organism memory or disk fallback.
   """
   @spec get(term(), term(), term()) :: term()
-  @doc """
-  Executes get.
-
-    iex> PrismaticClaude.API.BlackboardAdapter.get(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.API.BlackboardAdapter.get(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.API.BlackboardAdapter.get(arg_3, arg_3, arg_3)
-    result
-  """
   def get(scope, key, default \\ nil) do
     cond do
       organism_memory_available?() ->

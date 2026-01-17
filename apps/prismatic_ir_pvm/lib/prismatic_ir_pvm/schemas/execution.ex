@@ -58,18 +58,6 @@ defmodule PrismaticIrPvm.Schemas.Execution do
   Creates a changeset for creating or updating an execution.
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticIrPvm.Schemas.Execution.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.Execution.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.Execution.changeset(arg_3, %{})
-    result
-  """
   def changeset(execution, attrs) do
     execution
     |> cast(attrs, [

@@ -48,9 +48,9 @@ defmodule PrismaticTraits.Emotional.Regulation do
 
   @impl true
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.8)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
-    composure_under_pressure = Map.get(state, :composure_under_pressure, 0.75)
+    _stress_management = Map.get(state, :stress_management, 0.8)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
+    _composure_under_pressure = Map.get(state, :composure_under_pressure, 0.75)
 
     """
     Express emotional regulation by focusing on maintaining stability and balance.

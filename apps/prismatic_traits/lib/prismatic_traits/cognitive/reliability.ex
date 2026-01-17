@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Reliability do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Reliability{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Reliability.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Reliability)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Reliability do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    task_completion = Map.get(state, :task_completion, 0.85)
-    commitment_adherence = Map.get(state, :commitment_adherence, 0.9)
+    _task_completion = Map.get(state, :task_completion, 0.85)
+    _commitment_adherence = Map.get(state, :commitment_adherence, 0.9)
 
     """
     Express reliability by focusing on consistent and dependable outcomes.

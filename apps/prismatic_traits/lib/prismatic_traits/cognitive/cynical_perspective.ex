@@ -94,20 +94,6 @@ defmodule PrismaticTraits.Cognitive.CynicalPerspective do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CynicalPerspective{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.CynicalPerspective.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CynicalPerspective)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -125,8 +111,8 @@ defmodule PrismaticTraits.Cognitive.CynicalPerspective do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    skepticism_level = Map.get(state, :skepticism_level, 0.75)
-    analytical_focus = Map.get(state, :analytical_focus, 0.85)
+    _skepticism_level = Map.get(state, :skepticism_level, 0.75)
+    _analytical_focus = Map.get(state, :analytical_focus, 0.85)
 
     """
     Emphasize the cynical perspective by adopting a critical and questioning tone.

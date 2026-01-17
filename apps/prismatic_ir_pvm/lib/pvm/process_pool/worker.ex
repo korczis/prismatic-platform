@@ -70,18 +70,6 @@ defmodule PVM.ProcessPool.Worker do
   Starts a new worker process.
   """
   @spec start_link(list()) :: GenServer.on_start()
-  @doc """
-  Starts link given args.
-
-    iex> State.start_link(arg_1)
-    result
-
-    iex> State.start_link(arg_2)
-    result
-
-    iex> State.start_link(arg_3)
-    result
-  """
   def start_link(args) do
     GenServer.start_link(__MODULE__, args)
   end
@@ -90,18 +78,6 @@ defmodule PVM.ProcessPool.Worker do
   Executes an instruction using this worker.
   """
   @spec execute_instruction(pid(), Runtime.t(), Instruction.t()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Executes instruction given worker and given runtime and given instruction.
-
-    iex> State.execute_instruction(arg_1, ~T[12:00:01], arg_1)
-    result
-
-    iex> State.execute_instruction(arg_2, ~T[12:00:02], arg_2)
-    result
-
-    iex> State.execute_instruction(arg_3, ~T[12:00:03], arg_3)
-    result
-  """
   def execute_instruction(worker, runtime, instruction) do
     GenServer.call(worker, {:execute_instruction, runtime, instruction}, 10_000)
   end
@@ -110,18 +86,6 @@ defmodule PVM.ProcessPool.Worker do
   Gets worker statistics.
   """
   @spec get_stats(pid()) :: map()
-  @doc """
-  Gets stats given worker.
-
-    iex> State.get_stats(arg_1)
-    {:ok, result}
-
-    iex> State.get_stats(arg_2)
-    {:ok, result}
-
-    iex> State.get_stats(arg_3)
-    {:ok, result}
-  """
   def get_stats(worker) do
     GenServer.call(worker, :get_stats)
   end
@@ -130,18 +94,6 @@ defmodule PVM.ProcessPool.Worker do
   Warms up the worker with common resources.
   """
   @spec warmup(pid()) :: :ok
-  @doc """
-  Executes warmup.
-
-    iex> State.warmup(arg_1)
-    result
-
-    iex> State.warmup(arg_2)
-    result
-
-    iex> State.warmup(arg_3)
-    result
-  """
   def warmup(worker) do
     GenServer.call(worker, :warmup)
   end
@@ -150,18 +102,6 @@ defmodule PVM.ProcessPool.Worker do
   Resets the worker state (for testing/debugging).
   """
   @spec reset(pid()) :: :ok
-  @doc """
-  Executes reset.
-
-    iex> State.reset(arg_1)
-    result
-
-    iex> State.reset(arg_2)
-    result
-
-    iex> State.reset(arg_3)
-    result
-  """
   def reset(worker) do
     GenServer.call(worker, :reset)
   end
@@ -170,18 +110,6 @@ defmodule PVM.ProcessPool.Worker do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given args.
-
-    iex> State.init(arg_1)
-    result
-
-    iex> State.init(arg_2)
-    result
-
-    iex> State.init(arg_3)
-    result
-  """
   def init(args) do
     worker_id = generate_worker_id()
     pool_name = Keyword.get(args, :pool_name, :default_pool)
@@ -242,18 +170,6 @@ defmodule PVM.ProcessPool.Worker do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> State.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> State.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> State.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:get_stats, _from, state) do
     stats = Map.merge(state.stats, %{
       worker_id: state.worker_id,
@@ -287,18 +203,6 @@ defmodule PVM.ProcessPool.Worker do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-  """
   def handle_info(:perform_warmup, state) do
     new_state = perform_warmup_operations(state)
     {:noreply, new_state}
@@ -319,18 +223,6 @@ defmodule PVM.ProcessPool.Worker do
 
   @impl GenServer
   @spec terminate(atom() | term(), map() | term()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> State.terminate(arg_1, %{})
-    result
-
-    iex> State.terminate(arg_2, %{})
-    result
-
-    iex> State.terminate(arg_3, %{})
-    result
-  """
   def terminate(reason, state) do
     Logger.debug("Worker #{state.worker_id} terminating: #{inspect(reason)}")
 

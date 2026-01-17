@@ -209,8 +209,8 @@ defmodule PrismaticTraits.Affective.Altruism do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.85)
-    cooperative_behavior = Map.get(state, :cooperative_behavior, 0.8)
+    _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.85)
+    _cooperative_behavior = Map.get(state, :cooperative_behavior, 0.8)
 
     """
     Express altruism by embodying compassion and fostering understanding.

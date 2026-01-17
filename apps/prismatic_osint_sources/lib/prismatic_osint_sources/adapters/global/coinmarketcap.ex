@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("COINMARKETCAP_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
   Get cryptocurrency quotes (latest prices).
   """
   @spec get_quotes(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets quotes given symbol and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_quotes(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_quotes(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_quotes(arg_3, %{})
-    {:ok, result}
-  """
   def get_quotes(symbol, state) do
     url = "#{state.base_url}/cryptocurrency/quotes/latest?symbol=#{URI.encode(symbol)}"
     get_request(url, state)
@@ -136,18 +100,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
   Get cryptocurrency info/metadata.
   """
   @spec get_info(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets info given symbol and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_info(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_info(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_info(arg_3, %{})
-    {:ok, result}
-  """
   def get_info(symbol, state) do
     url = "#{state.base_url}/cryptocurrency/info?symbol=#{URI.encode(symbol)}"
     get_request(url, state)
@@ -157,18 +109,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
   Get cryptocurrency listings (top by market cap).
   """
   @spec get_listings(integer(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets listings given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_listings(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_listings(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_listings(arg_3, %{})
-    {:ok, result}
-  """
   def get_listings(limit \\ 100, state) do
     url = "#{state.base_url}/cryptocurrency/listings/latest?limit=#{limit}"
     get_request(url, state)
@@ -178,18 +118,6 @@ defmodule PrismaticOsintSources.Adapters.Global.CoinMarketCap do
   Get global market metrics.
   """
   @spec get_global_metrics(state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets global metrics given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_global_metrics(%{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_global_metrics(%{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.CoinMarketCap.get_global_metrics(%{})
-    {:ok, result}
-  """
   def get_global_metrics(state) do
     url = "#{state.base_url}/global-metrics/quotes/latest"
     get_request(url, state)

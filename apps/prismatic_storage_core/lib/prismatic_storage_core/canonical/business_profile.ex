@@ -190,18 +190,6 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
   end
 
   @spec update(t(), map()) :: {:ok, t()} | {:error, String.t()}
-  @doc """
-  Executes update.
-
-    iex> PrismaticStorageCore.Canonical.BusinessProfile.update(match_1, ~D[2024-01-01])
-    result
-
-    iex> PrismaticStorageCore.Canonical.BusinessProfile.update(match_2, ~D[2024-01-02])
-    result
-
-    iex> PrismaticStorageCore.Canonical.BusinessProfile.update(match_3, ~D[2024-01-03])
-    result
-  """
   def update(%__MODULE__{} = profile, updates) do
     with {:ok, normalized_updates} <- normalize_business_data(updates) do
       merge_profile_data(profile, normalized_updates)
@@ -209,18 +197,6 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
   end
 
   @spec calculate_intelligence_score(t()) :: float()
-  @doc """
-  Calculates intelligence score.
-
-    iex> PrismaticStorageCore.Canonical.BusinessProfile.calculate_intelligence_score(match_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.BusinessProfile.calculate_intelligence_score(match_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.BusinessProfile.calculate_intelligence_score(match_3)
-    result
-  """
   def calculate_intelligence_score(%__MODULE__{} = profile) do
     completeness = calculate_completeness(profile)
     quality = calculate_quality_score(profile)
@@ -231,18 +207,6 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
   end
 
   @spec extract_searchable_content(t()) :: String.t()
-  @doc """
-  Executes extract searchable content.
-
-    iex> PrismaticStorageCore.Canonical.BusinessProfile.extract_searchable_content(match_1)
-    result
-
-    iex> PrismaticStorageCore.Canonical.BusinessProfile.extract_searchable_content(match_2)
-    result
-
-    iex> PrismaticStorageCore.Canonical.BusinessProfile.extract_searchable_content(match_3)
-    result
-  """
   def extract_searchable_content(%__MODULE__{} = profile) do
     [
       profile.business_name,

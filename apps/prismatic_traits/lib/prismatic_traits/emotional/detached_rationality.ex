@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Emotional.DetachedRationality do
 
   @impl true
   def prompt_instructions(state) do
-    logical_analysis = Map.get(state, :logical_analysis, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.85)
+    _logical_analysis = Map.get(state, :logical_analysis, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.85)
 
     """
     Convey detached rationality by focusing on structured analysis and clear communication.

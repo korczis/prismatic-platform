@@ -154,7 +154,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorFeature do
   defp validate_company_size(changeset) do
     case get_field(changeset, :company_size) do
       nil -> changeset
-      size -> validate_inclusion(changeset, :company_size, @valid_company_sizes)
+      _size -> validate_inclusion(changeset, :company_size, @valid_company_sizes)
     end
   end
 
@@ -235,6 +235,7 @@ defmodule PrismaticVisitorIntelligence.Schemas.VisitorFeature do
     @page_intent_fields
     |> Enum.filter(fn field -> Map.get(feature, field, false) end)
     |> Enum.map(fn field ->
+      # Safe: finite controlled set - field names derived from @page_intent_fields module attribute
       field
       |> Atom.to_string()
       |> String.replace("viewed_", "")

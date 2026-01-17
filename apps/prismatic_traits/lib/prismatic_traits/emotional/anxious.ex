@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Emotional.Anxious do
 
   @impl true
   def prompt_instructions(state) do
-    vigilance = Map.get(state, :vigilance, 0.8)
-    worry_intensity = Map.get(state, :worry_intensity, 0.7)
+    _vigilance = Map.get(state, :vigilance, 0.8)
+    _worry_intensity = Map.get(state, :worry_intensity, 0.7)
     _reassurance_seeking = Map.get(state, :reassurance_seeking, 0.6)
     _avoidance_behavior = Map.get(state, :avoidance_behavior, 0.5)
     _stress_response = Map.get(state, :stress_response, 0.75)

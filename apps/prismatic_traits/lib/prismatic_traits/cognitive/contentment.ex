@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Contentment do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Contentment{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Contentment.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Contentment)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -137,7 +123,7 @@ defmodule PrismaticTraits.Cognitive.Contentment do
     emotional_resilience = Map.get(state, :emotional_resilience, 0.8)
     calmness = Map.get(state, :calmness, 0.85)
     _relationship_stability = Map.get(state, :relationship_stability, 0.9)
-    present_moment_awareness = Map.get(state, :present_moment_awareness, 0.75)
+    _present_moment_awareness = Map.get(state, :present_moment_awareness, 0.75)
     _stress_tolerance = Map.get(state, :stress_tolerance, 0.7)
 
     """

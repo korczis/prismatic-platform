@@ -130,18 +130,6 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
   # ===========================================================================
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.start_link(arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.start_link(arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -153,18 +141,6 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
   Runs evolution for specified number of generations.
   """
   @spec evolve(pos_integer(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes evolve.
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.evolve(arg_1, arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.evolve(arg_2, arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.evolve(arg_3, arg_3)
-    result
-  """
   def evolve(generations \\ 10, opts \\ []) do
     GenServer.call(__MODULE__, {:evolve, generations, opts}, @evolution_call_timeout)
   end
@@ -189,18 +165,6 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
   Gets evolution history.
   """
   @spec get_history(keyword()) :: {:ok, [map()]}
-  @doc """
-  Gets history.
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.get_history(arg_1)
-    {:ok, result}
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.get_history(arg_2)
-    {:ok, result}
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.get_history(arg_3)
-    {:ok, result}
-  """
   def get_history(opts \\ []) do
     GenServer.call(__MODULE__, {:get_history, opts})
   end
@@ -209,18 +173,6 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
   Injects a new rule into the population.
   """
   @spec inject_rule(quality_rule()) :: :ok
-  @doc """
-  Executes inject rule.
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.inject_rule(arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.inject_rule(arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.inject_rule(arg_3)
-    result
-  """
   def inject_rule(rule) do
     GenServer.cast(__MODULE__, {:inject_rule, rule})
   end
@@ -247,18 +199,6 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.init([])
-    result
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.init([])
-    result
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.init([])
-    result
-  """
   def init(opts) do
     Logger.info("[Evolution Engine] Initializing genetic algorithm engine...")
 
@@ -373,18 +313,6 @@ defmodule PrismaticQualityIntelligence.EvolutionEngine do
 
   @impl true
   @spec handle_cast(term(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles cast given state.
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.handle_cast(arg_1, %{})
-    result
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.handle_cast(arg_2, %{})
-    result
-
-    iex> PrismaticQualityIntelligence.EvolutionEngine.handle_cast(arg_3, %{})
-    result
-  """
   def handle_cast(:reset_population, state) do
     new_population = initialize_population(state.config)
     new_best = find_best_individual(new_population)

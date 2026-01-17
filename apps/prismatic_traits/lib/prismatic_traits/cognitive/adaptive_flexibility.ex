@@ -106,20 +106,6 @@ defmodule PrismaticTraits.Cognitive.AdaptiveFlexibility do
 
   @impl true
   @doc """
-  Handles the exposure_to_novelty event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AdaptiveFlexibility{}
-    iex> event = %{type: :exposure_to_novelty}
-    iex> updated_state = PrismaticTraits.Cognitive.AdaptiveFlexibility.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AdaptiveFlexibility)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -137,7 +123,7 @@ defmodule PrismaticTraits.Cognitive.AdaptiveFlexibility do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    innovation = Map.get(state, :innovation, 0.85)
+    _innovation = Map.get(state, :innovation, 0.85)
     _strategic_thinking = Map.get(state, :strategic_thinking, 0.75)
 
     """

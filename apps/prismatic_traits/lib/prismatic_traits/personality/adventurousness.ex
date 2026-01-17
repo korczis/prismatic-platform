@@ -95,11 +95,11 @@ defmodule PrismaticTraits.Personality.Adventurousness do
 
   @impl true
   def prompt_instructions(state) do
-    novelty_seeking = Map.get(state, :novelty_seeking, 0.75)
+    _novelty_seeking = Map.get(state, :novelty_seeking, 0.75)
     _risk_taking = Map.get(state, :risk_taking, 0.7)
-    open_mindedness = Map.get(state, :open_mindedness, 0.8)
+    _open_mindedness = Map.get(state, :open_mindedness, 0.8)
     _flexibility = Map.get(state, :flexibility, 0.65)
-    curiosity_exploration = Map.get(state, :curiosity_exploration, 0.85)
+    _curiosity_exploration = Map.get(state, :curiosity_exploration, 0.85)
 
     """
     Express adventurousness by focusing on curiosity and a desire for new experiences.

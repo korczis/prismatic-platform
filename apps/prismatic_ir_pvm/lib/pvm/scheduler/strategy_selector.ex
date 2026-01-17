@@ -154,18 +154,6 @@ defmodule PVM.Scheduler.StrategySelector do
   Records the outcome of using a strategy to improve future selection.
   """
   @spec record_outcome(strategy(), map(), strategy_history()) :: {:ok, strategy_history()}
-  @doc """
-  Executes record outcome.
-
-    iex> PVM.Scheduler.StrategySelector.record_outcome(arg_1, arg_1, arg_1)
-    result
-
-    iex> PVM.Scheduler.StrategySelector.record_outcome(arg_2, arg_2, arg_2)
-    result
-
-    iex> PVM.Scheduler.StrategySelector.record_outcome(arg_3, arg_3, arg_3)
-    result
-  """
   def record_outcome(strategy, outcome_metrics, history) do
     performance_score = calculate_performance_score(outcome_metrics)
 
@@ -222,18 +210,6 @@ defmodule PVM.Scheduler.StrategySelector do
   Updates history after a strategy change.
   """
   @spec record_strategy_change(strategy(), strategy_history()) :: strategy_history()
-  @doc """
-  Executes record strategy change.
-
-    iex> PVM.Scheduler.StrategySelector.record_strategy_change(arg_1, arg_1)
-    result
-
-    iex> PVM.Scheduler.StrategySelector.record_strategy_change(arg_2, arg_2)
-    result
-
-    iex> PVM.Scheduler.StrategySelector.record_strategy_change(arg_3, arg_3)
-    result
-  """
   def record_strategy_change(new_strategy, history) do
     recent = [new_strategy | history.recent_strategies] |> Enum.take(10)
 

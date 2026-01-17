@@ -206,9 +206,9 @@ defmodule PrismaticTraits.Creative.ImaginativeThinking do
 
   @impl true
   def prompt_instructions(state) do
-    creative_expression = Map.get(state, :creative_expression, 0.7)
-    abstract_reasoning = Map.get(state, :abstract_reasoning, 0.75)
-    problem_solving = Map.get(state, :problem_solving, 0.8)
+    _creative_expression = Map.get(state, :creative_expression, 0.7)
+    _abstract_reasoning = Map.get(state, :abstract_reasoning, 0.75)
+    _problem_solving = Map.get(state, :problem_solving, 0.8)
     _innovation_drive = Map.get(state, :innovation_drive, 0.85)
     _conceptual_vision = Map.get(state, :conceptual_vision, 0.9)
 

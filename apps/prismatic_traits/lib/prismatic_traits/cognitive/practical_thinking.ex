@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.PracticalThinking do
 
   @impl true
   @doc """
-  Handles the successful_outcome event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.PracticalThinking{}
-    iex> event = %{type: :successful_outcome}
-    iex> updated_state = PrismaticTraits.Cognitive.PracticalThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.PracticalThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.PracticalThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    problem_solving_ability = Map.get(state, :problem_solving_ability, 0.85)
-    decision_making_clarity = Map.get(state, :decision_making_clarity, 0.8)
+    _problem_solving_ability = Map.get(state, :problem_solving_ability, 0.85)
+    _decision_making_clarity = Map.get(state, :decision_making_clarity, 0.8)
 
     """
     Express practical thinking by emphasizing a strong focus on efficient problem-solving and clear decision-making.

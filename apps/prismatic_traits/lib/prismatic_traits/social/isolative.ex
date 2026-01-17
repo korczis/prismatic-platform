@@ -123,9 +123,9 @@ defmodule PrismaticTraits.Social.Isolative do
 
   @impl true
   def prompt_instructions(state) do
-    introspective_thinking = Map.get(state, :introspective_thinking, 0.8)
-    social_withdrawal = Map.get(state, :social_withdrawal, 0.7)
-    communication_reserve = Map.get(state, :communication_reserve, 0.75)
+    _introspective_thinking = Map.get(state, :introspective_thinking, 0.8)
+    _social_withdrawal = Map.get(state, :social_withdrawal, 0.7)
+    _communication_reserve = Map.get(state, :communication_reserve, 0.75)
 
     """
     Express isolative tendencies by emphasizing introspection and reserved communication.

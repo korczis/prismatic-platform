@@ -94,20 +94,6 @@ defmodule PrismaticTraits.Cognitive.Adaptable do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Adaptable{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Adaptable.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Adaptable)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -125,8 +111,8 @@ defmodule PrismaticTraits.Cognitive.Adaptable do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    cognitive_flexibility = Map.get(state, :cognitive_flexibility, 0.8)
-    openness_to_change = Map.get(state, :openness_to_change, 0.75)
+    _cognitive_flexibility = Map.get(state, :cognitive_flexibility, 0.8)
+    _openness_to_change = Map.get(state, :openness_to_change, 0.75)
 
     """
     Express adaptability by focusing on your ability to think flexibly and embrace new ideas.

@@ -71,18 +71,6 @@ defmodule PrismaticOsintSources.Benchmark.ReportGenerator do
   Generate a comprehensive Markdown report from benchmark results.
   """
   @spec generate_markdown(map(), keyword()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Executes generate markdown.
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_markdown(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_markdown(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_markdown(arg_3, arg_3)
-    result
-  """
   def generate_markdown(results, opts \\ []) do
     title = Keyword.get(opts, :title, "3NL OSINT Benchmark Report")
     timestamp = DateTime.utc_now() |> DateTime.to_iso8601()
@@ -143,18 +131,6 @@ defmodule PrismaticOsintSources.Benchmark.ReportGenerator do
   Generate JSON report with full statistical data.
   """
   @spec generate_json(map(), keyword()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Executes generate json.
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_json(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_json(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.generate_json(arg_3, arg_3)
-    result
-  """
   def generate_json(results, opts \\ []) do
     report_data = %{
       metadata: %{
@@ -181,18 +157,6 @@ defmodule PrismaticOsintSources.Benchmark.ReportGenerator do
   Save report to file.
   """
   @spec save_report(String.t(), String.t(), atom()) :: :ok | {:error, term()}
-  @doc """
-  Saves report given content and given path.
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.save_report(arg_1, "/path/to/file_1", arg_1)
-    result
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.save_report(arg_2, "/path/to/file_2", arg_2)
-    result
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.save_report(arg_3, "/path/to/file_3", arg_3)
-    result
-  """
   def save_report(content, path, format \\ :markdown) do
     extension = if format == :markdown, do: ".md", else: ".json"
     full_path = if String.ends_with?(path, extension), do: path, else: path <> extension
@@ -211,18 +175,6 @@ defmodule PrismaticOsintSources.Benchmark.ReportGenerator do
   Get performance budget for an operation.
   """
   @spec get_budget(atom()) :: integer() | nil
-  @doc """
-  Gets budget given operation.
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.get_budget(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.get_budget(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Benchmark.ReportGenerator.get_budget(arg_3)
-    {:ok, result}
-  """
   def get_budget(operation) do
     Map.get(@performance_budgets, operation)
   end

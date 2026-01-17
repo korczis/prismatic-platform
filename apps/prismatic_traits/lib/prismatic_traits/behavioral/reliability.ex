@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Behavioral.Reliability do
 
   @impl true
   def prompt_instructions(state) do
-    task_completion = Map.get(state, :task_completion, 0.8)
-    consistency = Map.get(state, :consistency, 0.75)
+    _task_completion = Map.get(state, :task_completion, 0.8)
+    _consistency = Map.get(state, :consistency, 0.75)
     _trustworthiness = Map.get(state, :trustworthiness, 0.85)
     _responsibility = Map.get(state, :responsibility, 0.8)
     _dependability = Map.get(state, :dependability, 0.9)

@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.ComplianceThinking do
 
   @impl true
   @doc """
-  Handles the receive_clear_instructions event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ComplianceThinking{}
-    iex> event = %{type: :receive_clear_instructions}
-    iex> updated_state = PrismaticTraits.Cognitive.ComplianceThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ComplianceThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.ComplianceThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    rule_adherence = Map.get(state, :rule_adherence, 0.8)
-    communication_clarity = Map.get(state, :communication_clarity, 0.9)
+    _rule_adherence = Map.get(state, :rule_adherence, 0.8)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.9)
 
     """
     Articulate compliance_thinking by prioritizing logical structure and clarity.

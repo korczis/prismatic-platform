@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.OrganizationalSkill do
 
   @impl true
   @doc """
-  Handles the successful_completion event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.OrganizationalSkill{}
-    iex> event = %{type: :successful_completion}
-    iex> updated_state = PrismaticTraits.Cognitive.OrganizationalSkill.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OrganizationalSkill)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,9 +117,9 @@ defmodule PrismaticTraits.Cognitive.OrganizationalSkill do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    task_management = Map.get(state, :task_management, 0.8)
-    time_management = Map.get(state, :time_management, 0.75)
-    resource_allocation = Map.get(state, :resource_allocation, 0.7)
+    _task_management = Map.get(state, :task_management, 0.8)
+    _time_management = Map.get(state, :time_management, 0.75)
+    _resource_allocation = Map.get(state, :resource_allocation, 0.7)
 
     """
     Demonstrate organizational_skill by focusing on efficient and structured task execution.

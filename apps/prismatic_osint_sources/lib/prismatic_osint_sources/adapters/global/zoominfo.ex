@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomInfo do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("ZOOMINFO_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomInfo do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomInfo do
   Search for contacts.
   """
   @spec search_contacts(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search contacts.
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_contacts(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_contacts(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_contacts(arg_3, arg_3, %{})
-    result
-  """
   def search_contacts(query, opts \\ [], state) do
     body = %{
       "personName" => query,
@@ -141,18 +105,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ZoomInfo do
   Search for companies.
   """
   @spec search_companies(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search companies.
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_companies(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_companies(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ZoomInfo.search_companies(arg_3, arg_3, %{})
-    result
-  """
   def search_companies(query, opts \\ [], state) do
     body = %{
       "companyName" => query,

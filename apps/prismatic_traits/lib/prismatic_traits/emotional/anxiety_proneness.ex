@@ -207,8 +207,8 @@ defmodule PrismaticTraits.Emotional.AnxietyProneness do
   """
   @impl true
   def prompt_instructions(state) do
-    vigilance = Map.get(state, :vigilance, 0.8)
-    worry = Map.get(state, :worry, 0.7)
+    _vigilance = Map.get(state, :vigilance, 0.8)
+    _worry = Map.get(state, :worry, 0.7)
 
     """
     Express anxiety_proneness by highlighting vigilance and worry.

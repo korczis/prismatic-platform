@@ -116,8 +116,8 @@ defmodule PrismaticTraits.Emotional.Stoic do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.7)
     _stress_handling = Map.get(state, :stress_handling, 0.7)
 
     """

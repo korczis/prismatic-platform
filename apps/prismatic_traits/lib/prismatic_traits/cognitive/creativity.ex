@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Creativity do
   This trait reflects a tendency toward innovative, adaptive thinking and influences problem-solving, artistic expression, and the ability to think outside conventional frameworks.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `divergent_thinking` - Divergent thinking (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `artistic_expression` - Artistic expression (0.0 to 1.0)
-  - `adaptive_reasoning` - Adaptive reasoning (0.0 to 1.0)
-  - `innovative_communication` - Innovative communication (0.0 to 1.0)Creativity is the cognitive trait that enables individuals to generate original ideas and concepts, often by thinking divergently and making novel connections between seemingly unrelated things. It influences behaviors such as problem-solving, artistic endeavors, and the ability to adapt to new situations with fresh perspectives. Individuals high in creativity often exhibit a flexible communication style, utilizing metaphors and analogies to convey complex ideas.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Creativity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    divergent_thinking = Map.get(state, :divergent_thinking, 0.8)
-    artistic_expression = Map.get(state, :artistic_expression, 0.85)
+    _divergent_thinking = Map.get(state, :divergent_thinking, 0.8)
+    _artistic_expression = Map.get(state, :artistic_expression, 0.85)
     _problem_solving = Map.get(state, :problem_solving, 0.75)
     _adaptive_reasoning = Map.get(state, :adaptive_reasoning, 0.7)
     _innovative_communication = Map.get(state, :innovative_communication, 0.8)

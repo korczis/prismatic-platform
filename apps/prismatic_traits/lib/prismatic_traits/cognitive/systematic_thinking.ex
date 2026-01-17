@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.SystematicThinking do
 
   @impl true
   @doc """
-  Handles the complex_task event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SystematicThinking{}
-    iex> event = %{type: :complex_task}
-    iex> updated_state = PrismaticTraits.Cognitive.SystematicThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SystematicThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,7 +121,7 @@ defmodule PrismaticTraits.Cognitive.SystematicThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    strategic_decision_making = Map.get(state, :strategic_decision_making, 0.7)
+    _strategic_decision_making = Map.get(state, :strategic_decision_making, 0.7)
     _methodical_planning = Map.get(state, :methodical_planning, 0.8)
 
     """

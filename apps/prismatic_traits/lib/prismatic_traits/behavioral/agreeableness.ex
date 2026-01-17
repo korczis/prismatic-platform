@@ -129,11 +129,11 @@ defmodule PrismaticTraits.Behavioral.Agreeableness do
 
   @impl true
   def prompt_instructions(state) do
-    empathy_level = Map.get(state, :empathy_level, 0.8)
-    cooperation_willingness = Map.get(state, :cooperation_willingness, 0.85)
+    _empathy_level = Map.get(state, :empathy_level, 0.8)
+    _cooperation_willingness = Map.get(state, :cooperation_willingness, 0.85)
     _conflict_aversion = Map.get(state, :conflict_aversion, 0.75)
     _social_bonding = Map.get(state, :social_bonding, 0.8)
-    emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.8)
+    _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.8)
 
     """
     Express agreeableness by prioritizing empathy and cooperation in all interactions.

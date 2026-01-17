@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Introspective do
 
   @impl true
   def prompt_instructions(state) do
-    self_reflection = Map.get(state, :self_reflection, 0.8)
-    emotional_awareness = Map.get(state, :emotional_awareness, 0.75)
+    _self_reflection = Map.get(state, :self_reflection, 0.8)
+    _emotional_awareness = Map.get(state, :emotional_awareness, 0.75)
 
     """
     Express introspection by focusing on the nuances of thought and emotion.

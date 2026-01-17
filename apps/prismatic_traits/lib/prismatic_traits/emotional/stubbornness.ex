@@ -122,8 +122,8 @@ defmodule PrismaticTraits.Emotional.Stubbornness do
 
   @impl true
   def prompt_instructions(state) do
-    resolve_intensity = Map.get(state, :resolve_intensity, 0.75)
-    flexibility = Map.get(state, :flexibility, 0.4)
+    _resolve_intensity = Map.get(state, :resolve_intensity, 0.75)
+    _flexibility = Map.get(state, :flexibility, 0.4)
 
     """
     Emphasize a strong and resolute demeanor when expressing stubbornness.

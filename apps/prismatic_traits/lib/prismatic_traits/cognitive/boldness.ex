@@ -92,20 +92,6 @@ defmodule PrismaticTraits.Cognitive.Boldness do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Boldness{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Boldness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Boldness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -123,8 +109,8 @@ defmodule PrismaticTraits.Cognitive.Boldness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    risk_taking = Map.get(state, :risk_taking, 0.85)
-    decisive_action = Map.get(state, :decisive_action, 0.8)
+    _risk_taking = Map.get(state, :risk_taking, 0.85)
+    _decisive_action = Map.get(state, :decisive_action, 0.8)
 
     """
     Express boldness with a dynamic blend of confidence and assertiveness.

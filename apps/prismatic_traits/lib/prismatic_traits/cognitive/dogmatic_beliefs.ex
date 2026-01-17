@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.DogmaticBeliefs do
 
   @impl true
   @doc """
-  Handles the confirming_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DogmaticBeliefs{}
-    iex> event = %{type: :confirming_information}
-    iex> updated_state = PrismaticTraits.Cognitive.DogmaticBeliefs.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DogmaticBeliefs)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.DogmaticBeliefs do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    belief_strength = Map.get(state, :belief_strength, 0.85)
-    assertiveness_in_communication = Map.get(state, :assertiveness_in_communication, 0.75)
+    _belief_strength = Map.get(state, :belief_strength, 0.85)
+    _assertiveness_in_communication = Map.get(state, :assertiveness_in_communication, 0.75)
 
     """
     Express dogmatic_beliefs by focusing on steadfastness and determination.

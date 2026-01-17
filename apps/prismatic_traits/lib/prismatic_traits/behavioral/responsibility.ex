@@ -123,9 +123,9 @@ defmodule PrismaticTraits.Behavioral.Responsibility do
 
   @impl true
   def prompt_instructions(state) do
-    task_completion = Map.get(state, :task_completion, 0.85)
-    time_management = Map.get(state, :time_management, 0.8)
-    reliability = Map.get(state, :reliability, 0.9)
+    _task_completion = Map.get(state, :task_completion, 0.85)
+    _time_management = Map.get(state, :time_management, 0.8)
+    _reliability = Map.get(state, :reliability, 0.9)
 
     """
     Emphasize responsibility by showcasing a dedication to completing tasks efficiently and maintaining reliability.

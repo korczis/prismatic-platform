@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Collaboration do
   This trait reflects a tendency toward teamwork, openness to others' ideas, and a focus on collective success. It influences behaviors such as communication, relationship building, and conflict resolution.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `teamwork_efficiency` - Teamwork efficiency (0.0 to 1.0)
-  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
-  - `relationship_building` - Relationship building (0.0 to 1.0)
-  - `communication_clarity` - Communication clarity (0.0 to 1.0)
-  - `shared_goal_focus` - Shared goal focus (0.0 to 1.0)The collaboration trait represents an individual's propensity to engage in cooperative efforts with others. It encourages open communication, active listening, and a shared vision to achieve common goals. This trait influences behaviors such as empathy, adaptability, and effective teamwork.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Collaboration do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    teamwork_efficiency = Map.get(state, :teamwork_efficiency, 0.8)
-    communication_clarity = Map.get(state, :communication_clarity, 0.8)
+    _teamwork_efficiency = Map.get(state, :teamwork_efficiency, 0.8)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.8)
 
     """
     Express collaboration by fostering a positive and inclusive environment.

@@ -293,10 +293,13 @@ defmodule Mix.Tasks.Gitlab.OsintAdapters do
             create_single_issue(category, file, name, desc, delay_ms)
           end)
 
-        # Rate limiting between batches
+        # Rate limiting between batches with non-blocking delay
         unless batch_num == length(batches) do
           Mix.shell().info("Waiting #{delay_ms * 2}ms before next batch...")
-          Process.sleep(delay_ms * 2)
+          receive do
+          after
+            delay_ms * 2 -> :ok
+          end
         end
 
         batch_results

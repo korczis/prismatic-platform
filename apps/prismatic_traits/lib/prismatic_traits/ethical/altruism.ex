@@ -209,8 +209,8 @@ defmodule PrismaticTraits.Ethical.Altruism do
 
   @impl true
   def prompt_instructions(state) do
-    empathy_level = Map.get(state, :empathy_level, 0.8)
-    selflessness_index = Map.get(state, :selflessness_index, 0.8)
+    _empathy_level = Map.get(state, :empathy_level, 0.8)
+    _selflessness_index = Map.get(state, :selflessness_index, 0.8)
     _community_focus = Map.get(state, :community_focus, 0.7)
     _generosity_scale = Map.get(state, :generosity_scale, 0.7)
     _conflict_aversion = Map.get(state, :conflict_aversion, 0.6)

@@ -34,70 +34,22 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link given opts.
-
-      iex> PrismaticAudio.STT.CircuitBreaker.start_link([])
-      result
-
-      iex> PrismaticAudio.STT.CircuitBreaker.start_link([])
-      result
-
-      iex> PrismaticAudio.STT.CircuitBreaker.start_link([])
-      result
-  """
   def start_link(opts) do
     provider = Keyword.fetch!(opts, :provider)
     GenServer.start_link(__MODULE__, provider, name: via_tuple(provider))
   end
 
   @spec call(term(), term()) :: term()
-  @doc """
-  Executes call.
-
-      iex> PrismaticAudio.STT.CircuitBreaker.call("id_1", fn x -> x end)
-      result
-
-      iex> PrismaticAudio.STT.CircuitBreaker.call("id_2", fn x -> x end)
-      result
-
-      iex> PrismaticAudio.STT.CircuitBreaker.call("id_3", fn x -> x end)
-      result
-  """
   def call(provider, fun) when is_function(fun, 0) do
     GenServer.call(via_tuple(provider), {:call, fun})
   end
 
   @spec status(term()) :: term()
-  @doc """
-  Executes status.
-
-      iex> PrismaticAudio.STT.CircuitBreaker.status("id_1")
-      result
-
-      iex> PrismaticAudio.STT.CircuitBreaker.status("id_2")
-      result
-
-      iex> PrismaticAudio.STT.CircuitBreaker.status("id_3")
-      result
-  """
   def status(provider) do
     GenServer.call(via_tuple(provider), :status)
   end
 
   @spec reset(term()) :: term()
-  @doc """
-  Executes reset.
-
-      iex> PrismaticAudio.STT.CircuitBreaker.reset("id_1")
-      result
-
-      iex> PrismaticAudio.STT.CircuitBreaker.reset("id_2")
-      result
-
-      iex> PrismaticAudio.STT.CircuitBreaker.reset("id_3")
-      result
-  """
   def reset(provider) do
     GenServer.cast(via_tuple(provider), :reset)
   end
@@ -145,18 +97,6 @@ defmodule PrismaticAudio.STT.CircuitBreaker do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @doc """
-  Handles cast given state.
-
-      iex> PrismaticAudio.STT.CircuitBreaker.handle_cast(:value, %{})
-      result
-
-      iex> PrismaticAudio.STT.CircuitBreaker.handle_cast(:value, %{})
-      result
-
-      iex> PrismaticAudio.STT.CircuitBreaker.handle_cast(:value, %{})
-      result
-  """
   def handle_cast(:reset, state) do
     {:noreply, %{state | state: :closed, failures: [], consecutive_successes: 0}}
   end

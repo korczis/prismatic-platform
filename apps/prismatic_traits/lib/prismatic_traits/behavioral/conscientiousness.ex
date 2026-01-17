@@ -126,8 +126,8 @@ defmodule PrismaticTraits.Behavioral.Conscientiousness do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.8)
-    time_management = Map.get(state, :time_management, 0.9)
+    _goal_setting = Map.get(state, :goal_setting, 0.8)
+    _time_management = Map.get(state, :time_management, 0.9)
     _task_follow_through = Map.get(state, :task_follow_through, 0.85)
     _error_aversion = Map.get(state, :error_aversion, 0.7)
     _structured_communication = Map.get(state, :structured_communication, 0.75)

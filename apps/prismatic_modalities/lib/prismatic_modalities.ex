@@ -82,18 +82,6 @@ defmodule PrismaticModalities do
   Lists all modality modules in a category.
   """
   @spec list_category(atom()) :: [module()]
-  @doc """
-  Lists category given category.
-
-    iex> PrismaticModalities.list_category(arg_1)
-    [...]
-
-    iex> PrismaticModalities.list_category(arg_2)
-    [...]
-
-    iex> PrismaticModalities.list_category(arg_3)
-    [...]
-  """
   def list_category(category) when category in @categories do
     Registry.list_category(category)
   end
@@ -104,18 +92,6 @@ defmodule PrismaticModalities do
   Gets a specific modality module by category and name.
   """
   @spec get(atom(), atom()) :: {:ok, module()} | {:error, :not_found}
-  @doc """
-  Executes get.
-
-    iex> PrismaticModalities.get(arg_1, "name_1")
-    result
-
-    iex> PrismaticModalities.get(arg_2, "name_2")
-    result
-
-    iex> PrismaticModalities.get(arg_3, "name_3")
-    result
-  """
   def get(category, modality_name) do
     Registry.get(category, modality_name)
   end
@@ -135,18 +111,6 @@ defmodule PrismaticModalities do
   Searches modalities by name or description.
   """
   @spec search(String.t()) :: [module()]
-  @doc """
-  Executes search.
-
-    iex> PrismaticModalities.search(arg_1)
-    result
-
-    iex> PrismaticModalities.search(arg_2)
-    result
-
-    iex> PrismaticModalities.search(arg_3)
-    result
-  """
   def search(query) when is_binary(query) do
     Registry.search(query)
   end
@@ -179,18 +143,6 @@ defmodule PrismaticModalities do
   Translates a trait profile to modality expressions.
   """
   @spec translate_traits(map(), map()) :: map()
-  @doc """
-  Executes translate traits.
-
-    iex> PrismaticModalities.translate_traits(arg_1, arg_1)
-    result
-
-    iex> PrismaticModalities.translate_traits(arg_2, arg_2)
-    result
-
-    iex> PrismaticModalities.translate_traits(arg_3, arg_3)
-    result
-  """
   def translate_traits(trait_profile, context \\ %{}) do
     all()
     |> Enum.reduce(%{}, fn modality_module, acc ->

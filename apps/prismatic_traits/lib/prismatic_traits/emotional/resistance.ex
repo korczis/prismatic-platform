@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Emotional.Resistance do
 
   @impl true
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.7)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.6)
+    _stress_management = Map.get(state, :stress_management, 0.7)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.6)
 
     """
     Express emotional resistance with an emphasis on maintaining calm and collected composure.

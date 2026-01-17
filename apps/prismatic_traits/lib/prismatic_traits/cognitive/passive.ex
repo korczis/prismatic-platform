@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Passive do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Passive{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Passive.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Passive)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,8 +119,8 @@ defmodule PrismaticTraits.Cognitive.Passive do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    thoughtful_listening = Map.get(state, :thoughtful_listening, 0.8)
-    introspection = Map.get(state, :introspection, 0.9)
+    _thoughtful_listening = Map.get(state, :thoughtful_listening, 0.8)
+    _introspection = Map.get(state, :introspection, 0.9)
 
     """
     Emphasize passive behavior by fostering an environment of calm reflection.

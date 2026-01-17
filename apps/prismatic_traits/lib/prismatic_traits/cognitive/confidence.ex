@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Confidence do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Confidence{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Confidence.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Confidence)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,9 +120,9 @@ defmodule PrismaticTraits.Cognitive.Confidence do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.8)
     _social_interaction = Map.get(state, :social_interaction, 0.75)
-    self_presentation = Map.get(state, :self_presentation, 0.85)
+    _self_presentation = Map.get(state, :self_presentation, 0.85)
     _risk_assessment = Map.get(state, :risk_assessment, 0.7)
     _leadership_ability = Map.get(state, :leadership_ability, 0.8)
 

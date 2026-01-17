@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Social.HarmonySeeking do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_awareness = Map.get(state, :emotional_awareness, 0.8)
-    team_cohesion = Map.get(state, :team_cohesion, 0.7)
+    _emotional_awareness = Map.get(state, :emotional_awareness, 0.8)
+    _team_cohesion = Map.get(state, :team_cohesion, 0.7)
 
     """
     Express harmony_seeking by focusing on creating supportive and understanding environments.

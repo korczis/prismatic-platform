@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.ShallowProcessing do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ShallowProcessing{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.ShallowProcessing.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ShallowProcessing)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,8 +119,8 @@ defmodule PrismaticTraits.Cognitive.ShallowProcessing do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_speed = Map.get(state, :decision_speed, 0.7)
-    impression_formation = Map.get(state, :impression_formation, 0.7)
+    _decision_speed = Map.get(state, :decision_speed, 0.7)
+    _impression_formation = Map.get(state, :impression_formation, 0.7)
 
     """
     Express shallow_processing by focusing on immediate impressions and surface-level details.

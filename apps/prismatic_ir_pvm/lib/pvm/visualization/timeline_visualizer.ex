@@ -86,18 +86,6 @@ defmodule PVM.Visualization.TimelineVisualizer do
   # ============================================================================
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PVM.Visualization.TimelineVisualizer.start_link(arg_1)
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.start_link(arg_2)
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     config = build_config(opts)
@@ -105,137 +93,41 @@ defmodule PVM.Visualization.TimelineVisualizer do
   end
 
   @spec add_execution(GenServer.server(), map()) :: :ok
-  @doc """
-  Adds execution given server and given execution data.
-
-    iex> PVM.Visualization.TimelineVisualizer.add_execution(arg_1, arg_1)
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.add_execution(arg_2, arg_2)
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.add_execution(arg_3, arg_3)
-    result
-  """
   def add_execution(server, execution_data) do
     GenServer.cast(server, {:add_execution, execution_data})
   end
 
   @spec add_executions(GenServer.server(), [map()]) :: :ok
-  @doc """
-  Adds executions given server and given executions.
-
-    iex> PVM.Visualization.TimelineVisualizer.add_executions(arg_1, arg_1)
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.add_executions(arg_2, arg_2)
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.add_executions(arg_3, arg_3)
-    result
-  """
   def add_executions(server, executions) when is_list(executions) do
     GenServer.cast(server, {:add_executions, executions})
   end
 
   @spec get_timeline_data(GenServer.server(), keyword()) :: {:ok, visualization_data()}
-  @doc """
-  Gets timeline data given server.
-
-    iex> PVM.Visualization.TimelineVisualizer.get_timeline_data(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PVM.Visualization.TimelineVisualizer.get_timeline_data(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PVM.Visualization.TimelineVisualizer.get_timeline_data(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_timeline_data(server, opts \\ []) do
     GenServer.call(server, {:get_timeline_data, opts}, 10_000)
   end
 
   @spec get_timeline_segment(GenServer.server(), DateTime.t(), DateTime.t()) :: {:ok, timeline_segment()}
-  @doc """
-  Gets timeline segment given server and given start time and given end time.
-
-    iex> PVM.Visualization.TimelineVisualizer.get_timeline_segment(arg_1, ~T[12:00:01], ~T[12:00:01])
-    {:ok, result}
-
-    iex> PVM.Visualization.TimelineVisualizer.get_timeline_segment(arg_2, ~T[12:00:02], ~T[12:00:02])
-    {:ok, result}
-
-    iex> PVM.Visualization.TimelineVisualizer.get_timeline_segment(arg_3, ~T[12:00:03], ~T[12:00:03])
-    {:ok, result}
-  """
   def get_timeline_segment(server, start_time, end_time) do
     GenServer.call(server, {:get_timeline_segment, start_time, end_time}, 5_000)
   end
 
   @spec update_config(GenServer.server(), map()) :: :ok
-  @doc """
-  Updates config given server and given config updates.
-
-    iex> PVM.Visualization.TimelineVisualizer.update_config(arg_1, %{})
-    {:ok, updated}
-
-    iex> PVM.Visualization.TimelineVisualizer.update_config(arg_2, %{})
-    {:ok, updated}
-
-    iex> PVM.Visualization.TimelineVisualizer.update_config(arg_3, %{})
-    {:ok, updated}
-  """
   def update_config(server, config_updates) do
     GenServer.cast(server, {:update_config, config_updates})
   end
 
   @spec clear_timeline(GenServer.server()) :: :ok
-  @doc """
-  Executes clear timeline.
-
-    iex> PVM.Visualization.TimelineVisualizer.clear_timeline(arg_1)
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.clear_timeline(arg_2)
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.clear_timeline(arg_3)
-    result
-  """
   def clear_timeline(server) do
     GenServer.cast(server, :clear_timeline)
   end
 
   @spec get_performance_summary(GenServer.server()) :: {:ok, map()}
-  @doc """
-  Gets performance summary given server.
-
-    iex> PVM.Visualization.TimelineVisualizer.get_performance_summary(arg_1)
-    {:ok, result}
-
-    iex> PVM.Visualization.TimelineVisualizer.get_performance_summary(arg_2)
-    {:ok, result}
-
-    iex> PVM.Visualization.TimelineVisualizer.get_performance_summary(arg_3)
-    {:ok, result}
-  """
   def get_performance_summary(server) do
     GenServer.call(server, :get_performance_summary, 30_000)
   end
 
   @spec export_timeline(GenServer.server(), :json | :csv | :svg) :: {:ok, binary()} | {:error, term()}
-  @doc """
-  Executes export timeline.
-
-    iex> PVM.Visualization.TimelineVisualizer.export_timeline(arg_1, arg_1)
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.export_timeline(arg_2, arg_2)
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.export_timeline(arg_3, arg_3)
-    result
-  """
   def export_timeline(server, format) do
     GenServer.call(server, {:export_timeline, format}, 15_000)
   end
@@ -246,18 +138,6 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   @impl GenServer
   @spec init(keyword() | map()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given config.
-
-    iex> PVM.Visualization.TimelineVisualizer.init(%{})
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.init(%{})
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.init(%{})
-    result
-  """
   def init(config) do
     # Initialize timeline data storage
     timeline_table = :ets.new(:timeline_events, [:ordered_set, :public, {:read_concurrency, true}])
@@ -372,18 +252,6 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   @impl GenServer
   @spec handle_cast(term(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles cast given state.
-
-    iex> PVM.Visualization.TimelineVisualizer.handle_cast(arg_1, %{})
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.handle_cast(arg_2, %{})
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.handle_cast(arg_3, %{})
-    result
-  """
   def handle_cast(:clear_timeline, state) do
     :ets.delete_all_objects(state.timeline_table)
     :ets.delete_all_objects(state.pattern_table)
@@ -437,18 +305,6 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   @impl GenServer
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PVM.Visualization.TimelineVisualizer.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:get_performance_summary, _from, state) do
     try do
       summary = %{
@@ -487,18 +343,6 @@ defmodule PVM.Visualization.TimelineVisualizer do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PVM.Visualization.TimelineVisualizer.handle_info(:value, %{})
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.handle_info(:value, %{})
-    result
-
-    iex> PVM.Visualization.TimelineVisualizer.handle_info(:value, %{})
-    result
-  """
   def handle_info(:update_timeline, state) do
     if state.config.interactive do
       schedule_update()

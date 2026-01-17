@@ -106,7 +106,11 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
         expires_at: calculate_expiry_naive(token_claims["exp"])
       }
 
+      # NOTE: Accounts.create_api_token is a stub that returns {:error, :not_implemented}
       case Accounts.create_api_token(attrs) do
+        {:error, reason} ->
+          {:error, reason}
+
         {:ok, api_token} ->
           log_token_created(user, "api", Map.put(opts, :token_id, api_token.id))
 
@@ -117,9 +121,6 @@ defmodule PrismaticWeb.Auth.EnterpriseGuardian do
              expires_at: api_token.expires_at,
              scopes: opts[:scopes] || []
            }}
-
-        {:error, reason} ->
-          {:error, reason}
       end
     end
   end

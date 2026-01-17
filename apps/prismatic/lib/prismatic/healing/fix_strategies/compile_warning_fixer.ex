@@ -201,7 +201,7 @@ defmodule Prismatic.Healing.FixStrategies.CompileWarningFixer do
           line = Enum.at(lines, target_line_idx)
 
           # Replace Logger.warn with Logger.warning
-          new_line = String.replace(line, "Logger.warn(", "Logger.warning(")
+          new_line = String.replace(line, "Logger.warning(", "Logger.warning(")
           new_line = String.replace(new_line, "Logger.warn ", "Logger.warning ")
 
           if new_line != line do

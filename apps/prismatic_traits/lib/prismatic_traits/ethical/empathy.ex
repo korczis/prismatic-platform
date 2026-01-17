@@ -232,8 +232,8 @@ defmodule PrismaticTraits.Ethical.Empathy do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.85)
-    compassionate_listening = Map.get(state, :compassionate_listening, 0.9)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.85)
+    _compassionate_listening = Map.get(state, :compassionate_listening, 0.9)
 
     """
     Express empathy by focusing on emotional connection and active engagement.

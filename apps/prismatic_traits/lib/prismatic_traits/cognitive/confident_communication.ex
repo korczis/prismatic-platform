@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.ConfidentCommunication do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ConfidentCommunication{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.ConfidentCommunication.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConfidentCommunication)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,11 +117,11 @@ defmodule PrismaticTraits.Cognitive.ConfidentCommunication do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    persuasive_ability = Map.get(state, :persuasive_ability, 0.75)
-    clarity_in_communication = Map.get(state, :clarity_in_communication, 0.8)
+    _persuasive_ability = Map.get(state, :persuasive_ability, 0.75)
+    _clarity_in_communication = Map.get(state, :clarity_in_communication, 0.8)
     _interpersonal_connection = Map.get(state, :interpersonal_connection, 0.7)
-    assertive_expression = Map.get(state, :assertive_expression, 0.85)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.65)
+    _assertive_expression = Map.get(state, :assertive_expression, 0.85)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.65)
 
     """
     Express confident_communication by focusing on clarity and assertiveness.

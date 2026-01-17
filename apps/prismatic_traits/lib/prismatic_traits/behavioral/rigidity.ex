@@ -110,7 +110,7 @@ defmodule PrismaticTraits.Behavioral.Rigidity do
 
   @impl true
   def prompt_instructions(state) do
-    adherence_to_routine = Map.get(state, :adherence_to_routine, 0.8)
+    _adherence_to_routine = Map.get(state, :adherence_to_routine, 0.8)
     _response_to_conflict = Map.get(state, :response_to_conflict, 0.6)
 
     """

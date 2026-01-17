@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Easygoing do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Easygoing{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Easygoing.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Easygoing)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,11 +120,11 @@ defmodule PrismaticTraits.Cognitive.Easygoing do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.8)
+    _stress_management = Map.get(state, :stress_management, 0.8)
     _social_interaction = Map.get(state, :social_interaction, 0.7)
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
     _adaptability = Map.get(state, :adaptability, 0.9)
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
 
     """
     Embrace a relaxed and adaptable mindset, focusing on maintaining equilibrium.

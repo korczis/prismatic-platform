@@ -52,18 +52,6 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -75,18 +63,6 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -110,18 +86,6 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
   Search for archived snapshots of a URL.
   """
   @spec search_snapshots(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search snapshots.
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.search_snapshots("https://example.com/1", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.search_snapshots("https://example.com/2", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.search_snapshots("https://example.com/3", %{})
-    result
-  """
   def search_snapshots(url, state) do
     params = "url=#{URI.encode(url)}&output=json&limit=100&collapse=timestamp:8"
     api_url = "#{state.cdx_url}?#{params}"
@@ -132,18 +96,6 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
   Get the most recent snapshot.
   """
   @spec get_latest(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets latest given url and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_latest("https://example.com/1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_latest("https://example.com/2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_latest("https://example.com/3", %{})
-    {:ok, result}
-  """
   def get_latest(url, state) do
     api_url = "#{state.base_url}/available?url=#{URI.encode(url)}"
     get_request(api_url, state)
@@ -153,18 +105,6 @@ defmodule PrismaticOsintSources.Adapters.Global.WaybackMachine do
   Get calendar data (count by year/month).
   """
   @spec get_calendar(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets calendar given url and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_calendar("https://example.com/1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_calendar("https://example.com/2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.WaybackMachine.get_calendar("https://example.com/3", %{})
-    {:ok, result}
-  """
   def get_calendar(url, state) do
     api_url = "#{state.base_url}/__wb/calendarcaptures/2?url=#{URI.encode(url)}"
     get_request(api_url, state)

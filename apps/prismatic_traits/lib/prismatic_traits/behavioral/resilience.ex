@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Resilience do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
-    motivation_sustenance = Map.get(state, :motivation_sustenance, 0.7)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
+    _motivation_sustenance = Map.get(state, :motivation_sustenance, 0.7)
 
     """
     Express resilience by focusing on maintaining emotional balance and sustaining motivation.

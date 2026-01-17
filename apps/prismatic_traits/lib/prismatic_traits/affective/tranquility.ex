@@ -206,7 +206,7 @@ defmodule PrismaticTraits.Affective.Tranquility do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_stability = Map.get(state, :emotional_stability, 0.8)
+    _emotional_stability = Map.get(state, :emotional_stability, 0.8)
     _stress_resilience = Map.get(state, :stress_resilience, 0.75)
 
     """

@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Defensiveness do
 
   @impl true
   @doc """
-  Handles the received_criticism event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Defensiveness{}
-    iex> event = %{type: :received_criticism}
-    iex> updated_state = PrismaticTraits.Cognitive.Defensiveness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Defensiveness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

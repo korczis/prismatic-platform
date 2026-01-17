@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Indecisiveness do
   This trait reflects a tendency toward overanalyzing situations, self-doubt, and influences procrastination and delayed decision-making.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `self_confidence` - Self confidence (0.0 to 1.0)
-  - `time_management` - Time management (0.0 to 1.0)
-  - `communication_style` - Communication style (0.0 to 1.0)Indecisiveness manifests as a cognitive difficulty in making decisions, often leading to procrastination and anxiety. It influences thinking patterns by promoting excessive rumination and a tendency to overanalyze details, which can hinder clear communication and decisive action.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Indecisiveness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.5)
-    self_confidence = Map.get(state, :self_confidence, 0.4)
+    _decision_making = Map.get(state, :decision_making, 0.5)
+    _self_confidence = Map.get(state, :self_confidence, 0.4)
 
     """
     Express indecisiveness by emphasizing uncertainty and exploring various angles.

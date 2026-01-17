@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.CreativeThinking do
   This trait reflects a tendency toward open-mindedness, curiosity, and the ability to view problems from multiple angles. It influences behaviors such as brainstorming, problem-solving, and the willingness to take intellectual risks.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `abstract_reasoning` - Abstract reasoning (0.0 to 1.0)
-  - `idea_generation` - Idea generation (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `flexible_thinking` - Flexible thinking (0.0 to 1.0)
-  - `imaginative_expression` - Imaginative expression (0.0 to 1.0)The Creative Thinking trait embodies the capacity to think outside the box and approach problems with innovative solutions. It encourages a flexible mindset, allowing for the exploration of unconventional ideas and approaches. This trait influences the ability to generate novel concepts, form unexpected associations, and communicate ideas with originality and flair.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,10 +78,10 @@ defmodule PrismaticTraits.Cognitive.CreativeThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    abstract_reasoning = Map.get(state, :abstract_reasoning, 0.8)
-    idea_generation = Map.get(state, :idea_generation, 0.85)
+    _abstract_reasoning = Map.get(state, :abstract_reasoning, 0.8)
+    _idea_generation = Map.get(state, :idea_generation, 0.85)
     _problem_solving = Map.get(state, :problem_solving, 0.75)
-    flexible_thinking = Map.get(state, :flexible_thinking, 0.9)
+    _flexible_thinking = Map.get(state, :flexible_thinking, 0.9)
     _imaginative_expression = Map.get(state, :imaginative_expression, 0.8)
 
     """

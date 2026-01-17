@@ -94,20 +94,6 @@ defmodule PrismaticTraits.Cognitive.Diligence do
 
   @impl true
   @doc """
-  Handles the successful_completion event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Diligence{}
-    iex> event = %{type: :successful_completion}
-    iex> updated_state = PrismaticTraits.Cognitive.Diligence.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Diligence)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

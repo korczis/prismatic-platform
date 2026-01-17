@@ -409,35 +409,6 @@ config :prismatic_web, PrismaticWeb.Plugs.OrchestrationAuth,
   bypass_in_dev: true,
   api_keys: System.get_env("PRISMATIC_ORCHESTRATION_API_KEYS", "")
 
-# Database configuration for PrismaticWeb app (LLM Hub)
-config :prismatic_web, PrismaticWeb.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "prismatic_web_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  # Disabled Ecto SQL logging for cleaner CLI output (mix llm.chat)
-  log: false,
-  pool_size: 10,
-  # 500ms queue target (10x increase from 50ms)
-  queue_target: 500,
-  # 5 second queue interval (5x increase from 1s)
-  queue_interval: 5000,
-  # 30 second timeout (2x increase from 15s)
-  timeout: 30_000,
-  # 60 second ownership timeout
-  ownership_timeout: 60_000,
-  # Enable prepared statements for better performance
-  prepare: :named,
-  # Connection parameters for better performance
-  parameters: [
-    application_name: "prismatic_web_dev",
-    tcp_keepalives_idle: "600",
-    tcp_keepalives_interval: "30",
-    tcp_keepalives_count: "3"
-  ]
-
 # Anthropic Configuration
 config :prismatic_web, :anthropic,
   api_key: System.get_env("ANTHROPIC_API_KEY") || "sk-ant-test-key-for-development",

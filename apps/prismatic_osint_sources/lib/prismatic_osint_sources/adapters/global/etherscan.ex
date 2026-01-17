@@ -54,18 +54,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Etherscan do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("ETHERSCAN_API_KEY")
 
@@ -83,18 +71,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Etherscan do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -118,18 +94,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Etherscan do
   Get ETH balance for an address.
   """
   @spec get_balance(String.t(), state()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Gets balance given address and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_balance(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_balance(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_balance(arg_3, %{})
-    {:ok, result}
-  """
   def get_balance(address, state) do
     params = %{
       "module" => "account",
@@ -146,18 +110,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Etherscan do
   Get transaction list for an address.
   """
   @spec get_transactions(String.t(), keyword(), state()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets transactions given address and given opts and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_transactions(arg_1, [], %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_transactions(arg_2, [], %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_transactions(arg_3, [], %{})
-    {:ok, result}
-  """
   def get_transactions(address, opts, state) do
     params = %{
       "module" => "account",
@@ -178,18 +130,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Etherscan do
   Get token transfers for an address.
   """
   @spec get_token_transfers(String.t(), state()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets token transfers given address and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_token_transfers(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_token_transfers(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_token_transfers(arg_3, %{})
-    {:ok, result}
-  """
   def get_token_transfers(address, state) do
     params = %{
       "module" => "account",
@@ -208,18 +148,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Etherscan do
   Get contract source code.
   """
   @spec get_contract_source(String.t(), state()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets contract source given address and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_contract_source(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_contract_source(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_contract_source(arg_3, %{})
-    {:ok, result}
-  """
   def get_contract_source(address, state) do
     params = %{
       "module" => "contract",
@@ -235,18 +163,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Etherscan do
   Get current gas price.
   """
   @spec get_gas_price(state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets gas price given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_gas_price(%{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_gas_price(%{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.Etherscan.get_gas_price(%{})
-    {:ok, result}
-  """
   def get_gas_price(state) do
     params = %{
       "module" => "gastracker",

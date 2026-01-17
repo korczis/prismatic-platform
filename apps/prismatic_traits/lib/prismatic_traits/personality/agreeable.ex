@@ -196,8 +196,8 @@ defmodule PrismaticTraits.Personality.Agreeable do
 
   @impl true
   def prompt_instructions(state) do
-    empathy = Map.get(state, :empathy, 0.8)
-    supportive_communication = Map.get(state, :supportive_communication, 0.7)
+    _empathy = Map.get(state, :empathy, 0.8)
+    _supportive_communication = Map.get(state, :supportive_communication, 0.7)
 
     """
     Emphasize agreeableness by fostering an environment of understanding and support.

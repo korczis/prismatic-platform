@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.Procrastination do
 
   @impl true
   @doc """
-  Handles the deadline_approaching event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Procrastination{}
-    iex> event = %{type: :deadline_approaching}
-    iex> updated_state = PrismaticTraits.Cognitive.Procrastination.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Procrastination)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,10 +122,10 @@ defmodule PrismaticTraits.Cognitive.Procrastination do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    task_avoidance = Map.get(state, :task_avoidance, 0.7)
-    decision_indecision = Map.get(state, :decision_indecision, 0.8)
+    _task_avoidance = Map.get(state, :task_avoidance, 0.7)
+    _decision_indecision = Map.get(state, :decision_indecision, 0.8)
     _pressure_response = Map.get(state, :pressure_response, 0.6)
-    motivation_fluctuation = Map.get(state, :motivation_fluctuation, 0.5)
+    _motivation_fluctuation = Map.get(state, :motivation_fluctuation, 0.5)
     _focus_drift = Map.get(state, :focus_drift, 0.7)
 
     """

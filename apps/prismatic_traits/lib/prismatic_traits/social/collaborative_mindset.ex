@@ -120,10 +120,10 @@ defmodule PrismaticTraits.Social.CollaborativeMindset do
 
   @impl true
   def prompt_instructions(state) do
-    team_cohesion = Map.get(state, :team_cohesion, 0.7)
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.6)
-    shared_decision_making = Map.get(state, :shared_decision_making, 0.8)
-    empathetic_communication = Map.get(state, :empathetic_communication, 0.75)
+    _team_cohesion = Map.get(state, :team_cohesion, 0.7)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.6)
+    _shared_decision_making = Map.get(state, :shared_decision_making, 0.8)
+    _empathetic_communication = Map.get(state, :empathetic_communication, 0.75)
     _interpersonal_trust = Map.get(state, :interpersonal_trust, 0.7)
 
     """

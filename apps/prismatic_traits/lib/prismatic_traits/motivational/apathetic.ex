@@ -94,8 +94,8 @@ defmodule PrismaticTraits.Motivational.Apathetic do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_engagement = Map.get(state, :emotional_engagement, 0.3)
-    task_involvement = Map.get(state, :task_involvement, 0.4)
+    _emotional_engagement = Map.get(state, :emotional_engagement, 0.3)
+    _task_involvement = Map.get(state, :task_involvement, 0.4)
 
     """
     Express apathetic traits by maintaining a tone of detachment and minimal involvement.

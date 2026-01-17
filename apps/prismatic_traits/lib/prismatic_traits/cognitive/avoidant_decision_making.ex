@@ -101,20 +101,6 @@ defmodule PrismaticTraits.Cognitive.AvoidantDecisionMaking do
 
   @impl true
   @doc """
-  Handles the positive_reinforcement event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AvoidantDecisionMaking{}
-    iex> event = %{type: :positive_reinforcement}
-    iex> updated_state = PrismaticTraits.Cognitive.AvoidantDecisionMaking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AvoidantDecisionMaking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -132,10 +118,10 @@ defmodule PrismaticTraits.Cognitive.AvoidantDecisionMaking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    procrastination_level = Map.get(state, :procrastination_level, 0.7)
-    decision_making_speed = Map.get(state, :decision_making_speed, 0.5)
+    _procrastination_level = Map.get(state, :procrastination_level, 0.7)
+    _decision_making_speed = Map.get(state, :decision_making_speed, 0.5)
     _conflict_aversion = Map.get(state, :conflict_aversion, 0.8)
-    anxiety_management = Map.get(state, :anxiety_management, 0.6)
+    _anxiety_management = Map.get(state, :anxiety_management, 0.6)
 
     """
     Navigate avoidant_decision_making by maintaining a calm demeanor and focusing on gradual progress.

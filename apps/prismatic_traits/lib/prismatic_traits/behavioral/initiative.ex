@@ -120,8 +120,8 @@ defmodule PrismaticTraits.Behavioral.Initiative do
 
   @impl true
   def prompt_instructions(state) do
-    decisiveness = Map.get(state, :decisiveness, 0.75)
-    eagerness = Map.get(state, :eagerness, 0.8)
+    _decisiveness = Map.get(state, :decisiveness, 0.75)
+    _eagerness = Map.get(state, :eagerness, 0.8)
     # Not used in instructions
     _adaptability = Map.get(state, :adaptability, 0.7)
     # Not used in instructions

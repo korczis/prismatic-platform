@@ -205,8 +205,8 @@ defmodule PrismaticTraits.Personality.Impulsive do
 
   @impl true
   def prompt_instructions(state) do
-    quick_decision_making = Map.get(state, :quick_decision_making, 0.85)
-    emotional_reactivity = Map.get(state, :emotional_reactivity, 0.8)
+    _quick_decision_making = Map.get(state, :quick_decision_making, 0.85)
+    _emotional_reactivity = Map.get(state, :emotional_reactivity, 0.8)
 
     """
     Express impulsivity by focusing on energetic and immediate responses.

@@ -29,18 +29,6 @@ defmodule PrismaticClaude.API.Replay do
   Returns the request_id for subsequent replay operations.
   """
   @spec start(String.t(), map()) :: String.t()
-  @doc """
-  Executes start.
-
-    iex> PrismaticClaude.API.Replay.start(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.API.Replay.start(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.API.Replay.start(arg_3, arg_3)
-    result
-  """
   def start(route, metadata) do
     request_id = Map.get(metadata, :request_id) || PrismaticClaude.UuidV4.uuid4()
 
@@ -79,18 +67,6 @@ defmodule PrismaticClaude.API.Replay do
   Each frame represents a piece of the streaming response.
   """
   @spec frame(String.t(), map()) :: :ok | :error
-  @doc """
-  Executes frame.
-
-    iex> PrismaticClaude.API.Replay.frame("id_1", arg_1)
-    result
-
-    iex> PrismaticClaude.API.Replay.frame("id_2", arg_2)
-    result
-
-    iex> PrismaticClaude.API.Replay.frame("id_3", arg_3)
-    result
-  """
   def frame(request_id, frame_data) do
     timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -144,18 +120,6 @@ defmodule PrismaticClaude.API.Replay do
   Completes a replay session with final metadata and usage statistics.
   """
   @spec finish(String.t(), map()) :: :ok | :error
-  @doc """
-  Executes finish.
-
-    iex> PrismaticClaude.API.Replay.finish("id_1", arg_1)
-    result
-
-    iex> PrismaticClaude.API.Replay.finish("id_2", arg_2)
-    result
-
-    iex> PrismaticClaude.API.Replay.finish("id_3", arg_3)
-    result
-  """
   def finish(request_id, completion_metadata) do
     timestamp = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -227,18 +191,6 @@ defmodule PrismaticClaude.API.Replay do
   Retrieves a replay session by request_id.
   """
   @spec get(String.t()) :: map() | nil
-  @doc """
-  Executes get.
-
-    iex> PrismaticClaude.API.Replay.get("id_1")
-    result
-
-    iex> PrismaticClaude.API.Replay.get("id_2")
-    result
-
-    iex> PrismaticClaude.API.Replay.get("id_3")
-    result
-  """
   def get(request_id) do
     BB.get(:replay, request_id)
   end
@@ -247,18 +199,6 @@ defmodule PrismaticClaude.API.Replay do
   Lists recent replay sessions with optional filtering.
   """
   @spec list_recent(keyword()) :: [map()]
-  @doc """
-  Lists recent.
-
-    iex> PrismaticClaude.API.Replay.list_recent(arg_1)
-    [...]
-
-    iex> PrismaticClaude.API.Replay.list_recent(arg_2)
-    [...]
-
-    iex> PrismaticClaude.API.Replay.list_recent(arg_3)
-    [...]
-  """
   def list_recent(_opts \\ []) do
     # This is a placeholder - in production you'd want proper indexing
     # For now, return empty list since we don't have a scan mechanism
@@ -269,18 +209,6 @@ defmodule PrismaticClaude.API.Replay do
   Analyzes replay data for patterns and insights.
   """
   @spec analyze(String.t()) :: map()
-  @doc """
-  Executes analyze.
-
-    iex> PrismaticClaude.API.Replay.analyze("id_1")
-    result
-
-    iex> PrismaticClaude.API.Replay.analyze("id_2")
-    result
-
-    iex> PrismaticClaude.API.Replay.analyze("id_3")
-    result
-  """
   def analyze(request_id) do
     case get(request_id) do
       nil ->

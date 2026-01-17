@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.ControlOriented do
   This trait reflects a tendency toward structured thinking, goal-oriented behavior, and influences decision-making and planning processes.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `goal_setting` - Goal setting (0.0 to 1.0)
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `strategic_planning` - Strategic planning (0.0 to 1.0)
-  - `order_maintenance` - Order maintenance (0.0 to 1.0)The control-oriented trait embodies a preference for structured thinking and calculated decision-making. Individuals with this trait often excel in environments where strategic planning and goal-setting are paramount. They tend to approach problems with a methodical mindset, focusing on achieving objectives and maintaining order.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,10 +78,10 @@ defmodule PrismaticTraits.Cognitive.ControlOriented do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.8)
+    _goal_setting = Map.get(state, :goal_setting, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.75)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
-    strategic_planning = Map.get(state, :strategic_planning, 0.85)
+    _strategic_planning = Map.get(state, :strategic_planning, 0.85)
     _order_maintenance = Map.get(state, :order_maintenance, 0.9)
 
     """

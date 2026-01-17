@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.Tolerance do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Tolerance{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Tolerance.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Tolerance)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.Tolerance do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
-    empathetic_listening = Map.get(state, :empathetic_listening, 0.8)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
+    _empathetic_listening = Map.get(state, :empathetic_listening, 0.8)
 
     """
     Express tolerance by focusing on understanding and bridging differences.

@@ -94,18 +94,6 @@ defmodule PVM.MemoryAnalyzer do
   Starts the memory analyzer GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PVM.MemoryAnalyzer.start_link(arg_1)
-    result
-
-    iex> PVM.MemoryAnalyzer.start_link(arg_2)
-    result
-
-    iex> PVM.MemoryAnalyzer.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -125,18 +113,6 @@ defmodule PVM.MemoryAnalyzer do
   - `:include_all_ets` - Include all ETS tables or just top N (default: false)
   """
   @spec take_snapshot(GenServer.server(), keyword()) :: memory_snapshot()
-  @doc """
-  Executes take snapshot.
-
-    iex> PVM.MemoryAnalyzer.take_snapshot(arg_1, arg_1)
-    result
-
-    iex> PVM.MemoryAnalyzer.take_snapshot(arg_2, arg_2)
-    result
-
-    iex> PVM.MemoryAnalyzer.take_snapshot(arg_3, arg_3)
-    result
-  """
   def take_snapshot(analyzer \\ __MODULE__, opts \\ []) do
     GenServer.call(analyzer, {:take_snapshot, opts})
   end
@@ -156,18 +132,6 @@ defmodule PVM.MemoryAnalyzer do
       mem_info = PVM.MemoryAnalyzer.analyze_process(pid)
   """
   @spec analyze_process(pid()) :: map()
-  @doc """
-  Executes analyze process.
-
-    iex> PVM.MemoryAnalyzer.analyze_process("id_1")
-    result
-
-    iex> PVM.MemoryAnalyzer.analyze_process("id_2")
-    result
-
-    iex> PVM.MemoryAnalyzer.analyze_process("id_3")
-    result
-  """
   def analyze_process(pid) when is_pid(pid) do
     case Process.info(pid, [
            :memory,
@@ -217,18 +181,6 @@ defmodule PVM.MemoryAnalyzer do
   - `:sort_by` - Sort by :memory or :size (default: :memory)
   """
   @spec analyze_ets_tables(keyword()) :: [map()]
-  @doc """
-  Executes analyze ets tables.
-
-    iex> PVM.MemoryAnalyzer.analyze_ets_tables(arg_1)
-    result
-
-    iex> PVM.MemoryAnalyzer.analyze_ets_tables(arg_2)
-    result
-
-    iex> PVM.MemoryAnalyzer.analyze_ets_tables(arg_3)
-    result
-  """
   def analyze_ets_tables(opts \\ []) do
     top_n = Keyword.get(opts, :top_n)
     sort_by = Keyword.get(opts, :sort_by, :memory)
@@ -306,18 +258,6 @@ defmodule PVM.MemoryAnalyzer do
       {:ok, leaks} = PVM.MemoryAnalyzer.detect_leaks(analyzer, duration: 10_000)
   """
   @spec detect_leaks(GenServer.server(), keyword()) :: {:ok, [memory_leak()]}
-  @doc """
-  Executes detect leaks.
-
-    iex> PVM.MemoryAnalyzer.detect_leaks(arg_1, arg_1)
-    result
-
-    iex> PVM.MemoryAnalyzer.detect_leaks(arg_2, arg_2)
-    result
-
-    iex> PVM.MemoryAnalyzer.detect_leaks(arg_3, arg_3)
-    result
-  """
   def detect_leaks(analyzer \\ __MODULE__, opts \\ []) do
     GenServer.call(analyzer, {:detect_leaks, opts}, 300_000)
   end
@@ -332,18 +272,6 @@ defmodule PVM.MemoryAnalyzer do
   - Optimization recommendations
   """
   @spec generate_report(GenServer.server()) :: memory_report()
-  @doc """
-  Executes generate report.
-
-    iex> PVM.MemoryAnalyzer.generate_report(arg_1)
-    result
-
-    iex> PVM.MemoryAnalyzer.generate_report(arg_2)
-    result
-
-    iex> PVM.MemoryAnalyzer.generate_report(arg_3)
-    result
-  """
   def generate_report(analyzer \\ __MODULE__) do
     GenServer.call(analyzer, :generate_report)
   end
@@ -361,18 +289,6 @@ defmodule PVM.MemoryAnalyzer do
       diff = PVM.MemoryAnalyzer.compare_snapshots(before, after)
   """
   @spec compare_snapshots(memory_snapshot(), memory_snapshot()) :: map()
-  @doc """
-  Executes compare snapshots.
-
-    iex> PVM.MemoryAnalyzer.compare_snapshots(arg_1, arg_1)
-    result
-
-    iex> PVM.MemoryAnalyzer.compare_snapshots(arg_2, arg_2)
-    result
-
-    iex> PVM.MemoryAnalyzer.compare_snapshots(arg_3, arg_3)
-    result
-  """
   def compare_snapshots(snapshot1, snapshot2) do
     %{
       time_diff_seconds: DateTime.diff(snapshot2.timestamp, snapshot1.timestamp),
@@ -389,18 +305,6 @@ defmodule PVM.MemoryAnalyzer do
   Clears all collected snapshots and leak detection data.
   """
   @spec reset(GenServer.server()) :: :ok
-  @doc """
-  Executes reset.
-
-    iex> PVM.MemoryAnalyzer.reset(arg_1)
-    result
-
-    iex> PVM.MemoryAnalyzer.reset(arg_2)
-    result
-
-    iex> PVM.MemoryAnalyzer.reset(arg_3)
-    result
-  """
   def reset(analyzer \\ __MODULE__) do
     GenServer.call(analyzer, :reset)
   end
@@ -409,18 +313,6 @@ defmodule PVM.MemoryAnalyzer do
   Stops the memory analyzer.
   """
   @spec stop(GenServer.server()) :: :ok
-  @doc """
-  Executes stop.
-
-    iex> PVM.MemoryAnalyzer.stop(arg_1)
-    result
-
-    iex> PVM.MemoryAnalyzer.stop(arg_2)
-    result
-
-    iex> PVM.MemoryAnalyzer.stop(arg_3)
-    result
-  """
   def stop(analyzer \\ __MODULE__) do
     GenServer.stop(analyzer)
   end
@@ -429,18 +321,6 @@ defmodule PVM.MemoryAnalyzer do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PVM.MemoryAnalyzer.init([])
-    result
-
-    iex> PVM.MemoryAnalyzer.init([])
-    result
-
-    iex> PVM.MemoryAnalyzer.init([])
-    result
-  """
   def init(_opts) do
     state = %{
       snapshots: [],
@@ -506,18 +386,6 @@ defmodule PVM.MemoryAnalyzer do
 
   @impl GenServer
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PVM.MemoryAnalyzer.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> PVM.MemoryAnalyzer.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> PVM.MemoryAnalyzer.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:generate_report, _from, state) do
     report = do_generate_report(state)
     {:reply, report, state}
@@ -536,18 +404,6 @@ defmodule PVM.MemoryAnalyzer do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PVM.MemoryAnalyzer.handle_info(:value, %{})
-    result
-
-    iex> PVM.MemoryAnalyzer.handle_info(:value, %{})
-    result
-
-    iex> PVM.MemoryAnalyzer.handle_info(:value, %{})
-    result
-  """
   def handle_info(:collect_leak_detection_sample, state) do
     case Map.get(state, :leak_detection) do
       nil ->

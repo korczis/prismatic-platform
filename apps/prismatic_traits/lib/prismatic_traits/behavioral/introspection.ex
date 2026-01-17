@@ -124,9 +124,9 @@ defmodule PrismaticTraits.Behavioral.Introspection do
 
   @impl true
   def prompt_instructions(state) do
-    self_awareness = Map.get(state, :self_awareness, 0.8)
-    reflective_thinking = Map.get(state, :reflective_thinking, 0.75)
-    emotional_processing = Map.get(state, :emotional_processing, 0.7)
+    _self_awareness = Map.get(state, :self_awareness, 0.8)
+    _reflective_thinking = Map.get(state, :reflective_thinking, 0.75)
+    _emotional_processing = Map.get(state, :emotional_processing, 0.7)
     _personal_growth = Map.get(state, :personal_growth, 0.85)
     _decision_making = Map.get(state, :decision_making, 0.65)
 

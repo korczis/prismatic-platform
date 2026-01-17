@@ -121,11 +121,11 @@ defmodule PrismaticTraits.Behavioral.Impulsive do
 
   @impl true
   def prompt_instructions(state) do
-    spontaneity = Map.get(state, :spontaneity, 0.8)
+    _spontaneity = Map.get(state, :spontaneity, 0.8)
     _risk_aversion = Map.get(state, :risk_aversion, 0.3)
-    patience = Map.get(state, :patience, 0.2)
+    _patience = Map.get(state, :patience, 0.2)
     _focus_on_long_term = Map.get(state, :focus_on_long_term, 0.4)
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.9)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.9)
 
     """
     Embrace impulsivity by emphasizing quick, decisive actions and reactions.

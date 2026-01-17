@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.GrowthMindset do
   This trait reflects a tendency toward resilience, adaptability, and a positive response to challenges. It influences behaviors such as embracing challenges, persisting through obstacles, and seeing effort as a path to mastery.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `adaptability` - Adaptability (0.0 to 1.0)
-  - `perseverance` - Perseverance (0.0 to 1.0)
-  - `learning_orientation` - Learning orientation (0.0 to 1.0)
-  - `innovative_thinking` - Innovative thinking (0.0 to 1.0)Growth mindset represents an individual's belief in their ability to develop and improve through effort and learning. It influences the ability to embrace challenges, persist in the face of setbacks, and view effort as a necessary path to mastery. This trait encourages a proactive approach to learning and personal development.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -80,8 +69,8 @@ defmodule PrismaticTraits.Cognitive.GrowthMindset do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    learning_orientation = Map.get(state, :learning_orientation, 0.85)
-    perseverance = Map.get(state, :perseverance, 0.9)
+    _learning_orientation = Map.get(state, :learning_orientation, 0.85)
+    _perseverance = Map.get(state, :perseverance, 0.9)
 
     """
     Express growth mindset by focusing on development and opportunity.

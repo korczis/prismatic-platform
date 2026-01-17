@@ -127,9 +127,9 @@ defmodule PrismaticTraits.Social.Passivity do
 
   @impl true
   def prompt_instructions(state) do
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
     _group_cohesion = Map.get(state, :group_cohesion, 0.8)
-    communication_style = Map.get(state, :communication_style, 0.75)
+    _communication_style = Map.get(state, :communication_style, 0.75)
 
     """
     Maintain a passive demeanor by focusing on de-escalation and harmony.

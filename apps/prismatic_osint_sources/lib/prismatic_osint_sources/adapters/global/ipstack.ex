@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPStack do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("IPSTACK_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPStack do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPStack do
   Look up a single IP address.
   """
   @spec lookup(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.lookup(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.lookup(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.lookup(arg_3, %{})
-    result
-  """
   def lookup(ip, state) do
     lookup_ip(ip, state)
   end
@@ -135,18 +99,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPStack do
   Look up multiple IPs in bulk (paid feature).
   """
   @spec bulk_lookup([String.t()], state()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Executes bulk lookup.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.bulk_lookup(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.bulk_lookup(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.bulk_lookup(arg_3, %{})
-    result
-  """
   def bulk_lookup(ips, state) when is_list(ips) do
     ip_list = Enum.join(ips, ",")
     url = "#{state.base_url}/#{ip_list}?access_key=#{state.api_key}"
@@ -157,18 +109,6 @@ defmodule PrismaticOsintSources.Adapters.Global.IPStack do
   Look up requester's own IP.
   """
   @spec check_own_ip(state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Checks own ip given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.check_own_ip(%{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.check_own_ip(%{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.IPStack.check_own_ip(%{})
-    result
-  """
   def check_own_ip(state) do
     url = "#{state.base_url}/check?access_key=#{state.api_key}"
     get_request(url, state)

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Skeptical do
 
   @impl true
   @doc """
-  Handles the new_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Skeptical{}
-    iex> event = %{type: :new_information}
-    iex> updated_state = PrismaticTraits.Cognitive.Skeptical.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Skeptical)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,10 +120,10 @@ defmodule PrismaticTraits.Cognitive.Skeptical do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.75)
-    evidence_evaluation = Map.get(state, :evidence_evaluation, 0.8)
-    information_scrutiny = Map.get(state, :information_scrutiny, 0.85)
-    decision_cautiousness = Map.get(state, :decision_cautiousness, 0.7)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.75)
+    _evidence_evaluation = Map.get(state, :evidence_evaluation, 0.8)
+    _information_scrutiny = Map.get(state, :information_scrutiny, 0.85)
+    _decision_cautiousness = Map.get(state, :decision_cautiousness, 0.7)
 
     """
     Emphasize skepticism by fostering a rigorous approach to information and decision-making.

@@ -49,11 +49,11 @@ defmodule PrismaticTraits.Communicative.EffectiveCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    clarity_of_expression = Map.get(state, :clarity_of_expression, 0.8)
-    adaptability_in_tone = Map.get(state, :adaptability_in_tone, 0.7)
-    empathy_in_interaction = Map.get(state, :empathy_in_interaction, 0.8)
+    _clarity_of_expression = Map.get(state, :clarity_of_expression, 0.8)
+    _adaptability_in_tone = Map.get(state, :adaptability_in_tone, 0.7)
+    _empathy_in_interaction = Map.get(state, :empathy_in_interaction, 0.8)
     _ability_to_persuade = Map.get(state, :ability_to_persuade, 0.7)
-    listening_skills = Map.get(state, :listening_skills, 0.85)
+    _listening_skills = Map.get(state, :listening_skills, 0.85)
 
     """
     Express effective communication through clear and empathetic dialogue.

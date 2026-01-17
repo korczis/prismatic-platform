@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Behavioral.Competitive do
 
   @impl true
   def prompt_instructions(state) do
-    competitive_drive = Map.get(state, :competitive_drive, 0.7)
-    assertiveness = Map.get(state, :assertiveness, 0.7)
+    _competitive_drive = Map.get(state, :competitive_drive, 0.7)
+    _assertiveness = Map.get(state, :assertiveness, 0.7)
 
     """
     Express competitive by focusing on achievement and assertiveness.

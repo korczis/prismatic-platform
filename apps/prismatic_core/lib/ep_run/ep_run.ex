@@ -122,18 +122,6 @@ defmodule EpRun.V1 do
       true
   """
   @spec add_artifact(t(), Artifact.t()) :: {:ok, t()} | {:error, Error.ep_error()}
-  @doc """
-  Adds artifact.
-
-    iex> EpRun.V1.add_artifact(match_1, match_1)
-    result
-
-    iex> EpRun.V1.add_artifact(match_2, match_2)
-    result
-
-    iex> EpRun.V1.add_artifact(match_3, match_3)
-    result
-  """
   def add_artifact(%__MODULE__{artifacts: artifacts} = run, %Artifact{} = artifact) do
     updated_run = %{run | artifacts: artifacts ++ [artifact]}
     {:ok, updated_run}
@@ -153,18 +141,6 @@ defmodule EpRun.V1 do
       true
   """
   @spec update_scores(t(), %{String.t() => NablaScore.t()}) :: {:ok, t()} | {:error, Error.ep_error()}
-  @doc """
-  Updates scores given new scores.
-
-    iex> EpRun.V1.update_scores(match_1, arg_1)
-    {:ok, updated}
-
-    iex> EpRun.V1.update_scores(match_2, arg_2)
-    {:ok, updated}
-
-    iex> EpRun.V1.update_scores(match_3, arg_3)
-    {:ok, updated}
-  """
   def update_scores(%__MODULE__{} = run, new_scores) when is_map(new_scores) do
     with :ok <- validate_scores_for_ir(new_scores, run.ir),
          {:ok, updated_metrics} <- recalculate_metrics(run, new_scores) do
@@ -187,18 +163,6 @@ defmodule EpRun.V1 do
       true
   """
   @spec current_stage(t()) :: atom() | nil
-  @doc """
-  Executes current stage.
-
-    iex> EpRun.V1.current_stage(%nil{})
-    result
-
-    iex> EpRun.V1.current_stage(%nil{})
-    result
-
-    iex> EpRun.V1.current_stage(%nil{})
-    result
-  """
   def current_stage(%__MODULE__{timeline: []}) do
     nil
   end
@@ -220,18 +184,6 @@ defmodule EpRun.V1 do
       true
   """
   @spec total_duration_ms(t()) :: non_neg_integer()
-  @doc """
-  Executes total duration ms.
-
-    iex> EpRun.V1.total_duration_ms(%nil{})
-    result
-
-    iex> EpRun.V1.total_duration_ms(%nil{})
-    result
-
-    iex> EpRun.V1.total_duration_ms(%nil{})
-    result
-  """
   def total_duration_ms(%__MODULE__{timeline: timeline}) when length(timeline) < 2 do
     0
   end

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.CreativeImpulsivity do
 
   @impl true
   @doc """
-  Handles the new_experience event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CreativeImpulsivity{}
-    iex> event = %{type: :new_experience}
-    iex> updated_state = PrismaticTraits.Cognitive.CreativeImpulsivity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CreativeImpulsivity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,10 +120,10 @@ defmodule PrismaticTraits.Cognitive.CreativeImpulsivity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    idea_generation = Map.get(state, :idea_generation, 0.8)
+    _idea_generation = Map.get(state, :idea_generation, 0.8)
     _risk_taking = Map.get(state, :risk_taking, 0.7)
     _intuitive_decision_making = Map.get(state, :intuitive_decision_making, 0.75)
-    flexible_thinking = Map.get(state, :flexible_thinking, 0.85)
+    _flexible_thinking = Map.get(state, :flexible_thinking, 0.85)
     _novelty_seeking = Map.get(state, :novelty_seeking, 0.9)
 
     """

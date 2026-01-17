@@ -101,7 +101,7 @@ defmodule Mix.Tasks.TrackingKeys.Manage do
 
     case Keyword.get(opts, :key_id) do
       nil -> {:error, "Error: --key-id is required for rotate"}
-      key_id -> {:rotate, opts}
+      _key_id -> {:rotate, opts}
     end
   end
 

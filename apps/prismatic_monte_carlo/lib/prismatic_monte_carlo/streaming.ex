@@ -149,18 +149,6 @@ defmodule PrismaticMonteCarlo.Streaming do
   Stops a streaming simulation.
   """
   @spec stop_stream(stream_id()) :: :ok | {:error, :not_found}
-  @doc """
-  Stops stream given stream id.
-
-    iex> PrismaticMonteCarlo.Streaming.stop_stream("id_1")
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.stop_stream("id_2")
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.stop_stream("id_3")
-    result
-  """
   def stop_stream(stream_id) do
     case Registry.lookup(@registry_name, stream_id) do
       [{pid, _}] ->
@@ -176,18 +164,6 @@ defmodule PrismaticMonteCarlo.Streaming do
   Pauses a streaming simulation.
   """
   @spec pause_stream(stream_id()) :: :ok | {:error, term()}
-  @doc """
-  Executes pause stream.
-
-    iex> PrismaticMonteCarlo.Streaming.pause_stream("id_1")
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.pause_stream("id_2")
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.pause_stream("id_3")
-    result
-  """
   def pause_stream(stream_id) do
     call_stream(stream_id, :pause)
   end
@@ -196,18 +172,6 @@ defmodule PrismaticMonteCarlo.Streaming do
   Resumes a paused streaming simulation.
   """
   @spec resume_stream(stream_id()) :: :ok | {:error, term()}
-  @doc """
-  Executes resume stream.
-
-    iex> PrismaticMonteCarlo.Streaming.resume_stream("id_1")
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.resume_stream("id_2")
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.resume_stream("id_3")
-    result
-  """
   def resume_stream(stream_id) do
     call_stream(stream_id, :resume)
   end
@@ -216,18 +180,6 @@ defmodule PrismaticMonteCarlo.Streaming do
   Gets current state of a streaming simulation.
   """
   @spec get_stream_state(stream_id()) :: {:ok, stream_state()} | {:error, :not_found}
-  @doc """
-  Gets stream state given stream id.
-
-    iex> PrismaticMonteCarlo.Streaming.get_stream_state("id_1")
-    {:ok, result}
-
-    iex> PrismaticMonteCarlo.Streaming.get_stream_state("id_2")
-    {:ok, result}
-
-    iex> PrismaticMonteCarlo.Streaming.get_stream_state("id_3")
-    {:ok, result}
-  """
   def get_stream_state(stream_id) do
     call_stream(stream_id, :get_state)
   end
@@ -236,18 +188,6 @@ defmodule PrismaticMonteCarlo.Streaming do
   Gets current statistics from a stream.
   """
   @spec get_statistics(stream_id()) :: {:ok, MonteCarlo.statistics()} | {:error, term()}
-  @doc """
-  Gets statistics given stream id.
-
-    iex> PrismaticMonteCarlo.Streaming.get_statistics("id_1")
-    {:ok, result}
-
-    iex> PrismaticMonteCarlo.Streaming.get_statistics("id_2")
-    {:ok, result}
-
-    iex> PrismaticMonteCarlo.Streaming.get_statistics("id_3")
-    {:ok, result}
-  """
   def get_statistics(stream_id) do
     case get_stream_state(stream_id) do
       {:ok, state} -> {:ok, state.statistics}
@@ -259,18 +199,6 @@ defmodule PrismaticMonteCarlo.Streaming do
   Subscribes the calling process to stream updates.
   """
   @spec subscribe(stream_id()) :: :ok | {:error, term()}
-  @doc """
-  Executes subscribe.
-
-    iex> PrismaticMonteCarlo.Streaming.subscribe("id_1")
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.subscribe("id_2")
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.subscribe("id_3")
-    result
-  """
   def subscribe(stream_id) do
     call_stream(stream_id, {:subscribe, self()})
   end
@@ -279,18 +207,6 @@ defmodule PrismaticMonteCarlo.Streaming do
   Unsubscribes from stream updates.
   """
   @spec unsubscribe(stream_id()) :: :ok | {:error, term()}
-  @doc """
-  Executes unsubscribe.
-
-    iex> PrismaticMonteCarlo.Streaming.unsubscribe("id_1")
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.unsubscribe("id_2")
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.unsubscribe("id_3")
-    result
-  """
   def unsubscribe(stream_id) do
     call_stream(stream_id, {:unsubscribe, self()})
   end
@@ -421,18 +337,6 @@ defmodule PrismaticMonteCarlo.Streaming do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info.
-
-    iex> PrismaticMonteCarlo.Streaming.handle_info(:value, match_1)
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.handle_info(:value, match_2)
-    result
-
-    iex> PrismaticMonteCarlo.Streaming.handle_info(:value, match_3)
-    result
-  """
   def handle_info(:run_batch, %{status: :paused} = state) do
     {:noreply, state}
   end

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Competitiveness do
 
   @impl true
   @doc """
-  Handles the goal_achieved event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Competitiveness{}
-    iex> event = %{type: :goal_achieved}
-    iex> updated_state = PrismaticTraits.Cognitive.Competitiveness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Competitiveness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Competitiveness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_orientation = Map.get(state, :goal_orientation, 0.8)
-    assertiveness = Map.get(state, :assertiveness, 0.7)
+    _goal_orientation = Map.get(state, :goal_orientation, 0.8)
+    _assertiveness = Map.get(state, :assertiveness, 0.7)
 
     """
     Exhibit competitiveness with a strong focus on achieving goals and outperforming competitors.

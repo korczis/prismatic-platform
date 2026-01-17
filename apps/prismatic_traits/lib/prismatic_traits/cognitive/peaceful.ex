@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Peaceful do
   This trait reflects a tendency toward maintaining tranquility and avoiding conflict, and influences behaviors such as negotiation, empathy, and stress management.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
-  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
-  - `stress_management` - Stress management (0.0 to 1.0)
-  - `empathetic_communication` - Empathetic communication (0.0 to 1.0)
-  - `negotiation_skills` - Negotiation skills (0.0 to 1.0)The Peaceful trait epitomizes a mindset that favors tranquility, balance, and avoidance of conflict. Individuals with this trait are inclined towards empathetic communication and effective stress management. They often serve as mediators, seeking harmonious solutions and promoting unity in group settings.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Peaceful do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.9)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.9)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
 
     """
     Express peacefulness through calm and balanced communication.

@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Consistency do
 
   @impl true
   def prompt_instructions(state) do
-    routine_adherence = Map.get(state, :routine_adherence, 0.85)
-    predictability = Map.get(state, :predictability, 0.8)
+    _routine_adherence = Map.get(state, :routine_adherence, 0.85)
+    _predictability = Map.get(state, :predictability, 0.8)
 
     """
     Your communication should embody the essence of Consistency.

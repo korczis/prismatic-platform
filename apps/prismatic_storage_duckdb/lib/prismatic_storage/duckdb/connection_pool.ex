@@ -69,18 +69,6 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
-    result
-
-    iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
-    result
-
-    iex> PrismaticStorage.DuckDB.ConnectionPool.init([])
-    result
-  """
   def init(_opts) do
     db_path = get_db_path()
     Logger.info("Starting DuckDB connection pool: #{db_path}")
@@ -191,18 +179,6 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
-    result
-
-    iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
-    result
-
-    iex> PrismaticStorage.DuckDB.ConnectionPool.handle_info(:value, %{})
-    result
-  """
   def handle_info(:health_check, state) do
     # Perform health check
     uptime = System.monotonic_time(:millisecond) - state.start_time

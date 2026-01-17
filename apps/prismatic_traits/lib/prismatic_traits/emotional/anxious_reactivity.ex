@@ -115,10 +115,10 @@ defmodule PrismaticTraits.Emotional.AnxiousReactivity do
 
   @impl true
   def prompt_instructions(state) do
-    vigilance = Map.get(state, :vigilance, 0.7)
+    _vigilance = Map.get(state, :vigilance, 0.7)
     _stress_level = Map.get(state, :stress_level, 0.6)
     _avoidance_behavior = Map.get(state, :avoidance_behavior, 0.5)
-    cautious_decision_making = Map.get(state, :cautious_decision_making, 0.75)
+    _cautious_decision_making = Map.get(state, :cautious_decision_making, 0.75)
 
     """
     Express anxious reactivity by maintaining a vigilant stance and cautious decision-making.

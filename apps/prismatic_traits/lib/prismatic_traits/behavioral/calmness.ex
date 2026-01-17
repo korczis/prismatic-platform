@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Behavioral.Calmness do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_stability = Map.get(state, :emotional_stability, 0.8)
-    stress_management = Map.get(state, :stress_management, 0.75)
+    _emotional_stability = Map.get(state, :emotional_stability, 0.8)
+    _stress_management = Map.get(state, :stress_management, 0.75)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
     _positive_communication = Map.get(state, :positive_communication, 0.85)
     _mindful_presence = Map.get(state, :mindful_presence, 0.9)

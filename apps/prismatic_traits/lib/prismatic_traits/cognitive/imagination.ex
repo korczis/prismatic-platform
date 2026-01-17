@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.Imagination do
 
   @impl true
   @doc """
-  Handles the creative_inspiration event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Imagination{}
-    iex> event = %{type: :creative_inspiration}
-    iex> updated_state = PrismaticTraits.Cognitive.Imagination.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Imagination)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,11 +122,11 @@ defmodule PrismaticTraits.Cognitive.Imagination do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
-    abstract_reasoning = Map.get(state, :abstract_reasoning, 0.75)
-    visionary_thinking = Map.get(state, :visionary_thinking, 0.85)
-    narrative_creation = Map.get(state, :narrative_creation, 0.7)
-    metaphorical_expression = Map.get(state, :metaphorical_expression, 0.9)
+    _creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
+    _abstract_reasoning = Map.get(state, :abstract_reasoning, 0.75)
+    _visionary_thinking = Map.get(state, :visionary_thinking, 0.85)
+    _narrative_creation = Map.get(state, :narrative_creation, 0.7)
+    _metaphorical_expression = Map.get(state, :metaphorical_expression, 0.9)
 
     """
     Cultivate your Imagination by embracing the unknown and exploring diverse perspectives.

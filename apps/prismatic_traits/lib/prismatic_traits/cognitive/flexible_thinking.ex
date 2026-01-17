@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.FlexibleThinking do
   This trait reflects a tendency toward adaptability, openness to new ideas, and influences problem-solving strategies and creative responses.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `adaptability` - Adaptability (0.0 to 1.0)
-  - `openness_to_change` - Openness to change (0.0 to 1.0)
-  - `creative_problem_solving` - Creative problem solving (0.0 to 1.0)
-  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
-  - `strategic_flexibility` - Strategic flexibility (0.0 to 1.0)Flexible thinking is characterized by the ability to shift perspectives and adapt strategies in response to new information. It influences how individuals approach problem-solving, enabling creative solutions and innovative ideas. Those with strong flexible thinking skills often communicate in a dynamic and versatile manner, adjusting their language to suit different audiences and contexts.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -93,8 +82,8 @@ defmodule PrismaticTraits.Cognitive.FlexibleThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    adaptability = Map.get(state, :adaptability, 0.7)
-    openness_to_change = Map.get(state, :openness_to_change, 0.7)
+    _adaptability = Map.get(state, :adaptability, 0.7)
+    _openness_to_change = Map.get(state, :openness_to_change, 0.7)
     _creative_problem_solving = Map.get(state, :creative_problem_solving, 0.7)
 
     """

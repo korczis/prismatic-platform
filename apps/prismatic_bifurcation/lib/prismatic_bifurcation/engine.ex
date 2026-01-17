@@ -165,18 +165,6 @@ defmodule PrismaticBifurcation.Engine do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticBifurcation.Engine.Supervisor.init([])
-    result
-
-    iex> PrismaticBifurcation.Engine.Supervisor.init([])
-    result
-
-    iex> PrismaticBifurcation.Engine.Supervisor.init([])
-    result
-  """
   def init(opts) do
     state = %{
       monitors: %{},
@@ -264,18 +252,6 @@ defmodule PrismaticBifurcation.Engine do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
-    result
-
-    iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
-    result
-
-    iex> PrismaticBifurcation.Engine.Supervisor.handle_info(:value, %{})
-    result
-  """
   def handle_info(:maintenance, state) do
     # Periodic maintenance tasks
     new_state = state

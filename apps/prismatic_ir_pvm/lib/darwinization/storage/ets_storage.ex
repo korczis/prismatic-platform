@@ -84,18 +84,6 @@ defmodule Darwinization.Storage.ETSStorage do
   """
   @impl Darwinization.StorageBehaviour
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes.
-
-    iex> Darwinization.Storage.ETSStorage.init(arg_1)
-    result
-
-    iex> Darwinization.Storage.ETSStorage.init(arg_2)
-    result
-
-    iex> Darwinization.Storage.ETSStorage.init(arg_3)
-    result
-  """
   def init(opts \\ []) do
     table_name = Keyword.get(opts, :table_name, @default_table_name)
     read_concurrency = Keyword.get(opts, :read_concurrency, true)
@@ -167,18 +155,6 @@ defmodule Darwinization.Storage.ETSStorage do
   """
   @impl Darwinization.StorageBehaviour
   @spec shutdown(state()) :: :ok | {:error, term()}
-  @doc """
-  Executes shutdown.
-
-    iex> Darwinization.Storage.ETSStorage.shutdown(match_1)
-    result
-
-    iex> Darwinization.Storage.ETSStorage.shutdown(match_2)
-    result
-
-    iex> Darwinization.Storage.ETSStorage.shutdown(match_3)
-    result
-  """
   def shutdown(%{table: table} = _state) do
     try do
       :ets.delete(table)
@@ -195,18 +171,6 @@ defmodule Darwinization.Storage.ETSStorage do
 
   @impl Darwinization.StorageBehaviour
   @spec put_lineage(Lineage.t(), state()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Puts lineage.
-
-    iex> Darwinization.Storage.ETSStorage.put_lineage(match_1, match_1)
-    result
-
-    iex> Darwinization.Storage.ETSStorage.put_lineage(match_2, match_2)
-    result
-
-    iex> Darwinization.Storage.ETSStorage.put_lineage(match_3, match_3)
-    result
-  """
   def put_lineage(%Lineage{id: lineage_id} = lineage, %{table: table} = state) do
     key = {:lineage, lineage_id}
     :ets.insert(table, {key, lineage})

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.SystematicProcessing do
 
   @impl true
   @doc """
-  Handles the analytical_challenge event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SystematicProcessing{}
-    iex> event = %{type: :analytical_challenge}
-    iex> updated_state = PrismaticTraits.Cognitive.SystematicProcessing.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SystematicProcessing)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,7 +120,7 @@ defmodule PrismaticTraits.Cognitive.SystematicProcessing do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    analytical_thinking = Map.get(state, :analytical_thinking, 0.75)
+    _analytical_thinking = Map.get(state, :analytical_thinking, 0.75)
     _communication_clarity = Map.get(state, :communication_clarity, 0.7)
 
     """

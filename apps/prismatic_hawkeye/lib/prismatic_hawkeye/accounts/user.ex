@@ -60,18 +60,6 @@ defmodule PrismaticHawkeye.Accounts.User do
       Defaults to `true`.
   """
   @spec registration_changeset(term(), map(), keyword()) :: Ecto.Changeset.t()
-  @doc """
-  Executes registration changeset.
-
-    iex> PrismaticHawkeye.Accounts.User.registration_changeset(arg_1, %{}, arg_1)
-    result
-
-    iex> PrismaticHawkeye.Accounts.User.registration_changeset(arg_2, %{}, arg_2)
-    result
-
-    iex> PrismaticHawkeye.Accounts.User.registration_changeset(arg_3, %{}, arg_3)
-    result
-  """
   def registration_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:email, :password])
@@ -92,18 +80,6 @@ defmodule PrismaticHawkeye.Accounts.User do
       Defaults to `true`.
   """
   @spec password_changeset(term(), map(), keyword()) :: Ecto.Changeset.t()
-  @doc """
-  Executes password changeset.
-
-    iex> PrismaticHawkeye.Accounts.User.password_changeset(arg_1, %{}, arg_1)
-    result
-
-    iex> PrismaticHawkeye.Accounts.User.password_changeset(arg_2, %{}, arg_2)
-    result
-
-    iex> PrismaticHawkeye.Accounts.User.password_changeset(arg_3, %{}, arg_3)
-    result
-  """
   def password_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:password])
@@ -115,18 +91,6 @@ defmodule PrismaticHawkeye.Accounts.User do
   Confirms the account by setting `confirmed_at`.
   """
   @spec confirm_changeset(term()) :: Ecto.Changeset.t()
-  @doc """
-  Executes confirm changeset.
-
-    iex> PrismaticHawkeye.Accounts.User.confirm_changeset(arg_1)
-    result
-
-    iex> PrismaticHawkeye.Accounts.User.confirm_changeset(arg_2)
-    result
-
-    iex> PrismaticHawkeye.Accounts.User.confirm_changeset(arg_3)
-    result
-  """
   def confirm_changeset(user) do
     now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
     change(user, confirmed_at: now)
@@ -153,18 +117,6 @@ defmodule PrismaticHawkeye.Accounts.User do
   Validates the current password otherwise adds an error to the changeset.
   """
   @spec validate_current_password(Ecto.Changeset.t(), binary()) :: Ecto.Changeset.t()
-  @doc """
-  Validates current password given changeset and given password.
-
-    iex> PrismaticHawkeye.Accounts.User.validate_current_password(changeset, arg_1)
-    {:ok, validated}
-
-    iex> PrismaticHawkeye.Accounts.User.validate_current_password(changeset, arg_2)
-    {:ok, validated}
-
-    iex> PrismaticHawkeye.Accounts.User.validate_current_password(changeset, arg_3)
-    {:ok, validated}
-  """
   def validate_current_password(changeset, password) do
     if valid_password?(changeset.data, password) do
       changeset

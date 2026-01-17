@@ -93,20 +93,6 @@ defmodule PrismaticTraits.Cognitive.ResistanceToChange do
 
   @impl true
   @doc """
-  Handles the familiar_situation event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ResistanceToChange{}
-    iex> event = %{type: :familiar_situation}
-    iex> updated_state = PrismaticTraits.Cognitive.ResistanceToChange.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ResistanceToChange)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -124,10 +110,10 @@ defmodule PrismaticTraits.Cognitive.ResistanceToChange do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
-    adaptability = Map.get(state, :adaptability, 0.5)
+    _decision_making = Map.get(state, :decision_making, 0.75)
+    _adaptability = Map.get(state, :adaptability, 0.5)
     _openness_to_experience = Map.get(state, :openness_to_experience, 0.4)
-    comfort_with_routine = Map.get(state, :comfort_with_routine, 0.85)
+    _comfort_with_routine = Map.get(state, :comfort_with_routine, 0.85)
     _risk_aversion = Map.get(state, :risk_aversion, 0.7)
 
     """

@@ -115,8 +115,8 @@ defmodule PrismaticTraits.Social.Skepticism do
 
   @impl true
   def prompt_instructions(state) do
-    analytical_thinking = Map.get(state, :analytical_thinking, 0.8)
-    trust_evaluation = Map.get(state, :trust_evaluation, 0.6)
+    _analytical_thinking = Map.get(state, :analytical_thinking, 0.8)
+    _trust_evaluation = Map.get(state, :trust_evaluation, 0.6)
 
     """
     Convey skepticism by emphasizing thorough analysis and cautious trust.

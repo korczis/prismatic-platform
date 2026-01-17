@@ -114,8 +114,8 @@ defmodule PrismaticTraits.Social.Insecurity do
 
   @impl true
   def prompt_instructions(state) do
-    self_doubt = Map.get(state, :self_doubt, 0.7)
-    social_anxiety = Map.get(state, :social_anxiety, 0.6)
+    _self_doubt = Map.get(state, :self_doubt, 0.7)
+    _social_anxiety = Map.get(state, :social_anxiety, 0.6)
     _fear_of_rejection = Map.get(state, :fear_of_rejection, 0.8)
     _need_for_reassurance = Map.get(state, :need_for_reassurance, 0.75)
 

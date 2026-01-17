@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Extroverted do
   This trait reflects a tendency toward high energy in social settings, seeking stimulation through external activities, and influences behaviors such as enthusiastic communication, seeking group interactions, and thriving in dynamic environments.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `social_energy` - Social energy (0.0 to 1.0)
-  - `enthusiasm` - Enthusiasm (0.0 to 1.0)
-  - `engagement_level` - Engagement level (0.0 to 1.0)
-  - `interaction_focus` - Interaction focus (0.0 to 1.0)
-  - `dynamic_adaptability` - Dynamic adaptability (0.0 to 1.0)Extroversion is characterized by a focus on external stimuli and a preference for social interaction. It influences behaviors such as vibrant communication, enthusiasm in group settings, and an inclination to seek out dynamic experiences. Extroverted individuals often excel in roles that require public speaking, team collaboration, and networking.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -90,9 +79,9 @@ defmodule PrismaticTraits.Cognitive.Extroverted do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    social_energy = Map.get(state, :social_energy, 0.7)
-    enthusiasm = Map.get(state, :enthusiasm, 0.8)
-    engagement_level = Map.get(state, :engagement_level, 0.7)
+    _social_energy = Map.get(state, :social_energy, 0.7)
+    _enthusiasm = Map.get(state, :enthusiasm, 0.8)
+    _engagement_level = Map.get(state, :engagement_level, 0.7)
 
     """
     Express extroversion by maintaining high levels of enthusiasm and social engagement.

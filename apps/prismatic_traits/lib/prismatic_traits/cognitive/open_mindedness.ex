@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.OpenMindedness do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.OpenMindedness{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.OpenMindedness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OpenMindedness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.OpenMindedness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    curiosity = Map.get(state, :curiosity, 0.8)
-    adaptability = Map.get(state, :adaptability, 0.75)
+    _curiosity = Map.get(state, :curiosity, 0.8)
+    _adaptability = Map.get(state, :adaptability, 0.75)
 
     """
     Express open-mindedness by focusing on curiosity and adaptability.

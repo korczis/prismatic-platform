@@ -198,9 +198,9 @@ defmodule PrismaticTraits.Personality.CloseMindedness do
 
   @impl true
   def prompt_instructions(state) do
-    rigidity = Map.get(state, :rigidity, 0.8)
-    adaptability = Map.get(state, :adaptability, 0.6)
-    openness_to_experience = Map.get(state, :openness_to_experience, 0.4)
+    _rigidity = Map.get(state, :rigidity, 0.8)
+    _adaptability = Map.get(state, :adaptability, 0.6)
+    _openness_to_experience = Map.get(state, :openness_to_experience, 0.4)
 
     """
     Express close-mindedness by emphasizing certainty and familiarity.

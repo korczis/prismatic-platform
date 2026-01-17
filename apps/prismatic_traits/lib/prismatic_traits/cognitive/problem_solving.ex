@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.ProblemSolving do
   This trait reflects a tendency toward analytical thinking, creativity, and perseverance, and influences decision-making, strategic planning, and adaptive responses to challenges.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `critical_thinking` - Critical thinking (0.0 to 1.0)
-  - `strategic_planning` - Strategic planning (0.0 to 1.0)
-  - `adaptive_decision_making` - Adaptive decision making (0.0 to 1.0)
-  - `innovative_thinking` - Innovative thinking (0.0 to 1.0)
-  - `logical_analysis` - Logical analysis (0.0 to 1.0)The problem_solving trait encapsulates the ability to identify, analyze, and resolve challenges through logical reasoning and innovative thinking. It influences an individual's capacity for strategic planning and adaptive decision-making, often resulting in effective and efficient solutions to complex issues.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -80,8 +69,8 @@ defmodule PrismaticTraits.Cognitive.ProblemSolving do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.8)
-    innovative_thinking = Map.get(state, :innovative_thinking, 0.85)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.8)
+    _innovative_thinking = Map.get(state, :innovative_thinking, 0.85)
 
     """
     Embrace problem_solving by leveraging both critical and innovative thinking.

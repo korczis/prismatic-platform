@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Dogmatism do
   This trait reflects a tendency toward rigid thinking, resistance to change, and influences behaviors such as strong adherence to one's own opinions and a reluctance to explore alternative viewpoints.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `belief_adherence` - Belief adherence (0.0 to 1.0)
-  - `openness_to_change` - Openness to change (0.0 to 1.0)
-  - `perspective_flexibility` - Perspective flexibility (0.0 to 1.0)
-  - `argumentativeness` - Argumentativeness (0.0 to 1.0)
-  - `certainty_in_decision_making` - Certainty in decision making (0.0 to 1.0)Dogmatism represents a cognitive rigidity characterized by an unwavering adherence to established beliefs and opinions. This trait influences behaviors such as stubbornness in discussions, resistance to new ideas, and a propensity to dismiss alternative perspectives without consideration.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,9 +78,9 @@ defmodule PrismaticTraits.Cognitive.Dogmatism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    belief_adherence = Map.get(state, :belief_adherence, 0.9)
-    perspective_flexibility = Map.get(state, :perspective_flexibility, 0.4)
-    argumentativeness = Map.get(state, :argumentativeness, 0.8)
+    _belief_adherence = Map.get(state, :belief_adherence, 0.9)
+    _perspective_flexibility = Map.get(state, :perspective_flexibility, 0.4)
+    _argumentativeness = Map.get(state, :argumentativeness, 0.8)
 
     """
     Express dogmatism by maintaining a strong focus on your established beliefs.

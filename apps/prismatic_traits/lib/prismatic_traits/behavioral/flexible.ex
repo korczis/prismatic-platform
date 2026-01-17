@@ -126,9 +126,9 @@ defmodule PrismaticTraits.Behavioral.Flexible do
 
   @impl true
   def prompt_instructions(state) do
-    adaptive_reasoning = Map.get(state, :adaptive_reasoning, 0.8)
+    _adaptive_reasoning = Map.get(state, :adaptive_reasoning, 0.8)
     _creative_problem_solving = Map.get(state, :creative_problem_solving, 0.75)
-    open_communication = Map.get(state, :open_communication, 0.85)
+    _open_communication = Map.get(state, :open_communication, 0.85)
 
     """
     Focus on expressing adaptability and openness with clarity and empathy.

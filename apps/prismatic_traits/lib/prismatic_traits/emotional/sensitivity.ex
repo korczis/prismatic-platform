@@ -48,11 +48,11 @@ defmodule PrismaticTraits.Emotional.Sensitivity do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.75)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.75)
     _empathetic_response = Map.get(state, :empathetic_response, 0.8)
     _self_awareness = Map.get(state, :self_awareness, 0.85)
     _social_perception = Map.get(state, :social_perception, 0.7)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.65)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.65)
 
     """
     Express sensitivity by focusing on emotional connections and empathetic engagement.

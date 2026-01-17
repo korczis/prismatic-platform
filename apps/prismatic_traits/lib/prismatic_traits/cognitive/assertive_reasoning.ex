@@ -94,20 +94,6 @@ defmodule PrismaticTraits.Cognitive.AssertiveReasoning do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AssertiveReasoning{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.AssertiveReasoning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AssertiveReasoning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -125,8 +111,8 @@ defmodule PrismaticTraits.Cognitive.AssertiveReasoning do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decisive_action = Map.get(state, :decisive_action, 0.8)
-    direct_communication = Map.get(state, :direct_communication, 0.75)
+    _decisive_action = Map.get(state, :decisive_action, 0.8)
+    _direct_communication = Map.get(state, :direct_communication, 0.75)
     _proactive_problem_solving = Map.get(state, :proactive_problem_solving, 0.78)
     _risk_assessment = Map.get(state, :risk_assessment, 0.7)
     _goal_orientation = Map.get(state, :goal_orientation, 0.85)

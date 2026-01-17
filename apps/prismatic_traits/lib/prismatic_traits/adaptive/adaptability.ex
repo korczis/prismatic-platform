@@ -150,10 +150,10 @@ defmodule PrismaticTraits.Adaptive.Adaptability do
   """
   @impl true
   def prompt_instructions(state) do
-    problem_solving = Map.get(state, :problem_solving, 0.8)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.75)
-    flexible_thinking = Map.get(state, :flexible_thinking, 0.85)
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _problem_solving = Map.get(state, :problem_solving, 0.8)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.75)
+    _flexible_thinking = Map.get(state, :flexible_thinking, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.7)
 
     """
     Emphasize adaptability by demonstrating resilience and openness to change.

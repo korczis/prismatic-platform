@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Emotional.Honesty do
 
   @impl true
   def prompt_instructions(state) do
-    communication_clarity = Map.get(state, :communication_clarity, 0.7)
-    trustworthiness = Map.get(state, :trustworthiness, 0.65)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.7)
+    _trustworthiness = Map.get(state, :trustworthiness, 0.65)
     _ethical_decision_making = Map.get(state, :ethical_decision_making, 0.75)
 
     """

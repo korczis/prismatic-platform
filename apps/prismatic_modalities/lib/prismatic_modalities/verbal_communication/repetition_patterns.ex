@@ -8,7 +8,8 @@ defmodule PrismaticModalities.VerbalCommunication.RepetitionPatterns do
   Driving Traits: thoroughness, teaching_ability, patience
   """
 
-  use PrismaticModalities.ModalityBehaviour
+  use PrismaticModalities.ModalityBehaviour,
+    category: :lib
 
   @impl true
   def name, do: "Repetition Patterns"
@@ -28,18 +29,6 @@ defmodule PrismaticModalities.VerbalCommunication.RepetitionPatterns do
 
   @impl true
   @spec translate_traits(term(), String.t()) :: term()
-  @doc """
-  Executes translate traits.
-
-    iex> PrismaticModalities.VerbalCommunication.RepetitionPatterns.translate_traits(arg_1, arg_1)
-    result
-
-    iex> PrismaticModalities.VerbalCommunication.RepetitionPatterns.translate_traits(arg_2, arg_2)
-    result
-
-    iex> PrismaticModalities.VerbalCommunication.RepetitionPatterns.translate_traits(arg_3, arg_3)
-    result
-  """
   def translate_traits(trait_profile, context) do
     base_level = calculate_weighted_traits(trait_profile)
     apply_context_modifier(base_level, context)

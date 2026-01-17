@@ -15,18 +15,6 @@ defmodule PrismaticAuth.Adapters.Ets do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticAuth.Adapters.Ets.init([])
-    result
-
-    iex> PrismaticAuth.Adapters.Ets.init([])
-    result
-
-    iex> PrismaticAuth.Adapters.Ets.init([])
-    result
-  """
   def init(opts) do
     table_name = Keyword.get(opts, :table_name, :prismatic_auth_ets)
 
@@ -50,18 +38,6 @@ defmodule PrismaticAuth.Adapters.Ets do
 
   @impl true
   @spec load_policies(map() | term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Loads policies given state.
-
-    iex> PrismaticAuth.Adapters.Ets.load_policies(%{})
-    result
-
-    iex> PrismaticAuth.Adapters.Ets.load_policies(%{})
-    result
-
-    iex> PrismaticAuth.Adapters.Ets.load_policies(%{})
-    result
-  """
   def load_policies(state) do
     policies =
       state.table
@@ -110,18 +86,6 @@ defmodule PrismaticAuth.Adapters.Ets do
 
   @impl true
   @spec load_groupings(map() | term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Loads groupings given state.
-
-    iex> PrismaticAuth.Adapters.Ets.load_groupings(%{})
-    result
-
-    iex> PrismaticAuth.Adapters.Ets.load_groupings(%{})
-    result
-
-    iex> PrismaticAuth.Adapters.Ets.load_groupings(%{})
-    result
-  """
   def load_groupings(state) do
     groupings =
       state.table
@@ -170,18 +134,6 @@ defmodule PrismaticAuth.Adapters.Ets do
 
   @impl true
   @spec clear_all(map() | term()) :: :ok
-  @doc """
-  Executes clear all.
-
-    iex> PrismaticAuth.Adapters.Ets.clear_all(%{})
-    result
-
-    iex> PrismaticAuth.Adapters.Ets.clear_all(%{})
-    result
-
-    iex> PrismaticAuth.Adapters.Ets.clear_all(%{})
-    result
-  """
   def clear_all(state) do
     :ets.delete_all_objects(state.table)
     {:ok, state}

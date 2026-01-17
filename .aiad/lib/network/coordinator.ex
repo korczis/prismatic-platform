@@ -108,7 +108,8 @@ defmodule AIAD.Network.Coordinator do
   """
   @spec delegate_task(keyword()) :: {:ok, term()} | {:error, term()}
   def delegate_task(opts) do
-    GenServer.call(__MODULE__, {:delegate_task, opts}, :infinity)
+    # Use bounded timeout (5 minutes) for task delegation instead of :infinity
+    GenServer.call(__MODULE__, {:delegate_task, opts}, 300_000)
   end
 
   @doc """
@@ -126,7 +127,8 @@ defmodule AIAD.Network.Coordinator do
   """
   @spec start_workflow(keyword()) :: {:ok, String.t()} | {:error, term()}
   def start_workflow(opts) do
-    GenServer.call(__MODULE__, {:start_workflow, opts}, :infinity)
+    # Use bounded timeout (5 minutes) for workflow start instead of :infinity
+    GenServer.call(__MODULE__, {:start_workflow, opts}, 300_000)
   end
 
   @doc """

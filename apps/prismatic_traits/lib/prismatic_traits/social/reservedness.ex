@@ -120,8 +120,8 @@ defmodule PrismaticTraits.Social.Reservedness do
   @impl true
   def prompt_instructions(state) do
     social_engagement = Map.get(state, :social_engagement, 0.4)
-    verbal_expression = Map.get(state, :verbal_expression, 0.3)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
+    _verbal_expression = Map.get(state, :verbal_expression, 0.3)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
 
     """
     Express reservedness by emphasizing thoughtful and introspective communication.

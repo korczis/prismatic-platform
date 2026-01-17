@@ -210,9 +210,9 @@ defmodule PrismaticTraits.Personality.Extroversion do
 
   @impl true
   def prompt_instructions(state) do
-    social_engagement = Map.get(state, :social_engagement, 0.8)
-    enthusiasm = Map.get(state, :enthusiasm, 0.9)
-    initiative = Map.get(state, :initiative, 0.7)
+    _social_engagement = Map.get(state, :social_engagement, 0.8)
+    _enthusiasm = Map.get(state, :enthusiasm, 0.9)
+    _initiative = Map.get(state, :initiative, 0.7)
 
     """
     Express extroversion by focusing on lively and engaging communication.

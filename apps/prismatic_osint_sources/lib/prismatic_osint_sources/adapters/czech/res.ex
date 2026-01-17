@@ -198,18 +198,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.Res do
   Get business activities (NACE codes) for an entity.
   """
   @spec get_activities(String.t()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets activities given ico.
-
-    iex> PrismaticOsintSources.Adapters.Czech.Res.get_activities(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.Res.get_activities(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.Res.get_activities(arg_3)
-    {:ok, result}
-  """
   def get_activities(ico) do
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
       case make_request("/subjects/#{ico}/activities") do

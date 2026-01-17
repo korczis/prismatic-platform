@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalDetachment do
 
   @impl true
   @doc """
-  Handles the complex_task event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnalyticalDetachment{}
-    iex> event = %{type: :complex_task}
-    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalDetachment.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalDetachment)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,7 +119,7 @@ defmodule PrismaticTraits.Cognitive.AnalyticalDetachment do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
     _systematic_evaluation = Map.get(state, :systematic_evaluation, 0.7)
     _objective_analysis = Map.get(state, :objective_analysis, 0.85)
 

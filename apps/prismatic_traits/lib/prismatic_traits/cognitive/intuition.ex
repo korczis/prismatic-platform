@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Intuition do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Intuition{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Intuition.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Intuition)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,11 +119,11 @@ defmodule PrismaticTraits.Cognitive.Intuition do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.85)
-    rapid_decision_making = Map.get(state, :rapid_decision_making, 0.75)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.85)
+    _rapid_decision_making = Map.get(state, :rapid_decision_making, 0.75)
     _innovative_problem_solving = Map.get(state, :innovative_problem_solving, 0.8)
     _emotional_insight = Map.get(state, :emotional_insight, 0.9)
-    abstract_thinking = Map.get(state, :abstract_thinking, 0.7)
+    _abstract_thinking = Map.get(state, :abstract_thinking, 0.7)
 
     """
     For the best expression of intuition, focus on connecting abstract ideas and recognizing patterns.

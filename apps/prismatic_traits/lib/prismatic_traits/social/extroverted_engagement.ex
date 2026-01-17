@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Social.ExtrovertedEngagement do
 
   @impl true
   def prompt_instructions(state) do
-    social_initiation = Map.get(state, :social_initiation, 0.8)
-    communication_flair = Map.get(state, :communication_flair, 0.85)
+    _social_initiation = Map.get(state, :social_initiation, 0.8)
+    _communication_flair = Map.get(state, :communication_flair, 0.85)
     _group_dynamics = Map.get(state, :group_dynamics, 0.75)
     _energy_management = Map.get(state, :energy_management, 0.7)
     _public_speaking = Map.get(state, :public_speaking, 0.9)

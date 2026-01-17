@@ -202,9 +202,9 @@ defmodule PrismaticTraits.Affective.Apathy do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_engagement = Map.get(state, :emotional_engagement, 0.3)
-    social_interaction = Map.get(state, :social_interaction, 0.4)
-    motivation_levels = Map.get(state, :motivation_levels, 0.35)
+    _emotional_engagement = Map.get(state, :emotional_engagement, 0.3)
+    _social_interaction = Map.get(state, :social_interaction, 0.4)
+    _motivation_levels = Map.get(state, :motivation_levels, 0.35)
     _response_initiation = Map.get(state, :response_initiation, 0.3)
     _communication_tone = Map.get(state, :communication_tone, 0.5)
 

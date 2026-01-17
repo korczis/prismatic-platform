@@ -98,18 +98,6 @@ defmodule PrismaticBrowser.BrowserPool do
 
   @impl true
   @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticBrowser.BrowserPool.init([])
-    result
-
-    iex> PrismaticBrowser.BrowserPool.init([])
-    result
-
-    iex> PrismaticBrowser.BrowserPool.init([])
-    result
-  """
   def init(opts) do
     config = %{
       pool_size: Keyword.get(opts, :pool_size, 3),
@@ -214,18 +202,6 @@ defmodule PrismaticBrowser.BrowserPool do
 
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @doc """
-  Handles cast given state.
-
-    iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
-    result
-
-    iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
-    result
-
-    iex> PrismaticBrowser.BrowserPool.handle_cast(:value, %{})
-    result
-  """
   def handle_cast(:warmup, state) do
     Logger.info("Warming up browser pool (#{state.config.pool_size} instances)")
 
@@ -240,18 +216,6 @@ defmodule PrismaticBrowser.BrowserPool do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
-    result
-
-    iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
-    result
-
-    iex> PrismaticBrowser.BrowserPool.handle_info(:value, %{})
-    result
-  """
   def handle_info(:initialize_pool, state) do
     Logger.info("Initializing browser pool")
 

@@ -126,8 +126,8 @@ defmodule PrismaticTraits.Emotional.Stoicism do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.9)
-    logical_decision_making = Map.get(state, :logical_decision_making, 0.85)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.9)
+    _logical_decision_making = Map.get(state, :logical_decision_making, 0.85)
     _calm_communication = Map.get(state, :calm_communication, 0.8)
     _resilience_under_pressure = Map.get(state, :resilience_under_pressure, 0.9)
     _objective_reasoning = Map.get(state, :objective_reasoning, 0.85)

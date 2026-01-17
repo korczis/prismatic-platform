@@ -118,8 +118,8 @@ defmodule PrismaticTraits.Emotional.Impulsive do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making_agility = Map.get(state, :decision_making_agility, 0.7)
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.7)
+    _decision_making_agility = Map.get(state, :decision_making_agility, 0.7)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.7)
     _risk_taking_tendency = Map.get(state, :risk_taking_tendency, 0.7)
     _social_spontaneity = Map.get(state, :social_spontaneity, 0.7)
 

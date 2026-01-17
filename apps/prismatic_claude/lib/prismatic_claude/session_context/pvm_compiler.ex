@@ -414,18 +414,6 @@ defmodule PrismaticClaude.SessionContext.PVMCompiler do
   - Are no-ops (e.g., copying register to itself)
   """
   @spec eliminate_dead_code([Instruction.t()]) :: [Instruction.t()]
-  @doc """
-  Executes eliminate dead code.
-
-    iex> PrismaticClaude.SessionContext.PVMCompiler.eliminate_dead_code(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.PVMCompiler.eliminate_dead_code(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.PVMCompiler.eliminate_dead_code(arg_3)
-    result
-  """
   def eliminate_dead_code(instructions) do
     # Build output usage map
     output_usage =
@@ -449,18 +437,6 @@ defmodule PrismaticClaude.SessionContext.PVMCompiler do
   - Adjacent log messages
   """
   @spec combine_instructions([Instruction.t()]) :: [Instruction.t()]
-  @doc """
-  Executes combine instructions.
-
-    iex> PrismaticClaude.SessionContext.PVMCompiler.combine_instructions(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.PVMCompiler.combine_instructions(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.PVMCompiler.combine_instructions(arg_3)
-    result
-  """
   def combine_instructions(instructions) do
     # Group adjacent combinable instructions
     instructions
@@ -480,18 +456,6 @@ defmodule PrismaticClaude.SessionContext.PVMCompiler do
   Renames registers to eliminate gaps and reduce total count.
   """
   @spec coalesce_registers([Instruction.t()]) :: [Instruction.t()]
-  @doc """
-  Executes coalesce registers.
-
-    iex> PrismaticClaude.SessionContext.PVMCompiler.coalesce_registers(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.PVMCompiler.coalesce_registers(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.PVMCompiler.coalesce_registers(arg_3)
-    result
-  """
   def coalesce_registers(instructions) do
     # Build register usage map
     all_registers =

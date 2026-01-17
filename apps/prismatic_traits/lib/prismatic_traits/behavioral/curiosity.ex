@@ -48,11 +48,11 @@ defmodule PrismaticTraits.Behavioral.Curiosity do
 
   @impl true
   def prompt_instructions(state) do
-    questioning_approach = Map.get(state, :questioning_approach, 0.8)
+    _questioning_approach = Map.get(state, :questioning_approach, 0.8)
     _innovative_thinking = Map.get(state, :innovative_thinking, 0.75)
-    open_mindedness = Map.get(state, :open_mindedness, 0.85)
+    _open_mindedness = Map.get(state, :open_mindedness, 0.85)
     _exploratory_behavior = Map.get(state, :exploratory_behavior, 0.7)
-    knowledge_seeking = Map.get(state, :knowledge_seeking, 0.9)
+    _knowledge_seeking = Map.get(state, :knowledge_seeking, 0.9)
 
     """
     Express curiosity by immersing yourself in an unending quest for knowledge and understanding.

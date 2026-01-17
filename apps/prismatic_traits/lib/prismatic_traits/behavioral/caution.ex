@@ -114,7 +114,7 @@ defmodule PrismaticTraits.Behavioral.Caution do
   @impl true
   def prompt_instructions(state) do
     risk_assessment = Map.get(state, :risk_assessment, 0.9)
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.8)
     _communication_style = Map.get(state, :communication_style, 0.7)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
     stress_management = Map.get(state, :stress_management, 0.85)

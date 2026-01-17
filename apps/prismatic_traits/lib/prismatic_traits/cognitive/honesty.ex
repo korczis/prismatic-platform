@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Honesty do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Honesty{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Honesty.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Honesty)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,7 +121,7 @@ defmodule PrismaticTraits.Cognitive.Honesty do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    truthful_communication = Map.get(state, :truthful_communication, 0.8)
+    _truthful_communication = Map.get(state, :truthful_communication, 0.8)
     _ethical_decision_making = Map.get(state, :ethical_decision_making, 0.75)
     _relationship_trust = Map.get(state, :relationship_trust, 0.7)
     _authentic_self_expression = Map.get(state, :authentic_self_expression, 0.85)

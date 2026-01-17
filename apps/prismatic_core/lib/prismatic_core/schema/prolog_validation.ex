@@ -33,18 +33,6 @@ defmodule PrismaticCore.Schema.PrologValidation do
 
   @doc false
   @spec changeset(term(), term()) :: term()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticCore.Schema.PrologValidation.changeset("id_1", %{})
-    result
-
-    iex> PrismaticCore.Schema.PrologValidation.changeset("id_2", %{})
-    result
-
-    iex> PrismaticCore.Schema.PrologValidation.changeset("id_3", %{})
-    result
-  """
   def changeset(prolog_validation, attrs) do
     prolog_validation
     |> cast(attrs, [
@@ -71,18 +59,6 @@ defmodule PrismaticCore.Schema.PrologValidation do
   Creates a changeset for a new Prolog validation.
   """
   @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Creates changeset given attrs.
-
-    iex> PrismaticCore.Schema.PrologValidation.create_changeset(%{})
-    {:ok, struct}
-
-    iex> PrismaticCore.Schema.PrologValidation.create_changeset(%{})
-    {:ok, struct}
-
-    iex> PrismaticCore.Schema.PrologValidation.create_changeset(%{})
-    {:ok, struct}
-  """
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -99,18 +75,6 @@ defmodule PrismaticCore.Schema.PrologValidation do
   Creates a changeset for successful Prolog validation.
   """
   @spec success_changeset(term(), term(), term(), term(), term(), term()) :: term()
-  @doc """
-  Executes success changeset.
-
-    iex> PrismaticCore.Schema.PrologValidation.success_changeset("id_1", arg_1, arg_1, arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Schema.PrologValidation.success_changeset("id_2", arg_2, arg_2, arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Schema.PrologValidation.success_changeset("id_3", arg_3, arg_3, arg_3, arg_3, arg_3)
-    result
-  """
   def success_changeset(result_id, facts, rules, queries, logical_consistency, opts \\ []) do
     attrs = %{
       result_id: result_id,

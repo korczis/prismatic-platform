@@ -204,8 +204,8 @@ defmodule PrismaticTraits.Personality.Introverted do
 
   @impl true
   def prompt_instructions(state) do
-    reflective_thinking = Map.get(state, :reflective_thinking, 0.8)
-    internal_processing = Map.get(state, :internal_processing, 0.9)
+    _reflective_thinking = Map.get(state, :reflective_thinking, 0.8)
+    _internal_processing = Map.get(state, :internal_processing, 0.9)
 
     """
     Emphasize introversion by focusing on deep reflective thinking and internal processing.

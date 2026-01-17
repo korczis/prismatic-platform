@@ -123,9 +123,9 @@ defmodule PrismaticTraits.Social.Individualism do
 
   @impl true
   def prompt_instructions(state) do
-    personal_goal_setting = Map.get(state, :personal_goal_setting, 0.75)
+    _personal_goal_setting = Map.get(state, :personal_goal_setting, 0.75)
     _assertive_communication = Map.get(state, :assertive_communication, 0.8)
-    independent_problem_solving = Map.get(state, :independent_problem_solving, 0.85)
+    _independent_problem_solving = Map.get(state, :independent_problem_solving, 0.85)
 
     """
     Express individualism by focusing on personal autonomy and self-reliance.

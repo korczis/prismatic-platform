@@ -215,18 +215,6 @@ defmodule Darwinization.IR.VariantGenerator do
   - `[mutation_spec()]` - List of applicable mutations
   """
   @spec available_mutations(Case.t()) :: [mutation_spec()]
-  @doc """
-  Executes available mutations.
-
-    iex> Darwinization.IR.VariantGenerator.available_mutations(match_1)
-    result
-
-    iex> Darwinization.IR.VariantGenerator.available_mutations(match_2)
-    result
-
-    iex> Darwinization.IR.VariantGenerator.available_mutations(match_3)
-    result
-  """
   def available_mutations(%Case{} = ir_case) do
     parameter_mutations = discover_parameter_mutations(ir_case)
     flow_mutations = discover_flow_mutations(ir_case)

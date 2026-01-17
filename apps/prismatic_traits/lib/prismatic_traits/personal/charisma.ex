@@ -80,11 +80,11 @@ defmodule PrismaticTraits.Personal.Charisma do
 
   @impl true
   def prompt_instructions(state) do
-    public_speaking = Map.get(state, :public_speaking, 0.8)
-    emotional_connection = Map.get(state, :emotional_connection, 0.9)
-    persuasive_communication = Map.get(state, :persuasive_communication, 0.8)
-    social_engagement = Map.get(state, :social_engagement, 0.75)
-    confidence_in_presence = Map.get(state, :confidence_in_presence, 0.8)
+    _public_speaking = Map.get(state, :public_speaking, 0.8)
+    _emotional_connection = Map.get(state, :emotional_connection, 0.9)
+    _persuasive_communication = Map.get(state, :persuasive_communication, 0.8)
+    _social_engagement = Map.get(state, :social_engagement, 0.75)
+    _confidence_in_presence = Map.get(state, :confidence_in_presence, 0.8)
 
     """
     Cultivate charisma by emphasizing your natural ability to connect and inspire.

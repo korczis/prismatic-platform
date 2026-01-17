@@ -48,11 +48,11 @@ defmodule PrismaticTraits.Social.Extraversion do
 
   @impl true
   def prompt_instructions(state) do
-    social_initiation = Map.get(state, :social_initiation, 0.85)
-    enthusiasm = Map.get(state, :enthusiasm, 0.9)
-    energy_levels = Map.get(state, :energy_levels, 0.8)
+    _social_initiation = Map.get(state, :social_initiation, 0.85)
+    _enthusiasm = Map.get(state, :enthusiasm, 0.9)
+    _energy_levels = Map.get(state, :energy_levels, 0.8)
     _group_dynamics = Map.get(state, :group_dynamics, 0.75)
-    communication_style = Map.get(state, :communication_style, 0.9)
+    _communication_style = Map.get(state, :communication_style, 0.9)
 
     """
     To express extraversion, focus on vibrant and engaging communication.

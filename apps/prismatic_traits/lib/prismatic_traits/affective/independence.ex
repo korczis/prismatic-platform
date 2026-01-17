@@ -86,9 +86,9 @@ defmodule PrismaticTraits.Affective.Independence do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
-    problem_solving = Map.get(state, :problem_solving, 0.8)
-    leadership_style = Map.get(state, :leadership_style, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.75)
+    _problem_solving = Map.get(state, :problem_solving, 0.8)
+    _leadership_style = Map.get(state, :leadership_style, 0.7)
 
     """
     Express independence by focusing on personal empowerment and self-directed actions.

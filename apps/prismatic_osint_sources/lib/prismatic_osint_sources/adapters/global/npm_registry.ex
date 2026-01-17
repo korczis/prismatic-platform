@@ -52,18 +52,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NPMRegistry do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -75,18 +63,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NPMRegistry do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -110,18 +86,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NPMRegistry do
   Get package metadata.
   """
   @spec get_package(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets package given name and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_package("name_1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_package("name_2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_package("name_3", %{})
-    {:ok, result}
-  """
   def get_package(name, state) do
     url = "#{state.registry_url}/#{URI.encode(name, &URI.char_unreserved?/1)}"
     get_request(url, state)
@@ -131,18 +95,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NPMRegistry do
   Get specific version.
   """
   @spec get_version(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets version given name and given version and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_version("name_1", arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_version("name_2", arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_version("name_3", arg_3, %{})
-    {:ok, result}
-  """
   def get_version(name, version, state) do
     url = "#{state.registry_url}/#{URI.encode(name, &URI.char_unreserved?/1)}/#{version}"
     get_request(url, state)
@@ -152,18 +104,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NPMRegistry do
   Search packages.
   """
   @spec search(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.search(arg_1, [], %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.search(arg_2, [], %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.search(arg_3, [], %{})
-    result
-  """
   def search(query, opts, state) do
     size = Keyword.get(opts, :size, 25)
     from = Keyword.get(opts, :from, 0)
@@ -177,18 +117,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NPMRegistry do
   Get package analysis.
   """
   @spec get_analysis(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets analysis given name and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_analysis("name_1", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_analysis("name_2", %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_analysis("name_3", %{})
-    {:ok, result}
-  """
   def get_analysis(name, state) do
     url = "#{state.api_url}/package/#{URI.encode(name, &URI.char_unreserved?/1)}"
     get_request(url, state)
@@ -198,18 +126,6 @@ defmodule PrismaticOsintSources.Adapters.Global.NPMRegistry do
   Get download stats.
   """
   @spec get_downloads(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets downloads given name and given period and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_downloads("name_1", arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_downloads("name_2", arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.NPMRegistry.get_downloads("name_3", arg_3, %{})
-    {:ok, result}
-  """
   def get_downloads(name, period, state) do
     url =
       "https://api.npmjs.org/downloads/point/#{period}/#{URI.encode(name, &URI.char_unreserved?/1)}"

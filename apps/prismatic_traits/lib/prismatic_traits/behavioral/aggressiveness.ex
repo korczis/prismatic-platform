@@ -125,11 +125,11 @@ defmodule PrismaticTraits.Behavioral.Aggressiveness do
 
   @impl true
   def prompt_instructions(state) do
-    decisiveness = Map.get(state, :decisiveness, 0.8)
-    assertiveness = Map.get(state, :assertiveness, 0.85)
+    _decisiveness = Map.get(state, :decisiveness, 0.8)
+    _assertiveness = Map.get(state, :assertiveness, 0.85)
     _competitiveness = Map.get(state, :competitiveness, 0.9)
     _conflict_inclination = Map.get(state, :conflict_inclination, 0.75)
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.7)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.7)
 
     """
     Express aggressiveness by channeling assertiveness and decisiveness in interactions.

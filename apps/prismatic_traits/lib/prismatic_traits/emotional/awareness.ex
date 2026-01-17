@@ -119,8 +119,8 @@ defmodule PrismaticTraits.Emotional.Awareness do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
-    empathic_connection = Map.get(state, :empathic_connection, 0.8)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
+    _empathic_connection = Map.get(state, :empathic_connection, 0.8)
     _emotional_reflection = Map.get(state, :emotional_reflection, 0.75)
     _conflict_sensitivity = Map.get(state, :conflict_sensitivity, 0.6)
 

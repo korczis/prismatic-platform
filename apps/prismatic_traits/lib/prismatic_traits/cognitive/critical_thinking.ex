@@ -106,20 +106,6 @@ defmodule PrismaticTraits.Cognitive.CriticalThinking do
 
   @impl true
   @doc """
-  Handles the successful_analysis event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CriticalThinking{}
-    iex> event = %{type: :successful_analysis}
-    iex> updated_state = PrismaticTraits.Cognitive.CriticalThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -137,11 +123,11 @@ defmodule PrismaticTraits.Cognitive.CriticalThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
-    problem_solving = Map.get(state, :problem_solving, 0.75)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.75)
     _evidence_evaluation = Map.get(state, :evidence_evaluation, 0.7)
     _hypothesis_testing = Map.get(state, :hypothesis_testing, 0.65)
-    abstract_thinking = Map.get(state, :abstract_thinking, 0.8)
+    _abstract_thinking = Map.get(state, :abstract_thinking, 0.8)
 
     """
     Demonstrate critical thinking by focusing on logical reasoning and abstract thinking.

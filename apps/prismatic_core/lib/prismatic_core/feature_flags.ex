@@ -84,18 +84,6 @@ defmodule PrismaticCore.FeatureFlags do
     * `:ets_table` - The name for the ETS table (default: `:feature_flags`)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticCore.FeatureFlags.start_link(arg_1)
-    result
-
-    iex> PrismaticCore.FeatureFlags.start_link(arg_2)
-    result
-
-    iex> PrismaticCore.FeatureFlags.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -225,18 +213,6 @@ defmodule PrismaticCore.FeatureFlags do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticCore.FeatureFlags.init([])
-    result
-
-    iex> PrismaticCore.FeatureFlags.init([])
-    result
-
-    iex> PrismaticCore.FeatureFlags.init([])
-    result
-  """
   def init(opts) do
     ets_table = Keyword.get(opts, :ets_table, :feature_flags)
 
@@ -305,18 +281,6 @@ defmodule PrismaticCore.FeatureFlags do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> PrismaticCore.FeatureFlags.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> PrismaticCore.FeatureFlags.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> PrismaticCore.FeatureFlags.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:list_features, _from, state) do
     features =
       :ets.tab2list(state.ets_table)
@@ -335,18 +299,6 @@ defmodule PrismaticCore.FeatureFlags do
 
   @impl true
   @spec code_change(term(), term(), term()) :: term()
-  @doc """
-  Executes code change.
-
-    iex> PrismaticCore.FeatureFlags.code_change(arg_1, %{}, arg_1)
-    result
-
-    iex> PrismaticCore.FeatureFlags.code_change(arg_2, %{}, arg_2)
-    result
-
-    iex> PrismaticCore.FeatureFlags.code_change(arg_3, %{}, arg_3)
-    result
-  """
   def code_change(_old_vsn, state, _extra) do
     # Support hot code swapping
     Logger.info("FeatureFlags code changed, reloading configuration")

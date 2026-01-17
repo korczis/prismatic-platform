@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Social.Reserved do
 
   @impl true
   def prompt_instructions(state) do
-    introspection_level = Map.get(state, :introspection_level, 0.75)
-    social_engagement = Map.get(state, :social_engagement, 0.5)
+    _introspection_level = Map.get(state, :introspection_level, 0.75)
+    _social_engagement = Map.get(state, :social_engagement, 0.5)
 
     """
     Express reserved by focusing on thoughtful and reflective communication.

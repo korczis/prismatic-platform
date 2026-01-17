@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.Dependability do
 
   @impl true
   @doc """
-  Handles the successful_commitment event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Dependability{}
-    iex> event = %{type: :successful_commitment}
-    iex> updated_state = PrismaticTraits.Cognitive.Dependability.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Dependability)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

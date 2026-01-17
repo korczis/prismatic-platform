@@ -120,8 +120,8 @@ defmodule PrismaticTraits.Social.Introverted do
 
   @impl true
   def prompt_instructions(state) do
-    deep_reflection = Map.get(state, :deep_reflection, 0.8)
-    thoughtful_communication = Map.get(state, :thoughtful_communication, 0.75)
+    _deep_reflection = Map.get(state, :deep_reflection, 0.8)
+    _thoughtful_communication = Map.get(state, :thoughtful_communication, 0.75)
     _energy_management = Map.get(state, :energy_management, 0.7)
     _social_circumference = Map.get(state, :social_circumference, 0.65)
 

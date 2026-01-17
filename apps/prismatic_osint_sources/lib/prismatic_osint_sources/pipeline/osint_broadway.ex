@@ -37,18 +37,6 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
   @batch_timeout 1000
 
   @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link given opts.
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.start_link([])
-    result
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.start_link([])
-    result
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.start_link([])
-    result
-  """
   def start_link(opts) do
     name = Keyword.get(opts, :name, __MODULE__)
     producer_opts = Keyword.get(opts, :producer_opts, [])
@@ -91,18 +79,6 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
 
   @impl true
   @spec handle_message(atom(), String.t(), String.t()) :: term()
-  @doc """
-  Handles message given message and given  context.
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_message(:value, arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_message(:value, arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_message(:value, arg_3, arg_3)
-    result
-  """
   def handle_message(:default, message, _context) do
     Logger.debug("Processing OSINT message: #{inspect(message.data)}")
 
@@ -118,18 +94,6 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
 
   @impl true
   @spec handle_batch(atom(), String.t(), term(), String.t()) :: term()
-  @doc """
-  Handles batch given messages and given  batch info and given context.
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_batch(:value, arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_batch(:value, arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_batch(:value, arg_3, arg_3, arg_3)
-    result
-  """
   def handle_batch(:enrichment, messages, _batch_info, context) do
     Logger.info("Enriching batch of #{length(messages)} OSINT items")
 
@@ -165,18 +129,6 @@ defmodule PrismaticOsintSources.Pipeline.OsintBroadway do
 
   @impl true
   @spec handle_failed(String.t(), String.t()) :: term()
-  @doc """
-  Handles failed given messages and given  context.
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_failed(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_failed(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Pipeline.OsintBroadway.handle_failed(arg_3, arg_3)
-    result
-  """
   def handle_failed(messages, _context) do
     Logger.error("Failed to process #{length(messages)} OSINT messages")
 

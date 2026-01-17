@@ -98,20 +98,6 @@ defmodule PrismaticTraits.Cognitive.Dependency do
 
   @impl true
   @doc """
-  Handles the received_positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Dependency{}
-    iex> event = %{type: :received_positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Dependency.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Dependency)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -129,8 +115,8 @@ defmodule PrismaticTraits.Cognitive.Dependency do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.6)
-    confidence_level = Map.get(state, :confidence_level, 0.5)
+    _decision_making = Map.get(state, :decision_making, 0.6)
+    _confidence_level = Map.get(state, :confidence_level, 0.5)
     _interaction_style = Map.get(state, :interaction_style, 0.7)
 
     """

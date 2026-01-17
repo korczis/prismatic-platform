@@ -123,10 +123,10 @@ defmodule PrismaticTraits.Behavioral.Analytical do
 
   @impl true
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.85)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.85)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
     _evidence_evaluation = Map.get(state, :evidence_evaluation, 0.75)
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.9)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.9)
     _systematic_planning = Map.get(state, :systematic_planning, 0.88)
 
     """

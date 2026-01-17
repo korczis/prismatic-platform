@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PublicWWW do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("PUBLICWWW_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PublicWWW do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PublicWWW do
   Search for code snippets.
   """
   @spec search(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.search(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.search(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PublicWWW.search(arg_3, %{})
-    result
-  """
   def search(query, state) do
     encoded_query = URI.encode(query)
     url = "#{state.base_url}/websites/#{encoded_query}/?export=csvsnippet&key=#{state.api_key}"

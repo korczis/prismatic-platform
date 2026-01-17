@@ -95,20 +95,6 @@ defmodule PrismaticTraits.Cognitive.RigidConformity do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.RigidConformity{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.RigidConformity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RigidConformity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

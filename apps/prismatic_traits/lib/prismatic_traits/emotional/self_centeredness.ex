@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.SelfCenteredness do
 
   @impl true
   def prompt_instructions(state) do
-    focus_on_self = Map.get(state, :focus_on_self, 0.8)
-    assertiveness = Map.get(state, :assertiveness, 0.7)
+    _focus_on_self = Map.get(state, :focus_on_self, 0.8)
+    _assertiveness = Map.get(state, :assertiveness, 0.7)
 
     """
     Express self-centeredness by emphasizing personal perspectives and achievements.

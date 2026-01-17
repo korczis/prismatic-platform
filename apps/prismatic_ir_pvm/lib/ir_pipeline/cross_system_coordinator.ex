@@ -184,18 +184,6 @@ defmodule IRPipeline.CrossSystemCoordinator do
   Get current coordination status.
   """
   @spec get_status(String.t()) :: {:ok, map()} | {:error, :not_found}
-  @doc """
-  Gets status given coord id.
-
-    iex> IRPipeline.CrossSystemCoordinator.get_status("id_1")
-    {:ok, result}
-
-    iex> IRPipeline.CrossSystemCoordinator.get_status("id_2")
-    {:ok, result}
-
-    iex> IRPipeline.CrossSystemCoordinator.get_status("id_3")
-    {:ok, result}
-  """
   def get_status(coord_id) do
     case get_coordination_state(coord_id) do
       {:ok, state} ->
@@ -220,18 +208,6 @@ defmodule IRPipeline.CrossSystemCoordinator do
   Update progress for a coordination session.
   """
   @spec update_progress(String.t(), map()) :: :ok | {:error, term()}
-  @doc """
-  Updates progress given coord id and given progress update.
-
-    iex> IRPipeline.CrossSystemCoordinator.update_progress("id_1", ~D[2024-01-01])
-    {:ok, updated}
-
-    iex> IRPipeline.CrossSystemCoordinator.update_progress("id_2", ~D[2024-01-02])
-    {:ok, updated}
-
-    iex> IRPipeline.CrossSystemCoordinator.update_progress("id_3", ~D[2024-01-03])
-    {:ok, updated}
-  """
   def update_progress(coord_id, progress_update) do
     with {:ok, state} <- get_coordination_state(coord_id) do
       new_progress = Map.merge(state.progress, progress_update)
@@ -252,18 +228,6 @@ defmodule IRPipeline.CrossSystemCoordinator do
   Complete coordination and cleanup resources.
   """
   @spec complete_coordination(String.t()) :: :ok | {:error, term()}
-  @doc """
-  Executes complete coordination.
-
-    iex> IRPipeline.CrossSystemCoordinator.complete_coordination("id_1")
-    result
-
-    iex> IRPipeline.CrossSystemCoordinator.complete_coordination("id_2")
-    result
-
-    iex> IRPipeline.CrossSystemCoordinator.complete_coordination("id_3")
-    result
-  """
   def complete_coordination(coord_id) do
     with {:ok, state} <- get_coordination_state(coord_id),
          {:ok, final_state} <- update_status(state, :completed) do
@@ -277,18 +241,6 @@ defmodule IRPipeline.CrossSystemCoordinator do
   Cancel coordination and cleanup.
   """
   @spec cancel_coordination(String.t(), String.t()) :: :ok
-  @doc """
-  Executes cancel coordination.
-
-    iex> IRPipeline.CrossSystemCoordinator.cancel_coordination("id_1", arg_1)
-    result
-
-    iex> IRPipeline.CrossSystemCoordinator.cancel_coordination("id_2", arg_2)
-    result
-
-    iex> IRPipeline.CrossSystemCoordinator.cancel_coordination("id_3", arg_3)
-    result
-  """
   def cancel_coordination(coord_id, reason \\ "user_cancelled") do
     case get_coordination_state(coord_id) do
       {:ok, state} ->

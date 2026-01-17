@@ -181,18 +181,6 @@ defmodule PVM.Dashboard.CostProfiler do
   - `:enable_alerts` - Enable budget alerts (default: true)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PVM.Dashboard.CostProfiler.start_link(arg_1)
-    result
-
-    iex> PVM.Dashboard.CostProfiler.start_link(arg_2)
-    result
-
-    iex> PVM.Dashboard.CostProfiler.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     config = build_config(opts)
@@ -203,18 +191,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Records a cost entry for an execution.
   """
   @spec record_cost(GenServer.server(), map()) :: :ok
-  @doc """
-  Executes record cost.
-
-    iex> PVM.Dashboard.CostProfiler.record_cost(arg_1, arg_1)
-    result
-
-    iex> PVM.Dashboard.CostProfiler.record_cost(arg_2, arg_2)
-    result
-
-    iex> PVM.Dashboard.CostProfiler.record_cost(arg_3, arg_3)
-    result
-  """
   def record_cost(server, cost_data) do
     GenServer.cast(server, {:record_cost, cost_data})
   end
@@ -223,18 +199,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Records multiple cost entries in batch.
   """
   @spec record_costs(GenServer.server(), [map()]) :: :ok
-  @doc """
-  Executes record costs.
-
-    iex> PVM.Dashboard.CostProfiler.record_costs(arg_1, [1])
-    result
-
-    iex> PVM.Dashboard.CostProfiler.record_costs(arg_2, [2])
-    result
-
-    iex> PVM.Dashboard.CostProfiler.record_costs(arg_3, [3])
-    result
-  """
   def record_costs(server, cost_data_list) when is_list(cost_data_list) do
     GenServer.cast(server, {:record_costs, cost_data_list})
   end
@@ -243,18 +207,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Gets the current cost summary.
   """
   @spec get_cost_summary(GenServer.server(), keyword()) :: {:ok, cost_summary()}
-  @doc """
-  Gets cost summary given server.
-
-    iex> PVM.Dashboard.CostProfiler.get_cost_summary(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_cost_summary(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_cost_summary(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_cost_summary(server, opts \\ []) do
     GenServer.call(server, {:get_cost_summary, opts}, 10_000)
   end
@@ -263,18 +215,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Gets cost breakdown by various dimensions.
   """
   @spec get_cost_breakdown(GenServer.server(), atom(), keyword()) :: {:ok, map()}
-  @doc """
-  Gets cost breakdown given server and given dimension.
-
-    iex> PVM.Dashboard.CostProfiler.get_cost_breakdown(arg_1, arg_1, arg_1)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_cost_breakdown(arg_2, arg_2, arg_2)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_cost_breakdown(arg_3, arg_3, arg_3)
-    {:ok, result}
-  """
   def get_cost_breakdown(server, dimension, opts \\ []) do
     GenServer.call(server, {:get_cost_breakdown, dimension, opts}, 5_000)
   end
@@ -283,18 +223,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Gets optimization recommendations based on cost analysis.
   """
   @spec get_optimization_recommendations(GenServer.server(), keyword()) :: {:ok, [optimization_recommendation()]}
-  @doc """
-  Gets optimization recommendations given server.
-
-    iex> PVM.Dashboard.CostProfiler.get_optimization_recommendations(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_optimization_recommendations(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_optimization_recommendations(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_optimization_recommendations(server, opts \\ []) do
     GenServer.call(server, {:get_optimization_recommendations, opts}, 10_000)
   end
@@ -303,18 +231,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Gets comprehensive dashboard data.
   """
   @spec get_dashboard_data(GenServer.server(), keyword()) :: {:ok, dashboard_data()}
-  @doc """
-  Gets dashboard data given server.
-
-    iex> PVM.Dashboard.CostProfiler.get_dashboard_data(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_dashboard_data(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_dashboard_data(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_dashboard_data(server, opts \\ []) do
     GenServer.call(server, {:get_dashboard_data, opts}, 15_000)
   end
@@ -323,18 +239,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Gets budget status and alerts.
   """
   @spec get_budget_status(GenServer.server()) :: {:ok, map()}
-  @doc """
-  Gets budget status given server.
-
-    iex> PVM.Dashboard.CostProfiler.get_budget_status(arg_1)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_budget_status(arg_2)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_budget_status(arg_3)
-    {:ok, result}
-  """
   def get_budget_status(server) do
     GenServer.call(server, :get_budget_status, 5_000)
   end
@@ -343,18 +247,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Updates budget configuration.
   """
   @spec update_budget(GenServer.server(), map()) :: :ok
-  @doc """
-  Updates budget given server and given budget updates.
-
-    iex> PVM.Dashboard.CostProfiler.update_budget(arg_1, ~D[2024-01-01])
-    {:ok, updated}
-
-    iex> PVM.Dashboard.CostProfiler.update_budget(arg_2, ~D[2024-01-02])
-    {:ok, updated}
-
-    iex> PVM.Dashboard.CostProfiler.update_budget(arg_3, ~D[2024-01-03])
-    {:ok, updated}
-  """
   def update_budget(server, budget_updates) do
     GenServer.cast(server, {:update_budget, budget_updates})
   end
@@ -363,18 +255,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Gets cost forecasts.
   """
   @spec get_cost_forecast(GenServer.server(), keyword()) :: {:ok, map()}
-  @doc """
-  Gets cost forecast given server.
-
-    iex> PVM.Dashboard.CostProfiler.get_cost_forecast(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_cost_forecast(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_cost_forecast(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_cost_forecast(server, opts \\ []) do
     GenServer.call(server, {:get_cost_forecast, opts}, 10_000)
   end
@@ -383,18 +263,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Gets profiler statistics.
   """
   @spec get_stats(GenServer.server()) :: {:ok, map()}
-  @doc """
-  Gets stats given server.
-
-    iex> PVM.Dashboard.CostProfiler.get_stats(arg_1)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_stats(arg_2)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_stats(arg_3)
-    {:ok, result}
-  """
   def get_stats(server) do
     GenServer.call(server, :get_stats, 30_000)
   end
@@ -403,18 +271,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Clears all cost data.
   """
   @spec clear_data(GenServer.server()) :: :ok
-  @doc """
-  Executes clear data.
-
-    iex> PVM.Dashboard.CostProfiler.clear_data(arg_1)
-    result
-
-    iex> PVM.Dashboard.CostProfiler.clear_data(arg_2)
-    result
-
-    iex> PVM.Dashboard.CostProfiler.clear_data(arg_3)
-    result
-  """
   def clear_data(server) do
     GenServer.call(server, :clear_data, 30_000)
   end
@@ -423,18 +279,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Exports cost data for persistence or reporting.
   """
   @spec export_data(GenServer.server(), :json | :csv) :: {:ok, binary()} | {:error, term()}
-  @doc """
-  Executes export data.
-
-    iex> PVM.Dashboard.CostProfiler.export_data(arg_1, arg_1)
-    result
-
-    iex> PVM.Dashboard.CostProfiler.export_data(arg_2, arg_2)
-    result
-
-    iex> PVM.Dashboard.CostProfiler.export_data(arg_3, arg_3)
-    result
-  """
   def export_data(server, format \\ :json) do
     GenServer.call(server, {:export_data, format}, 15_000)
   end
@@ -443,18 +287,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Gets real-time cost metrics.
   """
   @spec get_realtime_metrics(GenServer.server()) :: {:ok, map()}
-  @doc """
-  Gets realtime metrics given server.
-
-    iex> PVM.Dashboard.CostProfiler.get_realtime_metrics(arg_1)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_realtime_metrics(arg_2)
-    {:ok, result}
-
-    iex> PVM.Dashboard.CostProfiler.get_realtime_metrics(arg_3)
-    {:ok, result}
-  """
   def get_realtime_metrics(server) do
     GenServer.call(server, :get_realtime_metrics, 30_000)
   end
@@ -463,18 +295,6 @@ defmodule PVM.Dashboard.CostProfiler do
   Triggers integration sync with other PVM components.
   """
   @spec sync_integrations(GenServer.server()) :: :ok
-  @doc """
-  Executes sync integrations.
-
-    iex> PVM.Dashboard.CostProfiler.sync_integrations(arg_1)
-    result
-
-    iex> PVM.Dashboard.CostProfiler.sync_integrations(arg_2)
-    result
-
-    iex> PVM.Dashboard.CostProfiler.sync_integrations(arg_3)
-    result
-  """
   def sync_integrations(server) do
     GenServer.cast(server, :sync_integrations)
   end
@@ -485,18 +305,6 @@ defmodule PVM.Dashboard.CostProfiler do
 
   @impl GenServer
   @spec init(keyword() | map()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given config.
-
-    iex> PVM.Dashboard.CostProfiler.init(%{})
-    result
-
-    iex> PVM.Dashboard.CostProfiler.init(%{})
-    result
-
-    iex> PVM.Dashboard.CostProfiler.init(%{})
-    result
-  """
   def init(config) do
     # Create ETS tables for cost data storage
     cost_table = :ets.new(:cost_records, [:ordered_set, :public, {:read_concurrency, true}])
@@ -601,18 +409,6 @@ defmodule PVM.Dashboard.CostProfiler do
 
   @impl GenServer
   @spec handle_cast(term(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles cast given state.
-
-    iex> PVM.Dashboard.CostProfiler.handle_cast(arg_1, %{})
-    result
-
-    iex> PVM.Dashboard.CostProfiler.handle_cast(arg_2, %{})
-    result
-
-    iex> PVM.Dashboard.CostProfiler.handle_cast(arg_3, %{})
-    result
-  """
   def handle_cast(:sync_integrations, state) do
     sync_with_execution_analyzer(state)
     sync_with_pattern_classifier(state)
@@ -673,18 +469,6 @@ defmodule PVM.Dashboard.CostProfiler do
 
   @impl GenServer
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PVM.Dashboard.CostProfiler.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> PVM.Dashboard.CostProfiler.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> PVM.Dashboard.CostProfiler.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:get_budget_status, _from, state) do
     try do
       status = calculate_budget_status(state)
@@ -782,18 +566,6 @@ defmodule PVM.Dashboard.CostProfiler do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PVM.Dashboard.CostProfiler.handle_info(:value, %{})
-    result
-
-    iex> PVM.Dashboard.CostProfiler.handle_info(:value, %{})
-    result
-
-    iex> PVM.Dashboard.CostProfiler.handle_info(:value, %{})
-    result
-  """
   def handle_info(:periodic_update, state) do
     # Reset daily cost if day changed
     new_state = maybe_reset_daily_cost(state)

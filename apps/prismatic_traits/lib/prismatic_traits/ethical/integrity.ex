@@ -208,11 +208,11 @@ defmodule PrismaticTraits.Ethical.Integrity do
 
   @impl true
   def prompt_instructions(state) do
-    moral_judgment = Map.get(state, :moral_judgment, 0.8)
-    honesty_in_communication = Map.get(state, :honesty_in_communication, 0.8)
+    _moral_judgment = Map.get(state, :moral_judgment, 0.8)
+    _honesty_in_communication = Map.get(state, :honesty_in_communication, 0.8)
     _accountability = Map.get(state, :accountability, 0.75)
     _trustworthiness = Map.get(state, :trustworthiness, 0.9)
-    ethical_decision_making = Map.get(state, :ethical_decision_making, 0.85)
+    _ethical_decision_making = Map.get(state, :ethical_decision_making, 0.85)
 
     """
     Demonstrate integrity by aligning actions with ethical principles and maintaining consistency.

@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.CloseMindedness do
 
   @impl true
   @doc """
-  Handles the new_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CloseMindedness{}
-    iex> event = %{type: :new_information}
-    iex> updated_state = PrismaticTraits.Cognitive.CloseMindedness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CloseMindedness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,11 +119,11 @@ defmodule PrismaticTraits.Cognitive.CloseMindedness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    belief_resilience = Map.get(state, :belief_resilience, 0.8)
+    _belief_resilience = Map.get(state, :belief_resilience, 0.8)
     _novelty_aversion = Map.get(state, :novelty_aversion, 0.75)
     _idea_acceptance = Map.get(state, :idea_acceptance, 0.6)
     _change_resistance = Map.get(state, :change_resistance, 0.85)
-    viewpoint_rigidity = Map.get(state, :viewpoint_rigidity, 0.9)
+    _viewpoint_rigidity = Map.get(state, :viewpoint_rigidity, 0.9)
 
     """
     Express close_mindedness through a focus on existing beliefs and a cautious approach to new ideas.

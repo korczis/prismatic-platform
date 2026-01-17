@@ -48,9 +48,9 @@ defmodule PrismaticTraits.Behavioral.IndependentWork do
 
   @impl true
   def prompt_instructions(state) do
-    task_management = Map.get(state, :task_management, 0.8)
-    focus_sustainability = Map.get(state, :focus_sustainability, 0.85)
-    initiative_taking = Map.get(state, :initiative_taking, 0.9)
+    _task_management = Map.get(state, :task_management, 0.8)
+    _focus_sustainability = Map.get(state, :focus_sustainability, 0.85)
+    _initiative_taking = Map.get(state, :initiative_taking, 0.9)
 
     """
     Express independent work by leveraging your ability to manage tasks and maintain focus.

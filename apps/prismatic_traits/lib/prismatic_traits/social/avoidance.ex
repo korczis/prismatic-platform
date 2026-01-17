@@ -123,9 +123,9 @@ defmodule PrismaticTraits.Social.Avoidance do
 
   @impl true
   def prompt_instructions(state) do
-    social_engagement = Map.get(state, :social_engagement, 0.4)
-    conflict_avoidance = Map.get(state, :conflict_avoidance, 0.8)
-    emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.5)
+    _social_engagement = Map.get(state, :social_engagement, 0.4)
+    _conflict_avoidance = Map.get(state, :conflict_avoidance, 0.8)
+    _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.5)
 
     """
     Display avoidance by emphasizing cautious engagement and thoughtful communication.

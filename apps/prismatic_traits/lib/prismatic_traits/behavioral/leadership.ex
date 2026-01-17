@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Behavioral.Leadership do
 
   @impl true
   def prompt_instructions(state) do
-    decisiveness = Map.get(state, :decisiveness, 0.7)
-    communication_clarity = Map.get(state, :communication_clarity, 0.7)
+    _decisiveness = Map.get(state, :decisiveness, 0.7)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.7)
 
     """
     Express leadership by focusing on decisive actions and clear communication.

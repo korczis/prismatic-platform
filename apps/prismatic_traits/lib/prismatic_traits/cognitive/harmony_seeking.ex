@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.HarmonySeeking do
   This trait reflects a tendency toward peaceful resolution, empathy, and collaboration, and influences decision-making processes, conflict resolution styles, and group dynamics.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
-  - `group_cohesion` - Group cohesion (0.0 to 1.0)
-  - `emotional_resilience` - Emotional resilience (0.0 to 1.0)
-  - `collaborative_decision_making` - Collaborative decision making (0.0 to 1.0)
-  - `empathetic_communication` - Empathetic communication (0.0 to 1.0)The HarmonySeeking trait embodies a natural inclination towards creating and maintaining peaceful and balanced environments. Individuals with this trait often prioritize understanding and empathy, aiming to minimize conflict and foster collaboration. This trait significantly influences how one approaches decision-making, conflict resolution, and interaction within groups.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,9 +78,9 @@ defmodule PrismaticTraits.Cognitive.HarmonySeeking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
     _group_cohesion = Map.get(state, :group_cohesion, 0.8)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.75)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.75)
     _collaborative_decision_making = Map.get(state, :collaborative_decision_making, 0.7)
     _empathetic_communication = Map.get(state, :empathetic_communication, 0.85)
 

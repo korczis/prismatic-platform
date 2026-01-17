@@ -88,20 +88,6 @@ defmodule PrismaticTraits.Cognitive.Cautiousness do
 
   @impl true
   @doc """
-  Handles the new_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Cautiousness{}
-    iex> event = %{type: :new_information}
-    iex> updated_state = PrismaticTraits.Cognitive.Cautiousness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Cautiousness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -119,8 +105,8 @@ defmodule PrismaticTraits.Cognitive.Cautiousness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.7)
-    attention_to_detail = Map.get(state, :attention_to_detail, 0.6)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.7)
+    _attention_to_detail = Map.get(state, :attention_to_detail, 0.6)
 
     """
     Express cautiousness by prioritizing careful analysis and risk mitigation.

@@ -143,18 +143,6 @@ defmodule PrismaticPerimeterCore.Application do
 
   @impl true
   @spec stop(map() | term()) :: term()
-  @doc """
-  Executes stop.
-
-    iex> PrismaticPerimeterCore.Application.stop(%{})
-    result
-
-    iex> PrismaticPerimeterCore.Application.stop(%{})
-    result
-
-    iex> PrismaticPerimeterCore.Application.stop(%{})
-    result
-  """
   def stop(_state) do
     Logger.info("[PrismaticPerimeterCore] Stopping Prismatic Perimeter Core application")
 

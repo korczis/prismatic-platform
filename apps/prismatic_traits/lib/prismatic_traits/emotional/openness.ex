@@ -124,9 +124,9 @@ defmodule PrismaticTraits.Emotional.Openness do
 
   @impl true
   def prompt_instructions(state) do
-    creative_expression = Map.get(state, :creative_expression, 0.9)
-    emotional_awareness = Map.get(state, :emotional_awareness, 0.85)
-    intellectual_curiosity = Map.get(state, :intellectual_curiosity, 0.8)
+    _creative_expression = Map.get(state, :creative_expression, 0.9)
+    _emotional_awareness = Map.get(state, :emotional_awareness, 0.85)
+    _intellectual_curiosity = Map.get(state, :intellectual_curiosity, 0.8)
     _adaptability = Map.get(state, :adaptability, 0.75)
 
     """

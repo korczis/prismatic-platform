@@ -99,20 +99,6 @@ defmodule PrismaticTraits.Cognitive.NaiveOptimism do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.NaiveOptimism{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.NaiveOptimism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.NaiveOptimism)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -130,7 +116,7 @@ defmodule PrismaticTraits.Cognitive.NaiveOptimism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    positive_thinking = Map.get(state, :positive_thinking, 0.9)
+    _positive_thinking = Map.get(state, :positive_thinking, 0.9)
     _resilience = Map.get(state, :resilience, 0.85)
 
     """

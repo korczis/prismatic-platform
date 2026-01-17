@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalReasoning do
 
   @impl true
   @doc """
-  Handles the complex_problem_solving event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnalyticalReasoning{}
-    iex> event = %{type: :complex_problem_solving}
-    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalReasoning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalReasoning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,10 +120,10 @@ defmodule PrismaticTraits.Cognitive.AnalyticalReasoning do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.8)
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.8)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.75)
     _decision_making = Map.get(state, :decision_making, 0.7)
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
     _structured_communication = Map.get(state, :structured_communication, 0.8)
 
     """

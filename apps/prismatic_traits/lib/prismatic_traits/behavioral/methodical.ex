@@ -125,9 +125,9 @@ defmodule PrismaticTraits.Behavioral.Methodical do
 
   @impl true
   def prompt_instructions(state) do
-    attention_to_detail = Map.get(state, :attention_to_detail, 0.7)
-    organizational_skills = Map.get(state, :organizational_skills, 0.7)
-    systematic_problem_solving = Map.get(state, :systematic_problem_solving, 0.7)
+    _attention_to_detail = Map.get(state, :attention_to_detail, 0.7)
+    _organizational_skills = Map.get(state, :organizational_skills, 0.7)
+    _systematic_problem_solving = Map.get(state, :systematic_problem_solving, 0.7)
     _consistency_in_action = Map.get(state, :consistency_in_action, 0.7)
     _structured_communication = Map.get(state, :structured_communication, 0.7)
 

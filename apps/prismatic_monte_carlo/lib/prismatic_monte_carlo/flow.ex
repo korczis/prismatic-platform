@@ -190,18 +190,6 @@ defmodule PrismaticMonteCarlo.Flow do
   Creates a lazy Flow stream for on-demand sampling.
   """
   @spec stream((non_neg_integer(), map() -> number()), map(), keyword()) :: Flow.t()
-  @doc """
-  Executes stream.
-
-    iex> PrismaticMonteCarlo.Flow.stream(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Flow.stream(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Flow.stream(arg_3, arg_3, arg_3)
-    result
-  """
   def stream(simulation_fn, params \\ %{}, opts \\ []) do
     stages = Keyword.get(opts, :stages, System.schedulers_online())
     max_demand = Keyword.get(opts, :max_demand, 1000)

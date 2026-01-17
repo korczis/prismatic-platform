@@ -50,18 +50,6 @@ defmodule PVM.Scheduler.PriorityQueue do
   Enqueues an instruction with given priority.
   """
   @spec enqueue(t(), PVM.Instruction.t(), priority()) :: t()
-  @doc """
-  Executes enqueue.
-
-    iex> PVM.Scheduler.PriorityQueue.enqueue(arg_1, arg_1, arg_1)
-    result
-
-    iex> PVM.Scheduler.PriorityQueue.enqueue(arg_2, arg_2, arg_2)
-    result
-
-    iex> PVM.Scheduler.PriorityQueue.enqueue(arg_3, arg_3, arg_3)
-    result
-  """
   def enqueue(pq, instruction, priority) do
     queue = Map.get(pq.queues, priority, :queue.new())
     updated_queue = :queue.in({instruction, DateTime.utc_now() |> DateTime.truncate(:second)}, queue)
@@ -78,18 +66,6 @@ defmodule PVM.Scheduler.PriorityQueue do
   Dequeues the highest priority instruction.
   """
   @spec dequeue(t()) :: {{:value, PVM.Instruction.t()}, t()} | {:empty, t()}
-  @doc """
-  Executes dequeue.
-
-    iex> PVM.Scheduler.PriorityQueue.dequeue(arg_1)
-    result
-
-    iex> PVM.Scheduler.PriorityQueue.dequeue(arg_2)
-    result
-
-    iex> PVM.Scheduler.PriorityQueue.dequeue(arg_3)
-    result
-  """
   def dequeue(pq) do
     if is_nil(pq) do
       require Logger
@@ -122,36 +98,12 @@ defmodule PVM.Scheduler.PriorityQueue do
   Gets the current size of the queue.
   """
   @spec size(t()) :: non_neg_integer()
-  @doc """
-  Executes size.
-
-    iex> PVM.Scheduler.PriorityQueue.size(arg_1)
-    result
-
-    iex> PVM.Scheduler.PriorityQueue.size(arg_2)
-    result
-
-    iex> PVM.Scheduler.PriorityQueue.size(arg_3)
-    result
-  """
   def size(pq), do: pq.total_size
 
   @doc """
   Gets priority breakdown.
   """
   @spec priority_breakdown(t()) :: map()
-  @doc """
-  Executes priority breakdown.
-
-    iex> PVM.Scheduler.PriorityQueue.priority_breakdown(arg_1)
-    result
-
-    iex> PVM.Scheduler.PriorityQueue.priority_breakdown(arg_2)
-    result
-
-    iex> PVM.Scheduler.PriorityQueue.priority_breakdown(arg_3)
-    result
-  """
   def priority_breakdown(pq) do
     pq.queues
     |> Enum.map(fn {priority, queue} ->
@@ -164,18 +116,6 @@ defmodule PVM.Scheduler.PriorityQueue do
   Boosts priority of long-waiting tasks.
   """
   @spec boost_waiting_tasks(t()) :: t()
-  @doc """
-  Executes boost waiting tasks.
-
-    iex> PVM.Scheduler.PriorityQueue.boost_waiting_tasks(arg_1)
-    result
-
-    iex> PVM.Scheduler.PriorityQueue.boost_waiting_tasks(arg_2)
-    result
-
-    iex> PVM.Scheduler.PriorityQueue.boost_waiting_tasks(arg_3)
-    result
-  """
   def boost_waiting_tasks(pq) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     age_threshold = 5000  # 5 seconds

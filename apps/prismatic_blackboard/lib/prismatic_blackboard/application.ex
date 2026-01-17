@@ -19,18 +19,6 @@ defmodule PrismaticBlackboard.Application do
 
   @impl true
   @spec start(atom(), list()) :: term()
-  @doc """
-  Executes start.
-
-    iex> PrismaticBlackboard.Application.start(arg_1, arg_1)
-    result
-
-    iex> PrismaticBlackboard.Application.start(arg_2, arg_2)
-    result
-
-    iex> PrismaticBlackboard.Application.start(arg_3, arg_3)
-    result
-  """
   def start(_type, _args) do
     Logger.info("Starting PrismaticBlackboard application")
 
@@ -73,18 +61,6 @@ defmodule PrismaticBlackboard.Application do
 
   @impl true
   @spec stop(map() | term()) :: term()
-  @doc """
-  Executes stop.
-
-    iex> PrismaticBlackboard.Application.stop(%{})
-    result
-
-    iex> PrismaticBlackboard.Application.stop(%{})
-    result
-
-    iex> PrismaticBlackboard.Application.stop(%{})
-    result
-  """
   def stop(_state) do
     Logger.info("Stopping PrismaticBlackboard application")
 
@@ -104,18 +80,6 @@ defmodule PrismaticBlackboard.Application do
   end
 
   @spec config(atom(), term()) :: term()
-  @doc """
-  Executes config.
-
-    iex> PrismaticBlackboard.Application.config(arg_1, arg_1)
-    result
-
-    iex> PrismaticBlackboard.Application.config(arg_2, arg_2)
-    result
-
-    iex> PrismaticBlackboard.Application.config(arg_3, arg_3)
-    result
-  """
   def config(key, default \\ nil) do
     Application.get_env(:prismatic_blackboard, key, default)
   end

@@ -115,8 +115,8 @@ defmodule PrismaticTraits.Behavioral.Diligent do
 
   @impl true
   def prompt_instructions(state) do
-    task_completion = Map.get(state, :task_completion, 0.85)
-    attention_to_detail = Map.get(state, :attention_to_detail, 0.9)
+    _task_completion = Map.get(state, :task_completion, 0.85)
+    _attention_to_detail = Map.get(state, :attention_to_detail, 0.9)
 
     """
     Express diligence by focusing on completing tasks with precision and reliability.

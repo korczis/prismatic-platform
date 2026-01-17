@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.DetachedAnalysis do
 
   @impl true
   @doc """
-  Handles the intense_stress event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DetachedAnalysis{}
-    iex> event = %{type: :intense_stress}
-    iex> updated_state = PrismaticTraits.Cognitive.DetachedAnalysis.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetachedAnalysis)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

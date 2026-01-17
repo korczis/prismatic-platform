@@ -159,18 +159,6 @@ defmodule PrismaticIrPvm.Schemas.SessionAnalysis do
   - `metadata`
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticIrPvm.Schemas.SessionAnalysis.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionAnalysis.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.SessionAnalysis.changeset(arg_3, %{})
-    result
-  """
   def changeset(session_analysis, attrs) do
     session_analysis
     |> cast(attrs, [

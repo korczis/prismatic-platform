@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.DeepThinking do
 
   @impl true
   @doc """
-  Handles the complex_problem_encountered event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DeepThinking{}
-    iex> event = %{type: :complex_problem_encountered}
-    iex> updated_state = PrismaticTraits.Cognitive.DeepThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeepThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,8 +119,8 @@ defmodule PrismaticTraits.Cognitive.DeepThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    analytical_depth = Map.get(state, :analytical_depth, 0.7)
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.6)
+    _analytical_depth = Map.get(state, :analytical_depth, 0.7)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.6)
 
     """
     Express deep thinking by focusing on abstract concepts and patterns.

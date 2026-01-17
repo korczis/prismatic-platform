@@ -122,8 +122,8 @@ defmodule PrismaticTraits.Communicative.ClearCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    articulation_clarity = Map.get(state, :articulation_clarity, 0.7)
-    listening_efficiency = Map.get(state, :listening_efficiency, 0.7)
+    _articulation_clarity = Map.get(state, :articulation_clarity, 0.7)
+    _listening_efficiency = Map.get(state, :listening_efficiency, 0.7)
     _adaptability_in_communication = Map.get(state, :adaptability_in_communication, 0.7)
     _emotional_balance = Map.get(state, :emotional_balance, 0.7)
 

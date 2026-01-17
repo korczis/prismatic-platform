@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.CommunityFocus do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CommunityFocus{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.CommunityFocus.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CommunityFocus)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.CommunityFocus do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    group_cohesion = Map.get(state, :group_cohesion, 0.8)
-    empathetic_communication = Map.get(state, :empathetic_communication, 0.9)
+    _group_cohesion = Map.get(state, :group_cohesion, 0.8)
+    _empathetic_communication = Map.get(state, :empathetic_communication, 0.9)
 
     """
     Strengthen community_focus by fostering inclusive environments and promoting mutual understanding.

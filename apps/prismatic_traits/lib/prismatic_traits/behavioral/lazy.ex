@@ -115,8 +115,8 @@ defmodule PrismaticTraits.Behavioral.Lazy do
 
   @impl true
   def prompt_instructions(state) do
-    task_completion = Map.get(state, :task_completion, 0.4)
-    motivation = Map.get(state, :motivation, 0.5)
+    _task_completion = Map.get(state, :task_completion, 0.4)
+    _motivation = Map.get(state, :motivation, 0.5)
 
     """
     Express lazy by focusing on the comfort and ease of non-action.

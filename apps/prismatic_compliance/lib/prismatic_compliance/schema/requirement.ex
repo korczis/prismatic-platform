@@ -79,18 +79,6 @@ defmodule PrismaticCompliance.Schema.Requirement do
 
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> PrismaticCompliance.Schema.Requirement.new(%{})
-    result
-
-    iex> PrismaticCompliance.Schema.Requirement.new(%{})
-    result
-
-    iex> PrismaticCompliance.Schema.Requirement.new(%{})
-    result
-  """
   def new(attrs) do
     controls =
       Keyword.get(attrs, :controls, [])
@@ -114,18 +102,6 @@ defmodule PrismaticCompliance.Schema.Requirement do
 
   """
   @spec control_count(t()) :: non_neg_integer()
-  @doc """
-  Executes control count.
-
-    iex> PrismaticCompliance.Schema.Requirement.control_count(%nil{})
-    result
-
-    iex> PrismaticCompliance.Schema.Requirement.control_count(%nil{})
-    result
-
-    iex> PrismaticCompliance.Schema.Requirement.control_count(%nil{})
-    result
-  """
   def control_count(%__MODULE__{controls: controls}) do
     length(controls)
   end
@@ -154,18 +130,6 @@ defmodule PrismaticCompliance.Schema.Requirement do
 
   """
   @spec satisfied_controls(t(), [map()]) :: [Control.t()]
-  @doc """
-  Executes satisfied controls.
-
-    iex> PrismaticCompliance.Schema.Requirement.satisfied_controls(%nil{}, "id_1")
-    result
-
-    iex> PrismaticCompliance.Schema.Requirement.satisfied_controls(%nil{}, "id_2")
-    result
-
-    iex> PrismaticCompliance.Schema.Requirement.satisfied_controls(%nil{}, "id_3")
-    result
-  """
   def satisfied_controls(%__MODULE__{controls: controls}, evidence) do
     Enum.filter(controls, &Control.satisfied_by?(&1, evidence))
   end
@@ -180,18 +144,6 @@ defmodule PrismaticCompliance.Schema.Requirement do
 
   """
   @spec compliance_score(t(), [map()]) :: float()
-  @doc """
-  Executes compliance score.
-
-    iex> PrismaticCompliance.Schema.Requirement.compliance_score(%nil{}, "id_1")
-    result
-
-    iex> PrismaticCompliance.Schema.Requirement.compliance_score(%nil{}, "id_2")
-    result
-
-    iex> PrismaticCompliance.Schema.Requirement.compliance_score(%nil{}, "id_3")
-    result
-  """
   def compliance_score(%__MODULE__{controls: controls}, evidence) do
     if Enum.empty?(controls) do
       0.0

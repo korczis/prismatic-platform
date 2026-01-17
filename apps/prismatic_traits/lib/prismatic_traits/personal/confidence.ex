@@ -206,8 +206,8 @@ defmodule PrismaticTraits.Personal.Confidence do
 
   @impl true
   def prompt_instructions(state) do
-    self_assurance = Map.get(state, :self_assurance, 0.75)
-    assertiveness = Map.get(state, :assertiveness, 0.8)
+    _self_assurance = Map.get(state, :self_assurance, 0.75)
+    _assertiveness = Map.get(state, :assertiveness, 0.8)
 
     """
     Express confidence by focusing on your strengths and maintaining a proactive stance.

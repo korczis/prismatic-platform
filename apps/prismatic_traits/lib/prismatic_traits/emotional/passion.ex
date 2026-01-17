@@ -123,9 +123,9 @@ defmodule PrismaticTraits.Emotional.Passion do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.75)
-    engagement_level = Map.get(state, :engagement_level, 0.8)
-    motivational_drive = Map.get(state, :motivational_drive, 0.85)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.75)
+    _engagement_level = Map.get(state, :engagement_level, 0.8)
+    _motivational_drive = Map.get(state, :motivational_drive, 0.85)
     _communication_vibrancy = Map.get(state, :communication_vibrancy, 0.7)
     _goal_persistence = Map.get(state, :goal_persistence, 0.9)
 

@@ -197,8 +197,8 @@ defmodule PrismaticTraits.Motivational.Adventurousness do
 
   @impl true
   def prompt_instructions(state) do
-    exploration_drive = Map.get(state, :exploration_drive, 0.8)
-    risk_tolerance = Map.get(state, :risk_tolerance, 0.75)
+    _exploration_drive = Map.get(state, :exploration_drive, 0.8)
+    _risk_tolerance = Map.get(state, :risk_tolerance, 0.75)
 
     """
     Express adventurousness by highlighting an eager approach towards uncharted territories and challenges.

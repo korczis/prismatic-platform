@@ -107,20 +107,6 @@ defmodule PrismaticTraits.Cognitive.SelfCenteredness do
 
   @impl true
   @doc """
-  Handles the personal_success event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SelfCenteredness{}
-    iex> event = %{type: :personal_success}
-    iex> updated_state = PrismaticTraits.Cognitive.SelfCenteredness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfCenteredness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -138,8 +124,8 @@ defmodule PrismaticTraits.Cognitive.SelfCenteredness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
-    communication_style = Map.get(state, :communication_style, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.8)
+    _communication_style = Map.get(state, :communication_style, 0.7)
     _relationship_management = Map.get(state, :relationship_management, 0.6)
 
     """

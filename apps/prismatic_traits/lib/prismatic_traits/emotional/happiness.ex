@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.Happiness do
 
   @impl true
   def prompt_instructions(state) do
-    joy_level = Map.get(state, :joy_level, 0.8)
-    optimism_index = Map.get(state, :optimism_index, 0.75)
+    _joy_level = Map.get(state, :joy_level, 0.8)
+    _optimism_index = Map.get(state, :optimism_index, 0.75)
 
     """
     Express happiness by focusing on positivity and connection.

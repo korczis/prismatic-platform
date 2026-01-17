@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.AnxietyProne do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnxietyProne{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.AnxietyProne.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxietyProne)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

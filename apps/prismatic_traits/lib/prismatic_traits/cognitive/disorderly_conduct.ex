@@ -99,20 +99,6 @@ defmodule PrismaticTraits.Cognitive.DisorderlyConduct do
 
   @impl true
   @doc """
-  Handles the unexpected_outcome event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DisorderlyConduct{}
-    iex> event = %{type: :unexpected_outcome}
-    iex> updated_state = PrismaticTraits.Cognitive.DisorderlyConduct.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DisorderlyConduct)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

@@ -407,18 +407,6 @@ defmodule PrismaticStorageCore.Traits.Storable do
                       clear: 2
 
   @spec associated_types(module()) :: map()
-  @doc """
-  Executes associated types.
-
-    iex> PrismaticStorageCore.Traits.Storable.associated_types(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Traits.Storable.associated_types(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Traits.Storable.associated_types(arg_3)
-    result
-  """
   def associated_types(_adapter_module) do
     %{
       adapter: :term,
@@ -429,18 +417,6 @@ defmodule PrismaticStorageCore.Traits.Storable do
   end
 
   @spec associated_constants(module()) :: map()
-  @doc """
-  Executes associated constants.
-
-    iex> PrismaticStorageCore.Traits.Storable.associated_constants(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Traits.Storable.associated_constants(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Traits.Storable.associated_constants(arg_3)
-    result
-  """
   def associated_constants(_adapter_module) do
     %{
       max_key_size: 255,

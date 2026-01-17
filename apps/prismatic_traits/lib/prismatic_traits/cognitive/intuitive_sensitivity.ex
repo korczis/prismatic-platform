@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.IntuitiveSensitivity do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.IntuitiveSensitivity{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.IntuitiveSensitivity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntuitiveSensitivity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,9 +119,9 @@ defmodule PrismaticTraits.Cognitive.IntuitiveSensitivity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
-    abstract_thinking = Map.get(state, :abstract_thinking, 0.75)
-    empathetic_response = Map.get(state, :empathetic_response, 0.85)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
+    _abstract_thinking = Map.get(state, :abstract_thinking, 0.75)
+    _empathetic_response = Map.get(state, :empathetic_response, 0.85)
 
     """
     Express your intuitive sensitivity by emphasizing nuanced communication and abstract concepts.

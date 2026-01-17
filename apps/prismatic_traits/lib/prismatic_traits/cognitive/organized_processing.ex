@@ -106,20 +106,6 @@ defmodule PrismaticTraits.Cognitive.OrganizedProcessing do
 
   @impl true
   @doc """
-  Handles the task_completion event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.OrganizedProcessing{}
-    iex> event = %{type: :task_completion}
-    iex> updated_state = PrismaticTraits.Cognitive.OrganizedProcessing.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OrganizedProcessing)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -137,10 +123,10 @@ defmodule PrismaticTraits.Cognitive.OrganizedProcessing do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    strategic_decision_making = Map.get(state, :strategic_decision_making, 0.8)
-    logical_analysis = Map.get(state, :logical_analysis, 0.75)
+    _strategic_decision_making = Map.get(state, :strategic_decision_making, 0.8)
+    _logical_analysis = Map.get(state, :logical_analysis, 0.75)
     _systematic_problem_solving = Map.get(state, :systematic_problem_solving, 0.7)
-    coherent_communication = Map.get(state, :coherent_communication, 0.85)
+    _coherent_communication = Map.get(state, :coherent_communication, 0.85)
     _structured_thinking = Map.get(state, :structured_thinking, 0.9)
 
     """

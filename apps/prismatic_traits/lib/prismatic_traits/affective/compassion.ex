@@ -208,9 +208,9 @@ defmodule PrismaticTraits.Affective.Compassion do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_sensitivity = Map.get(state, :emotional_sensitivity, 0.8)
+    _emotional_sensitivity = Map.get(state, :emotional_sensitivity, 0.8)
     _empathetic_responsiveness = Map.get(state, :empathetic_responsiveness, 0.85)
-    patience_level = Map.get(state, :patience_level, 0.75)
+    _patience_level = Map.get(state, :patience_level, 0.75)
     _conflict_mediation = Map.get(state, :conflict_mediation, 0.7)
 
     """

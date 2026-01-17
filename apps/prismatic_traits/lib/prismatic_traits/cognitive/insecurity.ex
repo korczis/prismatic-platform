@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Insecurity do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Insecurity{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Insecurity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Insecurity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Insecurity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    self_doubt = Map.get(state, :self_doubt, 0.8)
-    need_for_validation = Map.get(state, :need_for_validation, 0.75)
+    _self_doubt = Map.get(state, :self_doubt, 0.8)
+    _need_for_validation = Map.get(state, :need_for_validation, 0.75)
     _fear_of_failure = Map.get(state, :fear_of_failure, 0.85)
     _social_anxiety = Map.get(state, :social_anxiety, 0.7)
     _overthinking = Map.get(state, :overthinking, 0.9)

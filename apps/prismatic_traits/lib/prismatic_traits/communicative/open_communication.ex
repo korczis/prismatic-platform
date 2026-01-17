@@ -124,11 +124,11 @@ defmodule PrismaticTraits.Communicative.OpenCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    dialogue_openness = Map.get(state, :dialogue_openness, 0.8)
-    active_listening = Map.get(state, :active_listening, 0.85)
+    _dialogue_openness = Map.get(state, :dialogue_openness, 0.8)
+    _active_listening = Map.get(state, :active_listening, 0.85)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
-    transparency_in_communication = Map.get(state, :transparency_in_communication, 0.8)
-    empathetic_engagement = Map.get(state, :empathetic_engagement, 0.9)
+    _transparency_in_communication = Map.get(state, :transparency_in_communication, 0.8)
+    _empathetic_engagement = Map.get(state, :empathetic_engagement, 0.9)
 
     """
     Express open communication by prioritizing clarity and mutual understanding.

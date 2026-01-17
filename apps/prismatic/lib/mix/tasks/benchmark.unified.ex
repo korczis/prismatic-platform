@@ -294,7 +294,8 @@ defmodule Mix.Tasks.Benchmark.Unified do
         fn benchmark ->
           run_single_benchmark(benchmark, opts, output_dir)
         end,
-        timeout: :infinity,
+        # Use bounded timeout (30 minutes per benchmark) instead of :infinity
+        timeout: 1_800_000,
         max_concurrency: System.schedulers_online()
       )
       |> Enum.map(fn {:ok, result} -> result end)

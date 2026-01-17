@@ -53,18 +53,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BlockchainCom do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -75,18 +63,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BlockchainCom do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -110,18 +86,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BlockchainCom do
   Get address information.
   """
   @spec get_address(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets address given address and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_address(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_address(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_address(arg_3, %{})
-    {:ok, result}
-  """
   def get_address(address, state) do
     url = "#{state.base_url}/rawaddr/#{address}"
     get_request(url, state)
@@ -131,18 +95,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BlockchainCom do
   Get address balance only.
   """
   @spec get_balance(String.t(), state()) :: {:ok, integer()} | {:error, term()}
-  @doc """
-  Gets balance given address and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_balance(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_balance(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_balance(arg_3, %{})
-    {:ok, result}
-  """
   def get_balance(address, state) do
     url = "#{state.base_url}/balance?active=#{address}"
 
@@ -160,18 +112,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BlockchainCom do
   Get transaction details.
   """
   @spec get_transaction(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets transaction given tx hash and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_transaction(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_transaction(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_transaction(arg_3, %{})
-    {:ok, result}
-  """
   def get_transaction(tx_hash, state) do
     url = "#{state.base_url}/rawtx/#{tx_hash}"
     get_request(url, state)
@@ -181,18 +121,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BlockchainCom do
   Get block information.
   """
   @spec get_block(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets block given block hash and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_block(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_block(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_block(arg_3, %{})
-    {:ok, result}
-  """
   def get_block(block_hash, state) do
     url = "#{state.base_url}/rawblock/#{block_hash}"
     get_request(url, state)
@@ -202,18 +130,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BlockchainCom do
   Get unspent outputs for an address.
   """
   @spec get_unspent(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets unspent given address and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_unspent(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_unspent(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BlockchainCom.get_unspent(arg_3, %{})
-    {:ok, result}
-  """
   def get_unspent(address, state) do
     url = "#{state.base_url}/unspent?active=#{address}"
     get_request(url, state)

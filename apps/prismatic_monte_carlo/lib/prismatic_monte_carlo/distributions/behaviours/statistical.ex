@@ -273,18 +273,6 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Statistical do
   Default std_dev implementation.
   """
   @spec default_std_dev(module(), distribution()) :: float()
-  @doc """
-  Executes default std dev.
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_std_dev(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_std_dev(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_std_dev(arg_3, arg_3)
-    result
-  """
   def default_std_dev(module, distribution) do
     :math.sqrt(module.variance(distribution))
   end
@@ -295,18 +283,6 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Statistical do
   This is a numerical fallback when closed-form is unavailable.
   """
   @spec default_quantile(module(), distribution(), probability(), keyword()) :: point()
-  @doc """
-  Executes default quantile.
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(arg_1, arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(arg_2, arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_quantile(arg_3, arg_3, arg_3, arg_3)
-    result
-  """
   def default_quantile(module, distribution, p, opts \\ []) do
     tolerance = Keyword.get(opts, :tolerance, 1.0e-10)
     max_iterations = Keyword.get(opts, :max_iterations, 100)
@@ -340,18 +316,6 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Statistical do
   Default central moment implementation using raw moments.
   """
   @spec default_central_moment(module(), distribution(), order()) :: float()
-  @doc """
-  Executes default central moment.
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_central_moment(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_central_moment(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_central_moment(arg_3, arg_3, arg_3)
-    result
-  """
   def default_central_moment(module, distribution, k) do
     mu = module.mean(distribution)
 
@@ -368,18 +332,6 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Statistical do
   Default skewness implementation.
   """
   @spec default_skewness(module(), distribution()) :: float()
-  @doc """
-  Executes default skewness.
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_skewness(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_skewness(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_skewness(arg_3, arg_3)
-    result
-  """
   def default_skewness(module, distribution) do
     mu3 = default_central_moment(module, distribution, 3)
     sigma = default_std_dev(module, distribution)
@@ -390,18 +342,6 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Statistical do
   Default kurtosis implementation.
   """
   @spec default_kurtosis(module(), distribution()) :: float()
-  @doc """
-  Executes default kurtosis.
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_kurtosis(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_kurtosis(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.default_kurtosis(arg_3, arg_3)
-    result
-  """
   def default_kurtosis(module, distribution) do
     mu4 = default_central_moment(module, distribution, 4)
     sigma = default_std_dev(module, distribution)
@@ -412,18 +352,6 @@ defmodule PrismaticMonteCarlo.Distributions.Behaviours.Statistical do
   Numerical entropy estimation using Monte Carlo integration.
   """
   @spec numerical_entropy(module(), distribution(), keyword()) :: float()
-  @doc """
-  Executes numerical entropy.
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.numerical_entropy(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.numerical_entropy(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Behaviours.Statistical.numerical_entropy(arg_3, arg_3, arg_3)
-    result
-  """
   def numerical_entropy(module, distribution, opts \\ []) do
     samples = Keyword.get(opts, :samples, 10_000)
     {lower, upper} = module.support(distribution)

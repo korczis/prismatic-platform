@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.SystematicPlanning do
 
   @impl true
   @doc """
-  Handles the increased_resources event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SystematicPlanning{}
-    iex> event = %{type: :increased_resources}
-    iex> updated_state = PrismaticTraits.Cognitive.SystematicPlanning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SystematicPlanning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,9 +119,9 @@ defmodule PrismaticTraits.Cognitive.SystematicPlanning do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.85)
+    _goal_setting = Map.get(state, :goal_setting, 0.85)
     _problem_solving = Map.get(state, :problem_solving, 0.80)
-    strategic_thinking = Map.get(state, :strategic_thinking, 0.75)
+    _strategic_thinking = Map.get(state, :strategic_thinking, 0.75)
     _time_management = Map.get(state, :time_management, 0.70)
     _decision_making = Map.get(state, :decision_making, 0.78)
 

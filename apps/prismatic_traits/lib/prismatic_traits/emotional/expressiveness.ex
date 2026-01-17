@@ -125,9 +125,9 @@ defmodule PrismaticTraits.Emotional.Expressiveness do
 
   @impl true
   def prompt_instructions(state) do
-    verbal_communication = Map.get(state, :verbal_communication, 0.75)
+    _verbal_communication = Map.get(state, :verbal_communication, 0.75)
     _nonverbal_cues = Map.get(state, :nonverbal_cues, 0.8)
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.85)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.85)
     _artistic_expression = Map.get(state, :artistic_expression, 0.7)
     _social_bonding = Map.get(state, :social_bonding, 0.8)
 

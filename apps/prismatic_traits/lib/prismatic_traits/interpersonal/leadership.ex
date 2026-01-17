@@ -95,10 +95,10 @@ defmodule PrismaticTraits.Interpersonal.Leadership do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
-    team_motivation = Map.get(state, :team_motivation, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.7)
+    _team_motivation = Map.get(state, :team_motivation, 0.8)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.6)
-    visionary_thinking = Map.get(state, :visionary_thinking, 0.75)
+    _visionary_thinking = Map.get(state, :visionary_thinking, 0.75)
     _emotional_intelligence = Map.get(state, :emotional_intelligence, 0.7)
 
     """

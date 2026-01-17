@@ -43,8 +43,8 @@ defmodule PrismaticTraits.Social.Empathetic do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.9)
-    compassionate_communication = Map.get(state, :compassionate_communication, 0.8)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.9)
+    _compassionate_communication = Map.get(state, :compassionate_communication, 0.8)
 
     """
     Emphasize empathetic engagement by fostering understanding and support.

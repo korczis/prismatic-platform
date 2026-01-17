@@ -52,8 +52,9 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
   require Logger
 
   alias PrismaticOsintSources.Adapters.Czech.Ares
-  alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
-  alias PrismaticOsintSources.Adapters.Universal.EmailIntelligence
+  # Aliases for future integration
+  # alias PrismaticOsintSources.Adapters.UK.CompaniesHouse
+  # alias PrismaticOsintSources.Adapters.Universal.EmailIntelligence
 
   # Cache configuration
   @cache_table :company_resolution_cache
@@ -243,7 +244,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
 
               {:ok, fused_result}
             else
-              Logger.warn("Company resolution below confidence threshold", %{
+              Logger.warning("Company resolution below confidence threshold", %{
                 domain: domain,
                 confidence: fused_result.confidence,
                 threshold: confidence_threshold
@@ -304,7 +305,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
       end
     rescue
       exit_reason ->
-        Logger.warn("Some resolution tasks timed out", %{reason: exit_reason})
+        Logger.warning("Some resolution tasks timed out", %{reason: exit_reason})
         # Get partial results from completed tasks
         partial_results =
           tasks
@@ -324,7 +325,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
     end
   end
 
-  defp resolve_from_source(domain, source, timeout) do
+  defp resolve_from_source(domain, source, _timeout) do
     Logger.debug("Resolving from source", %{domain: domain, source: source})
 
     case source do
@@ -347,7 +348,7 @@ defmodule PrismaticVisitorIntelligence.Fingerprinting.CompanyResolver do
         resolve_from_linkedin(domain)
 
       _ ->
-        Logger.warn("Unknown source", %{source: source})
+        Logger.warning("Unknown source", %{source: source})
         {:error, :unknown_source}
     end
   end

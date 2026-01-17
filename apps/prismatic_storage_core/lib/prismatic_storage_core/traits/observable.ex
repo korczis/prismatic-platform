@@ -168,18 +168,6 @@ defmodule PrismaticStorageCore.Traits.Observable do
   @optional_callbacks unsubscribe: 2
 
   @spec associated_types(module()) :: map()
-  @doc """
-  Executes associated types.
-
-    iex> PrismaticStorageCore.Traits.Observable.associated_types(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Traits.Observable.associated_types(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Traits.Observable.associated_types(arg_3)
-    result
-  """
   def associated_types(_adapter_module) do
     %{
       event_type: :atom,
@@ -190,18 +178,6 @@ defmodule PrismaticStorageCore.Traits.Observable do
   end
 
   @spec associated_constants(module()) :: map()
-  @doc """
-  Executes associated constants.
-
-    iex> PrismaticStorageCore.Traits.Observable.associated_constants(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Traits.Observable.associated_constants(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Traits.Observable.associated_constants(arg_3)
-    result
-  """
   def associated_constants(_adapter_module) do
     %{
       supported_events: [:put, :get, :delete, :query, :transaction],

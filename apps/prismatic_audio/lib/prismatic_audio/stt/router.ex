@@ -35,18 +35,6 @@ defmodule PrismaticAudio.STT.Router do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link given opts.
-
-    iex> PrismaticAudio.STT.Router.start_link([])
-    result
-
-    iex> PrismaticAudio.STT.Router.start_link([])
-    result
-
-    iex> PrismaticAudio.STT.Router.start_link([])
-    result
-  """
   def start_link(opts) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -100,18 +88,6 @@ defmodule PrismaticAudio.STT.Router do
 
   @impl true
   @spec handle_continue(term(), term()) :: term()
-  @doc """
-  Handles continue given state.
-
-    iex> PrismaticAudio.STT.Router.handle_continue(:value, %{})
-    result
-
-    iex> PrismaticAudio.STT.Router.handle_continue(:value, %{})
-    result
-
-    iex> PrismaticAudio.STT.Router.handle_continue(:value, %{})
-    result
-  """
   def handle_continue(:initial_health_check, state) do
     new_state = perform_health_checks(state)
     {:noreply, new_state}
@@ -148,18 +124,6 @@ defmodule PrismaticAudio.STT.Router do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticAudio.STT.Router.handle_info(:value, %{})
-    result
-
-    iex> PrismaticAudio.STT.Router.handle_info(:value, %{})
-    result
-
-    iex> PrismaticAudio.STT.Router.handle_info(:value, %{})
-    result
-  """
   def handle_info(:health_check, state) do
     new_state = perform_health_checks(state)
     Process.send_after(self(), :health_check, @health_check_interval)

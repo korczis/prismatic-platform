@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Behavioral.Procrastinative do
 
   @impl true
   def prompt_instructions(state) do
-    task_initiation = Map.get(state, :task_initiation, 0.5)
-    time_management = Map.get(state, :time_management, 0.4)
+    _task_initiation = Map.get(state, :task_initiation, 0.5)
+    _time_management = Map.get(state, :time_management, 0.4)
     _decision_making = Map.get(state, :decision_making, 0.6)
 
     """

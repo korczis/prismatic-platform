@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BingVisualSearch do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("BING_SEARCH_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BingVisualSearch do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BingVisualSearch do
   Perform visual search on image URL.
   """
   @spec visual_search(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes visual search.
-
-    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.visual_search("https://example.com/1", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.visual_search("https://example.com/2", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BingVisualSearch.visual_search("https://example.com/3", %{})
-    result
-  """
   def visual_search(image_url, state) do
     # Bing Visual Search uses form data with knowledgeRequest
     knowledge_request = %{

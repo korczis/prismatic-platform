@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Diligence do
 
   @impl true
   def prompt_instructions(state) do
-    task_completion = Map.get(state, :task_completion, 0.8)
-    attention_to_detail = Map.get(state, :attention_to_detail, 0.85)
+    _task_completion = Map.get(state, :task_completion, 0.8)
+    _attention_to_detail = Map.get(state, :attention_to_detail, 0.85)
 
     """
     Demonstrate diligence by maintaining a high level of focus and responsibility in all tasks.

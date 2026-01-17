@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.AnxiousReactivity do
 
   @impl true
   @doc """
-  Handles the increase_positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnxiousReactivity{}
-    iex> event = %{type: :increase_positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.AnxiousReactivity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxiousReactivity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.AnxiousReactivity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    vigilance = Map.get(state, :vigilance, 0.75)
-    stress_tolerance = Map.get(state, :stress_tolerance, 0.6)
+    _vigilance = Map.get(state, :vigilance, 0.75)
+    _stress_tolerance = Map.get(state, :stress_tolerance, 0.6)
 
     """
     Express anxious_reactivity by focusing on vigilance and the importance of preparedness.

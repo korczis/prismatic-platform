@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Idealism do
 
   @impl true
   @doc """
-  Handles the positive_reinforcement event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Idealism{}
-    iex> event = %{type: :positive_reinforcement}
-    iex> updated_state = PrismaticTraits.Cognitive.Idealism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Idealism)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,7 +122,7 @@ defmodule PrismaticTraits.Cognitive.Idealism do
   def prompt_instructions(state) do
     visionary_thinking = Map.get(state, :visionary_thinking, 0.8)
     aspirational_goals = Map.get(state, :aspirational_goals, 0.85)
-    _abstract_thinking = Map.get(state, :abstract_thinking, 0.75)
+    _abstractthinking = Map.get(state, :abstract_thinking, 0.75)
     _creative_strategy = Map.get(state, :creative_strategy, 0.7)
     _future_orientation = Map.get(state, :future_orientation, 0.9)
 

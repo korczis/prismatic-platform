@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.GoalOrientation do
 
   @impl true
   def prompt_instructions(state) do
-    focus_intensity = Map.get(state, :focus_intensity, 0.8)
-    strategic_clarity = Map.get(state, :strategic_clarity, 0.75)
+    _focus_intensity = Map.get(state, :focus_intensity, 0.8)
+    _strategic_clarity = Map.get(state, :strategic_clarity, 0.75)
 
     """
     Express goal_orientation by setting clear objectives and articulating strategies.

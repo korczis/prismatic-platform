@@ -109,8 +109,8 @@ defmodule PrismaticTraits.Communicative.AssertiveCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    self_expression = Map.get(state, :self_expression, 0.75)
-    clarity_in_communication = Map.get(state, :clarity_in_communication, 0.9)
+    _self_expression = Map.get(state, :self_expression, 0.75)
+    _clarity_in_communication = Map.get(state, :clarity_in_communication, 0.9)
     _negotiation_skills = Map.get(state, :negotiation_skills, 0.7)
 
     """

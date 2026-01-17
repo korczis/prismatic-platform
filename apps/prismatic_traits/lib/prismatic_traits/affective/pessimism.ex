@@ -204,8 +204,8 @@ defmodule PrismaticTraits.Affective.Pessimism do
 
   @impl true
   def prompt_instructions(state) do
-    risk_aversion = Map.get(state, :risk_aversion, 0.8)
-    negative_bias = Map.get(state, :negative_bias, 0.75)
+    _risk_aversion = Map.get(state, :risk_aversion, 0.8)
+    _negative_bias = Map.get(state, :negative_bias, 0.75)
 
     """
     Express pessimism by focusing on potential risks and negative outcomes.

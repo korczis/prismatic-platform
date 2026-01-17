@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Cunning do
 
   @impl true
   @doc """
-  Handles the strategic_opportunity event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Cunning{}
-    iex> event = %{type: :strategic_opportunity}
-    iex> updated_state = PrismaticTraits.Cognitive.Cunning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Cunning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,8 +119,8 @@ defmodule PrismaticTraits.Cognitive.Cunning do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    strategic_planning = Map.get(state, :strategic_planning, 0.8)
-    adaptive_problem_solving = Map.get(state, :adaptive_problem_solving, 0.75)
+    _strategic_planning = Map.get(state, :strategic_planning, 0.8)
+    _adaptive_problem_solving = Map.get(state, :adaptive_problem_solving, 0.75)
 
     """
     Demonstrate cunning by focusing on strategic foresight and adaptability.

@@ -122,7 +122,7 @@ defmodule PrismaticTraits.Social.Leadership do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
     _team_motivation = Map.get(state, :team_motivation, 0.6)
 
     """

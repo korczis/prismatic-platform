@@ -28,18 +28,6 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
   Extracts comprehensive features from an OSINT entity.
   """
   @spec extract_features(entity()) :: features()
-  @doc """
-  Executes extract features.
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.extract_features(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.extract_features(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.extract_features(arg_3)
-    result
-  """
   def extract_features(entity) do
     %{
       threat_indicators: extract_threat_indicators(entity),
@@ -54,18 +42,6 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
   Extracts threat indicators from an entity.
   """
   @spec extract_threat_indicators(entity()) :: map()
-  @doc """
-  Executes extract threat indicators.
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.extract_threat_indicators(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.extract_threat_indicators(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.extract_threat_indicators(arg_3)
-    result
-  """
   def extract_threat_indicators(entity) do
     %{
       malicious_domains: detect_malicious_domains(entity),
@@ -80,18 +56,6 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
   Calculates relationship score based on entity connections.
   """
   @spec calculate_relationship_score(entity()) :: float()
-  @doc """
-  Calculates relationship score given entity.
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.calculate_relationship_score(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.calculate_relationship_score(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.calculate_relationship_score(arg_3)
-    result
-  """
   def calculate_relationship_score(entity) do
     connections = Map.get(entity, :connections, [])
 
@@ -107,18 +71,6 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
   Analyzes temporal patterns in entity activity.
   """
   @spec analyze_temporal_patterns(entity()) :: map()
-  @doc """
-  Executes analyze temporal patterns.
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.analyze_temporal_patterns(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.analyze_temporal_patterns(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.analyze_temporal_patterns(arg_3)
-    result
-  """
   def analyze_temporal_patterns(entity) do
     timestamps = extract_timestamps(entity)
 
@@ -135,18 +87,6 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
   Computes overall confidence score for the extracted features.
   """
   @spec compute_confidence(entity()) :: float()
-  @doc """
-  Computes confidence given entity.
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.compute_confidence(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.compute_confidence(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.compute_confidence(arg_3)
-    result
-  """
   def compute_confidence(entity) do
     factors = [
       source_reliability_factor(entity),
@@ -178,18 +118,6 @@ defmodule PrismaticOsintSources.Features.EntityExtractor do
   Extracts behavioral signatures from entity patterns.
   """
   @spec extract_behavioral_signatures(entity()) :: list()
-  @doc """
-  Executes extract behavioral signatures.
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.extract_behavioral_signatures(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.extract_behavioral_signatures(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Features.EntityExtractor.extract_behavioral_signatures(arg_3)
-    result
-  """
   def extract_behavioral_signatures(entity) do
     signatures = []
 

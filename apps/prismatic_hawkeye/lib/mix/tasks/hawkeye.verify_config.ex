@@ -31,18 +31,6 @@ defmodule Mix.Tasks.Hawkeye.VerifyConfig do
 
   @impl Mix.Task
   @spec run(list()) :: term()
-  @doc """
-  Executes run.
-
-    iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_1)
-    result
-
-    iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_2)
-    result
-
-    iex> Mix.Tasks.Hawkeye.VerifyConfig.run(arg_3)
-    result
-  """
   def run(args) do
     {opts, _argv, _errors} = OptionParser.parse(args,
       switches: [env: :string],
@@ -132,7 +120,7 @@ defmodule Mix.Tasks.Hawkeye.VerifyConfig do
         %{
           status: :ok,
           message: "Database configuration found",
-          details: "Host: #{config[:hostname] || "default"}"
+          details: "Host: #{Map.get(config, :hostname, "default")}"
         }
       else
         %{
@@ -154,7 +142,7 @@ defmodule Mix.Tasks.Hawkeye.VerifyConfig do
   defp check_session_config(env) do
     try do
       endpoint_config = Application.get_env(:prismatic_hawkeye_web, PrismaticHawkeyeWeb.Endpoint)
-      secret_key_base = endpoint_config[:secret_key_base]
+      secret_key_base = Map.get(endpoint_config || %{}, :secret_key_base)
 
       cond do
         is_nil(secret_key_base) ->

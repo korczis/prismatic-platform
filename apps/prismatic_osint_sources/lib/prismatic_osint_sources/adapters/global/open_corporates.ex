@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.init([])
-    result
-  """
   def init(opts) do
     api_token = Keyword.get(opts, :api_token) || System.get_env("OPENCORPORATES_API_TOKEN")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
   Search for companies by name.
   """
   @spec search_companies(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search companies.
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_companies(arg_3, arg_3, %{})
-    result
-  """
   def search_companies(query, opts \\ [], state) do
     params =
       [
@@ -146,18 +110,6 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
   Get company details by jurisdiction and number.
   """
   @spec get_company(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets company given jurisdiction code and given company number and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(arg_1, 10, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(arg_2, 20, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.get_company(arg_3, 30, %{})
-    {:ok, result}
-  """
   def get_company(jurisdiction_code, company_number, state) do
     url =
       "#{state.base_url}/companies/#{jurisdiction_code}/#{company_number}?api_token=#{state.api_token}"
@@ -169,18 +121,6 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenCorporates do
   Search for officers by name.
   """
   @spec search_officers(String.t(), keyword(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search officers.
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_officers("name_1", arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_officers("name_2", arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.OpenCorporates.search_officers("name_3", arg_3, %{})
-    result
-  """
   def search_officers(name, opts \\ [], state) do
     params =
       [

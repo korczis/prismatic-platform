@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.OrderlyThinking do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.OrderlyThinking{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.OrderlyThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OrderlyThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.OrderlyThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
-    systematic_planning = Map.get(state, :systematic_planning, 0.75)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.8)
+    _systematic_planning = Map.get(state, :systematic_planning, 0.75)
 
     """
     Express orderly_thinking by organizing your thoughts in a structured manner.

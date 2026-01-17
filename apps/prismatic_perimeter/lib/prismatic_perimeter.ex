@@ -85,18 +85,6 @@ defmodule PrismaticPerimeter do
       {:ok, surface} = PrismaticPerimeter.discover("example.com", depth: :deep)
   """
   @spec discover(domain(), discovery_opts()) :: {:ok, AttackSurface.t()} | {:error, term()}
-  @doc """
-  Executes discover.
-
-    iex> PrismaticPerimeter.discover(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.discover(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.discover(arg_3, arg_3)
-    result
-  """
   def discover(domain, opts \\ []) do
     AttackSurface.Monitor.discover(domain, opts)
   end
@@ -109,18 +97,6 @@ defmodule PrismaticPerimeter do
       {:ok, surface} = PrismaticPerimeter.get_attack_surface("example.com")
   """
   @spec get_attack_surface(domain()) :: {:ok, AttackSurface.t()} | {:error, term()}
-  @doc """
-  Gets attack surface given domain.
-
-    iex> PrismaticPerimeter.get_attack_surface(arg_1)
-    {:ok, result}
-
-    iex> PrismaticPerimeter.get_attack_surface(arg_2)
-    {:ok, result}
-
-    iex> PrismaticPerimeter.get_attack_surface(arg_3)
-    {:ok, result}
-  """
   def get_attack_surface(domain) do
     AttackSurface.Monitor.get_current(domain)
   end
@@ -149,18 +125,6 @@ defmodule PrismaticPerimeter do
       )
   """
   @spec start_monitoring(domain(), keyword()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Starts monitoring given domain.
-
-    iex> PrismaticPerimeter.start_monitoring(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.start_monitoring(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.start_monitoring(arg_3, arg_3)
-    result
-  """
   def start_monitoring(domain, opts \\ []) do
     AttackSurface.Monitor.start(domain, opts)
   end
@@ -230,18 +194,6 @@ defmodule PrismaticPerimeter do
       # }
   """
   @spec assess_risk(domain(), keyword()) :: {:ok, Risk.Assessment.t()} | {:error, term()}
-  @doc """
-  Executes assess risk.
-
-    iex> PrismaticPerimeter.assess_risk(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.assess_risk(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.assess_risk(arg_3, arg_3)
-    result
-  """
   def assess_risk(domain, opts \\ []) do
     Risk.UnifiedScorer.assess(domain, opts)
   end
@@ -267,18 +219,6 @@ defmodule PrismaticPerimeter do
       # }
   """
   @spec security_rating(domain(), keyword()) :: {:ok, Reporting.SecurityRating.t()} | {:error, term()}
-  @doc """
-  Executes security rating.
-
-    iex> PrismaticPerimeter.security_rating(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.security_rating(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.security_rating(arg_3, arg_3)
-    result
-  """
   def security_rating(domain, opts \\ []) do
     Reporting.SecurityRating.calculate(domain, opts)
   end
@@ -313,18 +253,6 @@ defmodule PrismaticPerimeter do
   Returns NIS2 compliance status for an organization.
   """
   @spec nis2_compliance(domain(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes nis2 compliance.
-
-    iex> PrismaticPerimeter.nis2_compliance(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.nis2_compliance(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.nis2_compliance(arg_3, arg_3)
-    result
-  """
   def nis2_compliance(domain, opts \\ []) do
     assess_compliance(domain, [:nis2], opts)
   end
@@ -333,18 +261,6 @@ defmodule PrismaticPerimeter do
   Returns ZKB 264/2025 Sb. compliance status for an organization.
   """
   @spec zkb_compliance(domain(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes zkb compliance.
-
-    iex> PrismaticPerimeter.zkb_compliance(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.zkb_compliance(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.zkb_compliance(arg_3, arg_3)
-    result
-  """
   def zkb_compliance(domain, opts \\ []) do
     assess_compliance(domain, [:zkb], opts)
   end
@@ -367,18 +283,6 @@ defmodule PrismaticPerimeter do
       # }
   """
   @spec threat_intelligence(domain(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes threat intelligence.
-
-    iex> PrismaticPerimeter.threat_intelligence(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.threat_intelligence(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.threat_intelligence(arg_3, arg_3)
-    result
-  """
   def threat_intelligence(domain, opts \\ []) do
     PrismaticPerimeter.ThreatIntelligence.Aggregator.query(domain, opts)
   end
@@ -412,18 +316,6 @@ defmodule PrismaticPerimeter do
       )
   """
   @spec generate_report(domain(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes generate report.
-
-    iex> PrismaticPerimeter.generate_report(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.generate_report(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.generate_report(arg_3, arg_3)
-    result
-  """
   def generate_report(domain, opts \\ []) do
     Reporting.ReportGenerator.generate(domain, opts)
   end

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.DeepThinker do
 
   @impl true
   @doc """
-  Handles the intellectual_challenge event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DeepThinker{}
-    iex> event = %{type: :intellectual_challenge}
-    iex> updated_state = PrismaticTraits.Cognitive.DeepThinker.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeepThinker)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,7 +120,7 @@ defmodule PrismaticTraits.Cognitive.DeepThinker do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    abstract_reasoning = Map.get(state, :abstract_reasoning, 0.8)
+    _abstract_reasoning = Map.get(state, :abstract_reasoning, 0.8)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.85)
 
     """

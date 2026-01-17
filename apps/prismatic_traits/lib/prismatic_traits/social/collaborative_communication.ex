@@ -183,11 +183,11 @@ defmodule PrismaticTraits.Social.CollaborativeCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.85)
-    empathy_expression = Map.get(state, :empathy_expression, 0.8)
+    _active_listening = Map.get(state, :active_listening, 0.85)
+    _empathy_expression = Map.get(state, :empathy_expression, 0.8)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
     _group_dynamics_management = Map.get(state, :group_dynamics_management, 0.7)
-    consensus_building = Map.get(state, :consensus_building, 0.8)
+    _consensus_building = Map.get(state, :consensus_building, 0.8)
 
     """
     Emphasize collaborative_communication by nurturing a culture of open and respectful dialogue.

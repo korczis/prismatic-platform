@@ -81,18 +81,6 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   documenting discoveries, improvements, and recommendations.
   """
   @spec generate_evolution_ir(map()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes generate evolution ir.
-
-    iex> PrismaticIrPvm.SeadfIntegration.generate_evolution_ir(arg_1)
-    result
-
-    iex> PrismaticIrPvm.SeadfIntegration.generate_evolution_ir(arg_2)
-    result
-
-    iex> PrismaticIrPvm.SeadfIntegration.generate_evolution_ir(arg_3)
-    result
-  """
   def generate_evolution_ir(evolution_results) do
     ir_params = %{
       type: "seadf_evolution",
@@ -128,18 +116,6 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   enabling autonomous execution and coordination.
   """
   @spec create_seadf_workflow(atom(), map()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Creates seadf workflow given operation type.
-
-    iex> PrismaticIrPvm.SeadfIntegration.create_seadf_workflow(arg_1, arg_1)
-    {:ok, struct}
-
-    iex> PrismaticIrPvm.SeadfIntegration.create_seadf_workflow(arg_2, arg_2)
-    {:ok, struct}
-
-    iex> PrismaticIrPvm.SeadfIntegration.create_seadf_workflow(arg_3, arg_3)
-    {:ok, struct}
-  """
   def create_seadf_workflow(operation_type, params \\ %{}) do
     workflow_template = get_workflow_template(operation_type)
 
@@ -172,18 +148,6 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   analyzing performance, patterns, and optimization opportunities.
   """
   @spec investigate_subsystem(atom(), map()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes investigate subsystem.
-
-    iex> PrismaticIrPvm.SeadfIntegration.investigate_subsystem(arg_1, arg_1)
-    result
-
-    iex> PrismaticIrPvm.SeadfIntegration.investigate_subsystem(arg_2, arg_2)
-    result
-
-    iex> PrismaticIrPvm.SeadfIntegration.investigate_subsystem(arg_3, arg_3)
-    result
-  """
   def investigate_subsystem(subsystem, investigation_params \\ %{}) do
     investigation_spec = %{
       target: subsystem,
@@ -225,18 +189,6 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   and opportunities discovered by SEADF Cross-Domain Innovator.
   """
   @spec generate_cross_domain_ir(list(), map()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes generate cross domain ir.
-
-    iex> PrismaticIrPvm.SeadfIntegration.generate_cross_domain_ir(arg_1, arg_1)
-    result
-
-    iex> PrismaticIrPvm.SeadfIntegration.generate_cross_domain_ir(arg_2, arg_2)
-    result
-
-    iex> PrismaticIrPvm.SeadfIntegration.generate_cross_domain_ir(arg_3, arg_3)
-    result
-  """
   def generate_cross_domain_ir(patterns, analysis_params \\ %{}) do
     cross_domain_spec = %{
       patterns: patterns,
@@ -283,18 +235,6 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   analyzing violations, patterns, and improvement opportunities.
   """
   @spec create_quality_investigation(map()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Creates quality investigation given quality data.
-
-    iex> PrismaticIrPvm.SeadfIntegration.create_quality_investigation(arg_1)
-    {:ok, struct}
-
-    iex> PrismaticIrPvm.SeadfIntegration.create_quality_investigation(arg_2)
-    {:ok, struct}
-
-    iex> PrismaticIrPvm.SeadfIntegration.create_quality_investigation(arg_3)
-    {:ok, struct}
-  """
   def create_quality_investigation(quality_data) do
     investigation_workflow = %{
       type: "quality_deep_dive",
@@ -347,18 +287,6 @@ defmodule PrismaticIrPvm.SeadfIntegration do
   documenting system status, achievements, and recommendations.
   """
   @spec generate_autonomous_reporting_ir(map()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes generate autonomous reporting ir.
-
-    iex> PrismaticIrPvm.SeadfIntegration.generate_autonomous_reporting_ir(arg_1)
-    result
-
-    iex> PrismaticIrPvm.SeadfIntegration.generate_autonomous_reporting_ir(arg_2)
-    result
-
-    iex> PrismaticIrPvm.SeadfIntegration.generate_autonomous_reporting_ir(arg_3)
-    result
-  """
   def generate_autonomous_reporting_ir(reporting_data) do
     report_spec = %{
       report_type: Map.get(reporting_data, :type, "comprehensive"),

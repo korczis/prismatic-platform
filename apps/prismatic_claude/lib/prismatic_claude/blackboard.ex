@@ -83,36 +83,12 @@ defmodule PrismaticClaude.Blackboard do
   # ===== GenServer Lifecycle =====
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.Blackboard.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.Blackboard.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.Blackboard.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticClaude.Blackboard.init([])
-    result
-
-    iex> PrismaticClaude.Blackboard.init([])
-    result
-
-    iex> PrismaticClaude.Blackboard.init([])
-    result
-  """
   def init(_opts) do
     # Create ETS tables for different memory temperatures
     tables = %{
@@ -143,18 +119,6 @@ defmodule PrismaticClaude.Blackboard do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.Blackboard.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.Blackboard.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.Blackboard.handle_info(:value, %{})
-    result
-  """
   def handle_info(:breathe, state) do
     # Breathing cycle - natural memory maintenance
     new_cycle = state.breathing_cycle + 1
@@ -175,18 +139,6 @@ defmodule PrismaticClaude.Blackboard do
 
   @impl true
   @spec handle_call(tuple(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 1-element tuple and given  from and given state.
-
-    iex> PrismaticClaude.Blackboard.handle_call({1}, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.Blackboard.handle_call({2}, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.Blackboard.handle_call({3}, arg_3, %{})
-    result
-  """
   def handle_call({:get_memory_status}, _from, state) do
     status = build_memory_status()
     {:reply, status, state}
@@ -208,20 +160,24 @@ defmodule PrismaticClaude.Blackboard do
 
   @doc """
   Records a nutrient entry when TaskContext is absorbed by the organism.
+
+  Stores the context in hot memory with full fidelity for immediate access.
+  The entry includes entropy calculation, suggested agents, and TTL.
+
+  ## Examples
+
+      iex> context = %PrismaticClaude.TaskContext{
+      ...>   uuid: "doctest-nutrient-1",
+      ...>   origin: :cli,
+      ...>   purpose: :analysis,
+      ...>   content: "Analyze target",
+      ...>   metadata: %{}
+      ...> }
+      iex> PrismaticClaude.Blackboard.record_nutrient_entry(context)
+      :ok
+
   """
   @spec record_nutrient_entry(term()) :: term()
-  @doc """
-  Executes record nutrient entry.
-
-    iex> PrismaticClaude.Blackboard.record_nutrient_entry(match_1)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_nutrient_entry(match_2)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_nutrient_entry(match_3)
-    result
-  """
   def record_nutrient_entry(%TaskContext{} = context) do
     entry = %{
       uuid: context.uuid,
@@ -249,20 +205,31 @@ defmodule PrismaticClaude.Blackboard do
 
   @doc """
   Records an MCP routing decision for learning and pattern analysis.
+
+  Captures routing strategy, selected agents, entropy level, and system load.
+  Also stores a routing pattern for future learning.
+
+  ## Examples
+
+      iex> context = %PrismaticClaude.TaskContext{
+      ...>   uuid: "doctest-routing-1",
+      ...>   origin: :api,
+      ...>   purpose: :routing,
+      ...>   content: "Route task",
+      ...>   metadata: %{}
+      ...> }
+      iex> routing_plan = %{
+      ...>   strategy: :parallel,
+      ...>   agents: ["agent-1", "agent-2"],
+      ...>   entropy: 0.5,
+      ...>   estimated_duration: 5000,
+      ...>   metadata: %{system_load: 0.3}
+      ...> }
+      iex> PrismaticClaude.Blackboard.record_routing_decision(context, routing_plan)
+      :ok
+
   """
   @spec record_routing_decision(term(), term()) :: term()
-  @doc """
-  Executes record routing decision.
-
-    iex> PrismaticClaude.Blackboard.record_routing_decision(match_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_routing_decision(match_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_routing_decision(match_3, arg_3)
-    result
-  """
   def record_routing_decision(%TaskContext{} = context, routing_plan) do
     entry = %{
       uuid: context.uuid,
@@ -296,20 +263,31 @@ defmodule PrismaticClaude.Blackboard do
 
   @doc """
   Records agent processing trace for behavior analysis.
+
+  Captures processing stage, duration, and metadata for each agent interaction.
+  Used for performance analysis and optimization.
+
+  ## Examples
+
+      iex> PrismaticClaude.Blackboard.record_agent_trace(
+      ...>   "task-001",
+      ...>   "analysis-agent",
+      ...>   :processing,
+      ...>   150.5,
+      ...>   %{tokens: 500}
+      ...> )
+      :ok
+
+      iex> PrismaticClaude.Blackboard.record_agent_trace(
+      ...>   "task-002",
+      ...>   "synthesis-agent",
+      ...>   :complete,
+      ...>   200.0
+      ...> )
+      :ok
+
   """
   @spec record_agent_trace(term(), term(), term(), term(), term()) :: term()
-  @doc """
-  Executes record agent trace.
-
-    iex> PrismaticClaude.Blackboard.record_agent_trace("id_1", "id_1", arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_agent_trace("id_2", "id_2", arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_agent_trace("id_3", "id_3", arg_3, arg_3, arg_3)
-    result
-  """
   def record_agent_trace(task_uuid, agent_id, stage, duration_ms, metadata \\ %{}) do
     entry = %{
       uuid: "trace_#{task_uuid}_#{agent_id}_#{stage}",
@@ -344,20 +322,27 @@ defmodule PrismaticClaude.Blackboard do
 
   @doc """
   Records response archive for quality and pattern analysis.
+
+  Stores agent responses with quality scoring and latency metrics.
+  Quality score is estimated if not provided.
+
+  ## Examples
+
+      iex> response = %{
+      ...>   agent: "report-agent",
+      ...>   content: "Analysis complete with 3 findings.",
+      ...>   latency_ms: 250,
+      ...>   metadata: %{tokens: 100}
+      ...> }
+      iex> PrismaticClaude.Blackboard.record_response_archive("task-003", response, 0.92)
+      :ok
+
+      iex> response = %{agent: "fast-agent", content: "Done", latency_ms: 50, metadata: %{}}
+      iex> PrismaticClaude.Blackboard.record_response_archive("task-004", response)
+      :ok
+
   """
   @spec record_response_archive(term(), term(), term()) :: term()
-  @doc """
-  Executes record response archive.
-
-    iex> PrismaticClaude.Blackboard.record_response_archive("id_1", arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_response_archive("id_2", arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_response_archive("id_3", arg_3, arg_3)
-    result
-  """
   def record_response_archive(task_uuid, response, quality_score \\ nil) do
     entry = %{
       uuid: "response_#{task_uuid}",
@@ -395,20 +380,23 @@ defmodule PrismaticClaude.Blackboard do
 
   @doc """
   Records Mendel evolution log for genetic memory.
+
+  Captures mutation and selection data from genetic algorithm cycles.
+  Stores in warm memory with extended TTL for long-term pattern analysis.
+
+  ## Examples
+
+      iex> mutations = [%{type: :crossover, gene: "routing"}]
+      iex> selections = [%{id: "variant-1", fitness: 0.9}]
+      iex> fitness_scores = [0.85, 0.92, 0.78]
+      iex> PrismaticClaude.Blackboard.record_evolution_log(42, mutations, selections, fitness_scores)
+      :ok
+
+      iex> PrismaticClaude.Blackboard.record_evolution_log(1, [], [], [])
+      :ok
+
   """
   @spec record_evolution_log(term(), term(), term(), term()) :: term()
-  @doc """
-  Executes record evolution log.
-
-    iex> PrismaticClaude.Blackboard.record_evolution_log(10, arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_evolution_log(20, arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_evolution_log(30, arg_3, arg_3, arg_3)
-    result
-  """
   def record_evolution_log(cycle_number, mutations, selections, fitness_scores) do
     entry = %{
       uuid: "evolution_#{cycle_number}",
@@ -444,20 +432,21 @@ defmodule PrismaticClaude.Blackboard do
 
   @doc """
   Records pattern emergence - when the organism discovers new behaviors.
+
+  Captures emergent patterns with confidence scoring. Used to track
+  when the organism discovers new optimization strategies or behaviors.
+
+  ## Examples
+
+      iex> pattern_data = %{strategy: :parallel, efficiency_gain: 0.25}
+      iex> PrismaticClaude.Blackboard.record_pattern_emergence(:routing_optimization, pattern_data, 0.92)
+      :ok
+
+      iex> PrismaticClaude.Blackboard.record_pattern_emergence(:new_pattern, %{key: "value"})
+      :ok
+
   """
   @spec record_pattern_emergence(term(), term(), term()) :: term()
-  @doc """
-  Executes record pattern emergence.
-
-    iex> PrismaticClaude.Blackboard.record_pattern_emergence(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_pattern_emergence(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_pattern_emergence(arg_3, arg_3, arg_3)
-    result
-  """
   def record_pattern_emergence(pattern_type, pattern_data, confidence \\ 0.5) do
     uuid = "pattern_#{:crypto.hash(:sha256, inspect(pattern_data)) |> Base.encode16(case: :lower) |> String.slice(0, 8)}"
 
@@ -483,29 +472,36 @@ defmodule PrismaticClaude.Blackboard do
 
   @doc """
   Records system vitals for organism health monitoring.
+
+  Captures heartbeat, temperature, stress level, and memory usage.
+  Default values are used for any missing fields.
+
+  ## Examples
+
+      iex> vitals = %{
+      ...>   heartbeat_bpm: 80,
+      ...>   breathing_cycle_ms: 3000,
+      ...>   temperature: 37.2,
+      ...>   stress_level: 0.3,
+      ...>   memory_usage: 0.45
+      ...> }
+      iex> PrismaticClaude.Blackboard.record_system_vitals(vitals)
+      :ok
+
+      iex> PrismaticClaude.Blackboard.record_system_vitals(%{})
+      :ok
+
   """
   @spec record_system_vitals(term()) :: term()
-  @doc """
-  Executes record system vitals.
-
-    iex> PrismaticClaude.Blackboard.record_system_vitals(arg_1)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_system_vitals(arg_2)
-    result
-
-    iex> PrismaticClaude.Blackboard.record_system_vitals(arg_3)
-    result
-  """
   def record_system_vitals(vitals) do
     entry = %{
-      uuid: "vitals_#{DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second) |> DateTime.to_unix()}",
+      uuid: "vitals_#{System.unique_integer([:positive])}",
       type: :system_vitals,
-      heartbeat_bpm: vitals.heartbeat_bpm || 72,
-      breathing_cycle_ms: vitals.breathing_cycle_ms || 3000,
-      temperature: vitals.temperature || 36.7,
-      stress_level: vitals.stress_level || 0.0,
-      memory_usage: vitals.memory_usage || 0.0,
+      heartbeat_bpm: Map.get(vitals, :heartbeat_bpm, 72),
+      breathing_cycle_ms: Map.get(vitals, :breathing_cycle_ms, 3000),
+      temperature: Map.get(vitals, :temperature, 36.7),
+      stress_level: Map.get(vitals, :stress_level, 0.0),
+      memory_usage: Map.get(vitals, :memory_usage, 0.0),
       recorded_at: DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second),
       ttl: DateTime.add(DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second), 3600, :second)  # 1 hour TTL for vitals
     }
@@ -523,20 +519,26 @@ defmodule PrismaticClaude.Blackboard do
 
   @doc """
   Retrieves memories by type and time range.
+
+  Searches across all memory tiers (hot, warm, cold) and returns
+  matching entries sorted by timestamp in descending order.
+
+  ## Time Range Options
+  - `:last_hour` - Memories from the last hour
+  - `:last_24h` - Memories from the last 24 hours (default)
+  - `:last_week` - Memories from the last week
+  - `:all` - All available memories
+
+  ## Examples
+
+      iex> PrismaticClaude.Blackboard.get_memories(:nonexistent_type)
+      []
+
+      iex> PrismaticClaude.Blackboard.get_memories(:agent_trace, :last_hour)
+      []
+
   """
-  @spec get_memories(term(), term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets memories given type.
-
-    iex> PrismaticClaude.Blackboard.get_memories(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.Blackboard.get_memories(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.Blackboard.get_memories(arg_3, arg_3)
-    {:ok, result}
-  """
+  @spec get_memories(term(), term()) :: list()
   def get_memories(type, time_range \\ :all) do
     # Search across all memory temperatures
     hot_memories = search_table(@hot_memory, type, time_range)
@@ -545,29 +547,30 @@ defmodule PrismaticClaude.Blackboard do
 
     (hot_memories ++ warm_memories ++ cold_memories)
     |> Enum.sort_by(fn {_key, entry} ->
-      DateTime.to_unix(
-        entry.recorded_at || entry.absorbed_at || entry.traced_at ||
-          entry.archived_at || entry.evolved_at || entry.emergent_at
-      )
+      timestamp =
+        Map.get(entry, :recorded_at) || Map.get(entry, :absorbed_at) || Map.get(entry, :traced_at) ||
+          Map.get(entry, :archived_at) || Map.get(entry, :evolved_at) || Map.get(entry, :emergent_at)
+
+      DateTime.to_unix(timestamp)
     end, :desc)
   end
 
   @doc """
   Searches for patterns in organism memory.
+
+  Retrieves patterns by type and optionally filters by specific fields.
+  Patterns are stored in a dedicated ETS bag table.
+
+  ## Examples
+
+      iex> PrismaticClaude.Blackboard.search_patterns(:nonexistent_pattern)
+      []
+
+      iex> PrismaticClaude.Blackboard.search_patterns(:agent_performance, %{})
+      []
+
   """
-  @spec search_patterns(term(), term()) :: term()
-  @doc """
-  Executes search patterns.
-
-    iex> PrismaticClaude.Blackboard.search_patterns(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Blackboard.search_patterns(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Blackboard.search_patterns(arg_3, arg_3)
-    result
-  """
+  @spec search_patterns(term(), term()) :: list()
   def search_patterns(pattern_type, filters \\ %{}) do
     :ets.lookup(@patterns, pattern_type)
     |> Enum.map(&elem(&1, 1))
@@ -576,8 +579,23 @@ defmodule PrismaticClaude.Blackboard do
 
   @doc """
   Gets current memory status and health metrics.
+
+  Returns a map containing memory distribution, lifecycle information,
+  and utilization metrics. Makes a GenServer call to the Blackboard process.
+
+  ## Return Structure
+  - `:memory_distribution` - Counts for hot, warm, cold, patterns, total
+  - `:lifecycle` - Total entries, breathing cycles, last cleanup, health
+  - `:utilization` - Memory usage MB, storage efficiency, pattern density
+
+  ## Examples
+
+      iex> status = PrismaticClaude.Blackboard.get_memory_status()
+      iex> is_map(status.memory_distribution)
+      true
+
   """
-  @spec get_memory_status() :: {:ok, term()} | {:error, term()}
+  @spec get_memory_status() :: map()
   def get_memory_status do
     GenServer.call(__MODULE__, {:get_memory_status}, 30_000)
   end
@@ -604,28 +622,58 @@ defmodule PrismaticClaude.Blackboard do
 
   @doc """
   Analyzes patterns and provides insights.
+
+  Performs comprehensive analysis across routing, agent performance,
+  quality, and evolution patterns. Returns trend analysis and correlations.
+
+  ## Return Structure
+  - `:routing` - Strategy distribution, entropy correlation, decision count
+  - `:agents` - Agent efficiency, stage performance, trace count
+  - `:quality` - Agent quality scores, latency correlation, response count
+  - `:evolution` - Fitness trend, diversity trend, evolution health
+  - `:analyzed_at` - Timestamp of analysis
+
+  ## Examples
+
+      iex> analysis = PrismaticClaude.Blackboard.get_pattern_analysis()
+      iex> Map.has_key?(analysis, :routing)
+      true
+
   """
-  @spec get_pattern_analysis() :: {:ok, term()} | {:error, term()}
+  @spec get_pattern_analysis() :: map()
   def get_pattern_analysis do
     GenServer.call(__MODULE__, {:get_pattern_analysis}, 30_000)
   end
 
   @doc """
   Triggers memory replay - reconstructs patterns from memory traces.
+
+  Builds a chronological timeline of memories and patterns, then
+  analyzes for trends, anomalies, and insights.
+
+  ## Parameters
+  - `pattern_type` - Type of pattern to replay
+  - `time_range` - One of `:last_hour`, `:last_24h` (default), `:last_week`, `:all`
+
+  ## Return Structure
+  - `:pattern_type` - The requested pattern type
+  - `:time_range` - The time range used
+  - `:timeline` - Chronological list of events
+  - `:insights` - Analysis with trends, anomalies, event count
+  - `:replayed_at` - Timestamp of replay
+
+  ## Examples
+
+      iex> replay = PrismaticClaude.Blackboard.replay_memory_pattern(:agent_trace)
+      iex> Map.has_key?(replay, :timeline)
+      true
+
+      iex> replay = PrismaticClaude.Blackboard.replay_memory_pattern(:routing, :last_hour)
+      iex> replay.time_range
+      :last_hour
+
   """
-  @spec replay_memory_pattern(term(), term()) :: term()
-  @doc """
-  Executes replay memory pattern.
-
-    iex> PrismaticClaude.Blackboard.replay_memory_pattern(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.Blackboard.replay_memory_pattern(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.Blackboard.replay_memory_pattern(arg_3, arg_3)
-    result
-  """
+  @spec replay_memory_pattern(term(), term()) :: map()
   def replay_memory_pattern(pattern_type, time_range \\ :last_24h) do
     patterns = search_patterns(pattern_type)
     memories = get_memories(pattern_type, time_range)
@@ -742,8 +790,8 @@ defmodule PrismaticClaude.Blackboard do
     :ets.tab2list(table)
     |> Enum.filter(fn {_key, entry} ->
       entry_time =
-        entry.recorded_at || entry.absorbed_at || entry.traced_at ||
-          entry.archived_at || entry.evolved_at || entry.emergent_at
+        Map.get(entry, :recorded_at) || Map.get(entry, :absorbed_at) || Map.get(entry, :traced_at) ||
+          Map.get(entry, :archived_at) || Map.get(entry, :evolved_at) || Map.get(entry, :emergent_at)
 
       entry.type == type and DateTime.compare(entry_time, cutoff) == :gt
     end)
@@ -780,8 +828,9 @@ defmodule PrismaticClaude.Blackboard do
   end
 
   defp get_entry_timestamp(entry) do
-    entry.recorded_at || entry.absorbed_at || entry.traced_at ||
-    entry.archived_at || entry.evolved_at || entry.emergent_at || DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
+    Map.get(entry, :recorded_at) || Map.get(entry, :absorbed_at) || Map.get(entry, :traced_at) ||
+      Map.get(entry, :archived_at) || Map.get(entry, :evolved_at) || Map.get(entry, :emergent_at) ||
+      DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
   end
 
   defp analyze_pattern_evolution(timeline) do

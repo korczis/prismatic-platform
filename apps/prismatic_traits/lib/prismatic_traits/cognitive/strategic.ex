@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Strategic do
 
   @impl true
   @doc """
-  Handles the successful_plan_execution event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Strategic{}
-    iex> event = %{type: :successful_plan_execution}
-    iex> updated_state = PrismaticTraits.Cognitive.Strategic.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Strategic)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,11 +119,11 @@ defmodule PrismaticTraits.Cognitive.Strategic do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    long_term_planning = Map.get(state, :long_term_planning, 0.85)
+    _long_term_planning = Map.get(state, :long_term_planning, 0.85)
     _risk_assessment = Map.get(state, :risk_assessment, 0.8)
     _adaptive_problem_solving = Map.get(state, :adaptive_problem_solving, 0.75)
-    pattern_recognition = Map.get(state, :pattern_recognition, 0.9)
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _pattern_recognition = Map.get(state, :pattern_recognition, 0.9)
+    _decision_making = Map.get(state, :decision_making, 0.8)
 
     """
     Express strategic thinking with a clear emphasis on planning and foresight.

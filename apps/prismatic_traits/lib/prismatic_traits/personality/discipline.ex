@@ -205,7 +205,7 @@ defmodule PrismaticTraits.Personality.Discipline do
 
   @impl true
   def prompt_instructions(state) do
-    focus = Map.get(state, :focus, 0.7)
+    _focus = Map.get(state, :focus, 0.7)
     _consistency = Map.get(state, :consistency, 0.6)
     _resilience = Map.get(state, :resilience, 0.65)
     _adaptability = Map.get(state, :adaptability, 0.5)

@@ -549,7 +549,12 @@ defmodule Sparkline.Billing.Providers.DodoClient do
           reason: inspect(reason)
         )
 
-        Process.sleep(@retry_delay)
+        # Non-blocking retry delay
+        receive do
+        after
+          @retry_delay -> :ok
+        end
+
         make_request(method, url, body, headers, retry_count + 1)
 
       {:error, error} ->

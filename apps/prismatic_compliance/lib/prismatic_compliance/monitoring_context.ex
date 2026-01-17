@@ -351,18 +351,6 @@ defmodule PrismaticCompliance.MonitoringContext do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> ApplicationAdapter.init([])
-    result
-
-    iex> ApplicationAdapter.init([])
-    result
-
-    iex> ApplicationAdapter.init([])
-    result
-  """
   def init(opts) do
     check_interval = Keyword.get(opts, :check_interval, 30_000)
     history_retention_hours = Keyword.get(opts, :history_retention_hours, 24)
@@ -465,18 +453,6 @@ defmodule PrismaticCompliance.MonitoringContext do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> ApplicationAdapter.handle_info(:value, %{})
-    result
-
-    iex> ApplicationAdapter.handle_info(:value, %{})
-    result
-
-    iex> ApplicationAdapter.handle_info(:value, %{})
-    result
-  """
   def handle_info(:health_check, state) do
     {_health_status, new_state} = perform_health_check(state)
     schedule_health_check(state.check_interval)

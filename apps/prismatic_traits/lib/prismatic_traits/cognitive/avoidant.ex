@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Avoidant do
 
   @impl true
   @doc """
-  Handles the social_gathering event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Avoidant{}
-    iex> event = %{type: :social_gathering}
-    iex> updated_state = PrismaticTraits.Cognitive.Avoidant.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Avoidant)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Avoidant do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    avoidance_level = Map.get(state, :avoidance_level, 0.8)
-    social_anxiety = Map.get(state, :social_anxiety, 0.7)
+    _avoidance_level = Map.get(state, :avoidance_level, 0.8)
+    _social_anxiety = Map.get(state, :social_anxiety, 0.7)
 
     """
     Express avoidant tendencies by focusing on indirect communication and subtle cues.

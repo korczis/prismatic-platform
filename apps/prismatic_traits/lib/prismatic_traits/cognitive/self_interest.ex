@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.SelfInterest do
 
   @impl true
   @doc """
-  Handles the resource_gain event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SelfInterest{}
-    iex> event = %{type: :resource_gain}
-    iex> updated_state = PrismaticTraits.Cognitive.SelfInterest.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfInterest)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,11 +120,11 @@ defmodule PrismaticTraits.Cognitive.SelfInterest do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.8)
     _risk_management = Map.get(state, :risk_management, 0.75)
-    personal_priority = Map.get(state, :personal_priority, 0.85)
+    _personal_priority = Map.get(state, :personal_priority, 0.85)
     _resource_allocation = Map.get(state, :resource_allocation, 0.7)
-    strategic_planning = Map.get(state, :strategic_planning, 0.8)
+    _strategic_planning = Map.get(state, :strategic_planning, 0.8)
 
     """
     Express self_interest by focusing on strategic advantages and personal outcomes.

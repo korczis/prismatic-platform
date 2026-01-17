@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.Anxious do
 
   @impl true
   @doc """
-  Handles the positive_reinforcement event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Anxious{}
-    iex> event = %{type: :positive_reinforcement}
-    iex> updated_state = PrismaticTraits.Cognitive.Anxious.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Anxious)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.Anxious do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    alertness = Map.get(state, :alertness, 0.9)
-    worry = Map.get(state, :worry, 0.8)
+    _alertness = Map.get(state, :alertness, 0.9)
+    _worry = Map.get(state, :worry, 0.8)
     _cautiousness = Map.get(state, :cautiousness, 0.85)
     _avoidance_tendency = Map.get(state, :avoidance_tendency, 0.7)
 

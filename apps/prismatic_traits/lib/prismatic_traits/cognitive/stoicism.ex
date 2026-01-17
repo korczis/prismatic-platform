@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Stoicism do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Stoicism{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Stoicism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Stoicism)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Stoicism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_control = Map.get(state, :emotional_control, 0.75)
-    rational_decision_making = Map.get(state, :rational_decision_making, 0.75)
+    _emotional_control = Map.get(state, :emotional_control, 0.75)
+    _rationaldecision_making = Map.get(state, :rational_decision_making, 0.75)
 
     """
     Express stoicism by emphasizing emotional control and logical reasoning.

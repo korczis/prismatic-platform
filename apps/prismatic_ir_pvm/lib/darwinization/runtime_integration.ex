@@ -238,18 +238,6 @@ defmodule Darwinization.RuntimeIntegration do
       })
   """
   @spec determine_task_type(request_context(), keyword()) :: {:ok, String.t()}
-  @doc """
-  Executes determine task type.
-
-    iex> Darwinization.RuntimeIntegration.determine_task_type(arg_1, arg_1)
-    result
-
-    iex> Darwinization.RuntimeIntegration.determine_task_type(arg_2, arg_2)
-    result
-
-    iex> Darwinization.RuntimeIntegration.determine_task_type(arg_3, arg_3)
-    result
-  """
   def determine_task_type(context, opts \\ []) do
     # Check for forced override
     case Keyword.get(opts, :force_task_type) do

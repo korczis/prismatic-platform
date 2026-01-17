@@ -307,18 +307,6 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticPerimeterCore.TrustBoundary.init([])
-    result
-
-    iex> PrismaticPerimeterCore.TrustBoundary.init([])
-    result
-
-    iex> PrismaticPerimeterCore.TrustBoundary.init([])
-    result
-  """
   def init(opts) do
     Logger.info("[TrustBoundary] Starting trust boundary system")
 
@@ -649,18 +637,6 @@ defmodule PrismaticPerimeterCore.TrustBoundary do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeterCore.TrustBoundary.handle_info(:value, %{})
-    result
-  """
   def handle_info(:resource_monitoring, state) do
     Logger.debug("[TrustBoundary] Performing resource monitoring")
 

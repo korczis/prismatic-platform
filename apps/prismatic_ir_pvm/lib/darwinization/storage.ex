@@ -83,18 +83,6 @@ defmodule Darwinization.Storage do
       {:ok, pid} = Storage.start_link(mode: :hybrid, ets_table: :darwin_cache)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> Darwinization.Storage.start_link(arg_1)
-    result
-
-    iex> Darwinization.Storage.start_link(arg_2)
-    result
-
-    iex> Darwinization.Storage.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -109,18 +97,6 @@ defmodule Darwinization.Storage do
       {:error, reason} = Storage.put_lineage(invalid_lineage)
   """
   @spec put_lineage(Lineage.t()) :: :ok | {:error, term()}
-  @doc """
-  Puts lineage.
-
-    iex> Darwinization.Storage.put_lineage(match_1)
-    result
-
-    iex> Darwinization.Storage.put_lineage(match_2)
-    result
-
-    iex> Darwinization.Storage.put_lineage(match_3)
-    result
-  """
   def put_lineage(%Lineage{} = lineage) do
     GenServer.call(__MODULE__, {:put_lineage, lineage})
   end
@@ -134,18 +110,6 @@ defmodule Darwinization.Storage do
       {:error, :not_found} = Storage.get_lineage("nonexistent")
   """
   @spec get_lineage(lineage_id()) :: {:ok, Lineage.t()} | {:error, term()}
-  @doc """
-  Gets lineage given lineage id.
-
-    iex> Darwinization.Storage.get_lineage("id_1")
-    {:ok, result}
-
-    iex> Darwinization.Storage.get_lineage("id_2")
-    {:ok, result}
-
-    iex> Darwinization.Storage.get_lineage("id_3")
-    {:ok, result}
-  """
   def get_lineage(lineage_id) when is_binary(lineage_id) do
     GenServer.call(__MODULE__, {:get_lineage, lineage_id})
   end
@@ -166,18 +130,6 @@ defmodule Darwinization.Storage do
       active_email = Storage.list_lineages(task_type: "email_investigation", status: :active)
   """
   @spec list_lineages(keyword()) :: [Lineage.t()]
-  @doc """
-  Lists lineages.
-
-    iex> Darwinization.Storage.list_lineages(arg_1)
-    [...]
-
-    iex> Darwinization.Storage.list_lineages(arg_2)
-    [...]
-
-    iex> Darwinization.Storage.list_lineages(arg_3)
-    [...]
-  """
   def list_lineages(filters \\ []) do
     GenServer.call(__MODULE__, {:list_lineages, filters})
   end
@@ -190,18 +142,6 @@ defmodule Darwinization.Storage do
       :ok = Storage.put_fitness_stats("lin_123", stats)
   """
   @spec put_fitness_stats(lineage_id(), FitnessStats.t()) :: :ok | {:error, term()}
-  @doc """
-  Puts fitness stats given lineage id.
-
-    iex> Darwinization.Storage.put_fitness_stats("id_1", match_1)
-    result
-
-    iex> Darwinization.Storage.put_fitness_stats("id_2", match_2)
-    result
-
-    iex> Darwinization.Storage.put_fitness_stats("id_3", match_3)
-    result
-  """
   def put_fitness_stats(lineage_id, %FitnessStats{} = stats) when is_binary(lineage_id) do
     GenServer.call(__MODULE__, {:put_fitness_stats, lineage_id, stats})
   end
@@ -215,18 +155,6 @@ defmodule Darwinization.Storage do
       {:error, :not_found} = Storage.get_fitness_stats("nonexistent")
   """
   @spec get_fitness_stats(lineage_id()) :: {:ok, FitnessStats.t()} | {:error, term()}
-  @doc """
-  Gets fitness stats given lineage id.
-
-    iex> Darwinization.Storage.get_fitness_stats("id_1")
-    {:ok, result}
-
-    iex> Darwinization.Storage.get_fitness_stats("id_2")
-    {:ok, result}
-
-    iex> Darwinization.Storage.get_fitness_stats("id_3")
-    {:ok, result}
-  """
   def get_fitness_stats(lineage_id) when is_binary(lineage_id) do
     GenServer.call(__MODULE__, {:get_fitness_stats, lineage_id})
   end
@@ -240,18 +168,6 @@ defmodule Darwinization.Storage do
       task_stats = Storage.list_fitness_stats(task_type: "email_investigation")
   """
   @spec list_fitness_stats(keyword()) :: [{lineage_id(), FitnessStats.t()}]
-  @doc """
-  Lists fitness stats.
-
-    iex> Darwinization.Storage.list_fitness_stats(arg_1)
-    [...]
-
-    iex> Darwinization.Storage.list_fitness_stats(arg_2)
-    [...]
-
-    iex> Darwinization.Storage.list_fitness_stats(arg_3)
-    [...]
-  """
   def list_fitness_stats(filters \\ []) do
     GenServer.call(__MODULE__, {:list_fitness_stats, filters})
   end
@@ -265,18 +181,6 @@ defmodule Darwinization.Storage do
       {:error, :not_found} = Storage.delete_lineage("nonexistent")
   """
   @spec delete_lineage(lineage_id()) :: :ok | {:error, term()}
-  @doc """
-  Deletes lineage given lineage id.
-
-    iex> Darwinization.Storage.delete_lineage("id_1")
-    :ok
-
-    iex> Darwinization.Storage.delete_lineage("id_2")
-    :ok
-
-    iex> Darwinization.Storage.delete_lineage("id_3")
-    :ok
-  """
   def delete_lineage(lineage_id) when is_binary(lineage_id) do
     GenServer.call(__MODULE__, {:delete_lineage, lineage_id})
   end
@@ -297,18 +201,6 @@ defmodule Darwinization.Storage do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> Darwinization.Storage.init([])
-    result
-
-    iex> Darwinization.Storage.init([])
-    result
-
-    iex> Darwinization.Storage.init([])
-    result
-  """
   def init(opts) do
     mode = Keyword.get(opts, :mode, :ets)
     ets_table = Keyword.get(opts, :ets_table, :darwinization_cache)
@@ -376,18 +268,6 @@ defmodule Darwinization.Storage do
 
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> Darwinization.Storage.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> Darwinization.Storage.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> Darwinization.Storage.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:info, _from, state) do
     info = build_info(state)
     {:reply, info, state}

@@ -84,7 +84,8 @@ defmodule AIAD.Network.Router do
   """
   @spec route(Protocol.Message.t()) :: {:ok, :delivered | :queued} | {:error, term()}
   def route(%Protocol.Message{} = message) do
-    GenServer.call(__MODULE__, {:route, message}, :infinity)
+    # Use bounded timeout (60 seconds) for message routing instead of :infinity
+    GenServer.call(__MODULE__, {:route, message}, 60_000)
   end
 
   @doc """
@@ -94,7 +95,8 @@ defmodule AIAD.Network.Router do
   """
   @spec broadcast(Protocol.Message.t(), keyword()) :: {:ok, non_neg_integer()}
   def broadcast(%Protocol.Message{} = message, opts \\ []) do
-    GenServer.call(__MODULE__, {:broadcast, message, opts}, :infinity)
+    # Use bounded timeout (60 seconds) for broadcast operations instead of :infinity
+    GenServer.call(__MODULE__, {:broadcast, message, opts}, 60_000)
   end
 
   @doc """

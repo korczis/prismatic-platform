@@ -209,8 +209,8 @@ defmodule PrismaticTraits.Personality.ResistanceToChange do
 
   @impl true
   def prompt_instructions(state) do
-    communication_style = Map.get(state, :communication_style, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _communication_style = Map.get(state, :communication_style, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.7)
 
     """
     Express resistance_to_change by emphasizing stability and caution in communication.

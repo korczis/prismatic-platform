@@ -122,8 +122,8 @@ defmodule PrismaticTraits.Emotional.SelfAwareness do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_recognition = Map.get(state, :emotional_recognition, 0.75)
-    introspective_thinking = Map.get(state, :introspective_thinking, 0.7)
+    _emotional_recognition = Map.get(state, :emotional_recognition, 0.75)
+    _introspective_thinking = Map.get(state, :introspective_thinking, 0.7)
     _emotional_regulation = Map.get(state, :emotional_regulation, 0.65)
     _adaptive_response = Map.get(state, :adaptive_response, 0.8)
     _emotional_expression = Map.get(state, :emotional_expression, 0.7)

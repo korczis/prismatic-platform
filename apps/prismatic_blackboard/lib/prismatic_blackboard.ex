@@ -93,18 +93,6 @@ defmodule PrismaticBlackboard do
         ]
 
   @spec start_link(start_options()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-    iex> PrismaticBlackboard.start_link(arg_1)
-    result
-
-    iex> PrismaticBlackboard.start_link(arg_2)
-    result
-
-    iex> PrismaticBlackboard.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     Memory.start_link(opts)
   end
@@ -133,18 +121,6 @@ defmodule PrismaticBlackboard do
   end
 
   @spec put(blackboard_pid(), memory_frame()) :: :ok | {:error, term()}
-  @doc """
-  Executes put.
-
-    iex> PrismaticBlackboard.put(arg_1, arg_1)
-    result
-
-    iex> PrismaticBlackboard.put(arg_2, arg_2)
-    result
-
-    iex> PrismaticBlackboard.put(arg_3, arg_3)
-    result
-  """
   def put(blackboard, frame) do
     with_circuit_protection(blackboard, :put, fn ->
       Memory.put(blackboard, frame)
@@ -152,18 +128,6 @@ defmodule PrismaticBlackboard do
   end
 
   @spec get(blackboard_pid(), String.t()) :: {:ok, memory_frame()} | {:error, term()}
-  @doc """
-  Executes get.
-
-    iex> PrismaticBlackboard.get(arg_1, "id_1")
-    result
-
-    iex> PrismaticBlackboard.get(arg_2, "id_2")
-    result
-
-    iex> PrismaticBlackboard.get(arg_3, "id_3")
-    result
-  """
   def get(blackboard, frame_id) do
     with_circuit_protection(blackboard, :get, fn ->
       Memory.get(blackboard, frame_id)
@@ -204,103 +168,31 @@ defmodule PrismaticBlackboard do
   end
 
   @spec health(blackboard_pid()) :: map()
-  @doc """
-  Executes health.
-
-    iex> PrismaticBlackboard.health(arg_1)
-    result
-
-    iex> PrismaticBlackboard.health(arg_2)
-    result
-
-    iex> PrismaticBlackboard.health(arg_3)
-    result
-  """
   def health(blackboard) do
     HealthCheck.comprehensive_health_check(blackboard)
   end
 
   @spec memory_stats(blackboard_pid()) :: map()
-  @doc """
-  Executes memory stats.
-
-    iex> PrismaticBlackboard.memory_stats(arg_1)
-    result
-
-    iex> PrismaticBlackboard.memory_stats(arg_2)
-    result
-
-    iex> PrismaticBlackboard.memory_stats(arg_3)
-    result
-  """
   def memory_stats(blackboard) do
     Memory.get_statistics(blackboard)
   end
 
   @spec breathe(blackboard_pid()) :: :ok | {:error, term()}
-  @doc """
-  Executes breathe.
-
-    iex> PrismaticBlackboard.breathe(arg_1)
-    result
-
-    iex> PrismaticBlackboard.breathe(arg_2)
-    result
-
-    iex> PrismaticBlackboard.breathe(arg_3)
-    result
-  """
   def breathe(blackboard) do
     Memory.trigger_breathing_cycle(blackboard)
   end
 
   @spec enable_degraded_mode(blackboard_pid(), String.t()) :: :ok
-  @doc """
-  Executes enable degraded mode.
-
-    iex> PrismaticBlackboard.enable_degraded_mode(arg_1, arg_1)
-    result
-
-    iex> PrismaticBlackboard.enable_degraded_mode(arg_2, arg_2)
-    result
-
-    iex> PrismaticBlackboard.enable_degraded_mode(arg_3, arg_3)
-    result
-  """
   def enable_degraded_mode(blackboard, reason) do
     ProductionErrorHandling.enable_degraded_mode(blackboard, reason)
   end
 
   @spec disable_degraded_mode(blackboard_pid()) :: :ok
-  @doc """
-  Executes disable degraded mode.
-
-    iex> PrismaticBlackboard.disable_degraded_mode(arg_1)
-    result
-
-    iex> PrismaticBlackboard.disable_degraded_mode(arg_2)
-    result
-
-    iex> PrismaticBlackboard.disable_degraded_mode(arg_3)
-    result
-  """
   def disable_degraded_mode(blackboard) do
     ProductionErrorHandling.disable_degraded_mode(blackboard)
   end
 
   @spec metrics(blackboard_pid()) :: map()
-  @doc """
-  Executes metrics.
-
-    iex> PrismaticBlackboard.metrics(arg_1)
-    result
-
-    iex> PrismaticBlackboard.metrics(arg_2)
-    result
-
-    iex> PrismaticBlackboard.metrics(arg_3)
-    result
-  """
   def metrics(blackboard) do
     %{
       memory: memory_stats(blackboard),

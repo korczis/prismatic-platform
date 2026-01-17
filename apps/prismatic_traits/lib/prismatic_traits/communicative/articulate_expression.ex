@@ -124,10 +124,10 @@ defmodule PrismaticTraits.Communicative.ArticulateExpression do
 
   @impl true
   def prompt_instructions(state) do
-    verbal_fluency = Map.get(state, :verbal_fluency, 0.8)
-    written_clarity = Map.get(state, :written_clarity, 0.85)
+    _verbal_fluency = Map.get(state, :verbal_fluency, 0.8)
+    _written_clarity = Map.get(state, :written_clarity, 0.85)
     _persuasive_communication = Map.get(state, :persuasive_communication, 0.75)
-    audience_adaptation = Map.get(state, :audience_adaptation, 0.7)
+    _audience_adaptation = Map.get(state, :audience_adaptation, 0.7)
     _emotional_resonance = Map.get(state, :emotional_resonance, 0.9)
 
     """

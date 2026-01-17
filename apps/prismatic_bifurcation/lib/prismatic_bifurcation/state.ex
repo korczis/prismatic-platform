@@ -87,18 +87,6 @@ defmodule PrismaticBifurcation.State do
 
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> Complex.new([])
-    result
-
-    iex> Complex.new([])
-    result
-
-    iex> Complex.new([])
-    result
-  """
   def new(opts) do
     %__MODULE__{
       variables: Keyword.fetch!(opts, :variables),
@@ -178,18 +166,6 @@ defmodule PrismaticBifurcation.State do
 
   """
   @spec compute_gradients(t(), t()) :: {:ok, gradient()} | {:error, term()}
-  @doc """
-  Computes gradients.
-
-    iex> Complex.compute_gradients(match_1, match_1)
-    result
-
-    iex> Complex.compute_gradients(match_2, match_2)
-    result
-
-    iex> Complex.compute_gradients(match_3, match_3)
-    result
-  """
   def compute_gradients(%__MODULE__{} = current, %__MODULE__{} = previous) do
     try do
       dt = DateTime.diff(current.timestamp, previous.timestamp, :microsecond) / 1_000_000
@@ -411,32 +387,8 @@ defmodule PrismaticBifurcation.State do
 
     def new(real, imaginary), do: %__MODULE__{real: real, imaginary: imaginary}
     @spec real(nil.t()) :: term()
-    @doc """
-    Executes real.
-
-    iex> Complex.real(%nil{})
-    result
-
-    iex> Complex.real(%nil{})
-    result
-
-    iex> Complex.real(%nil{})
-    result
-    """
     def real(%__MODULE__{real: r}), do: r
     @spec imaginary(nil.t()) :: term()
-    @doc """
-    Executes imaginary.
-
-    iex> Complex.imaginary(%nil{})
-    result
-
-    iex> Complex.imaginary(%nil{})
-    result
-
-    iex> Complex.imaginary(%nil{})
-    result
-    """
     def imaginary(%__MODULE__{imaginary: i}), do: i
   end
 end

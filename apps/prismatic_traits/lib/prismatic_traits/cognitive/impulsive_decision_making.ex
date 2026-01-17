@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveDecisionMaking do
   This trait reflects a tendency toward making decisions without prolonged deliberation and influences behaviors such as quick responses to stimuli and preference for immediate rewards over long-term gains.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `decision_speed` - Decision speed (0.0 to 1.0)
-  - `risk_assessment` - Risk assessment (0.0 to 1.0)
-  - `emotional_responsiveness` - Emotional responsiveness (0.0 to 1.0)
-  - `focus_on_immediate_consequences` - Focus on immediate consequences (0.0 to 1.0)
-  - `reward_sensitivity` - Reward sensitivity (0.0 to 1.0)Impulsive decision making involves a preference for quick, often spontaneous choices that prioritize short-term outcomes. This trait can lead to behaviors such as rapid response to stimuli, favoring immediate gratification, and a reduced tendency for detailed deliberation. It influences thinking patterns by prioritizing speed over accuracy and can affect communication styles by fostering direct and sometimes abrupt interactions.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -80,10 +69,10 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveDecisionMaking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_speed = Map.get(state, :decision_speed, 0.85)
+    _decision_speed = Map.get(state, :decision_speed, 0.85)
     _risk_assessment = Map.get(state, :risk_assessment, 0.4)
     _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.75)
-    focus_on_immediate_consequences = Map.get(state, :focus_on_immediate_consequences, 0.9)
+    _focus_on_immediate_consequences = Map.get(state, :focus_on_immediate_consequences, 0.9)
     _reward_sensitivity = Map.get(state, :reward_sensitivity, 0.8)
 
     """

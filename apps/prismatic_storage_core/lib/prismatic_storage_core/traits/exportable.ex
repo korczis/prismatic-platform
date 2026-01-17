@@ -411,18 +411,6 @@ defmodule PrismaticStorageCore.Traits.Exportable do
                       export_metadata: 3
 
   @spec associated_types(module()) :: map()
-  @doc """
-  Executes associated types.
-
-    iex> PrismaticStorageCore.Traits.Exportable.associated_types(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Traits.Exportable.associated_types(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Traits.Exportable.associated_types(arg_3)
-    result
-  """
   def associated_types(_adapter_module) do
     %{
       format: :atom,
@@ -432,18 +420,6 @@ defmodule PrismaticStorageCore.Traits.Exportable do
   end
 
   @spec associated_constants(module()) :: map()
-  @doc """
-  Executes associated constants.
-
-    iex> PrismaticStorageCore.Traits.Exportable.associated_constants(arg_1)
-    result
-
-    iex> PrismaticStorageCore.Traits.Exportable.associated_constants(arg_2)
-    result
-
-    iex> PrismaticStorageCore.Traits.Exportable.associated_constants(arg_3)
-    result
-  """
   def associated_constants(_adapter_module) do
     %{
       default_batch_size: 1000,

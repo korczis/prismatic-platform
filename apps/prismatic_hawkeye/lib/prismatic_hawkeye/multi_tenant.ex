@@ -107,18 +107,6 @@ defmodule PrismaticHawkeye.MultiTenant do
 
   """
   @spec create_tenant(tenant_config()) :: {:ok, tenant()} | {:error, term()}
-  @doc """
-  Creates tenant given config.
-
-    iex> PrismaticHawkeye.MultiTenant.create_tenant(%{})
-    {:ok, struct}
-
-    iex> PrismaticHawkeye.MultiTenant.create_tenant(%{})
-    {:ok, struct}
-
-    iex> PrismaticHawkeye.MultiTenant.create_tenant(%{})
-    {:ok, struct}
-  """
   def create_tenant(config) when is_map(config) do
     Logger.info("[MultiTenant] Creating tenant: #{inspect(config)}")
 
@@ -140,18 +128,6 @@ defmodule PrismaticHawkeye.MultiTenant do
   Get tenant by ID.
   """
   @spec get_tenant(tenant_id()) :: {:ok, tenant()} | {:error, :not_found}
-  @doc """
-  Gets tenant given tenant id.
-
-    iex> PrismaticHawkeye.MultiTenant.get_tenant("id_1")
-    {:ok, result}
-
-    iex> PrismaticHawkeye.MultiTenant.get_tenant("id_2")
-    {:ok, result}
-
-    iex> PrismaticHawkeye.MultiTenant.get_tenant("id_3")
-    {:ok, result}
-  """
   def get_tenant(tenant_id) when is_binary(tenant_id) do
     Tenant.get(tenant_id)
   end
@@ -160,18 +136,6 @@ defmodule PrismaticHawkeye.MultiTenant do
   Get tenant by slug (subdomain).
   """
   @spec get_tenant_by_slug(String.t()) :: {:ok, tenant()} | {:error, :not_found}
-  @doc """
-  Gets tenant by slug given slug.
-
-    iex> PrismaticHawkeye.MultiTenant.get_tenant_by_slug(arg_1)
-    {:ok, result}
-
-    iex> PrismaticHawkeye.MultiTenant.get_tenant_by_slug(arg_2)
-    {:ok, result}
-
-    iex> PrismaticHawkeye.MultiTenant.get_tenant_by_slug(arg_3)
-    {:ok, result}
-  """
   def get_tenant_by_slug(slug) when is_binary(slug) do
     Tenant.get_by_slug(slug)
   end
@@ -180,18 +144,6 @@ defmodule PrismaticHawkeye.MultiTenant do
   Update tenant configuration.
   """
   @spec update_tenant(tenant_id(), map()) :: {:ok, tenant()} | {:error, term()}
-  @doc """
-  Updates tenant given tenant id and given updates.
-
-    iex> PrismaticHawkeye.MultiTenant.update_tenant("id_1", ~D[2024-01-01])
-    {:ok, updated}
-
-    iex> PrismaticHawkeye.MultiTenant.update_tenant("id_2", ~D[2024-01-02])
-    {:ok, updated}
-
-    iex> PrismaticHawkeye.MultiTenant.update_tenant("id_3", ~D[2024-01-03])
-    {:ok, updated}
-  """
   def update_tenant(tenant_id, updates) when is_binary(tenant_id) and is_map(updates) do
     Tenant.update(tenant_id, updates)
   end
@@ -200,18 +152,6 @@ defmodule PrismaticHawkeye.MultiTenant do
   Suspend tenant (freeze all operations, preserve data).
   """
   @spec suspend_tenant(tenant_id()) :: {:ok, tenant()} | {:error, term()}
-  @doc """
-  Executes suspend tenant.
-
-    iex> PrismaticHawkeye.MultiTenant.suspend_tenant("id_1")
-    result
-
-    iex> PrismaticHawkeye.MultiTenant.suspend_tenant("id_2")
-    result
-
-    iex> PrismaticHawkeye.MultiTenant.suspend_tenant("id_3")
-    result
-  """
   def suspend_tenant(tenant_id) when is_binary(tenant_id) do
     with {:ok, tenant} <- Tenant.get(tenant_id),
          changeset <- Tenant.status_changeset(tenant, :suspended),
@@ -225,18 +165,6 @@ defmodule PrismaticHawkeye.MultiTenant do
   Archive tenant (mark for deletion, initiate GDPR cleanup).
   """
   @spec archive_tenant(tenant_id()) :: {:ok, tenant()} | {:error, term()}
-  @doc """
-  Executes archive tenant.
-
-    iex> PrismaticHawkeye.MultiTenant.archive_tenant("id_1")
-    result
-
-    iex> PrismaticHawkeye.MultiTenant.archive_tenant("id_2")
-    result
-
-    iex> PrismaticHawkeye.MultiTenant.archive_tenant("id_3")
-    result
-  """
   def archive_tenant(tenant_id) when is_binary(tenant_id) do
     with {:ok, tenant} <- Tenant.get(tenant_id),
          changeset <- Tenant.status_changeset(tenant, :archived),
@@ -256,18 +184,6 @@ defmodule PrismaticHawkeye.MultiTenant do
   **WARNING**: This operation is irreversible. All tenant data will be destroyed.
   """
   @spec delete_tenant(tenant_id()) :: :ok | {:error, term()}
-  @doc """
-  Deletes tenant given tenant id.
-
-    iex> PrismaticHawkeye.MultiTenant.delete_tenant("id_1")
-    :ok
-
-    iex> PrismaticHawkeye.MultiTenant.delete_tenant("id_2")
-    :ok
-
-    iex> PrismaticHawkeye.MultiTenant.delete_tenant("id_3")
-    :ok
-  """
   def delete_tenant(tenant_id) when is_binary(tenant_id) do
     with {:ok, tenant} <- Tenant.get(tenant_id),
          true <- tenant.status == :archived,
@@ -294,18 +210,6 @@ defmodule PrismaticHawkeye.MultiTenant do
   All subsequent database queries will be scoped to this tenant.
   """
   @spec put_tenant_context(tenant_id()) :: :ok
-  @doc """
-  Puts tenant context given tenant id.
-
-    iex> PrismaticHawkeye.MultiTenant.put_tenant_context("id_1")
-    result
-
-    iex> PrismaticHawkeye.MultiTenant.put_tenant_context("id_2")
-    result
-
-    iex> PrismaticHawkeye.MultiTenant.put_tenant_context("id_3")
-    result
-  """
   def put_tenant_context(tenant_id) when is_binary(tenant_id) do
     Context.set_tenant(tenant_id)
   end
@@ -340,18 +244,6 @@ defmodule PrismaticHawkeye.MultiTenant do
 
   """
   @spec query_in_tenant(tenant_id(), function()) :: any()
-  @doc """
-  Executes query in tenant.
-
-    iex> PrismaticHawkeye.MultiTenant.query_in_tenant("id_1", fn x -> x end)
-    result
-
-    iex> PrismaticHawkeye.MultiTenant.query_in_tenant("id_2", fn x -> x end)
-    result
-
-    iex> PrismaticHawkeye.MultiTenant.query_in_tenant("id_3", fn x -> x end)
-    result
-  """
   def query_in_tenant(tenant_id, fun) when is_binary(tenant_id) and is_function(fun, 0) do
     # Save current context
     previous_tenant = Context.get_tenant()
@@ -396,18 +288,6 @@ defmodule PrismaticHawkeye.MultiTenant do
 
   """
   @spec provision_tenant(map()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes provision tenant.
-
-    iex> PrismaticHawkeye.MultiTenant.provision_tenant(%{})
-    result
-
-    iex> PrismaticHawkeye.MultiTenant.provision_tenant(%{})
-    result
-
-    iex> PrismaticHawkeye.MultiTenant.provision_tenant(%{})
-    result
-  """
   def provision_tenant(params) when is_map(params) do
     Logger.info("[MultiTenant] Provisioning tenant: #{params[:name]}")
 
@@ -437,18 +317,6 @@ defmodule PrismaticHawkeye.MultiTenant do
   List all tenants with filtering and pagination.
   """
   @spec list_tenants(keyword()) :: {:ok, [tenant()]}
-  @doc """
-  Lists tenants.
-
-    iex> PrismaticHawkeye.MultiTenant.list_tenants(arg_1)
-    [...]
-
-    iex> PrismaticHawkeye.MultiTenant.list_tenants(arg_2)
-    [...]
-
-    iex> PrismaticHawkeye.MultiTenant.list_tenants(arg_3)
-    [...]
-  """
   def list_tenants(opts \\ []) do
     Tenant.list(opts)
   end

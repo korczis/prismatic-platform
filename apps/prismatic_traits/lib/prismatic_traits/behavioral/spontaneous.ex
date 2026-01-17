@@ -48,10 +48,10 @@ defmodule PrismaticTraits.Behavioral.Spontaneous do
 
   @impl true
   def prompt_instructions(state) do
-    impulsivity = Map.get(state, :impulsivity, 0.7)
-    creativity = Map.get(state, :creativity, 0.7)
-    adaptability = Map.get(state, :adaptability, 0.7)
-    decision_flexibility = Map.get(state, :decision_flexibility, 0.7)
+    _impulsivity = Map.get(state, :impulsivity, 0.7)
+    _creativity = Map.get(state, :creativity, 0.7)
+    _adaptability = Map.get(state, :adaptability, 0.7)
+    _decision_flexibility = Map.get(state, :decision_flexibility, 0.7)
 
     """
     Express spontaneity by embracing an energetic and adaptable manner.

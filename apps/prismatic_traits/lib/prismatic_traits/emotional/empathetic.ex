@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.Empathetic do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.8)
-    active_listening = Map.get(state, :active_listening, 0.85)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.8)
+    _active_listening = Map.get(state, :active_listening, 0.85)
 
     """
     Cultivate empathy by deeply connecting with others' emotions, recognizing and validating their experiences.

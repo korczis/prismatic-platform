@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Mindfulness do
 
   @impl true
   @doc """
-  Handles the calm_environment event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Mindfulness{}
-    iex> event = %{type: :calm_environment}
-    iex> updated_state = PrismaticTraits.Cognitive.Mindfulness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Mindfulness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,9 +120,9 @@ defmodule PrismaticTraits.Cognitive.Mindfulness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
-    present_awareness = Map.get(state, :present_awareness, 0.85)
-    active_listening = Map.get(state, :active_listening, 0.9)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
+    _present_awareness = Map.get(state, :present_awareness, 0.85)
+    _active_listening = Map.get(state, :active_listening, 0.9)
 
     """
     Cultivate mindfulness by embracing the present with full attention and acceptance.

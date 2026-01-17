@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Randomness do
 
   @impl true
   @doc """
-  Handles the creative_challenge event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Randomness{}
-    iex> event = %{type: :creative_challenge}
-    iex> updated_state = PrismaticTraits.Cognitive.Randomness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Randomness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,11 +121,11 @@ defmodule PrismaticTraits.Cognitive.Randomness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    creative_problem_solving = Map.get(state, :creative_problem_solving, 0.85)
-    adaptive_thinking = Map.get(state, :adaptive_thinking, 0.8)
+    _creative_problem_solving = Map.get(state, :creative_problem_solving, 0.85)
+    _adaptive_thinking = Map.get(state, :adaptive_thinking, 0.8)
     _novel_idea_generation = Map.get(state, :novel_idea_generation, 0.9)
     _unconventional_approaches = Map.get(state, :unconventional_approaches, 0.88)
-    dynamic_responsiveness = Map.get(state, :dynamic_responsiveness, 0.92)
+    _dynamic_responsiveness = Map.get(state, :dynamic_responsiveness, 0.92)
 
     """
     To express the randomness trait effectively, focus on embracing unpredictability and spontaneity.

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.CollaborativeThinking do
 
   @impl true
   @doc """
-  Handles the positive_team_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CollaborativeThinking{}
-    iex> event = %{type: :positive_team_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.CollaborativeThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CollaborativeThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

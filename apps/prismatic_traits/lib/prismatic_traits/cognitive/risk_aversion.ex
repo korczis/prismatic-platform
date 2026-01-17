@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.RiskAversion do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.RiskAversion{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.RiskAversion.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RiskAversion)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,9 +121,9 @@ defmodule PrismaticTraits.Cognitive.RiskAversion do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.75)
     _problem_solving = Map.get(state, :problem_solving, 0.8)
-    communication_style = Map.get(state, :communication_style, 0.7)
+    _communication_style = Map.get(state, :communication_style, 0.7)
     _emotional_response = Map.get(state, :emotional_response, 0.65)
     _goal_setting = Map.get(state, :goal_setting, 0.7)
 

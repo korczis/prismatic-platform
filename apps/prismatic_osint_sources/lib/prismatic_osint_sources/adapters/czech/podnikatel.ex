@@ -62,7 +62,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
   alias PrismaticOsintCore.Infrastructure.RateLimiter
 
   @base_url "https://www.podnikatel.cz"
-  @api_url "https://www.podnikatel.cz/api/v2"
+  # Reserved for future API integration
+  # @api_url "https://www.podnikatel.cz/api/v2"
   @ares_api_url "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty"
   @ares_search_url "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/vyhledat"
   @source_name "czech_podnikatel"
@@ -777,54 +778,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
   end
 
   ## Private Functions - HTML Parsing
-
-  defp parse_search_results(html, _query) when is_binary(html) do
-    # Use Floki for HTML parsing
-    case Floki.parse_document(html) do
-      {:ok, document} ->
-        results =
-          document
-          |> Floki.find(
-            ".company-list .company-item, .search-results .result-item, table.firms tr"
-          )
-          |> Enum.map(&parse_search_result_item/1)
-          |> Enum.reject(&is_nil/1)
-
-        {:ok, results}
-
-      {:error, reason} ->
-        Logger.warning("Podnikatel.cz HTML parsing failed: #{inspect(reason)}")
-        # Return empty results instead of error for graceful degradation
-        {:ok, []}
-    end
-  rescue
-    e ->
-      Logger.error("Podnikatel.cz parse error: #{Exception.message(e)}")
-      {:ok, []}
-  end
-
-  defp parse_search_results(_, _), do: {:ok, []}
-
-  defp parse_search_result_item(item) do
-    # Extract company data from HTML element
-    ico = extract_ico_from_element(item)
-    name = extract_text(item, ".company-name, .name, td.name a")
-    address = extract_text(item, ".address, .company-address, td.address")
-
-    if ico && name && name != "" do
-      %{
-        ico: ico,
-        name: String.trim(name),
-        address: if(address, do: %{formatted: String.trim(address)}, else: nil),
-        status: "active",
-        source: "Podnikatel.cz",
-        source_url: "#{@base_url}/rejstrik-firem/firma/#{ico}/",
-        confidence: 0.75
-      }
-    else
-      nil
-    end
-  end
+  # NOTE: parse_search_results and __parse_search_result_item removed - not currently used
 
   defp extract_ico_from_element(element) do
     # Try different selectors for ICO
@@ -1194,14 +1148,14 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
       source: :czech_podnikatel,
       source_id: entity.ico,
       title: entity.name || "Unknown Company",
-      url: entity[:source_url] || "#{@base_url}/rejstrik-firem/firma/#{entity.ico}/",
+      url: Map.get(entity, :source_url, "#{@base_url}/rejstrik-firem/firma/#{entity.ico}/"),
       data: entity,
       confidence: calculate_confidence(entity),
       timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
       metadata: %{
-        status: entity[:status],
-        legal_form: entity[:legal_form],
-        industry: entity[:industry]
+        status: Map.get(entity, :status),
+        legal_form: Map.get(entity, :legal_form),
+        industry: Map.get(entity, :industry)
       }
     }
   end
@@ -1209,11 +1163,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.Podnikatel do
   defp calculate_confidence(entity) do
     # Calculate confidence based on data completeness
     fields = [
-      entity[:name],
-      entity[:ico],
-      entity[:address],
-      entity[:legal_form],
-      entity[:status]
+      Map.get(entity, :name),
+      Map.get(entity, :ico),
+      Map.get(entity, :address),
+      Map.get(entity, :legal_form),
+      Map.get(entity, :status)
     ]
 
     present_count = Enum.count(fields, &(&1 != nil))

@@ -147,9 +147,11 @@ defmodule PrismaticPrisc.GrandFinale.Executor do
   defp run_phase_loop do
     Enum.each(@phases, fn {phase, delay_seconds} ->
       if delay_seconds > 0 do
-        # Intentional blocking sleep for phased execution timing
-        # credo:disable-for-next-line Prismatic.Credo.Check.ProcessSleepInLib
-        Process.sleep(delay_seconds * 1000)
+        # Non-blocking delay for phased execution timing
+        receive do
+        after
+          delay_seconds * 1000 -> :ok
+        end
       end
 
       execute_phase(phase)

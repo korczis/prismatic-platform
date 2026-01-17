@@ -70,18 +70,6 @@ defmodule Mix.Tasks.Benchmark.Osint do
 
   @impl Mix.Task
   @spec run(list()) :: term()
-  @doc """
-  Executes run.
-
-    iex> Mix.Tasks.Benchmark.Osint.run(arg_1)
-    result
-
-    iex> Mix.Tasks.Benchmark.Osint.run(arg_2)
-    result
-
-    iex> Mix.Tasks.Benchmark.Osint.run(arg_3)
-    result
-  """
   def run(args) do
     # Ensure benchmarks directory exists
     File.mkdir_p!("benchmarks/osint")

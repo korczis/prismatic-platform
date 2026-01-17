@@ -132,18 +132,6 @@ defmodule Darwinization.Mycelial.IRPropagator do
   Start the IR Propagator GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> Darwinization.Mycelial.IRPropagator.start_link(arg_1)
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.start_link(arg_2)
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -166,18 +154,6 @@ defmodule Darwinization.Mycelial.IRPropagator do
   - `{:error, reason}` - Propagation failed
   """
   @spec propagate_pattern(map()) :: :ok | {:error, term()}
-  @doc """
-  Executes propagate pattern.
-
-    iex> Darwinization.Mycelial.IRPropagator.propagate_pattern(arg_1)
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.propagate_pattern(arg_2)
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.propagate_pattern(arg_3)
-    result
-  """
   def propagate_pattern(pattern_spec) do
     GenServer.call(__MODULE__, {:propagate_pattern, pattern_spec})
   end
@@ -194,18 +170,6 @@ defmodule Darwinization.Mycelial.IRPropagator do
   - `:ok` - Event recorded
   """
   @spec record_evolution_event(map()) :: :ok
-  @doc """
-  Executes record evolution event.
-
-    iex> Darwinization.Mycelial.IRPropagator.record_evolution_event(arg_1)
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.record_evolution_event(arg_2)
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.record_evolution_event(arg_3)
-    result
-  """
   def record_evolution_event(event) do
     GenServer.cast(__MODULE__, {:record_event, event})
   end
@@ -223,18 +187,6 @@ defmodule Darwinization.Mycelial.IRPropagator do
   - `{:ok, patterns}` - List of applicable patterns
   """
   @spec get_patterns_for_task(String.t(), keyword()) :: {:ok, [pattern()]}
-  @doc """
-  Gets patterns for task given task type.
-
-    iex> Darwinization.Mycelial.IRPropagator.get_patterns_for_task(arg_1, arg_1)
-    {:ok, result}
-
-    iex> Darwinization.Mycelial.IRPropagator.get_patterns_for_task(arg_2, arg_2)
-    {:ok, result}
-
-    iex> Darwinization.Mycelial.IRPropagator.get_patterns_for_task(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_patterns_for_task(task_type, opts \\ []) do
     GenServer.call(__MODULE__, {:get_patterns, task_type, opts})
   end
@@ -253,18 +205,6 @@ defmodule Darwinization.Mycelial.IRPropagator do
   - `{:error, reason}` - Application failed
   """
   @spec apply_pattern(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes apply pattern.
-
-    iex> Darwinization.Mycelial.IRPropagator.apply_pattern("id_1", "id_1")
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.apply_pattern("id_2", "id_2")
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.apply_pattern("id_3", "id_3")
-    result
-  """
   def apply_pattern(pattern_id, lineage_id) do
     GenServer.call(__MODULE__, {:apply_pattern, pattern_id, lineage_id})
   end
@@ -281,18 +221,6 @@ defmodule Darwinization.Mycelial.IRPropagator do
   Emit a chemical signal across the network.
   """
   @spec emit_signal(atom(), atom(), map()) :: :ok
-  @doc """
-  Emits signal given signal type and given strength and given metadata.
-
-    iex> Darwinization.Mycelial.IRPropagator.emit_signal(arg_1, arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.emit_signal(arg_2, arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.emit_signal(arg_3, arg_3, arg_3)
-    result
-  """
   def emit_signal(signal_type, strength, metadata) when signal_type in @signal_types do
     GenServer.cast(__MODULE__, {:emit_signal, signal_type, strength, metadata})
   end
@@ -317,18 +245,6 @@ defmodule Darwinization.Mycelial.IRPropagator do
   Get evolution trajectory for a task type.
   """
   @spec get_evolution_trajectory(String.t()) :: {:ok, map()}
-  @doc """
-  Gets evolution trajectory given task type.
-
-    iex> Darwinization.Mycelial.IRPropagator.get_evolution_trajectory(arg_1)
-    {:ok, result}
-
-    iex> Darwinization.Mycelial.IRPropagator.get_evolution_trajectory(arg_2)
-    {:ok, result}
-
-    iex> Darwinization.Mycelial.IRPropagator.get_evolution_trajectory(arg_3)
-    {:ok, result}
-  """
   def get_evolution_trajectory(task_type) do
     GenServer.call(__MODULE__, {:get_trajectory, task_type})
   end
@@ -337,18 +253,6 @@ defmodule Darwinization.Mycelial.IRPropagator do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> Darwinization.Mycelial.IRPropagator.init([])
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.init([])
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.init([])
-    result
-  """
   def init(opts) do
     propagator_id = "ir-propagator-#{:rand.uniform(100_000)}"
     config = Map.merge(@propagation_config, Map.new(Keyword.get(opts, :config, [])))
@@ -416,18 +320,6 @@ defmodule Darwinization.Mycelial.IRPropagator do
 
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> Darwinization.Mycelial.IRPropagator.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:get_metrics, _from, state) do
     metrics = %{
       propagator_id: state.propagator_id,
@@ -479,18 +371,6 @@ defmodule Darwinization.Mycelial.IRPropagator do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> Darwinization.Mycelial.IRPropagator.handle_info(:value, %{})
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.handle_info(:value, %{})
-    result
-
-    iex> Darwinization.Mycelial.IRPropagator.handle_info(:value, %{})
-    result
-  """
   def handle_info(:pattern_cleanup, state) do
     new_state = cleanup_expired_patterns(state)
     schedule_pattern_cleanup()

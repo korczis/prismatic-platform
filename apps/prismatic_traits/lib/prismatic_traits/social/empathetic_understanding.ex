@@ -112,11 +112,11 @@ defmodule PrismaticTraits.Social.EmpatheticUnderstanding do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.8)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.8)
     _active_listening = Map.get(state, :active_listening, 0.85)
     _relationship_building = Map.get(state, :relationship_building, 0.75)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
-    emotional_support = Map.get(state, :emotional_support, 0.9)
+    _emotional_support = Map.get(state, :emotional_support, 0.9)
 
     """
     Express empathetic understanding by focusing on creating an emotionally supportive environment.

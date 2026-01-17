@@ -8,7 +8,8 @@ defmodule Sparkline.FeatureFlags do
   use GenServer
   require Logger
 
-  @table_name :feature_flags
+  # Use unique table name to avoid conflicts with PrismaticCore.FeatureFlags
+  @table_name :sparkline_feature_flags
   @default_flags %{
     vision_processing: %{
       enabled: false,
@@ -236,10 +237,17 @@ defmodule Sparkline.FeatureFlags do
       :undefined ->
         # Table doesn't exist, try to create it
         try do
-          # Use :public to allow any process to write to the table
-          # This prevents "insufficient access rights" errors
-          :ets.new(@table_name, [:set, :public, :named_table])
-          Logger.debug("Created new ETS table: #{@table_name}")
+          # Check if table already exists first to avoid race conditions
+          existing_table = :ets.whereis(@table_name)
+
+          if existing_table == :undefined do
+            # Use :public to allow any process to write to the table
+            # This prevents "insufficient access rights" errors
+            :ets.new(@table_name, [:set, :public, :named_table, {:write_concurrency, false}])
+            Logger.debug("Created new ETS table: #{@table_name}")
+          else
+            Logger.debug("ETS table #{@table_name} already exists")
+          end
         rescue
           ArgumentError ->
             # Another process created it between our check and creation attempt
@@ -303,8 +311,12 @@ defmodule Sparkline.FeatureFlags do
   defp persist_flags_async(flags) do
     # In production, persist to database
     Task.start(fn ->
-      # Simulate database write
-      Process.sleep(10)
+      # Simulate database write with non-blocking delay
+      receive do
+      after
+        10 -> :ok
+      end
+
       Logger.debug("Feature flags persisted: #{inspect(Map.keys(flags))}")
     end)
   end

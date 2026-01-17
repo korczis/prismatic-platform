@@ -96,18 +96,6 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   # ===========================================================================
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -119,18 +107,6 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   Syncs quality state with GitLab.
   """
   @spec sync(map(), keyword()) :: {:ok, sync_result()} | {:error, term()}
-  @doc """
-  Executes sync.
-
-    iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.sync(%{}, arg_3)
-    result
-  """
   def sync(quality_state, opts \\ []) do
     GenServer.call(__MODULE__, {:sync, quality_state, opts}, @gitlab_sync_call_timeout)
   end
@@ -139,18 +115,6 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   Creates a GitLab issue for a quality violation.
   """
   @spec create_issue(map()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Creates issue given violation.
-
-    iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_1)
-    {:ok, struct}
-
-    iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_2)
-    {:ok, struct}
-
-    iex> PrismaticQualityIntelligence.GitLabSync.create_issue(arg_3)
-    {:ok, struct}
-  """
   def create_issue(violation) do
     GenServer.call(__MODULE__, {:create_issue, violation})
   end
@@ -190,18 +154,6 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   end
 
   @spec comment_on_mr(term(), term()) :: term()
-  @doc """
-  Executes comment on mr.
-
-    iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_1", arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_2", arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.comment_on_mr("id_3", arg_3)
-    result
-  """
   def comment_on_mr(mr_iid, comment) do
     GenServer.call(__MODULE__, {:comment_on_mr, mr_iid, comment})
   end
@@ -210,18 +162,6 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   Gets quality issues from GitLab.
   """
   @spec get_quality_issues(keyword()) :: {:ok, [map()]} | {:error, term()}
-  @doc """
-  Gets quality issues.
-
-    iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_1)
-    {:ok, result}
-
-    iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_2)
-    {:ok, result}
-
-    iex> PrismaticQualityIntelligence.GitLabSync.get_quality_issues(arg_3)
-    {:ok, result}
-  """
   def get_quality_issues(opts \\ []) do
     GenServer.call(__MODULE__, {:get_quality_issues, opts})
   end
@@ -238,18 +178,6 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
   Triggers a quality pipeline.
   """
   @spec trigger_pipeline(keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes trigger pipeline.
-
-    iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_1)
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_2)
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.trigger_pipeline(arg_3)
-    result
-  """
   def trigger_pipeline(opts \\ []) do
     GenServer.call(__MODULE__, {:trigger_pipeline, opts})
   end
@@ -260,18 +188,6 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticQualityIntelligence.GitLabSync.init([])
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.init([])
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.init([])
-    result
-  """
   def init(opts) do
     Logger.info("[GitLab Sync] Initializing GitLab synchronization engine...")
 
@@ -300,18 +216,6 @@ defmodule PrismaticQualityIntelligence.GitLabSync do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticQualityIntelligence.GitLabSync.handle_info(:value, %{})
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.handle_info(:value, %{})
-    result
-
-    iex> PrismaticQualityIntelligence.GitLabSync.handle_info(:value, %{})
-    result
-  """
   def handle_info(:scheduled_sync, state) do
     Logger.debug("[GitLab Sync] Running scheduled sync...")
 

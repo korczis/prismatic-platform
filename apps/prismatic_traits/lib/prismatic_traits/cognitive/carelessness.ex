@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Carelessness do
 
   @impl true
   @doc """
-  Handles the overload event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Carelessness{}
-    iex> event = %{type: :overload}
-    iex> updated_state = PrismaticTraits.Cognitive.Carelessness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Carelessness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,10 +119,10 @@ defmodule PrismaticTraits.Cognitive.Carelessness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    attention_to_detail = Map.get(state, :attention_to_detail, 0.4)
-    decision_making = Map.get(state, :decision_making, 0.6)
+    _attention_to_detail = Map.get(state, :attention_to_detail, 0.4)
+    _decision_making = Map.get(state, :decision_making, 0.6)
     _problem_solving = Map.get(state, :problem_solving, 0.5)
-    task_completion = Map.get(state, :task_completion, 0.7)
+    _task_completion = Map.get(state, :task_completion, 0.7)
     _error_rate = Map.get(state, :error_rate, 0.3)
 
     """

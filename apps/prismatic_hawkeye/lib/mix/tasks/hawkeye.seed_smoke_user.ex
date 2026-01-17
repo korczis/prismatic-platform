@@ -33,18 +33,6 @@ defmodule Mix.Tasks.Hawkeye.SeedSmokeUser do
 
   @impl Mix.Task
   @spec run(list()) :: term()
-  @doc """
-  Executes run.
-
-    iex> Mix.Tasks.Hawkeye.SeedSmokeUser.run(arg_1)
-    result
-
-    iex> Mix.Tasks.Hawkeye.SeedSmokeUser.run(arg_2)
-    result
-
-    iex> Mix.Tasks.Hawkeye.SeedSmokeUser.run(arg_3)
-    result
-  """
   def run(_args) do
     # Start the application
     Mix.Task.run("app.start")

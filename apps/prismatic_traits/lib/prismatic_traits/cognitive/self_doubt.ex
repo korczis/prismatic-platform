@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.SelfDoubt do
 
   @impl true
   @doc """
-  Handles the receive_positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SelfDoubt{}
-    iex> event = %{type: :receive_positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.SelfDoubt.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfDoubt)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

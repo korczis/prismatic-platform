@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.SocialAwareness do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SocialAwareness{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.SocialAwareness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SocialAwareness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.SocialAwareness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_intelligence = Map.get(state, :emotional_intelligence, 0.7)
-    interpersonal_communication = Map.get(state, :interpersonal_communication, 0.7)
+    _emotional_intelligence = Map.get(state, :emotional_intelligence, 0.7)
+    _interpersonal_communication = Map.get(state, :interpersonal_communication, 0.7)
 
     """
     Express social awareness by focusing on the nuances of social interactions and emotional understanding.

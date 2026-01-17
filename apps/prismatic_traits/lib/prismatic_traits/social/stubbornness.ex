@@ -125,10 +125,10 @@ defmodule PrismaticTraits.Social.Stubbornness do
 
   @impl true
   def prompt_instructions(state) do
-    determination_level = Map.get(state, :determination_level, 0.8)
+    _determination_level = Map.get(state, :determination_level, 0.8)
     _flexibility_index = Map.get(state, :flexibility_index, 0.3)
     _conflict_intensity = Map.get(state, :conflict_intensity, 0.7)
-    persuasion_resistance = Map.get(state, :persuasion_resistance, 0.9)
+    _persuasion_resistance = Map.get(state, :persuasion_resistance, 0.9)
     _adaptability = Map.get(state, :adaptability, 0.4)
 
     """

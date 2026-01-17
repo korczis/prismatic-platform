@@ -212,18 +212,6 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   Starts the Swarm Coordinator.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.start_link(arg_1)
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.start_link(arg_2)
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -241,18 +229,6 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   - `:ok` - Swarm initialized successfully
   """
   @spec initialize_swarm([genome()]) :: :ok | {:error, any()}
-  @doc """
-  Initializes  given population.
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.initialize_swarm(arg_1)
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.initialize_swarm(arg_2)
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.initialize_swarm(arg_3)
-    result
-  """
   def initialize_swarm(population) do
     GenServer.call(__MODULE__, {:initialize_swarm, population}, 60_000)
   end
@@ -277,18 +253,6 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   - `{:error, reason}` - Optimization failed
   """
   @spec optimize(keyword()) :: {:ok, optimization_result()} | {:error, any()}
-  @doc """
-  Executes optimize.
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.optimize(arg_1)
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.optimize(arg_2)
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.optimize(arg_3)
-    result
-  """
   def optimize(opts \\ []) do
     GenServer.call(__MODULE__, {:optimize, opts}, 600_000)
   end
@@ -316,18 +280,6 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   Adds a new agent to the swarm.
   """
   @spec add_agent(genome()) :: :ok
-  @doc """
-  Adds agent given genome.
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.add_agent(arg_1)
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.add_agent(arg_2)
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.add_agent(arg_3)
-    result
-  """
   def add_agent(genome) do
     GenServer.cast(__MODULE__, {:add_agent, genome})
   end
@@ -344,18 +296,6 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
   Changes the swarm algorithm dynamically.
   """
   @spec set_algorithm(atom()) :: :ok | {:error, :invalid_algorithm}
-  @doc """
-  Sets algorithm given algorithm.
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.set_algorithm(arg_1)
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.set_algorithm(arg_2)
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.set_algorithm(arg_3)
-    result
-  """
   def set_algorithm(algorithm) when algorithm in @algorithms do
     GenServer.call(__MODULE__, {:set_algorithm, algorithm}, 5_000)
   end
@@ -453,18 +393,6 @@ defmodule Darwinization.Mycelial.SwarmCoordinator do
 
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> Darwinization.Mycelial.SwarmCoordinator.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:get_collective_intelligence, _from, state) do
     intelligence = %{
       global_best: state.global_best,

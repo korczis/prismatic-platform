@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Indecisive do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Indecisive{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Indecisive.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Indecisive)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Indecisive do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.5)
-    problem_solving = Map.get(state, :problem_solving, 0.6)
+    _decision_making = Map.get(state, :decision_making, 0.5)
+    _problem_solving = Map.get(state, :problem_solving, 0.6)
     _communication_style = Map.get(state, :communication_style, 0.7)
     _self_reflection = Map.get(state, :self_reflection, 0.8)
     _risk_assessment = Map.get(state, :risk_assessment, 0.5)

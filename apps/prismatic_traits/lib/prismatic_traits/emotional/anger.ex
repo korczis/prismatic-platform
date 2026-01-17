@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.Anger do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
-    stress_management = Map.get(state, :stress_management, 0.3)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
+    _stress_management = Map.get(state, :stress_management, 0.3)
 
     """
     Express anger with an appropriate balance of intensity and control.

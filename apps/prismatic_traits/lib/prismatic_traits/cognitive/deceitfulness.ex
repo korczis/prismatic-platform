@@ -88,20 +88,6 @@ defmodule PrismaticTraits.Cognitive.Deceitfulness do
 
   @impl true
   @doc """
-  Handles the increased_stakes event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Deceitfulness{}
-    iex> event = %{type: :increased_stakes}
-    iex> updated_state = PrismaticTraits.Cognitive.Deceitfulness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Deceitfulness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -119,7 +105,7 @@ defmodule PrismaticTraits.Cognitive.Deceitfulness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    narrative_construction = Map.get(state, :narrative_construction, 0.7)
+    _narrative_construction = Map.get(state, :narrative_construction, 0.7)
 
     """
     Express deceitfulness by focusing on strategic ambiguity and narrative flexibility.

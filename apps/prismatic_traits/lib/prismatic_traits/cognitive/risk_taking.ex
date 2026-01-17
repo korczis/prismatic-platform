@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.RiskTaking do
 
   @impl true
   @doc """
-  Handles the high_stakes_decision event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.RiskTaking{}
-    iex> event = %{type: :high_stakes_decision}
-    iex> updated_state = PrismaticTraits.Cognitive.RiskTaking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RiskTaking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.RiskTaking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making_agility = Map.get(state, :decision_making_agility, 0.7)
-    thrill_seeking_intensity = Map.get(state, :thrill_seeking_intensity, 0.75)
+    _decision_making_agility = Map.get(state, :decision_making_agility, 0.7)
+    _thrill_seeking_intensity = Map.get(state, :thrill_seeking_intensity, 0.75)
 
     """
     Express risk-taking by focusing on decisive actions and adventurous pursuits.

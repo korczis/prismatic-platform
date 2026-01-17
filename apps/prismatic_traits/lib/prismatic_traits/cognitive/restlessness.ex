@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Restlessness do
   This trait reflects a tendency toward constant mental activity, exploration of new ideas, and a craving for change, influencing behaviors such as impulsive decision-making and difficulty with prolonged focus.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `mental_agility` - Mental agility (0.0 to 1.0)
-  - `focus_duration` - Focus duration (0.0 to 1.0)
-  - `impulsive_tendencies` - Impulsive tendencies (0.0 to 1.0)
-  - `adaptability` - Adaptability (0.0 to 1.0)
-  - `emotional_volatility` - Emotional volatility (0.0 to 1.0)Restlessness manifests as a perpetual search for novelty and excitement, often leading to rapid shifts in attention and ideas. This trait influences thinking patterns by promoting quick, lateral thinking and creativity, but it may hinder sustained focus and deep concentration.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,9 +78,9 @@ defmodule PrismaticTraits.Cognitive.Restlessness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    mental_agility = Map.get(state, :mental_agility, 0.8)
+    _mental_agility = Map.get(state, :mental_agility, 0.8)
     _focus_duration = Map.get(state, :focus_duration, 0.6)
-    impulsive_tendencies = Map.get(state, :impulsive_tendencies, 0.7)
+    _impulsive_tendencies = Map.get(state, :impulsive_tendencies, 0.7)
     _adaptability = Map.get(state, :adaptability, 0.9)
     _emotional_volatility = Map.get(state, :emotional_volatility, 0.5)
 

@@ -64,18 +64,6 @@ defmodule PVM.Executor do
   or `{:error, reason}` on failure.
   """
   @spec execute(Program.t(), keyword()) :: {:ok, Runtime.t()} | {:error, String.t()}
-  @doc """
-  Executes execute.
-
-    iex> PVM.Executor.execute(match_1, arg_1)
-    result
-
-    iex> PVM.Executor.execute(match_2, arg_2)
-    result
-
-    iex> PVM.Executor.execute(match_3, arg_3)
-    result
-  """
   def execute(%Program{} = program, opts \\ []) do
     runtime = Runtime.new(program) |> Runtime.start()
 

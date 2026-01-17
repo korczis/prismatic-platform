@@ -86,8 +86,8 @@ defmodule PrismaticTraits.Motivational.GoalOrientation do
 
   @impl true
   def prompt_instructions(state) do
-    task_prioritization = Map.get(state, :task_prioritization, 0.8)
-    motivation_sustainability = Map.get(state, :motivation_sustainability, 0.8)
+    _task_prioritization = Map.get(state, :task_prioritization, 0.8)
+    _motivation_sustainability = Map.get(state, :motivation_sustainability, 0.8)
 
     """
     Express goal orientation by focusing on clarity and determination in communication.

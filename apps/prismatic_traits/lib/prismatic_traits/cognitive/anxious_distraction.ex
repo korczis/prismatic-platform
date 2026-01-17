@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.AnxiousDistraction do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnxiousDistraction{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.AnxiousDistraction.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxiousDistraction)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.AnxiousDistraction do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    attention_span = Map.get(state, :attention_span, 0.6)
-    mental_wandering = Map.get(state, :mental_wandering, 0.8)
+    _attention_span = Map.get(state, :attention_span, 0.6)
+    _mental_wandering = Map.get(state, :mental_wandering, 0.8)
 
     """
     Express anxious_distraction by highlighting the fluctuating nature of attention and the tendency towards mental wandering.

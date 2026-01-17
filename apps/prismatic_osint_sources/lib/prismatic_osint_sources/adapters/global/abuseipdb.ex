@@ -80,18 +80,6 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("ABUSEIPDB_API_KEY")
 
@@ -109,18 +97,6 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -144,18 +120,6 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
   Check the reputation of an IP address.
   """
   @spec check(String.t(), state(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes check.
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check(arg_1, %{}, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check(arg_2, %{}, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check(arg_3, %{}, arg_3)
-    result
-  """
   def check(ip, state, opts \\ []) do
     check_ip(ip, state, opts)
   end
@@ -164,18 +128,6 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
   Check a CIDR range for abuse reports.
   """
   @spec check_cidr(String.t(), state(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Checks cidr given cidr and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check_cidr("id_1", %{}, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check_cidr("id_2", %{}, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.check_cidr("id_3", %{}, arg_3)
-    result
-  """
   def check_cidr(cidr, state, opts \\ []) do
     max_age = Keyword.get(opts, :max_age_in_days, @default_max_age_in_days)
 
@@ -208,18 +160,6 @@ defmodule PrismaticOsintSources.Adapters.Global.AbuseIPDB do
   Get the blacklist of abusive IP addresses.
   """
   @spec get_blacklist(state(), keyword()) :: {:ok, list()} | {:error, term()}
-  @doc """
-  Gets blacklist given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.get_blacklist(%{}, arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.get_blacklist(%{}, arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.AbuseIPDB.get_blacklist(%{}, arg_3)
-    {:ok, result}
-  """
   def get_blacklist(state, opts \\ []) do
     confidence_minimum = Keyword.get(opts, :confidence_minimum, 90)
     limit = Keyword.get(opts, :limit, 10000)

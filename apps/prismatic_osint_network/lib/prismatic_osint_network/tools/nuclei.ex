@@ -51,7 +51,8 @@ defmodule PrismaticOsintNetwork.Tools.Nuclei do
 
   require Logger
 
-  @severities [:critical, :high, :medium, :low, :info, :unknown]
+  # Reserved for future validation
+  # @severities [:critical, :high, :medium, :low, :info, :unknown]
 
   @type severity :: :critical | :high | :medium | :low | :info | :unknown
   @type finding :: %{

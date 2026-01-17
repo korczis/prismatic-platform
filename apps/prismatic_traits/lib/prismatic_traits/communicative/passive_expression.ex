@@ -117,8 +117,8 @@ defmodule PrismaticTraits.Communicative.PassiveExpression do
 
   @impl true
   def prompt_instructions(state) do
-    listening_skills = Map.get(state, :listening_skills, 0.8)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
+    _listening_skills = Map.get(state, :listening_skills, 0.8)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
 
     """
     Express passive_expression by prioritizing attentive listening and emotional stability.

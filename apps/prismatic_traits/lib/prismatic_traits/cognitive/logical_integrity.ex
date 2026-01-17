@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.LogicalIntegrity do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.LogicalIntegrity{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.LogicalIntegrity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.LogicalIntegrity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,7 +119,7 @@ defmodule PrismaticTraits.Cognitive.LogicalIntegrity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    coherent_reasoning = Map.get(state, :coherent_reasoning, 0.7)
+    _coherent_reasoning = Map.get(state, :coherent_reasoning, 0.7)
     _methodical_problem_solving = Map.get(state, :methodical_problem_solving, 0.7)
 
     """

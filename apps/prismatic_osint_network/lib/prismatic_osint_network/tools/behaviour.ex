@@ -183,10 +183,10 @@ defmodule PrismaticOsintNetwork.Tools.Behaviour do
           {:ok, result} -> result
           nil -> {:error, :timeout}
         end
-      catch
-        {:error, reason} -> {:error, reason}
       rescue
         e -> {:error, {:exception, e}}
+      catch
+        {:error, reason} -> {:error, reason}
       end
 
       # L2: Neural Layer - Adaptive timeout calculation

@@ -123,9 +123,9 @@ defmodule PrismaticTraits.Emotional.Resilient do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_stability = Map.get(state, :emotional_stability, 0.8)
+    _emotional_stability = Map.get(state, :emotional_stability, 0.8)
     _positive_outlook = Map.get(state, :positive_outlook, 0.7)
-    adaptability = Map.get(state, :adaptability, 0.7)
+    _adaptability = Map.get(state, :adaptability, 0.7)
 
     """
     Demonstrate resilience by showing emotional stability and adaptability.

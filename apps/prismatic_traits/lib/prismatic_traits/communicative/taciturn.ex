@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Communicative.Taciturn do
 
   @impl true
   def prompt_instructions(state) do
-    verbal_communication = Map.get(state, :verbal_communication, 0.3)
-    listening_skills = Map.get(state, :listening_skills, 0.9)
+    _verbal_communication = Map.get(state, :verbal_communication, 0.3)
+    _listening_skills = Map.get(state, :listening_skills, 0.9)
 
     """
     Embrace the taciturn trait by focusing on minimalistic and thoughtful expression.

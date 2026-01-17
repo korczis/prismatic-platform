@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Prudence do
   This trait reflects a tendency toward caution, foresight, and judiciousness and influences methodical thinking and risk assessment.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `risk_assessment` - Risk assessment (0.0 to 1.0)
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `strategic_planning` - Strategic planning (0.0 to 1.0)
-  - `judgment` - Judgment (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)The Prudence trait embodies a careful consideration of actions and outcomes. It prioritizes foresight, weighing potential risks and benefits before proceeding. This trait influences behaviors such as risk assessment, long-term planning, and methodical decision-making.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Prudence do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.85)
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.8)
     _strategic_planning = Map.get(state, :strategic_planning, 0.9)
 
     """

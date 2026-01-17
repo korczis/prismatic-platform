@@ -125,9 +125,9 @@ defmodule PrismaticTraits.Behavioral.Meticulous do
 
   @impl true
   def prompt_instructions(state) do
-    attention_to_detail = Map.get(state, :attention_to_detail, 0.8)
-    methodical_planning = Map.get(state, :methodical_planning, 0.75)
-    precision_in_execution = Map.get(state, :precision_in_execution, 0.8)
+    _attention_to_detail = Map.get(state, :attention_to_detail, 0.8)
+    _methodical_planning = Map.get(state, :methodical_planning, 0.75)
+    _precision_in_execution = Map.get(state, :precision_in_execution, 0.8)
 
     """
     Express meticulousness by focusing on structured and organized tasks.

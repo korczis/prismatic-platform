@@ -37,18 +37,6 @@ defmodule PrismaticAudio.Session do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link given opts.
-
-      iex> PrismaticAudio.Session.start_link([])
-      result
-
-      iex> PrismaticAudio.Session.start_link([])
-      result
-
-      iex> PrismaticAudio.Session.start_link([])
-      result
-  """
   def start_link(opts) do
     session_id = Keyword.fetch!(opts, :session_id)
     GenServer.start_link(__MODULE__, opts, name: via_tuple(session_id))
@@ -207,18 +195,6 @@ defmodule PrismaticAudio.Session do
 
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticAudio.Session.handle_info(:value, %{})
-    result
-
-    iex> PrismaticAudio.Session.handle_info(:value, %{})
-    result
-
-    iex> PrismaticAudio.Session.handle_info(:value, %{})
-    result
-  """
   def handle_info(:check_idle, state) do
     idle_ms = System.monotonic_time(:millisecond) - state.last_activity
 

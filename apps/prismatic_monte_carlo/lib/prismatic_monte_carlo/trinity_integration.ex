@@ -297,18 +297,6 @@ defmodule PrismaticMonteCarlo.TrinityIntegration do
       )
   """
   @spec verify_confidence([number()], keyword()) :: {:ok, verification_result()}
-  @doc """
-  Verifies confidence given samples.
-
-    iex> PrismaticMonteCarlo.TrinityIntegration.verify_confidence(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.TrinityIntegration.verify_confidence(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.TrinityIntegration.verify_confidence(arg_3, arg_3)
-    result
-  """
   def verify_confidence(samples, opts \\ []) do
     target_confidence = Keyword.get(opts, :target_confidence, @default_confidence_threshold)
     max_margin = Keyword.get(opts, :margin, 0.05)
@@ -482,18 +470,6 @@ defmodule PrismaticMonteCarlo.TrinityIntegration do
       {:ok, result} = TrinityIntegration.trinity_verify(request)
   """
   @spec trinity_verify(map(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes trinity verify.
-
-    iex> PrismaticMonteCarlo.TrinityIntegration.trinity_verify(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.TrinityIntegration.trinity_verify(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.TrinityIntegration.trinity_verify(arg_3, arg_3)
-    result
-  """
   def trinity_verify(request, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, @default_iterations)
 
@@ -627,18 +603,6 @@ defmodule PrismaticMonteCarlo.TrinityIntegration do
       })
   """
   @spec generate_agent_tests(map(), keyword()) :: [map()]
-  @doc """
-  Executes generate agent tests.
-
-    iex> PrismaticMonteCarlo.TrinityIntegration.generate_agent_tests(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.TrinityIntegration.generate_agent_tests(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.TrinityIntegration.generate_agent_tests(arg_3, arg_3)
-    result
-  """
   def generate_agent_tests(agent_spec, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, 1000)
 

@@ -326,18 +326,6 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Sampler do
   `{values, final_state}` tuple.
   """
   @spec default_sample_n(module(), state(), pos_integer()) :: batch_result()
-  @doc """
-  Executes default sample n.
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.default_sample_n(arg_1, %{}, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.default_sample_n(arg_2, %{}, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.default_sample_n(arg_3, %{}, arg_3)
-    result
-  """
   def default_sample_n(module, state, n) do
     {values_reversed, final_state} =
       Enum.reduce(1..n, {[], state}, fn _i, {acc, current_state} ->
@@ -391,18 +379,6 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Sampler do
   A `Stream` of `{value, state}` tuples.
   """
   @spec to_stream_with_state(module(), state()) :: Enumerable.t()
-  @doc """
-  Converts to stream with state given module and given initial state.
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.to_stream_with_state(arg_1, %{})
-    converted_value
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.to_stream_with_state(arg_2, %{})
-    converted_value
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.to_stream_with_state(arg_3, %{})
-    converted_value
-  """
   def to_stream_with_state(module, initial_state) do
     Stream.unfold(initial_state, fn state ->
       {value, new_state} = module.sample(state)
@@ -425,18 +401,6 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Sampler do
   Map with `:samples`, `:count`, and optionally `:final_state`.
   """
   @spec run(module(), state(), pos_integer(), keyword()) :: map()
-  @doc """
-  Executes run.
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.run(arg_1, %{}, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.run(arg_2, %{}, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.run(arg_3, %{}, arg_3, arg_3)
-    result
-  """
   def run(module, initial_state, n, opts \\ []) do
     {samples, final_state} = module.sample_n(initial_state, n)
 
@@ -490,18 +454,6 @@ defmodule PrismaticMonteCarlo.Core.Behaviours.Sampler do
   A sampling function that applies the transform.
   """
   @spec transform(module(), (any() -> any())) :: (state() -> sample_result())
-  @doc """
-  Executes transform.
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.transform(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.transform(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Core.Behaviours.Sampler.transform(arg_3, arg_3)
-    result
-  """
   def transform(module, transform_fn) do
     fn state ->
       {value, new_state} = module.sample(state)

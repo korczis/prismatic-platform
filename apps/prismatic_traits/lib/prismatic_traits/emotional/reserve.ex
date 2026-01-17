@@ -115,9 +115,9 @@ defmodule PrismaticTraits.Emotional.Reserve do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
     _social_interaction = Map.get(state, :social_interaction, 0.75)
-    communication_style = Map.get(state, :communication_style, 0.8)
+    _communication_style = Map.get(state, :communication_style, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.9)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
 

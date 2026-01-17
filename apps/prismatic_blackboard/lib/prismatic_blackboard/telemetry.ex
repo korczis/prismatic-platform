@@ -78,35 +78,11 @@ defmodule PrismaticBlackboard.Telemetry do
   # Client API
 
   @spec start_link(keyword()) :: {:ok, pid()}
-  @doc """
-  Starts link.
-
-    iex> PrismaticBlackboard.Telemetry.start_link(arg_1)
-    result
-
-    iex> PrismaticBlackboard.Telemetry.start_link(arg_2)
-    result
-
-    iex> PrismaticBlackboard.Telemetry.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @spec execute(event(), measurements(), metadata()) :: :ok
-  @doc """
-  Executes execute.
-
-    iex> PrismaticBlackboard.Telemetry.execute(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticBlackboard.Telemetry.execute(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticBlackboard.Telemetry.execute(arg_3, arg_3, arg_3)
-    result
-  """
   def execute(event, measurements \\ %{}, metadata \\ %{}) do
     if should_sample?() do
       :telemetry.execute(event, measurements, metadata)
@@ -117,18 +93,6 @@ defmodule PrismaticBlackboard.Telemetry do
   end
 
   @spec measure(event(), (-> term()), metadata()) :: term()
-  @doc """
-  Executes measure.
-
-    iex> PrismaticBlackboard.Telemetry.measure(arg_1, fn x -> x end, arg_1)
-    result
-
-    iex> PrismaticBlackboard.Telemetry.measure(arg_2, fn x -> x end, arg_2)
-    result
-
-    iex> PrismaticBlackboard.Telemetry.measure(arg_3, fn x -> x end, arg_3)
-    result
-  """
   def measure(event, fun, metadata \\ %{}) do
     start_time = System.monotonic_time(:nanosecond)
 
@@ -372,18 +336,6 @@ defmodule PrismaticBlackboard.Telemetry do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticBlackboard.Telemetry.init([])
-    result
-
-    iex> PrismaticBlackboard.Telemetry.init([])
-    result
-
-    iex> PrismaticBlackboard.Telemetry.init([])
-    result
-  """
   def init(opts) do
     sampling_rate = Keyword.get(opts, :sampling_rate, @default_sampling_rate)
 

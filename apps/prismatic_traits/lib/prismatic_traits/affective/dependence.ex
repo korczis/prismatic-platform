@@ -208,8 +208,8 @@ defmodule PrismaticTraits.Affective.Dependence do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.8)
-    validation_seeking = Map.get(state, :validation_seeking, 0.85)
+    _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.8)
+    _validation_seeking = Map.get(state, :validation_seeking, 0.85)
 
     """
     Express the Dependence trait with emphasis on emotional connectivity and validation.

@@ -252,7 +252,7 @@ defmodule PrismaticTraits.Manager do
   defp build_default_message(name, sorted_traits, include_weights) do
     trait_descriptions =
       sorted_traits
-      |> Enum.map(fn {module, state, weight} ->
+      |> Enum.map(fn {module, _state, weight} ->
         base = "- #{module.name()}: #{module.description()}"
 
         if include_weights do

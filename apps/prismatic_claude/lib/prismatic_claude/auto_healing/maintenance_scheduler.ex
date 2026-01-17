@@ -183,18 +183,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   Start the maintenance scheduler.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -203,18 +191,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   Schedule a maintenance task.
   """
   @spec schedule_task(task_type(), keyword()) :: :ok | {:error, term()}
-  @doc """
-  Executes schedule task.
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.schedule_task(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.schedule_task(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.schedule_task(arg_3, arg_3)
-    result
-  """
   def schedule_task(type, opts \\ []) do
     GenServer.call(__MODULE__, {:schedule_task, type, opts}, 30_000)
   end
@@ -223,18 +199,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   Run a maintenance task immediately.
   """
   @spec run_task(task_type(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Runs task given type.
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.run_task(arg_1, arg_1)
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.run_task(arg_2, arg_2)
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.run_task(arg_3, arg_3)
-    result
-  """
   def run_task(type, opts \\ []) do
     GenServer.call(__MODULE__, {:run_task, type, opts}, 600_000)
   end
@@ -251,18 +215,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   Get task execution history.
   """
   @spec get_task_history(keyword()) :: {:ok, list(maintenance_task())} | {:error, term()}
-  @doc """
-  Gets task history.
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.get_task_history(arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.get_task_history(arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.get_task_history(arg_3)
-    {:ok, result}
-  """
   def get_task_history(opts \\ []) do
     GenServer.call(__MODULE__, {:get_task_history, opts}, 30_000)
   end
@@ -271,18 +223,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
   Cancel a scheduled task.
   """
   @spec cancel_task(String.t()) :: :ok | {:error, term()}
-  @doc """
-  Executes cancel task.
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.cancel_task("id_1")
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.cancel_task("id_2")
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.cancel_task("id_3")
-    result
-  """
   def cancel_task(task_id) do
     GenServer.call(__MODULE__, {:cancel_task, task_id}, 30_000)
   end
@@ -291,18 +231,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.init([])
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.init([])
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.init([])
-    result
-  """
   def init(opts) do
     config = Application.get_env(:prismatic_claude, __MODULE__, [])
 
@@ -369,18 +297,6 @@ defmodule PrismaticClaude.AutoHealing.MaintenanceScheduler do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.MaintenanceScheduler.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:list_scheduled_tasks, _from, state) do
     {:reply, {:ok, state.scheduled_tasks}, state}
   end

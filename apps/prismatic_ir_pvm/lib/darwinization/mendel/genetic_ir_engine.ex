@@ -129,18 +129,6 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   Start the Genetic IR Engine GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> Darwinization.Mendel.GeneticIREngine.start_link(arg_1)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.start_link(arg_2)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -160,18 +148,6 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   - `{:error, reason}` - Evolution failed
   """
   @spec evolve_generation(String.t(), map()) :: {:ok, generation_result()} | {:error, term()}
-  @doc """
-  Executes evolve generation.
-
-    iex> Darwinization.Mendel.GeneticIREngine.evolve_generation(arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.evolve_generation(arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.evolve_generation(arg_3, arg_3)
-    result
-  """
   def evolve_generation(task_type, config \\ %{}) do
     GenServer.call(__MODULE__, {:evolve_generation, task_type, config}, 120_000)
   end
@@ -190,18 +166,6 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   - `{:error, reason}` - Evolution failed
   """
   @spec evolve_until_converged(String.t(), map()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes evolve until converged.
-
-    iex> Darwinization.Mendel.GeneticIREngine.evolve_until_converged(arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.evolve_until_converged(arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.evolve_until_converged(arg_3, arg_3)
-    result
-  """
   def evolve_until_converged(task_type, config \\ %{}) do
     GenServer.call(__MODULE__, {:evolve_until_converged, task_type, config}, 600_000)
   end
@@ -219,18 +183,6 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   - `{:ok, population}` - Initialized population
   """
   @spec initialize_population(String.t(), pos_integer()) :: {:ok, population()} | {:error, term()}
-  @doc """
-  Initializes  given task type.
-
-    iex> Darwinization.Mendel.GeneticIREngine.initialize_population(arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.initialize_population(arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.initialize_population(arg_3, arg_3)
-    result
-  """
   def initialize_population(task_type, population_size \\ 20) do
     GenServer.call(__MODULE__, {:initialize_population, task_type, population_size}, 60_000)
   end
@@ -249,18 +201,6 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   - `{:ok, {child1, child2}}` - Two offspring genomes
   """
   @spec crossover(genome(), genome(), atom()) :: {:ok, {genome(), genome()}} | {:error, term()}
-  @doc """
-  Executes crossover.
-
-    iex> Darwinization.Mendel.GeneticIREngine.crossover(arg_1, arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.crossover(arg_2, arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.crossover(arg_3, arg_3, arg_3)
-    result
-  """
   def crossover(parent1, parent2, strategy \\ :uniform) do
     GenServer.call(__MODULE__, {:crossover, parent1, parent2, strategy})
   end
@@ -278,18 +218,6 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   - `{:ok, mutated_genome}` - Mutated genome
   """
   @spec mutate(genome(), float()) :: {:ok, genome()} | {:error, term()}
-  @doc """
-  Executes mutate.
-
-    iex> Darwinization.Mendel.GeneticIREngine.mutate(arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.mutate(arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.mutate(arg_3, arg_3)
-    result
-  """
   def mutate(genome, mutation_rate \\ 0.15) do
     GenServer.call(__MODULE__, {:mutate, genome, mutation_rate})
   end
@@ -306,18 +234,6 @@ defmodule Darwinization.Mendel.GeneticIREngine do
   Get generation history for a task type.
   """
   @spec get_history(String.t()) :: {:ok, [generation_result()]}
-  @doc """
-  Gets history given task type.
-
-    iex> Darwinization.Mendel.GeneticIREngine.get_history(arg_1)
-    {:ok, result}
-
-    iex> Darwinization.Mendel.GeneticIREngine.get_history(arg_2)
-    {:ok, result}
-
-    iex> Darwinization.Mendel.GeneticIREngine.get_history(arg_3)
-    {:ok, result}
-  """
   def get_history(task_type) do
     GenServer.call(__MODULE__, {:get_history, task_type})
   end
@@ -421,18 +337,6 @@ defmodule Darwinization.Mendel.GeneticIREngine do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> Darwinization.Mendel.GeneticIREngine.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> Darwinization.Mendel.GeneticIREngine.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:get_stats, _from, state) do
     stats = %{
       engine_id: state.engine_id,

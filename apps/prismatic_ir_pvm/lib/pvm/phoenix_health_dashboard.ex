@@ -113,18 +113,6 @@ defmodule PVM.PhoenixHealthDashboard do
   Starts the Phoenix health dashboard.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link given opts.
-
-    iex> State.start_link([])
-    result
-
-    iex> State.start_link([])
-    result
-
-    iex> State.start_link([])
-    result
-  """
   def start_link(opts) do
     execution_id = Keyword.fetch!(opts, :execution_id)
     GenServer.start_link(__MODULE__, opts, name: via_tuple(execution_id))
@@ -134,18 +122,6 @@ defmodule PVM.PhoenixHealthDashboard do
   Gets overall system health status.
   """
   @spec get_system_status(pid() | String.t()) :: map()
-  @doc """
-  Gets system status given dashboard.
-
-    iex> State.get_system_status(arg_1)
-    {:ok, result}
-
-    iex> State.get_system_status(arg_2)
-    {:ok, result}
-
-    iex> State.get_system_status(arg_3)
-    {:ok, result}
-  """
   def get_system_status(dashboard) when is_pid(dashboard) do
     GenServer.call(dashboard, :get_system_status, 5_000)
   end
@@ -158,18 +134,6 @@ defmodule PVM.PhoenixHealthDashboard do
   Gets health status for specific component.
   """
   @spec get_component_health(pid() | String.t(), component()) :: map()
-  @doc """
-  Gets component health given dashboard and given component.
-
-    iex> State.get_component_health(arg_1, arg_1)
-    {:ok, result}
-
-    iex> State.get_component_health(arg_2, arg_2)
-    {:ok, result}
-
-    iex> State.get_component_health(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_component_health(dashboard, component) when is_pid(dashboard) do
     GenServer.call(dashboard, {:get_component_health, component}, 5_000)
   end
@@ -182,18 +146,6 @@ defmodule PVM.PhoenixHealthDashboard do
   Gets active alerts.
   """
   @spec get_alerts(pid() | String.t()) :: list()
-  @doc """
-  Gets alerts given dashboard.
-
-    iex> State.get_alerts(arg_1)
-    {:ok, result}
-
-    iex> State.get_alerts(arg_2)
-    {:ok, result}
-
-    iex> State.get_alerts(arg_3)
-    {:ok, result}
-  """
   def get_alerts(dashboard) when is_pid(dashboard) do
     GenServer.call(dashboard, :get_alerts, 5_000)
   end
@@ -206,18 +158,6 @@ defmodule PVM.PhoenixHealthDashboard do
   Gets performance metrics for all components.
   """
   @spec get_metrics(pid() | String.t()) :: map()
-  @doc """
-  Gets metrics given dashboard.
-
-    iex> State.get_metrics(arg_1)
-    {:ok, result}
-
-    iex> State.get_metrics(arg_2)
-    {:ok, result}
-
-    iex> State.get_metrics(arg_3)
-    {:ok, result}
-  """
   def get_metrics(dashboard) when is_pid(dashboard) do
     GenServer.call(dashboard, :get_metrics, 5_000)
   end
@@ -242,18 +182,6 @@ defmodule PVM.PhoenixHealthDashboard do
   Establishes baseline metrics for health comparison.
   """
   @spec establish_baseline(pid() | String.t()) :: :ok
-  @doc """
-  Executes establish baseline.
-
-    iex> State.establish_baseline(arg_1)
-    result
-
-    iex> State.establish_baseline(arg_2)
-    result
-
-    iex> State.establish_baseline(arg_3)
-    result
-  """
   def establish_baseline(dashboard) when is_pid(dashboard) do
     GenServer.call(dashboard, :establish_baseline, 10_000)
   end
@@ -266,18 +194,6 @@ defmodule PVM.PhoenixHealthDashboard do
   Generates comprehensive health report.
   """
   @spec generate_health_report(pid() | String.t()) :: String.t()
-  @doc """
-  Executes generate health report.
-
-    iex> State.generate_health_report(arg_1)
-    result
-
-    iex> State.generate_health_report(arg_2)
-    result
-
-    iex> State.generate_health_report(arg_3)
-    result
-  """
   def generate_health_report(dashboard) when is_pid(dashboard) do
     GenServer.call(dashboard, :generate_health_report, 10_000)
   end
@@ -290,18 +206,6 @@ defmodule PVM.PhoenixHealthDashboard do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-  """
   def init(opts) do
     execution_id = Keyword.fetch!(opts, :execution_id)
     components = Keyword.get(opts, :components, %{})
@@ -331,18 +235,6 @@ defmodule PVM.PhoenixHealthDashboard do
 
   @impl GenServer
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> State.handle_call(:value, arg_1, %{})
-    result
-
-    iex> State.handle_call(:value, arg_2, %{})
-    result
-
-    iex> State.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:get_system_status, _from, state) do
     status = calculate_system_status(state)
     {:reply, status, state}
@@ -385,18 +277,6 @@ defmodule PVM.PhoenixHealthDashboard do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-  """
   def handle_info(:perform_health_check, state) do
     new_state = perform_health_monitoring(state)
     schedule_health_check()
@@ -411,18 +291,6 @@ defmodule PVM.PhoenixHealthDashboard do
 
   @impl GenServer
   @spec terminate(atom() | term(), map() | term()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> State.terminate(arg_1, %{})
-    result
-
-    iex> State.terminate(arg_2, %{})
-    result
-
-    iex> State.terminate(arg_3, %{})
-    result
-  """
   def terminate(reason, state) do
     Logger.info("PhoenixHealthDashboard #{state.execution_id} terminating: #{inspect(reason)}")
     :ok

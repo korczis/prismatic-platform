@@ -154,18 +154,6 @@ defmodule PVM.Instruction do
   Creates a new PVM instruction.
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> PVM.Instruction.new(%{})
-    result
-
-    iex> PVM.Instruction.new(%{})
-    result
-
-    iex> PVM.Instruction.new(%{})
-    result
-  """
   def new(attrs) do
     defaults = [metadata: %{}]
     struct!(__MODULE__, defaults ++ attrs)
@@ -220,18 +208,6 @@ defmodule PVM.Instruction do
   Returns the category of an instruction.
   """
   @spec category(t()) :: :core | :io_crawling | :extraction_parsing | :session_context
-  @doc """
-  Executes category.
-
-    iex> PVM.Instruction.category(%nil{})
-    result
-
-    iex> PVM.Instruction.category(%nil{})
-    result
-
-    iex> PVM.Instruction.category(%nil{})
-    result
-  """
   def category(%__MODULE__{op: op}) do
     cond do
       op in [:read_data, :transform, :aggregate, :write_data, :write_output, :branch, :call_tool,
@@ -316,18 +292,6 @@ defmodule PVM.Instruction do
   Validates instruction structure.
   """
   @spec validate(t()) :: :ok | {:error, String.t()}
-  @doc """
-  Executes validate.
-
-    iex> PVM.Instruction.validate(match_1)
-    result
-
-    iex> PVM.Instruction.validate(match_2)
-    result
-
-    iex> PVM.Instruction.validate(match_3)
-    result
-  """
   def validate(%__MODULE__{} = instruction) do
     cond do
       instruction.id == nil || instruction.id == "" ->
@@ -617,18 +581,6 @@ defmodule PVM.Instruction do
   Returns human-readable description of instruction.
   """
   @spec describe(t()) :: String.t()
-  @doc """
-  Executes describe.
-
-    iex> PVM.Instruction.describe(match_1)
-    result
-
-    iex> PVM.Instruction.describe(match_2)
-    result
-
-    iex> PVM.Instruction.describe(match_3)
-    result
-  """
   def describe(%__MODULE__{} = instruction) do
     case description_dispatch_table()[instruction.op] do
       nil ->

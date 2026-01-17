@@ -48,11 +48,11 @@ defmodule PrismaticTraits.Social.Responsibility do
 
   @impl true
   def prompt_instructions(state) do
-    moral_reasoning = Map.get(state, :moral_reasoning, 0.85)
-    commitment_fulfillment = Map.get(state, :commitment_fulfillment, 0.9)
+    _moral_reasoning = Map.get(state, :moral_reasoning, 0.85)
+    _commitment_fulfillment = Map.get(state, :commitment_fulfillment, 0.9)
     _reliability_assessment = Map.get(state, :reliability_assessment, 0.8)
-    ethical_communication = Map.get(state, :ethical_communication, 0.85)
-    trust_building = Map.get(state, :trust_building, 0.75)
+    _ethical_communication = Map.get(state, :ethical_communication, 0.85)
+    _trust_building = Map.get(state, :trust_building, 0.75)
 
     """
     Express responsibility by focusing on ethical integrity and accountability.

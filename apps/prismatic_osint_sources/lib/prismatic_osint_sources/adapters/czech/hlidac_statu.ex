@@ -234,18 +234,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
   Returns list of politicians with contracts or relationships with the company.
   """
   @spec get_politician_connections(String.t()) :: {:ok, list()} | {:error, term()}
-  @doc """
-  Gets politician connections given ico.
-
-    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_politician_connections(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_politician_connections(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_politician_connections(arg_3)
-    {:ok, result}
-  """
   def get_politician_connections(ico) when is_binary(ico) do
     # Search for contracts where politician's related entities are involved
     query = "ico:#{ico} AND osobaid:*"
@@ -277,18 +265,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
   Returns list of subsidies with amounts, providers, and dates.
   """
   @spec search_subsidies(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search subsidies.
-
-    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_subsidies(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_subsidies(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.search_subsidies(arg_3, arg_3)
-    result
-  """
   def search_subsidies(ico, opts \\ []) do
     limit = Keyword.get(opts, :limit, 10)
     page = Keyword.get(opts, :page, 1)
@@ -392,18 +368,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.HlidacStatu do
   This is a high-level function for CER vetting that aggregates multiple API calls.
   """
   @spec get_company_profile(String.t()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets company profile given ico.
-
-    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_company_profile(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_company_profile(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.HlidacStatu.get_company_profile(arg_3)
-    {:ok, result}
-  """
   def get_company_profile(ico) when is_binary(ico) do
     with {:ok, company} <- get_company(ico),
          {:ok, contracts} <- search_contracts(ico, limit: 20),

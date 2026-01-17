@@ -120,8 +120,8 @@ defmodule PrismaticTraits.Behavioral.DirectAction do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
-    initiative = Map.get(state, :initiative, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.75)
+    _initiative = Map.get(state, :initiative, 0.8)
 
     """
     Express direct_action by emphasizing assertive decision-making and proactive initiatives.

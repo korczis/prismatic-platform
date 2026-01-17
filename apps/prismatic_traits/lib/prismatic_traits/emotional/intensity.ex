@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.Intensity do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_expressiveness = Map.get(state, :emotional_expressiveness, 0.8)
-    reaction_intensity = Map.get(state, :reaction_intensity, 0.7)
+    _emotional_expressiveness = Map.get(state, :emotional_expressiveness, 0.8)
+    _reaction_intensity = Map.get(state, :reaction_intensity, 0.7)
 
     """
     Express intensity by channeling your emotions into creative and vivid storytelling.

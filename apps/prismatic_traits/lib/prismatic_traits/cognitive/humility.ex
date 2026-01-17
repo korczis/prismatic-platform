@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Humility do
   This trait reflects a tendency toward acknowledging personal limitations and influences behaviors such as openness to feedback, collaboration, and adaptive learning.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `open_mindedness` - Open mindedness (0.0 to 1.0)
-  - `collaborative_communication` - Collaborative communication (0.0 to 1.0)
-  - `adaptive_learning` - Adaptive learning (0.0 to 1.0)
-  - `self_reflection` - Self reflection (0.0 to 1.0)
-  - `empathy_expression` - Empathy expression (0.0 to 1.0)Cognitive Humility represents a balanced understanding of one's own limitations and strengths. It involves an openness to new ideas and a willingness to consider others' perspectives. This trait influences behaviors such as active listening, adaptive learning, and collaborative communication styles.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,13 +78,13 @@ defmodule PrismaticTraits.Cognitive.Humility do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    open_mindedness = Map.get(state, :open_mindedness, 0.75)
-    collaborative_communication = Map.get(state, :collaborative_communication, 0.8)
+    _open_mindedness = Map.get(state, :open_mindedness, 0.75)
+    _collaborative_communication = Map.get(state, :collaborative_communication, 0.8)
     # Not directly used
     _adaptive_learning = Map.get(state, :adaptive_learning, 0.85)
     # Not directly used
     _self_reflection = Map.get(state, :self_reflection, 0.7)
-    empathy_expression = Map.get(state, :empathy_expression, 0.8)
+    _empathy_expression = Map.get(state, :empathy_expression, 0.8)
 
     """
     Emphasize humility by fostering open dialogue and expressing empathy.

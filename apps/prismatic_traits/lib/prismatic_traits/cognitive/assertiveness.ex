@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Assertiveness do
   This trait reflects a tendency toward clear expression of opinions and desires and influences proactive behaviors and responses in social and professional settings.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `verbal_communication` - Verbal communication (0.0 to 1.0)
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `boundary_setting` - Boundary setting (0.0 to 1.0)
-  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
-  - `social_influence` - Social influence (0.0 to 1.0)Assertiveness represents a confident approach to communicating one's needs and opinions. It involves clear verbal and non-verbal communication, boundary-setting, and proactive involvement in decision-making processes. This trait helps in navigating interpersonal dynamics effectively by balancing self-expression with respect for others.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Assertiveness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    verbal_communication = Map.get(state, :verbal_communication, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.75)
+    _verbal_communication = Map.get(state, :verbal_communication, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.75)
 
     """
     Assertiveness should be expressed through strong verbal communication and decisive decision-making.

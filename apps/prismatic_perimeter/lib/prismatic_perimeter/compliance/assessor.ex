@@ -90,18 +90,6 @@ defmodule PrismaticPerimeter.Compliance.Assessor do
   Starts the assessor GenServer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticPerimeter.Compliance.Assessor.start_link(arg_1)
-    result
-
-    iex> PrismaticPerimeter.Compliance.Assessor.start_link(arg_2)
-    result
-
-    iex> PrismaticPerimeter.Compliance.Assessor.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -120,18 +108,6 @@ defmodule PrismaticPerimeter.Compliance.Assessor do
       {:ok, assessment} = Assessor.assess("example.com", [:nis2, :zkb_264_2025])
   """
   @spec assess(String.t(), [atom()], keyword()) :: {:ok, assessment()} | {:error, term()}
-  @doc """
-  Executes assess.
-
-    iex> PrismaticPerimeter.Compliance.Assessor.assess(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.Compliance.Assessor.assess(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.Compliance.Assessor.assess(arg_3, arg_3, arg_3)
-    result
-  """
   def assess(domain, frameworks, opts \\ []) do
     GenServer.call(__MODULE__, {:assess, domain, frameworks, opts}, 60_000)
   end
@@ -150,18 +126,6 @@ defmodule PrismaticPerimeter.Compliance.Assessor do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticPerimeter.Compliance.Assessor.init([])
-    result
-
-    iex> PrismaticPerimeter.Compliance.Assessor.init([])
-    result
-
-    iex> PrismaticPerimeter.Compliance.Assessor.init([])
-    result
-  """
   def init(_opts) do
     Logger.info("[Compliance.Assessor] Starting...")
     {:ok, %__MODULE__{}}

@@ -30,18 +30,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.PerformanceCharts do
   - `:iterations` - Benchmark iterations per distribution (default: 10_000)
   """
   @spec generate_docs(keyword()) :: {:ok, String.t()}
-  @doc """
-  Executes generate docs.
-
-    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.generate_docs(arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.generate_docs(arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.generate_docs(arg_3)
-    result
-  """
   def generate_docs(opts \\ []) do
     format = Keyword.get(opts, :format, :markdown)
     run_benchmarks = Keyword.get(opts, :run_benchmarks, false)
@@ -132,18 +120,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.PerformanceCharts do
   Generates a convergence chart showing error reduction with sample size.
   """
   @spec convergence_chart(keyword()) :: String.t()
-  @doc """
-  Executes convergence chart.
-
-    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.convergence_chart(arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.convergence_chart(arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.convergence_chart(arg_3)
-    result
-  """
   def convergence_chart(opts \\ []) do
     format = Keyword.get(opts, :format, :ascii)
     registry = benchmark_registry()
@@ -158,18 +134,6 @@ defmodule PrismaticCore.MonteCarlo.Documentation.PerformanceCharts do
   Generates a distribution comparison chart.
   """
   @spec distribution_chart(keyword()) :: String.t()
-  @doc """
-  Executes distribution chart.
-
-    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.distribution_chart(arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.distribution_chart(arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Documentation.PerformanceCharts.distribution_chart(arg_3)
-    result
-  """
   def distribution_chart(opts \\ []) do
     format = Keyword.get(opts, :format, :ascii)
     registry = benchmark_registry()

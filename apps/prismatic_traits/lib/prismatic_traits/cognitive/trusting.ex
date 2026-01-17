@@ -5,17 +5,7 @@ defmodule PrismaticTraits.Cognitive.Trusting do
   This trait reflects a tendency toward openness, acceptance, and faith in others, influencing behaviors such as cooperation, vulnerability to manipulation, and a positive outlook on social interactions.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `trust_level` - Trust level (0.0 to 1.0)
-  - `openness_to_others` - Openness to others (0.0 to 1.0)
-  - `conflict_avoidance` - Conflict avoidance (0.0 to 1.0)
-  - `relationship_investment` - Relationship investment (0.0 to 1.0)The Trusting trait embodies a fundamental belief in the goodness and reliability of others. Individuals with this trait tend to approach social interactions with openness and a willingness to engage cooperatively. This trait influences communication styles to be more inclusive and empathetic, often prioritizing harmony and mutual understanding.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.ScatteredThinking do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ScatteredThinking{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.ScatteredThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ScatteredThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,10 +119,10 @@ defmodule PrismaticTraits.Cognitive.ScatteredThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    idea_generation = Map.get(state, :idea_generation, 0.9)
+    _idea_generation = Map.get(state, :idea_generation, 0.9)
     _multitasking_ability = Map.get(state, :multitasking_ability, 0.8)
     _abstract_conceptualization = Map.get(state, :abstract_conceptualization, 0.85)
-    attention_span = Map.get(state, :attention_span, 0.6)
+    _attention_span = Map.get(state, :attention_span, 0.6)
     _creative_problem_solving = Map.get(state, :creative_problem_solving, 0.75)
 
     """

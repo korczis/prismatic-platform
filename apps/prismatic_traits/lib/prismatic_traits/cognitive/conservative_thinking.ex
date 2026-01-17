@@ -93,20 +93,6 @@ defmodule PrismaticTraits.Cognitive.ConservativeThinking do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ConservativeThinking{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.ConservativeThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConservativeThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -124,9 +110,9 @@ defmodule PrismaticTraits.Cognitive.ConservativeThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
-    risk_assessment = Map.get(state, :risk_assessment, 0.7)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.7)
     _communication_style = Map.get(state, :communication_style, 0.6)
     _interpersonal_dynamics = Map.get(state, :interpersonal_dynamics, 0.6)
 

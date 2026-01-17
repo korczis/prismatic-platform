@@ -52,18 +52,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("ELLIPTIC_API_KEY")
     api_secret = Keyword.get(opts, :api_secret) || System.get_env("ELLIPTIC_API_SECRET")
@@ -88,18 +76,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -123,18 +99,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
   Analyze a wallet address.
   """
   @spec analyze_wallet(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes analyze wallet.
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.analyze_wallet(arg_3, arg_3, %{})
-    result
-  """
   def analyze_wallet(blockchain, address, state) do
     url = "#{state.base_url}/wallet/synchronous"
 
@@ -154,18 +118,6 @@ defmodule PrismaticOsintSources.Adapters.Global.Elliptic do
   Screen a transaction.
   """
   @spec screen_transaction(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes screen transaction.
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.screen_transaction(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.screen_transaction(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.Elliptic.screen_transaction(arg_3, arg_3, %{})
-    result
-  """
   def screen_transaction(blockchain, tx_hash, state) do
     url = "#{state.base_url}/transaction/synchronous"
 

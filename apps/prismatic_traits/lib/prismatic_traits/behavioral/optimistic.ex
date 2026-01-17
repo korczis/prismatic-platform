@@ -126,11 +126,11 @@ defmodule PrismaticTraits.Behavioral.Optimistic do
 
   @impl true
   def prompt_instructions(state) do
-    problem_solving = Map.get(state, :problem_solving, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.8)
     _stress_management = Map.get(state, :stress_management, 0.7)
-    interpersonal_communication = Map.get(state, :interpersonal_communication, 0.75)
+    _interpersonal_communication = Map.get(state, :interpersonal_communication, 0.75)
     _leadership_initiative = Map.get(state, :leadership_initiative, 0.7)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
 
     """
     Express optimism by focusing on problem-solving and communication.

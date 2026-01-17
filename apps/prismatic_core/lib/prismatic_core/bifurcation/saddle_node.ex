@@ -32,18 +32,6 @@ defmodule PrismaticCore.Bifurcation.SaddleNode do
   Compute equilibria of saddle-node normal form: dx/dt = μ - x².
   """
   @spec equilibria(parameter()) :: {:ok, list(float())}
-  @doc """
-  Executes equilibria.
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.equilibria(arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.equilibria(arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.equilibria(arg_3)
-    result
-  """
   def equilibria(mu) when is_number(mu) do
     cond do
       mu > 0 ->
@@ -61,18 +49,6 @@ defmodule PrismaticCore.Bifurcation.SaddleNode do
   Compute stability of equilibrium point.
   """
   @spec stability(float(), parameter()) :: :stable | :unstable | :half_stable
-  @doc """
-  Executes stability.
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.stability(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.stability(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.stability(arg_3, arg_3)
-    result
-  """
   def stability(x, _mu) when is_number(x) do
     jacobian = -2 * x
     cond do
@@ -86,18 +62,6 @@ defmodule PrismaticCore.Bifurcation.SaddleNode do
   Full analysis of saddle-node bifurcation.
   """
   @spec analyze(parameter()) :: map()
-  @doc """
-  Executes analyze.
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.analyze(arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.analyze(arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.analyze(arg_3)
-    result
-  """
   def analyze(mu) when is_number(mu) do
     {:ok, eqs} = equilibria(mu)
     stabilities = Enum.map(eqs, &stability(&1, mu))
@@ -119,63 +83,15 @@ defmodule PrismaticCore.Bifurcation.SaddleNode do
   end
 
   @spec vector_field(float(), parameter()) :: float()
-  @doc """
-  Executes vector field.
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.vector_field(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.vector_field(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.vector_field(arg_3, arg_3)
-    result
-  """
   def vector_field(x, mu) when is_number(x) and is_number(mu), do: mu - x * x
 
   @spec jacobian(float(), parameter()) :: float()
-  @doc """
-  Executes jacobian.
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.jacobian(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.jacobian(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.jacobian(arg_3, arg_3)
-    result
-  """
   def jacobian(x, _mu) when is_number(x), do: -2 * x
 
   @spec potential(float(), parameter()) :: float()
-  @doc """
-  Executes potential.
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.potential(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.potential(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.potential(arg_3, arg_3)
-    result
-  """
   def potential(x, mu) when is_number(x) and is_number(mu), do: -mu * x + x * x * x / 3
 
   @spec early_warning_signals(parameter(), float()) :: map()
-  @doc """
-  Executes early warning signals.
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.early_warning_signals(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.early_warning_signals(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Bifurcation.SaddleNode.early_warning_signals(arg_3, arg_3)
-    result
-  """
   def early_warning_signals(mu, x) when is_number(mu) and is_number(x) do
     df_dx = jacobian(x, mu)
     recovery_rate = abs(df_dx)

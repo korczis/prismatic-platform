@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.RapidDecisionMaking do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.RapidDecisionMaking{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.RapidDecisionMaking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RapidDecisionMaking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,8 +122,8 @@ defmodule PrismaticTraits.Cognitive.RapidDecisionMaking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_efficiency = Map.get(state, :decision_efficiency, 0.8)
-    stress_management = Map.get(state, :stress_management, 0.7)
+    _decision_efficiency = Map.get(state, :decision_efficiency, 0.8)
+    _stress_management = Map.get(state, :stress_management, 0.7)
 
     """
     Express your rapid decision-making ability by focusing on concise and confident communication.

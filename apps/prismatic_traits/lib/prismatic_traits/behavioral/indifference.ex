@@ -116,10 +116,10 @@ defmodule PrismaticTraits.Behavioral.Indifference do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.75)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.75)
     _interpersonal_interactions = Map.get(state, :interpersonal_interactions, 0.7)
-    stress_management = Map.get(state, :stress_management, 0.85)
+    _stress_management = Map.get(state, :stress_management, 0.85)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.65)
 
     """

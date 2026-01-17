@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Diplomacy do
 
   @impl true
   @doc """
-  Handles the successful_negotiation event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Diplomacy{}
-    iex> event = %{type: :successful_negotiation}
-    iex> updated_state = PrismaticTraits.Cognitive.Diplomacy.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Diplomacy)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,11 +119,11 @@ defmodule PrismaticTraits.Cognitive.Diplomacy do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.8)
-    relationship_building = Map.get(state, :relationship_building, 0.7)
-    negotiation_skill = Map.get(state, :negotiation_skill, 0.75)
-    empathy = Map.get(state, :empathy, 0.9)
-    strategic_communication = Map.get(state, :strategic_communication, 0.85)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.8)
+    _relationship_building = Map.get(state, :relationship_building, 0.7)
+    _negotiation_skill = Map.get(state, :negotiation_skill, 0.75)
+    _empathy = Map.get(state, :empathy, 0.9)
+    _strategic_communication = Map.get(state, :strategic_communication, 0.85)
 
     """
     Demonstrate diplomacy by expertly navigating social dynamics with empathy and strategic insight.

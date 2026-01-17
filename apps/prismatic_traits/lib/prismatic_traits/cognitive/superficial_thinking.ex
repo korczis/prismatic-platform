@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.SuperficialThinking do
 
   @impl true
   @doc """
-  Handles the simple_task event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SuperficialThinking{}
-    iex> event = %{type: :simple_task}
-    iex> updated_state = PrismaticTraits.Cognitive.SuperficialThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SuperficialThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,7 +120,7 @@ defmodule PrismaticTraits.Cognitive.SuperficialThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    quick_judgment = Map.get(state, :quick_judgment, 0.9)
+    _quick_judgment = Map.get(state, :quick_judgment, 0.9)
     _surface_analysis = Map.get(state, :surface_analysis, 0.85)
 
     """

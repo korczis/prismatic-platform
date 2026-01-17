@@ -75,18 +75,6 @@ defmodule PrismaticPerimeter.Reporting.ReportGenerator do
       )
   """
   @spec generate(String.t(), report_opts()) :: {:ok, report()} | {:error, term()}
-  @doc """
-  Executes generate.
-
-    iex> PrismaticPerimeter.Reporting.ReportGenerator.generate(arg_1, arg_1)
-    result
-
-    iex> PrismaticPerimeter.Reporting.ReportGenerator.generate(arg_2, arg_2)
-    result
-
-    iex> PrismaticPerimeter.Reporting.ReportGenerator.generate(arg_3, arg_3)
-    result
-  """
   def generate(domain, opts \\ []) do
     report_type = Keyword.get(opts, :type, :executive_summary)
     format = Keyword.get(opts, :format, :json)

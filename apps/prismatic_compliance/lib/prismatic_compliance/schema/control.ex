@@ -88,18 +88,6 @@ defmodule PrismaticCompliance.Schema.Control do
 
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> PrismaticCompliance.Schema.Control.new(%{})
-    result
-
-    iex> PrismaticCompliance.Schema.Control.new(%{})
-    result
-
-    iex> PrismaticCompliance.Schema.Control.new(%{})
-    result
-  """
   def new(attrs) do
     struct!(__MODULE__, attrs)
   end
@@ -131,18 +119,6 @@ defmodule PrismaticCompliance.Schema.Control do
 
   """
   @spec matching_evidence(t(), [map()]) :: [map()]
-  @doc """
-  Executes matching evidence.
-
-    iex> PrismaticCompliance.Schema.Control.matching_evidence(match_1, "id_1")
-    result
-
-    iex> PrismaticCompliance.Schema.Control.matching_evidence(match_2, "id_2")
-    result
-
-    iex> PrismaticCompliance.Schema.Control.matching_evidence(match_3, "id_3")
-    result
-  """
   def matching_evidence(%__MODULE__{} = control, evidence) when is_list(evidence) do
     Enum.filter(evidence, &matches_evidence?(control, &1))
   end
@@ -160,18 +136,6 @@ defmodule PrismaticCompliance.Schema.Control do
 
   """
   @spec match_score(t(), map()) :: float()
-  @doc """
-  Executes match score.
-
-    iex> PrismaticCompliance.Schema.Control.match_score(%nil{}, "id_1")
-    result
-
-    iex> PrismaticCompliance.Schema.Control.match_score(%nil{}, "id_2")
-    result
-
-    iex> PrismaticCompliance.Schema.Control.match_score(%nil{}, "id_3")
-    result
-  """
   def match_score(%__MODULE__{evidence_matchers: matchers}, evidence) when is_map(evidence) do
     case matchers do
       [] ->

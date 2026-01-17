@@ -124,18 +124,6 @@ defmodule PVM.Benchmark do
       results = PVM.Benchmark.run_all(iterations: 10_000)
   """
   @spec run_all(keyword()) :: [benchmark_result()]
-  @doc """
-  Runs all.
-
-    iex> PVM.Benchmark.run_all(arg_1)
-    result
-
-    iex> PVM.Benchmark.run_all(arg_2)
-    result
-
-    iex> PVM.Benchmark.run_all(arg_3)
-    result
-  """
   def run_all(opts \\ []) do
     config = Keyword.merge(@default_config, opts) |> Enum.into(%{})
 
@@ -817,18 +805,6 @@ defmodule PVM.Benchmark do
   Generates and displays a comprehensive benchmark report.
   """
   @spec generate_report([benchmark_result()]) :: :ok
-  @doc """
-  Executes generate report.
-
-    iex> PVM.Benchmark.generate_report(arg_1)
-    result
-
-    iex> PVM.Benchmark.generate_report(arg_2)
-    result
-
-    iex> PVM.Benchmark.generate_report(arg_3)
-    result
-  """
   def generate_report(results) do
     IO.puts("\n" <> String.duplicate("=", 80))
     IO.puts("PVM COMPREHENSIVE BENCHMARK REPORT")

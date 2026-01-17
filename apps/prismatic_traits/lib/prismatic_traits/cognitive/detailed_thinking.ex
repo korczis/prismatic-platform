@@ -94,20 +94,6 @@ defmodule PrismaticTraits.Cognitive.DetailedThinking do
 
   @impl true
   @doc """
-  Handles the gain_new_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DetailedThinking{}
-    iex> event = %{type: :gain_new_information}
-    iex> updated_state = PrismaticTraits.Cognitive.DetailedThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DetailedThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -125,8 +111,8 @@ defmodule PrismaticTraits.Cognitive.DetailedThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_analysis = Map.get(state, :critical_analysis, 0.7)
-    detail_orientation = Map.get(state, :detail_orientation, 0.7)
+    _critical_analysis = Map.get(state, :critical_analysis, 0.7)
+    _detail_orientation = Map.get(state, :detail_orientation, 0.7)
     _systematic_thinking = Map.get(state, :systematic_thinking, 0.7)
     _comprehensive_evaluation = Map.get(state, :comprehensive_evaluation, 0.7)
 

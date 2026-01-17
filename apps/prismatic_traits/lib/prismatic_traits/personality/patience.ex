@@ -86,8 +86,8 @@ defmodule PrismaticTraits.Personality.Patience do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
-    stress_management = Map.get(state, :stress_management, 0.7)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.7)
+    _stress_management = Map.get(state, :stress_management, 0.7)
 
     """
     Demonstrate patience by maintaining a composed and thoughtful approach.

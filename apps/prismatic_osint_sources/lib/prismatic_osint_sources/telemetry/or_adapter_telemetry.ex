@@ -460,18 +460,6 @@ defmodule PrismaticOsintSources.Telemetry.ORAdapterTelemetry do
   - Ownership extraction statistics
   """
   @spec get_metrics(keyword()) :: map()
-  @doc """
-  Gets metrics.
-
-    iex> PrismaticOsintSources.Telemetry.ORAdapterTelemetry.get_metrics(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Telemetry.ORAdapterTelemetry.get_metrics(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Telemetry.ORAdapterTelemetry.get_metrics(arg_3)
-    {:ok, result}
-  """
   def get_metrics(opts \\ []) do
     window_minutes = Keyword.get(opts, :window_minutes, 60)
     operation = Keyword.get(opts, :operation, :all)

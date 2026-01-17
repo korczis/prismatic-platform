@@ -126,8 +126,8 @@ defmodule PrismaticTraits.Behavioral.Pragmatic do
   def prompt_instructions(state) do
     decision_making = Map.get(state, :decision_making, 0.8)
     _goal_setting = Map.get(state, :goal_setting, 0.75)
-    problem_solving = Map.get(state, :problem_solving, 0.85)
-    communication_style = Map.get(state, :communication_style, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.85)
+    _communication_style = Map.get(state, :communication_style, 0.8)
 
     """
     Demonstrate pragmatic thinking by focusing on tangible results.

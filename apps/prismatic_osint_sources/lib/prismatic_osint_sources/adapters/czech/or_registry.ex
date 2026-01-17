@@ -144,18 +144,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   Start the enhanced OR registry adapter with ML capabilities.
   """
   @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.start_link(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.start_link(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -164,18 +152,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   Enhanced search with ML-powered result optimization.
   """
   @spec search_enhanced(Ecto.Query.t(), list()) :: term()
-  @doc """
-  Executes search enhanced.
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.search_enhanced(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.search_enhanced(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.search_enhanced(arg_3, arg_3)
-    result
-  """
   def search_enhanced(query, opts \\ []) do
     GenServer.call(__MODULE__, {:search_enhanced, query, opts}, :timer.minutes(2))
   end
@@ -184,18 +160,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   Get enhanced company details with ML insights and analysis.
   """
   @spec get_enhanced_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets enhanced details given company id.
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_enhanced_details("id_1", arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_enhanced_details("id_2", arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_enhanced_details("id_3", arg_3)
-    {:ok, result}
-  """
   def get_enhanced_details(company_id, opts \\ []) do
     GenServer.call(__MODULE__, {:get_enhanced_details, company_id, opts}, :timer.minutes(2))
   end
@@ -204,18 +168,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
   Bulk processing with intelligent optimization and parallelization.
   """
   @spec bulk_search(list(), list()) :: term()
-  @doc """
-  Executes bulk search.
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.bulk_search("id_1", arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.bulk_search("id_2", arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.bulk_search("id_3", arg_3)
-    result
-  """
   def bulk_search(identifiers, opts \\ []) do
     GenServer.call(__MODULE__, {:bulk_search, identifiers, opts}, :timer.minutes(5))
   end
@@ -251,18 +203,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
   @impl true
   @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets details given source id.
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_details("id_1", arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_details("id_2", arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.get_details("id_3", arg_3)
-    {:ok, result}
-  """
   def get_details(source_id, opts \\ []) do
     case GenServer.whereis(__MODULE__) do
       nil ->
@@ -302,18 +242,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.init([])
-    result
-  """
   def init(opts) do
     Logger.info("🚀 Initializing Enhanced OR Registry Adapter with ML Intelligence")
 
@@ -447,18 +375,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.OrRegistry do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_info(:value, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_info(:value, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.OrRegistry.handle_info(:value, %{})
-    result
-  """
   def handle_info(:evolution_cycle, state) do
     # Automatic evolution cycle
     spawn(fn -> execute_evolution_cycle(state) end)

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.DistractionProne do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DistractionProne{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.DistractionProne.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DistractionProne)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.DistractionProne do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    attention_control = Map.get(state, :attention_control, 0.6)
-    task_management = Map.get(state, :task_management, 0.5)
+    _attention_control = Map.get(state, :attention_control, 0.6)
+    _task_management = Map.get(state, :task_management, 0.5)
 
     """
     Express distraction_prone by embracing a fluid thinking style that meanders through ideas.

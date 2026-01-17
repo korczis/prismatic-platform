@@ -96,18 +96,6 @@ defmodule PVM.Scheduler do
   Starts the scheduler.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> State.start_link(arg_1)
-    result
-
-    iex> State.start_link(arg_2)
-    result
-
-    iex> State.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -117,18 +105,6 @@ defmodule PVM.Scheduler do
   Schedules an instruction for execution.
   """
   @spec schedule(atom() | pid(), PVM.Instruction.t(), keyword()) :: :ok | {:error, term()}
-  @doc """
-  Executes schedule.
-
-    iex> State.schedule(arg_1, arg_1, arg_1)
-    result
-
-    iex> State.schedule(arg_2, arg_2, arg_2)
-    result
-
-    iex> State.schedule(arg_3, arg_3, arg_3)
-    result
-  """
   def schedule(scheduler, instruction, opts \\ []) do
     priority = Keyword.get(opts, :priority, :normal)
     deadline = Keyword.get(opts, :deadline, nil)
@@ -141,18 +117,6 @@ defmodule PVM.Scheduler do
   Schedules multiple instructions in batch.
   """
   @spec schedule_batch(atom() | pid(), [PVM.Instruction.t()], keyword()) :: :ok | {:error, term()}
-  @doc """
-  Executes schedule batch.
-
-    iex> State.schedule_batch(arg_1, arg_1, arg_1)
-    result
-
-    iex> State.schedule_batch(arg_2, arg_2, arg_2)
-    result
-
-    iex> State.schedule_batch(arg_3, arg_3, arg_3)
-    result
-  """
   def schedule_batch(scheduler, instructions, opts \\ []) do
     priority = Keyword.get(opts, :priority, :normal)
 
@@ -163,18 +127,6 @@ defmodule PVM.Scheduler do
   Gets the next instruction to execute for a worker.
   """
   @spec next(atom() | pid(), term()) :: scheduling_result()
-  @doc """
-  Executes next.
-
-    iex> State.next(arg_1, "id_1")
-    result
-
-    iex> State.next(arg_2, "id_2")
-    result
-
-    iex> State.next(arg_3, "id_3")
-    result
-  """
   def next(scheduler, worker_id) do
     GenServer.call(scheduler, {:next, worker_id}, @quick_timeout)
   end
@@ -183,18 +135,6 @@ defmodule PVM.Scheduler do
   Completes an instruction execution.
   """
   @spec complete(atom() | pid(), term(), PVM.Instruction.t()) :: :ok
-  @doc """
-  Executes complete.
-
-    iex> State.complete(arg_1, "id_1", arg_1)
-    result
-
-    iex> State.complete(arg_2, "id_2", arg_2)
-    result
-
-    iex> State.complete(arg_3, "id_3", arg_3)
-    result
-  """
   def complete(scheduler, worker_id, instruction) do
     GenServer.cast(scheduler, {:complete, worker_id, instruction})
   end
@@ -203,18 +143,6 @@ defmodule PVM.Scheduler do
   Registers a worker with the scheduler.
   """
   @spec register_worker(atom() | pid(), term(), keyword()) :: :ok
-  @doc """
-  Executes register worker.
-
-    iex> State.register_worker(arg_1, "id_1", arg_1)
-    result
-
-    iex> State.register_worker(arg_2, "id_2", arg_2)
-    result
-
-    iex> State.register_worker(arg_3, "id_3", arg_3)
-    result
-  """
   def register_worker(scheduler, worker_id, opts \\ []) do
     worker_capabilities = Keyword.get(opts, :capabilities, [])
     worker_weight = Keyword.get(opts, :weight, 1.0)
@@ -226,18 +154,6 @@ defmodule PVM.Scheduler do
   Unregisters a worker from the scheduler.
   """
   @spec unregister_worker(atom() | pid(), term()) :: :ok
-  @doc """
-  Executes unregister worker.
-
-    iex> State.unregister_worker(arg_1, "id_1")
-    result
-
-    iex> State.unregister_worker(arg_2, "id_2")
-    result
-
-    iex> State.unregister_worker(arg_3, "id_3")
-    result
-  """
   def unregister_worker(scheduler, worker_id) do
     GenServer.cast(scheduler, {:unregister_worker, worker_id})
   end
@@ -246,18 +162,6 @@ defmodule PVM.Scheduler do
   Gets scheduler statistics.
   """
   @spec get_stats(atom() | pid()) :: map()
-  @doc """
-  Gets stats given scheduler.
-
-    iex> State.get_stats(arg_1)
-    {:ok, result}
-
-    iex> State.get_stats(arg_2)
-    {:ok, result}
-
-    iex> State.get_stats(arg_3)
-    {:ok, result}
-  """
   def get_stats(scheduler) do
     GenServer.call(scheduler, :get_stats, @quick_timeout)
   end
@@ -266,18 +170,6 @@ defmodule PVM.Scheduler do
   Gets current queue information.
   """
   @spec get_queue_info(atom() | pid()) :: map()
-  @doc """
-  Gets queue info given scheduler.
-
-    iex> State.get_queue_info(arg_1)
-    {:ok, result}
-
-    iex> State.get_queue_info(arg_2)
-    {:ok, result}
-
-    iex> State.get_queue_info(arg_3)
-    {:ok, result}
-  """
   def get_queue_info(scheduler) do
     GenServer.call(scheduler, :get_queue_info, @quick_timeout)
   end
@@ -286,18 +178,6 @@ defmodule PVM.Scheduler do
   Changes scheduling strategy dynamically.
   """
   @spec set_strategy(atom() | pid(), State.strategy()) :: :ok | {:error, term()}
-  @doc """
-  Sets strategy given scheduler and given strategy.
-
-    iex> State.set_strategy(arg_1, arg_1)
-    result
-
-    iex> State.set_strategy(arg_2, arg_2)
-    result
-
-    iex> State.set_strategy(arg_3, arg_3)
-    result
-  """
   def set_strategy(scheduler, strategy) do
     GenServer.call(scheduler, {:set_strategy, strategy}, @quick_timeout)
   end
@@ -306,18 +186,6 @@ defmodule PVM.Scheduler do
   Triggers work-stealing for a worker.
   """
   @spec steal_work(atom() | pid(), term(), term()) :: scheduling_result()
-  @doc """
-  Executes steal work.
-
-    iex> State.steal_work(arg_1, "id_1", "id_1")
-    result
-
-    iex> State.steal_work(arg_2, "id_2", "id_2")
-    result
-
-    iex> State.steal_work(arg_3, "id_3", "id_3")
-    result
-  """
   def steal_work(scheduler, thief_worker_id, victim_worker_id) do
     GenServer.call(scheduler, {:steal_work, thief_worker_id, victim_worker_id}, @schedule_timeout)
   end
@@ -326,18 +194,6 @@ defmodule PVM.Scheduler do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-  """
   def init(opts) do
     config = Keyword.get(opts, :config, %{})
     |> then(&Map.merge(@default_config, &1))
@@ -478,18 +334,6 @@ defmodule PVM.Scheduler do
 
   @impl GenServer
   @spec handle_call(tuple(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 5-element tuple and given  from and given state.
-
-    iex> State.handle_call({1, 1, 1, 1, 1}, arg_1, %{})
-    result
-
-    iex> State.handle_call({2, 2, 2, 2, 2}, arg_2, %{})
-    result
-
-    iex> State.handle_call({3, 3, 3, 3, 3}, arg_3, %{})
-    result
-  """
   def handle_call(:get_stats, _from, state) do
     stats = SchedulerStats.get_current(state.stats)
     |> Map.merge(%{
@@ -585,18 +429,6 @@ defmodule PVM.Scheduler do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-  """
   def handle_info(:priority_boost, state) do
     # Boost priority of long-waiting tasks to prevent starvation
     new_state = if state.priority_queue do

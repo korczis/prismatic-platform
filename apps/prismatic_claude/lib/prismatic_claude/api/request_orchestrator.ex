@@ -39,18 +39,6 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
 
   @impl true
   @spec chat_completion(term(), term(), term(), term()) :: term()
-  @doc """
-  Executes chat completion.
-
-    iex> PrismaticClaude.API.RequestOrchestrator.chat_completion(arg_1, "id_1", arg_1, [])
-    result
-
-    iex> PrismaticClaude.API.RequestOrchestrator.chat_completion(arg_2, "id_2", arg_2, [])
-    result
-
-    iex> PrismaticClaude.API.RequestOrchestrator.chat_completion(arg_3, "id_3", arg_3, [])
-    result
-  """
   def chat_completion(tenant, model_id, messages, opts) do
     request_id = Map.get(opts, :request_id) || PrismaticClaude.UuidV4.uuid4()
     route = Map.get(opts, :route) || "/v1/chat/completions"
@@ -110,18 +98,6 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
 
   @impl true
   @spec embeddings(term(), term(), term(), term()) :: term()
-  @doc """
-  Executes embeddings.
-
-    iex> PrismaticClaude.API.RequestOrchestrator.embeddings(arg_1, "id_1", arg_1, [])
-    result
-
-    iex> PrismaticClaude.API.RequestOrchestrator.embeddings(arg_2, "id_2", arg_2, [])
-    result
-
-    iex> PrismaticClaude.API.RequestOrchestrator.embeddings(arg_3, "id_3", arg_3, [])
-    result
-  """
   def embeddings(tenant, model_id, inputs, opts) do
     request_id = Map.get(opts, :request_id) || PrismaticClaude.UuidV4.uuid4()
     route = Map.get(opts, :route) || "/v1/embeddings"
@@ -178,18 +154,6 @@ defmodule PrismaticClaude.API.RequestOrchestrator do
 
   @impl true
   @spec list_models(term(), term()) :: list()
-  @doc """
-  Lists models given  tenant and given  opts.
-
-    iex> PrismaticClaude.API.RequestOrchestrator.list_models(arg_1, [])
-    [...]
-
-    iex> PrismaticClaude.API.RequestOrchestrator.list_models(arg_2, [])
-    [...]
-
-    iex> PrismaticClaude.API.RequestOrchestrator.list_models(arg_3, [])
-    [...]
-  """
   def list_models(_tenant, _opts) do
     # delegate_list_models always returns {:error, :not_implemented}
     # Use fallback static model list (stub for future dynamic model listing)

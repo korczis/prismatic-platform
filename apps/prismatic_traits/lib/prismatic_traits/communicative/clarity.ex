@@ -115,8 +115,8 @@ defmodule PrismaticTraits.Communicative.Clarity do
 
   @impl true
   def prompt_instructions(state) do
-    message_precision = Map.get(state, :message_precision, 0.8)
-    thought_coherence = Map.get(state, :thought_coherence, 0.75)
+    _message_precision = Map.get(state, :message_precision, 0.8)
+    _thought_coherence = Map.get(state, :thought_coherence, 0.75)
 
     """
     Express clarity by focusing on delivering messages with precision and coherence.

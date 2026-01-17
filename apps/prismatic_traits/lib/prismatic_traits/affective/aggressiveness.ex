@@ -202,10 +202,10 @@ defmodule PrismaticTraits.Affective.Aggressiveness do
 
   @impl true
   def prompt_instructions(state) do
-    assertiveness = Map.get(state, :assertiveness, 0.75)
+    _assertiveness = Map.get(state, :assertiveness, 0.75)
     _competitive_drive = Map.get(state, :competitive_drive, 0.8)
     _conflict_response = Map.get(state, :conflict_response, 0.7)
-    decision_making_speed = Map.get(state, :decision_making_speed, 0.85)
+    _decision_making_speed = Map.get(state, :decision_making_speed, 0.85)
 
     """
     Exhibit aggressiveness by emphasizing decisiveness and assertiveness in communication.

@@ -24,5 +24,13 @@ defmodule PrismaticHawkeyeWeb.Router do
 
     # Static landing page - no database dependencies
     get "/", PageController, :index
+
+    # Auth routes (stubs for route verification - redirects to landing page in static mode)
+    get "/login", PageController, :index
+    post "/login", PageController, :index
+    get "/register", PageController, :index
+    post "/register", PageController, :index
+    get "/logout", PageController, :index
+    get "/dashboard", PageController, :index
   end
 end

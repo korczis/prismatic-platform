@@ -124,9 +124,9 @@ defmodule PrismaticTraits.Emotional.Passionate do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.85)
-    motivational_drive = Map.get(state, :motivational_drive, 0.9)
-    goal_persistence = Map.get(state, :goal_persistence, 0.95)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.85)
+    _motivational_drive = Map.get(state, :motivational_drive, 0.9)
+    _goal_persistence = Map.get(state, :goal_persistence, 0.95)
 
     """
     Express passionate by focusing on vibrant and intense emotional engagement.

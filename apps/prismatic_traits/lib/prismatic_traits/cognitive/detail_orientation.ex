@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.DetailOrientation do
   This trait reflects a tendency toward thoroughness and precision and influences behaviors such as careful analysis, meticulous planning, and an emphasis on accuracy.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `accuracy_in_tasks` - Accuracy in tasks (0.0 to 1.0)
-  - `thorough_analysis` - Thorough analysis (0.0 to 1.0)
-  - `precision_in_communication` - Precision in communication (0.0 to 1.0)
-  - `meticulous_planning` - Meticulous planning (0.0 to 1.0)
-  - `focus_on_details` - Focus on details (0.0 to 1.0)The detail_orientation trait embodies a person's proclivity for precision, accuracy, and thorough examination. Individuals with this trait excel in environments that require meticulous planning and careful scrutiny of information. This trait influences behaviors such as careful analysis, attention to minute details, and an emphasis on precision in communication and problem-solving.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.DetailOrientation do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    accuracy_in_tasks = Map.get(state, :accuracy_in_tasks, 0.85)
-    thorough_analysis = Map.get(state, :thorough_analysis, 0.8)
+    _accuracy_in_tasks = Map.get(state, :accuracy_in_tasks, 0.85)
+    _thorough_analysis = Map.get(state, :thorough_analysis, 0.8)
 
     """
     Express detail_orientation by emphasizing precision and thoroughness in your approach.

@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.Mindful do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
-    present_moment_focus = Map.get(state, :present_moment_focus, 0.9)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
+    _present_moment_focus = Map.get(state, :present_moment_focus, 0.9)
     _thoughtful_decision_making = Map.get(state, :thoughtful_decision_making, 0.8)
     _empathetic_interaction = Map.get(state, :empathetic_interaction, 0.88)
     _reflective_thinking = Map.get(state, :reflective_thinking, 0.87)

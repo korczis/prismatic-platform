@@ -33,18 +33,6 @@ defmodule PVM.Learning.PatternClassifier do
   # ============================================================================
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PVM.Learning.PatternClassifier.start_link(arg_1)
-    result
-
-    iex> PVM.Learning.PatternClassifier.start_link(arg_2)
-    result
-
-    iex> PVM.Learning.PatternClassifier.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     config = build_config(opts)
@@ -52,86 +40,26 @@ defmodule PVM.Learning.PatternClassifier do
   end
 
   @spec classify_patterns(GenServer.server(), [map()]) :: {:ok, [pattern_prediction()]} | {:error, term()}
-  @doc """
-  Executes classify patterns.
-
-    iex> PVM.Learning.PatternClassifier.classify_patterns(arg_1, arg_1)
-    result
-
-    iex> PVM.Learning.PatternClassifier.classify_patterns(arg_2, arg_2)
-    result
-
-    iex> PVM.Learning.PatternClassifier.classify_patterns(arg_3, arg_3)
-    result
-  """
   def classify_patterns(server, executions) do
     GenServer.call(server, {:classify_patterns, executions}, 10_000)
   end
 
   @spec predict_performance(GenServer.server(), map()) :: {:ok, pattern_prediction()} | {:error, term()}
-  @doc """
-  Executes predict performance.
-
-    iex> PVM.Learning.PatternClassifier.predict_performance(arg_1, arg_1)
-    result
-
-    iex> PVM.Learning.PatternClassifier.predict_performance(arg_2, arg_2)
-    result
-
-    iex> PVM.Learning.PatternClassifier.predict_performance(arg_3, arg_3)
-    result
-  """
   def predict_performance(server, execution_context) do
     GenServer.call(server, {:predict_performance, execution_context}, 5_000)
   end
 
   @spec train_models(GenServer.server(), [map()]) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes train models.
-
-    iex> PVM.Learning.PatternClassifier.train_models(arg_1, arg_1)
-    result
-
-    iex> PVM.Learning.PatternClassifier.train_models(arg_2, arg_2)
-    result
-
-    iex> PVM.Learning.PatternClassifier.train_models(arg_3, arg_3)
-    result
-  """
   def train_models(server, training_data) do
     GenServer.call(server, {:train_models, training_data}, 30_000)
   end
 
   @spec get_model_stats(GenServer.server()) :: {:ok, map()}
-  @doc """
-  Gets model stats given server.
-
-    iex> PVM.Learning.PatternClassifier.get_model_stats(arg_1)
-    {:ok, result}
-
-    iex> PVM.Learning.PatternClassifier.get_model_stats(arg_2)
-    {:ok, result}
-
-    iex> PVM.Learning.PatternClassifier.get_model_stats(arg_3)
-    {:ok, result}
-  """
   def get_model_stats(server) do
     GenServer.call(server, :get_model_stats, 30_000)
   end
 
   @spec adaptive_threshold_update(GenServer.server(), atom(), map()) :: :ok
-  @doc """
-  Executes adaptive threshold update.
-
-    iex> PVM.Learning.PatternClassifier.adaptive_threshold_update(arg_1, arg_1, arg_1)
-    result
-
-    iex> PVM.Learning.PatternClassifier.adaptive_threshold_update(arg_2, arg_2, arg_2)
-    result
-
-    iex> PVM.Learning.PatternClassifier.adaptive_threshold_update(arg_3, arg_3, arg_3)
-    result
-  """
   def adaptive_threshold_update(server, pattern_type, feedback) do
     GenServer.cast(server, {:adaptive_threshold_update, pattern_type, feedback})
   end
@@ -142,18 +70,6 @@ defmodule PVM.Learning.PatternClassifier do
 
   @impl GenServer
   @spec init(keyword() | map()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given config.
-
-    iex> PVM.Learning.PatternClassifier.init(%{})
-    result
-
-    iex> PVM.Learning.PatternClassifier.init(%{})
-    result
-
-    iex> PVM.Learning.PatternClassifier.init(%{})
-    result
-  """
   def init(config) do
     # Initialize models for each pattern type
     models = %{
@@ -238,18 +154,6 @@ defmodule PVM.Learning.PatternClassifier do
 
   @impl GenServer
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PVM.Learning.PatternClassifier.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> PVM.Learning.PatternClassifier.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> PVM.Learning.PatternClassifier.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:get_model_stats, _from, state) do
     stats = Map.merge(state.stats, %{
       model_count: map_size(state.models),

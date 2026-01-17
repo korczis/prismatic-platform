@@ -104,7 +104,7 @@ defmodule PrismaticTraits.Behavioral.Pessimistic do
   @impl true
   def prompt_instructions(state) do
     risk_assessment = Map.get(state, :risk_assessment, 0.75)
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
     _emotional_outlook = Map.get(state, :emotional_outlook, 0.6)
 
     """

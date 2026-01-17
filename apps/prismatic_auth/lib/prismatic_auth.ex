@@ -259,18 +259,6 @@ defmodule PrismaticAuth do
 
   """
   @spec load_model(String.t()) :: :ok | {:error, term()}
-  @doc """
-  Loads model given model config.
-
-    iex> PrismaticAuth.load_model(%{})
-    result
-
-    iex> PrismaticAuth.load_model(%{})
-    result
-
-    iex> PrismaticAuth.load_model(%{})
-    result
-  """
   def load_model(model_config) when is_binary(model_config) do
     case Model.parse(model_config) do
       {:ok, model} -> Server.set_model(default_enforcer(), model)

@@ -175,11 +175,11 @@ defmodule PrismaticTraits.Social.ActiveListening do
 
   @impl true
   def prompt_instructions(state) do
-    empathetic_response = Map.get(state, :empathetic_response, 0.8)
-    attentiveness = Map.get(state, :attentiveness, 0.75)
+    _empathetic_response = Map.get(state, :empathetic_response, 0.8)
+    _attentiveness = Map.get(state, :attentiveness, 0.75)
     _cue_recognition = Map.get(state, :cue_recognition, 0.7)
     _patience = Map.get(state, :patience, 0.85)
-    focus = Map.get(state, :focus, 0.8)
+    _focus = Map.get(state, :focus, 0.8)
 
     """
     Express active listening by creating a connection through empathy and attentiveness.

@@ -37,18 +37,6 @@ defmodule PrismaticIrPvm.Schemas.WorkflowVersion do
   Creates a changeset for creating a workflow version.
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticIrPvm.Schemas.WorkflowVersion.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.WorkflowVersion.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.WorkflowVersion.changeset(arg_3, %{})
-    result
-  """
   def changeset(version, attrs) do
     version
     |> cast(attrs, [:version, :changes, :change_description, :created_at, :ir_case_id, :created_by])

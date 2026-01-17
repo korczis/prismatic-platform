@@ -99,20 +99,6 @@ defmodule PrismaticTraits.Cognitive.Planning do
 
   @impl true
   @doc """
-  Handles the successful_execution event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Planning{}
-    iex> event = %{type: :successful_execution}
-    iex> updated_state = PrismaticTraits.Cognitive.Planning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Planning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -130,11 +116,11 @@ defmodule PrismaticTraits.Cognitive.Planning do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    strategic_thinking = Map.get(state, :strategic_thinking, 0.75)
-    goal_setting = Map.get(state, :goal_setting, 0.8)
+    _strategic_thinking = Map.get(state, :strategic_thinking, 0.75)
+    _goal_setting = Map.get(state, :goal_setting, 0.8)
     _risk_management = Map.get(state, :risk_management, 0.7)
     _resource_allocation = Map.get(state, :resource_allocation, 0.65)
-    time_management = Map.get(state, :time_management, 0.78)
+    _time_management = Map.get(state, :time_management, 0.78)
 
     """
     Express planning by focusing on structured strategies and clear goal definitions.

@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalThinking do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnalyticalThinking{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,8 +122,8 @@ defmodule PrismaticTraits.Cognitive.AnalyticalThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.85)
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.85)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.85)
 
     """
     Leverage your Analytical Thinking by emphasizing logical reasoning and critical evaluation.

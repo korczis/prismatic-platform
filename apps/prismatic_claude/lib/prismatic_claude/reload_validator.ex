@@ -110,18 +110,6 @@ defmodule PrismaticClaude.ReloadValidator do
       validate_pre_reload([:all], strict: true, timeout: 10_000)
   """
   @spec validate_pre_reload(list(), keyword()) :: {:ok, validation_result()} | {:error, term()}
-  @doc """
-  Validates pre reload given components.
-
-    iex> PrismaticClaude.ReloadValidator.validate_pre_reload(arg_1, arg_1)
-    {:ok, validated}
-
-    iex> PrismaticClaude.ReloadValidator.validate_pre_reload(arg_2, arg_2)
-    {:ok, validated}
-
-    iex> PrismaticClaude.ReloadValidator.validate_pre_reload(arg_3, arg_3)
-    {:ok, validated}
-  """
   def validate_pre_reload(components, options \\ []) do
     Logger.info("Starting pre-reload validation", components: components)
 
@@ -156,18 +144,6 @@ defmodule PrismaticClaude.ReloadValidator do
   - Error rate monitoring
   """
   @spec validate_runtime(pid(), keyword()) :: :ok | {:error, term()}
-  @doc """
-  Validates runtime given reload process.
-
-    iex> PrismaticClaude.ReloadValidator.validate_runtime(arg_1, arg_1)
-    {:ok, validated}
-
-    iex> PrismaticClaude.ReloadValidator.validate_runtime(arg_2, arg_2)
-    {:ok, validated}
-
-    iex> PrismaticClaude.ReloadValidator.validate_runtime(arg_3, arg_3)
-    {:ok, validated}
-  """
   def validate_runtime(reload_process, options \\ []) do
     Logger.debug("Starting runtime validation monitoring")
 
@@ -187,18 +163,6 @@ defmodule PrismaticClaude.ReloadValidator do
   - Integration test execution
   """
   @spec validate_post_reload(map(), keyword()) :: {:ok, validation_result()} | {:error, term()}
-  @doc """
-  Validates post reload given reload result.
-
-    iex> PrismaticClaude.ReloadValidator.validate_post_reload(arg_1, arg_1)
-    {:ok, validated}
-
-    iex> PrismaticClaude.ReloadValidator.validate_post_reload(arg_2, arg_2)
-    {:ok, validated}
-
-    iex> PrismaticClaude.ReloadValidator.validate_post_reload(arg_3, arg_3)
-    {:ok, validated}
-  """
   def validate_post_reload(reload_result, options \\ []) do
     Logger.info("Starting post-reload verification")
 
@@ -232,18 +196,6 @@ defmodule PrismaticClaude.ReloadValidator do
   - Recovery time estimation
   """
   @spec validate_rollback_readiness(map()) :: {:ok, validation_result()} | {:error, term()}
-  @doc """
-  Validates rollback readiness given snapshot.
-
-    iex> PrismaticClaude.ReloadValidator.validate_rollback_readiness(arg_1)
-    {:ok, validated}
-
-    iex> PrismaticClaude.ReloadValidator.validate_rollback_readiness(arg_2)
-    {:ok, validated}
-
-    iex> PrismaticClaude.ReloadValidator.validate_rollback_readiness(arg_3)
-    {:ok, validated}
-  """
   def validate_rollback_readiness(snapshot) do
     Logger.debug("Validating rollback readiness")
 

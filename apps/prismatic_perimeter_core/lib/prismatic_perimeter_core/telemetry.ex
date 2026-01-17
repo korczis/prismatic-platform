@@ -152,18 +152,6 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   """
   @spec register_metric(metric_config()) :: :ok | {:error, term()}
-  @doc """
-  Executes register metric.
-
-    iex> PrismaticPerimeterCore.Telemetry.register_metric(%{})
-    result
-
-    iex> PrismaticPerimeterCore.Telemetry.register_metric(%{})
-    result
-
-    iex> PrismaticPerimeterCore.Telemetry.register_metric(%{})
-    result
-  """
   def register_metric(metric_config) when is_map(metric_config) do
     GenServer.call(@name, {:register_metric, metric_config})
   end
@@ -249,18 +237,6 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   """
   @spec get_metrics(String.t()) :: {:ok, map()} | {:error, :not_found}
-  @doc """
-  Gets metrics given metric name.
-
-    iex> PrismaticPerimeterCore.Telemetry.get_metrics("name_1")
-    {:ok, result}
-
-    iex> PrismaticPerimeterCore.Telemetry.get_metrics("name_2")
-    {:ok, result}
-
-    iex> PrismaticPerimeterCore.Telemetry.get_metrics("name_3")
-    {:ok, result}
-  """
   def get_metrics(metric_name) when is_binary(metric_name) do
     GenServer.call(@name, {:get_metrics, metric_name})
   end
@@ -316,18 +292,6 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   """
   @spec unregister_handler(String.t()) :: :ok
-  @doc """
-  Executes unregister handler.
-
-    iex> PrismaticPerimeterCore.Telemetry.unregister_handler("id_1")
-    result
-
-    iex> PrismaticPerimeterCore.Telemetry.unregister_handler("id_2")
-    result
-
-    iex> PrismaticPerimeterCore.Telemetry.unregister_handler("id_3")
-    result
-  """
   def unregister_handler(handler_id) when is_binary(handler_id) do
     GenServer.call(@name, {:unregister_handler, handler_id})
   end
@@ -362,18 +326,6 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticPerimeterCore.Telemetry.init([])
-    result
-
-    iex> PrismaticPerimeterCore.Telemetry.init([])
-    result
-
-    iex> PrismaticPerimeterCore.Telemetry.init([])
-    result
-  """
   def init(opts) do
     Logger.info("[Telemetry] Starting telemetry system")
 
@@ -626,18 +578,6 @@ defmodule PrismaticPerimeterCore.Telemetry do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticPerimeterCore.Telemetry.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeterCore.Telemetry.handle_info(:value, %{})
-    result
-
-    iex> PrismaticPerimeterCore.Telemetry.handle_info(:value, %{})
-    result
-  """
   def handle_info(:flush_buffer, state) do
     Logger.debug("[Telemetry] Performing scheduled buffer flush")
 

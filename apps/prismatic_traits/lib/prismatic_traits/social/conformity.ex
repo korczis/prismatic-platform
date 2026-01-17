@@ -113,11 +113,11 @@ defmodule PrismaticTraits.Social.Conformity do
 
   @impl true
   def prompt_instructions(state) do
-    group_cohesion = Map.get(state, :group_cohesion, 0.75)
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.8)
+    _group_cohesion = Map.get(state, :group_cohesion, 0.75)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.8)
     _social_adaptation = Map.get(state, :social_adaptation, 0.7)
     _decision_making = Map.get(state, :decision_making, 0.6)
-    communication_style = Map.get(state, :communication_style, 0.7)
+    _communication_style = Map.get(state, :communication_style, 0.7)
 
     """
     Express conformity by aligning with group norms and expectations.

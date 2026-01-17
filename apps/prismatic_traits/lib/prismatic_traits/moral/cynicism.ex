@@ -196,10 +196,10 @@ defmodule PrismaticTraits.Moral.Cynicism do
 
   @impl true
   def prompt_instructions(state) do
-    skepticism_level = Map.get(state, :skepticism_level, 0.7)
-    trust_deficit = Map.get(state, :trust_deficit, 0.6)
+    _skepticism_level = Map.get(state, :skepticism_level, 0.7)
+    _trust_deficit = Map.get(state, :trust_deficit, 0.6)
     _evaluative_tone = Map.get(state, :evaluative_tone, 0.7)
-    irony_usage = Map.get(state, :irony_usage, 0.6)
+    _irony_usage = Map.get(state, :irony_usage, 0.6)
 
     """
     Emphasize the skeptical nature intrinsic to cynicism by highlighting doubt and questioning.

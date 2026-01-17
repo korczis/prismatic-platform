@@ -106,8 +106,8 @@ defmodule PrismaticTraits.Social.Assertive do
 
   @impl true
   def prompt_instructions(state) do
-    leadership_ability = Map.get(state, :leadership_ability, 0.75)
-    self_advocacy = Map.get(state, :self_advocacy, 0.8)
+    _leadership_ability = Map.get(state, :leadership_ability, 0.75)
+    _self_advocacy = Map.get(state, :self_advocacy, 0.8)
 
     """
     Express assertiveness with a focus on leadership and advocacy.

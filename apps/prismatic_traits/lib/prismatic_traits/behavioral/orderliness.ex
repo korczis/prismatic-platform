@@ -128,8 +128,8 @@ defmodule PrismaticTraits.Behavioral.Orderliness do
 
   @impl true
   def prompt_instructions(state) do
-    organizational_skill = Map.get(state, :organizational_skill, 0.8)
-    task_management = Map.get(state, :task_management, 0.75)
+    _organizational_skill = Map.get(state, :organizational_skill, 0.8)
+    _task_management = Map.get(state, :task_management, 0.75)
 
     """
     Maintain orderliness by structuring tasks and environments effectively.

@@ -14,18 +14,6 @@ defmodule PrismaticHawkeye.Enrichment.Monitor do
   Starts the monitor process.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.start_link(arg_1)
-    result
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.start_link(arg_2)
-    result
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -110,18 +98,6 @@ defmodule PrismaticHawkeye.Enrichment.Monitor do
   For backward compatibility, this now ensures the monitor GenServer is running.
   """
   @spec monitor(interval: non_neg_integer()) :: :ok
-  @doc """
-  Executes monitor.
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.monitor(arg_1)
-    result
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.monitor(arg_2)
-    result
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.monitor(arg_3)
-    result
-  """
   def monitor(opts \\ [interval: 5000]) do
     case Process.whereis(__MODULE__) do
       nil ->
@@ -138,18 +114,6 @@ defmodule PrismaticHawkeye.Enrichment.Monitor do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.init([])
-    result
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.init([])
-    result
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.init([])
-    result
-  """
   def init(opts) do
     interval = Keyword.get(opts, :interval, 5000)
 
@@ -161,18 +125,6 @@ defmodule PrismaticHawkeye.Enrichment.Monitor do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info.
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.handle_info(:value, match_1)
-    result
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.handle_info(:value, match_2)
-    result
-
-    iex> PrismaticHawkeye.Enrichment.Monitor.handle_info(:value, match_3)
-    result
-  """
   def handle_info(:tick, %{interval: interval} = state) do
     # Perform the monitoring work
     perform_health_check()

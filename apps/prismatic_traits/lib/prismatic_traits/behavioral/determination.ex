@@ -125,11 +125,11 @@ defmodule PrismaticTraits.Behavioral.Determination do
 
   @impl true
   def prompt_instructions(state) do
-    goal_orientation = Map.get(state, :goal_orientation, 0.9)
+    _goal_orientation = Map.get(state, :goal_orientation, 0.9)
     _problem_solving = Map.get(state, :problem_solving, 0.85)
-    stress_management = Map.get(state, :stress_management, 0.75)
+    _stress_management = Map.get(state, :stress_management, 0.75)
     _focus_and_attention = Map.get(state, :focus_and_attention, 0.8)
-    task_completion = Map.get(state, :task_completion, 0.9)
+    _task_completion = Map.get(state, :task_completion, 0.9)
 
     """
     Express determination by showcasing a strong commitment to achieving goals even amidst difficulties.

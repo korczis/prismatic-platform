@@ -154,18 +154,6 @@ defmodule MIR.Plan do
   Creates a new MIR Plan with default values.
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> MIR.Plan.new(arg_1)
-    result
-
-    iex> MIR.Plan.new(arg_2)
-    result
-
-    iex> MIR.Plan.new(arg_3)
-    result
-  """
   def new(attrs \\ []) do
     defaults = [
       type_constraints: %{},
@@ -188,18 +176,6 @@ defmodule MIR.Plan do
   Returns `:ok` if valid, `{:error, reasons}` otherwise.
   """
   @spec validate(t()) :: :ok | {:error, [String.t()]}
-  @doc """
-  Executes validate.
-
-    iex> MIR.Plan.validate(match_1)
-    result
-
-    iex> MIR.Plan.validate(match_2)
-    result
-
-    iex> MIR.Plan.validate(match_3)
-    result
-  """
   def validate(%__MODULE__{} = plan) do
     errors = []
 
@@ -222,18 +198,6 @@ defmodule MIR.Plan do
   Returns `{:ok, lir_case}` or `{:error, reason}`.
   """
   @spec compile_to_lir(t()) :: {:ok, LIR.Case.t()} | {:error, String.t()}
-  @doc """
-  Executes compile to lir.
-
-    iex> MIR.Plan.compile_to_lir(match_1)
-    result
-
-    iex> MIR.Plan.compile_to_lir(match_2)
-    result
-
-    iex> MIR.Plan.compile_to_lir(match_3)
-    result
-  """
   def compile_to_lir(%__MODULE__{} = plan) do
     case validate(plan) do
       :ok ->
@@ -248,18 +212,6 @@ defmodule MIR.Plan do
   Returns list of operations in a specific phase.
   """
   @spec operations_in_phase(t(), String.t()) :: [operation()]
-  @doc """
-  Executes operations in phase.
-
-    iex> MIR.Plan.operations_in_phase(%nil{}, "id_1")
-    result
-
-    iex> MIR.Plan.operations_in_phase(%nil{}, "id_2")
-    result
-
-    iex> MIR.Plan.operations_in_phase(%nil{}, "id_3")
-    result
-  """
   def operations_in_phase(%__MODULE__{operations: operations}, phase_id) do
     Enum.filter(operations, fn op -> op.phase == phase_id end)
   end
@@ -268,18 +220,6 @@ defmodule MIR.Plan do
   Returns phases in execution order.
   """
   @spec phases_in_order(t()) :: [phase()]
-  @doc """
-  Executes phases in order.
-
-    iex> MIR.Plan.phases_in_order(%nil{})
-    result
-
-    iex> MIR.Plan.phases_in_order(%nil{})
-    result
-
-    iex> MIR.Plan.phases_in_order(%nil{})
-    result
-  """
   def phases_in_order(%__MODULE__{phases: phases}), do: phases
 
   @doc """

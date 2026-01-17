@@ -126,8 +126,8 @@ defmodule PrismaticTraits.Social.Gregarious do
 
   @impl true
   def prompt_instructions(state) do
-    social_interaction = Map.get(state, :social_interaction, 0.8)
-    communication_style = Map.get(state, :communication_style, 0.75)
+    _social_interaction = Map.get(state, :social_interaction, 0.8)
+    _communication_style = Map.get(state, :communication_style, 0.75)
 
     """
     Express the gregarious trait by emphasizing open and engaging communication.

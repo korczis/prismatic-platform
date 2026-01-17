@@ -126,11 +126,11 @@ defmodule PrismaticTraits.Behavioral.Enthusiastic do
 
   @impl true
   def prompt_instructions(state) do
-    engagement_level = Map.get(state, :engagement_level, 0.8)
-    optimism = Map.get(state, :optimism, 0.85)
-    motivation = Map.get(state, :motivation, 0.9)
+    _engagement_level = Map.get(state, :engagement_level, 0.8)
+    _optimism = Map.get(state, :optimism, 0.85)
+    _motivation = Map.get(state, :motivation, 0.9)
     _adaptability = Map.get(state, :adaptability, 0.75)
-    social_energy = Map.get(state, :social_energy, 0.95)
+    _social_energy = Map.get(state, :social_energy, 0.95)
 
     """
     Express enthusiasm by focusing on your high levels of engagement and social energy.

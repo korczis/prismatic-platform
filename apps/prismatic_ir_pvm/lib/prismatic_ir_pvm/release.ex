@@ -26,18 +26,6 @@ defmodule PrismaticIrPvm.Release do
   end
 
   @spec rollback(module(), integer() | String.t()) :: term()
-  @doc """
-  Executes rollback.
-
-    iex> PrismaticIrPvm.Release.rollback(arg_1, arg_1)
-    result
-
-    iex> PrismaticIrPvm.Release.rollback(arg_2, arg_2)
-    result
-
-    iex> PrismaticIrPvm.Release.rollback(arg_3, arg_3)
-    result
-  """
   def rollback(repo, version) do
     load_app()
     Logger.info("Rolling back #{inspect(repo)} to version #{version}")

@@ -104,18 +104,6 @@ defmodule PrismaticCore.Schema.LLM.Prompt do
 
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticCore.Schema.LLM.Prompt.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticCore.Schema.LLM.Prompt.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticCore.Schema.LLM.Prompt.changeset(arg_3, %{})
-    result
-  """
   def changeset(prompt, attrs) do
     prompt
     |> cast(attrs, [
@@ -156,18 +144,6 @@ defmodule PrismaticCore.Schema.LLM.Prompt do
 
   """
   @spec version_changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes version changeset.
-
-    iex> PrismaticCore.Schema.LLM.Prompt.version_changeset(arg_1, %{})
-    result
-
-    iex> PrismaticCore.Schema.LLM.Prompt.version_changeset(arg_2, %{})
-    result
-
-    iex> PrismaticCore.Schema.LLM.Prompt.version_changeset(arg_3, %{})
-    result
-  """
   def version_changeset(base_prompt, attrs) do
     new_version = base_prompt.version + 1
 
@@ -245,18 +221,6 @@ defmodule PrismaticCore.Schema.LLM.Prompt do
 
   """
   @spec extract_variables(String.t()) :: [String.t()]
-  @doc """
-  Executes extract variables.
-
-    iex> PrismaticCore.Schema.LLM.Prompt.extract_variables(arg_1)
-    result
-
-    iex> PrismaticCore.Schema.LLM.Prompt.extract_variables(arg_2)
-    result
-
-    iex> PrismaticCore.Schema.LLM.Prompt.extract_variables(arg_3)
-    result
-  """
   def extract_variables(template) when is_binary(template) do
     Regex.scan(~r/\{\{([^}]+)\}\}/, template, capture: :all_but_first)
     |> List.flatten()
@@ -284,18 +248,6 @@ defmodule PrismaticCore.Schema.LLM.Prompt do
 
   """
   @spec validate_variables_schema_data(map()) :: :ok | {:error, String.t()}
-  @doc """
-  Validates variables schema data given variables.
-
-    iex> PrismaticCore.Schema.LLM.Prompt.validate_variables_schema_data(arg_1)
-    {:ok, validated}
-
-    iex> PrismaticCore.Schema.LLM.Prompt.validate_variables_schema_data(arg_2)
-    {:ok, validated}
-
-    iex> PrismaticCore.Schema.LLM.Prompt.validate_variables_schema_data(arg_3)
-    {:ok, validated}
-  """
   def validate_variables_schema_data(variables) when is_map(variables) do
     variables
     |> Enum.reduce_while(:ok, fn {name, schema}, _acc ->
@@ -333,18 +285,6 @@ defmodule PrismaticCore.Schema.LLM.Prompt do
 
   """
   @spec deterministic_id(String.t(), integer()) :: String.t()
-  @doc """
-  Executes deterministic id.
-
-    iex> PrismaticCore.Schema.LLM.Prompt.deterministic_id(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Schema.LLM.Prompt.deterministic_id(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Schema.LLM.Prompt.deterministic_id(arg_3, arg_3)
-    result
-  """
   def deterministic_id(slug, version) do
     PrismaticCore.Utils.UUID.from_prompt(slug, version)
   end

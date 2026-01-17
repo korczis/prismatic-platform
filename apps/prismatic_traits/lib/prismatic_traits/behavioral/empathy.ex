@@ -119,8 +119,8 @@ defmodule PrismaticTraits.Behavioral.Empathy do
 
   @impl true
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.8)
-    emotional_intelligence = Map.get(state, :emotional_intelligence, 0.85)
+    _active_listening = Map.get(state, :active_listening, 0.8)
+    _emotional_intelligence = Map.get(state, :emotional_intelligence, 0.85)
 
     """
     Focus on expressing empathy by tailoring your communication to reflect understanding and connection.

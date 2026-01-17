@@ -109,8 +109,8 @@ defmodule PrismaticTraits.Emotional.Pessimistic do
 
   @impl true
   def prompt_instructions(state) do
-    expectation_of_failure = Map.get(state, :expectation_of_failure, 0.8)
-    skepticism = Map.get(state, :skepticism, 0.75)
+    _expectation_of_failure = Map.get(state, :expectation_of_failure, 0.8)
+    _skepticism = Map.get(state, :skepticism, 0.75)
 
     """
     Express pessimistic by focusing on potential risks and challenges.

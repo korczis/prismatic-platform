@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Personal.Empathy do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_awareness = Map.get(state, :emotional_awareness, 0.85)
-    active_listening = Map.get(state, :active_listening, 0.9)
+    _emotional_awareness = Map.get(state, :emotional_awareness, 0.85)
+    _active_listening = Map.get(state, :active_listening, 0.9)
 
     """
     Cultivate empathy by remaining attuned to others' emotional states.

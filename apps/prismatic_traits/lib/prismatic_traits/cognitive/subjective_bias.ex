@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.SubjectiveBias do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SubjectiveBias{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.SubjectiveBias.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SubjectiveBias)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.SubjectiveBias do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    personal_judgment = Map.get(state, :personal_judgment, 0.7)
-    emotional_interpretation = Map.get(state, :emotional_interpretation, 0.75)
+    _personal_judgment = Map.get(state, :personal_judgment, 0.7)
+    _emotional_interpretation = Map.get(state, :emotional_interpretation, 0.75)
 
     """
     Express subjective_bias by focusing on abstract concepts and patterns.

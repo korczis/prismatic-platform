@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Perseverance do
 
   @impl true
   @doc """
-  Handles the goal_achieved event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Perseverance{}
-    iex> event = %{type: :goal_achieved}
-    iex> updated_state = PrismaticTraits.Cognitive.Perseverance.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Perseverance)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,9 +121,9 @@ defmodule PrismaticTraits.Cognitive.Perseverance do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_setting_strength = Map.get(state, :goal_setting_strength, 0.8)
-    resilience_index = Map.get(state, :resilience_index, 0.85)
-    focus_and_attention = Map.get(state, :focus_and_attention, 0.8)
+    _goal_setting_strength = Map.get(state, :goal_setting_strength, 0.8)
+    _resilience_index = Map.get(state, :resilience_index, 0.85)
+    _focus_and_attention = Map.get(state, :focus_and_attention, 0.8)
 
     """
     Express perseverance by emphasizing resilience and a strong focus on goals.

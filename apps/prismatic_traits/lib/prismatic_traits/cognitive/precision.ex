@@ -99,20 +99,6 @@ defmodule PrismaticTraits.Cognitive.Precision do
 
   @impl true
   @doc """
-  Handles the complex_task event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Precision{}
-    iex> event = %{type: :complex_task}
-    iex> updated_state = PrismaticTraits.Cognitive.Precision.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Precision)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -130,8 +116,8 @@ defmodule PrismaticTraits.Cognitive.Precision do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    attention_to_detail = Map.get(state, :attention_to_detail, 0.8)
-    logical_analysis = Map.get(state, :logical_analysis, 0.7)
+    _attention_to_detail = Map.get(state, :attention_to_detail, 0.8)
+    _logical_analysis = Map.get(state, :logical_analysis, 0.7)
 
     """
     Express precision by emphasizing detailed analysis and focused communication.

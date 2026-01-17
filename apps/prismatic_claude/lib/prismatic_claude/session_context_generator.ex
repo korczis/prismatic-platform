@@ -45,18 +45,6 @@ defmodule PrismaticClaude.SessionContextGenerator do
   A markdown string containing the session context.
   """
   @spec generate(context_params()) :: String.t()
-  @doc """
-  Executes generate.
-
-    iex> PrismaticClaude.SessionContextGenerator.generate(%{})
-    result
-
-    iex> PrismaticClaude.SessionContextGenerator.generate(%{})
-    result
-
-    iex> PrismaticClaude.SessionContextGenerator.generate(%{})
-    result
-  """
   def generate(params) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -79,18 +67,6 @@ defmodule PrismaticClaude.SessionContextGenerator do
   Generates a minimal session context for quick saves.
   """
   @spec generate_minimal(context_params()) :: String.t()
-  @doc """
-  Executes generate minimal.
-
-    iex> PrismaticClaude.SessionContextGenerator.generate_minimal(%{})
-    result
-
-    iex> PrismaticClaude.SessionContextGenerator.generate_minimal(%{})
-    result
-
-    iex> PrismaticClaude.SessionContextGenerator.generate_minimal(%{})
-    result
-  """
   def generate_minimal(params) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 

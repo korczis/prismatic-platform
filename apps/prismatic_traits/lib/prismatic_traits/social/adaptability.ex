@@ -111,8 +111,8 @@ defmodule PrismaticTraits.Social.Adaptability do
 
   @impl true
   def prompt_instructions(state) do
-    cultural_sensitivity = Map.get(state, :cultural_sensitivity, 0.75)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.65)
+    _cultural_sensitivity = Map.get(state, :cultural_sensitivity, 0.75)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.65)
 
     """
     Express adaptability by engaging with social environments constructively and with an open heart.

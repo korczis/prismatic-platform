@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Communicative.Flexible do
 
   @impl true
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.75)
-    perspective_shifting = Map.get(state, :perspective_shifting, 0.8)
+    _active_listening = Map.get(state, :active_listening, 0.75)
+    _perspective_shifting = Map.get(state, :perspective_shifting, 0.8)
     _empathetic_engagement = Map.get(state, :empathetic_engagement, 0.85)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
     _cultural_sensitivity = Map.get(state, :cultural_sensitivity, 0.8)

@@ -297,18 +297,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
   - `{:error, reason}` - Generation failure
   """
   @spec generate_runbook([String.t()], keyword()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Executes generate runbook.
-
-    iex> PrismaticClaude.SessionContext.AutoDocs.generate_runbook("id_1", arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.AutoDocs.generate_runbook("id_2", arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.AutoDocs.generate_runbook("id_3", arg_3)
-    result
-  """
   def generate_runbook(session_ids, opts \\ []) do
     runbook_type = Keyword.get(opts, :runbook_type, :deployment)
     title = Keyword.get(opts, :title, "Operational Runbook")
@@ -777,18 +765,6 @@ defmodule PrismaticClaude.SessionContext.AutoDocs do
   - `{:error, reason}` - Generation failure
   """
   @spec from_session(String.t()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Creates from session given session content.
-
-    iex> PrismaticClaude.SessionContext.AutoDocs.from_session(arg_1)
-    created_value
-
-    iex> PrismaticClaude.SessionContext.AutoDocs.from_session(arg_2)
-    created_value
-
-    iex> PrismaticClaude.SessionContext.AutoDocs.from_session(arg_3)
-    created_value
-  """
   def from_session(session_content) do
     generate(session_content, format: :markdown)
   end

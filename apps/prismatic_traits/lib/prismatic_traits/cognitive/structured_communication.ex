@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.StructuredCommunication do
   This trait reflects a tendency toward thoroughness, precision, and clarity in communication and influences behaviors such as detailed explanation, logical argumentation, and effective information dissemination.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `logical_argumentation` - Logical argumentation (0.0 to 1.0)
-  - `information_organization` - Information organization (0.0 to 1.0)
-  - `clarity_in_communication` - Clarity in communication (0.0 to 1.0)
-  - `detailed_explanation` - Detailed explanation (0.0 to 1.0)
-  - `precision_in_language` - Precision in language (0.0 to 1.0)Structured communication represents the capacity to convey ideas and information in a clear, logical, and organized manner. This trait influences behaviors such as thoroughness in explanation, logical sequencing of information, and precision in language. Individuals with strong structured communication are adept at breaking down complex information into understandable segments and ensuring clarity in their exchanges.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,7 +78,7 @@ defmodule PrismaticTraits.Cognitive.StructuredCommunication do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    clarity_in_communication = Map.get(state, :clarity_in_communication, 0.75)
+    _clarity_in_communication = Map.get(state, :clarity_in_communication, 0.75)
     _detailed_explanation = Map.get(state, :detailed_explanation, 0.85)
     _logical_argumentation = Map.get(state, :logical_argumentation, 0.7)
 

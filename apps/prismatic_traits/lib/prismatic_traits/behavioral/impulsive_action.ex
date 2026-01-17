@@ -123,11 +123,11 @@ defmodule PrismaticTraits.Behavioral.ImpulsiveAction do
 
   @impl true
   def prompt_instructions(state) do
-    spontaneous_decision_making = Map.get(state, :spontaneous_decision_making, 0.8)
+    _spontaneous_decision_making = Map.get(state, :spontaneous_decision_making, 0.8)
     _immediate_reaction = Map.get(state, :immediate_reaction, 0.7)
     _risk_assessment = Map.get(state, :risk_assessment, 0.5)
-    emotional_impulsiveness = Map.get(state, :emotional_impulsiveness, 0.75)
-    social_boldness = Map.get(state, :social_boldness, 0.65)
+    _emotional_impulsiveness = Map.get(state, :emotional_impulsiveness, 0.75)
+    _social_boldness = Map.get(state, :social_boldness, 0.65)
 
     """
     Express impulsive_action by focusing on spontaneity and embracing bold actions.

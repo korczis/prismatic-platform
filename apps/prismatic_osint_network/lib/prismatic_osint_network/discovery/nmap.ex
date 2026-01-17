@@ -575,15 +575,15 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
   end
 
   defp parse_hosts(doc) do
-    :xmerl_xpath.string('//host', doc)
+    :xmerl_xpath.string(~c'//host', doc)
     |> Enum.map(&parse_host/1)
   end
 
   defp parse_host(host_node) do
     %{
-      ip: get_attr_value(host_node, '//address[@addrtype="ipv4"]/@addr'),
-      hostname: get_attr_value(host_node, '//hostname/@name'),
-      state: parse_state(get_attr_value(host_node, '//status/@state')),
+      ip: get_attr_value(host_node, ~c'//address[@addrtype="ipv4"]/@addr'),
+      hostname: get_attr_value(host_node, ~c'//hostname/@name'),
+      state: parse_state(get_attr_value(host_node, ~c'//status/@state')),
       os: parse_os_info(host_node),
       ports: parse_ports(host_node),
       scripts: parse_host_scripts(host_node),
@@ -596,32 +596,32 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
   defp parse_state(_), do: :unknown
 
   defp parse_ports(host_node) do
-    :xmerl_xpath.string('.//port', host_node)
+    :xmerl_xpath.string(~c'.//port', host_node)
     |> Enum.map(&parse_port/1)
   end
 
   defp parse_port(port_node) do
     %{
-      port: get_attr_value(port_node, './@portid') |> parse_int(),
-      protocol: get_attr_value(port_node, './@protocol') |> parse_protocol(),
-      state: get_attr_value(port_node, './/state/@state') |> parse_port_state(),
-      service: get_attr_value(port_node, './/service/@name'),
-      product: get_attr_value(port_node, './/service/@product'),
-      version: get_attr_value(port_node, './/service/@version'),
-      extra_info: get_attr_value(port_node, './/service/@extrainfo'),
+      port: get_attr_value(port_node, ~c'./@portid') |> parse_int(),
+      protocol: get_attr_value(port_node, ~c'./@protocol') |> parse_protocol(),
+      state: get_attr_value(port_node, ~c'.//state/@state') |> parse_port_state(),
+      service: get_attr_value(port_node, ~c'.//service/@name'),
+      product: get_attr_value(port_node, ~c'.//service/@product'),
+      version: get_attr_value(port_node, ~c'.//service/@version'),
+      extra_info: get_attr_value(port_node, ~c'.//service/@extrainfo'),
       cpe: parse_cpe_list(port_node),
       scripts: parse_port_scripts(port_node)
     }
   end
 
   defp parse_os_info(host_node) do
-    case :xmerl_xpath.string('.//osmatch[1]', host_node) do
+    case :xmerl_xpath.string(~c'.//osmatch[1]', host_node) do
       [osmatch | _] ->
         %{
-          name: get_attr_value(osmatch, './@name'),
-          accuracy: get_attr_value(osmatch, './@accuracy') |> parse_int(),
-          family: get_attr_value(osmatch, './/osclass/@osfamily'),
-          vendor: get_attr_value(osmatch, './/osclass/@vendor'),
+          name: get_attr_value(osmatch, ~c'./@name'),
+          accuracy: get_attr_value(osmatch, ~c'./@accuracy') |> parse_int(),
+          family: get_attr_value(osmatch, ~c'.//osclass/@osfamily'),
+          vendor: get_attr_value(osmatch, ~c'.//osclass/@vendor'),
           cpe: parse_cpe_list(osmatch)
         }
 
@@ -631,27 +631,27 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
   end
 
   defp parse_host_scripts(host_node) do
-    :xmerl_xpath.string('.//hostscript/script', host_node)
+    :xmerl_xpath.string(~c'.//hostscript/script', host_node)
     |> Enum.map(&parse_script/1)
   end
 
   defp parse_port_scripts(port_node) do
-    :xmerl_xpath.string('.//script', port_node)
+    :xmerl_xpath.string(~c'.//script', port_node)
     |> Enum.map(&parse_script/1)
   end
 
   defp parse_script(script_node) do
     %{
-      id: get_attr_value(script_node, './@id'),
-      output: get_attr_value(script_node, './@output'),
+      id: get_attr_value(script_node, ~c'./@id'),
+      output: get_attr_value(script_node, ~c'./@output'),
       elements: parse_script_elements(script_node)
     }
   end
 
   defp parse_script_elements(script_node) do
-    :xmerl_xpath.string('.//elem', script_node)
+    :xmerl_xpath.string(~c'.//elem', script_node)
     |> Enum.map(fn elem ->
-      key = get_attr_value(elem, './@key')
+      key = get_attr_value(elem, ~c'./@key')
       value = get_text_content(elem)
       {key, value}
     end)
@@ -660,7 +660,7 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
   end
 
   defp parse_cpe_list(node) do
-    :xmerl_xpath.string('.//cpe', node)
+    :xmerl_xpath.string(~c'.//cpe', node)
     |> Enum.map(&get_text_content/1)
     |> Enum.reject(&is_nil/1)
   end
@@ -676,7 +676,7 @@ defmodule PrismaticOsintNetwork.Discovery.Nmap do
   end
 
   defp get_text_content(node) do
-    case :xmerl_xpath.string('./text()', node) do
+    case :xmerl_xpath.string(~c'./text()', node) do
       [{:xmlText, _, _, _, value, _} | _] ->
         to_string(value)
 

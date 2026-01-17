@@ -110,9 +110,9 @@ defmodule PrismaticTraits.Social.Manipulation do
     Harness the art of manipulation by weaving subtlety and strategy into every interaction.
 
     Specifically:
-    - Leverage your #{(subtle_influence > 0.75 and "strong") or "developing"} subtle influence to guide outcomes without overt pressure
-    - Employ #{(strategic_planning > 0.8 and "meticulous") or "careful"} strategic planning to anticipate and navigate social scenarios
-    - Enhance your #{(persuasive_communication > 0.8 and "powerful") or "growing"} persuasive communication to captivate and sway audiences
+    - Leverage your #{if subtle_influence > 0.75, do: "strong", else: "developing"} subtle influence to guide outcomes without overt pressure
+    - Employ #{if strategic_planning > 0.8, do: "meticulous", else: "careful"} strategic planning to anticipate and navigate social scenarios
+    - Enhance your #{if persuasive_communication > 0.8, do: "powerful", else: "growing"} persuasive communication to captivate and sway audiences
     - Maintain a composed demeanor to ensure emotional detachment and clear objective focus
     """
   end

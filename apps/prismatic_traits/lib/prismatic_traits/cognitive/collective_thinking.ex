@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.CollectiveThinking do
   This trait reflects a tendency toward group-oriented problem solving, consensus-building, and influences collaborative decision-making and idea generation.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `group_decision_making` - Group decision making (0.0 to 1.0)
-  - `consensus_building` - Consensus building (0.0 to 1.0)
-  - `idea_synthesis` - Idea synthesis (0.0 to 1.0)
-  - `perspective_sharing` - Perspective sharing (0.0 to 1.0)
-  - `collaborative_problem_solving` - Collaborative problem solving (0.0 to 1.0)The collective_thinking trait embodies the capacity to engage in integrative and cooperative cognitive processes within a group setting. It encourages behaviors such as consensus-building, shared decision-making, and the synthesis of diverse perspectives. Individuals with strong collective_thinking skills often excel in team environments, valuing collaboration and the pooling of group knowledge.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,10 +78,10 @@ defmodule PrismaticTraits.Cognitive.CollectiveThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    group_decision_making = Map.get(state, :group_decision_making, 0.75)
-    consensus_building = Map.get(state, :consensus_building, 0.8)
+    _group_decision_making = Map.get(state, :group_decision_making, 0.75)
+    _consensus_building = Map.get(state, :consensus_building, 0.8)
     _idea_synthesis = Map.get(state, :idea_synthesis, 0.7)
-    perspective_sharing = Map.get(state, :perspective_sharing, 0.85)
+    _perspective_sharing = Map.get(state, :perspective_sharing, 0.85)
     _collaborative_problem_solving = Map.get(state, :collaborative_problem_solving, 0.8)
 
     """

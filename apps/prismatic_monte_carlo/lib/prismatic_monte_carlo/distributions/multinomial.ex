@@ -243,18 +243,6 @@ defmodule PrismaticMonteCarlo.Distributions.Multinomial do
   """
   @impl true
   @spec pdf(t(), term()) :: float()
-  @doc """
-  Executes pdf.
-
-    iex> PrismaticMonteCarlo.Distributions.Multinomial.pdf(match_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Multinomial.pdf(match_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Distributions.Multinomial.pdf(match_3, arg_3)
-    result
-  """
   def pdf(%__MODULE__{} = dist, x) when is_list(x), do: pmf(dist, x)
   def pdf(%__MODULE__{}, _x), do: 0.0
 

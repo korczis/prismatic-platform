@@ -50,18 +50,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -72,18 +60,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -107,18 +83,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
   Look up ASN information.
   """
   @spec lookup_asn(integer() | String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup asn.
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_asn(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_asn(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_asn(arg_3, %{})
-    result
-  """
   def lookup_asn(asn, state) do
     asn_num = normalize_asn(asn)
     get_request("#{state.base_url}/asn/#{asn_num}", state)
@@ -128,18 +92,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
   Get prefixes announced by an ASN.
   """
   @spec get_asn_prefixes(integer() | String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets asn prefixes given asn and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_prefixes(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_prefixes(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_prefixes(arg_3, %{})
-    {:ok, result}
-  """
   def get_asn_prefixes(asn, state) do
     asn_num = normalize_asn(asn)
     get_request("#{state.base_url}/asn/#{asn_num}/prefixes", state)
@@ -149,18 +101,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
   Get peers of an ASN.
   """
   @spec get_asn_peers(integer() | String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets asn peers given asn and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_peers(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_peers(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_peers(arg_3, %{})
-    {:ok, result}
-  """
   def get_asn_peers(asn, state) do
     asn_num = normalize_asn(asn)
     get_request("#{state.base_url}/asn/#{asn_num}/peers", state)
@@ -170,18 +110,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
   Get upstreams of an ASN.
   """
   @spec get_asn_upstreams(integer() | String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets asn upstreams given asn and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_upstreams(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_upstreams(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_upstreams(arg_3, %{})
-    {:ok, result}
-  """
   def get_asn_upstreams(asn, state) do
     asn_num = normalize_asn(asn)
     get_request("#{state.base_url}/asn/#{asn_num}/upstreams", state)
@@ -191,18 +119,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
   Get downstreams of an ASN.
   """
   @spec get_asn_downstreams(integer() | String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets asn downstreams given asn and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_downstreams(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_downstreams(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_downstreams(arg_3, %{})
-    {:ok, result}
-  """
   def get_asn_downstreams(asn, state) do
     asn_num = normalize_asn(asn)
     get_request("#{state.base_url}/asn/#{asn_num}/downstreams", state)
@@ -212,18 +128,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
   Get IXs where ASN is present.
   """
   @spec get_asn_ixs(integer() | String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets asn ixs given asn and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_ixs(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_ixs(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.get_asn_ixs(arg_3, %{})
-    {:ok, result}
-  """
   def get_asn_ixs(asn, state) do
     asn_num = normalize_asn(asn)
     get_request("#{state.base_url}/asn/#{asn_num}/ixs", state)
@@ -233,18 +137,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
   Look up IP information.
   """
   @spec lookup_ip(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup ip.
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_ip(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_ip(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_ip(arg_3, %{})
-    result
-  """
   def lookup_ip(ip, state) do
     get_request("#{state.base_url}/ip/#{ip}", state)
   end
@@ -253,18 +145,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
   Look up prefix information.
   """
   @spec lookup_prefix(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes lookup prefix.
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_prefix(make_ref(), %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_prefix(make_ref(), %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.lookup_prefix(make_ref(), %{})
-    result
-  """
   def lookup_prefix(prefix, state) do
     # Encode the prefix properly (/ becomes %2F)
     encoded = URI.encode(prefix, &(&1 != ?/))
@@ -275,18 +155,6 @@ defmodule PrismaticOsintSources.Adapters.Global.BGPView do
   Search for ASNs by name/description.
   """
   @spec search_asn(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search asn.
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.search_asn(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.search_asn(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.BGPView.search_asn(arg_3, %{})
-    result
-  """
   def search_asn(query, state) do
     get_request("#{state.base_url}/search?query_term=#{URI.encode(query)}", state)
   end

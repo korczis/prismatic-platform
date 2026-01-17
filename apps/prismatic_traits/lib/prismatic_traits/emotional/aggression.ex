@@ -124,9 +124,9 @@ defmodule PrismaticTraits.Emotional.Aggression do
 
   @impl true
   def prompt_instructions(state) do
-    assertive_communication = Map.get(state, :assertive_communication, 0.8)
+    _assertive_communication = Map.get(state, :assertive_communication, 0.8)
     _conflict_engagement = Map.get(state, :conflict_engagement, 0.7)
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.75)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.75)
 
     """
     Express aggression with assertiveness and strategic emotional expression.

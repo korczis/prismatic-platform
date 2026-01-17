@@ -120,18 +120,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
       )
   """
   @spec propose_decision(String.t(), keyword()) :: {:ok, map()} | {:error, atom()}
-  @doc """
-  Executes propose decision.
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.propose_decision("id_1", [])
-    result
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.propose_decision("id_2", [])
-    result
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.propose_decision("id_3", [])
-    result
-  """
   def propose_decision(session_id, opts) do
     description = Keyword.fetch!(opts, :description)
     proposer_id = Keyword.fetch!(opts, :proposer_id)
@@ -216,18 +204,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
       )
   """
   @spec cast_vote(String.t(), String.t(), keyword()) :: {:ok, map()} | {:error, atom()}
-  @doc """
-  Executes cast vote.
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cast_vote("id_1", "id_1", [])
-    result
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cast_vote("id_2", "id_2", [])
-    result
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cast_vote("id_3", "id_3", [])
-    result
-  """
   def cast_vote(session_id, decision_id, opts) do
     user_id = Keyword.fetch!(opts, :user_id)
     vote = Keyword.fetch!(opts, :vote)
@@ -316,18 +292,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
       # => 0.85
   """
   @spec finalize_decision(String.t(), String.t()) :: {:ok, map()} | {:error, atom()}
-  @doc """
-  Executes finalize decision.
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.finalize_decision("id_1", "id_1")
-    result
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.finalize_decision("id_2", "id_2")
-    result
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.finalize_decision("id_3", "id_3")
-    result
-  """
   def finalize_decision(session_id, decision_id) do
     Logger.info("Finalizing decision #{decision_id}")
 
@@ -378,18 +342,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
   - `{:error, reason}` - Cancellation failed
   """
   @spec cancel_decision(String.t(), String.t(), String.t()) :: {:ok, map()} | {:error, atom()}
-  @doc """
-  Executes cancel decision.
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cancel_decision("id_1", "id_1", "id_1")
-    result
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cancel_decision("id_2", "id_2", "id_2")
-    result
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.cancel_decision("id_3", "id_3", "id_3")
-    result
-  """
   def cancel_decision(session_id, decision_id, canceller_id) do
     case SessionCollaboration.get_by_session_id(session_id) do
       nil ->
@@ -455,18 +407,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
   - `{:error, reason}` - Query failed
   """
   @spec get_decision_history(String.t(), keyword()) :: {:ok, [map()]} | {:error, atom()}
-  @doc """
-  Gets decision history given session id.
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_history("id_1", arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_history("id_2", arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_history("id_3", arg_3)
-    {:ok, result}
-  """
   def get_decision_history(session_id, opts \\ []) do
     status_filter = Keyword.get(opts, :status)
     type_filter = Keyword.get(opts, :decision_type)
@@ -501,18 +441,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
   - `{:error, reason}` - Query failed
   """
   @spec get_decision_stats(String.t()) :: {:ok, map()} | {:error, atom()}
-  @doc """
-  Gets decision stats given session id.
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_stats("id_1")
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_stats("id_2")
-    {:ok, result}
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.get_decision_stats("id_3")
-    {:ok, result}
-  """
   def get_decision_stats(session_id) do
     case SessionCollaboration.get_by_session_id(session_id) do
       nil ->
@@ -697,18 +625,6 @@ defmodule PrismaticClaude.SessionContext.CollaborativeDecisions do
   - `{:error, reason}` - Creation failed
   """
   @spec create_decision(String.t(), keyword()) :: {:ok, map()} | {:error, atom()}
-  @doc """
-  Creates decision given session id and given opts.
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.create_decision("id_1", [])
-    {:ok, struct}
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.create_decision("id_2", [])
-    {:ok, struct}
-
-    iex> PrismaticClaude.SessionContext.CollaborativeDecisions.create_decision("id_3", [])
-    {:ok, struct}
-  """
   def create_decision(session_id, opts) do
     title = Keyword.fetch!(opts, :title)
     proposer_id = Keyword.fetch!(opts, :proposer_id)

@@ -126,9 +126,9 @@ defmodule PrismaticTraits.Behavioral.Reflective do
 
   @impl true
   def prompt_instructions(state) do
-    self_awareness = Map.get(state, :self_awareness, 0.7)
-    deep_thought = Map.get(state, :deep_thought, 0.7)
-    insight_generation = Map.get(state, :insight_generation, 0.7)
+    _self_awareness = Map.get(state, :self_awareness, 0.7)
+    _deep_thought = Map.get(state, :deep_thought, 0.7)
+    _insight_generation = Map.get(state, :insight_generation, 0.7)
 
     """
     Encourage reflective behavior by engaging in deep introspection and analysis.

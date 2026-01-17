@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.Efficient do
 
   @impl true
   @doc """
-  Handles the task_completion event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Efficient{}
-    iex> event = %{type: :task_completion}
-    iex> updated_state = PrismaticTraits.Cognitive.Efficient.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Efficient)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,11 +121,11 @@ defmodule PrismaticTraits.Cognitive.Efficient do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    task_focus = Map.get(state, :task_focus, 0.8)
+    _task_focus = Map.get(state, :task_focus, 0.8)
     _time_management = Map.get(state, :time_management, 0.75)
     _resource_optimization = Map.get(state, :resource_optimization, 0.85)
-    problem_solving = Map.get(state, :problem_solving, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _problem_solving = Map.get(state, :problem_solving, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.7)
 
     """
     Express efficiency by emphasizing structured approaches and results-oriented thinking.

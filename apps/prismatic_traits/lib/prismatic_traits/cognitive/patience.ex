@@ -106,20 +106,6 @@ defmodule PrismaticTraits.Cognitive.Patience do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Patience{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Patience.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Patience)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -137,11 +123,11 @@ defmodule PrismaticTraits.Cognitive.Patience do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.9)
-    deliberate_decision_making = Map.get(state, :deliberate_decision_making, 0.85)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.9)
+    _deliberate_decision_making = Map.get(state, :deliberate_decision_making, 0.85)
     _stress_management = Map.get(state, :stress_management, 0.8)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.75)
-    empathetic_listening = Map.get(state, :empathetic_listening, 0.9)
+    _empathetic_listening = Map.get(state, :empathetic_listening, 0.9)
 
     """
     Communicate your patience by prioritizing emotional regulation and empathetic listening.

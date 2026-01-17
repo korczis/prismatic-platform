@@ -128,8 +128,8 @@ defmodule PrismaticTraits.Behavioral.Impulsiveness do
 
   @impl true
   def prompt_instructions(state) do
-    decision_speed = Map.get(state, :decision_speed, 0.8)
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.85)
+    _decision_speed = Map.get(state, :decision_speed, 0.8)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.85)
     _social_spontaneity = Map.get(state, :social_spontaneity, 0.75)
 
     """

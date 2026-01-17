@@ -165,18 +165,6 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
   - `{:error, reason}` - Crossover failed
   """
   @spec semantic_crossover(genome(), genome(), keyword()) :: crossover_result()
-  @doc """
-  Executes semantic crossover.
-
-    iex> Darwinization.Mendel.AdvancedCrossover.semantic_crossover(arg_1, arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.semantic_crossover(arg_2, arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.semantic_crossover(arg_3, arg_3, arg_3)
-    result
-  """
   def semantic_crossover(parent1, parent2, opts \\ []) do
     Logger.debug("[AdvancedCrossover] Performing semantic crossover")
 
@@ -237,18 +225,6 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
   - `{:error, reason}` - Crossover failed
   """
   @spec structural_crossover(genome(), genome(), keyword()) :: crossover_result()
-  @doc """
-  Executes structural crossover.
-
-    iex> Darwinization.Mendel.AdvancedCrossover.structural_crossover(arg_1, arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.structural_crossover(arg_2, arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.structural_crossover(arg_3, arg_3, arg_3)
-    result
-  """
   def structural_crossover(parent1, parent2, opts \\ []) do
     Logger.debug("[AdvancedCrossover] Performing structural crossover")
 
@@ -307,18 +283,6 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
   - `{:ok, {child1, child2}}` - Two valid offspring
   """
   @spec adaptive_crossover(genome(), genome(), crossover_context()) :: crossover_result()
-  @doc """
-  Executes adaptive crossover.
-
-    iex> Darwinization.Mendel.AdvancedCrossover.adaptive_crossover(arg_1, arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.adaptive_crossover(arg_2, arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.adaptive_crossover(arg_3, arg_3, arg_3)
-    result
-  """
   def adaptive_crossover(parent1, parent2, context) do
     Logger.debug("[AdvancedCrossover] Performing adaptive crossover")
 
@@ -356,18 +320,6 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
   - `{:ok, {child1, child2}}` - Two valid offspring
   """
   @spec multipoint_crossover(genome(), genome(), keyword()) :: crossover_result()
-  @doc """
-  Executes multipoint crossover.
-
-    iex> Darwinization.Mendel.AdvancedCrossover.multipoint_crossover(arg_1, arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.multipoint_crossover(arg_2, arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.multipoint_crossover(arg_3, arg_3, arg_3)
-    result
-  """
   def multipoint_crossover(parent1, parent2, opts \\ []) do
     Logger.debug("[AdvancedCrossover] Performing multi-point crossover")
 
@@ -424,18 +376,6 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
   - `{:ok, {child1, child2}}` - Two valid offspring
   """
   @spec order_preserving_crossover(genome(), genome(), keyword()) :: crossover_result()
-  @doc """
-  Executes order preserving crossover.
-
-    iex> Darwinization.Mendel.AdvancedCrossover.order_preserving_crossover(arg_1, arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.order_preserving_crossover(arg_2, arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.order_preserving_crossover(arg_3, arg_3, arg_3)
-    result
-  """
   def order_preserving_crossover(parent1, parent2, opts \\ []) do
     Logger.debug("[AdvancedCrossover] Performing order-preserving crossover")
 
@@ -495,18 +435,6 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
   - `{:ok, {child1, child2}}` - Two valid offspring
   """
   @spec uniform_crossover(genome(), genome(), keyword()) :: crossover_result()
-  @doc """
-  Executes uniform crossover.
-
-    iex> Darwinization.Mendel.AdvancedCrossover.uniform_crossover(arg_1, arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.uniform_crossover(arg_2, arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.uniform_crossover(arg_3, arg_3, arg_3)
-    result
-  """
   def uniform_crossover(parent1, parent2, opts \\ []) do
     Logger.debug("[AdvancedCrossover] Performing uniform crossover")
 
@@ -541,18 +469,6 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
   Basic single-point crossover as fallback.
   """
   @spec single_point_crossover(genome(), genome(), keyword()) :: crossover_result()
-  @doc """
-  Executes single point crossover.
-
-    iex> Darwinization.Mendel.AdvancedCrossover.single_point_crossover(arg_1, arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.single_point_crossover(arg_2, arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.AdvancedCrossover.single_point_crossover(arg_3, arg_3, arg_3)
-    result
-  """
   def single_point_crossover(parent1, parent2, _opts \\ []) do
     Logger.debug("[AdvancedCrossover] Performing single-point crossover")
 
@@ -588,18 +504,6 @@ defmodule Darwinization.Mendel.AdvancedCrossover do
   Gets crossover statistics for analysis.
   """
   @spec get_crossover_stats(genome(), genome(), atom()) :: crossover_stats()
-  @doc """
-  Gets crossover stats given parent1 and given parent2 and given strategy.
-
-    iex> Darwinization.Mendel.AdvancedCrossover.get_crossover_stats(arg_1, arg_1, arg_1)
-    {:ok, result}
-
-    iex> Darwinization.Mendel.AdvancedCrossover.get_crossover_stats(arg_2, arg_2, arg_2)
-    {:ok, result}
-
-    iex> Darwinization.Mendel.AdvancedCrossover.get_crossover_stats(arg_3, arg_3, arg_3)
-    {:ok, result}
-  """
   def get_crossover_stats(parent1, parent2, strategy) do
     {:ok, ir1} = extract_ir_case(parent1)
     {:ok, ir2} = extract_ir_case(parent2)

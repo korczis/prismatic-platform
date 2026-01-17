@@ -205,10 +205,10 @@ defmodule PrismaticTraits.Interpersonal.Cooperation do
 
   @impl true
   def prompt_instructions(state) do
-    collaboration_effectiveness = Map.get(state, :collaboration_effectiveness, 0.75)
+    _collaboration_effectiveness = Map.get(state, :collaboration_effectiveness, 0.75)
     _empathy_level = Map.get(state, :empathy_level, 0.8)
     _conflict_handling = Map.get(state, :conflict_handling, 0.7)
-    communication_clarity = Map.get(state, :communication_clarity, 0.78)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.78)
 
     """
     Express cooperation by fostering a spirit of unity and shared purpose.

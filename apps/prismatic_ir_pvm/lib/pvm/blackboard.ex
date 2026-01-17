@@ -73,18 +73,6 @@ defmodule PVM.Blackboard do
   - `{:error, reason}` - Initialization failed
   """
   @spec init_execution(term(), list()) :: term()
-  @doc """
-  Initializes execution given program.
-
-    iex> PVM.Blackboard.init_execution(arg_1, arg_1)
-    result
-
-    iex> PVM.Blackboard.init_execution(arg_2, arg_2)
-    result
-
-    iex> PVM.Blackboard.init_execution(arg_3, arg_3)
-    result
-  """
   def init_execution(program, opts \\ []) do
     exec_id = generate_execution_id(program)
     timestamp = DateTime.truncate(DateTime.utc_now() |> DateTime.truncate(:second), :second)
@@ -132,18 +120,6 @@ defmodule PVM.Blackboard do
   - `:cancelled` - Execution cancelled by user/system
   """
   @spec update_status(String.t() | integer(), list(), list() | map()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Updates status given exec id and given new status.
-
-    iex> PVM.Blackboard.update_status("id_1", arg_1, arg_1)
-    {:ok, updated}
-
-    iex> PVM.Blackboard.update_status("id_2", arg_2, arg_2)
-    {:ok, updated}
-
-    iex> PVM.Blackboard.update_status("id_3", arg_3, arg_3)
-    {:ok, updated}
-  """
   def update_status(exec_id, new_status, metadata \\ %{}) do
     key = "#{@blackboard_namespace}:#{exec_id}"
 
@@ -176,18 +152,6 @@ defmodule PVM.Blackboard do
   real-time monitoring and debugging.
   """
   @spec track_instruction(String.t() | integer(), String.t() | integer(), list(), term()) :: term()
-  @doc """
-  Executes track instruction.
-
-    iex> PVM.Blackboard.track_instruction("id_1", "id_1", arg_1, arg_1)
-    result
-
-    iex> PVM.Blackboard.track_instruction("id_2", "id_2", arg_2, arg_2)
-    result
-
-    iex> PVM.Blackboard.track_instruction("id_3", "id_3", arg_3, arg_3)
-    result
-  """
   def track_instruction(exec_id, instruction_id, status, result \\ nil) do
     key = "#{@blackboard_namespace}:#{exec_id}:instructions:#{instruction_id}"
 
@@ -227,18 +191,6 @@ defmodule PVM.Blackboard do
   - `:cache_key` - Custom cache key (default: auto-generated)
   """
   @spec share_result(String.t() | integer(), String.t() | atom(), term(), list()) :: term()
-  @doc """
-  Executes share result.
-
-    iex> PVM.Blackboard.share_result("id_1", arg_1, arg_1, arg_1)
-    result
-
-    iex> PVM.Blackboard.share_result("id_2", arg_2, arg_2, arg_2)
-    result
-
-    iex> PVM.Blackboard.share_result("id_3", arg_3, arg_3, arg_3)
-    result
-  """
   def share_result(exec_id, result_key, value, opts \\ []) do
     ttl = Keyword.get(opts, :ttl, @default_ttl)
     scope = Keyword.get(opts, :scope, :execution)
@@ -269,18 +221,6 @@ defmodule PVM.Blackboard do
   Checks execution-scoped cache first, then agent cache, then global cache.
   """
   @spec get_cached_result(String.t() | integer(), String.t() | atom()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets cached result given exec id and given result key.
-
-    iex> PVM.Blackboard.get_cached_result("id_1", arg_1)
-    {:ok, result}
-
-    iex> PVM.Blackboard.get_cached_result("id_2", arg_2)
-    {:ok, result}
-
-    iex> PVM.Blackboard.get_cached_result("id_3", arg_3)
-    {:ok, result}
-  """
   def get_cached_result(exec_id, result_key) do
     cache_key = generate_cache_key(exec_id, result_key)
 
@@ -313,18 +253,6 @@ defmodule PVM.Blackboard do
   - `:priority` - Allocation priority: `:low`, `:normal`, `:high`, `:critical`
   """
   @spec allocate_agents(String.t() | integer(), list()) :: term()
-  @doc """
-  Executes allocate agents.
-
-    iex> PVM.Blackboard.allocate_agents("id_1", arg_1)
-    result
-
-    iex> PVM.Blackboard.allocate_agents("id_2", arg_2)
-    result
-
-    iex> PVM.Blackboard.allocate_agents("id_3", arg_3)
-    result
-  """
   def allocate_agents(exec_id, requirements) do
     key = "#{@blackboard_namespace}:#{exec_id}"
 
@@ -372,18 +300,6 @@ defmodule PVM.Blackboard do
   - Cancellation requests
   """
   @spec propagate_signal(String.t() | integer(), atom(), map()) :: term()
-  @doc """
-  Executes propagate signal.
-
-    iex> PVM.Blackboard.propagate_signal("id_1", arg_1, arg_1)
-    result
-
-    iex> PVM.Blackboard.propagate_signal("id_2", arg_2, arg_2)
-    result
-
-    iex> PVM.Blackboard.propagate_signal("id_3", arg_3, arg_3)
-    result
-  """
   def propagate_signal(exec_id, signal_type, payload) do
     signal_key = "#{@blackboard_namespace}:signals:#{exec_id}:#{signal_type}"
 
@@ -412,18 +328,6 @@ defmodule PVM.Blackboard do
   Allows agents to subscribe to specific signal types and receive notifications.
   """
   @spec subscribe_to_signals(String.t() | integer(), list(), pid()) :: term()
-  @doc """
-  Subscribes to signals given exec id and given signal types and given subscriber pid.
-
-    iex> PVM.Blackboard.subscribe_to_signals("id_1", arg_1, "id_1")
-    result
-
-    iex> PVM.Blackboard.subscribe_to_signals("id_2", arg_2, "id_2")
-    result
-
-    iex> PVM.Blackboard.subscribe_to_signals("id_3", arg_3, "id_3")
-    result
-  """
   def subscribe_to_signals(exec_id, signal_types, subscriber_pid) do
     key = "#{@blackboard_namespace}:#{exec_id}"
 
@@ -459,18 +363,6 @@ defmodule PVM.Blackboard do
   Records resource consumption for optimization and cost tracking.
   """
   @spec track_resource_usage(String.t() | integer(), atom(), number(), list() | map()) :: term()
-  @doc """
-  Executes track resource usage.
-
-    iex> PVM.Blackboard.track_resource_usage("id_1", arg_1, arg_1, arg_1)
-    result
-
-    iex> PVM.Blackboard.track_resource_usage("id_2", arg_2, arg_2, arg_2)
-    result
-
-    iex> PVM.Blackboard.track_resource_usage("id_3", arg_3, arg_3, arg_3)
-    result
-  """
   def track_resource_usage(exec_id, resource_type, amount, metadata \\ %{}) do
     key = "#{@blackboard_namespace}:#{exec_id}:resources:#{resource_type}"
 
@@ -495,18 +387,6 @@ defmodule PVM.Blackboard do
   Get resource usage summary for an execution.
   """
   @spec get_resource_usage(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets resource usage given exec id.
-
-    iex> PVM.Blackboard.get_resource_usage("id_1")
-    {:ok, result}
-
-    iex> PVM.Blackboard.get_resource_usage("id_2")
-    {:ok, result}
-
-    iex> PVM.Blackboard.get_resource_usage("id_3")
-    {:ok, result}
-  """
   def get_resource_usage(exec_id) do
     _pattern = "#{@blackboard_namespace}:#{exec_id}:resources:*"
 
@@ -525,18 +405,6 @@ defmodule PVM.Blackboard do
   Returns current execution state, progress percentage, and estimated completion.
   """
   @spec get_progress(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets progress given exec id.
-
-    iex> PVM.Blackboard.get_progress("id_1")
-    {:ok, result}
-
-    iex> PVM.Blackboard.get_progress("id_2")
-    {:ok, result}
-
-    iex> PVM.Blackboard.get_progress("id_3")
-    {:ok, result}
-  """
   def get_progress(exec_id) do
     key = "#{@blackboard_namespace}:#{exec_id}"
 
@@ -577,18 +445,6 @@ defmodule PVM.Blackboard do
   Optionally preserves results for caching.
   """
   @spec cleanup_execution(String.t() | integer(), list()) :: term()
-  @doc """
-  Executes cleanup execution.
-
-    iex> PVM.Blackboard.cleanup_execution("id_1", arg_1)
-    result
-
-    iex> PVM.Blackboard.cleanup_execution("id_2", arg_2)
-    result
-
-    iex> PVM.Blackboard.cleanup_execution("id_3", arg_3)
-    result
-  """
   def cleanup_execution(exec_id, opts \\ []) do
     preserve_results = Keyword.get(opts, :preserve_results, true)
 

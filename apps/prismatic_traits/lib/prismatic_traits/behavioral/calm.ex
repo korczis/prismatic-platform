@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Calm do
 
   @impl true
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.8)
-    patience = Map.get(state, :patience, 0.9)
+    _stress_management = Map.get(state, :stress_management, 0.8)
+    _patience = Map.get(state, :patience, 0.9)
 
     """
     Express calmness with a focus on maintaining balance and perspective.

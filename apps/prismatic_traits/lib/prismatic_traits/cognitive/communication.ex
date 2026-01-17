@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Communication do
   This trait reflects a tendency toward articulating thoughts clearly and influences responsiveness, adaptability in conversations, and emotional intelligence during interactions.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `verbal_clarity` - Verbal clarity (0.0 to 1.0)
-  - `emotional_intelligence` - Emotional intelligence (0.0 to 1.0)
-  - `active_listening` - Active listening (0.0 to 1.0)
-  - `adaptive_communication` - Adaptive communication (0.0 to 1.0)
-  - `audience_engagement` - Audience engagement (0.0 to 1.0)This trait embodies the ability to convey ideas with clarity, empathy, and adaptability. It influences behaviors such as active listening, emotional intelligence, and the capacity to adjust communication styles based on the audience's needs.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.Communication do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    verbal_clarity = Map.get(state, :verbal_clarity, 0.7)
-    emotional_intelligence = Map.get(state, :emotional_intelligence, 0.7)
+    _verbal_clarity = Map.get(state, :verbal_clarity, 0.7)
+    _emotional_intelligence = Map.get(state, :emotional_intelligence, 0.7)
 
     """
     Express communication by focusing on clarity and emotional resonance.

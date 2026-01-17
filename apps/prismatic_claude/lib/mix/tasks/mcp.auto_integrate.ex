@@ -67,18 +67,6 @@ defmodule Mix.Tasks.Mcp.AutoIntegrate do
 
   @impl Mix.Task
   @spec run(list()) :: term()
-  @doc """
-  Executes run.
-
-    iex> Mix.Tasks.Mcp.AutoIntegrate.run(arg_1)
-    result
-
-    iex> Mix.Tasks.Mcp.AutoIntegrate.run(arg_2)
-    result
-
-    iex> Mix.Tasks.Mcp.AutoIntegrate.run(arg_3)
-    result
-  """
   def run(args) do
     Mix.Task.run("app.start")
 

@@ -88,36 +88,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   ## GenServer Implementation
 
   @spec start_link(list()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.start_link(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.start_link(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.init([])
-    result
-  """
   def init(_opts) do
     # Initialize ETS tables
     init_ets_tables()
@@ -156,18 +132,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
   @impl PrismaticOsintCore.Behaviours.Source
   @spec search(Ecto.Query.t(), list()) :: term()
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.search(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.search(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.search(arg_3, arg_3)
-    result
-  """
   def search(query, opts \\ []) do
     strategy = Keyword.get(opts, :strategy, :intelligent)
 
@@ -219,18 +183,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
 
   @impl PrismaticOsintCore.Behaviours.Source
   @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets details given source id.
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.get_details("id_1", arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.get_details("id_2", arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.get_details("id_3", arg_3)
-    {:ok, result}
-  """
   def get_details(source_id, opts \\ []) do
     _strategy = Keyword.get(opts, :strategy, :intelligent)
 
@@ -303,18 +255,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   Get intelligent source recommendation for a query.
   """
   @spec recommend_source(Ecto.Query.t(), list()) :: term()
-  @doc """
-  Executes recommend source.
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.recommend_source(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.recommend_source(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.recommend_source(arg_3, arg_3)
-    result
-  """
   def recommend_source(query, opts \\ []) do
     GenServer.call(__MODULE__, {:recommend_source, query, opts})
   end
@@ -323,18 +263,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   Comprehensive search across multiple registries with result aggregation.
   """
   @spec comprehensive_search(Ecto.Query.t(), list()) :: term()
-  @doc """
-  Executes comprehensive search.
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.comprehensive_search(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.comprehensive_search(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.comprehensive_search(arg_3, arg_3)
-    result
-  """
   def comprehensive_search(query, opts \\ []) do
     registries = Keyword.get(opts, :registries, [:ares, :justice, :or_registry])
     parallel = Keyword.get(opts, :parallel, true)
@@ -358,18 +286,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   ML-powered intelligent search with quality scoring and anomaly detection.
   """
   @spec ml_search(String.t(), keyword()) :: {:ok, list(map())} | {:error, term()}
-  @doc """
-  Executes ml search.
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.ml_search(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.ml_search(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.ml_search(arg_3, arg_3)
-    result
-  """
   def ml_search(query, opts \\ []) do
     # Get ML-recommended routing using MLIntelligence module
     alias PrismaticOsintSources.Adapters.Czech.MLIntelligence
@@ -402,18 +318,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.SmartRouter do
   Cross-registry validation for data quality assessment with ML-powered analysis.
   """
   @spec cross_validate(term(), list()) :: term()
-  @doc """
-  Executes cross validate.
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.cross_validate("id_1", arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.cross_validate("id_2", arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.SmartRouter.cross_validate("id_3", arg_3)
-    result
-  """
   def cross_validate(identifier, opts \\ []) do
     registries = Keyword.get(opts, :registries, [:ares, :justice, :or_registry])
 

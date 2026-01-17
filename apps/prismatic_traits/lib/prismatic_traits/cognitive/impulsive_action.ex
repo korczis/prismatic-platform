@@ -5,17 +5,7 @@ defmodule PrismaticTraits.Cognitive.ImpulsiveAction do
   This trait reflects a tendency toward rapid decision-making without extensive deliberation and influences behaviors such as risk-taking, quick emotional responses, and a preference for immediate gratification.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `quick_decision_making` - Quick decision making (0.0 to 1.0)
-  - `emotional_intensity` - Emotional intensity (0.0 to 1.0)
-  - `spontaneity` - Spontaneity (0.0 to 1.0)
-  - `risk_tolerance` - Risk tolerance (0.0 to 1.0)Impulsive_action embodies a cognitive style characterized by rapid decision-making and a preference for immediate outcomes. This trait influences behaviors such as spontaneous risk-taking, quick emotional reactions, and a tendency to prioritize short-term rewards over long-term planning. Individuals with this trait often exhibit a dynamic and energetic communication style, favoring direct and unfiltered expression.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

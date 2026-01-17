@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Social.ConflictSeeking do
 
   @impl true
   def prompt_instructions(state) do
-    assertive_communication = Map.get(state, :assertive_communication, 0.8)
-    engagement_in_conflict = Map.get(state, :engagement_in_conflict, 0.7)
+    _assertive_communication = Map.get(state, :assertive_communication, 0.8)
+    _engagement_in_conflict = Map.get(state, :engagement_in_conflict, 0.7)
     _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
 
     """

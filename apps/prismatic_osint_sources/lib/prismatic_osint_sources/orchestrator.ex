@@ -101,18 +101,6 @@ defmodule PrismaticOsintSources.Orchestrator do
   Run a single provider against a subject.
   """
   @spec run(provider(), subject(), opts()) :: result()
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Orchestrator.run("id_1", arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Orchestrator.run("id_2", arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Orchestrator.run("id_3", arg_3, arg_3)
-    result
-  """
   def run(provider, subject, opts \\ []) do
     start_time = System.monotonic_time()
 
@@ -131,18 +119,6 @@ defmodule PrismaticOsintSources.Orchestrator do
   Run multiple providers in parallel against a subject.
   """
   @spec run_all(subject(), [provider()], opts()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Runs all given subject and given providers.
-
-    iex> PrismaticOsintSources.Orchestrator.run_all(arg_1, "id_1", arg_1)
-    result
-
-    iex> PrismaticOsintSources.Orchestrator.run_all(arg_2, "id_2", arg_2)
-    result
-
-    iex> PrismaticOsintSources.Orchestrator.run_all(arg_3, "id_3", arg_3)
-    result
-  """
   def run_all(subject, providers, opts \\ []) do
     start_time = System.monotonic_time()
     max_concurrent = Keyword.get(opts, :max_concurrent, @default_max_concurrent)
@@ -182,18 +158,6 @@ defmodule PrismaticOsintSources.Orchestrator do
   Automatically select and run best providers based on subject type.
   """
   @spec auto_run(subject(), opts()) :: result()
-  @doc """
-  Executes auto run.
-
-    iex> PrismaticOsintSources.Orchestrator.auto_run(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Orchestrator.auto_run(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Orchestrator.auto_run(arg_3, arg_3)
-    result
-  """
   def auto_run(subject, opts \\ []) do
     subject_type = detect_subject_type(subject)
     providers = Map.get(@subject_providers, subject_type, [:shodan, :censys])
@@ -217,18 +181,6 @@ defmodule PrismaticOsintSources.Orchestrator do
   Get provider module by name.
   """
   @spec get_provider_module(provider()) :: {:ok, module()} | {:error, :unknown_provider}
-  @doc """
-  Gets provider module given provider.
-
-    iex> PrismaticOsintSources.Orchestrator.get_provider_module("id_1")
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Orchestrator.get_provider_module("id_2")
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Orchestrator.get_provider_module("id_3")
-    {:ok, result}
-  """
   def get_provider_module(provider) do
     case Map.fetch(@providers, provider) do
       {:ok, module} -> {:ok, module}
@@ -257,18 +209,6 @@ defmodule PrismaticOsintSources.Orchestrator do
   Get recommended providers for a subject type.
   """
   @spec recommended_providers(subject()) :: [provider()]
-  @doc """
-  Executes recommended providers.
-
-    iex> PrismaticOsintSources.Orchestrator.recommended_providers(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Orchestrator.recommended_providers(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Orchestrator.recommended_providers(arg_3)
-    result
-  """
   def recommended_providers(subject) do
     subject_type = detect_subject_type(subject)
     Map.get(@subject_providers, subject_type, [:shodan, :censys])

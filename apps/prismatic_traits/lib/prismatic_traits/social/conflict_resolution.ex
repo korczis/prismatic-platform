@@ -127,10 +127,10 @@ defmodule PrismaticTraits.Social.ConflictResolution do
 
   @impl true
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.8)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
-    negotiation_skills = Map.get(state, :negotiation_skills, 0.75)
-    empathy_expression = Map.get(state, :empathy_expression, 0.9)
+    _active_listening = Map.get(state, :active_listening, 0.8)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
+    _negotiation_skills = Map.get(state, :negotiation_skills, 0.75)
+    _empathy_expression = Map.get(state, :empathy_expression, 0.9)
     _problem_solving = Map.get(state, :problem_solving, 0.7)
 
     """

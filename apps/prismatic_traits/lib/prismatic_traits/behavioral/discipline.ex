@@ -125,9 +125,9 @@ defmodule PrismaticTraits.Behavioral.Discipline do
 
   @impl true
   def prompt_instructions(state) do
-    time_management = Map.get(state, :time_management, 0.7)
-    goal_setting = Map.get(state, :goal_setting, 0.7)
-    consistency = Map.get(state, :consistency, 0.7)
+    _time_management = Map.get(state, :time_management, 0.7)
+    _goal_setting = Map.get(state, :goal_setting, 0.7)
+    _consistency = Map.get(state, :consistency, 0.7)
     _self_control = Map.get(state, :self_control, 0.7)
     _routine_adherence = Map.get(state, :routine_adherence, 0.7)
 

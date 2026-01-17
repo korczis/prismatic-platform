@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.AuthoritativeLeadership do
 
   @impl true
   @doc """
-  Handles the team_success event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AuthoritativeLeadership{}
-    iex> event = %{type: :team_success}
-    iex> updated_state = PrismaticTraits.Cognitive.AuthoritativeLeadership.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AuthoritativeLeadership)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,8 +122,8 @@ defmodule PrismaticTraits.Cognitive.AuthoritativeLeadership do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.85)
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _goal_setting = Map.get(state, :goal_setting, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.8)
 
     """
     Demonstrate authoritative leadership by focusing on setting clear goals and making decisive decisions.

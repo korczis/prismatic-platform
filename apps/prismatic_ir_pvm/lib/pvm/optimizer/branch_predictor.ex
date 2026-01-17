@@ -129,18 +129,6 @@ defmodule PVM.Optimizer.BranchPredictor do
   - `:name` - GenServer name (default: __MODULE__)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PVM.Optimizer.BranchPredictor.start_link(arg_1)
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.start_link(arg_2)
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -163,18 +151,6 @@ defmodule PVM.Optimizer.BranchPredictor do
   Used to update the prediction model with ground truth data.
   """
   @spec record_outcome(GenServer.server(), String.t(), outcome()) :: :ok
-  @doc """
-  Executes record outcome.
-
-    iex> PVM.Optimizer.BranchPredictor.record_outcome(arg_1, "id_1", arg_1)
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.record_outcome(arg_2, "id_2", arg_2)
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.record_outcome(arg_3, "id_3", arg_3)
-    result
-  """
   def record_outcome(server, branch_id, outcome) when outcome in [:taken, :not_taken] do
     GenServer.cast(server, {:record_outcome, branch_id, outcome})
   end
@@ -192,18 +168,6 @@ defmodule PVM.Optimizer.BranchPredictor do
   Gets overall predictor statistics.
   """
   @spec get_stats(GenServer.server()) :: map()
-  @doc """
-  Gets stats given server.
-
-    iex> PVM.Optimizer.BranchPredictor.get_stats(arg_1)
-    {:ok, result}
-
-    iex> PVM.Optimizer.BranchPredictor.get_stats(arg_2)
-    {:ok, result}
-
-    iex> PVM.Optimizer.BranchPredictor.get_stats(arg_3)
-    {:ok, result}
-  """
   def get_stats(server) do
     GenServer.call(server, :get_stats, 30_000)
   end
@@ -212,18 +176,6 @@ defmodule PVM.Optimizer.BranchPredictor do
   Resets all prediction history and statistics.
   """
   @spec reset(GenServer.server()) :: :ok
-  @doc """
-  Executes reset.
-
-    iex> PVM.Optimizer.BranchPredictor.reset(arg_1)
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.reset(arg_2)
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.reset(arg_3)
-    result
-  """
   def reset(server) do
     GenServer.call(server, :reset, 30_000)
   end
@@ -243,18 +195,6 @@ defmodule PVM.Optimizer.BranchPredictor do
   Gets prediction accuracy as a percentage.
   """
   @spec accuracy(GenServer.server()) :: float()
-  @doc """
-  Executes accuracy.
-
-    iex> PVM.Optimizer.BranchPredictor.accuracy(arg_1)
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.accuracy(arg_2)
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.accuracy(arg_3)
-    result
-  """
   def accuracy(server) do
     GenServer.call(server, :accuracy, 30_000)
   end
@@ -263,18 +203,6 @@ defmodule PVM.Optimizer.BranchPredictor do
   Exports predictor state for persistence.
   """
   @spec export_state(GenServer.server()) :: {:ok, map()}
-  @doc """
-  Executes export state.
-
-    iex> PVM.Optimizer.BranchPredictor.export_state(arg_1)
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.export_state(arg_2)
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.export_state(arg_3)
-    result
-  """
   def export_state(server) do
     GenServer.call(server, :export_state, 30_000)
   end
@@ -283,18 +211,6 @@ defmodule PVM.Optimizer.BranchPredictor do
   Imports predictor state from persistence.
   """
   @spec import_state(GenServer.server(), map()) :: :ok | {:error, term()}
-  @doc """
-  Executes import state.
-
-    iex> PVM.Optimizer.BranchPredictor.import_state(arg_1, %{})
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.import_state(arg_2, %{})
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.import_state(arg_3, %{})
-    result
-  """
   def import_state(server, state_data) do
     GenServer.call(server, {:import_state, state_data}, 30_000)
   end
@@ -305,18 +221,6 @@ defmodule PVM.Optimizer.BranchPredictor do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PVM.Optimizer.BranchPredictor.init([])
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.init([])
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.init([])
-    result
-  """
   def init(opts) do
     config = build_config(opts)
 
@@ -367,18 +271,6 @@ defmodule PVM.Optimizer.BranchPredictor do
 
   @impl GenServer
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> PVM.Optimizer.BranchPredictor.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> PVM.Optimizer.BranchPredictor.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:get_stats, _from, state) do
     stats =
       Map.merge(state.stats, %{

@@ -45,121 +45,37 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link given opts.
-
-    iex> State.start_link([])
-    result
-
-    iex> State.start_link([])
-    result
-
-    iex> State.start_link([])
-    result
-  """
   def start_link(opts) do
     pool_name = Keyword.fetch!(opts, :pool_name)
     GenServer.start_link(__MODULE__, opts, name: :"#{pool_name}.HealthMonitor")
   end
 
   @spec update_health(pid() | atom(), atom(), health_status()) :: :ok
-  @doc """
-  Updates health given monitor and given resource type and given health status.
-
-    iex> State.update_health(arg_1, arg_1, arg_1)
-    {:ok, updated}
-
-    iex> State.update_health(arg_2, arg_2, arg_2)
-    {:ok, updated}
-
-    iex> State.update_health(arg_3, arg_3, arg_3)
-    {:ok, updated}
-  """
   def update_health(monitor, resource_type, health_status) do
     GenServer.cast(monitor, {:update_health, resource_type, health_status})
   end
 
   @spec get_health(pid() | atom(), atom()) :: health_status()
-  @doc """
-  Gets health given monitor and given resource type.
-
-    iex> State.get_health(arg_1, arg_1)
-    {:ok, result}
-
-    iex> State.get_health(arg_2, arg_2)
-    {:ok, result}
-
-    iex> State.get_health(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_health(monitor, resource_type) do
     GenServer.call(monitor, {:get_health, resource_type})
   end
 
   @spec get_all_health(pid() | atom()) :: map()
-  @doc """
-  Gets all health given monitor.
-
-    iex> State.get_all_health(arg_1)
-    {:ok, result}
-
-    iex> State.get_all_health(arg_2)
-    {:ok, result}
-
-    iex> State.get_all_health(arg_3)
-    {:ok, result}
-  """
   def get_all_health(monitor) do
     GenServer.call(monitor, :get_all_health)
   end
 
   @spec get_health_history(pid() | atom(), atom()) :: health_history()
-  @doc """
-  Gets health history given monitor and given resource type.
-
-    iex> State.get_health_history(arg_1, arg_1)
-    {:ok, result}
-
-    iex> State.get_health_history(arg_2, arg_2)
-    {:ok, result}
-
-    iex> State.get_health_history(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_health_history(monitor, resource_type) do
     GenServer.call(monitor, {:get_health_history, resource_type})
   end
 
   @spec trigger_recovery(pid() | atom(), atom()) :: :ok | {:error, term()}
-  @doc """
-  Executes trigger recovery.
-
-    iex> State.trigger_recovery(arg_1, arg_1)
-    result
-
-    iex> State.trigger_recovery(arg_2, arg_2)
-    result
-
-    iex> State.trigger_recovery(arg_3, arg_3)
-    result
-  """
   def trigger_recovery(monitor, resource_type) do
     GenServer.call(monitor, {:trigger_recovery, resource_type})
   end
 
   @spec set_alert_threshold(pid() | atom(), atom(), float()) :: :ok
-  @doc """
-  Sets alert threshold given monitor and given threshold type and given value.
-
-    iex> State.set_alert_threshold(arg_1, arg_1, arg_1)
-    result
-
-    iex> State.set_alert_threshold(arg_2, arg_2, arg_2)
-    result
-
-    iex> State.set_alert_threshold(arg_3, arg_3, arg_3)
-    result
-  """
   def set_alert_threshold(monitor, threshold_type, value) do
     GenServer.cast(monitor, {:set_alert_threshold, threshold_type, value})
   end
@@ -168,18 +84,6 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-  """
   def init(opts) do
     pool_name = Keyword.fetch!(opts, :pool_name)
     custom_thresholds = Keyword.get(opts, :alert_thresholds, %{})
@@ -212,18 +116,6 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
 
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> State.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> State.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> State.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:get_all_health, _from, state) do
     {:reply, state.health_states, state}
   end
@@ -287,18 +179,6 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-  """
   def handle_info(:perform_health_monitoring, state) do
     new_state = perform_comprehensive_health_check(state)
 
@@ -327,18 +207,6 @@ defmodule PVM.ProcessPool.ResourceManager.HealthMonitor do
 
   @impl GenServer
   @spec terminate(atom() | term(), map() | term()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> State.terminate(arg_1, %{})
-    result
-
-    iex> State.terminate(arg_2, %{})
-    result
-
-    iex> State.terminate(arg_3, %{})
-    result
-  """
   def terminate(reason, state) do
     Logger.info("HealthMonitor for #{state.pool_name} terminating: #{inspect(reason)}")
     :ok

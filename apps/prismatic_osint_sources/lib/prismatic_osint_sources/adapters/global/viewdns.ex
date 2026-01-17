@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("VIEWDNS_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
   Reverse IP lookup - find domains hosted on an IP.
   """
   @spec reverse_ip(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes reverse ip.
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ip(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ip(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ip(arg_3, %{})
-    result
-  """
   def reverse_ip(ip, state) do
     api_call("reverseip", %{host: ip}, state)
   end
@@ -135,18 +99,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
   Get DNS records for a domain.
   """
   @spec dns_record(String.t(), String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes dns record.
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.dns_record(arg_3, arg_3, %{})
-    result
-  """
   def dns_record(domain, record_type, state) do
     api_call("dnsrecord", %{domain: domain, recordtype: record_type}, state)
   end
@@ -155,18 +107,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
   Get WHOIS information.
   """
   @spec whois(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes whois.
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.whois(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.whois(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.whois(arg_3, %{})
-    result
-  """
   def whois(domain, state) do
     api_call("whois", %{domain: domain}, state)
   end
@@ -175,18 +115,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
   Get IP history for a domain.
   """
   @spec ip_history(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes ip history.
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_history(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_history(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_history(arg_3, %{})
-    result
-  """
   def ip_history(domain, state) do
     api_call("iphistory", %{domain: domain}, state)
   end
@@ -195,18 +123,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
   Reverse WHOIS lookup by email.
   """
   @spec reverse_whois(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes reverse whois.
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_whois("user1@example.com", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_whois("user2@example.com", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_whois("user3@example.com", %{})
-    result
-  """
   def reverse_whois(email, state) do
     api_call("reversewhois", %{q: email}, state)
   end
@@ -215,18 +131,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
   Find domains registered on the same name server.
   """
   @spec reverse_ns(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes reverse ns.
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ns("name_1", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ns("name_2", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_ns("name_3", %{})
-    result
-  """
   def reverse_ns(nameserver, state) do
     api_call("reversens", %{ns: nameserver}, state)
   end
@@ -235,18 +139,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
   Find domains hosted by the same mail server.
   """
   @spec reverse_mx(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes reverse mx.
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_mx(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_mx(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.reverse_mx(arg_3, %{})
-    result
-  """
   def reverse_mx(mailserver, state) do
     api_call("reversemx", %{mx: mailserver}, state)
   end
@@ -255,18 +147,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
   Get IP location information.
   """
   @spec ip_location(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes ip location.
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_location(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_location(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.ip_location(arg_3, %{})
-    result
-  """
   def ip_location(ip, state) do
     api_call("iplocation", %{ip: ip}, state)
   end
@@ -275,18 +155,6 @@ defmodule PrismaticOsintSources.Adapters.Global.ViewDNS do
   Check port status.
   """
   @spec port_scanner(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes port scanner.
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.port_scanner(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.port_scanner(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.ViewDNS.port_scanner(arg_3, %{})
-    result
-  """
   def port_scanner(ip, state) do
     api_call("portscan", %{host: ip}, state)
   end

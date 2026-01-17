@@ -91,18 +91,6 @@ defmodule Mix.Tasks.Test.Adapters.Single do
 
   @impl Mix.Task
   @spec run(term()) :: term()
-  @doc """
-  Executes run.
-
-    iex> Mix.Tasks.Test.Adapters.Single.run(arg_1)
-    result
-
-    iex> Mix.Tasks.Test.Adapters.Single.run(arg_2)
-    result
-
-    iex> Mix.Tasks.Test.Adapters.Single.run(arg_3)
-    result
-  """
   def run([]) do
     Mix.shell().error("""
 

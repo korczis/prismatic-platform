@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Social.Cooperative do
 
   @impl true
   def prompt_instructions(state) do
-    teamwork_effectiveness = Map.get(state, :teamwork_effectiveness, 0.75)
-    group_harmony = Map.get(state, :group_harmony, 0.8)
+    _teamwork_effectiveness = Map.get(state, :teamwork_effectiveness, 0.75)
+    _group_harmony = Map.get(state, :group_harmony, 0.8)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
     _shared_goal_alignment = Map.get(state, :shared_goal_alignment, 0.85)
     _empathetic_communication = Map.get(state, :empathetic_communication, 0.9)

@@ -50,18 +50,6 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.init([])
-    result
-  """
   def init(opts) do
     {:ok,
      %{
@@ -72,18 +60,6 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -107,18 +83,6 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
   Get DNS lookup for a domain.
   """
   @spec dns_lookup(String.t(), state()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Executes dns lookup.
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.dns_lookup(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.dns_lookup(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.dns_lookup(arg_3, %{})
-    result
-  """
   def dns_lookup(domain, state) do
     get_request("#{state.base_url}/dnslookup/?q=#{URI.encode(domain)}", state)
   end
@@ -127,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
   Find subdomains for a domain.
   """
   @spec find_subdomains(String.t(), state()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Finds subdomains given domain and given state.
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.find_subdomains(arg_1, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.find_subdomains(arg_2, %{})
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.find_subdomains(arg_3, %{})
-    {:ok, result}
-  """
   def find_subdomains(domain, state) do
     get_request("#{state.base_url}/hostsearch/?q=#{URI.encode(domain)}", state)
   end
@@ -147,18 +99,6 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
   Reverse DNS lookup for an IP.
   """
   @spec reverse_dns(String.t(), state()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Executes reverse dns.
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.reverse_dns(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.reverse_dns(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.reverse_dns(arg_3, %{})
-    result
-  """
   def reverse_dns(ip, state) do
     get_request("#{state.base_url}/reversedns/?q=#{URI.encode(ip)}", state)
   end
@@ -167,18 +107,6 @@ defmodule PrismaticOsintSources.Adapters.Global.DNSDumpster do
   Get zone transfer information.
   """
   @spec zone_transfer(String.t(), state()) :: {:ok, String.t()} | {:error, term()}
-  @doc """
-  Executes zone transfer.
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.zone_transfer(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.zone_transfer(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.DNSDumpster.zone_transfer(arg_3, %{})
-    result
-  """
   def zone_transfer(domain, state) do
     get_request("#{state.base_url}/zonetransfer/?q=#{URI.encode(domain)}", state)
   end

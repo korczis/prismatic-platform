@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.StoicIndifference do
   This trait reflects a tendency toward emotional neutrality and influences behaviors by maintaining composure under pressure, reducing emotional reactivity, and focusing on logical problem-solving.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `emotional_control` - Emotional control (0.0 to 1.0)
-  - `logical_analysis` - Logical analysis (0.0 to 1.0)
-  - `stress_management` - Stress management (0.0 to 1.0)
-  - `conflict_resolution` - Conflict resolution (0.0 to 1.0)
-  - `communication_clarity` - Communication clarity (0.0 to 1.0)Stoic Indifference reflects a calm and detached approach to life, focusing on rational thought and minimal emotional expression. It influences behaviors by prioritizing objective analysis over emotional responses, often leading to a methodical and composed communication style.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -87,8 +76,8 @@ defmodule PrismaticTraits.Cognitive.StoicIndifference do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_control = Map.get(state, :emotional_control, 0.9)
-    logical_analysis = Map.get(state, :logical_analysis, 0.85)
+    _emotional_control = Map.get(state, :emotional_control, 0.9)
+    _logical_analysis = Map.get(state, :logical_analysis, 0.85)
 
     """
     Express stoic indifference by focusing on maintaining an emotional balance and clear logical insights.

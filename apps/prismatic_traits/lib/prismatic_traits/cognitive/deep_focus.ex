@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.DeepFocus do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DeepFocus{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.DeepFocus.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeepFocus)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,8 +119,8 @@ defmodule PrismaticTraits.Cognitive.DeepFocus do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    sustained_attention = Map.get(state, :sustained_attention, 0.85)
-    mental_clarity = Map.get(state, :mental_clarity, 0.8)
+    _sustained_attention = Map.get(state, :sustained_attention, 0.85)
+    _mental_clarity = Map.get(state, :mental_clarity, 0.8)
 
     """
     Express deep focus by maintaining clarity and perseverance in tasks at hand.

@@ -93,20 +93,6 @@ defmodule PrismaticTraits.Cognitive.EmpathicUnderstanding do
 
   @impl true
   @doc """
-  Handles the supportive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.EmpathicUnderstanding{}
-    iex> event = %{type: :supportive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.EmpathicUnderstanding.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmpathicUnderstanding)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -124,7 +110,7 @@ defmodule PrismaticTraits.Cognitive.EmpathicUnderstanding do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.75)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.75)
     _compassionate_communication = Map.get(state, :compassionate_communication, 0.7)
     _emotional_clarity = Map.get(state, :emotional_clarity, 0.65)
     _supportive_engagement = Map.get(state, :supportive_engagement, 0.8)

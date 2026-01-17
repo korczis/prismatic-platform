@@ -101,20 +101,6 @@ defmodule PrismaticTraits.Cognitive.Adventurousness do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Adventurousness{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Adventurousness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Adventurousness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -132,10 +118,10 @@ defmodule PrismaticTraits.Cognitive.Adventurousness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    curiosity = Map.get(state, :curiosity, 0.8)
-    risk_taking = Map.get(state, :risk_taking, 0.7)
+    _curiosity = Map.get(state, :curiosity, 0.8)
+    _risk_taking = Map.get(state, :risk_taking, 0.7)
     _novelty_seeking = Map.get(state, :novelty_seeking, 0.75)
-    adaptability = Map.get(state, :adaptability, 0.85)
+    _adaptability = Map.get(state, :adaptability, 0.85)
 
     """
     Express adventurousness by embracing the unknown and seeking novel experiences.

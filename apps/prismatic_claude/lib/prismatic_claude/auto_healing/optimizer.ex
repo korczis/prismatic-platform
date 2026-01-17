@@ -203,18 +203,6 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   Start the optimizer.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -231,18 +219,6 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   Run optimization for specific component.
   """
   @spec optimize(optimization_type()) :: {:ok, optimization_result()} | {:error, term()}
-  @doc """
-  Executes optimize.
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.optimize(arg_1)
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.optimize(arg_2)
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.optimize(arg_3)
-    result
-  """
   def optimize(type) do
     GenServer.call(__MODULE__, {:optimize, type}, 120_000)
   end
@@ -259,18 +235,6 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
   Get optimization history.
   """
   @spec get_optimization_history(keyword()) :: {:ok, list(optimization_result())} | {:error, term()}
-  @doc """
-  Gets optimization history.
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.get_optimization_history(arg_1)
-    {:ok, result}
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.get_optimization_history(arg_2)
-    {:ok, result}
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.get_optimization_history(arg_3)
-    {:ok, result}
-  """
   def get_optimization_history(opts \\ []) do
     GenServer.call(__MODULE__, {:get_optimization_history, opts}, 30_000)
   end
@@ -295,18 +259,6 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.init([])
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.init([])
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.init([])
-    result
-  """
   def init(opts) do
     config = Application.get_env(:prismatic_claude, __MODULE__, [])
 
@@ -338,18 +290,6 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
   @impl true
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.handle_call(:value, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.handle_call(:value, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:optimize_all, _from, state) do
     started_at = System.monotonic_time(:millisecond)
 
@@ -421,18 +361,6 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
   @impl true
   @spec handle_cast(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles cast given state.
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.handle_cast(:value, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.handle_cast(:value, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.handle_cast(:value, %{})
-    result
-  """
   def handle_cast(:rebuild_baseline, state) do
     Task.start(fn ->
       case compute_performance_baseline(state) do
@@ -455,18 +383,6 @@ defmodule PrismaticClaude.AutoHealing.Optimizer do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.AutoHealing.Optimizer.handle_info(:value, %{})
-    result
-  """
   def handle_info(:perform_optimization, state) do
     if state.auto_optimize do
       # Run optimization

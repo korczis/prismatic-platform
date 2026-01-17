@@ -174,18 +174,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   - `:name` - GenServer name (default: __MODULE__)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PVM.Learning.ExecutionAnalyzer.start_link(arg_1)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.start_link(arg_2)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -195,18 +183,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   Records execution data for analysis.
   """
   @spec record_execution(GenServer.server(), execution_data()) :: :ok
-  @doc """
-  Executes record execution.
-
-    iex> PVM.Learning.ExecutionAnalyzer.record_execution(arg_1, arg_1)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.record_execution(arg_2, arg_2)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.record_execution(arg_3, arg_3)
-    result
-  """
   def record_execution(server, execution_data) do
     GenServer.cast(server, {:record_execution, execution_data})
   end
@@ -224,18 +200,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   Detects patterns in execution data.
   """
   @spec detect_patterns(GenServer.server(), keyword()) :: {:ok, [pattern()]}
-  @doc """
-  Executes detect patterns.
-
-    iex> PVM.Learning.ExecutionAnalyzer.detect_patterns(arg_1, arg_1)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.detect_patterns(arg_2, arg_2)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.detect_patterns(arg_3, arg_3)
-    result
-  """
   def detect_patterns(server, opts \\ []) do
     GenServer.call(server, {:detect_patterns, opts}, 10_000)
   end
@@ -244,18 +208,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   Gets optimization recommendations based on analysis.
   """
   @spec get_recommendations(GenServer.server(), keyword()) :: {:ok, [recommendation()]}
-  @doc """
-  Gets recommendations given server.
-
-    iex> PVM.Learning.ExecutionAnalyzer.get_recommendations(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PVM.Learning.ExecutionAnalyzer.get_recommendations(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PVM.Learning.ExecutionAnalyzer.get_recommendations(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_recommendations(server, opts \\ []) do
     GenServer.call(server, {:get_recommendations, opts}, 5_000)
   end
@@ -264,18 +216,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   Gets comprehensive analysis report.
   """
   @spec get_analysis_report(GenServer.server(), keyword()) :: {:ok, map()}
-  @doc """
-  Gets analysis report given server.
-
-    iex> PVM.Learning.ExecutionAnalyzer.get_analysis_report(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PVM.Learning.ExecutionAnalyzer.get_analysis_report(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PVM.Learning.ExecutionAnalyzer.get_analysis_report(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_analysis_report(server, opts \\ []) do
     GenServer.call(server, {:get_analysis_report, opts}, 10_000)
   end
@@ -284,18 +224,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   Gets analyzer statistics.
   """
   @spec get_stats(GenServer.server()) :: map()
-  @doc """
-  Gets stats given server.
-
-    iex> PVM.Learning.ExecutionAnalyzer.get_stats(arg_1)
-    {:ok, result}
-
-    iex> PVM.Learning.ExecutionAnalyzer.get_stats(arg_2)
-    {:ok, result}
-
-    iex> PVM.Learning.ExecutionAnalyzer.get_stats(arg_3)
-    {:ok, result}
-  """
   def get_stats(server) do
     GenServer.call(server, :get_stats, 1_000)
   end
@@ -304,18 +232,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   Clears all analysis data.
   """
   @spec clear_data(GenServer.server()) :: :ok
-  @doc """
-  Executes clear data.
-
-    iex> PVM.Learning.ExecutionAnalyzer.clear_data(arg_1)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.clear_data(arg_2)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.clear_data(arg_3)
-    result
-  """
   def clear_data(server) do
     GenServer.call(server, :clear_data, 5_000)
   end
@@ -324,18 +240,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   Exports analysis data for persistence or reporting.
   """
   @spec export_data(GenServer.server()) :: {:ok, map()}
-  @doc """
-  Executes export data.
-
-    iex> PVM.Learning.ExecutionAnalyzer.export_data(arg_1)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.export_data(arg_2)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.export_data(arg_3)
-    result
-  """
   def export_data(server) do
     GenServer.call(server, :export_data, 5_000)
   end
@@ -344,18 +248,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   Imports analysis data from previous exports.
   """
   @spec import_data(GenServer.server(), map()) :: :ok | {:error, term()}
-  @doc """
-  Executes import data.
-
-    iex> PVM.Learning.ExecutionAnalyzer.import_data(arg_1, arg_1)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.import_data(arg_2, arg_2)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.import_data(arg_3, arg_3)
-    result
-  """
   def import_data(server, data) do
     GenServer.call(server, {:import_data, data}, 5_000)
   end
@@ -364,18 +256,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
   Forces immediate pattern analysis.
   """
   @spec run_pattern_analysis(GenServer.server()) :: {:ok, [pattern()]}
-  @doc """
-  Runs pattern analysis given server.
-
-    iex> PVM.Learning.ExecutionAnalyzer.run_pattern_analysis(arg_1)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.run_pattern_analysis(arg_2)
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.run_pattern_analysis(arg_3)
-    result
-  """
   def run_pattern_analysis(server) do
     GenServer.call(server, :run_pattern_analysis, 10_000)
   end
@@ -386,18 +266,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PVM.Learning.ExecutionAnalyzer.init([])
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.init([])
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.init([])
-    result
-  """
   def init(opts) do
     config = build_config(opts)
 
@@ -468,18 +336,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
 
   @impl GenServer
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> PVM.Learning.ExecutionAnalyzer.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:get_stats, _from, state) do
     stats = Map.merge(state.analysis_stats, %{
       execution_records_count: :ets.info(state.execution_history, :size),
@@ -566,18 +422,6 @@ defmodule PVM.Learning.ExecutionAnalyzer do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PVM.Learning.ExecutionAnalyzer.handle_info(:value, %{})
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.handle_info(:value, %{})
-    result
-
-    iex> PVM.Learning.ExecutionAnalyzer.handle_info(:value, %{})
-    result
-  """
   def handle_info(:pattern_analysis, state) do
     perform_pattern_analysis(state)
     schedule_pattern_analysis()

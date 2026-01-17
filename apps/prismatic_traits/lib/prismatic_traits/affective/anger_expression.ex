@@ -204,9 +204,9 @@ defmodule PrismaticTraits.Affective.AngerExpression do
 
   @impl true
   def prompt_instructions(state) do
-    verbal_intensity = Map.get(state, :verbal_intensity, 0.8)
-    emotional_arousal = Map.get(state, :emotional_arousal, 0.7)
-    conflict_engagement = Map.get(state, :conflict_engagement, 0.6)
+    _verbal_intensity = Map.get(state, :verbal_intensity, 0.8)
+    _emotional_arousal = Map.get(state, :emotional_arousal, 0.7)
+    _conflict_engagement = Map.get(state, :conflict_engagement, 0.6)
 
     """
     Express anger expression by managing verbal intensity and emotional arousal carefully.

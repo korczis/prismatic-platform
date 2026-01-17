@@ -125,10 +125,10 @@ defmodule PrismaticTraits.Social.CautiousInteraction do
 
   @impl true
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.8)
-    communication_style = Map.get(state, :communication_style, 0.75)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.8)
+    _communication_style = Map.get(state, :communication_style, 0.75)
     _social_planning = Map.get(state, :social_planning, 0.7)
-    emotional_self_regulation = Map.get(state, :emotional_self_regulation, 0.85)
+    _emotional_self_regulation = Map.get(state, :emotional_self_regulation, 0.85)
     _conflict_avoidance = Map.get(state, :conflict_avoidance, 0.9)
 
     """

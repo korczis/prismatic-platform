@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Behavioral.Decisiveness do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
-    confidence_in_action = Map.get(state, :confidence_in_action, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.8)
+    _confidence_in_action = Map.get(state, :confidence_in_action, 0.85)
     _assertive_communication = Map.get(state, :assertive_communication, 0.8)
 
     """

@@ -77,7 +77,15 @@ defmodule SparklineWeb.App.SubscriptionLive do
   defp get_plan_limits(plan_id) do
     plans = LedgerIntegration.get_plans()
 
-    case Map.get(plans, String.to_atom(plan_id)) do
+    # Safe conversion: plan_id from Stripe is validated against known plans map
+    plan_atom =
+      try do
+        String.to_existing_atom(plan_id)
+      rescue
+        ArgumentError -> nil
+      end
+
+    case plan_atom && Map.get(plans, plan_atom) do
       nil ->
         # Default limits for unknown plans
         %{credits: 10, name: "Free Plan", description: "Basic access"}
@@ -442,7 +450,15 @@ defmodule SparklineWeb.App.SubscriptionLive do
   end
 
   defp get_current_plan_price(subscription, plans) do
-    case Map.get(plans, String.to_atom(subscription.plan_id)) do
+    # Safe conversion: plan_id from subscription is validated against known plans map
+    plan_atom =
+      try do
+        String.to_existing_atom(subscription.plan_id)
+      rescue
+        ArgumentError -> nil
+      end
+
+    case plan_atom && Map.get(plans, plan_atom) do
       nil -> 0
       plan -> plan.price_cents
     end

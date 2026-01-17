@@ -48,9 +48,9 @@ defmodule PrismaticTraits.Behavioral.Prudence do
 
   @impl true
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.7)
-    decision_making = Map.get(state, :decision_making, 0.7)
-    communication_style = Map.get(state, :communication_style, 0.8)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
+    _communication_style = Map.get(state, :communication_style, 0.8)
 
     """
     Express prudence by emphasizing methodical and thorough evaluation.

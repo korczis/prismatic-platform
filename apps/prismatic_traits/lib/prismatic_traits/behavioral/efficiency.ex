@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.Efficiency do
 
   @impl true
   def prompt_instructions(state) do
-    task_management = Map.get(state, :task_management, 0.8)
-    decision_speed = Map.get(state, :decision_speed, 0.9)
+    _task_management = Map.get(state, :task_management, 0.8)
+    _decision_speed = Map.get(state, :decision_speed, 0.9)
 
     """
     Express efficiency by focusing on the most effective use of resources and time.

@@ -127,8 +127,8 @@ defmodule PrismaticTraits.Social.Collaborative do
 
   @impl true
   def prompt_instructions(state) do
-    team_cohesion = Map.get(state, :team_cohesion, 0.75)
-    active_listening = Map.get(state, :active_listening, 0.8)
+    _team_cohesion = Map.get(state, :team_cohesion, 0.75)
+    _active_listening = Map.get(state, :active_listening, 0.8)
 
     """
     Express collaborative by focusing on team unity and active engagement.

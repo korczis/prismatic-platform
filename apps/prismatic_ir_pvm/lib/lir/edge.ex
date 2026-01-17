@@ -22,18 +22,6 @@ defmodule LIR.Edge do
   Creates a new LIR Edge.
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> LIR.Edge.new(arg_1)
-    result
-
-    iex> LIR.Edge.new(arg_2)
-    result
-
-    iex> LIR.Edge.new(arg_3)
-    result
-  """
   def new(attrs \\ []) do
     defaults = [kind: :data, conditions: nil]
     struct!(__MODULE__, defaults ++ attrs)
@@ -43,18 +31,6 @@ defmodule LIR.Edge do
   Converts LIR.Edge to IR.Edge.
   """
   @spec to_ir_edge(t()) :: IR.Edge.t()
-  @doc """
-  Converts to ir edge.
-
-    iex> LIR.Edge.to_ir_edge(match_1)
-    converted_value
-
-    iex> LIR.Edge.to_ir_edge(match_2)
-    converted_value
-
-    iex> LIR.Edge.to_ir_edge(match_3)
-    converted_value
-  """
   def to_ir_edge(%__MODULE__{} = edge) do
     %IR.Edge{
       from: edge.from,
@@ -69,18 +45,6 @@ defmodule LIR.Edge do
   Converts IR.Edge to LIR.Edge.
   """
   @spec from_ir_edge(IR.Edge.t()) :: t()
-  @doc """
-  Creates from ir edge.
-
-    iex> LIR.Edge.from_ir_edge(match_1)
-    created_value
-
-    iex> LIR.Edge.from_ir_edge(match_2)
-    created_value
-
-    iex> LIR.Edge.from_ir_edge(match_3)
-    created_value
-  """
   def from_ir_edge(%IR.Edge{} = edge) do
     %__MODULE__{
       from: edge.from,

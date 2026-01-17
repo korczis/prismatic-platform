@@ -53,7 +53,8 @@ defmodule PrismaticVisitorIntelligence.Pipeline.BroadwayPipeline do
   alias Broadway.Message
   alias PrismaticVisitorIntelligence.{Cache, Compliance.DecisionEngine, FeatureExtractor}
   alias PrismaticVisitorIntelligence.Pipeline.DatabaseStorage
-  alias PrismaticVisitorIntelligence.Enrichment.IPIntelligence
+  # Reserved for direct IP enrichment integration
+  # alias PrismaticVisitorIntelligence.Enrichment.IPIntelligence
   alias PrismaticVisitorIntelligence.Features.{IntentExtractor, TimingExtractor}
   alias PrismaticVisitorIntelligence.Heuristics.RoleHypothesisEngine
   alias PrismaticVisitorIntelligence.GDPR.SuppressionList

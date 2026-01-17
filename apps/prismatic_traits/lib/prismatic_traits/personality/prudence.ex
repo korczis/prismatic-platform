@@ -207,8 +207,8 @@ defmodule PrismaticTraits.Personality.Prudence do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
-    cautious_communication = Map.get(state, :cautious_communication, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.75)
+    _cautious_communication = Map.get(state, :cautious_communication, 0.85)
 
     """
     Express prudence by focusing on meticulous analysis and foresight in your interactions.

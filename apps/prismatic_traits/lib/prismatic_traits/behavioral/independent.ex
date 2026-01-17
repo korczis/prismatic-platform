@@ -39,8 +39,8 @@ defmodule PrismaticTraits.Behavioral.Independent do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.85)
-    initiative = Map.get(state, :initiative, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.85)
+    _initiative = Map.get(state, :initiative, 0.8)
     _self_motivation = Map.get(state, :self_motivation, 0.9)
     _goal_setting = Map.get(state, :goal_setting, 0.75)
 

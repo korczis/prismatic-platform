@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Arrogance do
 
   @impl true
   @doc """
-  Handles the achievement event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Arrogance{}
-    iex> event = %{type: :achievement}
-    iex> updated_state = PrismaticTraits.Cognitive.Arrogance.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Arrogance)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,9 +119,9 @@ defmodule PrismaticTraits.Cognitive.Arrogance do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    self_perception = Map.get(state, :self_perception, 0.9)
-    interpersonal_communication = Map.get(state, :interpersonal_communication, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.85)
+    _self_perception = Map.get(state, :self_perception, 0.9)
+    _interpersonal_communication = Map.get(state, :interpersonal_communication, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.85)
 
     """
     Demonstrate arrogance by emphasizing your self-view and asserting dominance in communication.

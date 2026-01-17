@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.Passive do
 
   @impl true
   def prompt_instructions(state) do
-    introspective_thinking = Map.get(state, :introspective_thinking, 0.8)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.75)
+    _introspective_thinking = Map.get(state, :introspective_thinking, 0.8)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.75)
     _conflict_avoidance = Map.get(state, :conflict_avoidance, 0.85)
     _social_harmony = Map.get(state, :social_harmony, 0.9)
 

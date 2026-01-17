@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.ReflectiveJudgment do
   This trait reflects a tendency toward deep analysis and critical evaluation and influences how individuals approach problem-solving, decision-making, and learning.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `critical_thinking` - Critical thinking (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `abstract_reasoning` - Abstract reasoning (0.0 to 1.0)
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `perspective_taking` - Perspective taking (0.0 to 1.0)Reflective judgment embodies the ability to engage in deep critical thinking and synthesize information from various sources. It influences a person's approach to complex problem-solving and decision-making, encouraging them to consider multiple perspectives and theoretical possibilities.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -88,7 +77,7 @@ defmodule PrismaticTraits.Cognitive.ReflectiveJudgment do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.7)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.7)
     # Not used directly in the instructions
     _problem_solving = Map.get(state, :problem_solving, 0.7)
 

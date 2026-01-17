@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.Solitary do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Solitary{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Solitary.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Solitary)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.Solitary do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    introspective_depth = Map.get(state, :introspective_depth, 0.75)
-    social_withdrawal = Map.get(state, :social_withdrawal, 0.7)
+    _introspective_depth = Map.get(state, :introspective_depth, 0.75)
+    _social_withdrawal = Map.get(state, :social_withdrawal, 0.7)
     _cognitive_focus = Map.get(state, :cognitive_focus, 0.8)
     _emotional_reserve = Map.get(state, :emotional_reserve, 0.65)
 

@@ -349,7 +349,7 @@ defmodule Mix.Tasks.Cascade.Apply do
       end
 
     files = get_target_files(opts)
-    total_fixed = 0
+  _total_fixed = 0
 
     results =
       Enum.map(patterns, fn {pattern_id, config} ->

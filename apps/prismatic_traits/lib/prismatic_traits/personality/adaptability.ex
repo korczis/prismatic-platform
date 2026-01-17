@@ -208,10 +208,10 @@ defmodule PrismaticTraits.Personality.Adaptability do
 
   @impl true
   def prompt_instructions(state) do
-    problem_solving = Map.get(state, :problem_solving, 0.85)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.85)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
     _decision_making = Map.get(state, :decision_making, 0.75)
-    interpersonal_interaction = Map.get(state, :interpersonal_interaction, 0.9)
+    _interpersonal_interaction = Map.get(state, :interpersonal_interaction, 0.9)
     _stress_management = Map.get(state, :stress_management, 0.7)
 
     """

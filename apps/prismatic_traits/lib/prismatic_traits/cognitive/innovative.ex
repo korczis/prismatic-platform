@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Innovative do
 
   @impl true
   @doc """
-  Handles the brainstorming_session event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Innovative{}
-    iex> event = %{type: :brainstorming_session}
-    iex> updated_state = PrismaticTraits.Cognitive.Innovative.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Innovative)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Innovative do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
-    idea_generation = Map.get(state, :idea_generation, 0.9)
+    _creative_problem_solving = Map.get(state, :creative_problem_solving, 0.8)
+    _idea_generation = Map.get(state, :idea_generation, 0.9)
 
     """
     Express innovative by focusing on abstract concepts and patterns.

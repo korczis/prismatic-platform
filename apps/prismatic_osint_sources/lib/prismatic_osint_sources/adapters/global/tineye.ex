@@ -51,18 +51,6 @@ defmodule PrismaticOsintSources.Adapters.Global.TinEye do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.TinEye.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.TinEye.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.TinEye.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("TINEYE_API_KEY")
 
@@ -80,18 +68,6 @@ defmodule PrismaticOsintSources.Adapters.Global.TinEye do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.TinEye.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.TinEye.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.TinEye.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 
@@ -115,18 +91,6 @@ defmodule PrismaticOsintSources.Adapters.Global.TinEye do
   Search by image URL.
   """
   @spec search_by_url(String.t(), state()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes search by url.
-
-    iex> PrismaticOsintSources.Adapters.Global.TinEye.search_by_url("https://example.com/1", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.TinEye.search_by_url("https://example.com/2", %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.TinEye.search_by_url("https://example.com/3", %{})
-    result
-  """
   def search_by_url(image_url, state) do
     url = "#{state.base_url}/search/?image_url=#{URI.encode(image_url)}"
     get_request(url, state)

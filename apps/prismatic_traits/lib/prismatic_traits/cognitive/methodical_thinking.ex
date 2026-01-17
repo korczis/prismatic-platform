@@ -106,20 +106,6 @@ defmodule PrismaticTraits.Cognitive.MethodicalThinking do
 
   @impl true
   @doc """
-  Handles the task_completed event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.MethodicalThinking{}
-    iex> event = %{type: :task_completed}
-    iex> updated_state = PrismaticTraits.Cognitive.MethodicalThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.MethodicalThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -137,8 +123,8 @@ defmodule PrismaticTraits.Cognitive.MethodicalThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.8)
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.75)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.8)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.75)
     _systematic_planning = Map.get(state, :systematic_planning, 0.7)
     _detail_orientation = Map.get(state, :detail_orientation, 0.85)
     _structured_communication = Map.get(state, :structured_communication, 0.8)

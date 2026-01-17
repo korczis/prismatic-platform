@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.Reactivity do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_expressiveness = Map.get(state, :emotional_expressiveness, 0.7)
-    adaptability = Map.get(state, :adaptability, 0.7)
+    _emotional_expressiveness = Map.get(state, :emotional_expressiveness, 0.7)
+    _adaptability = Map.get(state, :adaptability, 0.7)
 
     """
     Express reactivity by embracing the fluidity of experiences and the dynamic nature of change.

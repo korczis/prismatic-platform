@@ -114,8 +114,8 @@ defmodule PrismaticTraits.Behavioral.Submissiveness do
 
   @impl true
   def prompt_instructions(state) do
-    cooperation_level = Map.get(state, :cooperation_level, 0.8)
-    guidance_seeking = Map.get(state, :guidance_seeking, 0.85)
+    _cooperation_level = Map.get(state, :cooperation_level, 0.8)
+    _guidance_seeking = Map.get(state, :guidance_seeking, 0.85)
 
     """
     Express submissiveness by emphasizing cooperation and openness to guidance.

@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.DisorganizedThinking do
   This trait reflects a tendency toward fragmented, unpredictable thinking and influences behaviors such as inconsistent communication, difficulty in following structured tasks, and unique problem-solving approaches.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `abstract_thinking` - Abstract thinking (0.0 to 1.0)
-  - `focus_duration` - Focus duration (0.0 to 1.0)
-  - `problem_solving_approach` - Problem solving approach (0.0 to 1.0)
-  - `communication_style` - Communication style (0.0 to 1.0)
-  - `creative_expression` - Creative expression (0.0 to 1.0)The disorganized_thinking trait encapsulates a cognitive style where thoughts are fragmented and non-linear. Individuals with this trait often struggle with structured tasks but excel in creative and abstract thinking. Their communication style may appear erratic, and they might find it challenging to follow conventional problem-solving methods.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

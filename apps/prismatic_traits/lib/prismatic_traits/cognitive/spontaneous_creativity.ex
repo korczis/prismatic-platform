@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.SpontaneousCreativity do
 
   @impl true
   @doc """
-  Handles the inspiration_surge event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SpontaneousCreativity{}
-    iex> event = %{type: :inspiration_surge}
-    iex> updated_state = PrismaticTraits.Cognitive.SpontaneousCreativity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SpontaneousCreativity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.SpontaneousCreativity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    idea_generation = Map.get(state, :idea_generation, 0.8)
-    abstract_thinking = Map.get(state, :abstract_thinking, 0.7)
+    _idea_generation = Map.get(state, :idea_generation, 0.8)
+    _abstract_thinking = Map.get(state, :abstract_thinking, 0.7)
 
     """
     Express spontaneous_creativity by focusing on abstract concepts and patterns.

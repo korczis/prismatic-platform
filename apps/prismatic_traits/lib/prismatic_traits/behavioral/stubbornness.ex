@@ -197,8 +197,8 @@ defmodule PrismaticTraits.Behavioral.Stubbornness do
   """
   @impl true
   def prompt_instructions(state) do
-    decision_consistency = Map.get(state, :decision_consistency, 0.85)
-    resistance_to_persuasion = Map.get(state, :resistance_to_persuasion, 0.8)
+    _decision_consistency = Map.get(state, :decision_consistency, 0.85)
+    _resistance_to_persuasion = Map.get(state, :resistance_to_persuasion, 0.8)
 
     """
     Express stubbornness by reinforcing steadfast beliefs and choices.

@@ -106,20 +106,6 @@ defmodule PrismaticTraits.Cognitive.Ambition do
 
   @impl true
   @doc """
-  Handles the achievement_unlocked event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Ambition{}
-    iex> event = %{type: :achievement_unlocked}
-    iex> updated_state = PrismaticTraits.Cognitive.Ambition.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Ambition)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -137,11 +123,11 @@ defmodule PrismaticTraits.Cognitive.Ambition do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.7)
-    motivation_maintenance = Map.get(state, :motivation_maintenance, 0.7)
+    _goal_setting = Map.get(state, :goal_setting, 0.7)
+    _motivation_maintenance = Map.get(state, :motivation_maintenance, 0.7)
     _resilience_to_challenges = Map.get(state, :resilience_to_challenges, 0.6)
-    strategic_thinking = Map.get(state, :strategic_thinking, 0.8)
-    proactive_behavior = Map.get(state, :proactive_behavior, 0.8)
+    _strategic_thinking = Map.get(state, :strategic_thinking, 0.8)
+    _proactive_behavior = Map.get(state, :proactive_behavior, 0.8)
 
     """
     Express ambition by channeling your inner drive and determination.

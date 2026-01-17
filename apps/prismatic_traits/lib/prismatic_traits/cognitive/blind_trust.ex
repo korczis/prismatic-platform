@@ -99,20 +99,6 @@ defmodule PrismaticTraits.Cognitive.BlindTrust do
 
   @impl true
   @doc """
-  Handles the positive_reinforcement event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.BlindTrust{}
-    iex> event = %{type: :positive_reinforcement}
-    iex> updated_state = PrismaticTraits.Cognitive.BlindTrust.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.BlindTrust)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -130,8 +116,8 @@ defmodule PrismaticTraits.Cognitive.BlindTrust do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    trust_level = Map.get(state, :trust_level, 0.8)
-    confidence_in_others = Map.get(state, :confidence_in_others, 0.75)
+    _trust_level = Map.get(state, :trust_level, 0.8)
+    _confidence_in_others = Map.get(state, :confidence_in_others, 0.75)
 
     """
     Express blind trust by focusing on the positive potential in people and situations.

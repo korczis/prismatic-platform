@@ -62,18 +62,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
       {:ok, result} = one_sample_t_test(samples, mu: 5.0)
   """
   @spec one_sample_t_test([number()], keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes one sample t test.
-
-    iex> PrismaticMonteCarlo.Statistics.one_sample_t_test(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.one_sample_t_test(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.one_sample_t_test(arg_3, arg_3)
-    result
-  """
   def one_sample_t_test(samples, opts \\ []) when is_list(samples) do
     mu = Keyword.get(opts, :mu, 0.0)
     alpha = Keyword.get(opts, :alpha, @significance_level)
@@ -125,18 +113,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   - `alternative` - :two_sided, :greater, :less (default: :two_sided)
   """
   @spec two_sample_t_test([number()], [number()], keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes two sample t test.
-
-    iex> PrismaticMonteCarlo.Statistics.two_sample_t_test(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.two_sample_t_test(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.two_sample_t_test(arg_3, arg_3, arg_3)
-    result
-  """
   def two_sample_t_test(sample1, sample2, opts \\ []) do
     equal_variance = Keyword.get(opts, :equal_variance, false)
     alpha = Keyword.get(opts, :alpha, @significance_level)
@@ -191,18 +167,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   Tests whether observed frequencies match expected frequencies.
   """
   @spec chi_squared_test([number()], [number()], keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes chi squared test.
-
-    iex> PrismaticMonteCarlo.Statistics.chi_squared_test(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.chi_squared_test(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.chi_squared_test(arg_3, arg_3, arg_3)
-    result
-  """
   def chi_squared_test(observed, expected, opts \\ []) do
     alpha = Keyword.get(opts, :alpha, @significance_level)
 
@@ -238,18 +202,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   Tests whether two independent samples come from the same distribution.
   """
   @spec mann_whitney_u([number()], [number()], keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes mann whitney u.
-
-    iex> PrismaticMonteCarlo.Statistics.mann_whitney_u(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.mann_whitney_u(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.mann_whitney_u(arg_3, arg_3, arg_3)
-    result
-  """
   def mann_whitney_u(sample1, sample2, opts \\ []) do
     alpha = Keyword.get(opts, :alpha, @significance_level)
 
@@ -307,18 +259,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   - `confidence` - Confidence level (default: 0.95)
   """
   @spec bootstrap_bca([number()], keyword()) :: {:ok, map()}
-  @doc """
-  Executes bootstrap bca.
-
-    iex> PrismaticMonteCarlo.Statistics.bootstrap_bca(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.bootstrap_bca(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.bootstrap_bca(arg_3, arg_3)
-    result
-  """
   def bootstrap_bca(samples, opts \\ []) do
     statistic_fn = Keyword.get(opts, :statistic, &PrismaticMonteCarlo.Statistics.mean/1)
     iterations = Keyword.get(opts, :iterations, @bootstrap_iterations)
@@ -389,18 +329,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   Non-parametric test that permutes group labels to build null distribution.
   """
   @spec permutation_test([number()], [number()], keyword()) :: {:ok, map()}
-  @doc """
-  Executes permutation test.
-
-    iex> PrismaticMonteCarlo.Statistics.permutation_test(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.permutation_test(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.permutation_test(arg_3, arg_3, arg_3)
-    result
-  """
   def permutation_test(sample1, sample2, opts \\ []) do
     statistic_fn =
       Keyword.get(opts, :statistic, fn s1, s2 ->
@@ -450,18 +378,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   - `credible_level` - Credible interval level (default: 0.95)
   """
   @spec bayesian_proportion(non_neg_integer(), non_neg_integer(), keyword()) :: {:ok, map()}
-  @doc """
-  Executes bayesian proportion.
-
-    iex> PrismaticMonteCarlo.Statistics.bayesian_proportion(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.bayesian_proportion(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.bayesian_proportion(arg_3, arg_3, arg_3)
-    result
-  """
   def bayesian_proportion(successes, total, opts \\ []) do
     prior_alpha = Keyword.get(opts, :prior_alpha, 1.0)
     prior_beta = Keyword.get(opts, :prior_beta, 1.0)
@@ -509,18 +425,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   Performs Bayesian A/B test comparing two proportions.
   """
   @spec bayesian_ab_test(map(), map(), keyword()) :: {:ok, map()}
-  @doc """
-  Executes bayesian ab test.
-
-    iex> PrismaticMonteCarlo.Statistics.bayesian_ab_test(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.bayesian_ab_test(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.bayesian_ab_test(arg_3, arg_3, arg_3)
-    result
-  """
   def bayesian_ab_test(group_a, group_b, opts \\ []) do
     iterations = Keyword.get(opts, :iterations, @default_iterations)
     prior_alpha = Keyword.get(opts, :prior_alpha, 1.0)
@@ -588,18 +492,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   - `test` - :one_sample, :two_sample (default: :two_sample)
   """
   @spec sample_size_calculation(keyword()) :: {:ok, map()}
-  @doc """
-  Executes sample size calculation.
-
-    iex> PrismaticMonteCarlo.Statistics.sample_size_calculation(arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.sample_size_calculation(arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.sample_size_calculation(arg_3)
-    result
-  """
   def sample_size_calculation(opts \\ []) do
     effect_size = Keyword.get(opts, :effect_size, 0.5)
     power = Keyword.get(opts, :power, 0.80)
@@ -633,18 +525,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   Computes achieved power given sample size and effect size.
   """
   @spec power_calculation(non_neg_integer(), float(), keyword()) :: {:ok, map()}
-  @doc """
-  Executes power calculation.
-
-    iex> PrismaticMonteCarlo.Statistics.power_calculation(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.power_calculation(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.power_calculation(arg_3, arg_3, arg_3)
-    result
-  """
   def power_calculation(sample_size, effect_size, opts \\ []) do
     alpha = Keyword.get(opts, :alpha, @significance_level)
     test = Keyword.get(opts, :test, :two_sample)
@@ -675,18 +555,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   Computes multiple effect size measures for two samples.
   """
   @spec effect_sizes([number()], [number()]) :: {:ok, map()}
-  @doc """
-  Executes effect sizes.
-
-    iex> PrismaticMonteCarlo.Statistics.effect_sizes(arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.effect_sizes(arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.effect_sizes(arg_3, arg_3)
-    result
-  """
   def effect_sizes(sample1, sample2) do
     mean1 = PrismaticMonteCarlo.Statistics.mean(sample1)
     mean2 = PrismaticMonteCarlo.Statistics.mean(sample2)
@@ -732,18 +600,6 @@ defmodule PrismaticMonteCarlo.AdvancedStatistics do
   Computes Pearson correlation with confidence interval.
   """
   @spec correlation_with_ci([number()], [number()], keyword()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes correlation with ci.
-
-    iex> PrismaticMonteCarlo.Statistics.correlation_with_ci(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.correlation_with_ci(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.correlation_with_ci(arg_3, arg_3, arg_3)
-    result
-  """
   def correlation_with_ci(x, y, opts \\ []) do
     confidence = Keyword.get(opts, :confidence, 0.95)
 
@@ -1008,34 +864,10 @@ defmodule PrismaticMonteCarlo.Statistics do
   @moduledoc false
 
   @spec mean(term()) :: term()
-  @doc """
-  Executes mean.
-
-    iex> PrismaticMonteCarlo.Statistics.mean(arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.mean(arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.mean(arg_3)
-    result
-  """
   def mean([]), do: 0.0
   def mean(list), do: Enum.sum(list) / length(list)
 
   @spec variance(term()) :: term()
-  @doc """
-  Executes variance.
-
-    iex> PrismaticMonteCarlo.Statistics.variance(arg_1)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.variance(arg_2)
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.variance(arg_3)
-    result
-  """
   def variance([]), do: 0.0
   def variance([_]), do: 0.0
 
@@ -1046,18 +878,6 @@ defmodule PrismaticMonteCarlo.Statistics do
   end
 
   @spec std_dev(list()) :: term()
-  @doc """
-  Executes std dev.
-
-    iex> PrismaticMonteCarlo.Statistics.std_dev([1])
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.std_dev([2])
-    result
-
-    iex> PrismaticMonteCarlo.Statistics.std_dev([3])
-    result
-  """
   def std_dev(list) do
     :math.sqrt(variance(list))
   end

@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.Concentration do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Concentration{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Concentration.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Concentration)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.Concentration do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    sustained_focus = Map.get(state, :sustained_focus, 0.8)
-    distraction_resistance = Map.get(state, :distraction_resistance, 0.7)
+    _sustained_focus = Map.get(state, :sustained_focus, 0.8)
+    _distraction_resistance = Map.get(state, :distraction_resistance, 0.7)
     _cognitive_clarity = Map.get(state, :cognitive_clarity, 0.75)
     _task_efficiency = Map.get(state, :task_efficiency, 0.8)
 

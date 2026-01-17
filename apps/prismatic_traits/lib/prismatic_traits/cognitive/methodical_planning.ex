@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.MethodicalPlanning do
 
   @impl true
   @doc """
-  Handles the project_completed event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.MethodicalPlanning{}
-    iex> event = %{type: :project_completed}
-    iex> updated_state = PrismaticTraits.Cognitive.MethodicalPlanning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.MethodicalPlanning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

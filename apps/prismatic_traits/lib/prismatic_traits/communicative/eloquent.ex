@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Communicative.Eloquent do
 
   @impl true
   def prompt_instructions(state) do
-    verbal_fluency = Map.get(state, :verbal_fluency, 0.8)
-    storytelling_ability = Map.get(state, :storytelling_ability, 0.85)
+    _verbal_fluency = Map.get(state, :verbal_fluency, 0.8)
+    _storytelling_ability = Map.get(state, :storytelling_ability, 0.85)
 
     """
     Express eloquence by focusing on clarity and depth in communication.

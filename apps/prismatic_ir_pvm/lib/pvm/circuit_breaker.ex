@@ -130,18 +130,6 @@ defmodule PVM.CircuitBreaker do
   - `:max_retry_delay` - Maximum retry delay in ms (default: 300,000)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link given opts.
-
-    iex> PVM.CircuitBreaker.start_link([])
-    result
-
-    iex> PVM.CircuitBreaker.start_link([])
-    result
-
-    iex> PVM.CircuitBreaker.start_link([])
-    result
-  """
   def start_link(opts) do
     name = Keyword.fetch!(opts, :name)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -166,18 +154,6 @@ defmodule PVM.CircuitBreaker do
       end)
   """
   @spec call(GenServer.server(), (-> any())) :: {:ok, any()} | {:error, term()}
-  @doc """
-  Executes call.
-
-    iex> PVM.CircuitBreaker.call(arg_1, fn x -> x end)
-    result
-
-    iex> PVM.CircuitBreaker.call(arg_2, fn x -> x end)
-    result
-
-    iex> PVM.CircuitBreaker.call(arg_3, fn x -> x end)
-    result
-  """
   def call(breaker, fun) when is_function(fun, 0) do
     GenServer.call(breaker, {:call, fun})
   end
@@ -186,18 +162,6 @@ defmodule PVM.CircuitBreaker do
   Gets the current state of the circuit breaker.
   """
   @spec get_state(GenServer.server()) :: state()
-  @doc """
-  Gets state given breaker.
-
-    iex> PVM.CircuitBreaker.get_state(arg_1)
-    {:ok, result}
-
-    iex> PVM.CircuitBreaker.get_state(arg_2)
-    {:ok, result}
-
-    iex> PVM.CircuitBreaker.get_state(arg_3)
-    {:ok, result}
-  """
   def get_state(breaker) do
     GenServer.call(breaker, :get_state)
   end
@@ -206,18 +170,6 @@ defmodule PVM.CircuitBreaker do
   Gets comprehensive statistics about the circuit breaker.
   """
   @spec get_stats(GenServer.server()) :: stats()
-  @doc """
-  Gets stats given breaker.
-
-    iex> PVM.CircuitBreaker.get_stats(arg_1)
-    {:ok, result}
-
-    iex> PVM.CircuitBreaker.get_stats(arg_2)
-    {:ok, result}
-
-    iex> PVM.CircuitBreaker.get_stats(arg_3)
-    {:ok, result}
-  """
   def get_stats(breaker) do
     GenServer.call(breaker, :get_stats)
   end
@@ -229,18 +181,6 @@ defmodule PVM.CircuitBreaker do
   or administrative purposes.
   """
   @spec reset(GenServer.server()) :: :ok
-  @doc """
-  Executes reset.
-
-    iex> PVM.CircuitBreaker.reset(arg_1)
-    result
-
-    iex> PVM.CircuitBreaker.reset(arg_2)
-    result
-
-    iex> PVM.CircuitBreaker.reset(arg_3)
-    result
-  """
   def reset(breaker) do
     GenServer.call(breaker, :reset)
   end
@@ -252,18 +192,6 @@ defmodule PVM.CircuitBreaker do
   to prevent all calls to a service.
   """
   @spec open(GenServer.server()) :: :ok
-  @doc """
-  Executes open.
-
-    iex> PVM.CircuitBreaker.open(arg_1)
-    result
-
-    iex> PVM.CircuitBreaker.open(arg_2)
-    result
-
-    iex> PVM.CircuitBreaker.open(arg_3)
-    result
-  """
   def open(breaker) do
     GenServer.call(breaker, :open)
   end
@@ -275,18 +203,6 @@ defmodule PVM.CircuitBreaker do
   but can be manually triggered for testing.
   """
   @spec health_check(GenServer.server(), (-> boolean())) :: :ok
-  @doc """
-  Executes health check.
-
-    iex> PVM.CircuitBreaker.health_check(arg_1, fn x -> x end)
-    result
-
-    iex> PVM.CircuitBreaker.health_check(arg_2, fn x -> x end)
-    result
-
-    iex> PVM.CircuitBreaker.health_check(arg_3, fn x -> x end)
-    result
-  """
   def health_check(breaker, health_check_fun) do
     GenServer.cast(breaker, {:health_check, health_check_fun})
   end
@@ -302,18 +218,6 @@ defmodule PVM.CircuitBreaker do
       :ok = CircuitBreaker.stop(breaker)
   """
   @spec stop(GenServer.server()) :: :ok
-  @doc """
-  Executes stop.
-
-    iex> PVM.CircuitBreaker.stop(arg_1)
-    result
-
-    iex> PVM.CircuitBreaker.stop(arg_2)
-    result
-
-    iex> PVM.CircuitBreaker.stop(arg_3)
-    result
-  """
   def stop(breaker) do
     GenServer.stop(breaker, :normal, 5000)
   end
@@ -322,18 +226,6 @@ defmodule PVM.CircuitBreaker do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PVM.CircuitBreaker.init([])
-    result
-
-    iex> PVM.CircuitBreaker.init([])
-    result
-
-    iex> PVM.CircuitBreaker.init([])
-    result
-  """
   def init(opts) do
     name = Keyword.fetch!(opts, :name)
 
@@ -386,18 +278,6 @@ defmodule PVM.CircuitBreaker do
 
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PVM.CircuitBreaker.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> PVM.CircuitBreaker.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> PVM.CircuitBreaker.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:get_state, _from, state) do
     {:reply, state.state, state}
   end
@@ -469,18 +349,6 @@ defmodule PVM.CircuitBreaker do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PVM.CircuitBreaker.handle_info(:value, %{})
-    result
-
-    iex> PVM.CircuitBreaker.handle_info(:value, %{})
-    result
-
-    iex> PVM.CircuitBreaker.handle_info(:value, %{})
-    result
-  """
   def handle_info(:health_check_timer, state) do
     # Schedule next health check
     timer_ref = schedule_health_check(state.config.health_check_interval)

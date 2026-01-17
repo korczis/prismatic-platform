@@ -25,18 +25,6 @@ defmodule Mix.Tasks.Prismatic.Claude.Import do
 
   @impl true
   @spec run(term()) :: term()
-  @doc """
-  Executes run.
-
-    iex> Mix.Tasks.Prismatic.Claude.Import.run([1])
-    result
-
-    iex> Mix.Tasks.Prismatic.Claude.Import.run([1])
-    result
-
-    iex> Mix.Tasks.Prismatic.Claude.Import.run([1])
-    result
-  """
   def run([path]) do
     Mix.Task.run("app.start")
 

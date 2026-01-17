@@ -119,18 +119,6 @@ defmodule PrismaticCompliance.Mapping.EvidenceExtractor do
 
   """
   @spec group_by_agent([Evidence.t()]) :: %{String.t() => [Evidence.t()]}
-  @doc """
-  Executes group by agent.
-
-    iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_1")
-    result
-
-    iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_2")
-    result
-
-    iex> PrismaticCompliance.Mapping.EvidenceExtractor.group_by_agent("id_3")
-    result
-  """
   def group_by_agent(evidence) when is_list(evidence) do
     Enum.group_by(evidence, & &1.agent_id)
   end

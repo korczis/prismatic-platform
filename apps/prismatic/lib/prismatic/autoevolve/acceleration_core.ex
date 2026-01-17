@@ -94,7 +94,8 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
 
   # Convergence parameters
   @stall_generations 10
-  @diversity_threshold 0.1
+  # Reserved for future diversity calculation
+  # @diversity_threshold 0.1
   @min_mutation_rate 0.01
   @max_mutation_rate 0.15
 
@@ -380,7 +381,7 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
     {:ok, result}
   end
 
-  defp evolution_loop(population, config, best_ever, generation, stall_counter, mutation_rate)
+  defp evolution_loop(population, config, best_ever, generation, _stall_counter, _mutation_rate)
        when generation >= config.max_generations do
     converged = best_ever != nil and best_ever.fitness >= config.target_fitness
     {population, generation, best_ever, converged}
@@ -575,7 +576,7 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
     end
   end
 
-  defp inject_population_diversity(population, ratio, config) do
+  defp inject_population_diversity(population, ratio, _config) do
     replace_count = round(length(population) * ratio)
 
     # Keep best individuals
@@ -887,5 +888,6 @@ defmodule Prismatic.Autoevolve.AccelerationCore do
     }
   end
 
-  defp update_state_from_result(state, {:error, _}), do: state
+  # NOTE: Error clause removed - caller always returns {:ok, ...}
+  # defp update_state_from_result(state, {:error, _}), do: state
 end

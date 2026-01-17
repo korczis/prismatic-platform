@@ -340,39 +340,39 @@ defmodule Prismatic.SafetyTheoremsTest do
         estimated_time: 1000
       }
 
-      assert {:ok, :termination_guaranteed} = TerminationGuarantee.verify(operation)
+      assert {:ok, :termination_guaranteed} = TerminationGuarantee.verify_operation(operation)
     end
 
     test "verify/2 detects infinite loop risk" do
       operation = %{has_infinite_loop: true}
 
       assert {:error, :termination_risk, %{reason: :infinite_loop}} =
-               TerminationGuarantee.verify(operation)
+               TerminationGuarantee.verify_operation(operation)
     end
 
     test "verify/2 detects unbounded recursion risk" do
       operation = %{has_unbounded_recursion: true}
 
       assert {:error, :termination_risk, %{reason: :unbounded_recursion}} =
-               TerminationGuarantee.verify(operation)
+               TerminationGuarantee.verify_operation(operation)
     end
 
     test "verify/2 detects missing timeout in strict mode" do
       operation = %{timeout: nil}
 
       assert {:error, :termination_risk, %{reason: :missing_timeout}} =
-               TerminationGuarantee.verify(operation, strict: true)
+               TerminationGuarantee.verify_operation(operation, strict: true)
 
       # Non-strict mode allows missing timeout
       assert {:ok, :termination_guaranteed} =
-               TerminationGuarantee.verify(operation, strict: false)
+               TerminationGuarantee.verify_operation(operation, strict: false)
     end
 
     test "verify/2 detects timeout risk" do
       operation = %{estimated_time: 100_000, timeout: nil}
 
       assert {:error, :termination_risk, %{reason: :timeout_risk}} =
-               TerminationGuarantee.verify(operation, timeout: 10_000, strict: false)
+               TerminationGuarantee.verify_operation(operation, timeout: 10_000, strict: false)
     end
 
     test "execute_with_guarantee/2 executes function successfully" do

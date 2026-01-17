@@ -110,8 +110,8 @@ defmodule PrismaticTraits.Behavioral.Capriciousness do
 
   @impl true
   def prompt_instructions(state) do
-    spontaneity = Map.get(state, :spontaneity, 0.8)
-    unpredictability = Map.get(state, :unpredictability, 0.9)
+    _spontaneity = Map.get(state, :spontaneity, 0.8)
+    _unpredictability = Map.get(state, :unpredictability, 0.9)
     _impulsivity = Map.get(state, :impulsivity, 0.75)
     _emotional_variability = Map.get(state, :emotional_variability, 0.85)
 

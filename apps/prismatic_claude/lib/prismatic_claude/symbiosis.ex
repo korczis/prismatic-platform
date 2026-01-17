@@ -141,18 +141,6 @@ defmodule PrismaticClaude.Symbiosis do
   Starts the Symbiosis GenServer.
   """
   @spec start_link(term()) :: {:ok, pid()} | {:error, term()}
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.Symbiosis.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.Symbiosis.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.Symbiosis.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
@@ -268,18 +256,6 @@ defmodule PrismaticClaude.Symbiosis do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticClaude.Symbiosis.init([])
-    result
-
-    iex> PrismaticClaude.Symbiosis.init([])
-    result
-
-    iex> PrismaticClaude.Symbiosis.init([])
-    result
-  """
   def init(_opts) do
     # Initialize relationships with default health
     relationships =
@@ -354,18 +330,6 @@ defmodule PrismaticClaude.Symbiosis do
 
   @impl true
   @spec handle_call(term(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PrismaticClaude.Symbiosis.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.Symbiosis.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.Symbiosis.handle_call(arg_3, arg_3, %{})
-    result
-  """
   def handle_call(:detect_parasitism, _from, state) do
     # Find relationships with negative benefit scores (parasitism)
     parasitic =

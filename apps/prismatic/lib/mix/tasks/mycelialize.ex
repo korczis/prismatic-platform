@@ -898,7 +898,7 @@ defmodule Mix.Tasks.Mycelialize do
         {:error, "MCP health endpoint returned status #{status}"}
 
       {:error, reason} ->
-        {:error, "Failed to reach MCP health endpoint: #{reason}"}
+        {:error, "Failed to reach MCP health endpoint: #{inspect(reason)}"}
     end
   end
 end

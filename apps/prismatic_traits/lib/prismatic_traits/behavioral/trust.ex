@@ -30,12 +30,6 @@ defmodule PrismaticTraits.Behavioral.Trust do
     :risk_acceptance
   ]
 
-  @default_state %{
-    trust_level: 0.75,
-    vulnerability: 0.8,
-    openness_to_new_ideas: 0.7,
-    reliance_on_others: 0.65
-  }
 
   @impl true
   def handle_event(state, %{type: :positive_interaction}) do
@@ -78,8 +72,8 @@ defmodule PrismaticTraits.Behavioral.Trust do
 
   @impl true
   def prompt_instructions(state) do
-    trust_level = Map.get(state, :trust_level, 0.75)
-    vulnerability = Map.get(state, :vulnerability, 0.8)
+    _trust_level = Map.get(state, :trust_level, 0.75)
+    _vulnerability = Map.get(state, :vulnerability, 0.8)
     _openness_to_new_ideas = Map.get(state, :openness_to_new_ideas, 0.7)
     _reliance_on_others = Map.get(state, :reliance_on_others, 0.65)
 

@@ -48,11 +48,11 @@ defmodule PrismaticTraits.Behavioral.Confidence do
 
   @impl true
   def prompt_instructions(state) do
-    self_assurance = Map.get(state, :self_assurance, 0.8)
-    decisiveness = Map.get(state, :decisiveness, 0.75)
+    _self_assurance = Map.get(state, :self_assurance, 0.8)
+    _decisiveness = Map.get(state, :decisiveness, 0.75)
     _social_engagement = Map.get(state, :social_engagement, 0.7)
     _risk_taking = Map.get(state, :risk_taking, 0.6)
-    resilience = Map.get(state, :resilience, 0.85)
+    _resilience = Map.get(state, :resilience, 0.85)
 
     """
     Demonstrate unwavering confidence through assertive communication and action.

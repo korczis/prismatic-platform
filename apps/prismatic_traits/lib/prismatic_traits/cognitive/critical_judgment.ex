@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.CriticalJudgment do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CriticalJudgment{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.CriticalJudgment.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CriticalJudgment)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.CriticalJudgment do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    analytical_reasoning = Map.get(state, :analytical_reasoning, 0.7)
-    skeptical_evaluation = Map.get(state, :skeptical_evaluation, 0.7)
+    _analytical_reasoning = Map.get(state, :analytical_reasoning, 0.7)
+    _skeptical_evaluation = Map.get(state, :skeptical_evaluation, 0.7)
     _evidence_based_decision_making = Map.get(state, :evidence_based_decision_making, 0.7)
     _argumentation_skill = Map.get(state, :argumentation_skill, 0.7)
     _bias_detection = Map.get(state, :bias_detection, 0.7)

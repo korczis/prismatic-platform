@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Behavioral.Boldness do
 
   @impl true
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.75)
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.7)
     _social_interaction = Map.get(state, :social_interaction, 0.85)
 
     """

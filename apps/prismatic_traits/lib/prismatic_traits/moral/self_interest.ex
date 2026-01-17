@@ -215,7 +215,7 @@ defmodule PrismaticTraits.Moral.SelfInterest do
 
   @impl true
   def prompt_instructions(state) do
-    personal_gain_focus = Map.get(state, :personal_gain_focus, 0.8)
+    _personal_gain_focus = Map.get(state, :personal_gain_focus, 0.8)
     _risk_tolerance = Map.get(state, :risk_tolerance, 0.75)
     _negotiation_aggressiveness = Map.get(state, :negotiation_aggressiveness, 0.7)
     _decision_bias = Map.get(state, :decision_bias, 0.85)

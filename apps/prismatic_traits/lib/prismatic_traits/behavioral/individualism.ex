@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Individualism do
 
   @impl true
   def prompt_instructions(state) do
-    self_reliance = Map.get(state, :self_reliance, 0.8)
-    individual_expression = Map.get(state, :individual_expression, 0.9)
+    _self_reliance = Map.get(state, :self_reliance, 0.8)
+    _individual_expression = Map.get(state, :individual_expression, 0.9)
 
     """
     Express individualism by prioritizing self-reliance and personal expression.

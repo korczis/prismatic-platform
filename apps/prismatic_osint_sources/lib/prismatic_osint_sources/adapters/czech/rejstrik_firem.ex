@@ -59,18 +59,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   Get company information by ICO.
   """
   @spec get_company(String.t()) :: {:ok, company_info()} | {:error, term()}
-  @doc """
-  Gets company given ico.
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_company(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_company(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_company(arg_3)
-    {:ok, result}
-  """
   def get_company(ico) when is_binary(ico) do
     Logger.info("Fetching company from rejstrik-firem.kurzy.cz: #{ico}")
 
@@ -90,18 +78,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   Get ownership structure for a company by ICO.
   """
   @spec get_ownership(String.t()) :: {:ok, [owner()]} | {:error, term()}
-  @doc """
-  Gets ownership given ico.
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_ownership(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_ownership(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_ownership(arg_3)
-    {:ok, result}
-  """
   def get_ownership(ico) when is_binary(ico) do
     Logger.info("Fetching ownership from rejstrik-firem.kurzy.cz: #{ico}")
 
@@ -127,18 +103,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   Get executives/statutory representatives for a company.
   """
   @spec get_executives(String.t()) :: {:ok, [owner()]} | {:error, term()}
-  @doc """
-  Gets executives given ico.
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_executives(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_executives(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_executives(arg_3)
-    {:ok, result}
-  """
   def get_executives(ico) when is_binary(ico) do
     Logger.info("Fetching executives from rejstrik-firem.kurzy.cz: #{ico}")
 
@@ -484,18 +448,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   """
   @impl Source
   @spec search(Ecto.Query.t(), list()) :: term()
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.search(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.search(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.search(arg_3, arg_3)
-    result
-  """
   def search(query, opts \\ []) do
     limit = Keyword.get(opts, :limit, 10)
 
@@ -523,18 +475,6 @@ defmodule PrismaticOsintSources.Adapters.Czech.RejstrikFirem do
   """
   @impl Source
   @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets details given source id.
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_details("id_1", arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_details("id_2", arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Czech.RejstrikFirem.get_details("id_3", arg_3)
-    {:ok, result}
-  """
   def get_details(source_id, _opts \\ []) do
     case get_company(source_id) do
       {:ok, company} ->

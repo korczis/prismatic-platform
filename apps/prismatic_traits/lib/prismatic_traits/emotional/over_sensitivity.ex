@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.OverSensitivity do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_awareness = Map.get(state, :emotional_awareness, 0.8)
-    empathy_level = Map.get(state, :empathy_level, 0.9)
+    _emotional_awareness = Map.get(state, :emotional_awareness, 0.8)
+    _empathy_level = Map.get(state, :empathy_level, 0.9)
     _stress_reactivity = Map.get(state, :stress_reactivity, 0.7)
     _conflict_aversion = Map.get(state, :conflict_aversion, 0.6)
     _self_criticism = Map.get(state, :self_criticism, 0.75)

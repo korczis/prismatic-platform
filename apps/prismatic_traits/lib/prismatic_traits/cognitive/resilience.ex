@@ -106,20 +106,6 @@ defmodule PrismaticTraits.Cognitive.Resilience do
 
   @impl true
   @doc """
-  Handles the support_received event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Resilience{}
-    iex> event = %{type: :support_received}
-    iex> updated_state = PrismaticTraits.Cognitive.Resilience.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Resilience)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

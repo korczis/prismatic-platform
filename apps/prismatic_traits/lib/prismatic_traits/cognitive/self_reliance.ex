@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.SelfReliance do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.SelfReliance{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.SelfReliance.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.SelfReliance)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,11 +120,11 @@ defmodule PrismaticTraits.Cognitive.SelfReliance do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.75)
     _problem_solving = Map.get(state, :problem_solving, 0.8)
-    confidence_in_abilities = Map.get(state, :confidence_in_abilities, 0.85)
+    _confidence_in_abilities = Map.get(state, :confidence_in_abilities, 0.85)
     _autonomous_thinking = Map.get(state, :autonomous_thinking, 0.78)
-    resilience = Map.get(state, :resilience, 0.8)
+    _resilience = Map.get(state, :resilience, 0.8)
 
     """
     Express self-reliance by focusing on the strength of personal judgment and resilience.

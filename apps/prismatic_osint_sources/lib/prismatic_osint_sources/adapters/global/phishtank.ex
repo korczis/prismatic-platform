@@ -49,18 +49,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PhishTank do
 
   @impl true
   @spec init(keyword()) :: {:ok, state()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticOsintSources.Adapters.Global.PhishTank.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PhishTank.init([])
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PhishTank.init([])
-    result
-  """
   def init(opts) do
     api_key = Keyword.get(opts, :api_key) || System.get_env("PHISHTANK_API_KEY")
 
@@ -74,18 +62,6 @@ defmodule PrismaticOsintSources.Adapters.Global.PhishTank do
 
   @impl true
   @spec run(String.t() | map(), state()) :: {:ok, [Finding.t()]} | {:error, term()}
-  @doc """
-  Executes run.
-
-    iex> PrismaticOsintSources.Adapters.Global.PhishTank.run(arg_1, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PhishTank.run(arg_2, %{})
-    result
-
-    iex> PrismaticOsintSources.Adapters.Global.PhishTank.run(arg_3, %{})
-    result
-  """
   def run(subject, state) do
     start_time = System.monotonic_time()
 

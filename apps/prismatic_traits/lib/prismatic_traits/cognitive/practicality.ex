@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Practicality do
   This trait reflects a tendency toward problem-solving, efficiency, and logical reasoning and influences decision-making processes, task execution, and response to complex challenges.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `logical_reasoning` - Logical reasoning (0.0 to 1.0)
-  - `task_management` - Task management (0.0 to 1.0)
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `goal_orientation` - Goal orientation (0.0 to 1.0)Practicality represents a focus on tangible results and efficient problem-solving. Individuals with this trait prefer clear, structured approaches and value real-world applications over theoretical considerations. This trait influences decision-making by prioritizing logical outcomes and practical benefits.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,10 +78,10 @@ defmodule PrismaticTraits.Cognitive.Practicality do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.7)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.7)
     _task_management = Map.get(state, :task_management, 0.6)
     _decision_making = Map.get(state, :decision_making, 0.6)
-    problem_solving = Map.get(state, :problem_solving, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.8)
     _goal_orientation = Map.get(state, :goal_orientation, 0.5)
 
     """

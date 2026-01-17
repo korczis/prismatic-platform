@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.EmotionalDetachment do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.EmotionalDetachment{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.EmotionalDetachment.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalDetachment)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

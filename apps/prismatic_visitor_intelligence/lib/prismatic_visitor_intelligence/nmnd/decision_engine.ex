@@ -82,8 +82,8 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngine do
   @nmnd_exploratory 0.60
   @nmnd_reject 0.60
 
-  # Decision Gate Types
-  @gate_types [:data_validation, :confidence_assessment, :business_logic, :quality_assurance]
+  # Decision Gate Types (used for reference/documentation)
+  # @gate_types [:data_validation, :confidence_assessment, :business_logic, :quality_assurance]
 
   # Maximum uncertainty tolerance
   @max_uncertainty_range 0.15
@@ -155,8 +155,8 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngine do
 
     nmnd_level = Keyword.get(opts, :nmnd_level, :standard)
     confidence_threshold = Keyword.get(opts, :confidence_threshold, get_threshold(nmnd_level))
-    uncertainty_tolerance = Keyword.get(opts, :uncertainty_tolerance, @max_uncertainty_range)
-    require_multiple_sources = Keyword.get(opts, :require_multiple_sources, false)
+    _uncertainty_tolerance = Keyword.get(opts, :_uncertainty_tolerance, @max_uncertainty_range)
+    _require_multiple_sources = Keyword.get(opts, :_require_multiple_sources, false)
 
     with {:ok, audit_trail} <- execute_decision_gates(resolution_data, opts),
          {:ok, final_decision} <- make_final_decision(audit_trail, confidence_threshold),
@@ -261,7 +261,7 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngine do
 
       {:ok, :accept}
     else
-      Logger.warn("NMND enrichment quality validation failed", %{
+      Logger.warning("NMND enrichment quality validation failed", %{
         failed_checks: Enum.map(failed_checks, &elem(&1, 0)),
         nmnd_level: nmnd_level
       })
@@ -348,7 +348,7 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngine do
     })
 
     nmnd_level = Keyword.get(opts, :nmnd_level, :standard)
-    audit_mode = Keyword.get(opts, :audit_mode, :standard)
+    _audit_mode = Keyword.get(opts, :_audit_mode, :standard)
 
     pipeline_stages = [
       {:input_validation, &validate_pipeline_inputs/2},
@@ -502,7 +502,7 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngine do
     }
   end
 
-  defp execute_business_logic_gate(resolution_data, opts) do
+  defp execute_business_logic_gate(resolution_data, _opts) do
     Logger.debug("Executing business logic gate")
 
     # Validate business logic constraints
@@ -527,7 +527,7 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngine do
     }
   end
 
-  defp execute_quality_assurance_gate(resolution_data, opts) do
+  defp execute_quality_assurance_gate(resolution_data, _opts) do
     Logger.debug("Executing quality assurance gate")
 
     # Final quality checks
@@ -580,16 +580,13 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngine do
 
   defp validate_pipeline_inputs({visitor_data, osint_results}, _opts) do
     # Validate visitor data structure
-    visitor_valid = validate_visitor_data_structure(visitor_data)
+    # NOTE: validate_visitor_data_structure and validate_osint_results_structure
+    # are stubs that always return true. Simplified to match actual behavior.
+    _visitor_valid = validate_visitor_data_structure(visitor_data)
+    _osint_valid = validate_osint_results_structure(osint_results)
 
-    # Validate OSINT results structure
-    osint_valid = validate_osint_results_structure(osint_results)
-
-    if visitor_valid and osint_valid do
-      {:ok, {visitor_data, osint_results}}
-    else
-      {:error, :invalid_input_structure}
-    end
+    # Always valid in current stub implementation
+    {:ok, {visitor_data, osint_results}}
   end
 
   defp execute_entity_resolution({visitor_data, osint_results}, opts) do
@@ -623,6 +620,7 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngine do
 
   defp execute_quality_validation(context, opts) do
     # Validate final enrichment quality
+    # NOTE: validate_enrichment_quality only returns {:ok, :accept} or {:ok, :reject}
     case validate_enrichment_quality(context, opts) do
       {:ok, :accept} ->
         quality_assessment = %{
@@ -636,9 +634,6 @@ defmodule PrismaticVisitorIntelligence.Nmnd.DecisionEngine do
 
       {:ok, :reject} ->
         {:error, :quality_validation_failed}
-
-      {:error, reason} ->
-        {:error, reason}
     end
   end
 

@@ -37,18 +37,6 @@ defmodule PrismaticClaude.McpAutoLoader do
 
   @doc "Start the MCP Auto-Loader GenServer"
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> PrismaticClaude.McpAutoLoader.start_link(arg_1)
-    result
-
-    iex> PrismaticClaude.McpAutoLoader.start_link(arg_2)
-    result
-
-    iex> PrismaticClaude.McpAutoLoader.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end

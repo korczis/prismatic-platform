@@ -101,20 +101,6 @@ defmodule PrismaticTraits.Cognitive.DependenceOnApproval do
 
   @impl true
   @doc """
-  Handles the receive_praise event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DependenceOnApproval{}
-    iex> event = %{type: :receive_praise}
-    iex> updated_state = PrismaticTraits.Cognitive.DependenceOnApproval.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DependenceOnApproval)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -132,8 +118,8 @@ defmodule PrismaticTraits.Cognitive.DependenceOnApproval do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    approval_seeking = Map.get(state, :approval_seeking, 0.75)
-    self_esteem_fluctuation = Map.get(state, :self_esteem_fluctuation, 0.65)
+    _approval_seeking = Map.get(state, :approval_seeking, 0.75)
+    _self_esteem_fluctuation = Map.get(state, :self_esteem_fluctuation, 0.65)
     _anxiety_level = Map.get(state, :anxiety_level, 0.55)
     _social_sensitivity = Map.get(state, :social_sensitivity, 0.8)
 

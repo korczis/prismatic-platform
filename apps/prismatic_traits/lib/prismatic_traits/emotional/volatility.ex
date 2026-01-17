@@ -120,8 +120,8 @@ defmodule PrismaticTraits.Emotional.Volatility do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.8)
-    impulsivity = Map.get(state, :impulsivity, 0.7)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.8)
+    _impulsivity = Map.get(state, :impulsivity, 0.7)
 
     """
     Harness the power of emotional volatility by embracing its dynamic nature.

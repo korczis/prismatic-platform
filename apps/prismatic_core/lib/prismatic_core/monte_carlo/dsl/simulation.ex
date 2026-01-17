@@ -467,18 +467,6 @@ defmodule PrismaticCore.MonteCarlo.DSL.Simulation do
   Executes a parsed simulation configuration.
   """
   @spec execute_simulation(simulation_config()) :: simulation_result()
-  @doc """
-  Executes simulation given config.
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_simulation(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_simulation(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_simulation(%{})
-    result
-  """
   def execute_simulation(config) do
     %{
       name: name,
@@ -563,18 +551,6 @@ defmodule PrismaticCore.MonteCarlo.DSL.Simulation do
   Executes a multi-scenario comparison.
   """
   @spec execute_scenarios(map()) :: map()
-  @doc """
-  Executes scenarios given config.
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_scenarios(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_scenarios(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_scenarios(%{})
-    result
-  """
   def execute_scenarios(config) do
     %{
       name: name,
@@ -637,18 +613,6 @@ defmodule PrismaticCore.MonteCarlo.DSL.Simulation do
   Executes a sensitivity analysis workflow.
   """
   @spec execute_sensitivity(map()) :: map()
-  @doc """
-  Executes sensitivity given config.
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_sensitivity(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_sensitivity(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_sensitivity(%{})
-    result
-  """
   def execute_sensitivity(config) do
     %{
       name: name,
@@ -712,18 +676,6 @@ defmodule PrismaticCore.MonteCarlo.DSL.Simulation do
   Executes an ensemble simulation.
   """
   @spec execute_ensemble(map()) :: map()
-  @doc """
-  Executes ensemble given config.
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_ensemble(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_ensemble(%{})
-    result
-
-    iex> PrismaticCore.MonteCarlo.DSL.Simulation.execute_ensemble(%{})
-    result
-  """
   def execute_ensemble(config) do
     %{
       name: name,

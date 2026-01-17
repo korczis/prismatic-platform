@@ -48,9 +48,9 @@ defmodule PrismaticTraits.Social.Isolation do
 
   @impl true
   def prompt_instructions(state) do
-    social_interaction = Map.get(state, :social_interaction, 0.4)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
-    self_reflection = Map.get(state, :self_reflection, 0.8)
+    _social_interaction = Map.get(state, :social_interaction, 0.4)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
+    _self_reflection = Map.get(state, :self_reflection, 0.8)
 
     """
     Express isolation by focusing on introspection and maintaining personal space.

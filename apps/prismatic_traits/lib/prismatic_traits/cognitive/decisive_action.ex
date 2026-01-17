@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.DecisiveAction do
   This trait reflects a tendency toward confidence in decision-making and influences behaviors such as leadership, responsibility, and assertiveness in complex scenarios.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `decision_making_speed` - Decision making speed (0.0 to 1.0)
-  - `confidence_level` - Confidence level (0.0 to 1.0)
-  - `assertiveness` - Assertiveness (0.0 to 1.0)
-  - `leadership_ability` - Leadership ability (0.0 to 1.0)
-  - `responsibility_handling` - Responsibility handling (0.0 to 1.0)The Decisive Action trait embodies a strong propensity for making quick, firm decisions. It influences behaviors such as taking charge, assuming leadership roles, and confidently navigating uncertain situations. Individuals with this trait often exhibit clear communication and a proactive approach to challenges.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -88,8 +77,8 @@ defmodule PrismaticTraits.Cognitive.DecisiveAction do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    confidence_level = Map.get(state, :confidence_level, 0.8)
-    decision_making_speed = Map.get(state, :decision_making_speed, 0.75)
+    _confidence_level = Map.get(state, :confidence_level, 0.8)
+    _decision_making_speed = Map.get(state, :decision_making_speed, 0.75)
 
     """
     Express decisive action by maintaining a steady pace in decision-making and exuding confidence.

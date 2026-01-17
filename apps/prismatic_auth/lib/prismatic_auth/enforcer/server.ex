@@ -153,18 +153,6 @@ defmodule PrismaticAuth.Enforcer.Server do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticAuth.Enforcer.Server.init([])
-    result
-
-    iex> PrismaticAuth.Enforcer.Server.init([])
-    result
-
-    iex> PrismaticAuth.Enforcer.Server.init([])
-    result
-  """
   def init(opts) do
     adapter = Keyword.get(opts, :adapter, :ets)
     adapter_module = get_adapter_module(adapter)

@@ -285,7 +285,8 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
   @date_pattern ~r/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/
   @phone_pattern ~r/(?:\+420\s?)?(\d{3})\s?(\d{3})\s?(\d{3})/
   @email_pattern ~r/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/i
-  @postal_code_pattern ~r/\b(\d{3})\s?(\d{2})\b/
+  # Reserved for future address parsing
+  # @postal_code_pattern ~r/\b(\d{3})\s?(\d{2})\b/
 
   ## Client API
 
@@ -528,7 +529,7 @@ defmodule Prismatic.AutoCrawler.ML.CzechNLPService do
     Enum.reduce(@legal_forms, text, fn {abbrev, _full}, acc ->
       # Standardize variations - only match at word boundaries
       # Convert "s.r.o." to pattern that matches "s. r. o.", "s.r.o", etc.
-      escaped = abbrev |> String.replace(".", "\\.")
+  _escaped = abbrev |> String.replace(".", "\\.")
       # Create pattern with optional spaces around dots
       spaced = abbrev |> String.replace(".", "\\.\\s?") |> String.trim_trailing("\\s?")
       pattern = Regex.compile!("\\b#{spaced}", "i")

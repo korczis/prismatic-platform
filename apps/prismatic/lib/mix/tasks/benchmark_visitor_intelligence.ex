@@ -98,8 +98,11 @@ defmodule Mix.Tasks.Benchmark.VisitorIntelligence do
     start_supervised(Telemetry)
     # Note: Other modules are now stubs for benchmarking compatibility
 
-    # Allow initialization
-    Process.sleep(100)
+    # Allow initialization with non-blocking delay
+    receive do
+    after
+      100 -> :ok
+    end
 
     Mix.shell().info("🚀 Starting 3NL Visitor Intelligence Performance Benchmarks")
     Mix.shell().info("Components: #{get_components(opts[:component])}")

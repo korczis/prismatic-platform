@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Competitive do
   This trait reflects a tendency toward ambition, determination, and a challenge-oriented mindset, influencing behaviors such as striving for excellence and responding proactively to competitive environments.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `goal_setting` - Goal setting (0.0 to 1.0)
-  - `performance_motivation` - Performance motivation (0.0 to 1.0)
-  - `competitive_edge` - Competitive edge (0.0 to 1.0)
-  - `risk_taking` - Risk taking (0.0 to 1.0)
-  - `strategic_planning` - Strategic planning (0.0 to 1.0)The competitive trait is characterized by a strong desire to achieve and outperform others. Individuals with this trait often set high standards for themselves and are driven by goals and challenges. Their thinking patterns are strategic, often focused on how to gain an advantage or improve efficiency, and their communication style tends to be assertive and results-oriented.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,9 +78,9 @@ defmodule PrismaticTraits.Cognitive.Competitive do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.85)
-    performance_motivation = Map.get(state, :performance_motivation, 0.9)
-    competitive_edge = Map.get(state, :competitive_edge, 0.8)
+    _goal_setting = Map.get(state, :goal_setting, 0.85)
+    _performance_motivation = Map.get(state, :performance_motivation, 0.9)
+    _competitive_edge = Map.get(state, :competitive_edge, 0.8)
     _risk_taking = Map.get(state, :risk_taking, 0.75)
     _strategic_planning = Map.get(state, :strategic_planning, 0.8)
 

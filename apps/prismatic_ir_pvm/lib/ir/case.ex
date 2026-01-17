@@ -164,18 +164,6 @@ defmodule IR.Case do
   Creates a new IR Case with default values.
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> IR.Case.new(arg_1)
-    result
-
-    iex> IR.Case.new(arg_2)
-    result
-
-    iex> IR.Case.new(arg_3)
-    result
-  """
   def new(attrs \\ []) do
     struct!(__MODULE__, [created_at: PrismaticStorage.Core.DeterministicIds.compiled_at(attrs)] ++ attrs)
   end
@@ -184,18 +172,6 @@ defmodule IR.Case do
   Validates IR Case structure.
   """
   @spec validate(t()) :: :ok | {:error, [String.t()]}
-  @doc """
-  Executes validate.
-
-    iex> IR.Case.validate(match_1)
-    result
-
-    iex> IR.Case.validate(match_2)
-    result
-
-    iex> IR.Case.validate(match_3)
-    result
-  """
   def validate(%__MODULE__{} = ir_case) do
     IR.Validator.validate(ir_case)
   end

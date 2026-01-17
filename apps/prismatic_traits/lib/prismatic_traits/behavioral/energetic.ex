@@ -127,8 +127,8 @@ defmodule PrismaticTraits.Behavioral.Energetic do
 
   @impl true
   def prompt_instructions(state) do
-    engagement_level = Map.get(state, :engagement_level, 0.7)
-    enthusiasm_expression = Map.get(state, :enthusiasm_expression, 0.75)
+    _engagement_level = Map.get(state, :engagement_level, 0.7)
+    _enthusiasm_expression = Map.get(state, :enthusiasm_expression, 0.75)
 
     """
     Express energetic behavior by focusing on vibrant and dynamic expressions.

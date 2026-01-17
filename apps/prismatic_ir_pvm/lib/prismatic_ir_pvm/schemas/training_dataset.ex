@@ -120,18 +120,6 @@ defmodule PrismaticIrPvm.Schemas.TrainingDataset do
   - `metadata`
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticIrPvm.Schemas.TrainingDataset.changeset(arg_1, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.TrainingDataset.changeset(arg_2, %{})
-    result
-
-    iex> PrismaticIrPvm.Schemas.TrainingDataset.changeset(arg_3, %{})
-    result
-  """
   def changeset(dataset, attrs) do
     dataset
     |> cast(attrs, [
@@ -176,18 +164,6 @@ defmodule PrismaticIrPvm.Schemas.TrainingDataset do
   Adds a session to the dataset.
   """
   @spec add_session_changeset(t(), String.t(), map(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Adds session changeset given dataset and given session id and given features and given labels.
-
-    iex> PrismaticIrPvm.Schemas.TrainingDataset.add_session_changeset(arg_1, "id_1", arg_1, arg_1)
-    result
-
-    iex> PrismaticIrPvm.Schemas.TrainingDataset.add_session_changeset(arg_2, "id_2", arg_2, arg_2)
-    result
-
-    iex> PrismaticIrPvm.Schemas.TrainingDataset.add_session_changeset(arg_3, "id_3", arg_3, arg_3)
-    result
-  """
   def add_session_changeset(dataset, session_id, features, labels) do
     current_session_ids = dataset.session_ids || []
     current_features = dataset.feature_data || []

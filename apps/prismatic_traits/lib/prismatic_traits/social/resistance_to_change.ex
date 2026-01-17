@@ -46,9 +46,9 @@ defmodule PrismaticTraits.Social.ResistanceToChange do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.75)
     _risk_assessment = Map.get(state, :risk_assessment, 0.8)
-    innovation_openness = Map.get(state, :innovation_openness, 0.5)
+    _innovation_openness = Map.get(state, :innovation_openness, 0.5)
     _routine_preference = Map.get(state, :routine_preference, 0.85)
     _adaptation_ability = Map.get(state, :adaptation_ability, 0.6)
 

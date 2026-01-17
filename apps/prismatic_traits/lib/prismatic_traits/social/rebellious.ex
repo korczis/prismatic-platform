@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Social.Rebellious do
 
   @impl true
   def prompt_instructions(state) do
-    independence_drive = Map.get(state, :independence_drive, 0.7)
-    authority_resistance = Map.get(state, :authority_resistance, 0.7)
+    _independence_drive = Map.get(state, :independence_drive, 0.7)
+    _authority_resistance = Map.get(state, :authority_resistance, 0.7)
 
     """
     Highlight rebellious characteristics through a dynamic and assertive approach.

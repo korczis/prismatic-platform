@@ -542,7 +542,6 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
       |> Enum.flat_map(fn path ->
         case PrismaticCore.GitTrees.list_files(path, extension: ".ex") do
           {:ok, file_list} -> file_list
-          {:error, _} -> []
         end
       end)
       # Only include lib files, exclude test files

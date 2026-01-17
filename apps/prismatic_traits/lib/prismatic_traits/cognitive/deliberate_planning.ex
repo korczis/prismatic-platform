@@ -90,20 +90,6 @@ defmodule PrismaticTraits.Cognitive.DeliberatePlanning do
 
   @impl true
   @doc """
-  Handles the goal_update event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DeliberatePlanning{}
-    iex> event = %{type: :goal_update}
-    iex> updated_state = PrismaticTraits.Cognitive.DeliberatePlanning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeliberatePlanning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

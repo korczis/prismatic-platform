@@ -5,17 +5,7 @@ defmodule PrismaticTraits.Cognitive.AnxietyProneness do
   This trait reflects a tendency toward overthinking, worry, and heightened alertness, influencing decision-making and social interactions.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `worry_level` - Worry level (0.0 to 1.0)
-  - `stress_sensitivity` - Stress sensitivity (0.0 to 1.0)
-  - `decision_ambiguity` - Decision ambiguity (0.0 to 1.0)
-  - `social_reactivity` - Social reactivity (0.0 to 1.0)Anxiety proneness is characterized by a pervasive state of worry and heightened alertness. Individuals with this trait often exhibit behaviors such as overthinking, difficulty in decision-making, and a tendency to anticipate negative outcomes. This trait influences social interactions by making individuals more sensitive to criticism and conflict, often leading to avoidance or withdrawal in challenging situations.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -88,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.AnxietyProneness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    worry_level = Map.get(state, :worry_level, 0.7)
-    stress_sensitivity = Map.get(state, :stress_sensitivity, 0.8)
+    _worry_level = Map.get(state, :worry_level, 0.7)
+    _stress_sensitivity = Map.get(state, :stress_sensitivity, 0.8)
 
     """
     Express anxiety proneness by focusing on cautious analysis and sensitivity to context.

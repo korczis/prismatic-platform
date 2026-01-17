@@ -101,20 +101,6 @@ defmodule PrismaticTraits.Cognitive.OptimisticOutlook do
 
   @impl true
   @doc """
-  Handles the received_positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.OptimisticOutlook{}
-    iex> event = %{type: :received_positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.OptimisticOutlook.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.OptimisticOutlook)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

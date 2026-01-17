@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Emotional.Introspection do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_awareness = Map.get(state, :emotional_awareness, 0.7)
-    reflective_thinking = Map.get(state, :reflective_thinking, 0.8)
+    _emotional_awareness = Map.get(state, :emotional_awareness, 0.7)
+    _reflective_thinking = Map.get(state, :reflective_thinking, 0.8)
 
     """
     Embrace introspection by focusing on your inner experiences and thoughts.

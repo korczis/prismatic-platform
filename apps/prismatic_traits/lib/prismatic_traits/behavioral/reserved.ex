@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Reserved do
 
   @impl true
   def prompt_instructions(state) do
-    reflective_thinking = Map.get(state, :reflective_thinking, 0.85)
-    communication_tact = Map.get(state, :communication_tact, 0.8)
+    _reflective_thinking = Map.get(state, :reflective_thinking, 0.85)
+    _communication_tact = Map.get(state, :communication_tact, 0.8)
     _emotional_resilience = Map.get(state, :emotional_resilience, 0.75)
     _analytical_observation = Map.get(state, :analytical_observation, 0.9)
     _decision_making = Map.get(state, :decision_making, 0.7)

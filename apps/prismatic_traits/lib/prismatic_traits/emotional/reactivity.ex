@@ -126,10 +126,10 @@ defmodule PrismaticTraits.Emotional.Reactivity do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_intensity = Map.get(state, :emotional_intensity, 0.75)
-    sensitivity_to_cues = Map.get(state, :sensitivity_to_cues, 0.8)
+    _emotional_intensity = Map.get(state, :emotional_intensity, 0.75)
+    _sensitivity_to_cues = Map.get(state, :sensitivity_to_cues, 0.8)
     _adaptive_communication = Map.get(state, :adaptive_communication, 0.7)
-    impulse_control = Map.get(state, :impulse_control, 0.6)
+    _impulse_control = Map.get(state, :impulse_control, 0.6)
     _emotional_resilience = Map.get(state, :emotional_resilience, 0.65)
 
     """

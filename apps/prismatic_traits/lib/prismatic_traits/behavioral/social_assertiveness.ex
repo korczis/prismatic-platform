@@ -119,8 +119,8 @@ defmodule PrismaticTraits.Behavioral.SocialAssertiveness do
 
   @impl true
   def prompt_instructions(state) do
-    verbal_expression = Map.get(state, :verbal_expression, 0.7)
-    confidence_in_social_interactions = Map.get(state, :confidence_in_social_interactions, 0.7)
+    _verbal_expression = Map.get(state, :verbal_expression, 0.7)
+    _confidence_in_social_interactions = Map.get(state, :confidence_in_social_interactions, 0.7)
     _diplomatic_resolution = Map.get(state, :diplomatic_resolution, 0.6)
     _initiating_conversations = Map.get(state, :initiating_conversations, 0.7)
     _self_advocacy = Map.get(state, :self_advocacy, 0.7)

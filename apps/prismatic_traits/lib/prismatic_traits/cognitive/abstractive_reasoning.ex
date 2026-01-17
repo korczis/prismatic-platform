@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.AbstractiveReasoning do
 
   @impl true
   @doc """
-  Handles the complex_task event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AbstractiveReasoning{}
-    iex> event = %{type: :complex_task}
-    iex> updated_state = PrismaticTraits.Cognitive.AbstractiveReasoning.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AbstractiveReasoning)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

@@ -93,20 +93,6 @@ defmodule PrismaticTraits.Cognitive.DeepProcessing do
 
   @impl true
   @doc """
-  Handles the insightful_discussion event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DeepProcessing{}
-    iex> event = %{type: :insightful_discussion}
-    iex> updated_state = PrismaticTraits.Cognitive.DeepProcessing.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DeepProcessing)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -124,8 +110,8 @@ defmodule PrismaticTraits.Cognitive.DeepProcessing do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    analytical_skills = Map.get(state, :analytical_skills, 0.85)
-    decision_making = Map.get(state, :decision_making, 0.75)
+    _analytical_skills = Map.get(state, :analytical_skills, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.75)
 
     """
     Express deep_processing by focusing on abstract concepts and patterns.

@@ -3,6 +3,7 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookControllerTest do
   Tests for the CreditWebhookController, demonstrating idempotency handling.
   """
   use PrismaticWeb.ConnCase
+
   import Mox
 
   alias Prismatic.LedgerIntegration
@@ -22,7 +23,7 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookControllerTest do
         "amount_cents" => 3999,
         "currency" => "USD",
         "provider" => "dodo",
-        "timestamp" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "timestamp" => DateTime.to_iso8601(DateTime.utc_now()),
         "metadata" => %{
           "customer_email" => "test@example.com",
           "package_id" => "pro"
@@ -68,7 +69,8 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookControllerTest do
         amount: Decimal.new("39.99"),
         type: :credit_purchase,
         idempotency_key: payload["provider_event_id"],
-        inserted_at: DateTime.utc_now() |> DateTime.add(-120, :second)  # 2 minutes ago
+        # 2 minutes ago
+        inserted_at: DateTime.add(DateTime.utc_now(), -120, :second)
       }
 
       # First webhook delivery
@@ -193,7 +195,8 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookControllerTest do
       # Second call with same provider_event_id returns existing transaction
       # No new transaction created due to unique constraint on idempotency_key
 
-      assert true  # Placeholder for documentation test
+      # Placeholder for documentation test
+      assert true
     end
   end
 end

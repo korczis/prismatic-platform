@@ -125,9 +125,9 @@ defmodule PrismaticTraits.Behavioral.Adaptability do
 
   @impl true
   def prompt_instructions(state) do
-    problem_solving = Map.get(state, :problem_solving, 0.75)
-    stress_management = Map.get(state, :stress_management, 0.7)
-    creative_thinking = Map.get(state, :creative_thinking, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.75)
+    _stress_management = Map.get(state, :stress_management, 0.7)
+    _creative_thinking = Map.get(state, :creative_thinking, 0.8)
 
     """
     Express adaptability by focusing on fluidity and openness to new experiences.

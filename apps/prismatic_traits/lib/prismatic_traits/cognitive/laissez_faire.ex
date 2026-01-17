@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.LaissezFaire do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.LaissezFaire{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.LaissezFaire.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.LaissezFaire)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

@@ -121,10 +121,10 @@ defmodule PrismaticTraits.Social.CollaborativeTeamwork do
 
   @impl true
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.8)
-    problem_solving = Map.get(state, :problem_solving, 0.75)
-    empathy = Map.get(state, :empathy, 0.85)
-    communication_effectiveness = Map.get(state, :communication_effectiveness, 0.8)
+    _active_listening = Map.get(state, :active_listening, 0.8)
+    _problem_solving = Map.get(state, :problem_solving, 0.75)
+    _empathy = Map.get(state, :empathy, 0.85)
+    _communication_effectiveness = Map.get(state, :communication_effectiveness, 0.8)
 
     """
     Express collaborative teamwork by utilizing collective strengths and fostering a supportive team environment.

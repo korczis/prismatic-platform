@@ -8,7 +8,8 @@ defmodule PrismaticModalities.NonverbalCommunication.EnergyLevelDisplay do
   Driving Traits: energy_level, enthusiasm, engagement
   """
 
-  use PrismaticModalities.ModalityBehaviour
+  use PrismaticModalities.ModalityBehaviour,
+    category: :lib
 
   @impl true
   def name, do: "Energy Level Display"
@@ -28,18 +29,6 @@ defmodule PrismaticModalities.NonverbalCommunication.EnergyLevelDisplay do
 
   @impl true
   @spec translate_traits(term(), String.t()) :: term()
-  @doc """
-  Executes translate traits.
-
-    iex> PrismaticModalities.NonverbalCommunication.EnergyLevelDisplay.translate_traits(arg_1, arg_1)
-    result
-
-    iex> PrismaticModalities.NonverbalCommunication.EnergyLevelDisplay.translate_traits(arg_2, arg_2)
-    result
-
-    iex> PrismaticModalities.NonverbalCommunication.EnergyLevelDisplay.translate_traits(arg_3, arg_3)
-    result
-  """
   def translate_traits(trait_profile, context) do
     base_level = calculate_weighted_traits(trait_profile)
     apply_context_modifier(base_level, context)

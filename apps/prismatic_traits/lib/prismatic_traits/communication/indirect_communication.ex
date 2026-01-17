@@ -124,9 +124,9 @@ defmodule PrismaticTraits.Communication.IndirectCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    subtlety = Map.get(state, :subtlety, 0.7)
+    _subtlety = Map.get(state, :subtlety, 0.7)
     _empathy = Map.get(state, :empathy, 0.7)
-    diplomacy = Map.get(state, :diplomacy, 0.7)
+    _diplomacy = Map.get(state, :diplomacy, 0.7)
 
     """
     Express indirect communication by focusing on the nuances of language and behavior.

@@ -114,9 +114,9 @@ defmodule PrismaticTraits.Behavioral.CollaborativeWork do
 
   @impl true
   def prompt_instructions(state) do
-    team_dynamics = Map.get(state, :team_dynamics, 0.75)
-    communication_efficiency = Map.get(state, :communication_efficiency, 0.7)
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.65)
+    _team_dynamics = Map.get(state, :team_dynamics, 0.75)
+    _communication_efficiency = Map.get(state, :communication_efficiency, 0.7)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.65)
 
     """
     Express collaborative_work by focusing on teamwork and collective success.

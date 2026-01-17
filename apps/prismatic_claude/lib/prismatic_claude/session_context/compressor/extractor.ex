@@ -46,18 +46,6 @@ defmodule PrismaticClaude.SessionContext.Compressor.Extractor do
   - `{:error, reason}` - Extraction failure
   """
   @spec extract_critical(map()) :: {:ok, critical_facts()} | {:error, term()}
-  @doc """
-  Executes extract critical.
-
-    iex> PrismaticClaude.SessionContext.Compressor.Extractor.extract_critical(arg_1)
-    result
-
-    iex> PrismaticClaude.SessionContext.Compressor.Extractor.extract_critical(arg_2)
-    result
-
-    iex> PrismaticClaude.SessionContext.Compressor.Extractor.extract_critical(arg_3)
-    result
-  """
   def extract_critical(sections) when is_map(sections) do
     try do
       critical = %{
@@ -100,18 +88,6 @@ defmodule PrismaticClaude.SessionContext.Compressor.Extractor do
   - `{:error, reason}` - Validation failed
   """
   @spec validate_critical(critical_facts()) :: :ok | {:error, term()}
-  @doc """
-  Validates critical given critical.
-
-    iex> PrismaticClaude.SessionContext.Compressor.Extractor.validate_critical(arg_1)
-    {:ok, validated}
-
-    iex> PrismaticClaude.SessionContext.Compressor.Extractor.validate_critical(arg_2)
-    {:ok, validated}
-
-    iex> PrismaticClaude.SessionContext.Compressor.Extractor.validate_critical(arg_3)
-    {:ok, validated}
-  """
   def validate_critical(critical) when is_map(critical) do
     cond do
       !is_list(critical.decisions) ->
@@ -156,18 +132,6 @@ defmodule PrismaticClaude.SessionContext.Compressor.Extractor do
   - `{:ok, merged}` - Merged critical facts
   """
   @spec merge_critical([critical_facts()]) :: {:ok, critical_facts()}
-  @doc """
-  Executes merge critical.
-
-    iex> PrismaticClaude.SessionContext.Compressor.Extractor.merge_critical([1])
-    result
-
-    iex> PrismaticClaude.SessionContext.Compressor.Extractor.merge_critical([2])
-    result
-
-    iex> PrismaticClaude.SessionContext.Compressor.Extractor.merge_critical([3])
-    result
-  """
   def merge_critical(critical_list) when is_list(critical_list) do
     merged = %{
       decisions: critical_list |> Enum.flat_map(& &1.decisions) |> Enum.uniq(),

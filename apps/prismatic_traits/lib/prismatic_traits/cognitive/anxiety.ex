@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Anxiety do
 
   @impl true
   @doc """
-  Handles the increase_stress event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Anxiety{}
-    iex> event = %{type: :increase_stress}
-    iex> updated_state = PrismaticTraits.Cognitive.Anxiety.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Anxiety)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Anxiety do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.75)
-    decision_making = Map.get(state, :decision_making, 0.65)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.65)
 
     """
     Express anxiety with a focus on detailed analysis and cautious foresight.

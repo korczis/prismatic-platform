@@ -507,7 +507,7 @@ defmodule Hawkeye.Billing.WorkspaceSubscription do
   end
 
   # Safe plan atom conversion - only allow known plan atoms (memory safety)
-  @valid_plan_atoms ~w(starter pro business enterprise)a
+  # Valid plans: starter, pro, business, enterprise
   defp safe_plan_to_atom("starter"), do: {:ok, :starter}
   defp safe_plan_to_atom("pro"), do: {:ok, :pro}
   defp safe_plan_to_atom("business"), do: {:ok, :business}

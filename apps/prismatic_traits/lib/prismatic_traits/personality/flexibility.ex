@@ -195,11 +195,11 @@ defmodule PrismaticTraits.Personality.Flexibility do
 
   @impl true
   def prompt_instructions(state) do
-    adaptability = Map.get(state, :adaptability, 0.7)
+    _adaptability = Map.get(state, :adaptability, 0.7)
     _openness = Map.get(state, :openness, 0.75)
     _resilience = Map.get(state, :resilience, 0.8)
     _stress_tolerance = Map.get(state, :stress_tolerance, 0.65)
-    decision_flexibility = Map.get(state, :decision_flexibility, 0.7)
+    _decision_flexibility = Map.get(state, :decision_flexibility, 0.7)
 
     """
     Express flexibility by focusing on adaptive strategies and open communication.

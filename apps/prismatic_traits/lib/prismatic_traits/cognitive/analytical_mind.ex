@@ -106,20 +106,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalMind do
 
   @impl true
   @doc """
-  Handles the complex_challenge event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnalyticalMind{}
-    iex> event = %{type: :complex_challenge}
-    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalMind.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalMind)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -137,7 +123,7 @@ defmodule PrismaticTraits.Cognitive.AnalyticalMind do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.8)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.8)
 
     """
     Express analytical_mind by focusing on abstract concepts and patterns.

@@ -200,7 +200,8 @@ defmodule Prismatic.Performance.Patterns.AsyncQueue do
   Blocks until queue is empty. Use with caution.
   """
   @spec drain(atom(), timeout()) :: :ok
-  def drain(name, timeout \\ :infinity) do
+  def drain(name, timeout \\ 300_000) do
+    # Default to 5 minutes instead of :infinity for memory safety
     GenServer.call(via_tuple(name), :drain, timeout)
   end
 

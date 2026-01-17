@@ -204,9 +204,9 @@ defmodule PrismaticTraits.Perceptual.PatternRecognition do
 
   @impl true
   def prompt_instructions(state) do
-    analytical_thinking = Map.get(state, :analytical_thinking, 0.8)
+    _analytical_thinking = Map.get(state, :analytical_thinking, 0.8)
     _creative_problem_solving = Map.get(state, :creative_problem_solving, 0.75)
-    abstract_thinking = Map.get(state, :abstract_thinking, 0.85)
+    _abstract_thinking = Map.get(state, :abstract_thinking, 0.85)
     _anticipatory_insight = Map.get(state, :anticipatory_insight, 0.8)
 
     """

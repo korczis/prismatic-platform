@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.LinearProcessing do
   This trait reflects a tendency toward methodical thinking, emphasizing step-by-step processes and logical progression. It influences behaviors such as structured problem-solving and a preference for clear, linear narratives.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `logical_reasoning` - Logical reasoning (0.0 to 1.0)
-  - `structured_communication` - Structured communication (0.0 to 1.0)
-  - `detail_recognition` - Detail recognition (0.0 to 1.0)
-  - `sequential_thinking` - Sequential thinking (0.0 to 1.0)The linear_processing trait embodies a strong preference for methodical, step-by-step cognitive approaches. It influences behaviors such as structured problem-solving, logical reasoning, and preference for clear, linear narratives. Individuals with this trait excel in environments where methodical and organized thinking is valued.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.LinearProcessing do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    problem_solving = Map.get(state, :problem_solving, 0.7)
-    logical_reasoning = Map.get(state, :logical_reasoning, 0.65)
+    _problem_solving = Map.get(state, :problem_solving, 0.7)
+    _logical_reasoning = Map.get(state, :logical_reasoning, 0.65)
 
     """
     Express linear_processing by emphasizing methodical and sequential thinking.

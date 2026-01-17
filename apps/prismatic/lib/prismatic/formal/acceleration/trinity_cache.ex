@@ -37,6 +37,7 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
 
   @ets_table_l1 :trinity_cache_l1
   @ets_table_l2_embeddings :trinity_cache_l2_embeddings
+  # @l4_enabled false  # Unused - L4 cache functions not yet implemented
 
   ## Public API
 
@@ -458,19 +459,10 @@ defmodule Prismatic.Formal.Acceleration.TrinityCache do
   defp warm_cache_async(_requests), do: :ok
   defp compact_l4_cache, do: :ok
 
-  # L4 database availability check (stub until database integration ready)
-  defp check_l4_availability do
-    # TODO: Implement database availability check
-    # For now, return true to enable L4 cache
-    @l4_enabled
-  end
-
-  # L4 hit count tracking (stub until database integration ready)
-  defp increment_l4_hit_count(_key) do
-    # TODO: Implement database hit count increment
-    # For now, no-op
-    :ok
-  end
+  # NOTE: L4 database functions removed - stubs not currently used
+  # TODO: Implement when database integration ready:
+  # - __check_l4_availability/0
+  # - __increment_l4_hit_count/1
 
   # Telemetry helper (suppresses undefined module warning)
   if Code.ensure_loaded?(:telemetry) do

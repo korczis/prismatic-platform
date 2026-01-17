@@ -1,4 +1,7 @@
 defmodule PrismaticWeb.Api.V1.CreditWebhookController do
+  # Note: credit_purchase!/5 call signature needs updating to match LedgerIntegration API
+  @compile {:no_warn_undefined, [{Sparkline.Billing.LedgerIntegration, :credit_purchase!, 5}]}
+
   @moduledoc """
   Webhook controller for credit purchase events from payment providers.
 
@@ -30,7 +33,7 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
 
   action_fallback PrismaticWeb.FallbackController
 
-  tags ["Webhooks"]
+  tags(["Webhooks"])
 
   # Package mapping configuration
   @package_mapping %{
@@ -137,7 +140,7 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
     })
   end
 
-  operation :credits,
+  operation(:credits,
     summary: "Process credit purchase webhook",
     description: """
     Processes webhook events from payment providers when credit purchases are completed.
@@ -177,6 +180,7 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
       400 => {"Invalid request or signature", "application/json", %Schema{type: :object}},
       500 => {"Internal server error", "application/json", %Schema{type: :object}}
     }
+  )
 
   @doc """
   Processes credit purchase webhook events from payment providers.
@@ -220,26 +224,29 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
     with :ok <- verify_signature(conn, params),
          {:ok, validated_params} <- validate_params(params),
          {:ok, transaction} <- process_credit_purchase(validated_params) do
-
       # Check if this was a duplicate by comparing timestamps
       # If the transaction timestamp is significantly older than the webhook timestamp,
       # it's likely a duplicate webhook delivery
-      is_duplicate = case validated_params do
-        %{timestamp: webhook_time} ->
-          # Parse webhook timestamp
-          {:ok, webhook_dt, _} = DateTime.from_iso8601(webhook_time)
-          # If transaction was created more than 1 minute before webhook timestamp, likely duplicate
-          DateTime.diff(webhook_dt, transaction.inserted_at) > 60
-        _ ->
-          false
-      end
+      is_duplicate =
+        case validated_params do
+          %{timestamp: webhook_time} ->
+            # Parse webhook timestamp
+            {:ok, webhook_dt, _} = DateTime.from_iso8601(webhook_time)
+            # If transaction was created more than 1 minute before webhook timestamp, likely duplicate
+            DateTime.diff(webhook_dt, transaction.inserted_at) > 60
+
+          _ ->
+            false
+        end
 
       status = if is_duplicate, do: "duplicate", else: "success"
-      message = if is_duplicate do
-        "Webhook already processed (idempotent response)"
-      else
-        "Credits successfully added to workspace"
-      end
+
+      message =
+        if is_duplicate do
+          "Webhook already processed (idempotent response)"
+        else
+          "Credits successfully added to workspace"
+        end
 
       json(conn, %{
         status: status,
@@ -249,18 +256,21 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
     else
       {:error, :invalid_signature} ->
         Logger.warning("Invalid webhook signature from #{get_provider(conn)}")
+
         conn
         |> put_status(:bad_request)
         |> json(%{error: "Invalid webhook signature"})
 
       {:error, :validation, errors} ->
         Logger.warning("Invalid webhook payload: #{inspect(errors)}")
+
         conn
         |> put_status(:bad_request)
         |> json(%{error: "Invalid webhook payload", details: errors})
 
       {:error, reason} ->
         Logger.error("Failed to process credit webhook: #{inspect(reason)}")
+
         conn
         |> put_status(:internal_server_error)
         |> json(%{error: "Failed to process webhook", details: inspect(reason)})
@@ -295,7 +305,7 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
   def simplified(conn, params) do
     # TODO: Implement actual webhook signature verification
     # For now, check if signature header exists and return specific error if missing
-    signature = get_req_header(conn, "x-webhook-signature") |> List.first()
+    signature = conn |> get_req_header("x-webhook-signature") |> List.first()
 
     if is_nil(signature) do
       conn
@@ -305,23 +315,24 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
       with {:ok, validated} <- validate_simplified_params(params),
            {:ok, plan_atom} <- map_package_to_plan(validated.package_id),
            {:ok, result} <- process_simplified_purchase(validated, plan_atom) do
-
         # Check if this was a duplicate (idempotency handling)
         status = if result[:duplicate], do: "duplicate", else: "success"
 
         # Return appropriate response based on status
-        response = case status do
-          "duplicate" ->
-            %{
-              status: "duplicate",
-              message: "Webhook already processed (idempotent response)",
-              credits: result.credits_added
-            }
-          _ ->
-            %{
-              credits: result.credits_added
-            }
-        end
+        response =
+          case status do
+            "duplicate" ->
+              %{
+                status: "duplicate",
+                message: "Webhook already processed (idempotent response)",
+                credits: result.credits_added
+              }
+
+            _ ->
+              %{
+                credits: result.credits_added
+              }
+          end
 
         json(conn, response)
       else
@@ -343,6 +354,7 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
 
         {:error, reason} ->
           Logger.error("Failed to process simplified webhook: #{inspect(reason)}")
+
           conn
           |> put_status(:internal_server_error)
           |> json(%{error: "Processing failed"})
@@ -401,25 +413,26 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
          {:ok, workspace_id} <- parse_uuid(params["workspace_id"]),
          {:ok, credits} <- parse_integer(params["credits"]),
          {:ok, amount_cents} <- parse_integer(params["amount_cents"]) do
-
-      {:ok, %{
-        provider_event_id: params["provider_event_id"],
-        workspace_id: workspace_id,
-        credits: credits,
-        amount_cents: amount_cents,
-        currency: params["currency"],
-        provider: params["provider"],
-        timestamp: params["timestamp"],
-        metadata: params["metadata"] || %{}
-      }}
+      {:ok,
+       %{
+         provider_event_id: params["provider_event_id"],
+         workspace_id: workspace_id,
+         credits: credits,
+         amount_cents: amount_cents,
+         currency: params["currency"],
+         provider: params["provider"],
+         timestamp: params["timestamp"],
+         metadata: params["metadata"] || %{}
+       }}
     end
   end
 
   # Check all required fields are present
   defp check_required_fields(params, required_fields) do
-    missing_fields = Enum.filter(required_fields, fn field ->
-      is_nil(params[field]) || params[field] == ""
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        is_nil(params[field]) || params[field] == ""
+      end)
 
     if Enum.empty?(missing_fields) do
       :ok
@@ -435,30 +448,33 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
       :error -> {:error, :validation, %{invalid_uuid: uuid_string}}
     end
   end
+
   defp parse_uuid(_), do: {:error, :validation, %{invalid_field: "workspace_id must be a string"}}
 
   # Parse integer
   defp parse_integer(value) when is_integer(value), do: {:ok, value}
+
   defp parse_integer(value) when is_binary(value) do
     case Integer.parse(value) do
       {int, ""} -> {:ok, int}
       _ -> {:error, :validation, %{invalid_integer: value}}
     end
   end
+
   defp parse_integer(value), do: {:error, :validation, %{invalid_integer: value}}
 
   # Process the credit purchase using LedgerIntegration
   defp process_credit_purchase(%{
-    provider_event_id: event_id,
-    workspace_id: workspace_id,
-    credits: credits,
-    amount_cents: amount_cents,
-    currency: currency,
-    provider: provider,
-    metadata: metadata
-  }) do
+         provider_event_id: event_id,
+         workspace_id: workspace_id,
+         credits: credits,
+         amount_cents: amount_cents,
+         currency: currency,
+         provider: provider,
+         metadata: metadata
+       }) do
     # Convert amount from cents to decimal (e.g., 3999 cents = 39.99)
-    amount = Decimal.new(amount_cents) |> Decimal.div(100)
+    amount = amount_cents |> Decimal.new() |> Decimal.div(100)
 
     # Build description from metadata
     description = build_description(provider, credits, metadata)
@@ -468,11 +484,12 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
     # to prevent duplicate processing of webhook events
     opts = [
       idempotency_key: event_id,
-      metadata: Map.merge(metadata, %{
-        "provider" => provider,
-        "currency" => currency,
-        "webhook_processed_at" => DateTime.utc_now() |> DateTime.to_iso8601()
-      })
+      metadata:
+        Map.merge(metadata, %{
+          "provider" => provider,
+          "currency" => currency,
+          "webhook_processed_at" => DateTime.to_iso8601(DateTime.utc_now())
+        })
     ]
 
     # Call LedgerIntegration.credit_purchase!/4
@@ -480,13 +497,15 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
     # 1. Create a new transaction if this is the first time processing this event_id
     # 2. Return the existing transaction if this event_id was already processed (idempotency)
     try do
-      transaction = LedgerIntegration.credit_purchase!(
-        workspace_id,
-        credits,
-        amount,
-        description,
-        opts
-      )
+      transaction =
+        LedgerIntegration.credit_purchase!(
+          workspace_id,
+          credits,
+          amount,
+          description,
+          opts
+        )
+
       {:ok, transaction}
     rescue
       e ->
@@ -503,12 +522,12 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
 
   # Get provider from header
   defp get_provider(conn) do
-    get_req_header(conn, "x-webhook-provider") |> List.first()
+    conn |> get_req_header("x-webhook-provider") |> List.first()
   end
 
   # Get signature from header
   defp get_signature(conn) do
-    get_req_header(conn, "x-webhook-signature") |> List.first()
+    conn |> get_req_header("x-webhook-signature") |> List.first()
   end
 
   # Validate simplified webhook parameters
@@ -517,12 +536,12 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
 
     with :ok <- check_required_fields(params, required_fields),
          {:ok, workspace_id} <- parse_uuid(params["workspace_id"]) do
-
-      {:ok, %{
-        package_id: params["package_id"],
-        workspace_id: workspace_id,
-        provider_event_id: params["provider_event_id"]
-      }}
+      {:ok,
+       %{
+         package_id: params["package_id"],
+         workspace_id: workspace_id,
+         provider_event_id: params["provider_event_id"]
+       }}
     end
   end
 
@@ -536,13 +555,9 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
 
   # Process simplified credit purchase with idempotency
   defp process_simplified_purchase(
-    %{
-      package_id: _package_id,
-      workspace_id: workspace_id,
-      provider_event_id: event_id
-    },
-    plan_atom
-  ) do
+         %{package_id: _package_id, workspace_id: workspace_id, provider_event_id: event_id},
+         plan_atom
+       ) do
     # Use provider_event_id as idempotency key to prevent duplicate processing
     opts = [
       idempotency_key: event_id,
@@ -552,12 +567,14 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
     try do
       # Call LedgerIntegration.credit_purchase!/4 with plan atom
       # This will either create a new transaction or return existing one (idempotency)
-      result = LedgerIntegration.credit_purchase!(
-        workspace_id,
-        plan_atom,
-        event_id,  # Using event_id as payment_id
-        opts
-      )
+      result =
+        LedgerIntegration.credit_purchase!(
+          workspace_id,
+          plan_atom,
+          # Using event_id as payment_id
+          event_id,
+          opts
+        )
 
       # Check if transaction already existed (duplicate webhook)
       # LedgerIntegration should handle idempotency internally
@@ -571,7 +588,7 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
 
         {:ok, transaction} when is_map(transaction) ->
           # Handle if it returns a transaction struct
-          credits = Map.get(transaction, :credits_added, transaction.credits)
+          credits = Map.get(transaction, :credits_added, Map.get(transaction, :credits, 0))
           is_duplicate = check_duplicate_transaction(transaction)
           {:ok, %{credits_added: Decimal.to_integer(credits), duplicate: is_duplicate}}
 
@@ -580,7 +597,7 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
           {:ok, %{credits_added: 0, duplicate: false}}
       end
     rescue
-      e in Ecto.ConstraintError ->
+      _e in Ecto.ConstraintError ->
         # Handle unique constraint violation on idempotency_key
         # This means the transaction was already processed
         Logger.info("Duplicate webhook detected for event_id: #{event_id}")
@@ -592,10 +609,12 @@ defmodule PrismaticWeb.Api.V1.CreditWebhookController do
     end
   end
 
-  # Check if transaction is a duplicate based on timestamps
-  defp check_duplicate_transaction(%{inserted_at: inserted_at}) do
-    # If transaction was created more than 1 second ago, it's likely a duplicate webhook
-    DateTime.diff(DateTime.utc_now(), inserted_at) > 1
+  # Check if transaction is a duplicate
+  # NOTE: Transaction result doesn't include inserted_at, so we use fallback
+  defp check_duplicate_transaction(transaction) do
+    case Map.get(transaction, :inserted_at) do
+      nil -> false
+      inserted_at -> DateTime.diff(DateTime.utc_now(), inserted_at) > 1
+    end
   end
-  defp check_duplicate_transaction(_), do: false
 end

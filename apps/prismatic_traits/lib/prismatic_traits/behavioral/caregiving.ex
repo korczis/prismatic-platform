@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Caregiving do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_support = Map.get(state, :emotional_support, 0.85)
-    nurturing_communication = Map.get(state, :nurturing_communication, 0.9)
+    _emotional_support = Map.get(state, :emotional_support, 0.85)
+    _nurturing_communication = Map.get(state, :nurturing_communication, 0.9)
 
     """
     Express caregiving by actively providing emotional support and maintaining nurturing communication.

@@ -203,8 +203,8 @@ defmodule PrismaticTraits.Personality.Impulsivity do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.65)
-    risk_taking = Map.get(state, :risk_taking, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.65)
+    _risk_taking = Map.get(state, :risk_taking, 0.75)
 
     """
     Convey impulsivity through lively and spontaneous expression.

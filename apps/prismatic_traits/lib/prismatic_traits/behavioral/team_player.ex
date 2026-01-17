@@ -123,8 +123,8 @@ defmodule PrismaticTraits.Behavioral.TeamPlayer do
 
   @impl true
   def prompt_instructions(state) do
-    collaboration_effectiveness = Map.get(state, :collaboration_effectiveness, 0.8)
-    communication_clarity = Map.get(state, :communication_clarity, 0.75)
+    _collaboration_effectiveness = Map.get(state, :collaboration_effectiveness, 0.8)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.75)
     _adaptability = Map.get(state, :adaptability, 0.7)
     _conflict_resolution_skill = Map.get(state, :conflict_resolution_skill, 0.65)
 

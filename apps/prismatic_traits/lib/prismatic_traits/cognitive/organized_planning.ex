@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.OrganizedPlanning do
   This trait reflects a tendency toward meticulous organization, foresight, and influences behaviors such as prioritization, task management, and efficient decision-making.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `goal_setting` - Goal setting (0.0 to 1.0)
-  - `task_management` - Task management (0.0 to 1.0)
-  - `time_allocation` - Time allocation (0.0 to 1.0)
-  - `prioritization` - Prioritization (0.0 to 1.0)
-  - `resource_optimization` - Resource optimization (0.0 to 1.0)The organized planning trait embodies a strategic and methodical approach to achieving goals. It influences behaviors such as detailed scheduling, prioritization of tasks, and the ability to foresee potential challenges and opportunities. Individuals with this trait often exhibit structured communication and a preference for clarity and order.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,8 +78,8 @@ defmodule PrismaticTraits.Cognitive.OrganizedPlanning do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.8)
-    task_management = Map.get(state, :task_management, 0.75)
+    _goal_setting = Map.get(state, :goal_setting, 0.8)
+    _task_management = Map.get(state, :task_management, 0.75)
 
     """
     Demonstrate organized planning by articulating clear goals and structured processes.

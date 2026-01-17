@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.Objectivity do
 
   @impl true
   @doc """
-  Handles the exposure_to_new_information event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Objectivity{}
-    iex> event = %{type: :exposure_to_new_information}
-    iex> updated_state = PrismaticTraits.Cognitive.Objectivity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Objectivity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

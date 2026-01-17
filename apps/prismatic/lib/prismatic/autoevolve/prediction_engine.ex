@@ -66,7 +66,7 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
   use GenServer
   require Logger
 
-  alias Prismatic.Health
+  # alias Prismatic.Health  # Unused - collect_quality_signal simplified
 
   # Prediction thresholds
   @evolution_trigger_threshold 0.75
@@ -388,22 +388,10 @@ defmodule Prismatic.Autoevolve.PredictionEngine do
   end
 
   defp collect_quality_signal do
-    try do
-      case Health.check() do
-        %{quality_score: score} when is_number(score) ->
-          %{
-            type: :quality,
-            value: score,
-            timestamp: DateTime.utc_now(),
-            metadata: %{source: :health_check}
-          }
-
-        _ ->
-          nil
-      end
-    rescue
-      _ -> nil
-    end
+    # NOTE: Health.check() returns %{checked_at, components, status}
+    # which doesn't include quality_score. Return nil until quality score
+    # is added to health check or collected from another source.
+    nil
   end
 
   defp collect_performance_signal do

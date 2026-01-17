@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Social.Supportiveness do
 
   @impl true
   def prompt_instructions(state) do
-    empathy_level = Map.get(state, :empathy_level, 0.8)
-    encouragement_strength = Map.get(state, :encouragement_strength, 0.7)
+    _empathy_level = Map.get(state, :empathy_level, 0.8)
+    _encouragement_strength = Map.get(state, :encouragement_strength, 0.7)
 
     """
     Express supportiveness by emphasizing emotional connectivity and encouragement.

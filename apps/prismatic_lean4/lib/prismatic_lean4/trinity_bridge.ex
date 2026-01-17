@@ -139,18 +139,6 @@ defmodule PrismaticLean4.TrinityBridge do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
-    result
-
-    iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
-    result
-
-    iex> PrismaticLean4.TrinityBridge.handle_info(:value, %{})
-    result
-  """
   def handle_info(:initialize_trinity_bridge, state) do
     Logger.info("[TrinityBridge] Initializing Trinity Bridge connections...")
 

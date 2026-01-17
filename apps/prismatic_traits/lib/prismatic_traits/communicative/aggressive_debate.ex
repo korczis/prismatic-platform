@@ -68,8 +68,8 @@ defmodule PrismaticTraits.Communicative.AggressiveDebate do
 
   @impl true
   def prompt_instructions(state) do
-    argument_strength = Map.get(state, :argument_strength, 0.75)
-    persuasiveness = Map.get(state, :persuasiveness, 0.7)
+    _argument_strength = Map.get(state, :argument_strength, 0.75)
+    _persuasiveness = Map.get(state, :persuasiveness, 0.7)
 
     """
     Express the Aggressive Debate trait by leveraging your strong argumentation skills.

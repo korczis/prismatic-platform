@@ -48,8 +48,8 @@ defmodule PrismaticTraits.Behavioral.Patience do
 
   @impl true
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.75)
+    _stress_management = Map.get(state, :stress_management, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.75)
 
     """
     Demonstrate patience by maintaining calm and composure, even when challenged.

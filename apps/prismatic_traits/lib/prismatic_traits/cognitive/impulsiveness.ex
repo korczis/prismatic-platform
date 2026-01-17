@@ -101,20 +101,6 @@ defmodule PrismaticTraits.Cognitive.Impulsiveness do
 
   @impl true
   @doc """
-  Handles the opportunity_presented event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Impulsiveness{}
-    iex> event = %{type: :opportunity_presented}
-    iex> updated_state = PrismaticTraits.Cognitive.Impulsiveness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Impulsiveness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -132,8 +118,8 @@ defmodule PrismaticTraits.Cognitive.Impulsiveness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
-    emotional_reactivity = Map.get(state, :emotional_reactivity, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.7)
+    _emotional_reactivity = Map.get(state, :emotional_reactivity, 0.8)
     _risk_assessment = Map.get(state, :risk_assessment, 0.6)
 
     """

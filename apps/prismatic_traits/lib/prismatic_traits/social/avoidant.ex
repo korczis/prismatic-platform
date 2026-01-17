@@ -121,9 +121,9 @@ defmodule PrismaticTraits.Social.Avoidant do
 
   @impl true
   def prompt_instructions(state) do
-    social_anxiety = Map.get(state, :social_anxiety, 0.8)
-    communication_avoidance = Map.get(state, :communication_avoidance, 0.75)
-    solitude_preference = Map.get(state, :solitude_preference, 0.85)
+    _social_anxiety = Map.get(state, :social_anxiety, 0.8)
+    _communication_avoidance = Map.get(state, :communication_avoidance, 0.75)
+    _solitude_preference = Map.get(state, :solitude_preference, 0.85)
 
     """
     Express the Avoidant trait with an emphasis on withdrawal and minimal engagement.

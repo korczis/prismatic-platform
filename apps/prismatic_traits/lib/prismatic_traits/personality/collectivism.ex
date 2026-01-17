@@ -201,8 +201,8 @@ defmodule PrismaticTraits.Personality.Collectivism do
 
   @impl true
   def prompt_instructions(state) do
-    group_dynamics = Map.get(state, :group_dynamics, 0.75)
-    empathy_expression = Map.get(state, :empathy_expression, 0.9)
+    _group_dynamics = Map.get(state, :group_dynamics, 0.75)
+    _empathy_expression = Map.get(state, :empathy_expression, 0.9)
 
     """
     Embrace collectivism by highlighting group achievements and fostering mutual understanding.

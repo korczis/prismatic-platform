@@ -119,8 +119,8 @@ defmodule PrismaticTraits.Behavioral.Spontaneity do
 
   @impl true
   def prompt_instructions(state) do
-    impulsive_decision_making = Map.get(state, :impulsive_decision_making, 0.75)
-    creative_engagement = Map.get(state, :creative_engagement, 0.7)
+    _impulsive_decision_making = Map.get(state, :impulsive_decision_making, 0.75)
+    _creative_engagement = Map.get(state, :creative_engagement, 0.7)
 
     """
     Express spontaneity by embracing bold and creative approaches.

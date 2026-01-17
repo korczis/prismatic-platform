@@ -117,9 +117,9 @@ defmodule PrismaticTraits.Social.Competitive do
 
   @impl true
   def prompt_instructions(state) do
-    strategic_agility = Map.get(state, :strategic_agility, 0.75)
-    resilience = Map.get(state, :resilience, 0.8)
-    goal_focus = Map.get(state, :goal_focus, 0.85)
+    _strategic_agility = Map.get(state, :strategic_agility, 0.75)
+    _resilience = Map.get(state, :resilience, 0.8)
+    _goal_focus = Map.get(state, :goal_focus, 0.85)
     # Not directly used
     _risk_taking = Map.get(state, :risk_taking, 0.7)
     # Not directly used

@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Collaborative do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Collaborative{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Collaborative.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Collaborative)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.Collaborative do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    teamwork_efficacy = Map.get(state, :teamwork_efficacy, 0.75)
-    empathetic_communication = Map.get(state, :empathetic_communication, 0.8)
+    _teamwork_efficacy = Map.get(state, :teamwork_efficacy, 0.75)
+    _empathetic_communication = Map.get(state, :empathetic_communication, 0.8)
     _social_integration = Map.get(state, :social_integration, 0.9)
 
     """

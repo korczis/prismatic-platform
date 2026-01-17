@@ -34,7 +34,8 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
 
   alias Prismatic.Repo
   alias Prismatic.VisitorIntelligence.Schemas.IpEnrichment
-  alias Hawkeye.Billing.{EntitlementEnforcer, EnrichmentUsage}
+  # Reserved for future billing integration
+  # alias Hawkeye.Billing.{EntitlementEnforcer, EnrichmentUsage}
 
   @base_url "https://ipinfo.io"
   @timeout 5_000
@@ -125,8 +126,8 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
   end
 
   @impl true
-  def handle_call({:enrich_ip, ip_address}, _from, state) do
-    handle_call({:enrich_ip, ip_address, nil}, _from, state)
+  def handle_call({:enrich_ip, ip_address}, from, state) do
+    handle_call({:enrich_ip, ip_address, nil}, from, state)
   end
 
   @impl true

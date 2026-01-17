@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.ImmediateGratificationFocus do
 
   @impl true
   @doc """
-  Handles the spontaneous_opportunity event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ImmediateGratificationFocus{}
-    iex> event = %{type: :spontaneous_opportunity}
-    iex> updated_state = PrismaticTraits.Cognitive.ImmediateGratificationFocus.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ImmediateGratificationFocus)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.ImmediateGratificationFocus do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making_agility = Map.get(state, :decision_making_agility, 0.8)
-    gratification_delay = Map.get(state, :gratification_delay, 0.3)
+    _decision_making_agility = Map.get(state, :decision_making_agility, 0.8)
+    _gratification_delay = Map.get(state, :gratification_delay, 0.3)
 
     """
     Express immediate gratification focus by emphasizing the thrill of immediate rewards and the excitement of acting on impulse.

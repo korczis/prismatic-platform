@@ -193,7 +193,7 @@ defmodule Prismatic.Evolution.AIADParser do
   @spec to_json(parsed_dsl()) :: {:ok, map()} | {:error, term()}
   def to_json(parsed) do
     json = %{
-      version: parsed.metadata[:version] || "1.0.0",
+      version: Map.get(parsed.metadata, :version, "1.0.0"),
       invariants: flatten_invariants(parsed.invariants),
       enforcement: %{
         enabled: true,
@@ -268,7 +268,7 @@ defmodule Prismatic.Evolution.AIADParser do
         L2: length(parsed.invariants[:L2] || [])
       },
       validator_count: length(parsed.validators),
-      audit_enabled: parsed.audit[:enabled] || false
+      audit_enabled: Map.get(parsed.audit, :enabled, false)
     }
   end
 

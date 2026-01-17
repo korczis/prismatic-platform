@@ -192,7 +192,7 @@ defmodule PrismaticTraits.Interpersonal.Competition do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.8)
+    _goal_setting = Map.get(state, :goal_setting, 0.8)
     _assertive_communication = Map.get(state, :assertive_communication, 0.75)
     _strategic_planning = Map.get(state, :strategic_planning, 0.7)
     _performance_monitoring = Map.get(state, :performance_monitoring, 0.85)

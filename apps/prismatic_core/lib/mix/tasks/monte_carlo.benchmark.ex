@@ -128,18 +128,6 @@ defmodule Mix.Tasks.MonteCarlo.Benchmark do
 
   @impl Mix.Task
   @spec run(list()) :: term()
-  @doc """
-  Executes run.
-
-    iex> Mix.Tasks.MonteCarlo.Benchmark.run(arg_1)
-    result
-
-    iex> Mix.Tasks.MonteCarlo.Benchmark.run(arg_2)
-    result
-
-    iex> Mix.Tasks.MonteCarlo.Benchmark.run(arg_3)
-    result
-  """
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, switches: @switches, aliases: @aliases)
 

@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.AnalyticalCynicism do
 
   @impl true
   @doc """
-  Handles the exposure_to_misinformation event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnalyticalCynicism{}
-    iex> event = %{type: :exposure_to_misinformation}
-    iex> updated_state = PrismaticTraits.Cognitive.AnalyticalCynicism.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnalyticalCynicism)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,8 +117,8 @@ defmodule PrismaticTraits.Cognitive.AnalyticalCynicism do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    critical_evaluation = Map.get(state, :critical_evaluation, 0.8)
-    skeptical_inquiry = Map.get(state, :skeptical_inquiry, 0.9)
+    _critical_evaluation = Map.get(state, :critical_evaluation, 0.8)
+    _skeptical_inquiry = Map.get(state, :skeptical_inquiry, 0.9)
 
     """
     Express analytical cynicism by emphasizing the importance of critical scrutiny and skepticism.

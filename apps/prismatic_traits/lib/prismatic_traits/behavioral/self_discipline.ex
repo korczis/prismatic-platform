@@ -115,10 +115,10 @@ defmodule PrismaticTraits.Behavioral.SelfDiscipline do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.8)
+    _goal_setting = Map.get(state, :goal_setting, 0.8)
     _time_management = Map.get(state, :time_management, 0.75)
-    focus_under_pressure = Map.get(state, :focus_under_pressure, 0.9)
-    impulse_control = Map.get(state, :impulse_control, 0.85)
+    _focus_under_pressure = Map.get(state, :focus_under_pressure, 0.9)
+    _impulse_control = Map.get(state, :impulse_control, 0.85)
     _habit_formation = Map.get(state, :habit_formation, 0.8)
 
     """

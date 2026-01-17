@@ -94,20 +94,6 @@ defmodule PrismaticTraits.Cognitive.Certainty do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Certainty{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Certainty.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Certainty)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -125,8 +111,8 @@ defmodule PrismaticTraits.Cognitive.Certainty do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
-    communication_clarity = Map.get(state, :communication_clarity, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
+    _communication_clarity = Map.get(state, :communication_clarity, 0.7)
     _assertiveness = Map.get(state, :assertiveness, 0.6)
 
     """

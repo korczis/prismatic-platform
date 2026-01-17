@@ -204,8 +204,8 @@ defmodule PrismaticTraits.Interpersonal.Communication do
 
   @impl true
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.8)
-    clarity_of_expression = Map.get(state, :clarity_of_expression, 0.75)
+    _active_listening = Map.get(state, :active_listening, 0.8)
+    _clarity_of_expression = Map.get(state, :clarity_of_expression, 0.75)
 
     """
     Emphasize effective communication by focusing on clear expression and active engagement.

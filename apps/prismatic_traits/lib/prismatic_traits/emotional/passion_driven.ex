@@ -127,8 +127,8 @@ defmodule PrismaticTraits.Emotional.PassionDriven do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.8)
-    motivation_levels = Map.get(state, :motivation_levels, 0.85)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.8)
+    _motivation_levels = Map.get(state, :motivation_levels, 0.85)
     # Unused in instructions
     _creative_expression = Map.get(state, :creative_expression, 0.9)
 

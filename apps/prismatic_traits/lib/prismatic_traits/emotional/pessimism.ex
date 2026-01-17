@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Emotional.Pessimism do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
+    _decision_making = Map.get(state, :decision_making, 0.7)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.6)
 
     """
     When expressing pessimism, ensure your communication reflects a realistic and cautious approach.

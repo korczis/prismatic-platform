@@ -206,11 +206,11 @@ defmodule PrismaticTraits.Personality.Dominance do
 
   @impl true
   def prompt_instructions(state) do
-    leadership_ability = Map.get(state, :leadership_ability, 0.8)
-    persuasiveness = Map.get(state, :persuasiveness, 0.75)
+    _leadership_ability = Map.get(state, :leadership_ability, 0.8)
+    _persuasiveness = Map.get(state, :persuasiveness, 0.75)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
-    decision_making = Map.get(state, :decision_making, 0.85)
-    social_influence = Map.get(state, :social_influence, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.85)
+    _social_influence = Map.get(state, :social_influence, 0.8)
 
     """
     Express dominance by leveraging your leadership presence and decision-making skills.

@@ -205,8 +205,8 @@ defmodule PrismaticTraits.Affective.Anxiety do
 
   @impl true
   def prompt_instructions(state) do
-    vigilance_level = Map.get(state, :vigilance_level, 0.7)
-    worry_intensity = Map.get(state, :worry_intensity, 0.75)
+    _vigilance_level = Map.get(state, :vigilance_level, 0.7)
+    _worry_intensity = Map.get(state, :worry_intensity, 0.75)
 
     """
     Express anxiety by emphasizing careful consideration and potential risks.

@@ -42,18 +42,6 @@ defmodule PrismaticCompliance.RiskContext do
 
   @doc "Retrieves a risk by ID."
   @spec get_risk(server, risk_id) :: {:ok, RiskItem.t()} | {:error, :not_found}
-  @doc """
-  Gets risk given server and given risk id.
-
-    iex> PrismaticCompliance.RiskContext.get_risk(arg_1, "id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.RiskContext.get_risk(arg_2, "id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.RiskContext.get_risk(arg_3, "id_3")
-    {:ok, result}
-  """
   def get_risk(server, risk_id) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:get_risk, risk_id}, 5_000)
   end
@@ -66,18 +54,6 @@ defmodule PrismaticCompliance.RiskContext do
 
   @doc "Updates a risk's assessment with new impact/likelihood scores."
   @spec assess_risk(server, risk_id, map()) :: {:ok, RiskItem.t()} | {:error, term()}
-  @doc """
-  Executes assess risk.
-
-    iex> PrismaticCompliance.RiskContext.assess_risk(arg_1, "id_1", %{})
-    result
-
-    iex> PrismaticCompliance.RiskContext.assess_risk(arg_2, "id_2", %{})
-    result
-
-    iex> PrismaticCompliance.RiskContext.assess_risk(arg_3, "id_3", %{})
-    result
-  """
   def assess_risk(server, risk_id, assessment_attrs) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:assess_risk, risk_id, assessment_attrs}, 10_000)
   end
@@ -102,18 +78,6 @@ defmodule PrismaticCompliance.RiskContext do
 
   @doc "Adds mitigation action to a risk."
   @spec add_mitigation_action(server, risk_id, map()) :: {:ok, RiskItem.t()} | {:error, term()}
-  @doc """
-  Adds mitigation action given server and given risk id and given action attrs.
-
-    iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_1, "id_1", %{})
-    result
-
-    iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_2, "id_2", %{})
-    result
-
-    iex> PrismaticCompliance.RiskContext.add_mitigation_action(arg_3, "id_3", %{})
-    result
-  """
   def add_mitigation_action(server, risk_id, action_attrs) when is_pid(server) or is_atom(server) do
     GenServer.call(server, {:add_mitigation_action, risk_id, action_attrs}, 5_000)
   end
@@ -134,18 +98,6 @@ defmodule PrismaticCompliance.RiskContext do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> PrismaticCompliance.RiskContext.init([])
-    result
-
-    iex> PrismaticCompliance.RiskContext.init([])
-    result
-
-    iex> PrismaticCompliance.RiskContext.init([])
-    result
-  """
   def init(opts) do
     state = %{
       risks: %{},
@@ -540,18 +492,6 @@ defmodule PrismaticCompliance.RiskContext do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
-    result
-
-    iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
-    result
-
-    iex> PrismaticCompliance.RiskContext.handle_info(:value, %{})
-    result
-  """
   def handle_info(:periodic_cleanup, state) do
     # Perform cleanup without blocking caller
     caller_pid = self()

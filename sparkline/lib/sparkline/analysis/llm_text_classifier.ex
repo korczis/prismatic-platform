@@ -169,8 +169,12 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
         {:ok, response_body}
 
       {:ok, %{status: 429}} when retry_count < @max_retries ->
-        # Rate limit - wait and retry once
-        Process.sleep(1000 * (retry_count + 1))
+        # Rate limit - wait and retry once with non-blocking delay
+        receive do
+        after
+          1000 * (retry_count + 1) -> :ok
+        end
+
         make_claude_request(prompt, api_key, retry_count + 1)
 
       {:ok, %{status: status, body: body}} ->
@@ -178,7 +182,12 @@ defmodule Sparkline.Analysis.LLMTextClassifier do
 
       {:error, reason} ->
         if retry_count < @max_retries do
-          Process.sleep(500)
+          # Non-blocking retry delay
+          receive do
+          after
+            500 -> :ok
+          end
+
           make_claude_request(prompt, api_key, retry_count + 1)
         else
           {:error, reason}

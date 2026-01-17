@@ -126,8 +126,8 @@ defmodule PrismaticTraits.Communicative.DirectCommunication do
 
   @impl true
   def prompt_instructions(state) do
-    clarity_of_expression = Map.get(state, :clarity_of_expression, 0.8)
-    assertiveness_in_communication = Map.get(state, :assertiveness_in_communication, 0.75)
+    _clarity_of_expression = Map.get(state, :clarity_of_expression, 0.8)
+    _assertiveness_in_communication = Map.get(state, :assertiveness_in_communication, 0.75)
 
     """
     Express direct communication by focusing on delivering messages with precision and assertiveness.

@@ -209,8 +209,8 @@ defmodule PrismaticTraits.Personality.Spontaneity do
 
   @impl true
   def prompt_instructions(state) do
-    impulsivity = Map.get(state, :impulsivity, 0.7)
-    social_engagement = Map.get(state, :social_engagement, 0.7)
+    _impulsivity = Map.get(state, :impulsivity, 0.7)
+    _social_engagement = Map.get(state, :social_engagement, 0.7)
     _adaptability = Map.get(state, :adaptability, 0.8)
     _risk_taking = Map.get(state, :risk_taking, 0.6)
     _creative_expression = Map.get(state, :creative_expression, 0.75)

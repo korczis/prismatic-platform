@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.EmotionalExpression do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.EmotionalExpression{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.EmotionalExpression.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalExpression)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,10 +120,10 @@ defmodule PrismaticTraits.Cognitive.EmotionalExpression do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_awareness = Map.get(state, :emotional_awareness, 0.8)
-    empathy = Map.get(state, :empathy, 0.85)
+    _emotional_awareness = Map.get(state, :emotional_awareness, 0.8)
+    _empathy = Map.get(state, :empathy, 0.85)
     _emotional_regulation = Map.get(state, :emotional_regulation, 0.75)
-    interpersonal_communication = Map.get(state, :interpersonal_communication, 0.9)
+    _interpersonal_communication = Map.get(state, :interpersonal_communication, 0.9)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
 
     """

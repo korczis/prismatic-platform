@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.DistractedFocus do
 
   @impl true
   @doc """
-  Handles the start_new_task event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DistractedFocus{}
-    iex> event = %{type: :start_new_task}
-    iex> updated_state = PrismaticTraits.Cognitive.DistractedFocus.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DistractedFocus)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,7 +120,7 @@ defmodule PrismaticTraits.Cognitive.DistractedFocus do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    attention_span = Map.get(state, :attention_span, 0.55)
+    _attention_span = Map.get(state, :attention_span, 0.55)
     _multitasking_ability = Map.get(state, :multitasking_ability, 0.7)
     _engagement_style = Map.get(state, :engagement_style, 0.6)
     _focus_drift = Map.get(state, :focus_drift, 0.65)

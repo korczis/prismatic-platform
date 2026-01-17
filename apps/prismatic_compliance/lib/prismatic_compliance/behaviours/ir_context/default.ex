@@ -36,18 +36,6 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Default do
 
   @impl true
   @spec fetch_investigation_results(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Fetches investigation results given investigation id.
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_investigation_results("id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_investigation_results("id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_investigation_results("id_3")
-    {:ok, result}
-  """
   def fetch_investigation_results(investigation_id) do
     cache_key = {:results, investigation_id}
 
@@ -114,18 +102,6 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Default do
 
   @impl true
   @spec fetch_case(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Fetches case given case id.
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_case("id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_case("id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_case("id_3")
-    {:ok, result}
-  """
   def fetch_case(case_id) do
     case get_case(case_id) do
       {:ok, case_data} ->
@@ -138,18 +114,6 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Default do
 
   @impl true
   @spec fetch_run(String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Fetches run given run id.
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_run("id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_run("id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_run("id_3")
-    {:ok, result}
-  """
   def fetch_run(run_id) do
     case get_run(run_id) do
       {:ok, run_data} ->
@@ -174,18 +138,6 @@ defmodule PrismaticCompliance.Behaviours.IRContext.Default do
 
   @impl true
   @spec fetch_results_by_agent(String.t() | integer(), String.t() | integer()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Fetches results by agent given investigation id and given agent id.
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_agent("id_1", "id_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_agent("id_2", "id_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Behaviours.IRContext.Default.fetch_results_by_agent("id_3", "id_3")
-    {:ok, result}
-  """
   def fetch_results_by_agent(investigation_id, agent_id) do
     with {:ok, all_results} <- fetch_investigation_results(investigation_id) do
       filtered =

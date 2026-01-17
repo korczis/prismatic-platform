@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.Conformity do
 
   @impl true
   @doc """
-  Handles the positive_peer_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Conformity{}
-    iex> event = %{type: :positive_peer_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Conformity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Conformity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,9 +122,9 @@ defmodule PrismaticTraits.Cognitive.Conformity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    group_cohesion = Map.get(state, :group_cohesion, 0.8)
-    social_harmony = Map.get(state, :social_harmony, 0.75)
-    compliance_behavior = Map.get(state, :compliance_behavior, 0.7)
+    _group_cohesion = Map.get(state, :group_cohesion, 0.8)
+    _social_harmony = Map.get(state, :social_harmony, 0.75)
+    _compliance_behavior = Map.get(state, :compliance_behavior, 0.7)
 
     """
     Express conformity by emphasizing social alignment and group consensus.

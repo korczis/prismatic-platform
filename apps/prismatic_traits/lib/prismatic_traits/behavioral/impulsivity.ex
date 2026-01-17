@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Impulsivity do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making_speed = Map.get(state, :decision_making_speed, 0.75)
-    risk_taking = Map.get(state, :risk_taking, 0.7)
+    _decision_making_speed = Map.get(state, :decision_making_speed, 0.75)
+    _risk_taking = Map.get(state, :risk_taking, 0.7)
     _social_spontaneity = Map.get(state, :social_spontaneity, 0.7)
     _emotional_reactivity = Map.get(state, :emotional_reactivity, 0.6)
     _focus_drift = Map.get(state, :focus_drift, 0.5)

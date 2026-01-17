@@ -81,18 +81,6 @@ defmodule PrismaticCompliance.Schema.Evidence do
 
   """
   @spec new(keyword()) :: t()
-  @doc """
-  Executes new.
-
-    iex> PrismaticCompliance.Schema.Evidence.new(%{})
-    result
-
-    iex> PrismaticCompliance.Schema.Evidence.new(%{})
-    result
-
-    iex> PrismaticCompliance.Schema.Evidence.new(%{})
-    result
-  """
   def new(attrs) do
     struct!(__MODULE__, attrs)
   end
@@ -170,18 +158,6 @@ defmodule PrismaticCompliance.Schema.Evidence do
 
   """
   @spec get_data_field(t(), String.t()) :: term() | nil
-  @doc """
-  Gets data field from nil struct and given path.
-
-    iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_1")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_2")
-    {:ok, result}
-
-    iex> PrismaticCompliance.Schema.Evidence.get_data_field(%nil{}, "/path/to/file_3")
-    {:ok, result}
-  """
   def get_data_field(%__MODULE__{data: data}, path) when is_binary(path) do
     path
     |> String.split(".")

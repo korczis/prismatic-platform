@@ -230,8 +230,8 @@ defmodule PrismaticTraits.Adaptive.Flexibility do
 
   @impl true
   def prompt_instructions(state) do
-    adaptive_thinking = Map.get(state, :adaptive_thinking, 0.8)
-    open_communication = Map.get(state, :open_communication, 0.75)
+    _adaptive_thinking = Map.get(state, :adaptive_thinking, 0.8)
+    _open_communication = Map.get(state, :open_communication, 0.75)
 
     """
     Express flexibility by fostering a dynamic and adaptive approach to interactions.

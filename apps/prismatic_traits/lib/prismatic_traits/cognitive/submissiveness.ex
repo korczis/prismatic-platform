@@ -91,20 +91,6 @@ defmodule PrismaticTraits.Cognitive.Submissiveness do
 
   @impl true
   @doc """
-  Handles the positive_reinforcement event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Submissiveness{}
-    iex> event = %{type: :positive_reinforcement}
-    iex> updated_state = PrismaticTraits.Cognitive.Submissiveness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Submissiveness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -122,8 +108,8 @@ defmodule PrismaticTraits.Cognitive.Submissiveness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    compliance_level = Map.get(state, :compliance_level, 0.75)
-    deference_tendency = Map.get(state, :deference_tendency, 0.8)
+    _compliance_level = Map.get(state, :compliance_level, 0.75)
+    _deference_tendency = Map.get(state, :deference_tendency, 0.8)
     _assertiveness_lack = Map.get(state, :assertiveness_lack, 0.65)
     _conflict_avoidance = Map.get(state, :conflict_avoidance, 0.7)
 

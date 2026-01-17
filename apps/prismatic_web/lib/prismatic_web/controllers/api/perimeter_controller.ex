@@ -565,7 +565,7 @@ defmodule PrismaticWeb.API.PerimeterController do
           domain: domain,
           format: format,
           export: export,
-          integrity_hash: export[:integrity_hash],
+          integrity_hash: Map.get(export, :integrity_hash),
           generated_at: DateTime.utc_now()
         }
       })

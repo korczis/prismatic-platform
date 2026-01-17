@@ -293,18 +293,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
 
   @impl true
   @spec init(map() | term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given state.
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.init(%{})
-    result
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.init(%{})
-    result
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.init(%{})
-    result
-  """
   def init(state) do
     Logger.info("Starting replay: #{state.replay_id} (session: #{state.session_id}, mode: #{state.mode})")
     {:ok, state}
@@ -312,18 +300,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
 
   @impl true
   @spec handle_cast(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles cast given state.
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_cast(:value, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_cast(:value, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_cast(:value, %{})
-    result
-  """
   def handle_cast(:execute, state) do
     case execute_program(state) do
       {:ok, new_state} ->
@@ -345,18 +321,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
 
   @impl true
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_call(:value, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_call(:value, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:get_state, _from, state) do
     {:reply, state, state}
   end
@@ -386,18 +350,6 @@ defmodule PrismaticClaude.SessionContext.ReplayEngine do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.SessionContext.ReplayEngine.handle_info(:value, %{})
-    result
-  """
   def handle_info(:continue_execution, state) do
     case execute_program(state) do
       {:ok, new_state} -> {:noreply, new_state}

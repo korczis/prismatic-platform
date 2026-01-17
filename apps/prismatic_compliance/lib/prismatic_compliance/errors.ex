@@ -175,18 +175,6 @@ defmodule PrismaticCompliance.Errors do
 
   """
   @spec to_string(term()) :: String.t()
-  @doc """
-  Converts to string.
-
-    iex> ValidationError.to_string(match_1)
-    converted_value
-
-    iex> ValidationError.to_string(match_2)
-    converted_value
-
-    iex> ValidationError.to_string(match_3)
-    converted_value
-  """
   def to_string(%InvalidTargetError{} = e), do: InvalidTargetError.message(e)
   def to_string(%UnknownFrameworkError{} = e), do: UnknownFrameworkError.message(e)
   def to_string(%IRContextError{} = e), do: IRContextError.message(e)

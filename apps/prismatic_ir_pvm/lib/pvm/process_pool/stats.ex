@@ -38,36 +38,12 @@ defmodule PVM.ProcessPool.Stats do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link given opts.
-
-    iex> State.start_link([])
-    result
-
-    iex> State.start_link([])
-    result
-
-    iex> State.start_link([])
-    result
-  """
   def start_link(opts) do
     pool_name = Keyword.fetch!(opts, :pool_name)
     GenServer.start_link(__MODULE__, opts, name: :"#{pool_name}.Stats")
   end
 
   @spec record_execution(atom(), execution_type(), non_neg_integer()) :: :ok
-  @doc """
-  Executes record execution.
-
-    iex> State.record_execution("name_1", arg_1, arg_1)
-    result
-
-    iex> State.record_execution("name_2", arg_2, arg_2)
-    result
-
-    iex> State.record_execution("name_3", arg_3, arg_3)
-    result
-  """
   def record_execution(pool_name, execution_type, duration_us) do
     record_execution(pool_name, execution_type, duration_us, :success, 1)
   end
@@ -84,90 +60,30 @@ defmodule PVM.ProcessPool.Stats do
   end
 
   @spec record_worker_termination(atom(), String.t(), map()) :: :ok
-  @doc """
-  Executes record worker termination.
-
-    iex> State.record_worker_termination("name_1", "id_1", arg_1)
-    result
-
-    iex> State.record_worker_termination("name_2", "id_2", arg_2)
-    result
-
-    iex> State.record_worker_termination("name_3", "id_3", arg_3)
-    result
-  """
   def record_worker_termination(pool_name, worker_id, worker_stats) do
     stats_server = :"#{pool_name}.Stats"
     GenServer.cast(stats_server, {:record_worker_termination, worker_id, worker_stats})
   end
 
   @spec get_stats(atom()) :: map()
-  @doc """
-  Gets stats given pool name.
-
-    iex> State.get_stats("name_1")
-    {:ok, result}
-
-    iex> State.get_stats("name_2")
-    {:ok, result}
-
-    iex> State.get_stats("name_3")
-    {:ok, result}
-  """
   def get_stats(pool_name) do
     stats_server = :"#{pool_name}.Stats"
     GenServer.call(stats_server, :get_stats)
   end
 
   @spec get_performance_summary(atom()) :: map()
-  @doc """
-  Gets performance summary given pool name.
-
-    iex> State.get_performance_summary("name_1")
-    {:ok, result}
-
-    iex> State.get_performance_summary("name_2")
-    {:ok, result}
-
-    iex> State.get_performance_summary("name_3")
-    {:ok, result}
-  """
   def get_performance_summary(pool_name) do
     stats_server = :"#{pool_name}.Stats"
     GenServer.call(stats_server, :get_performance_summary)
   end
 
   @spec get_performance_history(atom()) :: list()
-  @doc """
-  Gets performance history given pool name.
-
-    iex> State.get_performance_history("name_1")
-    {:ok, result}
-
-    iex> State.get_performance_history("name_2")
-    {:ok, result}
-
-    iex> State.get_performance_history("name_3")
-    {:ok, result}
-  """
   def get_performance_history(pool_name) do
     stats_server = :"#{pool_name}.Stats"
     GenServer.call(stats_server, :get_performance_history)
   end
 
   @spec reset_stats(atom()) :: :ok
-  @doc """
-  Executes reset stats.
-
-    iex> State.reset_stats("name_1")
-    result
-
-    iex> State.reset_stats("name_2")
-    result
-
-    iex> State.reset_stats("name_3")
-    result
-  """
   def reset_stats(pool_name) do
     stats_server = :"#{pool_name}.Stats"
     GenServer.cast(stats_server, :reset_stats)
@@ -177,18 +93,6 @@ defmodule PVM.ProcessPool.Stats do
 
   @impl GenServer
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-  """
   def init(opts) do
     pool_name = Keyword.fetch!(opts, :pool_name)
     collection_interval = Keyword.get(opts, :collection_interval, @default_collection_interval)
@@ -211,18 +115,6 @@ defmodule PVM.ProcessPool.Stats do
 
   @impl GenServer
   @spec handle_call(atom(), term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call given  from and given state.
-
-    iex> State.handle_call(:value, arg_1, %{})
-    result
-
-    iex> State.handle_call(:value, arg_2, %{})
-    result
-
-    iex> State.handle_call(:value, arg_3, %{})
-    result
-  """
   def handle_call(:get_stats, _from, state) do
     current_stats = calculate_current_stats(state)
     {:reply, current_stats, state}
@@ -260,18 +152,6 @@ defmodule PVM.ProcessPool.Stats do
 
   @impl true
   @spec handle_cast(tuple(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles cast from 5-element tuple and given state.
-
-    iex> State.handle_cast({1, 1, 1, 1, 1}, %{})
-    result
-
-    iex> State.handle_cast({2, 2, 2, 2, 2}, %{})
-    result
-
-    iex> State.handle_cast({3, 3, 3, 3, 3}, %{})
-    result
-  """
   def handle_cast(:reset_stats, state) do
     new_state = %{state |
       execution_stats: initial_execution_stats(),
@@ -286,18 +166,6 @@ defmodule PVM.ProcessPool.Stats do
 
   @impl GenServer
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-  """
   def handle_info(:collect_performance_metrics, state) do
     # Create performance snapshot
     snapshot = create_performance_snapshot(state)

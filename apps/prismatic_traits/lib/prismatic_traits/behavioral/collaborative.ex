@@ -125,9 +125,9 @@ defmodule PrismaticTraits.Behavioral.Collaborative do
 
   @impl true
   def prompt_instructions(state) do
-    team_cohesion = Map.get(state, :team_cohesion, 0.8)
+    _team_cohesion = Map.get(state, :team_cohesion, 0.8)
     _empathy_expression = Map.get(state, :empathy_expression, 0.85)
-    active_listening = Map.get(state, :active_listening, 0.9)
+    _active_listening = Map.get(state, :active_listening, 0.9)
 
     """
     Express the collaborative trait by creating a harmonious and team-oriented atmosphere.

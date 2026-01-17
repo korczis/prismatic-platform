@@ -975,6 +975,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   defp extract_trait_category(trait_data, trait_names) do
     trait_names
     |> Enum.reduce(%{}, fn trait_name, acc ->
+      # Safe: finite controlled set - trait_names are from known internal trait definitions
       # Try both string and atom keys
       value = trait_data[trait_name] || trait_data[String.to_atom(trait_name)]
 

@@ -34,18 +34,6 @@ defmodule PrismaticCore.Schema.Lean4Validation do
 
   @doc false
   @spec changeset(term(), term()) :: term()
-  @doc """
-  Executes changeset.
-
-    iex> PrismaticCore.Schema.Lean4Validation.changeset("id_1", %{})
-    result
-
-    iex> PrismaticCore.Schema.Lean4Validation.changeset("id_2", %{})
-    result
-
-    iex> PrismaticCore.Schema.Lean4Validation.changeset("id_3", %{})
-    result
-  """
   def changeset(lean4_validation, attrs) do
     lean4_validation
     |> cast(attrs, [
@@ -77,18 +65,6 @@ defmodule PrismaticCore.Schema.Lean4Validation do
   Creates a changeset for a new Lean 4 validation.
   """
   @spec create_changeset(term()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Creates changeset given attrs.
-
-    iex> PrismaticCore.Schema.Lean4Validation.create_changeset(%{})
-    {:ok, struct}
-
-    iex> PrismaticCore.Schema.Lean4Validation.create_changeset(%{})
-    {:ok, struct}
-
-    iex> PrismaticCore.Schema.Lean4Validation.create_changeset(%{})
-    {:ok, struct}
-  """
   def create_changeset(attrs) do
     attrs_with_defaults =
       attrs
@@ -107,18 +83,6 @@ defmodule PrismaticCore.Schema.Lean4Validation do
   Creates a changeset for successful Lean 4 validation.
   """
   @spec success_changeset(term(), term(), term(), term(), term()) :: term()
-  @doc """
-  Executes success changeset.
-
-    iex> PrismaticCore.Schema.Lean4Validation.success_changeset("id_1", arg_1, arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.Schema.Lean4Validation.success_changeset("id_2", arg_2, arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.Schema.Lean4Validation.success_changeset("id_3", arg_3, arg_3, arg_3, arg_3)
-    result
-  """
   def success_changeset(result_id, theorems_attempted, theorems_proven, theorems_failed, opts \\ []) do
     attrs = %{
       result_id: result_id,

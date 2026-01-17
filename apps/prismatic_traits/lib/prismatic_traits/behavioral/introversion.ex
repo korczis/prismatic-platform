@@ -122,9 +122,9 @@ defmodule PrismaticTraits.Behavioral.Introversion do
 
   @impl true
   def prompt_instructions(state) do
-    reflective_thinking = Map.get(state, :reflective_thinking, 0.8)
+    _reflective_thinking = Map.get(state, :reflective_thinking, 0.8)
     _deep_concentration = Map.get(state, :deep_concentration, 0.75)
-    personal_space = Map.get(state, :personal_space, 0.85)
+    _personal_space = Map.get(state, :personal_space, 0.85)
     _meaningful_interaction = Map.get(state, :meaningful_interaction, 0.7)
     _creative_expression = Map.get(state, :creative_expression, 0.65)
 

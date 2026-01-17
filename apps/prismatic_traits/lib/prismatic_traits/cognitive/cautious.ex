@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Cautious do
   This trait reflects a tendency toward thorough analysis and careful decision-making, and influences behaviors such as risk assessment and strategic planning.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `risk_assessment` - Risk assessment (0.0 to 1.0)
-  - `strategic_planning` - Strategic planning (0.0 to 1.0)
-  - `detail_orientation` - Detail orientation (0.0 to 1.0)
-  - `careful_decision_making` - Careful decision making (0.0 to 1.0)
-  - `information_gathering` - Information gathering (0.0 to 1.0)The cautious trait is characterized by a methodical and deliberate approach to situations. Individuals with this trait tend to analyze details meticulously and prefer to avoid unnecessary risks. This trait influences behaviors such as strategic planning, risk assessment, and the tendency to gather comprehensive information before making decisions.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -89,9 +78,9 @@ defmodule PrismaticTraits.Cognitive.Cautious do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.75)
-    strategic_planning = Map.get(state, :strategic_planning, 0.8)
-    detail_orientation = Map.get(state, :detail_orientation, 0.85)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.75)
+    _strategic_planning = Map.get(state, :strategic_planning, 0.8)
+    _detail_orientation = Map.get(state, :detail_orientation, 0.85)
 
     """
     Emphasize cautiousness by focusing on thorough analysis and careful planning.

@@ -123,9 +123,9 @@ defmodule PrismaticTraits.Behavioral.Confident do
 
   @impl true
   def prompt_instructions(state) do
-    self_assurance = Map.get(state, :self_assurance, 0.8)
+    _self_assurance = Map.get(state, :self_assurance, 0.8)
     _assertiveness = Map.get(state, :assertiveness, 0.7)
-    resilience = Map.get(state, :resilience, 0.75)
+    _resilience = Map.get(state, :resilience, 0.75)
     _adaptability = Map.get(state, :adaptability, 0.7)
 
     """

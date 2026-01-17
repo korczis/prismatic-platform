@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Reservedness do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Reservedness{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Reservedness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Reservedness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,9 +120,9 @@ defmodule PrismaticTraits.Cognitive.Reservedness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    communication_style = Map.get(state, :communication_style, 0.7)
-    social_engagement = Map.get(state, :social_engagement, 0.6)
-    emotional_expression = Map.get(state, :emotional_expression, 0.5)
+    _communication_style = Map.get(state, :communication_style, 0.7)
+    _social_engagement = Map.get(state, :social_engagement, 0.6)
+    _emotional_expression = Map.get(state, :emotional_expression, 0.5)
 
     """
     Express reservedness by maintaining a balanced and thoughtful demeanor.

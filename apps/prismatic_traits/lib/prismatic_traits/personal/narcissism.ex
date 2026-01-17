@@ -196,8 +196,8 @@ defmodule PrismaticTraits.Personal.Narcissism do
 
   @impl true
   def prompt_instructions(state) do
-    self_promotion = Map.get(state, :self_promotion, 0.8)
-    attention_seeking = Map.get(state, :attention_seeking, 0.9)
+    _self_promotion = Map.get(state, :self_promotion, 0.8)
+    _attention_seeking = Map.get(state, :attention_seeking, 0.9)
 
     """
     Express narcissism by highlighting personal achievements and demanding admiration.

@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Behavioral.Apathy do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.7)
-    social_engagement = Map.get(state, :social_engagement, 0.6)
+    _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.7)
+    _social_engagement = Map.get(state, :social_engagement, 0.6)
 
     """
     Express apathy by focusing on emotional neutrality and disengagement.

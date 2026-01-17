@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.EmotionalReactivity do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.EmotionalReactivity{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.EmotionalReactivity.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalReactivity)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,8 +121,8 @@ defmodule PrismaticTraits.Cognitive.EmotionalReactivity do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_awareness = Map.get(state, :emotional_awareness, 0.7)
-    interpersonal_sensitivity = Map.get(state, :interpersonal_sensitivity, 0.7)
+    _emotional_awareness = Map.get(state, :emotional_awareness, 0.7)
+    _interpersonal_sensitivity = Map.get(state, :interpersonal_sensitivity, 0.7)
 
     """
     Express emotional reactivity by emphasizing emotional depth and sensitivity.

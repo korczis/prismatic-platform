@@ -100,20 +100,6 @@ defmodule PrismaticTraits.Cognitive.CreativeExpression do
 
   @impl true
   @doc """
-  Handles the inspirational_event event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.CreativeExpression{}
-    iex> event = %{type: :inspirational_event}
-    iex> updated_state = PrismaticTraits.Cognitive.CreativeExpression.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.CreativeExpression)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -131,9 +117,9 @@ defmodule PrismaticTraits.Cognitive.CreativeExpression do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    imaginative_thinking = Map.get(state, :imaginative_thinking, 0.8)
+    _imaginative_thinking = Map.get(state, :imaginative_thinking, 0.8)
     _artistic_expression = Map.get(state, :artistic_expression, 0.75)
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.7)
     _metaphorical_thinking = Map.get(state, :metaphorical_thinking, 0.85)
 
     """

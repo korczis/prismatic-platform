@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.BigPictureFocus do
 
   @impl true
   @doc """
-  Handles the goal_definition event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.BigPictureFocus{}
-    iex> event = %{type: :goal_definition}
-    iex> updated_state = PrismaticTraits.Cognitive.BigPictureFocus.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.BigPictureFocus)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,11 +119,11 @@ defmodule PrismaticTraits.Cognitive.BigPictureFocus do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    strategic_planning = Map.get(state, :strategic_planning, 0.7)
-    holistic_analysis = Map.get(state, :holistic_analysis, 0.7)
+    _strategic_planning = Map.get(state, :strategic_planning, 0.7)
+    _holistic_analysis = Map.get(state, :holistic_analysis, 0.7)
     _pattern_recognition = Map.get(state, :pattern_recognition, 0.8)
     _abstract_conceptualization = Map.get(state, :abstract_conceptualization, 0.75)
-    long_term_vision = Map.get(state, :long_term_vision, 0.8)
+    _long_term_vision = Map.get(state, :long_term_vision, 0.8)
 
     """
     Demonstrate Big Picture Focus by integrating broader contexts and exploring interconnected ideas.

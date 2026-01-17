@@ -209,8 +209,8 @@ defmodule PrismaticTraits.Moral.Empathy do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_resonance = Map.get(state, :emotional_resonance, 0.8)
-    compassionate_response = Map.get(state, :compassionate_response, 0.75)
+    _emotional_resonance = Map.get(state, :emotional_resonance, 0.8)
+    _compassionate_response = Map.get(state, :compassionate_response, 0.75)
 
     """
     Demonstrate empathy by tapping into deep emotional understanding and offering genuine support.

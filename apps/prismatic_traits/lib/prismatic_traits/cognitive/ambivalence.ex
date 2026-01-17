@@ -93,20 +93,6 @@ defmodule PrismaticTraits.Cognitive.Ambivalence do
 
   @impl true
   @doc """
-  Handles the interaction_positive event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Ambivalence{}
-    iex> event = %{type: :interaction_positive}
-    iex> updated_state = PrismaticTraits.Cognitive.Ambivalence.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Ambivalence)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -124,8 +110,8 @@ defmodule PrismaticTraits.Cognitive.Ambivalence do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making_process = Map.get(state, :decision_making_process, 0.7)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.65)
+    _decision_making_process = Map.get(state, :decision_making_process, 0.7)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.65)
 
     """
     Express ambivalence by emphasizing a deep exploration of options and emotions.

@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.IndependentThinking do
 
   @impl true
   @doc """
-  Handles the exposure_to_new_ideas event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.IndependentThinking{}
-    iex> event = %{type: :exposure_to_new_ideas}
-    iex> updated_state = PrismaticTraits.Cognitive.IndependentThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IndependentThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

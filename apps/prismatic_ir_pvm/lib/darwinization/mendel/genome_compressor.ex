@@ -212,18 +212,6 @@ defmodule Darwinization.Mendel.GenomeCompressor do
       {:ok, compressed} = GenomeCompressor.compress(genome, strategy: :delta, parent: parent)
   """
   @spec compress(genome(), compression_opts()) :: {:ok, compressed_genome()} | {:error, any()}
-  @doc """
-  Executes compress.
-
-    iex> Darwinization.Mendel.GenomeCompressor.compress(arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.GenomeCompressor.compress(arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.GenomeCompressor.compress(arg_3, arg_3)
-    result
-  """
   def compress(genome, opts \\ []) do
     strategy = Keyword.get(opts, :strategy, :full)
     start_time = System.monotonic_time(:microsecond)
@@ -274,18 +262,6 @@ defmodule Darwinization.Mendel.GenomeCompressor do
   - `{:error, reason}` - Decompression failed
   """
   @spec decompress(compressed_genome(), keyword()) :: {:ok, genome()} | {:error, any()}
-  @doc """
-  Executes decompress.
-
-    iex> Darwinization.Mendel.GenomeCompressor.decompress(arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.GenomeCompressor.decompress(arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.GenomeCompressor.decompress(arg_3, arg_3)
-    result
-  """
   def decompress(compressed, opts \\ []) do
     verify = Keyword.get(opts, :verify_checksum, true)
 
@@ -408,18 +384,6 @@ defmodule Darwinization.Mendel.GenomeCompressor do
   - `{:ok, batch_result}` - Batch compression result
   """
   @spec compress_batch([genome()], keyword()) :: {:ok, map()} | {:error, any()}
-  @doc """
-  Executes compress batch.
-
-    iex> Darwinization.Mendel.GenomeCompressor.compress_batch(arg_1, arg_1)
-    result
-
-    iex> Darwinization.Mendel.GenomeCompressor.compress_batch(arg_2, arg_2)
-    result
-
-    iex> Darwinization.Mendel.GenomeCompressor.compress_batch(arg_3, arg_3)
-    result
-  """
   def compress_batch(genomes, opts \\ []) when is_list(genomes) do
     strategy = Keyword.get(opts, :strategy, :reference)
     start_time = System.monotonic_time(:microsecond)
@@ -460,18 +424,6 @@ defmodule Darwinization.Mendel.GenomeCompressor do
   - `{:ok, compression_stats()}` - Compression statistics
   """
   @spec compression_stats(genome()) :: {:ok, compression_stats()}
-  @doc """
-  Executes compression stats.
-
-    iex> Darwinization.Mendel.GenomeCompressor.compression_stats(arg_1)
-    result
-
-    iex> Darwinization.Mendel.GenomeCompressor.compression_stats(arg_2)
-    result
-
-    iex> Darwinization.Mendel.GenomeCompressor.compression_stats(arg_3)
-    result
-  """
   def compression_stats(genome) do
     # Serialize without compression for size estimation
     original_binary = :erlang.term_to_binary(genome)
@@ -507,18 +459,6 @@ defmodule Darwinization.Mendel.GenomeCompressor do
   - `float()` - Estimated compression ratio
   """
   @spec estimate_ratio(genome()) :: float()
-  @doc """
-  Executes estimate ratio.
-
-    iex> Darwinization.Mendel.GenomeCompressor.estimate_ratio(arg_1)
-    result
-
-    iex> Darwinization.Mendel.GenomeCompressor.estimate_ratio(arg_2)
-    result
-
-    iex> Darwinization.Mendel.GenomeCompressor.estimate_ratio(arg_3)
-    result
-  """
   def estimate_ratio(genome) do
     ir_case = genome.ir_case
 

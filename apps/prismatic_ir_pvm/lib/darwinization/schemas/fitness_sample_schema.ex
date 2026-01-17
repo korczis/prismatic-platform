@@ -115,18 +115,6 @@ defmodule Darwinization.Schemas.FitnessSampleSchema do
   - Task type must match allowed format
   """
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
-  @doc """
-  Executes changeset.
-
-    iex> Darwinization.Schemas.FitnessSampleSchema.changeset(arg_1, %{})
-    result
-
-    iex> Darwinization.Schemas.FitnessSampleSchema.changeset(arg_2, %{})
-    result
-
-    iex> Darwinization.Schemas.FitnessSampleSchema.changeset(arg_3, %{})
-    result
-  """
   def changeset(sample, attrs) do
     sample
     |> cast(attrs, [
@@ -159,18 +147,6 @@ defmodule Darwinization.Schemas.FitnessSampleSchema do
       # => %Darwinization.FitnessSample{...}
   """
   @spec to_domain(t()) :: FitnessSample.t()
-  @doc """
-  Converts to domain.
-
-    iex> Darwinization.Schemas.FitnessSampleSchema.to_domain(match_1)
-    converted_value
-
-    iex> Darwinization.Schemas.FitnessSampleSchema.to_domain(match_2)
-    converted_value
-
-    iex> Darwinization.Schemas.FitnessSampleSchema.to_domain(match_3)
-    converted_value
-  """
   def to_domain(%__MODULE__{} = record) do
     %FitnessSample{
       lineage_id: record.lineage_id,
@@ -195,18 +171,6 @@ defmodule Darwinization.Schemas.FitnessSampleSchema do
       changeset = FitnessSampleSchema.changeset(%FitnessSampleSchema{}, attrs)
   """
   @spec from_domain(FitnessSample.t()) :: map()
-  @doc """
-  Creates from domain.
-
-    iex> Darwinization.Schemas.FitnessSampleSchema.from_domain(match_1)
-    created_value
-
-    iex> Darwinization.Schemas.FitnessSampleSchema.from_domain(match_2)
-    created_value
-
-    iex> Darwinization.Schemas.FitnessSampleSchema.from_domain(match_3)
-    created_value
-  """
   def from_domain(%FitnessSample{} = sample) do
     %{
       lineage_id: sample.lineage_id,

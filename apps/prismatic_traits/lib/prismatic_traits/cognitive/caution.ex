@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.Caution do
   This trait reflects a tendency toward risk aversion, thorough assessment, and influences decision-making processes, especially in uncertain or ambiguous situations.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `risk_assessment` - Risk assessment (0.0 to 1.0)
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `emotional_regulation` - Emotional regulation (0.0 to 1.0)
-  - `communication_style` - Communication style (0.0 to 1.0)The caution trait embodies a careful and deliberate approach to decision-making and problem-solving. Individuals with this trait are highly aware of potential risks and are inclined to evaluate situations thoroughly before taking action. This trait influences behaviors such as risk assessment, meticulous planning, and a preference for stability and predictability.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -88,8 +77,8 @@ defmodule PrismaticTraits.Cognitive.Caution do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    risk_assessment = Map.get(state, :risk_assessment, 0.85)
-    decision_making = Map.get(state, :decision_making, 0.8)
+    _risk_assessment = Map.get(state, :risk_assessment, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.8)
 
     """
     Express caution by emphasizing careful consideration and detailed analysis.

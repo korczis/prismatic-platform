@@ -235,18 +235,6 @@ defmodule IRPipeline.NextGen do
   Starts the NextGen pipeline server.
   """
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> IRPipeline.NextGen.start_link(arg_1)
-    result
-
-    iex> IRPipeline.NextGen.start_link(arg_2)
-    result
-
-    iex> IRPipeline.NextGen.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
@@ -278,18 +266,6 @@ defmodule IRPipeline.NextGen do
       )
   """
   @spec execute(String.t() | atom(), keyword()) :: {:ok, pipeline_result()} | {:error, any()}
-  @doc """
-  Executes execute.
-
-    iex> IRPipeline.NextGen.execute(arg_1, arg_1)
-    result
-
-    iex> IRPipeline.NextGen.execute(arg_2, arg_2)
-    result
-
-    iex> IRPipeline.NextGen.execute(arg_3, arg_3)
-    result
-  """
   def execute(intent, opts \\ []) do
     GenServer.call(__MODULE__, {:execute, intent, opts}, 300_000)
   end
@@ -310,18 +286,6 @@ defmodule IRPipeline.NextGen do
   - `{:error, reason}` if evolution fails
   """
   @spec evolve_best_case(atom(), keyword()) :: {:ok, IRCase.t()} | {:error, any()}
-  @doc """
-  Executes evolve best case.
-
-    iex> IRPipeline.NextGen.evolve_best_case(arg_1, arg_1)
-    result
-
-    iex> IRPipeline.NextGen.evolve_best_case(arg_2, arg_2)
-    result
-
-    iex> IRPipeline.NextGen.evolve_best_case(arg_3, arg_3)
-    result
-  """
   def evolve_best_case(task_type, opts \\ []) do
     GenServer.call(__MODULE__, {:evolve_best_case, task_type, opts}, 300_000)
   end
@@ -340,18 +304,6 @@ defmodule IRPipeline.NextGen do
   - `{:error, reason}` if propagation fails
   """
   @spec propagate_pattern(IRCase.t(), keyword()) :: {:ok, String.t()} | {:error, any()}
-  @doc """
-  Executes propagate pattern.
-
-    iex> IRPipeline.NextGen.propagate_pattern(match_1, arg_1)
-    result
-
-    iex> IRPipeline.NextGen.propagate_pattern(match_2, arg_2)
-    result
-
-    iex> IRPipeline.NextGen.propagate_pattern(match_3, arg_3)
-    result
-  """
   def propagate_pattern(%IRCase{} = ir_case, opts \\ []) do
     GenServer.call(__MODULE__, {:propagate_pattern, ir_case, opts}, 60_000)
   end
@@ -364,18 +316,6 @@ defmodule IRPipeline.NextGen do
   - `server` - Optional server reference (defaults to __MODULE__)
   """
   @spec get_status(GenServer.server()) :: {:ok, map()}
-  @doc """
-  Gets status.
-
-    iex> IRPipeline.NextGen.get_status(arg_1)
-    {:ok, result}
-
-    iex> IRPipeline.NextGen.get_status(arg_2)
-    {:ok, result}
-
-    iex> IRPipeline.NextGen.get_status(arg_3)
-    {:ok, result}
-  """
   def get_status(server \\ __MODULE__) do
     GenServer.call(server, :get_status, 5_000)
   end
@@ -384,18 +324,6 @@ defmodule IRPipeline.NextGen do
   Gets evolution trajectory for analysis.
   """
   @spec get_evolution_trajectory(atom()) :: {:ok, [map()]} | {:error, any()}
-  @doc """
-  Gets evolution trajectory given task type.
-
-    iex> IRPipeline.NextGen.get_evolution_trajectory(arg_1)
-    {:ok, result}
-
-    iex> IRPipeline.NextGen.get_evolution_trajectory(arg_2)
-    {:ok, result}
-
-    iex> IRPipeline.NextGen.get_evolution_trajectory(arg_3)
-    {:ok, result}
-  """
   def get_evolution_trajectory(task_type) do
     GenServer.call(__MODULE__, {:get_evolution_trajectory, task_type}, 10_000)
   end
@@ -414,18 +342,6 @@ defmodule IRPipeline.NextGen do
   - `{:error, reason}` if coordination fails
   """
   @spec coordinate_agents(map(), keyword()) :: {:ok, map()} | {:error, any()}
-  @doc """
-  Executes coordinate agents.
-
-    iex> IRPipeline.NextGen.coordinate_agents(arg_1, arg_1)
-    result
-
-    iex> IRPipeline.NextGen.coordinate_agents(arg_2, arg_2)
-    result
-
-    iex> IRPipeline.NextGen.coordinate_agents(arg_3, arg_3)
-    result
-  """
   def coordinate_agents(task, opts \\ []) do
     GenServer.call(__MODULE__, {:coordinate_agents, task, opts}, 120_000)
   end
@@ -436,18 +352,6 @@ defmodule IRPipeline.NextGen do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> IRPipeline.NextGen.init([])
-    result
-
-    iex> IRPipeline.NextGen.init([])
-    result
-
-    iex> IRPipeline.NextGen.init([])
-    result
-  """
   def init(opts) do
     Logger.info("[NextGen] Initializing Next-Gen IR Pipeline")
 
@@ -593,18 +497,6 @@ defmodule IRPipeline.NextGen do
 
   @impl true
   @spec handle_call({atom(), term(), term()}, term(), map() | term()) :: {:reply, term(), term()} | {:noreply, term()}
-  @doc """
-  Handles call from 3-element tuple and given  from and given state.
-
-    iex> IRPipeline.NextGen.handle_call({:ok, 1, []}, arg_1, %{})
-    result
-
-    iex> IRPipeline.NextGen.handle_call({:ok, 2, []}, arg_2, %{})
-    result
-
-    iex> IRPipeline.NextGen.handle_call({:ok, 3, []}, arg_3, %{})
-    result
-  """
   def handle_call(:get_status, _from, state) do
     status = %{
       execution_id: state.execution_id,

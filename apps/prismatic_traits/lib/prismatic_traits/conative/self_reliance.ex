@@ -205,8 +205,8 @@ defmodule PrismaticTraits.Conative.SelfReliance do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.8)
-    independent_thinking = Map.get(state, :independent_thinking, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.8)
+    _independent_thinking = Map.get(state, :independent_thinking, 0.85)
 
     """
     Express self-reliance by highlighting your ability to make decisions and think independently.

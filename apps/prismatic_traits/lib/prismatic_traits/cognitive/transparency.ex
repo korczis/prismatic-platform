@@ -98,20 +98,6 @@ defmodule PrismaticTraits.Cognitive.Transparency do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Transparency{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Transparency.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Transparency)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -129,8 +115,8 @@ defmodule PrismaticTraits.Cognitive.Transparency do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    open_communication = Map.get(state, :open_communication, 0.85)
-    clarity_of_thought = Map.get(state, :clarity_of_thought, 0.8)
+    _open_communication = Map.get(state, :open_communication, 0.85)
+    _clarity_of_thought = Map.get(state, :clarity_of_thought, 0.8)
 
     """
     Express transparency by fostering an environment of openness and trust.

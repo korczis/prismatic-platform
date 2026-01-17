@@ -321,12 +321,12 @@ defmodule PrismaticWeb.Ops.Crypto do
   @spec get_approver_public_key(String.t() | integer()) :: {:ok, binary()} | {:error, term()}
   def get_approver_public_key(approver_id) do
     # This integrates with the accounts system
-    # For now, we'll delegate to the accounts module
+    # NOTE: Accounts.get_user_public_key is a stub that always returns nil
+    # When real implementation is added, restore full pattern matching
     case PrismaticWeb.Accounts.get_user_public_key(approver_id) do
-      {:ok, public_key} when is_binary(public_key) -> {:ok, public_key}
-      {:ok, nil} -> {:error, :public_key_not_configured}
-      {:error, reason} -> {:error, reason}
       nil -> {:error, :approver_not_found}
+      {:ok, public_key} when is_binary(public_key) -> {:ok, public_key}
+      _ -> {:error, :public_key_not_configured}
     end
   rescue
     UndefinedFunctionError ->

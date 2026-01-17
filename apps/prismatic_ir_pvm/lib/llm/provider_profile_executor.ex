@@ -121,18 +121,6 @@ defmodule PrismaticIrPvm.LLM.ProviderProfileExecutor do
       )
   """
   @spec execute(execute_opts()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes execute.
-
-    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute([])
-    result
-
-    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute([])
-    result
-
-    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute([])
-    result
-  """
   def execute(opts) do
     profile = resolve_profile(Keyword.get(opts, :profile, :default))
     messages = Keyword.get(opts, :messages, [])
@@ -169,18 +157,6 @@ defmodule PrismaticIrPvm.LLM.ProviderProfileExecutor do
   Execute a streaming LLM request with envelope tracking.
   """
   @spec execute_stream(execute_opts()) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Executes stream given opts.
-
-    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute_stream([])
-    result
-
-    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute_stream([])
-    result
-
-    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.execute_stream([])
-    result
-  """
   def execute_stream(opts) do
     profile = resolve_profile(Keyword.get(opts, :profile, :default))
     messages = Keyword.get(opts, :messages, [])
@@ -216,18 +192,6 @@ defmodule PrismaticIrPvm.LLM.ProviderProfileExecutor do
   Get run history for a workflow.
   """
   @spec get_workflow_runs(String.t()) :: list(run_envelope())
-  @doc """
-  Gets workflow runs given workflow id.
-
-    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.get_workflow_runs("id_1")
-    {:ok, result}
-
-    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.get_workflow_runs("id_2")
-    {:ok, result}
-
-    iex> PrismaticIrPvm.LLM.ProviderProfileExecutor.get_workflow_runs("id_3")
-    {:ok, result}
-  """
   def get_workflow_runs(workflow_id) do
     # Query blackboard for runs with this workflow_id
     case Prismatic.MCP.Blackboard.query("llm_runs", fn entry ->

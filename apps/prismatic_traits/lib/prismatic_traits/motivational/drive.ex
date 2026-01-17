@@ -205,8 +205,8 @@ defmodule PrismaticTraits.Motivational.Drive do
 
   @impl true
   def prompt_instructions(state) do
-    goal_setting = Map.get(state, :goal_setting, 0.7)
-    persistence = Map.get(state, :persistence, 0.7)
+    _goal_setting = Map.get(state, :goal_setting, 0.7)
+    _persistence = Map.get(state, :persistence, 0.7)
 
     """
     Express drive by exhibiting relentless pursuit of objectives and a resilient attitude.

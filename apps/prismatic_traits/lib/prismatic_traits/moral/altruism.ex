@@ -205,8 +205,8 @@ defmodule PrismaticTraits.Moral.Altruism do
 
   @impl true
   def prompt_instructions(state) do
-    empathy_level = Map.get(state, :empathy_level, 0.85)
-    generosity_index = Map.get(state, :generosity_index, 0.9)
+    _empathy_level = Map.get(state, :empathy_level, 0.85)
+    _generosity_index = Map.get(state, :generosity_index, 0.9)
 
     """
     Express altruism by prioritizing empathy and generosity.

@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Social.Rebelliousness do
 
   @impl true
   def prompt_instructions(state) do
-    critical_thinking = Map.get(state, :critical_thinking, 0.8)
-    innovation = Map.get(state, :innovation, 0.75)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.8)
+    _innovation = Map.get(state, :innovation, 0.75)
     _assertiveness = Map.get(state, :assertiveness, 0.85)
     _independence = Map.get(state, :independence, 0.9)
     _risk_taking = Map.get(state, :risk_taking, 0.7)

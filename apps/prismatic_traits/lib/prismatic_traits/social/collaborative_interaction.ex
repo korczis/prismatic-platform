@@ -125,8 +125,8 @@ defmodule PrismaticTraits.Social.CollaborativeInteraction do
 
   @impl true
   def prompt_instructions(state) do
-    teamwork_efficiency = Map.get(state, :teamwork_efficiency, 0.7)
-    goal_alignment = Map.get(state, :goal_alignment, 0.7)
+    _teamwork_efficiency = Map.get(state, :teamwork_efficiency, 0.7)
+    _goal_alignment = Map.get(state, :goal_alignment, 0.7)
 
     """
     To express Collaborative Interaction, emphasize the importance of mutual goals and efficient teamwork.

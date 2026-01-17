@@ -418,18 +418,6 @@ defmodule PrismaticCore.MonteCarlo.Distribution do
   $$\\Phi(x) = \\frac{1}{2}\\left[1 + \\text{erf}\\left(\\frac{x}{\\sqrt{2}}\\right)\\right]$$
   """
   @spec standard_normal_cdf(float()) :: float()
-  @doc """
-  Executes standard normal cdf.
-
-    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_cdf(arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_cdf(arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_cdf(arg_3)
-    result
-  """
   def standard_normal_cdf(x) do
     0.5 * (1 + :math.erf(x / :math.sqrt(2)))
   end
@@ -440,18 +428,6 @@ defmodule PrismaticCore.MonteCarlo.Distribution do
   Uses the Abramowitz and Stegun approximation for high accuracy.
   """
   @spec standard_normal_quantile(float()) :: float()
-  @doc """
-  Executes standard normal quantile.
-
-    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.standard_normal_quantile(arg_3)
-    result
-  """
   def standard_normal_quantile(p) when p > 0 and p < 1 do
     # Use reflection for p > 0.5
     if p > 0.5 do
@@ -531,18 +507,6 @@ defmodule PrismaticCore.MonteCarlo.Distribution do
   Accurate to about 15 significant digits.
   """
   @spec gamma(float()) :: float()
-  @doc """
-  Executes gamma.
-
-    iex> PrismaticCore.MonteCarlo.Distribution.gamma(arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.gamma(arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.gamma(arg_3)
-    result
-  """
   def gamma(x) when x > 0 do
     lanczos_gamma(x)
   end
@@ -589,18 +553,6 @@ defmodule PrismaticCore.MonteCarlo.Distribution do
   Log gamma function for numerical stability.
   """
   @spec log_gamma(float()) :: float()
-  @doc """
-  Executes log gamma.
-
-    iex> PrismaticCore.MonteCarlo.Distribution.log_gamma(arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.log_gamma(arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.log_gamma(arg_3)
-    result
-  """
   def log_gamma(x) when x > 0 do
     :math.log(gamma(x))
   end
@@ -609,18 +561,6 @@ defmodule PrismaticCore.MonteCarlo.Distribution do
   Beta function: B(a,b) = Gamma(a) * Gamma(b) / Gamma(a+b)
   """
   @spec beta(float(), float()) :: float()
-  @doc """
-  Executes beta.
-
-    iex> PrismaticCore.MonteCarlo.Distribution.beta(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.beta(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.beta(arg_3, arg_3)
-    result
-  """
   def beta(a, b) when a > 0 and b > 0 do
     gamma(a) * gamma(b) / gamma(a + b)
   end
@@ -629,18 +569,6 @@ defmodule PrismaticCore.MonteCarlo.Distribution do
   Log beta function for numerical stability.
   """
   @spec log_beta(float(), float()) :: float()
-  @doc """
-  Executes log beta.
-
-    iex> PrismaticCore.MonteCarlo.Distribution.log_beta(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.log_beta(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.log_beta(arg_3, arg_3)
-    result
-  """
   def log_beta(a, b) when a > 0 and b > 0 do
     log_gamma(a) + log_gamma(b) - log_gamma(a + b)
   end
@@ -651,18 +579,6 @@ defmodule PrismaticCore.MonteCarlo.Distribution do
   I_x(a,b) = B(x;a,b) / B(a,b)
   """
   @spec incomplete_beta(float(), float(), float()) :: float()
-  @doc """
-  Executes incomplete beta.
-
-    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_beta(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_beta(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_beta(arg_3, arg_3, arg_3)
-    result
-  """
   def incomplete_beta(x, a, b) when x >= 0 and x <= 1 and a > 0 and b > 0 do
     cond do
       x == 0 -> 0.0
@@ -722,18 +638,6 @@ defmodule PrismaticCore.MonteCarlo.Distribution do
   Incomplete gamma function ratio P(a,x) = gamma(a,x) / Gamma(a)
   """
   @spec incomplete_gamma(float(), float()) :: float()
-  @doc """
-  Executes incomplete gamma.
-
-    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_gamma(arg_1, arg_1)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_gamma(arg_2, arg_2)
-    result
-
-    iex> PrismaticCore.MonteCarlo.Distribution.incomplete_gamma(arg_3, arg_3)
-    result
-  """
   def incomplete_gamma(a, x) when a > 0 and x >= 0 do
     cond do
       x == 0 -> 0.0

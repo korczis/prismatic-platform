@@ -183,18 +183,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
   Parse a monetary value to Decimal for precise calculations.
   """
   @spec parse_monetary_decimal(String.t() | nil) :: {:ok, Decimal.t()} | {:error, :invalid_value}
-  @doc """
-  Parses monetary decimal.
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(:value)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(:value)
-    {:ok, parsed}
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.parse_monetary_decimal(:value)
-    {:ok, parsed}
-  """
   def parse_monetary_decimal(nil), do: {:error, :invalid_value}
   def parse_monetary_decimal(""), do: {:error, :invalid_value}
 
@@ -257,18 +245,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
   Validate Czech ICO format and checksum.
   """
   @spec validate_ico(String.t()) :: :ok | {:error, :invalid_ico}
-  @doc """
-  Validates ico given ico.
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.validate_ico(arg_1)
-    {:ok, validated}
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.validate_ico(arg_2)
-    {:ok, validated}
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.validate_ico(arg_3)
-    {:ok, validated}
-  """
   def validate_ico(ico) when is_binary(ico) do
     cleaned = String.replace(ico, ~r/\D/, "")
 
@@ -308,18 +284,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
   Extract Czech VAT number (DIC) from text.
   """
   @spec extract_dic(String.t() | nil) :: {:ok, String.t()} | {:error, :dic_not_found}
-  @doc """
-  Executes extract dic.
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(:value)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(:value)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_dic(:value)
-    result
-  """
   def extract_dic(nil), do: {:error, :dic_not_found}
   def extract_dic(""), do: {:error, :dic_not_found}
 
@@ -368,18 +332,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
   Extract and clean text from an HTML element.
   """
   @spec extract_text_from_element(Floki.html_node() | nil) :: String.t() | nil
-  @doc """
-  Executes extract text from element.
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_text_from_element(:value)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_text_from_element(:value)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_text_from_element(:value)
-    result
-  """
   def extract_text_from_element(nil), do: nil
 
   def extract_text_from_element(element) do
@@ -397,18 +349,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
   Get common selector for a field type.
   """
   @spec get_selectors(atom()) :: [String.t()]
-  @doc """
-  Gets selectors given field type.
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.get_selectors(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.get_selectors(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.get_selectors(arg_3)
-    {:ok, result}
-  """
   def get_selectors(field_type) do
     Map.get(@common_selectors, field_type, [])
   end
@@ -447,18 +387,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
   Detect registration court from text.
   """
   @spec detect_court(String.t() | nil) :: {:ok, String.t()} | {:error, :court_not_found}
-  @doc """
-  Executes detect court.
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(:value)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(:value)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_court(:value)
-    result
-  """
   def detect_court(nil), do: {:error, :court_not_found}
   def detect_court(""), do: {:error, :court_not_found}
 
@@ -529,18 +457,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
   Clean and normalize a person or company name.
   """
   @spec clean_name(String.t() | nil) :: String.t() | nil
-  @doc """
-  Executes clean name.
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(:value)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(:value)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.clean_name(:value)
-    result
-  """
   def clean_name(nil), do: nil
   def clean_name(""), do: nil
 
@@ -565,18 +481,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
   - `:unknown` - Status cannot be determined
   """
   @spec detect_status(String.t() | nil) :: atom()
-  @doc """
-  Executes detect status.
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(:value)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(:value)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.detect_status(:value)
-    result
-  """
   def detect_status(nil), do: :unknown
   def detect_status(""), do: :unknown
 
@@ -598,18 +502,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
   Build a properly encoded URL with query parameters.
   """
   @spec build_url(String.t(), map()) :: String.t()
-  @doc """
-  Builds url given base url and given params.
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.build_url("https://example.com/1", %{})
-    %{...}
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.build_url("https://example.com/2", %{})
-    %{...}
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.build_url("https://example.com/3", %{})
-    %{...}
-  """
   def build_url(base_url, params) when is_map(params) do
     query_string =
       params
@@ -631,18 +523,6 @@ defmodule PrismaticOsintSources.Mycelial.CzechParsingUtils do
   Extract cookies from HTTP response headers.
   """
   @spec extract_cookies([{String.t(), String.t()}]) :: String.t()
-  @doc """
-  Executes extract cookies.
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_cookies(arg_1)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_cookies(arg_2)
-    result
-
-    iex> PrismaticOsintSources.Mycelial.CzechParsingUtils.extract_cookies(arg_3)
-    result
-  """
   def extract_cookies(headers) do
     headers
     |> Enum.filter(fn {key, _} -> String.downcase(key) == "set-cookie" end)

@@ -110,8 +110,8 @@ defmodule PrismaticTraits.Emotional.ResistanceToChange do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.75)
-    routine_adherence = Map.get(state, :routine_adherence, 0.85)
+    _decision_making = Map.get(state, :decision_making, 0.75)
+    _routine_adherence = Map.get(state, :routine_adherence, 0.85)
 
     """
     Express resistance_to_change by emphasizing stability and routine.

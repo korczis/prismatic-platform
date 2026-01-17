@@ -121,7 +121,7 @@ defmodule PrismaticTraits.Behavioral.Apathetic do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.3)
+    _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.3)
     _social_engagement = Map.get(state, :social_engagement, 0.4)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.2)
     _task_persistence = Map.get(state, :task_persistence, 0.5)

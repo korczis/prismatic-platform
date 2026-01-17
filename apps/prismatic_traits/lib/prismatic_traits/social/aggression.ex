@@ -124,11 +124,11 @@ defmodule PrismaticTraits.Social.Aggression do
 
   @impl true
   def prompt_instructions(state) do
-    assertiveness = Map.get(state, :assertiveness, 0.8)
+    _assertiveness = Map.get(state, :assertiveness, 0.8)
     _conflict_management = Map.get(state, :conflict_management, 0.6)
-    dominance = Map.get(state, :dominance, 0.7)
+    _dominance = Map.get(state, :dominance, 0.7)
     _risk_taking = Map.get(state, :risk_taking, 0.75)
-    competitiveness = Map.get(state, :competitiveness, 0.85)
+    _competitiveness = Map.get(state, :competitiveness, 0.85)
 
     """
     Express aggression by focusing on assertive and dominant language.

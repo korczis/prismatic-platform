@@ -148,138 +148,42 @@ defmodule PrismaticBlackboard.Memory do
   # Client API
 
   @spec start_link(keyword()) :: GenServer.on_start()
-  @doc """
-  Starts link.
-
-    iex> State.start_link(arg_1)
-    result
-
-    iex> State.start_link(arg_2)
-    result
-
-    iex> State.start_link(arg_3)
-    result
-  """
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
   end
 
   @spec put(GenServer.server(), memory_frame()) :: :ok | {:error, term()}
-  @doc """
-  Executes put.
-
-    iex> State.put(arg_1, arg_1)
-    result
-
-    iex> State.put(arg_2, arg_2)
-    result
-
-    iex> State.put(arg_3, arg_3)
-    result
-  """
   def put(server, frame) do
     GenServer.call(server, {:put, frame}, 30_000)
   end
 
   @spec get(GenServer.server(), String.t()) :: {:ok, memory_frame()} | {:error, :not_found}
-  @doc """
-  Executes get.
-
-    iex> State.get(arg_1, "id_1")
-    result
-
-    iex> State.get(arg_2, "id_2")
-    result
-
-    iex> State.get(arg_3, "id_3")
-    result
-  """
   def get(server, id) do
     GenServer.call(server, {:get, id}, 30_000)
   end
 
   @spec delete(GenServer.server(), String.t()) :: :ok
-  @doc """
-  Executes delete.
-
-    iex> State.delete(arg_1, "id_1")
-    result
-
-    iex> State.delete(arg_2, "id_2")
-    result
-
-    iex> State.delete(arg_3, "id_3")
-    result
-  """
   def delete(server, id) do
     GenServer.call(server, {:delete, id}, 30_000)
   end
 
   @spec trigger_breathing_cycle(GenServer.server()) :: :ok
-  @doc """
-  Executes trigger breathing cycle.
-
-    iex> State.trigger_breathing_cycle(arg_1)
-    result
-
-    iex> State.trigger_breathing_cycle(arg_2)
-    result
-
-    iex> State.trigger_breathing_cycle(arg_3)
-    result
-  """
   def trigger_breathing_cycle(server) do
     GenServer.cast(server, :breathing_cycle)
   end
 
   @spec get_statistics(GenServer.server()) :: memory_statistics()
-  @doc """
-  Gets statistics given server.
-
-    iex> State.get_statistics(arg_1)
-    {:ok, result}
-
-    iex> State.get_statistics(arg_2)
-    {:ok, result}
-
-    iex> State.get_statistics(arg_3)
-    {:ok, result}
-  """
   def get_statistics(server) do
     GenServer.call(server, :get_statistics, 30_000)
   end
 
   @spec clear_all(GenServer.server()) :: :ok
-  @doc """
-  Executes clear all.
-
-    iex> State.clear_all(arg_1)
-    result
-
-    iex> State.clear_all(arg_2)
-    result
-
-    iex> State.clear_all(arg_3)
-    result
-  """
   def clear_all(server) do
     GenServer.call(server, :clear_all, 30_000)
   end
 
   @spec get_tables(GenServer.server()) :: %{atom() => atom()}
-  @doc """
-  Gets tables given server.
-
-    iex> State.get_tables(arg_1)
-    {:ok, result}
-
-    iex> State.get_tables(arg_2)
-    {:ok, result}
-
-    iex> State.get_tables(arg_3)
-    {:ok, result}
-  """
   def get_tables(server) do
     GenServer.call(server, :get_tables, 30_000)
   end
@@ -288,18 +192,6 @@ defmodule PrismaticBlackboard.Memory do
 
   @impl true
   @spec init(list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Initializes  given opts.
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-
-    iex> State.init([])
-    result
-  """
   def init(opts) do
     # Generate unique table names based on prefix or PID
     table_prefix = Keyword.get(opts, :table_prefix) || generate_table_prefix()
@@ -463,18 +355,6 @@ defmodule PrismaticBlackboard.Memory do
 
   @impl true
   @spec handle_cast(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles cast given state.
-
-    iex> State.handle_cast(:value, %{})
-    result
-
-    iex> State.handle_cast(:value, %{})
-    result
-
-    iex> State.handle_cast(:value, %{})
-    result
-  """
   def handle_cast(:breathing_cycle, state) do
     send(self(), :breathing_cycle)
     {:noreply, state}
@@ -482,18 +362,6 @@ defmodule PrismaticBlackboard.Memory do
 
   @impl true
   @spec handle_info(atom(), map() | term()) :: {:noreply, term()}
-  @doc """
-  Handles info given state.
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-
-    iex> State.handle_info(:value, %{})
-    result
-  """
   def handle_info(:breathing_cycle, state) do
     start_time = System.monotonic_time(:nanosecond)
 
@@ -675,18 +543,6 @@ defmodule PrismaticBlackboard.Memory do
 
   @impl true
   @spec terminate(atom() | term(), map() | term()) :: :ok
-  @doc """
-  Executes terminate.
-
-    iex> State.terminate(arg_1, %{})
-    result
-
-    iex> State.terminate(arg_2, %{})
-    result
-
-    iex> State.terminate(arg_3, %{})
-    result
-  """
   def terminate(reason, state) do
     Logger.info("Blackboard Memory shutting down", reason: reason, cycles: state.breathing_cycles)
 

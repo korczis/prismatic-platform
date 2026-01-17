@@ -123,11 +123,11 @@ defmodule PrismaticTraits.Emotional.ResilientComposure do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.8)
     _stress_management = Map.get(state, :stress_management, 0.75)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)
-    clear_communication = Map.get(state, :clear_communication, 0.85)
-    thoughtful_decision_making = Map.get(state, :thoughtful_decision_making, 0.8)
+    _clear_communication = Map.get(state, :clear_communication, 0.85)
+    _thoughtful_decision_making = Map.get(state, :thoughtful_decision_making, 0.8)
 
     """
     Express resilient composure by maintaining emotional equilibrium and clear communication.

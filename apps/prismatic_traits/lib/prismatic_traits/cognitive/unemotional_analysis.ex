@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.UnemotionalAnalysis do
 
   @impl true
   @doc """
-  Handles the data_intensive_task event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.UnemotionalAnalysis{}
-    iex> event = %{type: :data_intensive_task}
-    iex> updated_state = PrismaticTraits.Cognitive.UnemotionalAnalysis.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.UnemotionalAnalysis)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

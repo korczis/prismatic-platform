@@ -94,18 +94,6 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
 
   @impl Source
   @spec search(Ecto.Query.t(), list()) :: term()
-  @doc """
-  Executes search.
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.search(arg_1, arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.search(arg_2, arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.search(arg_3, arg_3)
-    result
-  """
   def search(query, opts \\ []) do
     entity_type = Keyword.get(opts, :type, :any)
     limit = Keyword.get(opts, :limit, 20)
@@ -134,18 +122,6 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
 
   @impl Source
   @spec get_details(String.t() | integer(), list()) :: {:ok, term()} | {:error, term()}
-  @doc """
-  Gets details given source id.
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_details("id_1", arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_details("id_2", arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_details("id_3", arg_3)
-    {:ok, result}
-  """
   def get_details(source_id, _opts \\ []) do
     case get_sanctions_entry(source_id) do
       {:ok, entry} ->
@@ -209,18 +185,6 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   - `{:error, reason}` - Error details
   """
   @spec screen_individual(String.t(), keyword()) :: {:ok, screening_result()} | {:error, term()}
-  @doc """
-  Executes screen individual.
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.screen_individual("name_1", arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.screen_individual("name_2", arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.screen_individual("name_3", arg_3)
-    result
-  """
   def screen_individual(name, opts \\ []) do
     threshold = Keyword.get(opts, :threshold, @low_confidence_threshold)
     nationality = Keyword.get(opts, :nationality)
@@ -256,18 +220,6 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   - `{:error, reason}` - Error details
   """
   @spec screen_entity(String.t(), keyword()) :: {:ok, screening_result()} | {:error, term()}
-  @doc """
-  Executes screen entity.
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.screen_entity("name_1", arg_1)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.screen_entity("name_2", arg_2)
-    result
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.screen_entity("name_3", arg_3)
-    result
-  """
   def screen_entity(name, opts \\ []) do
     threshold = Keyword.get(opts, :threshold, @low_confidence_threshold)
     country = Keyword.get(opts, :country)
@@ -289,18 +241,6 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   Gets the full UN sanctions list (cached).
   """
   @spec get_full_list(keyword()) :: {:ok, [sanctions_match()]} | {:error, term()}
-  @doc """
-  Gets full list.
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_full_list(arg_1)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_full_list(arg_2)
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_full_list(arg_3)
-    {:ok, result}
-  """
   def get_full_list(opts \\ []) do
     force_refresh = Keyword.get(opts, :force_refresh, false)
 
@@ -315,18 +255,6 @@ defmodule PrismaticOsintSources.Adapters.Sanctions.UNSanctions do
   Gets a specific sanctions entry by UN ID.
   """
   @spec get_sanctions_entry(String.t()) :: {:ok, sanctions_match()} | {:error, term()}
-  @doc """
-  Gets sanctions entry given un id.
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_sanctions_entry("id_1")
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_sanctions_entry("id_2")
-    {:ok, result}
-
-    iex> PrismaticOsintSources.Adapters.Sanctions.UNSanctions.get_sanctions_entry("id_3")
-    {:ok, result}
-  """
   def get_sanctions_entry(un_id) do
     with {:ok, sanctions_list} <- get_cached_sanctions_list() do
       case Enum.find(sanctions_list, &(&1.un_id == un_id)) do

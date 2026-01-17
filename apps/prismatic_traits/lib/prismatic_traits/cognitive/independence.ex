@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.Independence do
 
   @impl true
   @doc """
-  Handles the supportive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Independence{}
-    iex> event = %{type: :supportive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.Independence.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Independence)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,9 +120,9 @@ defmodule PrismaticTraits.Cognitive.Independence do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    self_reliance = Map.get(state, :self_reliance, 0.75)
-    decision_making = Map.get(state, :decision_making, 0.8)
-    critical_thinking = Map.get(state, :critical_thinking, 0.85)
+    _self_reliance = Map.get(state, :self_reliance, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.8)
+    _critical_thinking = Map.get(state, :critical_thinking, 0.85)
 
     """
     Demonstrate independence by relying on individual insights and fostering autonomous thinking.

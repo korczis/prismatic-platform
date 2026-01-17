@@ -128,12 +128,25 @@ defmodule PrismaticTraits.Registry do
     end
   end
 
+  @doc """
+  Search traits by query string and filter options.
+  """
+  def search(query, opts \\ []) do
+    type = Keyword.get(opts, :type)
+    min_strength = Keyword.get(opts, :min_strength)
+
+    all()
+    |> Enum.filter(&matches_query?(&1, String.downcase(query)))
+    |> Enum.filter(&matches_type?(&1, type))
+    |> Enum.filter(&matches_strength?(&1, min_strength))
+  end
+
   defp matches_query?(module, query) do
     module_name = module |> Atom.to_string() |> String.downcase()
     String.contains?(module_name, query)
   end
 
-  defp matches_type?(module, nil), do: true
+  defp matches_type?(_module, nil), do: true
 
   defp matches_type?(module, type) do
     if function_exported?(module, :trait_type, 0) do

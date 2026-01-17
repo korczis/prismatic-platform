@@ -125,9 +125,9 @@ defmodule PrismaticTraits.Emotional.PassionateEngagement do
 
   @impl true
   def prompt_instructions(state) do
-    enthusiastic_communication = Map.get(state, :enthusiastic_communication, 0.8)
+    _enthusiastic_communication = Map.get(state, :enthusiastic_communication, 0.8)
     _proactive_behavior = Map.get(state, :proactive_behavior, 0.75)
-    emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.85)
+    _emotional_responsiveness = Map.get(state, :emotional_responsiveness, 0.85)
     _dynamic_problem_solving = Map.get(state, :dynamic_problem_solving, 0.7)
     _engagement_with_ideas = Map.get(state, :engagement_with_ideas, 0.9)
 

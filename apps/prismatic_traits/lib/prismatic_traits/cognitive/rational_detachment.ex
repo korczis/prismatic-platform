@@ -105,20 +105,6 @@ defmodule PrismaticTraits.Cognitive.RationalDetachment do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.RationalDetachment{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.RationalDetachment.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RationalDetachment)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -136,8 +122,8 @@ defmodule PrismaticTraits.Cognitive.RationalDetachment do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    logical_analysis = Map.get(state, :logical_analysis, 0.7)
-    emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
+    _logical_analysis = Map.get(state, :logical_analysis, 0.7)
+    _emotional_resilience = Map.get(state, :emotional_resilience, 0.7)
 
     """
     Express rational_detachment by focusing on logical analysis and emotional neutrality.

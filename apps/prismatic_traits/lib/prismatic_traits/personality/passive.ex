@@ -207,9 +207,9 @@ defmodule PrismaticTraits.Personality.Passive do
 
   @impl true
   def prompt_instructions(state) do
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.8)
-    decision_making = Map.get(state, :decision_making, 0.6)
-    emotional_expression = Map.get(state, :emotional_expression, 0.7)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.8)
+    _decision_making = Map.get(state, :decision_making, 0.6)
+    _emotional_expression = Map.get(state, :emotional_expression, 0.7)
 
     """
     Express passivity by embracing a harmonious and soothing approach.

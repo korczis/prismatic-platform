@@ -97,36 +97,12 @@ defmodule PrismaticStorage.Core.DeterministicIds do
   end
 
   @spec session_id(term()) :: String.t()
-  @doc """
-  Executes session id.
-
-    iex> PrismaticStorage.Core.DeterministicIds.session_id(arg_1)
-    result
-
-    iex> PrismaticStorage.Core.DeterministicIds.session_id(arg_2)
-    result
-
-    iex> PrismaticStorage.Core.DeterministicIds.session_id(arg_3)
-    result
-  """
   def session_id(content) do
     hash = content_hash(content)
     "session-#{String.slice(hash, 0, 16)}"
   end
 
   @spec unique_integer(term()) :: pos_integer()
-  @doc """
-  Executes unique integer.
-
-    iex> PrismaticStorage.Core.DeterministicIds.unique_integer(arg_1)
-    result
-
-    iex> PrismaticStorage.Core.DeterministicIds.unique_integer(arg_2)
-    result
-
-    iex> PrismaticStorage.Core.DeterministicIds.unique_integer(arg_3)
-    result
-  """
   def unique_integer(content) do
     hash = content_hash(content)
 

@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.AnxiousRestlessness do
 
   @impl true
   @doc """
-  Handles the sudden_change event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.AnxiousRestlessness{}
-    iex> event = %{type: :sudden_change}
-    iex> updated_state = PrismaticTraits.Cognitive.AnxiousRestlessness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.AnxiousRestlessness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples

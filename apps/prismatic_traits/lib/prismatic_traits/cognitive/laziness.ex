@@ -93,20 +93,6 @@ defmodule PrismaticTraits.Cognitive.Laziness do
 
   @impl true
   @doc """
-  Handles the task_assigned event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Laziness{}
-    iex> event = %{type: :task_assigned}
-    iex> updated_state = PrismaticTraits.Cognitive.Laziness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Laziness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -124,13 +110,13 @@ defmodule PrismaticTraits.Cognitive.Laziness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    decision_making = Map.get(state, :decision_making, 0.7)
+    _decision_making = Map.get(state, :decision_making, 0.7)
     # Not used directly
     _task_prioritization = Map.get(state, :task_prioritization, 0.8)
-    time_management = Map.get(state, :time_management, 0.6)
+    _time_management = Map.get(state, :time_management, 0.6)
     # Not used directly
     _problem_solving = Map.get(state, :problem_solving, 0.7)
-    motivation = Map.get(state, :motivation, 0.5)
+    _motivation = Map.get(state, :motivation, 0.5)
 
     """
     Express laziness by focusing on efficiency and minimal effort strategies.

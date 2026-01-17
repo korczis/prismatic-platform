@@ -71,18 +71,6 @@ defmodule LLM.MCPIntegration do
   - `{:error, reason}` - Error message if execution fails
   """
   @spec execute(IR.Node.t(), map()) :: {:ok, mcp_result()} | {:error, String.t()}
-  @doc """
-  Executes execute.
-
-    iex> LLM.MCPIntegration.execute(arg_1, arg_1)
-    result
-
-    iex> LLM.MCPIntegration.execute(arg_2, arg_2)
-    result
-
-    iex> LLM.MCPIntegration.execute(arg_3, arg_3)
-    result
-  """
   def execute(node, inputs) do
     Logger.debug("MCP Integration: Executing node #{node.id}")
 
@@ -104,18 +92,6 @@ defmodule LLM.MCPIntegration do
   Returns `{:ok, server_name}` if found, or `{:error, reason}` if missing or invalid.
   """
   @spec extract_server_name(IR.Node.t()) :: {:ok, String.t()} | {:error, String.t()}
-  @doc """
-  Executes extract server name.
-
-    iex> LLM.MCPIntegration.extract_server_name(%IR.Node{})
-    result
-
-    iex> LLM.MCPIntegration.extract_server_name(%IR.Node{})
-    result
-
-    iex> LLM.MCPIntegration.extract_server_name(%IR.Node{})
-    result
-  """
   def extract_server_name(%IR.Node{tags: tags}) do
     case Enum.find(tags, &String.starts_with?(&1, "mcp:")) do
       "mcp:" <> server_name when server_name != "" ->
@@ -135,18 +111,6 @@ defmodule LLM.MCPIntegration do
   Returns `{:ok, tool_name}` if found, or `{:error, reason}` if missing or invalid.
   """
   @spec extract_tool_name(IR.Node.t()) :: {:ok, String.t()} | {:error, String.t()}
-  @doc """
-  Executes extract tool name.
-
-    iex> LLM.MCPIntegration.extract_tool_name(%IR.Node{})
-    result
-
-    iex> LLM.MCPIntegration.extract_tool_name(%IR.Node{})
-    result
-
-    iex> LLM.MCPIntegration.extract_tool_name(%IR.Node{})
-    result
-  """
   def extract_tool_name(%IR.Node{tags: tags}) do
     case Enum.find(tags, &String.starts_with?(&1, "tool:")) do
       "tool:" <> tool_name when tool_name != "" ->

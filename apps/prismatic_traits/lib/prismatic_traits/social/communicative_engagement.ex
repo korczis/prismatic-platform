@@ -124,8 +124,8 @@ defmodule PrismaticTraits.Social.CommunicativeEngagement do
 
   @impl true
   def prompt_instructions(state) do
-    active_listening = Map.get(state, :active_listening, 0.7)
-    empathy_expression = Map.get(state, :empathy_expression, 0.7)
+    _active_listening = Map.get(state, :active_listening, 0.7)
+    _empathy_expression = Map.get(state, :empathy_expression, 0.7)
     _idea_articulation = Map.get(state, :idea_articulation, 0.7)
     _social_bonding = Map.get(state, :social_bonding, 0.7)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.6)

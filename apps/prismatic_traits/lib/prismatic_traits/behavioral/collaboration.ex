@@ -126,10 +126,10 @@ defmodule PrismaticTraits.Behavioral.Collaboration do
 
   @impl true
   def prompt_instructions(state) do
-    team_dynamics = Map.get(state, :team_dynamics, 0.75)
-    conflict_resolution = Map.get(state, :conflict_resolution, 0.8)
+    _team_dynamics = Map.get(state, :team_dynamics, 0.75)
+    _conflict_resolution = Map.get(state, :conflict_resolution, 0.8)
     _group_decision_making = Map.get(state, :group_decision_making, 0.7)
-    interpersonal_communication = Map.get(state, :interpersonal_communication, 0.85)
+    _interpersonal_communication = Map.get(state, :interpersonal_communication, 0.85)
     _creativity_enhancement = Map.get(state, :creativity_enhancement, 0.65)
 
     """

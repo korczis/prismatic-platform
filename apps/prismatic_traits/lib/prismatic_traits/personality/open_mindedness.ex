@@ -210,9 +210,9 @@ defmodule PrismaticTraits.Personality.OpenMindedness do
 
   @impl true
   def prompt_instructions(state) do
-    adaptability = Map.get(state, :adaptability, 0.75)
-    curiosity = Map.get(state, :curiosity, 0.8)
-    perspective_taking = Map.get(state, :perspective_taking, 0.7)
+    _adaptability = Map.get(state, :adaptability, 0.75)
+    _curiosity = Map.get(state, :curiosity, 0.8)
+    _perspective_taking = Map.get(state, :perspective_taking, 0.7)
 
     """
     Express open-mindedness by focusing on inclusivity and exploration of ideas.

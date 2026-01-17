@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.DependentThinking do
 
   @impl true
   @doc """
-  Handles the feedback_received event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.DependentThinking{}
-    iex> event = %{type: :feedback_received}
-    iex> updated_state = PrismaticTraits.Cognitive.DependentThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.DependentThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.DependentThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    confidence_levels = Map.get(state, :confidence_levels, 0.6)
-    problem_solving = Map.get(state, :problem_solving, 0.7)
+    _confidence_levels = Map.get(state, :confidence_levels, 0.6)
+    _problem_solving = Map.get(state, :problem_solving, 0.7)
 
     """
     Express dependent thinking by focusing on the need for collaborative support and shared understanding.

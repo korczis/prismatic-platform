@@ -5,17 +5,7 @@ defmodule PrismaticTraits.Cognitive.Resilient do
   This trait reflects a tendency toward perseverance, adaptability, and influences emotional stability and problem-solving approaches in the face of adversity.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `emotional_stability` - Emotional stability (0.0 to 1.0)
-  - `problem_solving` - Problem solving (0.0 to 1.0)
-  - `focus_under_pressure` - Focus under pressure (0.0 to 1.0)
-  - `adaptive_thinking` - Adaptive thinking (0.0 to 1.0)The Resilient trait encapsulates an individual's ability to withstand and recover from difficulties and setbacks. It promotes a proactive problem-solving mindset, allowing for adaptive thinking and emotional regulation during challenging times. Resilient individuals often demonstrate a calm demeanor under pressure and are skilled at maintaining focus and optimism.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """
@@ -79,9 +69,9 @@ defmodule PrismaticTraits.Cognitive.Resilient do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_stability = Map.get(state, :emotional_stability, 0.8)
+    _emotional_stability = Map.get(state, :emotional_stability, 0.8)
     _problem_solving = Map.get(state, :problem_solving, 0.75)
-    focus_under_pressure = Map.get(state, :focus_under_pressure, 0.7)
+    _focus_under_pressure = Map.get(state, :focus_under_pressure, 0.7)
     _adaptive_thinking = Map.get(state, :adaptive_thinking, 0.85)
 
     """

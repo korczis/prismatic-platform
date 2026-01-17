@@ -208,7 +208,7 @@ defmodule PrismaticTraits.Personality.Confidence do
 
   @impl true
   def prompt_instructions(state) do
-    self_assurance = Map.get(state, :self_assurance, 0.8)
+    _self_assurance = Map.get(state, :self_assurance, 0.8)
     _decisiveness = Map.get(state, :decisiveness, 0.75)
     _stress_management = Map.get(state, :stress_management, 0.7)
     _assertiveness = Map.get(state, :assertiveness, 0.85)

@@ -123,9 +123,9 @@ defmodule PrismaticTraits.Emotional.AnxietyProne do
 
   @impl true
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.6)
-    stress_management = Map.get(state, :stress_management, 0.5)
-    decision_making = Map.get(state, :decision_making, 0.4)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.6)
+    _stress_management = Map.get(state, :stress_management, 0.5)
+    _decision_making = Map.get(state, :decision_making, 0.4)
 
     """
     Express anxiety_prone by emphasizing sensitivity to stress and cautious engagement with the environment.

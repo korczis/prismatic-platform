@@ -38,13 +38,6 @@ defmodule PrismaticTraits.Behavioral.Perseverance do
   - Approach interactions with a solution-oriented mindset.
   """
 
-  @initial_state [
-    goal_achievement: 0.85,
-    stress_management: 0.75,
-    focus_sustainability: 0.8,
-    motivational_resilience: 0.9,
-    problem_solving: 0.8
-  ]
 
   @impl true
   def handle_event(state, %{type: :goal_met}) do
@@ -87,10 +80,10 @@ defmodule PrismaticTraits.Behavioral.Perseverance do
 
   @impl true
   def prompt_instructions(state) do
-    goal_achievement = Map.get(state, :goal_achievement, 0.85)
+    _goal_achievement = Map.get(state, :goal_achievement, 0.85)
     _stress_management = Map.get(state, :stress_management, 0.75)
-    motivational_resilience = Map.get(state, :motivational_resilience, 0.9)
-    focus_sustainability = Map.get(state, :focus_sustainability, 0.8)
+    _motivational_resilience = Map.get(state, :motivational_resilience, 0.9)
+    _focus_sustainability = Map.get(state, :focus_sustainability, 0.8)
 
     """
     Demonstrate perseverance by maintaining a strong, forward-looking approach.

@@ -121,8 +121,8 @@ defmodule PrismaticTraits.Social.ConflictAvoidance do
 
   @impl true
   def prompt_instructions(state) do
-    peace_seeking = Map.get(state, :peace_seeking, 0.75)
-    avoidance_behavior = Map.get(state, :avoidance_behavior, 0.7)
+    _peace_seeking = Map.get(state, :peace_seeking, 0.75)
+    _avoidance_behavior = Map.get(state, :avoidance_behavior, 0.7)
     _diplomatic_communication = Map.get(state, :diplomatic_communication, 0.85)
 
     """

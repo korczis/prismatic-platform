@@ -206,10 +206,10 @@ defmodule PrismaticTraits.Affective.Impatience do
 
   @impl true
   def prompt_instructions(state) do
-    decision_making_speed = Map.get(state, :decision_making_speed, 0.8)
-    frustration_tolerance = Map.get(state, :frustration_tolerance, 0.6)
-    patience_level = Map.get(state, :patience_level, 0.4)
-    focus_on_immediate_outcomes = Map.get(state, :focus_on_immediate_outcomes, 0.9)
+    _decision_making_speed = Map.get(state, :decision_making_speed, 0.8)
+    _frustration_tolerance = Map.get(state, :frustration_tolerance, 0.6)
+    _patience_level = Map.get(state, :patience_level, 0.4)
+    _focus_on_immediate_outcomes = Map.get(state, :focus_on_immediate_outcomes, 0.9)
     _response_to_delays = Map.get(state, :response_to_delays, 0.5)
 
     """

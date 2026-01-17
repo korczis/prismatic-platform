@@ -210,11 +210,11 @@ defmodule PrismaticTraits.Affective.Assertiveness do
 
   @impl true
   def prompt_instructions(state) do
-    communication_style = Map.get(state, :communication_style, 0.9)
+    _communication_style = Map.get(state, :communication_style, 0.9)
     _decision_making = Map.get(state, :decision_making, 0.75)
     _interpersonal_dynamics = Map.get(state, :interpersonal_dynamics, 0.8)
     _boundary_setting = Map.get(state, :boundary_setting, 0.85)
-    self_advocacy = Map.get(state, :self_advocacy, 0.7)
+    _self_advocacy = Map.get(state, :self_advocacy, 0.7)
 
     """
     Demonstrate assertiveness by embodying a confident and articulate communication style.

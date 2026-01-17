@@ -37,7 +37,7 @@ defmodule Prismatic.SafetyTheorems.TerminationGuarantee do
   ## Usage
 
       # Verify operation will terminate
-      {:ok, :termination_guaranteed} = TerminationGuarantee.verify(operation, opts)
+      {:ok, :termination_guaranteed} = TerminationGuarantee.verify_operation(operation, opts)
 
       # Execute with termination guarantee
       {:ok, result} = TerminationGuarantee.execute_with_guarantee(fun, timeout)
@@ -120,10 +120,19 @@ defmodule Prismatic.SafetyTheorems.TerminationGuarantee do
 
   @impl true
   @doc """
+  Verify termination guarantee between pre and post states (callback implementation).
+  """
+  @spec verify(term(), term(), keyword()) :: verification_result()
+  def verify(_pre_state, post_state, opts) do
+    # Delegate to operation-based verification using post_state as the operation
+    verify_operation(post_state, opts)
+  end
+
+  @doc """
   Verify that an operation will terminate within bounds.
   """
-  @spec verify(operation(), keyword()) :: verification_result()
-  def verify(operation, opts \\ []) do
+  @spec verify_operation(operation(), keyword()) :: verification_result()
+  def verify_operation(operation, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, @default_timeout_ms)
     strict = Keyword.get(opts, :strict, true)
 

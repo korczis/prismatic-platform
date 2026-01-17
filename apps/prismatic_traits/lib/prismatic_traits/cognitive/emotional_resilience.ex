@@ -94,20 +94,6 @@ defmodule PrismaticTraits.Cognitive.EmotionalResilience do
 
   @impl true
   @doc """
-  Handles the positive_experience event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.EmotionalResilience{}
-    iex> event = %{type: :positive_experience}
-    iex> updated_state = PrismaticTraits.Cognitive.EmotionalResilience.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalResilience)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -125,8 +111,8 @@ defmodule PrismaticTraits.Cognitive.EmotionalResilience do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.7)
-    positive_outlook = Map.get(state, :positive_outlook, 0.7)
+    _stress_management = Map.get(state, :stress_management, 0.7)
+    _positive_outlook = Map.get(state, :positive_outlook, 0.7)
     _emotional_control = Map.get(state, :emotional_control, 0.7)
     _adaptability = Map.get(state, :adaptability, 0.7)
     _conflict_resolution = Map.get(state, :conflict_resolution, 0.7)

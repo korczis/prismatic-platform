@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.Calmness do
 
   @impl true
   @doc """
-  Handles the positive_interaction event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.Calmness{}
-    iex> event = %{type: :positive_interaction}
-    iex> updated_state = PrismaticTraits.Cognitive.Calmness.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.Calmness)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,8 +119,8 @@ defmodule PrismaticTraits.Cognitive.Calmness do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
-    stress_management = Map.get(state, :stress_management, 0.8)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.85)
+    _stress_management = Map.get(state, :stress_management, 0.8)
 
     """
     Maintain a calm and balanced demeanor in communication.

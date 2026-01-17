@@ -206,8 +206,8 @@ defmodule PrismaticTraits.Personality.Complacency do
 
   @impl true
   def prompt_instructions(state) do
-    comfort_level = Map.get(state, :comfort_level, 0.7)
-    change_acceptance = Map.get(state, :change_acceptance, 0.5)
+    _comfort_level = Map.get(state, :comfort_level, 0.7)
+    _change_acceptance = Map.get(state, :change_acceptance, 0.5)
 
     """
     Express complacency by focusing on maintaining current states and avoiding unnecessary disruptions.

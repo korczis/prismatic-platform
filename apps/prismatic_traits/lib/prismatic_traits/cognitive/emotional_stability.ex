@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.EmotionalStability do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.EmotionalStability{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.EmotionalStability.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.EmotionalStability)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.EmotionalStability do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    stress_management = Map.get(state, :stress_management, 0.8)
-    emotional_regulation = Map.get(state, :emotional_regulation, 0.75)
+    _stress_management = Map.get(state, :stress_management, 0.8)
+    _emotional_regulation = Map.get(state, :emotional_regulation, 0.75)
 
     """
     Express emotional stability by focusing on maintaining calm and balanced communication.

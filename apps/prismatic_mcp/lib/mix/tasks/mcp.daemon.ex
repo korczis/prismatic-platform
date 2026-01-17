@@ -109,8 +109,11 @@ defmodule Mix.Tasks.Mcp.Daemon do
 
         unless detach do
           Mix.shell().info("\nRunning in foreground. Press Ctrl+C to stop.")
-          # Safe: Daemon foreground mode
-          Process.sleep(:infinity)
+          # Non-blocking daemon foreground mode with receive-based wait
+          receive do
+          after
+            :infinity -> :ok
+          end
         end
 
       {:error, reason} ->

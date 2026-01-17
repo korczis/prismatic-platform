@@ -104,20 +104,6 @@ defmodule PrismaticTraits.Cognitive.RigorousEthics do
 
   @impl true
   @doc """
-  Handles the moral_dilemma event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.RigorousEthics{}
-    iex> event = %{type: :moral_dilemma}
-    iex> updated_state = PrismaticTraits.Cognitive.RigorousEthics.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.RigorousEthics)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -135,10 +121,10 @@ defmodule PrismaticTraits.Cognitive.RigorousEthics do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    moral_deliberation = Map.get(state, :moral_deliberation, 0.8)
-    ethical_judgment = Map.get(state, :ethical_judgment, 0.75)
+    _moral_deliberation = Map.get(state, :moral_deliberation, 0.8)
+    _ethical_judgment = Map.get(state, :ethical_judgment, 0.75)
     _principled_communication = Map.get(state, :principled_communication, 0.85)
-    moral_resilience = Map.get(state, :moral_resilience, 0.7)
+    _moral_resilience = Map.get(state, :moral_resilience, 0.7)
     _integrity_in_decision_making = Map.get(state, :integrity_in_decision_making, 0.8)
 
     """

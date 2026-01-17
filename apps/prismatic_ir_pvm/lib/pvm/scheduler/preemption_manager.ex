@@ -26,18 +26,6 @@ defmodule PVM.Scheduler.PreemptionManager do
   Creates a new preemption manager.
   """
   @spec new(map()) :: t()
-  @doc """
-  Executes new.
-
-    iex> PVM.Scheduler.PreemptionManager.new(arg_1)
-    result
-
-    iex> PVM.Scheduler.PreemptionManager.new(arg_2)
-    result
-
-    iex> PVM.Scheduler.PreemptionManager.new(arg_3)
-    result
-  """
   def new(config \\ %{}) do
     quantum_ms = Map.get(config, :quantum_ms, @default_quantum_ms)
 
@@ -53,18 +41,6 @@ defmodule PVM.Scheduler.PreemptionManager do
   Records the start of task execution.
   """
   @spec start_execution(t(), term(), PVM.Instruction.t()) :: t()
-  @doc """
-  Starts execution given pm and given worker id and given instruction.
-
-    iex> PVM.Scheduler.PreemptionManager.start_execution(arg_1, "id_1", arg_1)
-    result
-
-    iex> PVM.Scheduler.PreemptionManager.start_execution(arg_2, "id_2", arg_2)
-    result
-
-    iex> PVM.Scheduler.PreemptionManager.start_execution(arg_3, "id_3", arg_3)
-    result
-  """
   def start_execution(pm, worker_id, instruction) do
     execution_info = %{
       instruction_id: instruction.id,
@@ -79,18 +55,6 @@ defmodule PVM.Scheduler.PreemptionManager do
   Records the end of task execution.
   """
   @spec end_execution(t(), term()) :: t()
-  @doc """
-  Executes end execution.
-
-    iex> PVM.Scheduler.PreemptionManager.end_execution(arg_1, "id_1")
-    result
-
-    iex> PVM.Scheduler.PreemptionManager.end_execution(arg_2, "id_2")
-    result
-
-    iex> PVM.Scheduler.PreemptionManager.end_execution(arg_3, "id_3")
-    result
-  """
   def end_execution(pm, worker_id) do
     %{pm | executing_tasks: Map.delete(pm.executing_tasks, worker_id)}
   end
@@ -114,18 +78,6 @@ defmodule PVM.Scheduler.PreemptionManager do
   Triggers preemption for a task.
   """
   @spec trigger_preemption(t(), term()) :: t()
-  @doc """
-  Executes trigger preemption.
-
-    iex> PVM.Scheduler.PreemptionManager.trigger_preemption(arg_1, "id_1")
-    result
-
-    iex> PVM.Scheduler.PreemptionManager.trigger_preemption(arg_2, "id_2")
-    result
-
-    iex> PVM.Scheduler.PreemptionManager.trigger_preemption(arg_3, "id_3")
-    result
-  """
   def trigger_preemption(pm, worker_id) do
     updated_tasks = Map.update(pm.executing_tasks, worker_id, %{}, fn task ->
       Map.put(task, :preempted, true)
@@ -141,18 +93,6 @@ defmodule PVM.Scheduler.PreemptionManager do
   Gets preemption statistics.
   """
   @spec get_stats(t()) :: map()
-  @doc """
-  Gets stats given pm.
-
-    iex> PVM.Scheduler.PreemptionManager.get_stats(arg_1)
-    {:ok, result}
-
-    iex> PVM.Scheduler.PreemptionManager.get_stats(arg_2)
-    {:ok, result}
-
-    iex> PVM.Scheduler.PreemptionManager.get_stats(arg_3)
-    {:ok, result}
-  """
   def get_stats(pm) do
     %{
       quantum_ms: pm.quantum_ms,

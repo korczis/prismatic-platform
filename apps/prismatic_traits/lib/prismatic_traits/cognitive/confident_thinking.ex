@@ -102,20 +102,6 @@ defmodule PrismaticTraits.Cognitive.ConfidentThinking do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.ConfidentThinking{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.ConfidentThinking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.ConfidentThinking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -133,11 +119,11 @@ defmodule PrismaticTraits.Cognitive.ConfidentThinking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    assertive_communication = Map.get(state, :assertive_communication, 0.85)
-    proactive_decision_making = Map.get(state, :proactive_decision_making, 0.8)
+    _assertive_communication = Map.get(state, :assertive_communication, 0.85)
+    _proactive_decision_making = Map.get(state, :proactive_decision_making, 0.8)
     _self_efficacy = Map.get(state, :self_efficacy, 0.9)
     _risk_tolerance = Map.get(state, :risk_tolerance, 0.75)
-    initiative = Map.get(state, :initiative, 0.8)
+    _initiative = Map.get(state, :initiative, 0.8)
 
     """
     Express confident_thinking by focusing on assertiveness and proactive approaches.

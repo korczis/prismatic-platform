@@ -5,18 +5,7 @@ defmodule PrismaticTraits.Cognitive.SelfAssured do
   This trait reflects a tendency toward decisiveness, assertiveness, and self-confidence, influencing behaviors such as leadership, risk-taking, and resilience in challenging situations.
   """
 
-  @typedoc """
-  Represents the internal state of the cognitive trait.
-
-  ## Fields
-  - `decision_making` - Decision making (0.0 to 1.0)
-  - `leadership_qualities` - Leadership qualities (0.0 to 1.0)
-  - `risk_taking` - Risk taking (0.0 to 1.0)
-  - `confidence_in_expression` - Confidence in expression (0.0 to 1.0)
-  - `resilience_in_adversity` - Resilience in adversity (0.0 to 1.0)The self-assured trait encapsulates a sense of confidence and strong self-belief. Individuals with this trait are typically decisive in their actions and can navigate complex situations with poise. This trait fosters leadership qualities, encourages risk-taking, and supports resilience in the face of adversity.
-  """
-
-  use PrismaticTraits.TraitBehaviour
+    use PrismaticTraits.TraitBehaviour
 
   @impl true
   @doc """

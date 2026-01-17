@@ -103,20 +103,6 @@ defmodule PrismaticTraits.Cognitive.IntuitiveDecisionMaking do
 
   @impl true
   @doc """
-  Handles the positive_feedback event and updates trait state.
-
-  ## Examples
-
-    iex> state = %PrismaticTraits.Cognitive.IntuitiveDecisionMaking{}
-    iex> event = %{type: :positive_feedback}
-    iex> updated_state = PrismaticTraits.Cognitive.IntuitiveDecisionMaking.handle_event(state, event)
-    iex> is_struct(updated_state, PrismaticTraits.Cognitive.IntuitiveDecisionMaking)
-    true
-
-  """
-
-  @impl true
-  @doc """
   Generates dynamic prompt instructions based on current trait state.
 
   ## Examples
@@ -134,8 +120,8 @@ defmodule PrismaticTraits.Cognitive.IntuitiveDecisionMaking do
   """
   @spec prompt_instructions(map()) :: String.t()
   def prompt_instructions(state) do
-    abstract_thinking = Map.get(state, :abstract_thinking, 0.75)
-    decision_making = Map.get(state, :decision_making, 0.9)
+    _abstract_thinking = Map.get(state, :abstract_thinking, 0.75)
+    _decision_making = Map.get(state, :decision_making, 0.9)
 
     """
     Express intuitive_decision_making by emphasizing the interconnectedness of concepts and the fluid nature of ideas.

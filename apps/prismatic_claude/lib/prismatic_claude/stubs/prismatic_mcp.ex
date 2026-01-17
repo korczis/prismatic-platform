@@ -123,18 +123,6 @@ defmodule PrismaticMCP.Blackboard do
       {:ok, :stored} = PrismaticMCP.Blackboard.put("key", %{data: "value"})
   """
   @spec put(key :: String.t(), value :: term()) :: {:ok, :stored}
-  @doc """
-  Executes put.
-
-    iex> PrismaticMCP.Blackboard.put(arg_1, arg_1)
-    result
-
-    iex> PrismaticMCP.Blackboard.put(arg_2, arg_2)
-    result
-
-    iex> PrismaticMCP.Blackboard.put(arg_3, arg_3)
-    result
-  """
   def put(key, value) when is_binary(key) do
     put(@default_frame, key, value, [])
     {:ok, :stored}
@@ -149,18 +137,6 @@ defmodule PrismaticMCP.Blackboard do
       {:error, :not_found} = PrismaticMCP.Blackboard.get("unknown")
   """
   @spec get(key :: String.t()) :: {:ok, term()} | {:error, :not_found}
-  @doc """
-  Executes get.
-
-    iex> PrismaticMCP.Blackboard.get(arg_1)
-    result
-
-    iex> PrismaticMCP.Blackboard.get(arg_2)
-    result
-
-    iex> PrismaticMCP.Blackboard.get(arg_3)
-    result
-  """
   def get(key) when is_binary(key) do
     get(@default_frame, key)
   end
@@ -173,18 +149,6 @@ defmodule PrismaticMCP.Blackboard do
       :ok = PrismaticMCP.Blackboard.delete("key")
   """
   @spec delete(key :: String.t()) :: :ok
-  @doc """
-  Executes delete.
-
-    iex> PrismaticMCP.Blackboard.delete(arg_1)
-    result
-
-    iex> PrismaticMCP.Blackboard.delete(arg_2)
-    result
-
-    iex> PrismaticMCP.Blackboard.delete(arg_3)
-    result
-  """
   def delete(key) when is_binary(key) do
     delete(@default_frame, key)
   end
@@ -423,18 +387,6 @@ defmodule PrismaticMCP.Blackboard do
       ["results", "findings", "evidence"] = PrismaticMCP.Blackboard.list_keys("investigation")
   """
   @spec list_keys(frame :: String.t()) :: [String.t()]
-  @doc """
-  Lists keys given frame.
-
-    iex> PrismaticMCP.Blackboard.list_keys(arg_1)
-    [...]
-
-    iex> PrismaticMCP.Blackboard.list_keys(arg_2)
-    [...]
-
-    iex> PrismaticMCP.Blackboard.list_keys(arg_3)
-    [...]
-  """
   def list_keys(frame)
 
   def list_keys(frame) do
@@ -467,18 +419,6 @@ defmodule PrismaticMCP.Blackboard do
       :ok = PrismaticMCP.Blackboard.clear_frame("session")
   """
   @spec clear_frame(frame :: String.t()) :: :ok
-  @doc """
-  Executes clear frame.
-
-    iex> PrismaticMCP.Blackboard.clear_frame(arg_1)
-    result
-
-    iex> PrismaticMCP.Blackboard.clear_frame(arg_2)
-    result
-
-    iex> PrismaticMCP.Blackboard.clear_frame(arg_3)
-    result
-  """
   def clear_frame(frame)
 
   def clear_frame(frame) do
@@ -514,18 +454,6 @@ defmodule PrismaticMCP.Blackboard do
       %{keys: 15, size_bytes: 1024} = PrismaticMCP.Blackboard.frame_stats("investigation")
   """
   @spec frame_stats(frame :: String.t()) :: map()
-  @doc """
-  Executes frame stats.
-
-    iex> PrismaticMCP.Blackboard.frame_stats(arg_1)
-    result
-
-    iex> PrismaticMCP.Blackboard.frame_stats(arg_2)
-    result
-
-    iex> PrismaticMCP.Blackboard.frame_stats(arg_3)
-    result
-  """
   def frame_stats(frame)
 
   def frame_stats(frame) do
@@ -590,18 +518,6 @@ defmodule PrismaticMCP.Blackboard do
       results = PrismaticMCP.Blackboard.query("session", %{pattern: "user:*"})
   """
   @spec query(frame :: String.t(), filters :: map()) :: [map()]
-  @doc """
-  Executes query.
-
-    iex> PrismaticMCP.Blackboard.query(arg_1, arg_1)
-    result
-
-    iex> PrismaticMCP.Blackboard.query(arg_2, arg_2)
-    result
-
-    iex> PrismaticMCP.Blackboard.query(arg_3, arg_3)
-    result
-  """
   def query(frame, filters \\ %{})
 
   def query(frame, filters) do
@@ -714,18 +630,6 @@ defmodule PrismaticMCP.Blackboard do
       :ok = PrismaticMCP.Blackboard.put_batch("investigation", entries)
   """
   @spec put_batch(frame :: String.t(), entries :: [{String.t(), term()}], opts :: keyword()) :: :ok
-  @doc """
-  Puts batch given frame and given entries.
-
-    iex> PrismaticMCP.Blackboard.put_batch(arg_1, arg_1, arg_1)
-    result
-
-    iex> PrismaticMCP.Blackboard.put_batch(arg_2, arg_2, arg_2)
-    result
-
-    iex> PrismaticMCP.Blackboard.put_batch(arg_3, arg_3, arg_3)
-    result
-  """
   def put_batch(frame, entries, opts \\ [])
 
   def put_batch(frame, entries, opts) do
@@ -747,18 +651,6 @@ defmodule PrismaticMCP.Blackboard do
       {:ok, values} = PrismaticMCP.Blackboard.get_batch("investigation", ["result_1", "result_2"])
   """
   @spec get_batch(frame :: String.t(), keys :: [String.t()]) :: {:ok, map()} | {:error, term()}
-  @doc """
-  Gets batch given frame and given keys.
-
-    iex> PrismaticMCP.Blackboard.get_batch(arg_1, arg_1)
-    {:ok, result}
-
-    iex> PrismaticMCP.Blackboard.get_batch(arg_2, arg_2)
-    {:ok, result}
-
-    iex> PrismaticMCP.Blackboard.get_batch(arg_3, arg_3)
-    {:ok, result}
-  """
   def get_batch(frame, keys)
 
   def get_batch(frame, keys) do
