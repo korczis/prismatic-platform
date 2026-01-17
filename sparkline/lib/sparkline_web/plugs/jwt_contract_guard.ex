@@ -1,0 +1,190 @@
+defmodule SparklineWeb.Plugs.JWTContractGuard do
+  @moduledoc """
+  Runtime contract validation for JWT endpoints.
+
+  Validates that JWT API responses conform to the Golden CORE + extensions contract:
+  - Exactly 10 top-level keys (9 Golden CORE + 1 extensions)
+  - No unexpected top-level keys outside extensions
+  - Processing time in meta, not at top level
+  - Input type is Golden-safe
+
+  Behavior:
+  - Development/Test/Staging: Fail-fast with 500 error
+  - Production: Log violations but allow response
+  """
+
+  require Logger
+  import Plug.Conn
+
+  def init(opts), do: opts
+
+  def call(conn, _opts) do
+    # Only validate JWT endpoints
+    if is_jwt_endpoint?(conn) do
+      register_before_send(conn, &validate_jwt_response/1)
+    else
+      conn
+    end
+  end
+
+  @doc """
+  Validates the response body for JWT contract compliance.
+  Called via register_before_send/2 after the response is rendered.
+  """
+  def validate_jwt_response(conn) do
+    case get_resp_header(conn, "content-type") do
+      ["application/json" <> _] ->
+        case Jason.decode(conn.resp_body) do
+          {:ok, json_body} when is_map(json_body) ->
+            validate_contract_compliance(conn, json_body)
+          {:error, _} ->
+            # Not JSON or decode error - let it pass
+            conn
+          {:ok, _} ->
+            # JSON but not a map - let it pass
+            conn
+        end
+      _ ->
+        # Not JSON response - skip validation
+        conn
+    end
+  end
+
+  defp is_jwt_endpoint?(conn) do
+    # Check if this is a JWT endpoint by path
+    case conn.path_info do
+      ["api", "v1", "analyze_jwt"] -> true
+      ["api", "v1", "analyses", _id] when conn.method == "GET" -> true
+      _ -> false
+    end
+  end
+
+  defp validate_contract_compliance(conn, response_body) do
+    violations = []
+
+    # Check for exactly 10 top-level keys
+    top_level_keys = Map.keys(response_body)
+    violations =
+      if length(top_level_keys) != 10 do
+        ["Expected exactly 10 top-level keys, got #{length(top_level_keys)}: #{inspect(top_level_keys)}" | violations]
+      else
+        violations
+      end
+
+    # Check for required Golden CORE keys
+    required_keys = ["meta", "analysis", "analysis_traits", "platform_intelligence",
+                     "interpretation", "counterfactuals", "counterfactuals_all",
+                     "explanations", "debug_available", "extensions"]
+
+    missing_keys = required_keys -- top_level_keys
+    violations =
+      if missing_keys != [] do
+        ["Missing required keys: #{inspect(missing_keys)}" | violations]
+      else
+        violations
+      end
+
+    # Check for unexpected top-level keys
+    unexpected_keys = top_level_keys -- required_keys
+    violations =
+      if unexpected_keys != [] do
+        ["Unexpected top-level keys (should be in extensions): #{inspect(unexpected_keys)}" | violations]
+      else
+        violations
+      end
+
+    # Check for top-level processing_time_ms
+    violations =
+      if Map.has_key?(response_body, "processing_time_ms") do
+        ["Top-level processing_time_ms found (should be in meta)" | violations]
+      else
+        violations
+      end
+
+    # Check meta.processing_time_ms is not null
+    violations =
+      case get_in(response_body, ["meta", "processing_time_ms"]) do
+        nil -> ["meta.processing_time_ms is null" | violations]
+        _ -> violations
+      end
+
+    # Check input_type is Golden-safe
+    violations =
+      case get_in(response_body, ["meta", "input_type"]) do
+        nil -> violations  # Optional field
+        "text" -> violations  # Golden-safe
+        other -> ["meta.input_type is not Golden-safe: #{inspect(other)} (should be 'text')" | violations]
+      end
+
+    # Handle violations based on environment
+    if violations != [] do
+      handle_violations(conn, violations)
+    else
+      # Log successful validation
+      if log_successful_validations?() do
+        Logger.info("JWT contract validation passed",
+          path: conn.request_path,
+          keys: length(top_level_keys))
+      end
+      conn
+    end
+  end
+
+  defp handle_violations(conn, violations) do
+    violation_summary = "JWT Contract violations: " <> Enum.join(violations, "; ")
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:sparkline, :jwt_contract, :violation],
+      %{violation_count: length(violations)},
+      %{path: conn.request_path, violations: violations}
+    )
+
+    # Log violations
+    Logger.error("JWT Contract Guard violation",
+      path: conn.request_path,
+      violations: violations,
+      environment: get_environment())
+
+    case get_environment() do
+      :prod ->
+        # Production: Log only, don't fail
+        Logger.warning("JWT Contract violation in production - allowing response",
+          path: conn.request_path,
+          violation_count: length(violations))
+        conn
+
+      _ ->
+        # Dev/Test/Staging: Fail fast
+        conn
+        |> put_status(500)
+        |> put_resp_content_type("application/json")
+        |> send_resp(500, Jason.encode!(%{
+          error: "JWT Contract Violation",
+          message: violation_summary,
+          violations: violations,
+          environment: get_environment()
+        }))
+        |> halt()
+    end
+  end
+
+  defp get_environment do
+    # Use multiple detection methods
+    cond do
+      System.get_env("ENVIRONMENT") == "production" -> :prod
+      System.get_env("FLY_APP_NAME") == "sparkline" -> :prod
+      System.get_env("PHX_HOST") == "sparkline.fly.dev" -> :prod
+      Mix.env() == :prod -> :prod
+      System.get_env("ENVIRONMENT") == "staging" -> :staging
+      System.get_env("FLY_APP_NAME") == "sparkline-staging" -> :staging
+      Mix.env() == :test -> :test
+      true -> :dev
+    end
+  end
+
+  defp log_successful_validations? do
+    # Only log successes in dev/test to reduce noise
+    get_environment() in [:dev, :test]
+  end
+end

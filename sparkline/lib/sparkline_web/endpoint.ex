@@ -46,6 +46,8 @@ defmodule SparklineWeb.Endpoint do
 
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
+  plug SparklineWeb.Plugs.ReleaseHeaders
+  plug SparklineWeb.Plugs.JWTContractGuard
 
   # Enable CORS for API endpoints (before parsers to handle OPTIONS requests)
   plug SparklineWeb.Plugs.CORS
