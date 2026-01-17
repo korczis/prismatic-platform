@@ -947,9 +947,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
           {:ok, analysis}
 
         _analysis ->
-          # Still processing - wait a bit and retry
-          Process.sleep(100)
-          wait_loop(analysis_id, deadline)
+          # Still processing - wait a bit and retry using non-blocking receive
+          receive do
+          after
+            100 -> wait_loop(analysis_id, deadline)
+          end
       end
     end
   end

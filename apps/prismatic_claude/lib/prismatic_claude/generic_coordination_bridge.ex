@@ -47,20 +47,11 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   @doc """
-  Initializes  given opts.
-
-    iex> PrismaticClaude.GenericCoordinationBridge.init([])
-    result
-
-    iex> PrismaticClaude.GenericCoordinationBridge.init([])
-    result
-
-    iex> PrismaticClaude.GenericCoordinationBridge.init([])
-    result
+  Initializes the GenericCoordinationBridge with given opts.
   """
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl GenServer
   def init(opts) do
     # Subscribe to generic coordination topics
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
@@ -88,20 +79,11 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
     {:ok, state}
   end
 
-  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.GenericCoordinationBridge.handle_info(:value, %{})
-    result
+  Handles info messages for the coordination bridge.
   """
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl GenServer
   def handle_info(:health_check, state) do
     # Check health of all LLM providers
     provider_health = check_all_provider_health()
@@ -157,19 +139,10 @@ defmodule PrismaticClaude.GenericCoordinationBridge do
     {:reply, result, state}
   end
 
-  @impl true
   @doc """
-  Handles call given  from and given state.
-
-    iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_1, arg_1, %{})
-    result
-
-    iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_2, arg_2, %{})
-    result
-
-    iex> PrismaticClaude.GenericCoordinationBridge.handle_call(arg_3, arg_3, %{})
-    result
+  Handles call messages for the coordination bridge.
   """
+  @impl GenServer
   def handle_call({:query_coordination_state}, _from, state) do
     coordination_state = %{
       active_providers: state.active_providers,

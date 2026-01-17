@@ -136,20 +136,11 @@ defmodule PrismaticClaude.McpAutoLoader do
 
   ## Server Callbacks
 
-  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   @doc """
-  Initializes  given  opts.
-
-    iex> PrismaticClaude.McpAutoLoader.init([])
-    result
-
-    iex> PrismaticClaude.McpAutoLoader.init([])
-    result
-
-    iex> PrismaticClaude.McpAutoLoader.init([])
-    result
+  Initializes the McpAutoLoader GenServer.
   """
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl GenServer
   def init(_opts) do
     Logger.info("[McpAutoLoader] Starting MCP Auto-Loader...")
 

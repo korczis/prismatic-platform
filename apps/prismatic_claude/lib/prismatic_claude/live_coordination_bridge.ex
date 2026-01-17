@@ -41,20 +41,11 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
-  @impl true
   @doc """
-  Initializes  given opts.
-
-    iex> PrismaticClaude.LiveCoordinationBridge.init([])
-    result
-
-    iex> PrismaticClaude.LiveCoordinationBridge.init([])
-    result
-
-    iex> PrismaticClaude.LiveCoordinationBridge.init([])
-    result
+  Initializes the LiveCoordinationBridge with given opts.
   """
+  @spec init(term()) :: {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
+  @impl GenServer
   def init(opts) do
     # Subscribe to all coordination topics
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
@@ -84,20 +75,11 @@ defmodule PrismaticClaude.LiveCoordinationBridge do
     {:ok, state}
   end
 
-  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
-  @impl true
   @doc """
-  Handles info given state.
-
-    iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
-    result
-
-    iex> PrismaticClaude.LiveCoordinationBridge.handle_info(:value, %{})
-    result
+  Handles info messages for the live coordination bridge.
   """
+  @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
+  @impl GenServer
   def handle_info(:initialize_connection, state) do
     case establish_claude_connection() do
       {:ok, _connection} ->

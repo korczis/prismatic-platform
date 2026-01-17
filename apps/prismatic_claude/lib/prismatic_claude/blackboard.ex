@@ -608,12 +608,12 @@ defmodule PrismaticClaude.Blackboard do
 
   ## Examples
 
-      iex> PrismaticClaude.Blackboard.health_check()
-      %{
-        memory_distribution: %{hot: 100, warm: 50, cold: 20, patterns: 30, total: 170},
-        lifecycle: %{...},
-        utilization: %{...}
-      }
+      iex> health = PrismaticClaude.Blackboard.health_check()
+      iex> is_map(health)
+      true
+      iex> Map.has_key?(health, :memory_distribution)
+      true
+
   """
   @spec health_check() :: term()
   def health_check do

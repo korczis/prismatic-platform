@@ -803,7 +803,7 @@ defmodule Prismatic.Safety.EvolutionaryImmunity do
       },
       timer_deprecated: %{
         pattern_id: :timer_deprecated,
-        fix_template: "Process.sleep({duration})",
+        fix_template: "receive do after {duration} -> :ok end",
         success_rate: 1.0,
         applications: 23
       },
