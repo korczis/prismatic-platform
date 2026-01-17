@@ -32,21 +32,26 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
   Called via register_before_send/2 after the response is rendered.
   """
   def validate_jwt_response(conn) do
-    case get_resp_header(conn, "content-type") do
-      ["application/json" <> _] ->
-        case Jason.decode(conn.resp_body) do
-          {:ok, json_body} when is_map(json_body) ->
-            validate_contract_compliance(conn, json_body)
-          {:error, _} ->
-            # Not JSON or decode error - let it pass
-            conn
-          {:ok, _} ->
-            # JSON but not a map - let it pass
-            conn
-        end
-      _ ->
-        # Not JSON response - skip validation
-        conn
+    # Skip validation for error responses to prevent infinite loops
+    if is_error_response?(conn) do
+      conn
+    else
+      case get_resp_header(conn, "content-type") do
+        ["application/json" <> _] ->
+          case Jason.decode(conn.resp_body) do
+            {:ok, json_body} when is_map(json_body) ->
+              validate_contract_compliance(conn, json_body)
+            {:error, _} ->
+              # Not JSON or decode error - let it pass
+              conn
+            {:ok, _} ->
+              # JSON but not a map - let it pass
+              conn
+          end
+        _ ->
+          # Not JSON response - skip validation
+          conn
+      end
     end
   end
 
@@ -56,6 +61,16 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
       ["api", "v1", "analyze_jwt"] -> true
       ["api", "v1", "analyses", _id] when conn.method == "GET" -> true
       _ -> false
+    end
+  end
+
+  defp is_error_response?(conn) do
+    # Skip contract validation for HTTP error status codes to prevent infinite loops
+    # Error responses (4xx/5xx) should not be validated against the JWT contract
+    case conn.status do
+      nil -> false  # No status set yet (normal response flow)
+      status when status >= 400 -> true  # Error response
+      _ -> false  # 2xx/3xx responses
     end
   end
 
