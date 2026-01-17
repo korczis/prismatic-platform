@@ -221,28 +221,42 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
   end
 
   defp build_environment_specific_mappings(provider, environment) do
-    case environment do
-      "production" ->
-        [
-          build_starter_mapping(provider, environment, "pdt_prod_starter"),
-          build_pro_mapping(provider, environment, "pdt_prod_pro")
-        ]
+    provider_upper = String.upcase(provider)
 
-      "sandbox" ->
-        [
-          build_starter_mapping(provider, environment, "pdt_sandbox_starter"),
-          build_pro_mapping(provider, environment, "pdt_sandbox_pro")
-        ]
+    # Get product IDs from environment variables
+    starter_id =
+      System.get_env("#{provider_upper}_STARTER_PRODUCT_ID") ||
+        System.get_env("DODO_STARTER_PRODUCT_ID")
 
-      "test" ->
-        [
-          build_starter_mapping(provider, environment, "pdt_test_starter"),
-          build_pro_mapping(provider, environment, "pdt_test_pro")
-        ]
+    pro_id =
+      System.get_env("#{provider_upper}_PRO_PRODUCT_ID") ||
+        System.get_env("DODO_PRO_PRODUCT_ID")
 
-      _ ->
-        # Unknown environment - no mappings, force explicit configuration
-        []
+    # Only generate mappings if we have actual product IDs
+    mappings = []
+
+    mappings =
+      if starter_id do
+        [build_starter_mapping(provider, environment, starter_id) | mappings]
+      else
+        Logger.warning("⚠️  No STARTER_PRODUCT_ID configured for #{provider} in #{environment}")
+        mappings
+      end
+
+    mappings =
+      if pro_id do
+        [build_pro_mapping(provider, environment, pro_id) | mappings]
+      else
+        Logger.warning("⚠️  No PRO_PRODUCT_ID configured for #{provider} in #{environment}")
+        mappings
+      end
+
+    if Enum.empty?(mappings) do
+      Logger.error("❌ No product IDs found in environment variables for #{provider}")
+      Logger.error("   Please set DODO_STARTER_PRODUCT_ID and DODO_PRO_PRODUCT_ID")
+      []
+    else
+      mappings
     end
   end
 
