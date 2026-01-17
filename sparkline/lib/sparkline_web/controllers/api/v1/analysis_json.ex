@@ -144,8 +144,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     golden_result = case analysis.status do
       "completed" ->
         if is_canonical_response?(result) do
-          # Already formatted by ResponseFormatter - return AS-IS with string keys
-          result |> ensure_string_keys()
+          # Already formatted by ResponseFormatter - keep as-is
+          result
         else
           # Fallback for legacy data - reconstruct canonical ONLY
           build_canonical_from_legacy(analysis, result)
@@ -164,9 +164,10 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
         build_canonical_skeleton(analysis, analysis.status)
     end
 
-    # STEP 3: FINAL GOLDEN COMPLIANCE ENFORCEMENT
-    # Move any non-Golden fields to "extensions" container
-    enforce_golden_field_compliance(golden_result)
+    # UNBYPASSABLE: ALL paths now go through contract enforcement
+    golden_result
+    |> ensure_string_keys()
+    |> enforce_golden_field_compliance()
   end
 
   # STEP 3: Enforces Golden CORE + Extensions model
