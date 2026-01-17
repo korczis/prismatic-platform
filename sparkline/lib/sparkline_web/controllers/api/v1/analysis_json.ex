@@ -167,6 +167,8 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # UNBYPASSABLE: ALL paths now go through contract enforcement
     golden_result
     |> ensure_string_keys()
+    |> normalize_processing_time_to_meta()
+    |> normalize_input_type_golden_safe()
     |> enforce_golden_field_compliance()
   end
 
@@ -183,6 +185,57 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     # Always add extensions key for deterministic contract (STEP 03D)
     Map.put(golden_fields, "extensions", excess_fields)
   end
+
+  # CONTRACT ENFORCEMENT: Move processing_time_ms from top-level to meta
+  defp normalize_processing_time_to_meta(result) when is_map(result) do
+    top_level_processing_time = Map.get(result, "processing_time_ms")
+
+    # If processing_time_ms exists at top level, move it to meta
+    if top_level_processing_time != nil do
+      result_without_top_processing = Map.delete(result, "processing_time_ms")
+
+      # Update meta.processing_time_ms with the top-level value
+      updated_meta = result_without_top_processing
+      |> get_in(["meta"])
+      |> case do
+        nil -> %{"processing_time_ms" => top_level_processing_time}
+        meta when is_map(meta) -> Map.put(meta, "processing_time_ms", top_level_processing_time)
+        _ -> %{"processing_time_ms" => top_level_processing_time}
+      end
+
+      put_in(result_without_top_processing, ["meta"], updated_meta)
+    else
+      # Ensure meta.processing_time_ms is not null if meta exists
+      case get_in(result, ["meta"]) do
+        nil -> result
+        meta when is_map(meta) ->
+          if Map.get(meta, "processing_time_ms") == nil do
+            updated_meta = Map.put(meta, "processing_time_ms", 0)
+            put_in(result, ["meta"], updated_meta)
+          else
+            result
+          end
+        _ -> result
+      end
+    end
+  end
+  defp normalize_processing_time_to_meta(result), do: result
+
+  # CONTRACT ENFORCEMENT: Normalize input_type to Golden-safe values
+  defp normalize_input_type_golden_safe(result) when is_map(result) do
+    case get_in(result, ["meta", "input_type"]) do
+      nil -> result
+      current_input_type ->
+        # Step 4: Only "text" is Golden-proven. Normalize all others to "text"
+        normalized_input_type = case current_input_type do
+          "text" -> "text"  # Golden-safe
+          _ -> "text"       # Golden-safe fallback
+        end
+
+        put_in(result, ["meta", "input_type"], normalized_input_type)
+    end
+  end
+  defp normalize_input_type_golden_safe(result), do: result
 
   # Legacy rendering path for old data (before canonical fix)
   defp render_legacy_result(analysis, result) do

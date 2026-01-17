@@ -11,26 +11,35 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
     user = insert(:user)
     workspace = insert(:workspace, owner_id: user.id)
 
-    # Create an API key for authentication
-    {api_key, api_key_string} =
-      case Auth.create_api_key(workspace.id, %{
-             name: "Test API Key",
-             permissions: ["read", "write"]
-           }) do
-        {:ok, key_struct, key_string} -> {key_struct, key_string}
-        # Fallback
-        {:ok, key_struct} -> {key_struct, key_struct.key}
-      end
+    # Create workspace membership
+    %Sparkline.Workspace.Membership{}
+    |> Sparkline.Workspace.Membership.changeset(%{
+      user_id: user.id,
+      workspace_id: workspace.id,
+      role: "owner"
+    })
+    |> Sparkline.Repo.insert!()
 
-    # Create test analyses
+    # Generate JWT token for authentication
+    {:ok, jwt_token, _refresh_token} = Sparkline.Auth.Guardian.generate_tokens(user)
+
+    # Create test analyses with different statuses
     analyses =
       for i <- 1..15 do
+        # Rotate through different statuses
+        status = case rem(i, 4) do
+          0 -> "completed"
+          1 -> "pending"
+          2 -> "processing"
+          3 -> "failed"
+        end
+
         attrs = %{
           workspace_id: workspace.id,
           input_type: "text",
           input_content: "Test content #{i}",
           input_metadata: %{"platform" => "linkedin"},
-          status: "completed",
+          status: status,
           confidence_score: 0.5 + i * 0.03,
           result_summary: "Test summary #{i}",
           processing_time_ms: 1000 + i * 100,
@@ -45,14 +54,14 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
         analysis
       end
 
-    conn = put_req_header(conn, "authorization", "Bearer #{api_key_string}")
+    conn = put_req_header(conn, "authorization", "Bearer #{jwt_token}")
 
     {:ok, conn: conn, analyses: analyses, workspace: workspace}
   end
 
-  describe "GET /api/sparkline/v1/history" do
+  describe "GET /api/v1/history" do
     test "returns list of analyses with default limit", %{conn: conn, analyses: analyses} do
-      conn = get(conn, "/api/sparkline/v1/history")
+      conn = get(conn, "/api/v1/history")
 
       assert %{
                "data" => data,
@@ -77,10 +86,27 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
       assert Map.has_key?(first, "result_summary")
       assert Map.has_key?(first, "processing_time_ms")
       assert Map.has_key?(first, "created_at")
+      assert Map.has_key?(first, "status")
+
+      # Verify new fields are present
+      assert Map.has_key?(first, "permalink")
+      assert Map.has_key?(first, "has_vision")
+      assert Map.has_key?(first, "image_url")
+
+      # Verify permalink format
+      assert first["permalink"] == "/api/v1/analyses/#{first["id"]}"
+
+      # Verify vision fields (should be false/nil for text-only analyses)
+      assert first["has_vision"] == false
+      assert first["image_url"] == nil
+
+      # Verify we get all statuses (not just completed)
+      statuses = Enum.map(data, & &1["status"]) |> Enum.uniq()
+      assert length(statuses) > 1  # Should have multiple statuses
     end
 
     test "respects custom limit parameter", %{conn: conn} do
-      conn = get(conn, "/api/sparkline/v1/history?limit=5")
+      conn = get(conn, "/api/v1/history?limit=5")
 
       assert %{
                "data" => data,
@@ -94,7 +120,7 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
     end
 
     test "handles invalid limit gracefully", %{conn: conn} do
-      conn = get(conn, "/api/sparkline/v1/history?limit=invalid")
+      conn = get(conn, "/api/v1/history?limit=invalid")
 
       assert %{
                "data" => data,
@@ -109,7 +135,7 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
     end
 
     test "enforces maximum limit", %{conn: conn} do
-      conn = get(conn, "/api/sparkline/v1/history?limit=200")
+      conn = get(conn, "/api/v1/history?limit=200")
 
       assert %{
                "data" => _data,
@@ -124,19 +150,22 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
       empty_user = insert(:user)
       empty_workspace = insert(:workspace, owner_id: empty_user.id)
 
-      {_api_key, api_key_string} =
-        case Auth.create_api_key(empty_workspace.id, %{
-               name: "Empty API Key",
-               permissions: ["read", "write"]
-             }) do
-          {:ok, key_struct, key_string} -> {key_struct, key_string}
-          {:ok, key_struct} -> {key_struct, key_struct.key}
-        end
+      # Create workspace membership
+      %Sparkline.Workspace.Membership{}
+      |> Sparkline.Workspace.Membership.changeset(%{
+        user_id: empty_user.id,
+        workspace_id: empty_workspace.id,
+        role: "owner"
+      })
+      |> Sparkline.Repo.insert!()
+
+      # Generate JWT token for the new user
+      {:ok, jwt_token, _refresh_token} = Sparkline.Auth.Guardian.generate_tokens(empty_user)
 
       conn =
         build_conn()
-        |> put_req_header("authorization", "Bearer #{api_key_string}")
-        |> get("/api/sparkline/v1/history")
+        |> put_req_header("authorization", "Bearer #{jwt_token}")
+        |> get("/api/v1/history")
 
       assert %{
                "data" => [],
@@ -147,23 +176,77 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
              } = json_response(conn, 200)
     end
 
+    test "includes vision fields for image analyses", %{conn: conn, workspace: workspace} do
+      # Create analyses with vision data
+      vision_analysis =
+        %Analysis.Analysis{}
+        |> Analysis.Analysis.changeset(%{
+          workspace_id: workspace.id,
+          input_type: "image",
+          input_content: "Image analysis",
+          input_metadata: %{
+            "platform" => "twitter",
+            "has_vision" => true,
+            "image_url" => "https://example.com/test-image.jpg"
+          },
+          status: "completed",
+          confidence_score: 0.95,
+          result_summary: "Vision analysis result"
+        })
+        |> Sparkline.Repo.insert!()
+
+      combined_analysis =
+        %Analysis.Analysis{}
+        |> Analysis.Analysis.changeset(%{
+          workspace_id: workspace.id,
+          input_type: "combined",
+          input_content: "Text with image",
+          input_metadata: %{
+            "platform" => "instagram",
+            "has_vision" => true,
+            "image_url" => "https://example.com/combined-image.png",
+            "vision_caption" => "Test caption"
+          },
+          status: "completed",
+          confidence_score: 0.88
+        })
+        |> Sparkline.Repo.insert!()
+
+      conn = get(conn, "/api/v1/history?limit=20")
+      response = json_response(conn, 200)
+
+      # Find the vision analyses in the response
+      vision_item = Enum.find(response["data"], & &1["id"] == vision_analysis.id)
+      combined_item = Enum.find(response["data"], & &1["id"] == combined_analysis.id)
+
+      # Verify vision analysis fields
+      assert vision_item["has_vision"] == true
+      assert vision_item["image_url"] == "https://example.com/test-image.jpg"
+      assert vision_item["permalink"] == "/api/v1/analyses/#{vision_analysis.id}"
+
+      # Verify combined analysis fields
+      assert combined_item["has_vision"] == true
+      assert combined_item["image_url"] == "https://example.com/combined-image.png"
+      assert combined_item["permalink"] == "/api/v1/analyses/#{combined_analysis.id}"
+    end
+
     test "requires authentication", %{} do
       conn =
         build_conn()
-        |> get("/api/sparkline/v1/history")
+        |> get("/api/v1/history")
 
       assert %{
                "error" => %{
-                 "code" => "missing_api_key"
+                 "code" => "unauthorized"
                }
              } = json_response(conn, 401)
     end
   end
 
-  describe "DELETE /api/sparkline/v1/history/:id" do
+  describe "DELETE /api/v1/history/:id" do
     test "deletes analysis from workspace", %{conn: conn, analyses: analyses} do
       analysis = List.first(analyses)
-      conn = delete(conn, "/api/sparkline/v1/history/#{analysis.id}")
+      conn = delete(conn, "/api/v1/history/#{analysis.id}")
 
       assert response(conn, 204) == ""
 
@@ -173,7 +256,7 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
 
     test "returns 404 for non-existent analysis", %{conn: conn} do
       fake_id = Ecto.UUID.generate()
-      conn = delete(conn, "/api/sparkline/v1/history/#{fake_id}")
+      conn = delete(conn, "/api/v1/history/#{fake_id}")
 
       assert %{
                "error" => %{
@@ -188,22 +271,25 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
       other_user = insert(:user)
       other_workspace = insert(:workspace, owner_id: other_user.id)
 
-      {_other_api_key, other_api_key_string} =
-        case Auth.create_api_key(other_workspace.id, %{
-               name: "Other API Key",
-               permissions: ["read", "write"]
-             }) do
-          {:ok, key_struct, key_string} -> {key_struct, key_string}
-          {:ok, key_struct} -> {key_struct, key_struct.key}
-        end
+      # Create workspace membership for the other user
+      %Sparkline.Workspace.Membership{}
+      |> Sparkline.Workspace.Membership.changeset(%{
+        user_id: other_user.id,
+        workspace_id: other_workspace.id,
+        role: "owner"
+      })
+      |> Sparkline.Repo.insert!()
+
+      # Generate JWT token for the other user
+      {:ok, other_jwt_token, _refresh_token} = Sparkline.Auth.Guardian.generate_tokens(other_user)
 
       analysis = List.first(analyses)
 
-      # Try to delete with different workspace's API key
+      # Try to delete with different workspace's JWT token
       conn =
         build_conn()
-        |> put_req_header("authorization", "Bearer #{other_api_key_string}")
-        |> delete("/api/sparkline/v1/history/#{analysis.id}")
+        |> put_req_header("authorization", "Bearer #{other_jwt_token}")
+        |> delete("/api/v1/history/#{analysis.id}")
 
       assert %{
                "error" => %{
@@ -221,11 +307,11 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryControllerTest do
 
       conn =
         build_conn()
-        |> delete("/api/sparkline/v1/history/#{analysis.id}")
+        |> delete("/api/v1/history/#{analysis.id}")
 
       assert %{
                "error" => %{
-                 "code" => "missing_api_key"
+                 "code" => "unauthorized"
                }
              } = json_response(conn, 401)
     end

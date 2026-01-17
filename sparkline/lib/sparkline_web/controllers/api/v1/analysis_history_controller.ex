@@ -174,6 +174,11 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
 
   # Private helper to format analysis for response
   defp format_analysis(analysis) do
+    # Extract vision-related fields from input_metadata
+    input_metadata = Map.get(analysis, :input_metadata, %{}) || %{}
+    image_url = Map.get(input_metadata, "image_url")
+    has_vision = Map.get(input_metadata, "has_vision", false) || not is_nil(image_url)
+
     %{
       id: analysis.id,
       input_type: analysis.input_type,
@@ -182,7 +187,11 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
       confidence_score: format_score(analysis.confidence_score),
       result_summary: analysis.result_summary,
       processing_time_ms: analysis.processing_time_ms,
-      created_at: format_datetime(analysis.created_at)
+      created_at: format_datetime(analysis.created_at),
+      status: analysis.status,
+      permalink: "/api/v1/analyses/#{analysis.id}",
+      has_vision: has_vision,
+      image_url: image_url
     }
   end
 

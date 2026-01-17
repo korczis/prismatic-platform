@@ -171,6 +171,49 @@ defmodule Sparkline.Billing.ProviderProductMapping do
   end
 
   @doc """
+  Gets a mapping by internal package ID (e.g., "starter", "pro").
+
+  Returns {:ok, mapping} or {:error, :not_found}
+  """
+  @spec get_by_package_id(String.t(), String.t(), String.t(), keyword()) :: {:ok, t()} | {:error, atom()}
+  def get_by_package_id(internal_package_id, provider, environment, opts \\ []) do
+    workspace_id = Keyword.get(opts, :workspace_id)
+    include_disabled = Keyword.get(opts, :include_disabled, false)
+
+    base_query =
+      from m in __MODULE__,
+        where: m.provider == ^provider,
+        where: m.environment == ^environment,
+        where: m.internal_package_id == ^internal_package_id
+
+    base_query =
+      if include_disabled do
+        base_query
+      else
+        from m in base_query, where: m.enabled == true
+      end
+
+    # Try workspace-specific first, then fall back to global
+    query =
+      if workspace_id do
+        from m in base_query,
+          where: m.workspace_id == ^workspace_id or is_nil(m.workspace_id),
+          order_by: [desc: not is_nil(m.workspace_id), desc: m.priority, desc: m.inserted_at],
+          limit: 1
+      else
+        from m in base_query,
+          where: is_nil(m.workspace_id),
+          order_by: [desc: m.priority, desc: m.inserted_at],
+          limit: 1
+      end
+
+    case Repo.one(query) do
+      nil -> {:error, :not_found}
+      mapping -> {:ok, mapping}
+    end
+  end
+
+  @doc """
   Gets the internal package ID for an external product ID.
 
   Convenience function that returns just the package ID string.

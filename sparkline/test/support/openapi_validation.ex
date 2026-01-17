@@ -277,7 +277,8 @@ defmodule SparklineWeb.OpenApiValidation do
 
   defp format_single_error(%Cast.Error{} = error) do
     path = Enum.join(error.path || [], ".")
-    "  • #{path}: #{error.message || error.reason}"
+    message = Map.get(error, :message) || Map.get(error, :reason, "")
+    "  • #{path}: #{message}"
   end
 
   defp format_single_error(%{path: path, message: message}) do

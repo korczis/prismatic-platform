@@ -6,7 +6,6 @@ defmodule SparklineWeb.Api.V1.JWTCoreParityTest do
   """
 
   use SparklineWeb.ConnCase
-  import Sparkline.TestHelpers.AuthHelpers
 
   alias Sparkline.Auth
   alias Sparkline.Workspace
@@ -16,7 +15,7 @@ defmodule SparklineWeb.Api.V1.JWTCoreParityTest do
       # Create test user and workspace
       {:ok, user} =
         Auth.create_user(%{
-          email: "test@example.com",
+          email: "user-#{Ecto.UUID.generate()}@example.com",
           password: "Password123!",
           name: "Test User"
         })

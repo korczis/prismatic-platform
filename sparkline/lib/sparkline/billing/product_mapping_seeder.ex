@@ -85,17 +85,14 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
       )
 
       if environment == "test" || environment == "sandbox" do
-        # ROBUST FIX: Seed test, production, AND global (nil) environments
-        # This ensures webhooks work regardless of environment detection issues
-        test_mappings = build_default_mappings(provider, "test")
-        prod_mappings = build_default_mappings(provider, "production")
-        # CRITICAL: Also create global mappings (env=nil) as ultimate fallback
-        global_mappings = build_default_mappings(provider, nil)
+        # STRICT FIX: Only seed the current environment - no cross-contamination
+        environment = get_environment()
+        current_env_mappings = build_environment_specific_mappings(provider, environment)
 
-        all_mappings = test_mappings ++ prod_mappings ++ global_mappings
+        all_mappings = current_env_mappings
 
         Logger.info(
-          "📝 Using default mappings for test, production, AND global (nil) environments",
+          "📝 Using environment-specific mappings only (no cross-contamination)",
           environment: environment,
           count: length(all_mappings),
           mappings:
@@ -223,16 +220,33 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     Enum.reverse(mappings)
   end
 
-  defp build_default_mappings(provider, environment)
-       when environment in ["test", "sandbox", "production", nil] do
-    # Default test product IDs for Dodo
-    [
-      build_starter_mapping(provider, environment, "pdt_0NVgfw3xekACXtEBDfnWf"),
-      build_pro_mapping(provider, environment, "pdt_0NW0UkePdYk623AZeRwpZ")
-    ]
+  defp build_environment_specific_mappings(provider, environment) do
+    case environment do
+      "production" ->
+        [
+          build_starter_mapping(provider, environment, "pdt_prod_starter"),
+          build_pro_mapping(provider, environment, "pdt_prod_pro")
+        ]
+
+      "sandbox" ->
+        [
+          build_starter_mapping(provider, environment, "pdt_sandbox_starter"),
+          build_pro_mapping(provider, environment, "pdt_sandbox_pro")
+        ]
+
+      "test" ->
+        [
+          build_starter_mapping(provider, environment, "pdt_test_starter"),
+          build_pro_mapping(provider, environment, "pdt_test_pro")
+        ]
+
+      _ ->
+        # Unknown environment - no mappings, force explicit configuration
+        []
+    end
   end
 
-  defp build_default_mappings(_, _), do: []
+  # REMOVED: build_default_mappings with dangerous nil environment support
 
   defp build_starter_mapping(provider, environment, product_id) do
     # Check if we're in staging environment

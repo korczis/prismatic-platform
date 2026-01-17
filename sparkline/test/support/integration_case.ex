@@ -130,9 +130,7 @@ defmodule SparklineWeb.IntegrationCase do
   Generates a unique email for testing to avoid constraint violations.
   """
   def unique_email do
-    timestamp = System.system_time(:microsecond)
-    unique_int = System.unique_integer([:positive, :monotonic])
-    "test_#{timestamp}_#{unique_int}@example.com"
+    "test-#{Ecto.UUID.generate()}@example.com"
   end
 
   @doc """

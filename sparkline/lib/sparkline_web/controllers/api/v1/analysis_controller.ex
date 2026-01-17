@@ -76,10 +76,11 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
       |> store_interpret_flag(interpret)
 
     with {:ok, analysis} <- Analysis.create_analysis(analysis_params) do
-      # Return minimal response with permalink
+      # OPTION B: Return canonical skeleton immediately with status in meta
+      # This ensures identical response shape for async and sync endpoints
       conn
       |> put_status(:accepted)
-      |> render(:create, analysis: analysis)
+      |> render(:canonical, analysis: analysis)
     end
   end
 
@@ -119,7 +120,13 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     with {:ok, uuid} <- Ecto.UUID.cast(id),
          analysis when not is_nil(analysis) <-
            Analysis.get_analysis_for_workspace(uuid, workspace_id) do
-      render(conn, :show, analysis: analysis)
+      # CRITICAL: Return canonical structure for ALL states
+      # Status differentiation happens via values, not structure
+      status_code = if analysis.status == "completed", do: :ok, else: :accepted
+
+      conn
+      |> put_status(status_code)
+      |> render(:canonical, analysis: analysis)
     else
       nil -> {:error, :not_found}
       :error -> {:error, :bad_request, "Invalid analysis ID format"}
@@ -327,8 +334,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         in: :header,
         name: "X-Workspace-ID",
         type: :string,
-        description: "Workspace UUID where analysis will be performed",
-        required: true
+        description: "Optional. If omitted, the API uses the user's default/first workspace.",
+        required: false
       ]
     ],
     responses: %{
@@ -381,13 +388,19 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   def create_jwt(conn, params) do
     user = Sparkline.Auth.Guardian.Plug.current_resource(conn)
 
-    # Extract wait and timeout parameters from query string
-    wait = get_wait_param(conn.params)
-    timeout_ms = get_timeout_param(conn.params)
+    # Ensure user is authenticated
+    if user == nil do
+      conn
+      |> put_status(:unauthorized)
+      |> JsonUtils.safe_json(%{error: %{code: "unauthorized", message: "Authentication required"}})
+    else
+      # Extract wait and timeout parameters from query string
+      wait = get_wait_param(conn.params)
+      timeout_ms = get_timeout_param(conn.params)
 
-    with {:ok, workspace_id} <- get_workspace_id_from_header(conn),
-         {:ok, workspace} <- get_workspace_with_access(user, workspace_id),
-         {:ok, api_key} <- get_or_create_workspace_api_key(workspace_id) do
+      with {:ok, workspace_id} <- get_workspace_id_from_header(conn, user),
+           {:ok, workspace} <- get_workspace_with_access(user, workspace_id),
+           {:ok, api_key} <- get_or_create_workspace_api_key(workspace_id) do
       # Normalize conn.assigns for shared logic
       conn =
         conn
@@ -399,8 +412,34 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         # Synchronous mode - wait for completion and return canonical
         create_and_wait(conn, params, timeout_ms)
       else
-        # Async mode - return wrapper immediately
-        create(conn, params)
+        # Async mode - return canonical skeleton immediately
+        workspace_id = conn.assigns.current_workspace_id
+
+        # Extract interpret flag
+        interpret = params["interpret"] == "true" || params["interpret"] == true
+
+        analysis_params =
+          params
+          |> Map.take([
+            "content",
+            "image_url",
+            "caption",
+            "platform",
+            "mode",
+            "metadata",
+            "external_id",
+            "title"
+          ])
+          |> normalize_params()
+          |> Map.put("workspace_id", workspace_id)
+          |> Map.put("api_key_id", api_key.id)
+          |> store_interpret_flag(interpret)
+
+        with {:ok, analysis} <- Analysis.create_analysis(analysis_params) do
+          conn
+          |> put_status(:accepted)
+          |> render(:canonical, analysis: analysis)
+        end
       end
     else
       {:error, :bad_request, message} ->
@@ -422,6 +461,7 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         conn
         |> put_status(:internal_server_error)
         |> JsonUtils.safe_json(%{error: %{code: "internal_server_error", message: message}})
+      end
     end
   end
 
@@ -440,8 +480,8 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         in: :header,
         name: "X-Workspace-ID",
         type: :string,
-        description: "Workspace UUID where analysis was performed",
-        required: true
+        description: "Optional. If omitted, the API uses the user's default/first workspace.",
+        required: false
       ]
     ],
     responses: %{
@@ -487,11 +527,16 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
   """
   def show_jwt(conn, %{"id" => id}) do
     user = Sparkline.Auth.Guardian.Plug.current_resource(conn)
-    format = Map.get(conn.params, "format", "wrapper")
 
-    with {:ok, workspace_id} <- get_workspace_id_from_header(conn),
-         {:ok, workspace} <- get_workspace_with_access(user, workspace_id),
-         {:ok, api_key} <- get_or_create_workspace_api_key(workspace_id),
+    # Ensure user is authenticated
+    if user == nil do
+      conn
+      |> put_status(:unauthorized)
+      |> JsonUtils.safe_json(%{error: %{code: "unauthorized", message: "Authentication required"}})
+    else
+      with {:ok, workspace_id} <- get_workspace_id_from_header(conn, user),
+           {:ok, workspace} <- get_workspace_with_access(user, workspace_id),
+           {:ok, api_key} <- get_or_create_workspace_api_key(workspace_id),
          {:ok, uuid} <- Ecto.UUID.cast(id),
          analysis when not is_nil(analysis) <-
            Analysis.get_analysis_for_workspace(uuid, workspace_id) do
@@ -502,12 +547,13 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         |> assign(:current_workspace, workspace)
         |> assign(:current_api_key, api_key)
 
-      # Return canonical or wrapper based on format parameter
-      if format == "canonical" && analysis.status == "completed" do
-        render(conn, :canonical, analysis: analysis)
-      else
-        render(conn, :show, analysis: analysis)
-      end
+      # Always return canonical, adjust status code based on completion
+      # Format parameter is now ignored - always canonical
+      status_code = if analysis.status == "completed", do: :ok, else: :accepted
+
+      conn
+      |> put_status(status_code)
+      |> render(:canonical, analysis: analysis)
     else
       nil -> {:error, :not_found}
       :error -> {:error, :bad_request, "Invalid analysis ID format"}
@@ -530,12 +576,13 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         conn
         |> put_status(:internal_server_error)
         |> JsonUtils.safe_json(%{error: %{code: "internal_server_error", message: message}})
+      end
     end
   end
 
   # Private functions
 
-  defp get_workspace_id_from_header(conn) do
+  defp get_workspace_id_from_header(conn, user) do
     case get_req_header(conn, "x-workspace-id") do
       [workspace_id | _] when workspace_id != "" ->
         case Ecto.UUID.cast(workspace_id) do
@@ -544,7 +591,18 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
         end
 
       _ ->
-        {:error, :bad_request, "Missing X-Workspace-ID header"}
+        # No header provided - try to get user's default workspace
+        get_default_workspace_id(user)
+    end
+  end
+
+  defp get_default_workspace_id(user) do
+    case Sparkline.Workspace.list_user_workspaces(user) do
+      [{workspace, _role} | _] ->
+        {:ok, workspace.id}
+
+      [] ->
+        {:error, :bad_request, "User has no workspaces. Please create or join a workspace first."}
     end
   end
 
@@ -860,17 +918,12 @@ defmodule SparklineWeb.Api.V1.AnalysisController do
     with {:ok, analysis} <- Analysis.create_analysis(analysis_params),
          {:ok, completed} <- wait_for_completion(analysis, timeout_ms) do
 
-      if completed.status == "completed" do
-        # Return canonical JSON at root
-        conn
-        |> put_status(:ok)
-        |> render(:canonical, analysis: completed)
-      else
-        # Timeout or failed - return wrapper
-        conn
-        |> put_status(:accepted)
-        |> render(:create, analysis: completed)
-      end
+      # Always return canonical, adjust status code based on completion
+      status_code = if completed.status == "completed", do: :ok, else: :accepted
+
+      conn
+      |> put_status(status_code)
+      |> render(:canonical, analysis: completed)
     end
   end
 

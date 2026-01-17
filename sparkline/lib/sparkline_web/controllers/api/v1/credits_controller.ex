@@ -451,13 +451,27 @@ defmodule SparklineWeb.Api.V1.CreditsController do
 
   defp get_package_description("starter") do
     alias Sparkline.Billing.Providers.Dodo.ProductMapping
-    credits = ProductMapping.get_credits("starter") || 6
+
+    credits =
+      case ProductMapping.get_credits("starter") do
+        {:ok, c} -> c
+        {:error, reason} ->
+          raise "Failed to get credits for starter package: #{inspect(reason)}"
+      end
+
     "Perfect for getting started with content analysis. Includes #{credits} analysis credits."
   end
 
   defp get_package_description("pro") do
     alias Sparkline.Billing.Providers.Dodo.ProductMapping
-    credits = ProductMapping.get_credits("pro") || 25
+
+    credits =
+      case ProductMapping.get_credits("pro") do
+        {:ok, c} -> c
+        {:error, reason} ->
+          raise "Failed to get credits for pro package: #{inspect(reason)}"
+      end
+
     "Best value for regular users. Includes #{credits} analysis credits with priority support."
   end
 

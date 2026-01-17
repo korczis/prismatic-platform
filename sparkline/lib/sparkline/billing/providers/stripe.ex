@@ -592,10 +592,40 @@ defmodule Sparkline.Billing.Providers.Stripe do
   end
 
   defp get_stub_plan_amount(plan_id) do
-    case plan_id do
-      id when id in ["basic", "price_basic"] -> Decimal.new("10")
-      id when id in ["standard", "price_standard"] -> Decimal.new("30")
-      _ -> Decimal.new("10")
+    # Use database-backed product mapping instead of hardcoded values
+    alias Sparkline.Billing.ProviderProductMapping
+
+    provider = "stripe"
+    environment = get_environment()
+
+    # Map external plan_id to internal package_id
+    internal_package_id =
+      case plan_id do
+        id when id in ["basic", "price_basic"] -> "starter"
+        id when id in ["standard", "price_standard"] -> "pro"
+        _ -> nil
+      end
+
+    if internal_package_id do
+      case ProviderProductMapping.get_by_package_id(internal_package_id, provider, environment) do
+        {:ok, mapping} -> Decimal.div(Decimal.new(mapping.price_cents), 100)
+        {:error, _} ->
+          # FAIL FAST - No hardcoded fallbacks allowed
+          raise "Product mapping not found for Stripe plan_id: #{plan_id}, package: #{internal_package_id}, environment: #{environment}"
+      end
+    else
+      # FAIL FAST - Unknown plan_id
+      raise "Unknown Stripe plan_id: #{plan_id} - no mapping to internal package"
+    end
+  end
+
+  defp get_environment do
+    # Match the environment detection used in other providers
+    config = Application.get_env(:sparkline, :stripe, [])
+    case config[:environment] do
+      :production -> "production"
+      :sandbox -> "sandbox"
+      _ -> "test"
     end
   end
 end

@@ -26,38 +26,8 @@ defmodule Sparkline.Billing.LedgerIntegration do
 
   require Logger
 
-  # Plan definitions with stable identifiers
-  # Note: We support both old naming (basic/standard) and new naming (starter/pro)
-  @plans %{
-    basic: %{
-      name: "Basic Plan",
-      # $10.00
-      price_cents: 1000,
-      credits: 6,
-      description: "Perfect for getting started with content analysis"
-    },
-    standard: %{
-      name: "Standard Plan",
-      # $30.00
-      price_cents: 3000,
-      credits: 25,
-      description: "Ideal for regular content creators and marketers"
-    },
-    starter: %{
-      name: "Starter Package",
-      # $10.00
-      price_cents: 1000,
-      credits: 6,
-      description: "Perfect for getting started with content analysis"
-    },
-    pro: %{
-      name: "Pro Package",
-      # $30.00
-      price_cents: 3000,
-      credits: 25,
-      description: "Ideal for regular content creators and marketers"
-    }
-  }
+  # REMOVED: No hardcoded plans - all must come from database
+  # Plans are loaded dynamically from ProductMapping
 
   @doc """
   Gets the current credit balance for a workspace.
@@ -235,20 +205,88 @@ defmodule Sparkline.Billing.LedgerIntegration do
 
   @doc """
   Gets available plans with pricing and credit information.
+  All plans are loaded from the database through ProductMapping.
   """
   def get_plans do
-    @plans
+    alias Sparkline.Billing.Providers.Dodo.ProductMapping
+
+    # Map package IDs to plan format for backward compatibility
+    starter_details = ProductMapping.get_package_details("starter")
+    pro_details = ProductMapping.get_package_details("pro")
+
+    plans = %{}
+
+    # Build plans map only for packages that exist in database
+    plans = case starter_details do
+      {:ok, details} ->
+        plans
+        |> Map.put(:starter, %{
+          name: details.name,
+          price_cents: Decimal.to_integer(Decimal.mult(details.price, 100)),
+          credits: details.credits,
+          description: "Perfect for getting started with content analysis"
+        })
+        |> Map.put(:basic, %{
+          name: "Basic Plan",
+          price_cents: Decimal.to_integer(Decimal.mult(details.price, 100)),
+          credits: details.credits,
+          description: "Perfect for getting started with content analysis"
+        })
+      {:error, _} -> plans
+    end
+
+    case pro_details do
+      {:ok, details} ->
+        plans
+        |> Map.put(:pro, %{
+          name: details.name,
+          price_cents: Decimal.to_integer(Decimal.mult(details.price, 100)),
+          credits: details.credits,
+          description: "Ideal for regular content creators and marketers"
+        })
+        |> Map.put(:standard, %{
+          name: "Standard Plan",
+          price_cents: Decimal.to_integer(Decimal.mult(details.price, 100)),
+          credits: details.credits,
+          description: "Ideal for regular content creators and marketers"
+        })
+      {:error, _} -> plans
+    end
   end
 
   @doc """
   Gets a specific plan by ID.
+  All plan data comes from the database - no fallbacks.
   """
   def get_plan!(plan_id) do
-    case Map.get(@plans, plan_id) do
-      nil -> raise ArgumentError, "Unknown plan: #{plan_id}"
-      plan -> plan
+    alias Sparkline.Billing.Providers.Dodo.ProductMapping
+
+    # Convert plan_id to package_id if needed
+    package_id = case plan_id do
+      :basic -> "starter"
+      :standard -> "pro"
+      :starter -> "starter"
+      :pro -> "pro"
+      atom when is_atom(atom) -> Atom.to_string(atom)
+      binary when is_binary(binary) -> binary
+    end
+
+    case ProductMapping.get_package_details(package_id) do
+      {:ok, details} ->
+        %{
+          name: details.name,
+          price_cents: Decimal.to_integer(Decimal.mult(details.price, 100)),
+          credits: details.credits,
+          description: get_plan_description(package_id)
+        }
+      {:error, reason} ->
+        raise ArgumentError, "Failed to get plan #{plan_id}: #{inspect(reason)}"
     end
   end
+
+  defp get_plan_description("starter"), do: "Perfect for getting started with content analysis"
+  defp get_plan_description("pro"), do: "Ideal for regular content creators and marketers"
+  defp get_plan_description(_), do: "Credit package for content analysis"
 
   @doc """
   Gets usage summary with credit-focused metrics.
@@ -312,7 +350,7 @@ defmodule Sparkline.Billing.LedgerIntegration do
 
   # Private helpers
 
-  defp get_environment_aware_credits(plan_id_atom, default_credits) do
+  defp get_environment_aware_credits(plan_id_atom, _default_credits) do
     # Map atom plan IDs to string package IDs for ProductMapping
     package_id =
       case plan_id_atom do
@@ -327,17 +365,13 @@ defmodule Sparkline.Billing.LedgerIntegration do
     alias Sparkline.Billing.Providers.Dodo.ProductMapping
 
     case ProductMapping.get_credits(package_id) do
-      nil ->
-        # Fall back to default credits if not found
-        Logger.warning(
-          "No environment-aware credits found for package: #{package_id}, using default: #{default_credits}"
-        )
-
-        Decimal.new(default_credits)
-
-      credits when is_integer(credits) ->
+      {:ok, credits} ->
         Logger.info("Using environment-aware credits for #{package_id}: #{credits}")
         Decimal.new(credits)
+
+      {:error, reason} ->
+        # NO FALLBACK - fail explicitly
+        raise "Failed to get credits for package #{package_id}: #{inspect(reason)}"
     end
   end
 

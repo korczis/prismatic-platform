@@ -28,18 +28,25 @@ defmodule Sparkline.Analysis.Wave4MicrofixesTest do
 
       {:ok, result} = Analyzer.analyze(analysis)
 
-      # Check epistemic evidence doesn't have harsh penalty
-      epistemic_evidence = result.epistemic.evidence
+      # Check that Instagram allows short content without harsh penalty
+      # The result structure has changed - epistemic.evidence is not available
+      # Instead check the confidence score and warnings
 
-      content_penalty =
-        Enum.find(epistemic_evidence, fn e ->
-          String.contains?(e.reason, "brief") || String.contains?(e.reason, "short")
-        end)
+      # Instagram should not heavily penalize short content (35 chars)
+      assert result.analysis.confidence >= 0.25,
+             "Instagram should allow short content, confidence was #{result.analysis.confidence}"
 
-      if content_penalty do
-        # Should have mild penalty (0.4 strength) for Instagram
-        assert content_penalty.strength <= 0.5,
-               "Instagram should have mild penalty for short content, got #{content_penalty.strength}"
+      # Check for absence of severe content length warnings
+      warnings = Map.get(result.meta, :warnings, [])
+      content_warning = Enum.find(warnings, fn w ->
+        is_map(w) && (String.contains?(Map.get(w, "message", ""), "brief") ||
+                      String.contains?(Map.get(w, "message", ""), "short"))
+      end)
+
+      if content_warning do
+        # If there is a warning, it should be mild
+        assert Map.get(content_warning, "severity", "low") != "high",
+               "Instagram should not have high severity warnings for short content"
       end
     end
 

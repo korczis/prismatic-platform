@@ -309,10 +309,15 @@ defmodule Sparkline.AnalysisRetentionTest do
       archived = List.first(completed_analyses)
       {:ok, _} = Analysis.archive_analysis(archived)
 
-      # Should return only completed, non-archived (max 10)
+      # Should return all non-archived analyses (including pending and failed)
       analyses = Analysis.list_workspace_analyses(workspace_id)
-      # We created 3 completed, archived 1, so should have 2
-      assert length(analyses) == 2
+      # We created 3 completed + 2 pending, archived 1, so should have 4
+      assert length(analyses) == 4
+
+      # Verify we get both completed and pending
+      statuses = Enum.map(analyses, & &1.status)
+      assert "completed" in statuses
+      assert "pending" in statuses
     end
   end
 end

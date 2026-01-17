@@ -10,10 +10,7 @@ defmodule SparklineWeb.AuthTestHelpers do
   """
 
   import Plug.Conn
-  import Phoenix.ConnTest
   import ExUnit.Assertions
-
-  @endpoint SparklineWeb.Endpoint
 
   @doc """
   Authenticate a user for API testing.
@@ -37,10 +34,10 @@ defmodule SparklineWeb.AuthTestHelpers do
   """
   def generate_token(user) do
     # Try to use the real Guardian if available, otherwise mock
-    if Code.ensure_loaded?(SparklineWeb.Guardian) do
-      SparklineWeb.Guardian.encode_and_sign(user)
+    if Code.ensure_loaded?(Sparkline.Auth.Guardian) do
+      Sparkline.Auth.Guardian.encode_and_sign(user)
     else
-      {:ok, "mock_jwt_token_#{user.id}"}
+      {:ok, "mock_jwt_token_#{user.id}", %{}}
     end
   end
 
@@ -50,7 +47,7 @@ defmodule SparklineWeb.AuthTestHelpers do
   def create_test_user(attrs \\ %{}) do
     default_attrs = %{
       id: System.unique_integer([:positive]),
-      email: "test#{System.unique_integer([:positive])}@example.com",
+      email: "test-#{Ecto.UUID.generate()}@example.com",
       confirmed_at: DateTime.utc_now(),
       inserted_at: DateTime.utc_now(),
       updated_at: DateTime.utc_now()

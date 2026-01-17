@@ -274,7 +274,6 @@ defmodule Sparkline.Analysis do
     query =
       from a in Analysis,
         where: a.workspace_id == ^workspace_id,
-        where: a.status == "completed",
         where: is_nil(a.archived_at),
         order_by: [desc: a.inserted_at],
         limit: ^limit,
@@ -286,7 +285,9 @@ defmodule Sparkline.Analysis do
           confidence_score: a.confidence_score,
           result_summary: a.result_summary,
           processing_time_ms: a.processing_time_ms,
-          created_at: a.inserted_at
+          created_at: a.inserted_at,
+          status: a.status,
+          input_metadata: a.input_metadata
         }
 
     Repo.all(query)
