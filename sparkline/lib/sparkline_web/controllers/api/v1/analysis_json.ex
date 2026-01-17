@@ -38,19 +38,14 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   @doc """
   Renders canonical response with root-level structure (no wrapper).
   This is for Lovable integration - returns the exact canonical format.
+  CRITICAL: Must return IDENTICAL structure for all states (processing/completed/failed).
   """
   def canonical(%{analysis: analysis}) do
-    # Direct passthrough of canonical structure from result_data
-    # This is the EXACT structure from ResponseFormatter
-    result = analysis.result_data || %{}
+    # ALWAYS return canonical skeleton, regardless of status
+    # The only differences are values within fields, NOT the structure
 
-    if is_canonical_response?(result) do
-      # Already formatted by ResponseFormatter - return AS-IS
-      result |> ensure_string_keys()
-    else
-      # Fallback for legacy data - reconstruct canonical
-      build_canonical_from_legacy(analysis, result)
-    end
+    # SINGLE CANONICAL AUTHORITY: All JWT responses pass through this enforcement
+    enforce_golden_compliance(analysis.result_data || %{}, analysis)
   end
 
   defp data(%Analysis{} = analysis) do
@@ -116,19 +111,77 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
   end
   defp is_canonical_response?(_), do: false
 
-  # Ensure all keys are strings for JSON encoding
+  # ENHANCED STRING KEY CONVERSION: Ensures NO atom keys remain at any nesting level
+  defp ensure_string_keys(struct) when is_struct(struct) do
+    # Convert struct to map first, then ensure string keys recursively
+    struct
+    |> Map.from_struct()
+    |> ensure_string_keys()
+  end
   defp ensure_string_keys(map) when is_map(map) do
+    # Convert all keys to strings recursively with comprehensive type handling
     map
     |> Enum.map(fn {k, v} ->
-      key = if is_atom(k) and k != nil, do: Atom.to_string(k), else: k
+      # Enhanced key conversion: handles atoms, strings, and other key types
+      key = case k do
+        atom when is_atom(atom) and atom != nil -> Atom.to_string(atom)
+        string when is_binary(string) -> string
+        other -> to_string(other)  # Handle integers, etc.
+      end
       {key, ensure_string_keys(v)}
     end)
     |> Map.new()
   end
   defp ensure_string_keys(list) when is_list(list) do
+    # Process each list element recursively
     Enum.map(list, &ensure_string_keys/1)
   end
   defp ensure_string_keys(value), do: value
+
+  # SINGLE CANONICAL AUTHORITY: Enforces Golden compliance for ALL JWT responses
+  # STEP 3: LEGACY CONTAMINATION ELIMINATION - Ensures ONLY Golden 9-field structure
+  defp enforce_golden_compliance(result, analysis) do
+    golden_result = case analysis.status do
+      "completed" ->
+        if is_canonical_response?(result) do
+          # Already formatted by ResponseFormatter - return AS-IS with string keys
+          result |> ensure_string_keys()
+        else
+          # Fallback for legacy data - reconstruct canonical ONLY
+          build_canonical_from_legacy(analysis, result)
+        end
+
+      "processing" ->
+        # Return canonical skeleton with processing indicators
+        build_canonical_skeleton(analysis, "processing")
+
+      "failed" ->
+        # Return canonical skeleton with error information
+        build_canonical_skeleton(analysis, "failed")
+
+      _ ->
+        # Any other status (pending, etc.) - return skeleton
+        build_canonical_skeleton(analysis, analysis.status)
+    end
+
+    # STEP 3: FINAL GOLDEN COMPLIANCE ENFORCEMENT
+    # Move any non-Golden fields to "extensions" container
+    enforce_golden_field_compliance(golden_result)
+  end
+
+  # STEP 3: Enforces Golden CORE + Extensions model
+  defp enforce_golden_field_compliance(result) when is_map(result) do
+    golden_keys = ["meta", "analysis", "analysis_traits", "platform_intelligence",
+                   "interpretation", "counterfactuals", "counterfactuals_all",
+                   "explanations", "debug_available"]
+
+    # Separate Golden keys from excess fields
+    golden_fields = Map.take(result, golden_keys)
+    excess_fields = Map.drop(result, golden_keys)
+
+    # Always add extensions key for deterministic contract (STEP 03D)
+    Map.put(golden_fields, "extensions", excess_fields)
+  end
 
   # Legacy rendering path for old data (before canonical fix)
   defp render_legacy_result(analysis, result) do
@@ -175,7 +228,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       counterfactuals: render_counterfactuals_list(result["counterfactuals"]),
       counterfactuals_total:
         get_in(result, ["meta", "counterfactuals_total"]) ||
-        length(result["counterfactuals"] || []),
+        count_counterfactuals(result["counterfactuals"]),
       counterfactuals_all: render_counterfactuals_list(result["counterfactuals_all"]),
       distribution_simulation: result["distribution_simulation"],
       audience_resonance: result["audience_resonance"],
@@ -187,7 +240,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       debug_available: result["debug_available"],
 
       # Meta information - Convert to atom keys for API consistency
-      meta: render_meta(result["meta"]),
+      meta: render_meta(result["meta"], result),
 
       # Interpretation layer - Convert to atom keys for API consistency
       interpretation: render_interpretation(result["interpretation"]),
@@ -242,9 +295,24 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     end
   end
 
-  defp render_meta(nil), do: nil
+  # Helper to convert input_type strings to integer enums per golden standard
+  # "text" -> 0, "image" -> 1, "combined" -> 2
+  defp input_type_to_enum("text"), do: 0
+  defp input_type_to_enum("image"), do: 1
+  defp input_type_to_enum("combined"), do: 2
+  defp input_type_to_enum(nil), do: 0  # Default to text
+  defp input_type_to_enum(_), do: 0  # Fallback to text
 
-  defp render_meta(meta) when is_map(meta) do
+  defp render_meta(nil, nil), do: %{warnings: []}
+  defp render_meta(nil, result) when is_map(result) do
+    # When no meta exists, still build meta with warnings from epistemic_warnings
+    %{
+      warnings: result["epistemic_warnings"] || []
+    }
+  end
+  defp render_meta(nil, _), do: %{warnings: []}
+
+  defp render_meta(meta, result) when is_map(meta) and is_map(result) do
     %{
       engine_version: meta["engine_version"],
       request_id: meta["request_id"],
@@ -252,7 +320,26 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
       timestamp: meta["timestamp"],
       processing_time_ms: meta["processing_time_ms"],
       deterministic_seed: meta["deterministic_seed"],
-      input_type: meta["input_type"],
+      input_type: input_type_to_enum(meta["input_type"]),
+      vision_analyzed: meta["vision_analyzed"],
+      vision: meta["vision"],
+      # First check meta["warnings"], then fall back to root epistemic_warnings
+      warnings: meta["warnings"] || result["epistemic_warnings"] || [],
+      counterfactuals_total: meta["counterfactuals_total"],
+      has_vision: meta["has_vision"]
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+  defp render_meta(meta, _result) when is_map(meta) do
+    %{
+      engine_version: meta["engine_version"],
+      request_id: meta["request_id"],
+      deterministic: meta["deterministic"],
+      timestamp: meta["timestamp"],
+      processing_time_ms: meta["processing_time_ms"],
+      deterministic_seed: meta["deterministic_seed"],
+      input_type: input_type_to_enum(meta["input_type"]),
       vision_analyzed: meta["vision_analyzed"],
       vision: meta["vision"],
       warnings: meta["warnings"] || [],
@@ -263,7 +350,7 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     |> Map.new()
   end
 
-  defp render_meta(_), do: nil
+  defp render_meta(_, _), do: %{warnings: []}
 
   defp render_interpretation(nil), do: nil
 
@@ -305,11 +392,31 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
     counterfactuals
   end
   defp render_counterfactuals_list(counterfactuals) when is_map(counterfactuals) do
-    # Legacy format with scenarios inside
-    scenarios = counterfactuals["scenarios"] || []
-    if is_list(scenarios), do: scenarios, else: []
+    # For canonical pass-through, preserve the map structure
+    # Check if this is canonical data (has both scenario_count and scenarios)
+    if Map.has_key?(counterfactuals, "scenario_count") and Map.has_key?(counterfactuals, "scenarios") do
+      # Preserve full map for canonical data
+      counterfactuals
+    else
+      # Legacy format: extract scenarios list
+      scenarios = counterfactuals["scenarios"] || []
+      if is_list(scenarios), do: scenarios, else: []
+    end
   end
   defp render_counterfactuals_list(_), do: []
+
+  defp count_counterfactuals(nil), do: 0
+  defp count_counterfactuals(counterfactuals) when is_list(counterfactuals), do: length(counterfactuals)
+  defp count_counterfactuals(counterfactuals) when is_map(counterfactuals) do
+    # Handle map format with scenario_count or scenarios list
+    cond do
+      Map.has_key?(counterfactuals, "scenario_count") -> counterfactuals["scenario_count"]
+      Map.has_key?(counterfactuals, "scenarios") and is_list(counterfactuals["scenarios"]) ->
+        length(counterfactuals["scenarios"])
+      true -> 0
+    end
+  end
+  defp count_counterfactuals(_), do: 0
 
   defp render_explanations(nil), do: nil
   defp render_explanations(explanations) when is_map(explanations) do
@@ -1038,12 +1145,122 @@ defmodule SparklineWeb.Api.V1.AnalysisJSON do
 
   defp extract_cross_posting_strategy(_), do: nil
 
+  # Build canonical skeleton for non-completed states
+  # CRITICAL: This MUST have the exact same keys as a completed response
+  defp build_canonical_skeleton(analysis, status) do
+    %{
+      "meta" => %{
+        "engine_version" => "1.3.0",
+        "request_id" => analysis.id,
+        "deterministic" => false,
+        "timestamp" => analysis.inserted_at,
+        "processing_time_ms" => analysis.processing_time_ms || 0,
+        "input_type" => input_type_to_enum(analysis.input_type || "text"),
+        "vision_analyzed" => false,
+        "vision" => %{
+          "status" => "skipped",
+          "provider" => nil,
+          "duration_ms" => nil,
+          "confidence" => nil
+        },
+        "warnings" => build_status_warnings(status, analysis),
+        "counterfactuals_total" => 0,
+        # CRITICAL: Include status in meta for state differentiation
+        "status" => status
+      },
+      "analysis" => %{
+        "score" => nil,
+        "confidence" => 0.0,
+        "uncertainty" => 1.0,
+        "decision" => nil,
+        "decision_label" => nil,
+        "epistemic_status" => status_to_epistemic(status)
+      },
+      "analysis_traits" => nil,
+      "platform_intelligence" => %{
+        "platform" => get_in(analysis.input_metadata || %{}, ["platform"]) || "x",
+        "optimal_platform" => nil,
+        "decision_gates_available" => false,
+        "platform_gates_mode" => "pending",
+        "decision_gates_summary" => nil,
+        "decision_gates" => %{},
+        "platform_scores" => %{},
+        "cross_posting_strategy" => nil
+      },
+      "interpretation" => build_status_interpretation(status, analysis),
+      "counterfactuals" => [],
+      "counterfactuals_all" => [],
+      "explanations" => %{
+        "why" => [],
+        "assumptions" => [],
+        "limits" => []
+      },
+      "debug_available" => false
+    }
+  end
+
+  defp build_status_warnings("processing", _analysis) do
+    [%{
+      "code" => "analysis_processing",
+      "message" => "Analysis is currently being processed",
+      "details" => %{"retry_after_seconds" => 2}
+    }]
+  end
+
+  defp build_status_warnings("failed", analysis) do
+    [%{
+      "code" => "analysis_failed",
+      "message" => analysis.error_message || "Analysis failed",
+      "details" => analysis.error_details || %{}
+    }]
+  end
+
+  defp build_status_warnings(_status, _analysis), do: []
+
+  defp status_to_epistemic("processing"), do: "processing"
+  defp status_to_epistemic("failed"), do: "failed"
+  defp status_to_epistemic("pending"), do: "pending"
+  defp status_to_epistemic(_), do: "unknown"
+
+  defp build_status_interpretation("processing", _analysis) do
+    %{
+      "summary" => "Analysis in progress",
+      "headline" => "Processing...",
+      "what_is_happening" => "Your content is being analyzed",
+      "why_this_limits" => nil,
+      "context" => "Please poll this endpoint to check for completion",
+      "recommendations" => []
+    }
+  end
+
+  defp build_status_interpretation("failed", analysis) do
+    %{
+      "summary" => "Analysis failed",
+      "headline" => "Error",
+      "what_is_happening" => analysis.error_message || "An error occurred during analysis",
+      "why_this_limits" => "Unable to provide insights",
+      "context" => "Please retry or contact support if issue persists",
+      "recommendations" => ["Retry the analysis", "Check input format"]
+    }
+  end
+
+  defp build_status_interpretation(_status, _analysis) do
+    %{
+      "summary" => "Analysis pending",
+      "headline" => "Waiting",
+      "what_is_happening" => "Analysis queued for processing",
+      "why_this_limits" => nil,
+      "context" => "Analysis will begin shortly",
+      "recommendations" => []
+    }
+  end
+
   # Build canonical structure from legacy data
   defp build_canonical_from_legacy(analysis, result) do
     # Reconstruct the exact canonical structure
     %{
       "meta" => %{
-        "engine_version" => result["api_version"] || "1.0.0",
+        "engine_version" => result["api_version"] || "1.3.0",
         "request_id" => analysis.id,
         "deterministic" => result["deterministic"] || false,
         "timestamp" => analysis.inserted_at,
