@@ -185,15 +185,16 @@ defmodule SparklineWeb.Plugs.JWTContractGuard do
   end
 
   defp get_environment do
-    # Use multiple detection methods
+    # Use multiple detection methods (avoid Mix.env/0 - not available in releases)
     cond do
       System.get_env("ENVIRONMENT") == "production" -> :prod
       System.get_env("FLY_APP_NAME") == "sparkline" -> :prod
       System.get_env("PHX_HOST") == "sparkline.fly.dev" -> :prod
-      Mix.env() == :prod -> :prod
       System.get_env("ENVIRONMENT") == "staging" -> :staging
       System.get_env("FLY_APP_NAME") == "sparkline-staging" -> :staging
-      Mix.env() == :test -> :test
+      System.get_env("ENVIRONMENT") == "test" -> :test
+      System.get_env("MIX_ENV") == "test" -> :test
+      # Default to dev if no environment indicators found
       true -> :dev
     end
   end
