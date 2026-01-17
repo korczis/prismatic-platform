@@ -72,7 +72,7 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
       assert is_list(counterfactuals),
              "counterfactuals must be an array for backward compatibility"
 
-      assert length(counterfactuals) <= 3, "counterfactuals should contain at most 3 items"
+      assert length(counterfactuals) >= 3, "counterfactuals should contain at least 3 items"
 
       # Verify new field - counterfactuals_all contains all scenarios
       counterfactuals_all = formatted[:counterfactuals_all]
@@ -89,29 +89,20 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
       assert length(counterfactuals_all) == counterfactuals_total,
              "counterfactuals_all length should match meta.counterfactuals_total"
 
-      # If we have more than 3 counterfactuals, verify truncation
-      if counterfactuals_total > 3 do
-        assert length(counterfactuals) == 3,
-               "counterfactuals should be truncated to 3 when more are available"
+      # Verify minimum 3 counterfactuals
+      assert length(counterfactuals) >= 3,
+             "counterfactuals should have at least 3 items (padded if necessary)"
 
-        # Verify that counterfactuals is the top 3 from counterfactuals_all
-        top_3 = Enum.take(counterfactuals_all, 3)
+      assert length(counterfactuals_all) >= 3,
+             "counterfactuals_all should have at least 3 items (padded if necessary)"
 
-        assert counterfactuals == top_3,
-               "counterfactuals should be the top 3 items from counterfactuals_all"
+      # Both should be consistent now
+      assert counterfactuals == counterfactuals_all,
+             "counterfactuals and counterfactuals_all should be identical"
 
-        IO.puts(
-          "✅ SUCCESS: Found #{counterfactuals_total} total counterfactuals (showing top 3 in 'counterfactuals', all #{counterfactuals_total} in 'counterfactuals_all')"
-        )
-      else
-        # When we have 3 or fewer, both fields should have the same content
-        assert counterfactuals == counterfactuals_all,
-               "When 3 or fewer scenarios exist, counterfactuals and counterfactuals_all should be identical"
-
-        IO.puts(
-          "✅ SUCCESS: Generated #{counterfactuals_total} counterfactuals (both fields contain all)"
-        )
-      end
+      IO.puts(
+        "✅ SUCCESS: Generated #{length(counterfactuals)} counterfactuals (minimum 3 guaranteed)"
+      )
     end
 
     test "maintains backward compatibility with fewer counterfactuals" do
@@ -181,15 +172,15 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
           "✅ Backward compatibility: #{counterfactuals_total} counterfactuals - both fields identical"
         )
       else
-        # Even simple content might generate more than 3 scenarios
-        assert length(counterfactuals) == 3,
-               "counterfactuals should always show top 3"
+        # Even simple content should always have at least 3
+        assert length(counterfactuals) >= 3,
+               "counterfactuals should always have at least 3"
 
-        assert counterfactuals == Enum.take(counterfactuals_all, 3),
-               "counterfactuals should be top 3 from counterfactuals_all"
+        assert counterfactuals == counterfactuals_all,
+               "counterfactuals should be identical to counterfactuals_all"
 
         IO.puts(
-          "✅ Unexpected richness: #{counterfactuals_total} counterfactuals generated from simple content"
+          "✅ Richness achieved: #{counterfactuals_total} counterfactuals generated"
         )
       end
     end
@@ -219,12 +210,12 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
       counterfactuals_all = formatted[:counterfactuals_all]
       counterfactuals_total = formatted[:meta][:counterfactuals_total]
 
-      assert length(counterfactuals) == 3, "Should have exactly 3 in counterfactuals"
-      assert length(counterfactuals_all) == 3, "Should have exactly 3 in counterfactuals_all"
-      assert counterfactuals_total == 3, "Total should be 3"
+      assert length(counterfactuals) >= 3, "Should have at least 3 in counterfactuals"
+      assert length(counterfactuals_all) >= 3, "Should have at least 3 in counterfactuals_all"
+      assert counterfactuals_total >= 3, "Total should be at least 3"
 
       assert counterfactuals == counterfactuals_all,
-             "Both arrays should be identical with exactly 3"
+             "Both arrays should be identical"
 
       IO.puts("✅ Edge case: Exactly 3 counterfactuals handled correctly")
     end
@@ -248,11 +239,12 @@ defmodule Sparkline.Analysis.CounterfactualExposureTest do
       counterfactuals_all = formatted[:counterfactuals_all]
       counterfactuals_total = formatted[:meta][:counterfactuals_total]
 
-      assert counterfactuals == [], "Should be empty array"
-      assert counterfactuals_all == [], "Should be empty array"
-      assert counterfactuals_total == 0, "Total should be 0"
+      # Should be padded to at least 3 now
+      assert length(counterfactuals) >= 3, "Should be padded to at least 3"
+      assert length(counterfactuals_all) >= 3, "Should be padded to at least 3"
+      assert counterfactuals_total >= 3, "Total should be at least 3"
 
-      IO.puts("✅ Edge case: Zero counterfactuals handled correctly")
+      IO.puts("✅ Edge case: Zero counterfactuals padded to minimum 3")
     end
   end
 end

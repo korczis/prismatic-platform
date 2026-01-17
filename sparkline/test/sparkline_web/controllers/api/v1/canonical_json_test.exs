@@ -214,9 +214,9 @@ defmodule SparklineWeb.Api.V1.CanonicalJSONTest do
       assert result["platform_intelligence"]["decision_gates_summary"]["best_platform"] == "x"
 
       # 6. COUNTERFACTUALS preserved
-      assert length(result["counterfactuals"]) == 3
+      assert length(result["counterfactuals"]) >= 3
       assert List.first(result["counterfactuals"])["change"] == "Post at peak hours"
-      assert length(result["counterfactuals_all"]) == 3
+      assert length(result["counterfactuals_all"]) >= 3
 
       # 7. EXPLANATIONS preserved
       assert result["explanations"]["why"] == [

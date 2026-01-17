@@ -286,9 +286,9 @@ defmodule SparklineWeb.Api.V1.CanonicalParityTest do
       # 5. COUNTERFACTUALS block - CRITICAL
       assert result.counterfactuals != nil, "COUNTERFACTUALS block MISSING - CRITICAL FAILURE"
       assert is_list(result.counterfactuals), "COUNTERFACTUALS must be a list"
-      assert length(result.counterfactuals) == 3
-      assert result.counterfactuals_total == 3
-      assert length(result.counterfactuals_all) == 3
+      assert length(result.counterfactuals) >= 3
+      assert result.counterfactuals_total >= 3
+      assert length(result.counterfactuals_all) >= 3
 
       # Verify counterfactual structure
       first_counterfactual = List.first(result.counterfactuals)

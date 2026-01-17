@@ -76,7 +76,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
       {:ok, enforced_response} ->
         # Remove metadata markers from production response
         # Keep them in dev/test for monitoring
-        if Mix.env() in [:dev, :test] do
+        if should_include_debug_info?() do
           # Convert back to atom keys but keep contract metadata
           deep_atomize_keys(enforced_response)
         else
@@ -91,7 +91,7 @@ defmodule Sparkline.Analysis.ResponseFormatter do
         Logger.error("Contract enforcement failed: #{inspect(violations)}")
 
         # In dev/test, return error details
-        if Mix.env() in [:dev, :test] do
+        if should_include_debug_info?() do
           %{
             error: "CONTRACT_VIOLATION",
             details: violations,
@@ -139,6 +139,27 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     Enum.map(list, &deep_atomize_keys/1)
   end
   defp deep_atomize_keys(value), do: value
+
+  # Helper to determine if debug info should be included (release-safe)
+  # Avoids Mix.env() which is not available in releases
+  # Made public for testability but marked as @doc false
+  @doc false
+  def should_include_debug_info? do
+    # Check multiple indicators for production environment
+    cond do
+      # Direct production flag (highest priority)
+      System.get_env("ENVIRONMENT") == "production" -> false
+      System.get_env("FLY_APP_NAME") == "sparkline" -> false
+      # Staging is treated like dev for debug info
+      System.get_env("ENVIRONMENT") == "staging" -> true
+      System.get_env("FLY_APP_NAME") == "sparkline-staging" -> true
+      # PHX_SERVER indicates release mode, but check if it's staging
+      System.get_env("PHX_SERVER") &&
+        System.get_env("FLY_APP_NAME") != "sparkline-staging" -> false
+      # Default to true (dev/test behavior) if no indicators
+      true -> true
+    end
+  end
 
   # Private helper functions
 

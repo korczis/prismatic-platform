@@ -122,13 +122,21 @@ defmodule Sparkline.PlatformIntelligence.Builder do
     # No atom creation from user input!
     platform_edits = extract_platform_specific_edits(platform_gates, platform)
 
+    # DELTA FIX: Use real gates best_platform if available, otherwise fall back to legacy
+    # Only use real gates best_platform when we have valid gate_summary with actual platform
+    optimal_from_gates =
+      if gates_available and is_map(gate_summary) and gate_summary[:best_platform] do
+        normalize_platform_id(gate_summary[:best_platform])
+      else
+        normalize_platform_id(get_in(platform_gates, [:primary_platform])) || platform
+      end
+
     %{
       "platform" => platform,
       "rules_applied" => extract_platform_rules(platform, analysis_result),
-      # Legacy field (FAKE threshold-based gates) - kept for backward compatibility
-      "gates_passed" => extract_passed_gates(platform_gates),
-      "optimal_platform" =>
-        normalize_platform_id(get_in(platform_gates, [:primary_platform])) || platform,
+      # DELTA FIX: Include platforms that pass real gates, not just score-based threshold
+      "gates_passed" => extract_passed_gates_comprehensive(platform_gates, real_gates, gates_available),
+      "optimal_platform" => optimal_from_gates,
       "platform_scores" =>
         normalize_platform_scores(get_in(platform_gates, [:platform_scores]) || %{}),
       # Note: cross_posting_strategy preserves its internal structure for backward compatibility
@@ -145,14 +153,31 @@ defmodule Sparkline.PlatformIntelligence.Builder do
       "decision_gates" => normalize_platform_ids(real_gates),
 
       # NEW: Summary of gate evaluation results
-      "decision_gates_summary" => %{
-        "best_platform" => normalize_platform_id(gate_summary[:best_platform]),
-        "best_platform_probability" => gate_summary[:best_platform_probability],
-        "average_gate_probability" => gate_summary[:average_gate_probability],
-        "viral_potential_detected" => gate_summary[:viral_potential_detected],
-        "recommended_platforms" =>
-          normalize_recommended_platforms(gate_summary[:recommended_platforms])
-      },
+      # DELTA FIX: Build summary with consistency, handling nil gate_summary
+      "decision_gates_summary" =>
+        if is_map(gate_summary) and map_size(gate_summary) > 0 do
+          %{
+            # Use optimal_from_gates to ensure consistency
+            "best_platform" => optimal_from_gates,
+            "best_platform_probability" => gate_summary[:best_platform_probability],
+            "average_gate_probability" => gate_summary[:average_gate_probability],
+            "viral_potential_detected" => gate_summary[:viral_potential_detected],
+            # NEW: Expose viral detection threshold for transparency
+            "viral_detection_threshold" => 0.1, # Threshold used in platform_gates.ex line 267
+            "recommended_platforms" =>
+              normalize_recommended_platforms(gate_summary[:recommended_platforms])
+          }
+        else
+          # Empty summary when no real gates available
+          %{
+            "best_platform" => nil,
+            "best_platform_probability" => nil,
+            "average_gate_probability" => nil,
+            "viral_potential_detected" => false,
+            "viral_detection_threshold" => 0.1, # Always expose threshold for consistency
+            "recommended_platforms" => []
+          }
+        end,
 
       # NEW: Explicit availability tracking
       "decision_gates_available" => gates_available,
@@ -415,4 +440,19 @@ defmodule Sparkline.PlatformIntelligence.Builder do
   end
 
   defp extract_passed_gates(_), do: []
+
+  # DELTA FIX: Comprehensive gates_passed that considers both real gates and legacy scores
+  defp extract_passed_gates_comprehensive(platform_gates, real_gates, gates_available) do
+    if gates_available and is_map(real_gates) do
+      # Use real gates - include platforms where passes_gate == true
+      real_gates
+      |> Enum.filter(fn {_platform, data} ->
+        is_map(data) and Map.get(data, :passes_gate, false) == true
+      end)
+      |> Enum.map(fn {platform, _data} -> normalize_platform_id(platform) end)
+    else
+      # Fall back to legacy score-based logic
+      extract_passed_gates(platform_gates)
+    end
+  end
 end

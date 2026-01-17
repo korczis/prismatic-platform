@@ -309,38 +309,15 @@ defmodule Sparkline.Billing.Providers.Dodo.ProductMapping do
   # Private functions
 
   # Validates that a product_id matches the expected pattern for the current environment.
-  # This prevents test product IDs from being used in production and vice versa.
+  # Validates product IDs are in the correct format for the current environment
+  # Dodo uses standard product ID format: pdt_{random_id}
+  # No environment-specific prefixes required as Dodo manages environments server-side
   defp validate_product_id_for_environment(product_id) do
-    environment = get_environment()
-
-    cond do
-      # Production environment - must use pdt_prod_* pattern
-      environment == "production" and String.starts_with?(product_id, "pdt_prod_") ->
-        :ok
-
-      # Production environment - reject non-production patterns
-      environment == "production" ->
-        {:error, :invalid_production_product_id}
-
-      # Sandbox environment - must use pdt_sandbox_* pattern
-      environment == "sandbox" and String.starts_with?(product_id, "pdt_sandbox_") ->
-        :ok
-
-      # Sandbox environment - reject non-sandbox patterns
-      environment == "sandbox" ->
-        {:error, :invalid_sandbox_product_id}
-
-      # Test environment - must use pdt_test_* pattern
-      environment == "test" and String.starts_with?(product_id, "pdt_test_") ->
-        :ok
-
-      # Test environment - reject non-test patterns
-      environment == "test" ->
-        {:error, :invalid_test_product_id}
-
-      # Unknown environment or invalid format
-      true ->
-        {:error, :invalid_product_id_format}
+    # All Dodo product IDs should start with "pdt_"
+    if String.starts_with?(product_id, "pdt_") do
+      :ok
+    else
+      {:error, :invalid_product_id_format}
     end
   end
 

@@ -1,0 +1,74 @@
+# fly.toml app configuration file for prismatic-prod
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'prismatic-prod'
+primary_region = 'fra'
+kill_signal = 'SIGTERM'
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  release_command = '/app/bin/sparkline eval "Sparkline.Release.migrate()"'
+
+[env]
+  AUTO_ROLLBACK = 'true'
+  DODO_ENVIRONMENT = 'production'
+  FF_ANTHROPIC_ENABLED = 'true'
+  FF_ANTHROPIC_ROLLOUT = '100'
+  FF_PREFLIGHT_ENABLED = 'true'
+  FF_PREFLIGHT_ROLLOUT = '100'
+  FF_VISION_ENABLED = 'true'
+  FF_VISION_ROLLOUT = '100'
+  MEMORY_LIMIT_MB = '2048'
+  MIX_ENV = 'prod'
+  OCR_CONFIDENCE_THRESHOLD = '0.70'
+  PHX_HOST = 'prismatic-prod.fly.dev'
+  PHX_SERVER = 'true'
+  PORT = '8080'
+  PRODUCTION = 'true'
+  TESSERACT_LANG = 'eng'
+  TESSERACT_PATH = '/usr/bin/tesseract'
+  TRUTH_LAUNDERING_THRESHOLD = '0.50'
+  VISION_ANALYSIS_ENABLED = 'true'
+  VISION_DAILY_COST_LIMIT = '100.00'
+  VISION_FALLBACK_ENABLED = 'true'
+  VISION_MAX_CONCURRENT = '3'
+  VISION_MAX_COST = '0.50'
+  VISION_PROVIDER = 'anthropic'
+  VISION_RATE_LIMIT = '100'
+
+[[mounts]]
+  source = 'prismatic_prod_data'
+  destination = '/app/tmp'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ['app']
+
+  [http_service.concurrency]
+    type = 'connections'
+    hard_limit = 1000
+    soft_limit = 1000
+
+  [[http_service.checks]]
+    interval = '15s'
+    timeout = '10s'
+    grace_period = '30s'
+    method = 'GET'
+    path = '/webhooks/health'
+
+[[vm]]
+  memory = '8gb'
+  cpu_kind = 'performance'
+  cpus = 4
+
+[[metrics]]
+  port = 9091
+  path = '/metrics'

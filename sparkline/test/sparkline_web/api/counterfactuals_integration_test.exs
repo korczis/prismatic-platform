@@ -50,7 +50,7 @@ defmodule SparklineWeb.Api.CounterfactualsIntegrationTest do
       # Verify backward compatibility - counterfactuals field exists and is an array
       assert Map.has_key?(response, "counterfactuals")
       assert is_list(response["counterfactuals"])
-      assert length(response["counterfactuals"]) <= 3
+      assert length(response["counterfactuals"]) >= 3
 
       # Verify new field - counterfactuals_all exists and is an array
       assert Map.has_key?(response, "counterfactuals_all")
@@ -63,17 +63,11 @@ defmodule SparklineWeb.Api.CounterfactualsIntegrationTest do
       # Verify consistency between fields
       total = response["meta"]["counterfactuals_total"]
       assert length(response["counterfactuals_all"]) == total
+      assert length(response["counterfactuals"]) == total
 
-      # If more than 3 counterfactuals, verify truncation
-      if total > 3 do
-        assert length(response["counterfactuals"]) == 3
-        # Verify counterfactuals is top 3 from counterfactuals_all
-        top_3 = Enum.take(response["counterfactuals_all"], 3)
-        assert response["counterfactuals"] == top_3
-      else
-        # When 3 or fewer, both fields should be identical
-        assert response["counterfactuals"] == response["counterfactuals_all"]
-      end
+      # Both fields should always be identical now (minimum 3)
+      assert response["counterfactuals"] == response["counterfactuals_all"]
+      assert total >= 3, "Should always have at least 3 counterfactuals (padded if needed)"
 
       # Verify structure of counterfactual items
       if total > 0 do

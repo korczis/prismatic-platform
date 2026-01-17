@@ -949,11 +949,15 @@ defmodule Sparkline.Core.CounterfactualEngine do
   end
 
   defp generate_headline_implementation(current_headline, improvement_type) do
+    # Clean and prepare headline for transformation
+    clean_headline = clean_headline_for_transformation(current_headline)
+    core_topic = extract_core_topic(current_headline)
+
     case improvement_type do
       "question_hook" ->
         %{
           before: current_headline,
-          after: "Want to #{String.downcase(current_headline)}?",
+          after: generate_question_headline(core_topic),
           effort: "low",
           cost: "$0"
         }
@@ -961,7 +965,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
       "number_hook" ->
         %{
           before: current_headline,
-          after: "5 Ways to #{current_headline}",
+          after: generate_numbered_headline(core_topic),
           effort: "low",
           cost: "$0"
         }
@@ -969,7 +973,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
       "power_words" ->
         %{
           before: current_headline,
-          after: "Amazing: #{current_headline}",
+          after: generate_power_word_headline(clean_headline),
           effort: "low",
           cost: "$0"
         }
@@ -977,7 +981,7 @@ defmodule Sparkline.Core.CounterfactualEngine do
       "personalization" ->
         %{
           before: current_headline,
-          after: "Your Guide to #{current_headline}",
+          after: generate_personalized_headline(core_topic),
           effort: "low",
           cost: "$0"
         }
@@ -1162,6 +1166,100 @@ defmodule Sparkline.Core.CounterfactualEngine do
       "professionals" -> "Professionals"
       "early_adopters" -> "Early Adopters"
       _ -> String.capitalize(audience)
+    end
+  end
+
+  # Headline transformation helpers
+  defp clean_headline_for_transformation(headline) do
+    headline
+    |> String.trim()
+    # Remove emojis and special characters at the start
+    |> String.replace(~r/^[^\w]+/, "")
+    # Clean up excessive punctuation
+    |> String.replace(~r/[!]+$/, "")
+    |> String.replace(~r/\.{2,}$/, "")
+  end
+
+  defp extract_core_topic(headline) do
+    # Remove emojis, special characters, and common prefixes
+    cleaned =
+      headline
+      |> String.trim()
+      |> String.replace(~r/^[^\w]+/, "")
+      |> String.downcase()
+
+    # Remove common action words at the beginning
+    core =
+      cleaned
+      |> String.replace(~r/^(introducing|announcing|discover|check out|new|our|the)\s+/i, "")
+      |> String.replace(~r/^(amazing|incredible|revolutionary|game-changing|hot)\s+/i, "")
+      |> String.trim()
+
+    # Handle empty or very short results
+    if String.length(core) < 2 do
+      # Fallback to cleaned version without heavy stripping
+      String.capitalize(String.trim(cleaned))
+    else
+      # Ensure first letter is capitalized for proper sentence structure
+      String.capitalize(core)
+    end
+  end
+
+  defp generate_question_headline(topic) do
+    # Choose appropriate question format based on topic
+    cond do
+      String.contains?(String.downcase(topic), ["launch", "release", "new"]) ->
+        "Ready for the Next Big Thing in #{String.capitalize(topic)}?"
+      String.contains?(String.downcase(topic), ["guide", "how", "tips"]) ->
+        "Want to Master #{String.capitalize(topic)}?"
+      String.contains?(String.downcase(topic), ["product", "service", "solution"]) ->
+        "Looking for Better #{String.capitalize(topic)}?"
+      true ->
+        "Curious About #{String.capitalize(topic)}?"
+    end
+  end
+
+  defp generate_numbered_headline(topic) do
+    # Ensure topic is trimmed
+    clean_topic = String.trim(topic)
+
+    # Generate grammatically correct numbered headlines
+    cond do
+      String.contains?(String.downcase(clean_topic), ["guide", "tips", "strategy"]) ->
+        "7 Essential #{String.capitalize(clean_topic)}"
+      String.contains?(String.downcase(clean_topic), ["product", "feature", "solution"]) ->
+        "5 Reasons to Choose #{String.capitalize(clean_topic)}"
+      String.contains?(String.downcase(clean_topic), ["announcement", "news", "update"]) ->
+        "3 Things to Know About #{String.capitalize(clean_topic)}"
+      String.length(clean_topic) == 0 ->
+        "5 Key Points to Consider"
+      true ->
+        "5 Ways to Improve Your #{String.capitalize(clean_topic)}"
+    end
+  end
+
+  defp generate_power_word_headline(headline) do
+    # Add power word while maintaining readability
+    power_words = ["Revolutionary", "Essential", "Ultimate", "Proven", "Exclusive"]
+    word = Enum.random(power_words)
+    clean_headline = String.trim(String.capitalize(headline))
+
+    if String.length(clean_headline) == 0 do
+      word
+    else
+      "#{word}: #{clean_headline}"
+    end
+  end
+
+  defp generate_personalized_headline(topic) do
+    # Add personalization while maintaining clarity
+    cond do
+      String.contains?(String.downcase(topic), ["guide", "tips", "how"]) ->
+        "Your Complete Guide to #{String.capitalize(topic)}"
+      String.contains?(String.downcase(topic), ["product", "service"]) ->
+        "Your New Favorite #{String.capitalize(topic)}"
+      true ->
+        "Your Path to Better #{String.capitalize(topic)}"
     end
   end
 end

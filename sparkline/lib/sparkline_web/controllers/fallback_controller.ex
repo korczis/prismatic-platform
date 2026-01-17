@@ -210,9 +210,27 @@ defmodule SparklineWeb.FallbackController do
     render_error(conn, 422, "credit_failed", "Credit operation failed")
   end
 
-  # Generic error handler - should be last
+  # Generic error handler for atoms
   def call(conn, {:error, reason}) when is_atom(reason) do
     render_error(conn, 422, to_string(reason), "An error occurred")
+  end
+
+  # Handler for error tuples (e.g., Erlang errors)
+  def call(conn, {:error, reason}) when is_tuple(reason) do
+    # Convert tuple to a safe string representation
+    Logger.error("Error tuple encountered: #{inspect(reason)}")
+    message = case reason do
+      {code, _detail} when is_integer(code) ->
+        "System error (code: #{code})"
+      _ ->
+        "System error occurred"
+    end
+    render_error(conn, 500, "system_error", message)
+  end
+
+  # Handler for binary errors
+  def call(conn, {:error, reason}) when is_binary(reason) do
+    render_error(conn, 500, "error", reason)
   end
 
   # Catch-all for any unhandled error patterns
