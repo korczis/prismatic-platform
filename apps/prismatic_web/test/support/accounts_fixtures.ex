@@ -51,64 +51,67 @@ defmodule PrismaticWeb.AccountsFixtures do
     end
   end
 
-  @doc """
-  Creates a locked user.
-
-  ## Options
-
-    * `:duration_minutes` - Lockout duration (default: 60)
-    * Other options are passed to `user_fixture/1`
-
-  ## Examples
-
-      iex> locked_user_fixture()
-      %User{locked_at: ~U[...]}
-
-      iex> locked_user_fixture(%{email: "locked@example.com", duration_minutes: 120})
-      %User{email: "locked@example.com", locked_at: ~U[...]}
-
-  """
-  def locked_user_fixture(attrs \\ %{}) do
-    duration_minutes = Map.get(attrs, :duration_minutes, 60)
-    user_attrs = Map.delete(attrs, :duration_minutes)
-
-    user = user_fixture(user_attrs)
-    {:ok, locked_user} = Accounts.lock_account(user, duration_minutes)
-    locked_user
-  end
-
-  @doc """
-  Creates a user with failed login attempts.
-
-  ## Options
-
-    * `:attempts` - Number of failed attempts (default: 3)
-    * Other options are passed to `user_fixture/1`
-
-  ## Examples
-
-      iex> user_with_failed_attempts_fixture()
-      %User{failed_login_attempts: 3}
-
-      iex> user_with_failed_attempts_fixture(%{attempts: 4})
-      %User{failed_login_attempts: 4}
-
-  """
-  def user_with_failed_attempts_fixture(attrs \\ %{}) do
-    attempts = Map.get(attrs, :attempts, 3)
-    user_attrs = Map.delete(attrs, :attempts)
-
-    user = user_fixture(user_attrs)
-
-    # Record failed attempts
-    final_user =
-      Enum.reduce(1..attempts, user, fn _, acc ->
-        {:ok, updated} = Accounts.record_failed_login(acc)
-        updated
-      end)
-
-    final_user
-  end
+  # NOTE: The following fixtures are disabled until Accounts.lock_account/2
+  # and Accounts.record_failed_login/1 are implemented.
+  #
+  # @doc """
+  # Creates a locked user.
+  #
+  # ## Options
+  #
+  #   * `:duration_minutes` - Lockout duration (default: 60)
+  #   * Other options are passed to `user_fixture/1`
+  #
+  # ## Examples
+  #
+  #     iex> locked_user_fixture()
+  #     %User{locked_at: ~U[...]}
+  #
+  #     iex> locked_user_fixture(%{email: "locked@example.com", duration_minutes: 120})
+  #     %User{email: "locked@example.com", locked_at: ~U[...]}
+  #
+  # """
+  # def locked_user_fixture(attrs \\ %{}) do
+  #   duration_minutes = Map.get(attrs, :duration_minutes, 60)
+  #   user_attrs = Map.delete(attrs, :duration_minutes)
+  #
+  #   user = user_fixture(user_attrs)
+  #   {:ok, locked_user} = Accounts.lock_account(user, duration_minutes)
+  #   locked_user
+  # end
+  #
+  # @doc """
+  # Creates a user with failed login attempts.
+  #
+  # ## Options
+  #
+  #   * `:attempts` - Number of failed attempts (default: 3)
+  #   * Other options are passed to `user_fixture/1`
+  #
+  # ## Examples
+  #
+  #     iex> user_with_failed_attempts_fixture()
+  #     %User{failed_login_attempts: 3}
+  #
+  #     iex> user_with_failed_attempts_fixture(%{attempts: 4})
+  #     %User{failed_login_attempts: 4}
+  #
+  # """
+  # def user_with_failed_attempts_fixture(attrs \\ %{}) do
+  #   attempts = Map.get(attrs, :attempts, 3)
+  #   user_attrs = Map.delete(attrs, :attempts)
+  #
+  #   user = user_fixture(user_attrs)
+  #
+  #   # Record failed attempts
+  #   final_user =
+  #     Enum.reduce(1..attempts, user, fn _, acc ->
+  #       {:ok, updated} = Accounts.record_failed_login(acc)
+  #       updated
+  #     end)
+  #
+  #   final_user
+  # end
 
   @doc """
   Generates a unique user email.

@@ -19,8 +19,8 @@ defmodule PrismaticHawkeye.DataCase do
   end
 
   setup tags do
-    pid = Ecto.Adapters.SQL.Sandbox.start_owner!(PrismaticHawkeye.Repo, shared: not tags[:async])
-    on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(pid) end)
+    pid = Sandbox.start_owner!(PrismaticHawkeye.Repo, shared: not tags[:async])
+    on_exit(fn -> Sandbox.stop_owner(pid) end)
 
     # Reset any in-memory tenant state
     reset_tenant_registry()
