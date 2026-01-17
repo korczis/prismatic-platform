@@ -18,8 +18,8 @@ defmodule SparklineWeb.Plugs.SafeParsers do
     try do
       # Call the actual Plug.Parsers
       Plug.Parsers.call(conn, opts)
-    catch
-      :error, %Plug.Parsers.ParseError{} ->
+    rescue
+      _e in Plug.Parsers.ParseError ->
         # Handle parse errors by returning a JSON error response
         conn
         |> put_resp_content_type("application/json")
