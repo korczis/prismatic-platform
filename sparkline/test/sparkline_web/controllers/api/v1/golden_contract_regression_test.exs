@@ -8,6 +8,7 @@ defmodule SparklineWeb.Api.V1.GoldenContractRegressionTest do
   4. Missing trait_profile data
   """
   use SparklineWeb.ConnCase
+  import Sparkline.Factory
   alias Sparkline.Analysis
 
   setup %{conn: conn} do

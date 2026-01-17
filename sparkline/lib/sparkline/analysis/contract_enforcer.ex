@@ -57,7 +57,7 @@ defmodule Sparkline.Analysis.ContractEnforcer do
     {:debug_available_true, :hard, "debug_available must be true"},
     {:platform_intelligence_structure, :soft, "platform_intelligence must have canonical structure"},
     {:analysis_traits_structure, :soft, "analysis_traits must have canonical structure"},
-    {:interpretation_string, :hard, "interpretation must be string"}
+    {:interpretation_map, :hard, "interpretation must be map with required keys"}
   ]
 
   @doc """
@@ -273,10 +273,13 @@ defmodule Sparkline.Analysis.ContractEnforcer do
   end
   defp passes_invariant?(:analysis_traits_structure, _), do: true # Soft
 
-  defp passes_invariant?(:interpretation_string, %{"interpretation" => interp}) do
-    is_binary(interp)
+  defp passes_invariant?(:interpretation_map, %{"interpretation" => interp}) when is_map(interp) do
+    required_keys = ["headline", "summary", "what_is_happening", "why_this_limits"]
+    Enum.all?(required_keys, fn key ->
+      Map.has_key?(interp, key) && is_binary(Map.get(interp, key))
+    end)
   end
-  defp passes_invariant?(:interpretation_string, _), do: false
+  defp passes_invariant?(:interpretation_map, _), do: false
 
   # Add contract metadata for monitoring
   defp add_contract_metadata(response, soft_violations) do

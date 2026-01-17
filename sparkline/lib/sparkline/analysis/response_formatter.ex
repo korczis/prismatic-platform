@@ -315,20 +315,10 @@ defmodule Sparkline.Analysis.ResponseFormatter do
     # InterpretationLayer returns a map, convert to string for contract
     template_result = InterpretationLayer.interpret(interpretation_input)
 
-    # Format as a string interpretation for contract compliance
-    format_interpretation_string(template_result)
+    # Return the interpretation map directly (no conversion needed)
+    template_result
   end
 
-  # Format the interpretation map as a string for contract compliance
-  defp format_interpretation_string(%{summary: summary, headline: headline, what_is_happening: what, why_this_limits: why}) do
-    "#{headline}. #{what} #{why} Summary: #{summary}"
-  end
-  defp format_interpretation_string(%{summary: summary}) when is_binary(summary) do
-    summary
-  end
-  defp format_interpretation_string(_) do
-    "Content analysis complete"
-  end
 
   # Extract failure reasons based on decision and analysis results
   defp extract_template_failure_reasons(:approve, _result), do: []

@@ -143,8 +143,12 @@ defmodule Sparkline.Analysis.ResponseFormatterContractTest do
 
       response = ResponseFormatter.format_response(analysis_result, input, false)
 
-      # Check string contract requirements
-      assert is_binary(response.interpretation)
+      # Check interpretation is now a map with required keys (changed from string)
+      assert is_map(response.interpretation)
+      assert is_binary(response.interpretation.headline)
+      assert is_binary(response.interpretation.summary)
+      assert is_binary(response.interpretation.what_is_happening)
+      assert is_binary(response.interpretation.why_this_limits)
       assert is_binary(response.analysis.decision_label)
       assert is_binary(response.analysis.epistemic_status)
       assert response.analysis.decision_basis == "content_quality_assessment"
@@ -170,7 +174,12 @@ defmodule Sparkline.Analysis.ResponseFormatterContractTest do
 
       # Should still pass contract
       refute Map.has_key?(response, :error)
-      assert is_binary(response.interpretation)
+      # Interpretation is now a map with required fields
+      assert is_map(response.interpretation)
+      assert is_binary(response.interpretation.headline)
+      assert is_binary(response.interpretation.summary)
+      assert is_binary(response.interpretation.what_is_happening)
+      assert is_binary(response.interpretation.why_this_limits)
     end
   end
 
