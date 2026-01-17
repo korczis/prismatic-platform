@@ -113,6 +113,9 @@ defmodule PrismaticWeb.MixProject do
       {:mock, "~> 0.3.0", only: :test},
       {:mox, "~> 1.0", only: :test},
 
+      # Faker for realistic test data generation
+      {:faker, "~> 0.18", only: :test},
+
       # Property-based testing
       {:propcheck, "~> 1.4", only: :test},
 
