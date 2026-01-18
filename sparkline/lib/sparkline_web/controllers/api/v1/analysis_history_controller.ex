@@ -3,7 +3,7 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
   API controller for analysis history management with retention.
 
   Provides endpoints for viewing and managing analysis history
-  with automatic retention (keeps only 10 most recent per workspace).
+  with automatic retention (keeps only 15 most recent per workspace).
   """
 
   use SparklineWeb, :controller
@@ -20,7 +20,7 @@ defmodule SparklineWeb.Api.V1.AnalysisHistoryController do
     Retrieves the most recent successful analyses for the authenticated workspace.
     Results are ordered by creation date (newest first).
 
-    Maximum retention is 10 analyses per workspace. Older analyses are
+    Maximum retention is 15 analyses per workspace. Older analyses are
     automatically deleted when new ones are created.
     """,
     parameters: [

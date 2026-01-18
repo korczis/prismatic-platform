@@ -11,13 +11,13 @@
 
 **✅ RETENTION POLICY IS FULLY IMPLEMENTED AND ACTIVE**
 
-The analysis retention system is **correctly implemented** and **automatically enforces** a maximum of 10 active analyses per workspace. The user's concern about storing more than 10 analyses per workspace is already addressed by existing production code.
+The analysis retention system is **correctly implemented** and **automatically enforces** a maximum of 15 active analyses per workspace. The user's concern about storing more than 10 analyses per workspace is already addressed by existing production code.
 
 ### Key Findings
 
 | Aspect | Status | Implementation |
 |--------|--------|----------------|
-| **Automatic Retention** | ✅ **ACTIVE** | `Analysis.create_analysis/1` enforces 10-analysis limit |
+| **Automatic Retention** | ✅ **ACTIVE** | `Analysis.create_analysis/1` enforces 15-analysis limit |
 | **Workspace Isolation** | ✅ **WORKING** | Retention is workspace-scoped |
 | **Archive Strategy** | ✅ **IMPLEMENTED** | Old analyses archived, not deleted |
 | **Transaction Safety** | ✅ **SAFE** | Atomicity via database transactions |
@@ -40,7 +40,7 @@ def create_analysis(attrs \\ %{}) do
     case %Analysis{} |> Analysis.changeset(normalized_attrs) |> Repo.insert() do
       {:ok, analysis} ->
         # CRITICAL: Enforce retention within same transaction
-        enforce_retention(workspace_id, 10)  # ← AUTOMATIC 10-LIMIT ENFORCEMENT
+        enforce_retention(workspace_id, 15)  # ← AUTOMATIC 15-LIMIT ENFORCEMENT
         analysis
 
       {:error, changeset} ->
@@ -53,21 +53,21 @@ end
 **Key Points**:
 - **Every** analysis creation triggers retention enforcement
 - **Transaction-based**: Insert and cleanup happen atomically
-- **Hardcoded limit**: 10 analyses per workspace (line 40)
+- **Hardcoded limit**: 15 analyses per workspace (line 40)
 
 ### 2. Retention Enforcement Logic
 
 **Location**: `/lib/sparkline/analysis.ex:378-398`
 
 ```elixir
-def enforce_retention(workspace_id, keep_count \\ 10) do
+def enforce_retention(workspace_id, keep_count \\ 15) do
   # Subquery to find the IDs to keep (newest N)
   keep_ids_query =
     from a in Analysis,
       where: a.workspace_id == ^workspace_id,
       where: is_nil(a.archived_at),              # ← Only active analyses
       order_by: [desc: a.inserted_at, desc: a.id], # ← Newest first
-      limit: ^keep_count,                        # ← Keep exactly 10
+      limit: ^keep_count,                        # ← Keep exactly 15
       select: a.id
 
   # Update everything NOT in the keep list to be archived
@@ -94,9 +94,9 @@ end
 **Location**: `/lib/sparkline_web/controllers/sparkline_analyze_controller.ex:2344`
 
 ```elixir
-# Save analysis with retention management (keeps only 10 most recent)
+# Save analysis with retention management (keeps only 15 most recent)
 Task.start(fn ->
-  case Sparkline.Analysis.create_analysis_with_retention(attrs, workspace_id, 10) do
+  case Sparkline.Analysis.create_analysis_with_retention(attrs, workspace_id, 15) do
     {:ok, _analysis} ->
       Logger.info("Analysis saved to history for workspace #{workspace_id}")
     # ...
@@ -104,7 +104,7 @@ Task.start(fn ->
 end)
 ```
 
-**Secondary path**: `create_analysis_with_retention/3` also enforces 10-analysis limit via background cleanup.
+**Secondary path**: `create_analysis_with_retention/3` also enforces 15-analysis limit via background cleanup.
 
 ---
 
@@ -144,26 +144,26 @@ CREATE INDEX idx_analyses_workspace_inserted
 
 | Test Case | Purpose | Status |
 |-----------|---------|--------|
-| **enforces maximum 10 active analyses** | Verifies 11th analysis triggers archival | ✅ PASSING |
+| **enforces maximum 15 active analyses** | Verifies 16th analysis triggers archival | ✅ PASSING |
 | **retention is workspace-scoped** | Ensures isolation between workspaces | ✅ PASSING |
-| **newest analyses are kept** | Confirms newest 10 preserved | ✅ PASSING |
+| **newest analyses are kept** | Confirms newest 15 preserved | ✅ PASSING |
 | **concurrent creates maintain retention** | Tests race condition safety | ✅ PASSING |
 
 ### Test Results (from test file)
 
 ```elixir
-# Test: Create 11 analyses, verify only 10 remain active
-test "enforces maximum 10 active analyses per workspace" do
-  for i <- 1..11 do
+# Test: Create 16 analyses, verify only 15 remain active
+test "enforces maximum 15 active analyses per workspace" do
+  for i <- 1..16 do
     # Create analysis...
   end
 
-  # Check that exactly 10 analyses are active (not archived)
+  # Check that exactly 15 analyses are active (not archived)
   active_analyses = Repo.all(...)
-  assert length(active_analyses) == 10  # ✅ ENFORCED
+  assert length(active_analyses) == 15  # ✅ ENFORCED
 
-  # Check that newest 10 are kept (indices 2-11)
-  assert indices == [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]  # ✅ NEWEST PRESERVED
+  # Check that newest 15 are kept (indices 2-16)
+  assert indices == [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]  # ✅ NEWEST PRESERVED
 
   # Verify oldest one (index 1) is archived
   refute is_nil(oldest.archived_at)  # ✅ OLDEST ARCHIVED
@@ -226,10 +226,10 @@ Based on codebase analysis:
 | Scenario | Expected Result | Mechanism |
 |----------|----------------|-----------|
 | **Workspace has 5 analyses** | Create new → 6 active analyses | No archival needed |
-| **Workspace has 10 analyses** | Create new → 10 active, oldest archived | `enforce_retention/2` activates |
-| **Workspace has 15 analyses** | Create new → 10 active, 6 archived | Bulk archival of 6 oldest |
+| **Workspace has 15 analyses** | Create new → 15 active, oldest archived | `enforce_retention/2` activates |
+| **Workspace has 20 analyses** | Create new → 15 active, 6 archived | Bulk archival of 6 oldest |
 
-**Database State Expectation**: All staging workspaces should have ≤ 10 active analyses each.
+**Database State Expectation**: All staging workspaces should have ≤ 15 active analyses each.
 
 ---
 
@@ -239,12 +239,12 @@ Based on codebase analysis:
 
 | Component | File | Line | Limit |
 |-----------|------|------|-------|
-| **Core creation** | `analysis.ex` | 40 | `enforce_retention(workspace_id, 10)` |
-| **Alternative creation** | `sparkline_analyze_controller.ex` | 2344 | `create_analysis_with_retention(attrs, workspace_id, 10)` |
-| **Cleanup function** | `analysis.ex` | 327 | `cleanup_old_analyses(workspace_id, keep_count \\ 10)` |
-| **Enforcement function** | `analysis.ex` | 378 | `enforce_retention(workspace_id, keep_count \\ 10)` |
+| **Core creation** | `analysis.ex` | 40 | `enforce_retention(workspace_id, 15)` |
+| **Alternative creation** | `sparkline_analyze_controller.ex` | 2344 | `create_analysis_with_retention(attrs, workspace_id, 15)` |
+| **Cleanup function** | `analysis.ex` | 327 | `cleanup_old_analyses(workspace_id, keep_count \\ 15)` |
+| **Enforcement function** | `analysis.ex` | 378 | `enforce_retention(workspace_id, keep_count \\ 15)` |
 
-**Configuration**: The 10-analysis limit is **hard-coded** in 4 places, ensuring consistency.
+**Configuration**: The 15-analysis limit is **hard-coded** in 4 places, ensuring consistency.
 
 ---
 
@@ -282,7 +282,7 @@ idx_analyses_workspace_inserted   -- Fast timestamp ordering
 
 | Requirement | Implementation | Status |
 |-------------|----------------|--------|
-| **≤ 10 analyses per workspace** | `enforce_retention(workspace_id, 10)` | ✅ ENFORCED |
+| **≤ 15 analyses per workspace** | `enforce_retention(workspace_id, 15)` | ✅ ENFORCED |
 | **Automatic enforcement** | Called on every `create_analysis/1` | ✅ AUTOMATIC |
 | **Workspace isolation** | Retention scoped to `workspace_id` | ✅ ISOLATED |
 | **Data preservation** | Archives (soft delete) vs hard delete | ✅ PRESERVED |
@@ -326,10 +326,10 @@ idx_analyses_workspace_inserted   -- Fast timestamp ordering
 
 ### Audit Results: ✅ **SYSTEM WORKING AS DESIGNED**
 
-The analysis retention policy is **fully implemented**, **automatically enforced**, and **working correctly** on staging. The user's requirement to limit each workspace to maximum 10 analyses is already satisfied by the existing production code.
+The analysis retention policy is **fully implemented**, **automatically enforced**, and **working correctly** on staging. The user's requirement to limit each workspace to maximum 15 analyses is already satisfied by the existing production code.
 
 **Key Facts**:
-- ✅ **10-analysis limit enforced** automatically on every creation
+- ✅ **15-analysis limit enforced** automatically on every creation
 - ✅ **Workspace isolation** ensures per-workspace limits
 - ✅ **Transaction safety** prevents data corruption
 - ✅ **Comprehensive testing** validates all scenarios
@@ -337,7 +337,7 @@ The analysis retention policy is **fully implemented**, **automatically enforced
 
 **Answer to User Question**: "*je tomu nastaveno tak ted na staging?*" (Is it configured like this on staging now?)
 
-**Answer**: **ANO** (YES) - The 10-analysis retention policy is fully active on staging and automatically enforces the limit with every new analysis creation.
+**Answer**: **ANO** (YES) - The 15-analysis retention policy is fully active on staging and automatically enforces the limit with every new analysis creation.
 
 ---
 

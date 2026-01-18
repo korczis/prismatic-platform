@@ -185,8 +185,8 @@ defmodule Sparkline.AnalysisRetentionTest do
     end
 
     test "concurrent creates maintain retention correctly", %{workspace_id: workspace_id} do
-      # Create 10 initial analyses
-      for i <- 1..10 do
+      # Create 15 initial analyses
+      for i <- 1..15 do
         attrs = %{
           "workspace_id" => workspace_id,
           "input_type" => "text",
@@ -199,7 +199,7 @@ defmodule Sparkline.AnalysisRetentionTest do
 
       # Simulate concurrent creates
       tasks =
-        for i <- 11..15 do
+        for i <- 16..20 do
           Task.async(fn ->
             attrs = %{
               "workspace_id" => workspace_id,
@@ -220,7 +220,7 @@ defmodule Sparkline.AnalysisRetentionTest do
                match?({:ok, _}, result)
              end)
 
-      # Should have at most 10 active analyses (concurrent creates might cause slight variance)
+      # Should have at most 15 active analyses (concurrent creates might cause slight variance)
       active_count =
         Repo.one(
           from a in AnalysisSchema,
@@ -229,10 +229,10 @@ defmodule Sparkline.AnalysisRetentionTest do
             select: count(a.id)
         )
 
-      # Due to concurrent execution, we might have between 10-15 temporarily
-      # but retention should eventually bring it down to 10
-      assert active_count <= 15
-      assert active_count >= 10
+      # Due to concurrent execution, we might have between 15-20 temporarily
+      # but retention should eventually bring it down to 15
+      assert active_count <= 20
+      assert active_count >= 15
     end
   end
 
