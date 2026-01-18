@@ -71,6 +71,12 @@ check_result() {
         if [ -n "$details" ]; then
             echo -e "   ${BLUE}ℹ️  $details${NC}"
         fi
+    elif [ "$status" = "WARN" ]; then
+        # Warnings don't count as violations - they're informational
+        echo -e "${YELLOW}⚠️  $check_name${NC}"
+        if [ -n "$details" ]; then
+            echo -e "   ${YELLOW}ℹ️  $details${NC}"
+        fi
     else
         echo -e "${RED}❌ $check_name${NC}"
         if [ -n "$details" ]; then

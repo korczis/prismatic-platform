@@ -30,7 +30,7 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContractPropertyTest do
   end
 
   @tag :property
-  property "validate/1 satisfies properties" do
+  property "validate/1 handles any term input" do
     check all(_ <- StreamData.term()) do
       # Type preservation: function returns without crashing
       result = PrismaticStorageCore.Contracts.ArtifactContract.validate(_)
@@ -57,10 +57,10 @@ defmodule PrismaticStorageCore.Contracts.ArtifactContractPropertyTest do
   end
 
   @tag :property
-  property "verify_integrity/1 satisfies properties" do
-    check all(_ <- StreamData.term()) do
+  property "verify_integrity/1 handles any term input" do
+    check all(term <- StreamData.term()) do
       # Type preservation: function returns without crashing
-      result = PrismaticStorageCore.Contracts.ArtifactContract.verify_integrity(_)
+      result = PrismaticStorageCore.Contracts.ArtifactContract.verify_integrity(term)
       assert result != nil or is_nil(result)
     end
   end
